@@ -64,6 +64,23 @@ Otro cambio **solo SQL** (sin funciones ni variables nuevas; el push usa `enviar
 2. **Sitio:** al desplegar este PR cada asesor activo y visible en el equipo tiene su página `/asesor/<nombre>` y, en **Mi perfil**, su enlace y su QR. Sin la migración la página no encuentra a nadie.
 3. Lo que escriban en esa página le llega al asesor por WhatsApp, por push (si activó las notificaciones) y como prospecto nuevo.
 
+## 1E. «Aviso push de “le encaja”» (migración 0119 y una función) — agregado después
+
+Esta sí lleva una **función** (el SQL va después de desplegarla):
+
+1. **Función:** desplegar `prospecto-coincidencias` con la verificación de JWT **desactivada** (igual que las demás de cron; usa el mismo `CRON_SECRET`). Y confirmar que `enviar-push` es la versión actual (la que entiende `advisorId` y `office`):
+   ```bash
+   npx supabase@latest functions deploy prospecto-coincidencias --no-verify-jwt --remote=TU-CODIGO-DE-PROYECTO
+   npx supabase@latest functions deploy enviar-push --no-verify-jwt --remote=TU-CODIGO-DE-PROYECTO
+   ```
+2. Pega en el SQL Editor `supabase/migrations/0119_aviso_push_cuando_una_propiedad_le_encaja_a_un_prospecto.sql` y ejecútalo (es re-ejecutable). Después anótalo:
+   ```sql
+   insert into supabase_migrations.schema_migrations (version, name) values
+     ('0119', 'aviso_push_cuando_una_propiedad_le_encaja_a_un_prospecto')
+   on conflict do nothing;
+   ```
+3. Quien quiera recibir el aviso debe activar las notificaciones en la campana del panel. Sin eso (o sin este paso), «Propiedades nuevas para tus prospectos» en Mi día sigue funcionando.
+
 ## 2. Supabase (panel)
 
 1. **Authentication → Multi-Factor:** activar **TOTP**. Sin esto, «Seguridad → verificación en dos pasos» no funciona.
