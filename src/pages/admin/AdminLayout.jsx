@@ -21,6 +21,7 @@ import AdminSectionSearch from "../../components/AdminSectionSearch";
 import { itemForPath, loadPins, loadRecents, pushRecent, resolveShortcuts, savePins, saveRecents, togglePin } from "../../lib/navShortcuts";
 import { getQueue } from "../../lib/offlineQueue";
 import { startPrecache } from "../../lib/offlineShell";
+import { clearAppBadge } from "../../lib/appBadge";
 import { useAuth } from "../../context/AuthContext";
 import { db } from "../../lib/dataStore";
 import { liveBus, startLiveUpdates, useLiveRefresh } from "../../lib/liveUpdates";
@@ -261,6 +262,7 @@ export default function AdminLayout() {
     const waiting = getQueue(session?.user?.email).length;
     if (waiting > 0 && !await confirmDialog(t("offline.logoutConfirm", { count: waiting }))) return;
     await logout();
+    clearAppBadge(); // la insignia de pendientes es de la cuenta que acaba de salir
     navigate("/admin/login", { replace: true });
   };
 
