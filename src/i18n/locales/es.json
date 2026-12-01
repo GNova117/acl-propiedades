@@ -840,6 +840,7 @@
     "analyticsPageViews": "Vistas de página",
     "analyticsNotConfigured": "Google Analytics todavía no está conectado con el panel.",
     "myVentasTitle": "Mis ventas",
+    "myVentasMore": "Ver mis ventas y comisiones",
     "myVentasCount": "Vendidas en {{year}}",
     "myVentasVolume": "Volumen vendido",
     "myVentasEmpty": "Aún no tienes ventas registradas.",
@@ -5103,5 +5104,35 @@
       "visitsMonth": "Visitas del mes",
       "agendaToday": "Citas que le quedan hoy"
     }
+  },
+  "mySales": {
+    "navTitle": "Mis ventas",
+    "title": "Mis ventas y comisiones",
+    "hint": "Lo que has vendido y la comisión de cada casa, con lo que ya te pagaron y lo que falta.",
+    "year": "Año",
+    "kpi": {
+      "count": "Ventas cerradas",
+      "volume": "Volumen vendido",
+      "pending": "Por cobrar",
+      "paid": "Cobrado"
+    },
+    "unregisteredNote_one": "{{count}} de tus ventas de {{year}} aún no tiene comisión registrada. La oficina la registra cuando liquida la casa.",
+    "unregisteredNote_other": "{{count}} de tus ventas de {{year}} aún no tienen comisión registrada. La oficina la registra cuando liquida la casa.",
+    "byMonth": "Por mes",
+    "monthChart": "Ventas y comisión por mes",
+    "monthLinePending": "{{count}} venta(s) · sin comisión registrada",
+    "monthLine": "{{count}} venta(s) · {{commission}}",
+    "table": {
+      "commission": "Comisión"
+    },
+    "sold": "Vendiste",
+    "captured": "Captaste",
+    "unregistered": "Por registrar",
+    "paid": "Pagada",
+    "toCollect": "Por cobrar",
+    "partlyPaid": "Faltan {{amount}}",
+    "empty": "Todavía no hay ventas ni comisiones en {{year}}.",
+    "loadError": "No se pudieron cargar tus ventas.",
+    "disclaimer": "La comisión es la que tu oficina registró al liquidar la casa. Si algo no cuadra, pregúntalo en la oficina."
   }
 }

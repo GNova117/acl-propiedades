@@ -8,6 +8,7 @@ export const KEYWORDS = {
   "/admin/panel": "inicio resumen panel principal dashboard home indicadores metricas",
   "/admin/mi-dia": "hoy pendientes tareas agenda dia today to-do",
   "/admin/mi-perfil": "perfil cuenta datos personales foto asesor profile account",
+  "/admin/mis-ventas": "ventas comisiones cobrar pagada mis ventas cierres volumen sales commissions earnings",
   "/admin/propiedades": "casas departamentos terrenos inmuebles venta renta catalogo publicar fotos precio listings houses",
   "/admin/desarrollos": "torres proyectos preventa departamentos edificios developments",
   "/admin/naves-industriales": "bodegas industrial naves parque warehouse",

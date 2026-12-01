@@ -23,6 +23,7 @@ export const queries = {
   // Contratos de intermediación con su vencimiento y comisiones por asesor (RLS decide qué ve cada quien).
   propertyContracts: { key: "property-contracts", fetch: orEmpty(() => db.getPropertyContracts()) },
   teamLeaderboard: { key: "team-leaderboard", fetch: orEmpty(() => db.getTeamLeaderboard()) },
+  ventas: { key: "ventas", fetch: orEmpty(() => db.getVentas()) },
   commissions: { key: "commissions", fetch: orEmpty(() => db.getCommissions()) },
   zones: { key: "zones", fetch: orEmpty(() => db.getZones()) },
   propertyTypes: { key: "property-types", fetch: orEmpty(() => db.getPropertyTypes()) },

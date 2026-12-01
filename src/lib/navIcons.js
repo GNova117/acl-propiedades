@@ -5,6 +5,7 @@ export const ICON_BY_PATH = {
   "/admin/panel": "dashboard",
   "/admin/mi-dia": "today",
   "/admin/mi-perfil": "user",
+  "/admin/mis-ventas": "chart",
   "/admin/propiedades": "home",
   "/admin/desarrollos": "building",
   "/admin/naves-industriales": "factory",

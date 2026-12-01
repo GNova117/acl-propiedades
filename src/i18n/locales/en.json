@@ -840,6 +840,7 @@
     "analyticsPageViews": "Page views",
     "analyticsNotConfigured": "Google Analytics isn't connected to the admin panel yet.",
     "myVentasTitle": "My sales",
+    "myVentasMore": "See my sales and commissions",
     "myVentasCount": "Sold in {{year}}",
     "myVentasVolume": "Volume sold",
     "myVentasEmpty": "You don't have any sales registered yet.",
@@ -5103,5 +5104,35 @@
       "visitsMonth": "Visits this month",
       "agendaToday": "Appointments left today"
     }
+  },
+  "mySales": {
+    "navTitle": "My sales",
+    "title": "My sales and commissions",
+    "hint": "What you've sold and the commission on each property, with what you've been paid and what's left.",
+    "year": "Year",
+    "kpi": {
+      "count": "Closed sales",
+      "volume": "Sales volume",
+      "pending": "To collect",
+      "paid": "Collected"
+    },
+    "unregisteredNote_one": "{{count}} of your {{year}} sales has no commission recorded yet. The office records it when the property is settled.",
+    "unregisteredNote_other": "{{count}} of your {{year}} sales have no commission recorded yet. The office records it when the property is settled.",
+    "byMonth": "By month",
+    "monthChart": "Sales and commission by month",
+    "monthLinePending": "{{count}} sale(s) · no commission recorded",
+    "monthLine": "{{count}} sale(s) · {{commission}}",
+    "table": {
+      "commission": "Commission"
+    },
+    "sold": "You sold",
+    "captured": "You listed",
+    "unregistered": "To be recorded",
+    "paid": "Paid",
+    "toCollect": "To collect",
+    "partlyPaid": "{{amount}} left",
+    "empty": "No sales or commissions in {{year}} yet.",
+    "loadError": "Your sales could not be loaded.",
+    "disclaimer": "The commission is the one your office recorded when the property was settled. If something doesn't add up, ask the office."
   }
 }
