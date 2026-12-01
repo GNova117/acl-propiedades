@@ -4527,6 +4527,10 @@
     }
   },
   "dayRoute": {
+    "leg": "{{km}} km · ≈ {{minutes}} min en auto",
+    "late": "No alcanzas: hay {{gap}} min entre las dos visitas y el trayecto es de ≈ {{minutes}} min.",
+    "tight": "Va justo: {{gap}} min entre las dos visitas para un trayecto de ≈ {{minutes}} min.",
+    "estimate": "Distancias y tiempos aproximados (en línea recta, ajustados a la calle). Google Maps calcula el recorrido real.",
     "title": "Ruta de hoy",
     "hint": "Tus visitas que faltan hoy, en orden de hora. El enlace abre Google Maps con todas las paradas.",
     "open": "Abrir ruta en Google Maps",

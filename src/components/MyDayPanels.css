@@ -102,3 +102,20 @@
   grid-column: 2 / -1;
   margin: 0;
 }
+
+/* Tramo entre dos paradas de «Ruta de hoy» (lib/dayRoute.js): normal, «va justo» y «no alcanzas». */
+.day-panel__leg {
+  display: block;
+  margin-top: 0.15rem;
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+}
+
+.day-panel__leg--tight {
+  color: #9a6700;
+}
+
+.day-panel__leg--late {
+  color: var(--color-danger);
+  font-weight: 600;
+}

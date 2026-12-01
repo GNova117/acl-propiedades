@@ -33,6 +33,44 @@ describe("buildDayRoute", () => {
   });
 });
 
+describe("buildDayRoute: tramos entre paradas", () => {
+  // Dos casas a ~4 km una de otra (≈ 10 min en auto).
+  const geo = [
+    { id: "pa", title: "A", lat: 25.5428, lng: -103.4068 },
+    { id: "pb", title: "B", lat: 25.5428, lng: -103.3668 },
+  ];
+  const visit = (id, property_id, hora, extra = {}) => item(id, { property_id, hora, duracion_min: 60, ...extra }, "later");
+
+  it("calcula km y minutos del tramo cuando las dos paradas tienen ubicación exacta; la primera no trae tramo", () => {
+    const { stops } = buildDayRoute([visit("a", "pa", "10:00:00"), visit("b", "pb", "13:00:00")], geo);
+    expect(stops[0].leg).toBeUndefined();
+    expect(stops[1].leg.km).toBeGreaterThan(3);
+    expect(stops[1].leg.minutes).toBeGreaterThan(5);
+    expect(stops[1].leg).toMatchObject({ gap: 120, level: null }); // 11:00 a 13:00 sobra de tiempo
+  });
+
+  it("«no alcanzas» si el hueco es menor al trayecto y «va justo» si sobran menos de 10 min", () => {
+    const late = buildDayRoute([visit("a", "pa", "10:00:00"), visit("b", "pb", "11:03:00")], geo).stops[1].leg;
+    expect(late.level).toBe("late");
+    const minutes = late.minutes;
+    const tightHora = `11:${String(minutes + 2).padStart(2, "0")}:00`;
+    expect(buildDayRoute([visit("a", "pa", "10:00:00"), visit("b", "pb", tightHora)], geo).stops[1].leg.level).toBe("tight");
+  });
+
+  it("sin ubicación exacta en alguna parada o sin hora, no inventa el tramo ni el aviso", () => {
+    const noPin = buildDayRoute([visit("a", "pa", "10:00:00"), item("b", { lugar: "Av. Hidalgo 100", hora: "11:05:00" })], geo).stops[1];
+    expect(noPin.leg).toBeUndefined();
+    const noHora = buildDayRoute([visit("a", "pa", "10:00:00"), visit("b", "pb", null)], geo).stops[1].leg;
+    expect(noHora).toMatchObject({ gap: null, level: null });
+  });
+
+  it("la duración de la cita anterior cuenta (una de 2 h deja menos hueco)", () => {
+    const { stops } = buildDayRoute([visit("a", "pa", "10:00:00", { duracion_min: 120 }), visit("b", "pb", "12:05:00")], geo);
+    expect(stops[1].leg.gap).toBe(5);
+    expect(stops[1].leg.level).toBe("late");
+  });
+});
+
 describe("routeUrl", () => {
   it("sin paradas no hay enlace", () => {
     expect(routeUrl([])).toBeNull();

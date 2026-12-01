@@ -4527,6 +4527,10 @@
     }
   },
   "dayRoute": {
+    "leg": "{{km}} km · ≈ {{minutes}} min by car",
+    "late": "You won't make it: there are {{gap}} min between the two visits and the drive is ≈ {{minutes}} min.",
+    "tight": "It's tight: {{gap}} min between the two visits for a ≈ {{minutes}} min drive.",
+    "estimate": "Distances and times are approximate (straight line, adjusted for streets). Google Maps calculates the real route.",
     "title": "Today's route",
     "hint": "Your remaining visits today, in time order. The link opens Google Maps with every stop.",
     "open": "Open route in Google Maps",
