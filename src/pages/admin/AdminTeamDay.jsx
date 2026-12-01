@@ -24,6 +24,7 @@ export default function AdminTeamDay() {
   const prospectsQ = useQuery(queries.prospects);
   const citasQ = useQuery(queries.citas, { enabled: canAgenda });
   const advisorsQ = useQuery(queries.advisors);
+  const timeOffQ = useQuery(queries.timeOff, { enabled: canAgenda });
   const propertiesQ = useQuery(queries.properties);
   const [assignOpen, setAssignOpen] = useState(false);
   const [now, setNow] = useState(() => new Date());
@@ -35,8 +36,8 @@ export default function AdminTeamDay() {
   }, []);
 
   const day = useMemo(
-    () => buildTeamDay({ prospects: prospectsQ.data ?? NONE, citas: citasQ.data ?? NONE, advisors: advisorsQ.data ?? NONE, now }),
-    [prospectsQ.data, citasQ.data, advisorsQ.data, now]
+    () => buildTeamDay({ prospects: prospectsQ.data ?? NONE, citas: citasQ.data ?? NONE, advisors: advisorsQ.data ?? NONE, timeOff: timeOffQ.data ?? NONE, now }),
+    [prospectsQ.data, citasQ.data, advisorsQ.data, timeOffQ.data, now]
   );
 
   if (advisorId != null) return <div className="empty-state">{t("team.officeOnly")}</div>;
@@ -76,6 +77,11 @@ export default function AdminTeamDay() {
         <div className="team-card__head">
           <div>
             <h2>{advisor ? advisor.name : t("team.unassigned.title")}</h2>
+            {row.absentUntil && (
+              <p className="team-card__away" data-away="1">
+                {t("absences.awayUntil", { date: new Date(`${row.absentUntil}T00:00:00`).toLocaleDateString(i18n.language === "en" ? "en-US" : "es-MX", { day: "numeric", month: "short" }) })}
+              </p>
+            )}
             {unassigned && <p className="form-hint">{t("team.unassigned.hint")}</p>}
           </div>
           <span className={`team-state team-state--${state}`}>{t(`team.state.${state}`)}</span>
@@ -100,7 +106,12 @@ export default function AdminTeamDay() {
               {t("autoAssign.open")}
             </button>
           )}
-          {row.attention > 0 && row.open > 0 && (
+          {row.absentUntil && row.open > 0 && (
+            <Link to={link(advisor, { seleccionar: "1" })} className="btn btn-outline btn-sm">
+              {t("team.reassignAway")}
+            </Link>
+          )}
+          {!row.absentUntil && row.attention > 0 && row.open > 0 && (
             <Link to={link(advisor, { filtro: firstProblem, seleccionar: "1" })} className="btn btn-outline btn-sm">
               {t("team.reassign")}
             </Link>
@@ -164,6 +175,7 @@ export default function AdminTeamDay() {
                   prospects={prospectsQ.data ?? NONE}
                   advisors={advisorsQ.data ?? NONE}
                   properties={propertiesQ.data ?? NONE}
+                  timeOff={timeOffQ.data ?? NONE}
                   onApplied={(updated) => {
                     const byId = new Map(updated.map((r) => [r.id, r]));
                     prospectsQ.mutate((prev) => (prev || []).map((p) => byId.get(p.id) ?? p));

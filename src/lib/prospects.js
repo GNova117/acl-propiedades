@@ -2,6 +2,7 @@
 // el formulario, el panel de pendientes y la búsqueda global.
 
 import { filtersToCriteria } from "./alertMatch";
+import { firstPresentAdvisor } from "./absences";
 
 export const PROSPECT_STAGES = ["nuevo", "contactado", "interesado", "negociacion", "cerrado", "perdido"];
 export const OPEN_STAGES = ["nuevo", "contactado", "interesado", "negociacion"];
@@ -136,7 +137,7 @@ export function visitToProspectFields(visit) {
 // oficina (RLS de prospectos), así que en una propiedad compartida nadie lo
 // traería en su seguimiento aunque a todos les llegó el aviso de WhatsApp del
 // mensaje original. La oficina puede reasignarlo después desde su edición.
-export function messageToProspectFields(message, property) {
+export function messageToProspectFields(message, property, { absentIds = new Set() } = {}) {
   const advisors = property?.advisors || [];
   return {
     name: (message.name || "").trim() || "Sin nombre",
@@ -144,7 +145,8 @@ export function messageToProspectFields(message, property) {
     email: message.email || null,
     source: ["whatsapp", "simulador", "estimacion", "comparador", "alerta"].includes(message.channel) ? message.channel : "sitio",
     stage: "nuevo",
-    advisor_id: message.advisor_id || (advisors.length > 0 ? advisors[0].id : null),
+    // Un mensaje de la tarjeta de un asesor es de ese asesor; si no, el primero de la propiedad que no esté ausente hoy (lib/absences.js).
+    advisor_id: message.advisor_id || firstPresentAdvisor(advisors, absentIds)?.id || null,
     property_id: message.property_id || null,
     message_id: message.id,
     looking_for: null,

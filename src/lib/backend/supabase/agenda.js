@@ -5,6 +5,7 @@ import { generateReportToken, REPORT_TOKEN_PATTERN } from "../../visitReport";
 import { CITA_STATUSES } from "../../agendaCitas";
 import { BOOKING_TOKEN_PATTERN, DEFAULT_VISIT_SETTINGS, hhmm, normalizeVisitSchedule } from "../../visitSlots";
 import { isMissingTable, sanitizeFileName } from "./shared.js";
+import { cleanAbsences } from "../../absences";
 
 export const agendaMethods = {
   // Crea o REGENERA la URL secreta del calendario suscribible de quien llama (la anterior deja de servir).
@@ -406,7 +407,40 @@ export const agendaMethods = {
       }
     };
     await replaceRows("advisor_availability", weekly);
-    await replaceRows("advisor_time_off", timeOff);
+    // Las ausencias se editan aparte (saveAdvisorTimeOff): si quien guarda el horario no las manda, no se tocan.
+    if (input.timeOff !== undefined) await replaceRows("advisor_time_off", timeOff);
     return this.getAdvisorVisitSchedule(advisorId);
+  },
+
+  // Ausencias del asesor («no estoy del … al …»): los días de descanso de su horario de visitas (advisor_time_off). RLS: las suyas,
+  // o todas para quien tiene Agenda sin asesor vinculado. `getAllAdvisorTimeOff` trae las de todos los que el acceso puede ver.
+  async getAdvisorTimeOff(advisorId) {
+    const { data, error } = await supabase.from("advisor_time_off").select("id, advisor_id, fecha_inicio, fecha_fin, motivo").eq("advisor_id", advisorId).order("fecha_inicio");
+    if (error) throw error;
+    return data || [];
+  },
+
+  async getAllAdvisorTimeOff() {
+    const { data, error } = await supabase.from("advisor_time_off").select("id, advisor_id, fecha_inicio, fecha_fin, motivo").order("fecha_inicio");
+    if (error) throw error;
+    return data || [];
+  },
+
+  // Reemplaza las ausencias del asesor. Primero inserta lo nuevo y al final borra lo viejo (por id): si algo falla a la mitad,
+  // queda una ausencia de más, nunca una de menos.
+  async saveAdvisorTimeOff(advisorId, rows) {
+    const clean = cleanAbsences(rows);
+    const { data: old, error: oldError } = await supabase.from("advisor_time_off").select("id").eq("advisor_id", advisorId);
+    if (oldError) throw oldError;
+    if (clean.length > 0) {
+      const { error } = await supabase.from("advisor_time_off").insert(clean.map((row) => ({ ...row, advisor_id: advisorId })));
+      if (error) throw error;
+    }
+    const oldIds = (old || []).map((row) => row.id);
+    if (oldIds.length > 0) {
+      const { error } = await supabase.from("advisor_time_off").delete().in("id", oldIds);
+      if (error) throw error;
+    }
+    return this.getAdvisorTimeOff(advisorId);
   },
 };

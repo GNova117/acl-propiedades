@@ -5,6 +5,7 @@ import { whatsappDigits } from "../../lib/format";
 import { useAuth } from "../../context/AuthContext";
 import VisitScheduleEditor from "../../components/VisitScheduleEditor";
 import AdvisorShareCard from "../../components/AdvisorShareCard";
+import AbsenceCard from "../../components/AbsenceCard";
 import "./admin.css";
 import LoadingState from "../../components/LoadingState";
 import { notify } from "../../lib/toast";
@@ -163,6 +164,7 @@ export default function AdminMyProfile() {
       </form>
 
       {/* Mismo permiso que la Agenda: las políticas de horarios en Supabase piden el apartado 'agenda'. */}
+      {hasSection("agenda") && <AbsenceCard advisorId={advisorId} />}
       {hasSection("agenda") && <VisitScheduleEditor advisorId={advisorId} />}
     </div>
   );

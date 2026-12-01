@@ -5,6 +5,7 @@ import { db } from "../../lib/dataStore";
 import { whatsappDigits } from "../../lib/format";
 import { useAuth } from "../../context/AuthContext";
 import VisitScheduleEditor from "../../components/VisitScheduleEditor";
+import AbsenceCard from "../../components/AbsenceCard";
 import "./admin.css";
 import LoadingState from "../../components/LoadingState";
 import { notify } from "../../lib/toast";
@@ -171,6 +172,7 @@ export default function AdminAdvisorForm() {
       </form>
 
       {/* Solo al editar (el asesor nuevo todavía no tiene id) y con acceso a la Agenda. */}
+      {isEdit && hasSection("agenda") && <AbsenceCard advisorId={id} />}
       {isEdit && hasSection("agenda") && <VisitScheduleEditor advisorId={id} />}
     </div>
   );

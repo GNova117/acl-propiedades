@@ -5,6 +5,7 @@ import { db } from "../../lib/dataStore";
 import { useLiveRefresh } from "../../lib/liveUpdates";
 import { whatsappDigits } from "../../lib/format";
 import { messageToProspectFields } from "../../lib/prospects";
+import { absentAdvisorIds, todayISO } from "../../lib/absences";
 import { quickReplyTemplates } from "../../lib/messageTemplates";
 import { useAuth } from "../../context/AuthContext";
 import QuickReplyButton from "../../components/QuickReplyButton";
@@ -94,7 +95,9 @@ export default function AdminMessages() {
   const handleMakeProspect = async (message) => {
     setPromotingId(message.id);
     try {
-      const created = await db.addProspect(messageToProspectFields(message, propertyById.get(message.property_id)));
+      // Los asesores ausentes hoy se saltan al asignar (lib/absences.js); sin el dato, se asigna como siempre.
+      const timeOff = await db.getAllAdvisorTimeOff().catch(() => []);
+      const created = await db.addProspect(messageToProspectFields(message, propertyById.get(message.property_id), { absentIds: absentAdvisorIds(timeOff, todayISO()) }));
       setProspects((prev) => [created, ...prev]);
     } catch (err) {
       notify(err.message || t("messages.makeProspectError"));

@@ -3629,6 +3629,7 @@
     "finish": "Done"
   },
   "team": {
+    "reassignAway": "Reassign their prospects…",
     "navTitle": "Team today",
     "title": "Team today",
     "subtitle": "what each advisor has pending (same rules as their “My day”)",
@@ -3798,6 +3799,7 @@
     "homeToggle": "Open the panel on My day (on this device)"
   },
   "visitSchedule": {
+    "absencesNote": "Your time off is entered in the \"Time off and vacations\" card above: it is respected here when offering times.",
     "title": "Hours for receiving visits",
     "intro": "Set when you are available. Clients who want to visit one of your properties will only see the free times from this calendar, and their visit goes straight into your Agenda.",
     "enable": "Let clients book visits online",
@@ -5057,5 +5059,29 @@
     "downloadQr": "Download QR",
     "qrLabel": "QR code of your digital card",
     "qrError": "The QR image couldn't be generated."
+  },
+  "absences": {
+    "title": "Time off and vacations",
+    "intro": "Let the team know when you're away. Those days you aren't offered visit times, new prospects for your properties go to another advisor, and the office sees it in \"Team today\".",
+    "empty": "No time off scheduled.",
+    "from": "From",
+    "to": "To",
+    "reason": "Reason (optional)",
+    "reasonPlaceholder": "Vacation, errand, trip…",
+    "add": "Add time off",
+    "range": "{{from}} – {{to}}",
+    "now": "Away now",
+    "removeShort": "Remove",
+    "remove": "Remove the time off from {{from}} to {{to}}",
+    "banner": "You're marked as away until {{date}}: you aren't offered visit times and new prospects aren't assigned to you.",
+    "bannerChange": "Change",
+    "awayUntil": "Away until {{date}}",
+    "errors": {
+      "required": "Enter the start and end dates.",
+      "order": "The end can't be before the start.",
+      "past": "That time off has already ended.",
+      "save": "The time off couldn't be saved.",
+      "load": "The time off couldn't be loaded."
+    }
   }
 }
