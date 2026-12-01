@@ -1,18 +1,19 @@
 import { useEffect, useState } from "react";
 
-// ¿Se cumple esta media query ahora? Se actualiza sola al cambiar (girar el teléfono, cambiar el tamaño de la ventana, conectar un
-// ratón). Sin matchMedia (pruebas, navegadores raros) responde `fallback`.
-export function useMediaQuery(query, fallback = false) {
-  const read = () => (typeof window !== "undefined" && window.matchMedia ? window.matchMedia(query).matches : fallback);
+// true mientras la pantalla cumple la consulta de CSS (p. ej. "(min-width: 981px)");
+// se actualiza solo si cambia (girar la tableta, cambiar el tamaño de la ventana).
+export function useMediaQuery(query) {
+  const read = () => typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia(query).matches;
   const [matches, setMatches] = useState(read);
+
   useEffect(() => {
-    if (!window.matchMedia) return undefined;
-    const list = window.matchMedia(query);
-    const onChange = () => setMatches(list.matches);
+    if (typeof window.matchMedia !== "function") return undefined;
+    const mql = window.matchMedia(query);
+    const onChange = () => setMatches(mql.matches);
     onChange();
-    list.addEventListener("change", onChange);
-    return () => list.removeEventListener("change", onChange);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    mql.addEventListener("change", onChange);
+    return () => mql.removeEventListener("change", onChange);
   }, [query]);
+
   return matches;
 }

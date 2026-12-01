@@ -4,9 +4,9 @@ import { db } from "../../lib/dataStore";
 import { whatsappDigits } from "../../lib/format";
 import { useAuth } from "../../context/AuthContext";
 import VisitScheduleEditor from "../../components/VisitScheduleEditor";
-import AbsenceCard from "../../components/AbsenceCard";
-import AdvisorShareCard from "../../components/AdvisorShareCard";
 import "./admin.css";
+import LoadingState from "../../components/LoadingState";
+import { notify } from "../../lib/toast";
 
 const EMPTY = { name: "", phone: "", email: "", whatsapp: "", bio: "" };
 
@@ -24,7 +24,6 @@ export default function AdminMyProfile() {
   const { advisorId, hasSection } = useAuth();
 
   const [form, setForm] = useState(EMPTY);
-  const [advisor, setAdvisor] = useState(null);
   const [existingPhoto, setExistingPhoto] = useState("");
   const [photoFile, setPhotoFile] = useState(null);
   const [preview, setPreview] = useState("");
@@ -45,7 +44,6 @@ export default function AdminMyProfile() {
         setLoading(false);
         return;
       }
-      setAdvisor(advisor);
       setForm({
         name: advisor.name || "",
         phone: advisor.phone || "",
@@ -97,14 +95,14 @@ export default function AdminMyProfile() {
       setPhotoFile(null);
       setSaved(true);
     } catch (err) {
-      window.alert(err.message || "Error al guardar");
+      notify(err.message || "Error al guardar");
     } finally {
       setSaving(false);
     }
   };
 
   if (advisorId == null) return <div className="empty-state">{t("accessControl.restricted")}</div>;
-  if (loading) return <div className="empty-state">{t("common.loading")}</div>;
+  if (loading) return <LoadingState />;
   if (notFound) return <div className="empty-state">{t("accessControl.restricted")}</div>;
 
   return (
@@ -112,8 +110,6 @@ export default function AdminMyProfile() {
       <div className="admin-header">
         <h1>Mi perfil</h1>
       </div>
-
-      {advisor && <AdvisorShareCard advisor={advisor} />}
 
       <form className="card admin-form" onSubmit={handleSubmit} noValidate>
         <div className="form-field">
@@ -162,7 +158,6 @@ export default function AdminMyProfile() {
       </form>
 
       {/* Mismo permiso que la Agenda: las políticas de horarios en Supabase piden el apartado 'agenda'. */}
-      {hasSection("agenda") && <AbsenceCard advisorId={advisorId} />}
       {hasSection("agenda") && <VisitScheduleEditor advisorId={advisorId} />}
     </div>
   );

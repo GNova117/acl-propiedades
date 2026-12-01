@@ -8,10 +8,13 @@ import VisitSlotPicker from "../components/VisitSlotPicker";
 import { db } from "../lib/dataStore";
 import { OFFICE_WHATSAPP } from "../lib/office";
 import { citaToIcs, downloadIcs, mapsUrl } from "../lib/calendarEvent";
-import { FEEDBACK_MAX_COMMENT, FEEDBACK_RATINGS, MAX_RESCHEDULES } from "../lib/visitSlots";
+import { MAX_RESCHEDULES } from "../lib/visitSlots";
 import { useSlotSelection } from "../lib/useSlotSelection";
+import { rememberItem } from "../lib/mySpace";
 import { bookingToCalendarEvent, formatSlotDay, formatSlotTime } from "../lib/visitBookingUi";
 import "./PublicVisit.css";
+import LoadingState from "../components/LoadingState";
+import { propertyPath } from "../lib/propertyUrl.js";
 
 // Página pública /visita/<token>: el cliente que reservó una visita desde la ficha
 // confirma que va a asistir, cambia el horario (con un horario libre del mismo
@@ -157,94 +160,6 @@ function CancelForm({ token, onDone, onClose, isRequest = false }) {
   );
 }
 
-// Opinión después de la visita: de 1 a 5 estrellas, un comentario opcional y «quiero ver más opciones». Se deja una sola vez
-// (submit_booking_feedback) y le llega al asesor como mensaje; también queda en la línea de tiempo del prospecto.
-function FeedbackCard({ token, feedback, onDone }) {
-  const { t } = useTranslation();
-  const [rating, setRating] = useState(0);
-  const [comment, setComment] = useState("");
-  const [moreOptions, setMoreOptions] = useState(false);
-  const [error, setError] = useState("");
-  const [saving, setSaving] = useState(false);
-
-  if (feedback) {
-    return (
-      <section className="card visit-page__card visit-page__feedback" aria-labelledby="visit-page-feedback-thanks">
-        <h2 id="visit-page-feedback-thanks">{t("visitPage.feedback.thanksTitle")}</h2>
-        <p className="visit-page__stars" aria-label={t("visitPage.feedback.stars", { count: feedback.rating })}>
-          {"★".repeat(feedback.rating) + "☆".repeat(5 - feedback.rating)}
-        </p>
-        <p>{t("visitPage.feedback.thanksBody")}</p>
-        {feedback.more_options && <p>{t("visitPage.feedback.thanksMore")}</p>}
-        <Link className="btn btn-outline" to="/propiedades">
-          {t("visitPage.feedback.viewMore")}
-        </Link>
-      </section>
-    );
-  }
-
-  const send = async (e) => {
-    e.preventDefault();
-    if (!rating) {
-      setError(t("visitPage.feedback.ratingRequired"));
-      return;
-    }
-    setSaving(true);
-    setError("");
-    try {
-      const result = await db.submitVisitFeedback(token, { rating, comment, moreOptions });
-      if (result?.ok || result?.error === "already_sent") {
-        await onDone();
-        return;
-      }
-      setError(t(["not_active", "too_early", "too_late"].includes(result?.error) ? "visitPage.feedback.closed" : "visitPage.errors.generic"));
-    } catch {
-      setError(t("visitPage.errors.generic"));
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  return (
-    <section className="card visit-page__card visit-page__feedback" aria-labelledby="visit-page-feedback">
-      <h2 id="visit-page-feedback">{t("visitPage.feedback.title")}</h2>
-      <p className="form-hint">{t("visitPage.feedback.hint")}</p>
-      <form onSubmit={send} noValidate>
-        <fieldset className="visit-page__rating">
-          <legend className="visually-hidden">{t("visitPage.feedback.title")}</legend>
-          {FEEDBACK_RATINGS.map((n) => (
-            <label key={n} className={`visit-page__star${n <= rating ? " is-on" : ""}`} title={t("visitPage.feedback.stars", { count: n })}>
-              <input type="radio" name="visit-rating" value={n} checked={rating === n} onChange={() => setRating(n)} />
-              <span aria-hidden="true">{n <= rating ? "★" : "☆"}</span>
-              <span className="visually-hidden">{t("visitPage.feedback.stars", { count: n })}</span>
-            </label>
-          ))}
-        </fieldset>
-        <div className="form-field">
-          <label htmlFor="visit-feedback-comment">{t("visitPage.feedback.commentLabel")}</label>
-          <textarea id="visit-feedback-comment" rows={3} maxLength={FEEDBACK_MAX_COMMENT} value={comment} onChange={(e) => setComment(e.target.value)} placeholder={t("visitPage.feedback.commentPlaceholder")} />
-        </div>
-        <label className="visit-page__more">
-          <input type="checkbox" checked={moreOptions} onChange={(e) => setMoreOptions(e.target.checked)} />
-          <span>
-            {t("visitPage.feedback.more")}
-            <span className="form-hint"> {t("visitPage.feedback.moreHint")}</span>
-          </span>
-        </label>
-        {error && (
-          <p className="form-error" role="alert">
-            {error}
-          </p>
-        )}
-        <button type="submit" className="btn btn-primary btn-block" disabled={saving}>
-          {saving ? <span className="spinner" /> : null}
-          {saving ? t("visitPage.feedback.sending") : t("visitPage.feedback.send")}
-        </button>
-      </form>
-    </section>
-  );
-}
-
 export default function PublicVisit() {
   const { token } = useParams();
   const { t, i18n } = useTranslation();
@@ -286,6 +201,12 @@ export default function PublicVisit() {
   const label = property ? (property.code ? `${String(property.title).trim()} (${property.code})` : String(property.title).trim()) : String(data?.titulo || "").trim();
   const address = property?.address || data?.lugar || "";
   const when = data?.fecha ? `${formatSlotDay(data.fecha, locale)} · ${formatSlotTime(data.hora, locale)}` : "";
+
+  // «Mi espacio»: queda anotada esta visita en el dispositivo (ver lib/mySpace.js).
+  useEffect(() => {
+    if (state.status === "loading" || state.status === "invalido" || state.status === "error" || !label) return;
+    rememberItem({ kind: "visit", token, title: label, detail: when });
+  }, [state.status, token, label, when]);
 
   const confirmAttendance = async () => {
     setBusy(true);
@@ -334,7 +255,7 @@ export default function PublicVisit() {
       </header>
 
       <main className="visit-page__main">
-        {status === "loading" && <p className="form-hint">{t("common.loading")}</p>}
+        {status === "loading" && <LoadingState variant="lines" />}
 
         {status === "invalido" && (
           <div className="card visit-page__notice">
@@ -373,7 +294,7 @@ export default function PublicVisit() {
                   <div>
                     <strong>{label}</strong>
                     {property.address && <p className="form-hint">📍 {property.address}</p>}
-                    <Link to={`/propiedades/${property.id}`}>{t("visitPage.viewProperty")}</Link>
+                    <Link to={propertyPath(property)}>{t("visitPage.viewProperty")}</Link>
                   </div>
                 </div>
               )}
@@ -458,13 +379,11 @@ export default function PublicVisit() {
             {isConfirmed && !isPast && panel === "reschedule" && <RescheduleForm token={token} locale={locale} onDone={handlePanelDone} onClose={() => setPanel(null)} />}
             {isConfirmed && !isPast && panel === "cancel" && <CancelForm token={token} onDone={handlePanelDone} onClose={() => setPanel(null)} />}
 
-            {(data.can_feedback || data.feedback) && <FeedbackCard token={token} feedback={data.feedback} onDone={load} />}
-
             {(isPast || status !== "confirmada") && (
               <section className="card visit-page__card">
                 <p>{t(isPast ? "visitPage.pastNote" : `visitPage.statusNote.${status}`)}</p>
                 {property && !isRequested && (
-                  <Link className="btn btn-primary" to={`/propiedades/${property.id}`}>
+                  <Link className="btn btn-primary" to={propertyPath(property)}>
                     {t("visitPage.bookAnother")}
                   </Link>
                 )}

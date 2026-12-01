@@ -8,6 +8,7 @@ import { isBackupStale } from "../../lib/backup";
 import { OPEN_STAGES } from "../../lib/prospects";
 import { activeCitas } from "../../lib/agendaCitas";
 import PendingToday from "../../components/PendingToday";
+import DashboardCharts from "../../components/DashboardCharts";
 import "./admin.css";
 
 export default function AdminDashboard() {
@@ -204,15 +205,14 @@ export default function AdminDashboard() {
           ))}
       </div>
 
+      <DashboardCharts />
+
       {(hasSection("agenda") || hasSection("propiedades") || analytics.data || advisorId != null) && (
         <div className="admin-dashboard-panels">
           {advisorId != null && (
             <div className="card admin-dashboard-panel">
               <div className="admin-dashboard-panel__header">
                 <h2>{t("admin.myVentasTitle")}</h2>
-                <Link to="/admin/mis-ventas" className="btn btn-outline btn-sm">
-                  {t("admin.myVentasMore")}
-                </Link>
               </div>
               <div className="admin-dashboard-panel__analytics-totals">
                 <div>

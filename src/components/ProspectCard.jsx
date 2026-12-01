@@ -8,7 +8,7 @@ import { prospectToCitaPrefill } from "../lib/prospectAgenda";
 import QuickReplyButton from "./QuickReplyButton";
 import ProspectContactForm from "./ProspectContactForm";
 import ProspectMatches from "./ProspectMatches";
-import { FollowChip, SelectionChip, UnattendedChip } from "./ProspectChips";
+import { FollowChip, ScoreChip, SelectionChip, SequenceBlock, UnattendedChip } from "./ProspectChips";
 
 // Tarjeta de un prospecto en el tablero de Prospectos. Lo que se hace casi
 // siempre está a la vista —mensaje rápido y llamar, que al regresar abren solos
@@ -16,8 +16,7 @@ import { FollowChip, SelectionChip, UnattendedChip } from "./ProspectChips";
 // agendar, ficha, convertir en cliente, eliminar) va tras «Más», para que en el
 // teléfono cada tarjeta ocupe poco y lo destructivo no quede junto a lo de
 // todos los días. `contact`: el estado de useProspectContact del tablero. En modo
-// «Seleccionar» (`selectable`) la tarjeta trae su casilla para las acciones en lote. `drag` ({ onStart(id), onEnd }): en computadora
-// la tarjeta se puede arrastrar a otra columna del tablero para cambiar de etapa (null = no se arrastra, como en el teléfono).
+// «Seleccionar» (`selectable`) la tarjeta trae su casilla para las acciones en lote.
 export default function ProspectCard({
   prospect: p,
   seesAll,
@@ -37,7 +36,11 @@ export default function ProspectCard({
   selected = false,
   onToggleSelect,
   selections,
-  drag = null,
+  score = null,
+  sequence = null,
+  onDragStart,
+  onDragEnd,
+  dragging = false,
 }) {
   const { t } = useTranslation();
   const [moreOpen, setMoreOpen] = useState(false);
@@ -48,19 +51,19 @@ export default function ProspectCard({
 
   return (
     <article
-      className={`card prospect-card${selected ? " is-selected" : ""}${drag ? " is-draggable" : ""}`}
-      draggable={Boolean(drag)}
+      className={`card prospect-card${selected ? " is-selected" : ""}${dragging ? " is-dragging" : ""}`}
+      // Arrastrar a otra columna cambia la etapa (solo con ratón; en el teléfono sigue el selector de «Más»).
+      draggable={Boolean(onDragStart) && !selectable && !busy}
       onDragStart={
-        drag
+        onDragStart
           ? (e) => {
               e.dataTransfer.effectAllowed = "move";
               e.dataTransfer.setData("text/plain", p.id);
-              drag.onStart(p.id);
+              onDragStart(p.id);
             }
           : undefined
       }
-      onDragEnd={drag ? drag.onEnd : undefined}
-      data-prospect={p.id}
+      onDragEnd={onDragEnd}
     >
       <div className="prospect-card__head">
         {selectable && (
@@ -99,7 +102,9 @@ export default function ProspectCard({
       </p>
       <UnattendedChip prospect={p} />
       <FollowChip prospect={p} />
+      <ScoreChip score={score} />
       <SelectionChip prospect={p} selections={selections} />
+      <SequenceBlock prospect={p} sequence={sequence} whatsappUrl={wa} propertyTitle={propertyTitle} advisorName={advisorName} onWrite={(channel) => contact.open(p, channel, true)} />
       {due && (
         <div className="prospect-postsale">
           <span className="prospect-chip prospect-chip--today">{t(`prospects.postsale.step${due.key}`, { days: due.since })}</span>

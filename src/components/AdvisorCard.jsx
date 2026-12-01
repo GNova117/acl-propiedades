@@ -1,7 +1,7 @@
-import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { whatsappDigits } from "../lib/format";
 import "./AdvisorCard.css";
+import { propertyPath } from "../lib/propertyUrl.js";
 
 // `property`: opcional — cuando la tarjeta se muestra en la ficha de una
 // propiedad (no en /nosotros, donde no aplica), precarga el WhatsApp con
@@ -10,7 +10,7 @@ import "./AdvisorCard.css";
 function buildWhatsappHref(advisor, property) {
   const number = whatsappDigits(advisor.whatsapp);
   if (!property) return `https://wa.me/${number}`;
-  const url = `${window.location.origin}/propiedades/${property.id}`;
+  const url = `${window.location.origin}${propertyPath(property)}`;
   const title = property.title.trim();
   const label = property.code ? `${title} (${property.code})` : title;
   const text = `Hola, me interesa la propiedad ${label} — ${url}`;
@@ -26,11 +26,6 @@ export default function AdvisorCard({ advisor, property }) {
       {advisor.photo_url && <img src={advisor.photo_url} alt={advisor.name} className="advisor-card__photo" loading="lazy" decoding="async" />}
       <h4>{advisor.name}</h4>
       {advisor.bio && <p className="advisor-card__bio">{advisor.bio}</p>}
-      {advisor.slug && advisor.active !== false && advisor.show_in_team !== false && (
-        <p className="advisor-card__profile">
-          <Link to={`/asesor/${advisor.slug}`}>{t("advisorPage.viewProfile")}</Link>
-        </p>
-      )}
       <div className="advisor-card__actions">
         <a href={`tel:${whatsappDigits(advisor.phone)}`} className="btn btn-outline btn-sm btn-block">
           {t("detail.call")}

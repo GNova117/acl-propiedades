@@ -5,9 +5,9 @@ import { usePendingToday } from "../lib/usePendingToday";
 import { useAuth } from "../context/AuthContext";
 import { db } from "../lib/dataStore";
 import { isSupabaseConfigured } from "../lib/supabaseClient";
-import { setAppBadge } from "../lib/appBadge";
 import { isPushSupported, getExistingSubscription, subscribeToPush, unsubscribeFromPush, subscriptionToRow } from "../lib/pushNotifications";
 import "./NotificationBell.css";
+import { notify } from "../lib/toast";
 
 // Campana del topbar del admin: mismo cálculo de "pendientes de hoy" que ya
 // se ve en el Panel principal (PendingToday), pero visible desde cualquier
@@ -35,7 +35,7 @@ export default function NotificationBell() {
 
   const togglePush = async () => {
     if (!isSupabaseConfigured) {
-      window.alert(t("admin.pushDemoUnavailable"));
+      notify(t("admin.pushDemoUnavailable"));
       return;
     }
     setPushBusy(true);
@@ -50,7 +50,7 @@ export default function NotificationBell() {
         setPushEnabled(true);
       }
     } catch (err) {
-      window.alert(err.message || t("admin.pushError"));
+      notify(err.message || t("admin.pushError"));
     } finally {
       setPushBusy(false);
     }
@@ -74,18 +74,13 @@ export default function NotificationBell() {
   const total = list.reduce((sum, item) => sum + item.count, 0);
   const hasWarn = list.some((item) => item.tone === "warn");
 
-  // El mismo número sobre el ícono de la app instalada (lib/appBadge.js). Mientras se calcula (items === null) no se toca.
-  useEffect(() => {
-    if (items) setAppBadge(total);
-  }, [items, total]);
-
   return (
     <div className="notification-bell" ref={rootRef}>
       <button
         type="button"
         className="icon-toggle notification-bell__trigger"
         onClick={() => setOpen((v) => !v)}
-        aria-label={t("admin.notifications")}
+        aria-label={total > 0 ? `${total > 99 ? "99+" : total} ${t("admin.notifications")}` : t("admin.notifications")}
         aria-expanded={open}
         title={t("admin.notifications")}
       >

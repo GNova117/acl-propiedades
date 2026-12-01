@@ -2,13 +2,15 @@ import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { db } from "../../lib/dataStore";
+import { useLiveRefresh } from "../../lib/liveUpdates";
 import { whatsappDigits } from "../../lib/format";
 import { messageToProspectFields } from "../../lib/prospects";
-import { absentAdvisorIds, todayISO } from "../../lib/absences";
 import { quickReplyTemplates } from "../../lib/messageTemplates";
 import { useAuth } from "../../context/AuthContext";
 import QuickReplyButton from "../../components/QuickReplyButton";
 import "./admin.css";
+import LoadingState from "../../components/LoadingState";
+import { confirmDialog, notify } from "../../lib/toast";
 
 const PREVIEW_LENGTH = 80;
 
@@ -51,28 +53,33 @@ export default function AdminMessages() {
   const [expandedId, setExpandedId] = useState(null);
   const [updatingId, setUpdatingId] = useState(null);
   const [deletingId, setDeletingId] = useState(null);
-  const [allAdvisors, setAllAdvisors] = useState([]);
   const [prospects, setProspects] = useState([]);
   const [promotingId, setPromotingId] = useState(null);
 
-  const load = () => {
-    setLoading(true);
+  const load = ({ silent = false } = {}) => {
+    if (!silent) setLoading(true);
     // Las propiedades vienen con sus asesores incluidos (property_advisors),
     // así que no hace falta una consulta aparte de asesores: el mensaje
     // guarda property_id y de ahí se deriva a quién le toca. Derivado, no
     // copiado: si mañana se reasigna la propiedad a otro asesor, los
     // mensajes viejos apuntan al asesor que la lleva hoy, que es a quien
     // hay que buscar para darles seguimiento.
-    // Los asesores aparte: un mensaje que llegó por la página de un asesor (message.advisor_id) es de él aunque no traiga propiedad.
-    Promise.all([db.getContactMessages(), db.getProperties({}), db.getAdvisors().catch(() => [])]).then(([messageData, propertyData, advisorData]) => {
+    Promise.all([db.getContactMessages(), db.getProperties({})]).then(([messageData, propertyData]) => {
       setMessages(messageData);
       setProperties(propertyData);
-      setAllAdvisors(advisorData);
       setLoading(false);
     });
   };
 
-  useEffect(load, []);
+  useEffect(() => {
+    load();
+  }, []);
+
+  // Un mensaje nuevo aparece en la lista sin recargar (y sin el indicador de carga).
+  const liveTick = useLiveRefresh(["contact_messages"]);
+  useEffect(() => {
+    if (liveTick > 0) load({ silent: true });
+  }, [liveTick]);
 
   // Mensajes que ya son prospecto (para no ofrecer el botón dos veces).
   useEffect(() => {
@@ -84,12 +91,10 @@ export default function AdminMessages() {
   const handleMakeProspect = async (message) => {
     setPromotingId(message.id);
     try {
-      // Los asesores ausentes hoy se saltan al asignar (lib/absences.js); sin el dato, se asigna como siempre.
-      const [timeOff, advisors] = await Promise.all([db.getAllAdvisorTimeOff().catch(() => []), db.getAdvisors().catch(() => [])]);
-      const created = await db.addProspect(messageToProspectFields(message, propertyById.get(message.property_id), { absentIds: absentAdvisorIds(timeOff, todayISO()), advisors }));
+      const created = await db.addProspect(messageToProspectFields(message, propertyById.get(message.property_id)));
       setProspects((prev) => [created, ...prev]);
     } catch (err) {
-      window.alert(err.message || t("messages.makeProspectError"));
+      notify(err.message || t("messages.makeProspectError"));
     } finally {
       setPromotingId(null);
     }
@@ -97,29 +102,19 @@ export default function AdminMessages() {
 
   const propertyById = useMemo(() => new Map(properties.map((p) => [p.id, p])), [properties]);
 
-  // A quién le toca un mensaje: los asesores de su propiedad y, si llegó por la página de un asesor, ese asesor.
-  const messageAdvisors = (message) => {
-    const fromProperty = propertyById.get(message.property_id)?.advisors || [];
-    const direct = message.advisor_id ? allAdvisors.find((a) => a.id === message.advisor_id) : null;
-    return direct && !fromProperty.some((a) => a.id === direct.id) ? [...fromProperty, direct] : fromProperty;
-  };
-
   const advisorOptions = useMemo(() => {
     const byId = new Map();
     properties.forEach((p) => (p.advisors || []).forEach((a) => byId.set(a.id, a)));
-    messages.forEach((m) => {
-      const direct = m.advisor_id ? allAdvisors.find((a) => a.id === m.advisor_id) : null;
-      if (direct) byId.set(direct.id, direct);
-    });
     return Array.from(byId.values()).sort((a, b) => a.name.localeCompare(b.name));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [properties, messages, allAdvisors]);
+  }, [properties]);
+
+  const messageAdvisors = (message) => propertyById.get(message.property_id)?.advisors || [];
 
   const filtered = useMemo(() => {
     return messages.filter((m) => {
       if (statusFilter && (m.status || "nuevo") !== statusFilter) return false;
       if (advisorFilter) {
-        const advisors = messageAdvisors(m);
+        const advisors = propertyById.get(m.property_id)?.advisors || [];
         // "Sin asesor": mensajes del formulario de Contacto (sin propiedad)
         // y propiedades que todavía no tienen a nadie asignado — son los
         // que nadie está viendo como propios, así que conviene poder
@@ -129,8 +124,7 @@ export default function AdminMessages() {
       }
       return true;
     });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [messages, statusFilter, advisorFilter, propertyById, allAdvisors]);
+  }, [messages, statusFilter, advisorFilter, propertyById]);
 
   const handleToggleStatus = async (message) => {
     const next = (message.status || "nuevo") === "nuevo" ? "atendido" : "nuevo";
@@ -139,20 +133,20 @@ export default function AdminMessages() {
       await db.updateContactMessageStatus(message.id, next);
       load();
     } catch (err) {
-      window.alert(err.message || "Error al actualizar el mensaje");
+      notify(err.message || "Error al actualizar el mensaje");
     } finally {
       setUpdatingId(null);
     }
   };
 
   const handleDelete = async (id) => {
-    if (!window.confirm(t("common.confirmDelete"))) return;
+    if (!await confirmDialog(t("common.confirmDelete"))) return;
     setDeletingId(id);
     try {
       await db.deleteContactMessage(id);
       load();
     } catch (err) {
-      window.alert(err.message || "Error al eliminar el mensaje");
+      notify(err.message || "Error al eliminar el mensaje");
     } finally {
       setDeletingId(null);
     }
@@ -163,7 +157,7 @@ export default function AdminMessages() {
       <div className="admin-header">
         <h1>{t("messages.title")}</h1>
       </div>
-      <p className="form-hint" style={{ marginTop: "-0.75rem", marginBottom: "1.25rem" }}>{t("messages.subtitle")}</p>
+      <p className="form-hint mt-n3 mb-5">{t("messages.subtitle")}</p>
 
       <div className="form-row" style={{ maxWidth: 560, marginBottom: "1.25rem" }}>
         <div className="form-field">
@@ -202,7 +196,7 @@ export default function AdminMessages() {
           </thead>
           <tbody>
             {loading ? (
-              <tr><td colSpan={8}>{t("common.loading")}</td></tr>
+              <tr><td colSpan={8}><LoadingState variant="rows" /></td></tr>
             ) : filtered.length === 0 ? (
               <tr><td colSpan={8}>{t("messages.noResults")}</td></tr>
             ) : (
@@ -215,7 +209,7 @@ export default function AdminMessages() {
                 // movió o canceló la suya. Ninguna se convierte en cita, y un aviso de cambio tampoco en prospecto.
                 // «visita_solicitud»: pidió una visita sin asesor (ya está en la Agenda de todos hasta que alguien la tome).
                 const isVisitBooking = message.channel === "visita" || message.channel === "visita_solicitud";
-                const isVisitChange = message.channel === "visita_cambio" || message.channel === "visita_opinion"; // avisos del cliente sobre una visita (cambio u opinión): ni prospecto ni cita nuevos
+                const isVisitChange = message.channel === "visita_cambio";
                 const shownText = expanded || !isLong ? message.message : `${message.message.slice(0, PREVIEW_LENGTH)}…`;
 
                 return (
@@ -223,7 +217,7 @@ export default function AdminMessages() {
                     <td>{new Date(message.created_at).toLocaleDateString("es-MX", { day: "2-digit", month: "short", year: "numeric" })}</td>
                     <td>
                       {message.name}
-                      {["whatsapp", "simulador", "estimacion", "comparador", "alerta", "guia", "visita", "visita_cambio", "visita_opinion", "visita_solicitud", "asesor"].includes(message.channel) && <span className="form-hint" style={{ display: "block", margin: 0 }}>{t(`messages.via_${message.channel}`)}</span>}
+                      {["whatsapp", "simulador", "estimacion", "comparador", "alerta", "guia", "visita", "visita_cambio", "visita_solicitud"].includes(message.channel) && <span className="form-hint d-block m-0">{t(`messages.via_${message.channel}`)}</span>}
                     </td>
                     <td>{message.phone || "—"}</td>
                     <td>{message.email || "—"}</td>
@@ -252,7 +246,7 @@ export default function AdminMessages() {
                           <>
                             {property.code ? `${property.code} · ` : ""}
                             {property.title}
-                            <span className="form-hint" style={{ display: "block", margin: 0 }}>
+                            <span className="form-hint d-block m-0">
                               {advisors.length > 0 ? advisors.map((a) => a.name).join(", ") : t("messages.noAdvisor")}
                             </span>
                           </>

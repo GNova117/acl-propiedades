@@ -8,42 +8,34 @@ import { FOLLOWUP_OPTIONS, PROSPECT_STAGES, firstStageWithProspects, followUpSta
 import { applyBulk, followupDate } from "../../lib/prospectBulk";
 import { convertProspectToClient } from "../../lib/prospectActions";
 import { matchingProperties } from "../../lib/prospectMatch";
+import { prospectScore, sortByScore } from "../../lib/prospectScore";
+import { contactCounts, sequenceState } from "../../lib/prospectSequence";
+import { openedSelection } from "../../lib/selections";
 import { useProspectContact } from "../../lib/useProspectContact";
 import { peek } from "../../lib/dataCache";
 import { queries } from "../../lib/queries";
 import { useQuery } from "../../lib/useQuery";
 import ProspectCard from "../../components/ProspectCard";
-import ProspectProfile from "../../components/ProspectProfile";
-import ProspectTimeline from "../../components/ProspectTimeline";
-import { FollowChip, UnattendedChip } from "../../components/ProspectChips";
-import { dropAction, edgeScrollDelta, resolveSelected, splitOrder } from "../../lib/prospectBoard";
-import { useMediaQuery } from "../../lib/useMediaQuery";
 import ProspectImportModal from "../../components/ProspectImportModal";
 import "./admin.css";
+import SavedViews from "../../components/SavedViews";
 import "./AdminProspects.css";
+import { confirmDialog, notify, undoableDelete } from "../../lib/toast";
 
 // Embudo de prospectos por etapas. RLS recorta del lado de Supabase: un asesor
 // con login vinculado ve solo los suyos; un correo sin asesor vinculado ve todos
 // y puede filtrar por asesor. En pantalla ancha cada etapa es una columna; en el
 // teléfono se ve una etapa a la vez, con pestañas arriba (cada una con su
-// contador). Cambiar de etapa es un selector en la tarjeta (funciona igual con
-// el dedo en el celular); en computadora además se puede arrastrar la tarjeta a otra
-// columna (lib/prospectBoard.js) y, en pantalla ancha, la «vista dividida» deja la lista a
-// la izquierda y la ficha del elegido a la derecha, sin ir y volver.
+// contador). Cambiar de etapa es un selector en la tarjeta (sin arrastrar:
+// funciona igual con el dedo en el celular).
 
+// Lo que guarda una vista de Prospectos (lib/savedViews.js).
+const PROSPECT_VIEW_SCHEMA = { query: "string", advisorFilter: "string", overdueOnly: "boolean", unattendedOnly: "boolean", forgottenOnly: "boolean", hotOnly: "boolean", sequenceOnly: "boolean", sortBy: "string" };
 const NONE = [];
 
 const normalize = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
 
 const NO_ADVISOR = "__none__"; // valor del filtro «Sin asesor»
-const SPLIT_KEY = "acl_prospects_split";
-const readSplit = () => {
-  try {
-    return localStorage.getItem(SPLIT_KEY) === "1";
-  } catch {
-    return false;
-  }
-};
 
 export default function AdminProspects() {
   const { t } = useTranslation();
@@ -60,6 +52,7 @@ export default function AdminProspects() {
   const visitsQ = useQuery(queries.visits, { enabled: canImport });
   const historyQ = useQuery(queries.stageHistory);
   const selectionsQ = useQuery(queries.selections);
+  const contactLogQ = useQuery(queries.contactLog);
   const prospects = prospectsQ.data ?? NONE;
   const advisors = advisorsQ.data ?? NONE;
   const properties = propertiesQ.data ?? NONE;
@@ -71,26 +64,6 @@ export default function AdminProspects() {
   const setProspects = prospectsQ.mutate;
   const [busyId, setBusyId] = useState(null);
   const [importing, setImporting] = useState(false);
-
-  // Computadora: arrastrar tarjetas entre columnas (solo con ratón: con el dedo arrastrar es deslizar la pantalla) y vista dividida
-  // (solo en pantalla ancha; la preferencia se recuerda en este dispositivo).
-  const finePointer = useMediaQuery("(hover: hover) and (pointer: fine)");
-  const wide = useMediaQuery("(min-width: 1100px)");
-  const [splitPref, setSplitPref] = useState(readSplit);
-  const [pickedId, setPickedId] = useState(null);
-  const [splitKey, setSplitKey] = useState(0);
-  const [dragId, setDragId] = useState(null);
-  const [overStage, setOverStage] = useState(null);
-  const splitActive = splitPref && wide;
-  const toggleSplit = () => {
-    const next = !splitPref;
-    setSplitPref(next);
-    try {
-      localStorage.setItem(SPLIT_KEY, next ? "1" : "0");
-    } catch {
-      /* sin almacenamiento: la vista dividida se recuerda solo mientras esta pantalla siga abierta */
-    }
-  };
   const [pasteOpen, setPasteOpen] = useState(false); // «Pegar o importar lista»
   const [query, setQuery] = useState("");
   // Equipo hoy (la oficina) llega aquí ya filtrado: ?asesor=<id>|ninguno&filtro=vencidos|sin-atender|olvidados&seleccionar=1.
@@ -100,6 +73,13 @@ export default function AdminProspects() {
   const [overdueOnly, setOverdueOnly] = useState(filtro === "vencidos");
   const [unattendedOnly, setUnattendedOnly] = useState(filtro === "sin-atender");
   const [forgottenOnly, setForgottenOnly] = useState(filtro === "olvidados");
+  // Calificación (caliente/tibio/frío) y secuencia de seguimiento sugerida: ver lib/prospectScore.js y lib/prospectSequence.js.
+  const [hotOnly, setHotOnly] = useState(filtro === "calientes");
+  const [sequenceOnly, setSequenceOnly] = useState(filtro === "secuencia");
+  const [sortBy, setSortBy] = useState("recent"); // recent | temperature
+  // Arrastrar una tarjeta a otra columna cambia su etapa.
+  const [dragId, setDragId] = useState(null);
+  const [dropStage, setDropStage] = useState(null);
   // Etapa visible en el teléfono (en pantalla ancha se ven todas). Abre en la primera
   // etapa abierta que tenga prospectos: con la lista ya en el caché, desde el primer pintado.
   const cachedProspects = peek(queries.prospects.key);
@@ -140,6 +120,21 @@ export default function AdminProspects() {
   // Propiedades disponibles que encajan con lo que busca cada prospecto abierto.
   const matchesByProspect = useMemo(() => new Map(prospects.map((p) => [p.id, matchingProperties(p, properties)])), [prospects, properties]);
 
+  const scores = useMemo(() => {
+    const now = new Date();
+    return new Map(
+      prospects.map((p) => [
+        p.id,
+        prospectScore(p, { now, matchCount: (matchesByProspect.get(p.id) || []).length, selectionOpenedAt: openedSelection(p, selectionsQ.data || [], now)?.last_opened_at || null }),
+      ])
+    );
+  }, [prospects, matchesByProspect, selectionsQ.data]);
+  const counts = useMemo(() => contactCounts(contactLogQ.data), [contactLogQ.data]);
+  const sequences = useMemo(() => {
+    const now = new Date();
+    return new Map(prospects.map((p) => [p.id, sequenceState(p, { contactCount: counts.get(p.id) || 0, now })]));
+  }, [prospects, counts]);
+
   const activeAdvisorIds = useMemo(() => new Set(advisors.filter((a) => a.active !== false).map((a) => a.id)), [advisors]);
   const filtered = useMemo(() => {
     const q = normalize(query);
@@ -149,16 +144,13 @@ export default function AdminProspects() {
       if (overdueOnly && followUpState(p) !== "overdue") return false;
       if (unattendedOnly && !unattendedState(p)) return false;
       if (forgottenOnly && !isForgotten(p)) return false;
+      if (hotOnly && scores.get(p.id)?.level !== "hot") return false;
+      if (sequenceOnly && sequences.get(p.id)?.state !== "due") return false;
       if (!q) return true;
       return [p.name, p.phone, p.email, p.looking_for, propertyTitle(p.property_id)].some((v) => normalize(v).includes(q));
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [prospects, query, advisorFilter, overdueOnly, unattendedOnly, forgottenOnly, activeAdvisorIds, properties]);
-
-  // Vista dividida: la lista compacta (con los mismos filtros) y el prospecto que muestra la ficha.
-  const ordered = useMemo(() => (splitActive ? splitOrder(filtered) : NONE), [splitActive, filtered]);
-  const selectedProspect = splitActive ? resolveSelected(ordered, pickedId) : null;
-  const canDrag = finePointer && !selecting && !splitActive;
+  }, [prospects, query, advisorFilter, overdueOnly, unattendedOnly, forgottenOnly, hotOnly, sequenceOnly, scores, sequences, activeAdvisorIds, properties]);
 
   // Si se llegó con filtros en la dirección (Equipo hoy), en el teléfono el tablero abre en la primera etapa que tenga algo de lo filtrado.
   const filtersFromUrl = useRef(Boolean(params.get("asesor") || params.get("filtro")));
@@ -188,28 +180,10 @@ export default function AdminProspects() {
       const updated = await db.updateProspect(prospect.id, fields);
       setProspects((prev) => prev.map((p) => (p.id === prospect.id ? updated : p)));
     } catch (err) {
-      window.alert(err.message || t("prospects.saveError"));
+      notify(err.message || t("prospects.saveError"));
     } finally {
       setBusyId(null);
     }
-  };
-
-  // Soltar la tarjeta que se arrastra sobre una columna: cambia de etapa (mandarla a «perdido» pide confirmación).
-  const dropOn = (stage) => {
-    const prospect = prospects.find((p) => p.id === dragId);
-    setDragId(null);
-    setOverStage(null);
-    const action = dropAction(prospect, stage);
-    if (!action) return;
-    if (!action.confirm) {
-      patch(prospect, action.fields);
-      return;
-    }
-    // La confirmación sale después de que termine el «soltar»: un aviso bloqueante dentro del evento deja a medias el arrastre en
-    // algunos navegadores.
-    setTimeout(() => {
-      if (window.confirm(t("prospects.drag.lostConfirm", { name: prospect.name }))) patch(prospect, action.fields);
-    }, 0);
   };
 
   // Posventa: marca el paso (30 días / 6 meses) como atendido.
@@ -221,17 +195,27 @@ export default function AdminProspects() {
     return patch(prospect, { stage, ...(stage === "perdido" ? {} : { lost_reason: null }) });
   };
 
-  const handleDelete = async (prospect) => {
-    if (!window.confirm(t("prospects.confirmDelete", { name: prospect.name }))) return;
-    setBusyId(prospect.id);
-    try {
-      await db.deleteProspect(prospect.id);
-      setProspects((prev) => prev.filter((p) => p.id !== prospect.id));
-    } catch (err) {
-      window.alert(err.message || t("prospects.deleteError"));
-    } finally {
-      setBusyId(null);
-    }
+  // Soltar una tarjeta en una columna: cambia su etapa (si es otra) igual que el selector de la tarjeta.
+  const handleDrop = (stage) => {
+    const dragged = prospects.find((p) => p.id === dragId);
+    setDragId(null);
+    setDropStage(null);
+    if (dragged && dragged.stage !== stage) changeStage(dragged, stage);
+  };
+
+  // Eliminar con «Deshacer»: el prospecto sale de la pantalla al instante y se borra de verdad a los pocos segundos; con
+  // «Deshacer» vuelve tal cual. (Si la persona sale de la página antes, se borra en ese momento: ver lib/toast.js.)
+  const handleDelete = (prospect) => {
+    setProspects((prev) => prev.filter((p) => p.id !== prospect.id));
+    undoableDelete(t("prospects.deletedUndo", { name: prospect.name }), {
+      undoLabel: t("toast.undo"),
+      commit: () => db.deleteProspect(prospect.id),
+      onUndo: () => setProspects((prev) => (prev.some((p) => p.id === prospect.id) ? prev : [prospect, ...prev])),
+      onError: (err) => {
+        setProspects((prev) => (prev.some((p) => p.id === prospect.id) ? prev : [prospect, ...prev]));
+        notify(err?.message || t("prospects.deleteError"));
+      },
+    });
   };
 
   // Convierte al prospecto en cliente (comprador por omisión; el tipo se puede
@@ -241,10 +225,10 @@ export default function AdminProspects() {
   const handleConvert = async (prospect) => {
     setBusyId(prospect.id);
     try {
-      const clientId = await convertProspectToClient(db, prospect, (existing) => window.confirm(t("prospects.convertExisting", { name: existing.name })));
+      const clientId = await convertProspectToClient(db, prospect, async (existing) => await confirmDialog(t("prospects.convertExisting", { name: existing.name })));
       if (clientId) navigate(`/admin/clientes/${clientId}`);
     } catch (err) {
-      window.alert(err.message || t("prospects.convertError"));
+      notify(err.message || t("prospects.convertError"));
     } finally {
       setBusyId(null);
     }
@@ -307,7 +291,7 @@ export default function AdminProspects() {
       const created = await db.addProspects(importable.map(visitToProspectFields));
       setProspects((prev) => [...created, ...prev]);
     } catch (err) {
-      window.alert(err.message || t("prospects.importError"));
+      notify(err.message || t("prospects.importError"));
     } finally {
       setImporting(false);
     }
@@ -324,12 +308,7 @@ export default function AdminProspects() {
           <Link to="/admin/prospectos/nuevo" className="btn btn-primary">
             {t("prospects.new")}
           </Link>
-          {wide && (
-            <button type="button" className={`btn btn-outline${splitActive ? " is-active" : ""}`} onClick={toggleSplit} aria-pressed={splitActive}>
-              {splitActive ? t("prospects.split.off") : t("prospects.split.on")}
-            </button>
-          )}
-          <button type="button" className={`btn btn-outline${selecting ? " is-active" : ""}`} onClick={toggleSelecting} aria-pressed={selecting} disabled={splitActive}>
+          <button type="button" className={`btn btn-outline${selecting ? " is-active" : ""}`} onClick={toggleSelecting} aria-pressed={selecting}>
             {selecting ? t("prospects.bulk.exit") : t("prospects.bulk.select")}
           </button>
           <button type="button" className="btn btn-outline" onClick={() => setPasteOpen(true)}>
@@ -346,6 +325,23 @@ export default function AdminProspects() {
           </button>
         </div>
       </div>
+
+      <SavedViews
+        list="prospectos"
+        schema={PROSPECT_VIEW_SCHEMA}
+        defaults={{ sortBy: "recent" }}
+        current={{ query, advisorFilter, overdueOnly, unattendedOnly, forgottenOnly, hotOnly, sequenceOnly, sortBy }}
+        onApply={(f) => {
+          setQuery(f.query ?? "");
+          setAdvisorFilter(seesAll ? f.advisorFilter ?? "" : "");
+          setOverdueOnly(Boolean(f.overdueOnly));
+          setUnattendedOnly(Boolean(f.unattendedOnly));
+          setForgottenOnly(Boolean(f.forgottenOnly));
+          setHotOnly(Boolean(f.hotOnly));
+          setSequenceOnly(Boolean(f.sequenceOnly));
+          setSortBy(f.sortBy === "temperature" ? "temperature" : "recent");
+        }}
+      />
 
       <div className="prospect-filters">
         <input
@@ -378,62 +374,26 @@ export default function AdminProspects() {
           <input type="checkbox" checked={forgottenOnly} onChange={(e) => setForgottenOnly(e.target.checked)} />
           {t("prospects.forgottenOnly")}
         </label>
+        <label className="prospect-filters__check">
+          <input type="checkbox" checked={hotOnly} onChange={(e) => setHotOnly(e.target.checked)} />
+          {t("prospectScore.hotOnly")}
+        </label>
+        <label className="prospect-filters__check">
+          <input type="checkbox" checked={sequenceOnly} onChange={(e) => setSequenceOnly(e.target.checked)} />
+          {t("sequence.dueOnly")}
+        </label>
+        <select value={sortBy} onChange={(e) => setSortBy(e.target.value)} aria-label={t("prospectScore.sortLabel")}>
+          <option value="recent">{t("prospectScore.sortRecent")}</option>
+          <option value="temperature">{t("prospectScore.sortTemperature")}</option>
+        </select>
       </div>
+      <p className="form-hint prospect-board-hint">{t("prospects.dragHint")}</p>
 
       {loadError && <p className="form-error">{loadError}</p>}
       {loading ? (
         <p className="form-hint">…</p>
       ) : (
         <>
-          {splitActive ? (
-            <div className="prospect-split">
-              <ul className="prospect-split__list" aria-label={t("prospects.split.list")}>
-                {ordered.length === 0 && <li className="form-hint">{t("prospects.split.noResults")}</li>}
-                {ordered.map((p) => (
-                  <li key={p.id}>
-                    <button
-                      type="button"
-                      className={`prospect-row prospect-row--${p.stage}${p.id === selectedProspect?.id ? " is-selected" : ""}`}
-                      aria-pressed={p.id === selectedProspect?.id}
-                      onClick={() => setPickedId(p.id)}
-                      data-prospect={p.id}
-                    >
-                      <span className="prospect-row__name">{p.name}</span>
-                      <span className="prospect-chip">{t(`prospects.stages.${p.stage}`)}</span>
-                      <span className="prospect-row__chips">
-                        <UnattendedChip prospect={p} />
-                        <FollowChip prospect={p} />
-                      </span>
-                      {seesAll && advisorName(p.advisor_id) && <span className="form-hint prospect-row__advisor">{advisorName(p.advisor_id)}</span>}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-              <div className="prospect-split__detail">
-                {selectedProspect ? (
-                  <>
-                    <ProspectProfile
-                      key={selectedProspect.id}
-                      prospect={selectedProspect}
-                      properties={properties}
-                      advisors={advisors}
-                      onUpdated={(updated) => {
-                        setProspects((prev) => prev.map((x) => (x.id === updated.id ? updated : x)));
-                        setSplitKey((k) => k + 1);
-                      }}
-                    />
-                    <ProspectTimeline prospect={selectedProspect} properties={properties} refreshKey={splitKey} />
-                    <p>
-                      <Link to={`/admin/prospectos/${selectedProspect.id}`}>{t("prospects.split.openFull")}</Link>
-                    </p>
-                  </>
-                ) : (
-                  <p className="card prospect-split__empty">{t("prospects.split.empty")}</p>
-                )}
-              </div>
-            </div>
-          ) : (
-            <>
           {/* Solo en el teléfono: una etapa a la vez en vez de seis columnas apiladas. */}
           <div className="prospect-tabs" role="group" aria-label={t("prospects.tabs.label")}>
             {PROSPECT_STAGES.map((stage) => (
@@ -450,30 +410,28 @@ export default function AdminProspects() {
             ))}
           </div>
 
-          {canDrag && !loading && filtered.length > 0 && <p className="form-hint prospect-drag-hint">{t("prospects.drag.hint")}</p>}
-          <div
-            className="prospect-board"
-            onDragOver={
-              dragId
-                ? (e) => {
-                    // El tablero se desliza de lado donde no caben las seis columnas: cerca del borde, corre solo.
-                    const board = e.currentTarget;
-                    board.scrollLeft += edgeScrollDelta(board.getBoundingClientRect(), e.clientX);
-                  }
-                : undefined
-            }
-          >
+          <div className="prospect-board" tabIndex={0} role="region" aria-label={t("prospects.boardLabel")}>
             {PROSPECT_STAGES.map((stage) => {
-              const items = filtered.filter((p) => p.stage === stage);
+              const inStage = filtered.filter((p) => p.stage === stage);
+              const items = sortBy === "temperature" ? sortByScore(inStage, (p) => scores.get(p.id)) : inStage;
               return (
                 <section
                   key={stage}
-                  className={`prospect-col prospect-col--${stage}${stage === activeStage ? " is-active" : ""}${dragId && overStage === stage ? " is-drop" : ""}`}
+                  className={`prospect-col prospect-col--${stage}${stage === activeStage ? " is-active" : ""}${dragId && dropStage === stage ? " is-drop-target" : ""}`}
                   aria-label={t(`prospects.stages.${stage}`)}
-                  data-stage={stage}
-                  onDragOver={dragId ? (e) => { e.preventDefault(); e.dataTransfer.dropEffect = "move"; if (overStage !== stage) setOverStage(stage); } : undefined}
-                  onDragLeave={dragId ? (e) => { if (!e.currentTarget.contains(e.relatedTarget) && overStage === stage) setOverStage(null); } : undefined}
-                  onDrop={dragId ? (e) => { e.preventDefault(); dropOn(stage); } : undefined}
+                  onDragOver={(e) => {
+                    if (!dragId) return;
+                    e.preventDefault();
+                    if (dropStage !== stage) setDropStage(stage);
+                  }}
+                  onDragLeave={(e) => {
+                    // Solo cuando el cursor sale de la columna, no al pasar sobre sus tarjetas.
+                    if (!e.currentTarget.contains(e.relatedTarget)) setDropStage((current) => (current === stage ? null : current));
+                  }}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    handleDrop(stage);
+                  }}
                 >
                   <h2 className="prospect-col__title">
                     {t(`prospects.stages.${stage}`)}
@@ -507,16 +465,20 @@ export default function AdminProspects() {
                       selected={selected.has(p.id)}
                       onToggleSelect={toggleOne}
                       selections={selectionsQ.data}
-                      drag={canDrag && busyId !== p.id ? { onStart: setDragId, onEnd: () => { setDragId(null); setOverStage(null); } } : null}
+                      score={scores.get(p.id)}
+                      sequence={sequences.get(p.id)}
+                      onDragStart={(id) => setDragId(id)}
+                      onDragEnd={() => {
+                        setDragId(null);
+                        setDropStage(null);
+                      }}
+                      dragging={dragId === p.id}
                     />
                   ))}
                 </section>
               );
             })}
           </div>
-
-            </>
-          )}
 
           {selecting && (
             <div className="prospect-bulk" role="region" aria-label={t("prospects.bulk.label")}>
