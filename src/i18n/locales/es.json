@@ -5083,5 +5083,25 @@
       "save": "No se pudo guardar la ausencia.",
       "load": "No se pudieron cargar las ausencias."
     }
+  },
+  "advisorList": {
+    "short": {
+      "openProspects": "Abiertos",
+      "unattended": "Sin atender",
+      "overdue": "Vencidos",
+      "properties": "Propiedades",
+      "visitsMonth": "Visitas mes",
+      "agendaToday": "Citas hoy"
+    },
+    "totals": "Totales del equipo",
+    "note": "Prospectos, citas y visitas los ve la oficina según su rol. Las metas mensuales no salen aquí: cada asesor ve solo la suya.",
+    "cols": {
+      "openProspects": "Prospectos abiertos",
+      "unattended": "Sin atender",
+      "overdue": "Seguimientos vencidos",
+      "properties": "Propiedades disponibles",
+      "visitsMonth": "Visitas del mes",
+      "agendaToday": "Citas que le quedan hoy"
+    }
   }
 }

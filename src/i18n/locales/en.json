@@ -5083,5 +5083,25 @@
       "save": "The time off couldn't be saved.",
       "load": "The time off couldn't be loaded."
     }
+  },
+  "advisorList": {
+    "short": {
+      "openProspects": "Open",
+      "unattended": "Unattended",
+      "overdue": "Overdue",
+      "properties": "Properties",
+      "visitsMonth": "Visits/mo.",
+      "agendaToday": "Appts today"
+    },
+    "totals": "Team totals",
+    "note": "Prospects, appointments and visits are shown to the office according to its role. Monthly goals aren't shown here: each advisor sees only their own.",
+    "cols": {
+      "openProspects": "Open prospects",
+      "unattended": "Unattended",
+      "overdue": "Overdue follow-ups",
+      "properties": "Available properties",
+      "visitsMonth": "Visits this month",
+      "agendaToday": "Appointments left today"
+    }
   }
 }
