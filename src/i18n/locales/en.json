@@ -381,6 +381,7 @@
   },
   "messages": {
     "via_alerta": "Asked for WhatsApp alerts",
+    "via_asesor": "Advisor page",
     "via_comparador": "From the credit comparison",
     "via_whatsapp": "From WhatsApp",
     "via_simulador": "From the credit simulator",
@@ -5005,5 +5006,56 @@
       "rateLimited": "You sent several reports in a row. Please try again in a while.",
       "generic": "The report could not be sent. Please try again."
     }
+  },
+  "advisorPage": {
+    "defaultRole": "Real estate advisor",
+    "seoDescription": "Meet {{name}}, an ACL Propiedades advisor: available properties and how to get in touch.",
+    "viewProfile": "View profile",
+    "whatsapp": "WhatsApp",
+    "call": "Call",
+    "email": "Email",
+    "saveContact": "Save contact",
+    "share": "Share",
+    "copied": "Link copied",
+    "copyManual": "Copy the link:",
+    "propertiesTitle": "{{name}}'s properties",
+    "noProperties": "There are no properties listed under this name right now. Send a message and they'll help you find the right one.",
+    "viewAll": "See all properties",
+    "seeTeam": "See the team",
+    "notFoundTitle": "We couldn't find this page",
+    "notFoundBody": "The link may be misspelled or the person is no longer on the team.",
+    "errorTitle": "We couldn't load the page",
+    "errorBody": "Try again in a moment.",
+    "form": {
+      "title": "Message {{name}}",
+      "name": "Your name",
+      "phone": "Your phone",
+      "message": "How can they help?",
+      "messagePlaceholder": "I'm looking for a house in Torreón up to $1,800,000…",
+      "send": "Send message",
+      "sending": "Sending…",
+      "required": "This field is required.",
+      "invalidPhone": "Enter a 10-digit phone number.",
+      "success": "Done! {{name}} received your message and will contact you soon.",
+      "another": "Send another message",
+      "rateLimited": "You just sent a message. Wait a minute before sending another.",
+      "error": "The message couldn't be sent. Try again."
+    }
+  },
+  "advisorShare": {
+    "title": "Your digital card",
+    "intro": "Your public page with your photo, details and properties. Visitors can message you, call you or save your contact, and what they write reaches you. Send it on WhatsApp or put the QR on your business card or signature.",
+    "unavailable": "Your link will be available once the advisor page is enabled in the database.",
+    "link": "Your link",
+    "copy": "Copy link",
+    "copied": "Copied",
+    "copyManual": "Copy the link:",
+    "whatsapp": "Send on WhatsApp",
+    "share": "Share…",
+    "view": "View my page",
+    "noWhatsapp": "Add your WhatsApp or phone in your profile so the WhatsApp button on your page works.",
+    "downloadQr": "Download QR",
+    "qrLabel": "QR code of your digital card",
+    "qrError": "The QR image couldn't be generated."
   }
 }

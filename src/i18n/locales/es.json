@@ -381,6 +381,7 @@
   },
   "messages": {
     "via_alerta": "Pidió avisos por WhatsApp",
+    "via_asesor": "Página de un asesor",
     "via_comparador": "Desde el comparador de créditos",
     "via_whatsapp": "Desde WhatsApp",
     "via_simulador": "Desde el simulador de crédito",
@@ -5005,5 +5006,56 @@
       "rateLimited": "Ya mandaste varios reportes seguidos. Inténtalo de nuevo en un rato.",
       "generic": "No se pudo enviar el reporte. Inténtalo de nuevo."
     }
+  },
+  "advisorPage": {
+    "defaultRole": "Asesor inmobiliario",
+    "seoDescription": "Conoce a {{name}}, asesor de ACL Propiedades: sus propiedades disponibles y cómo contactarle.",
+    "viewProfile": "Ver perfil",
+    "whatsapp": "WhatsApp",
+    "call": "Llamar",
+    "email": "Correo",
+    "saveContact": "Guardar contacto",
+    "share": "Compartir",
+    "copied": "Enlace copiado",
+    "copyManual": "Copia el enlace:",
+    "propertiesTitle": "Propiedades de {{name}}",
+    "noProperties": "Por ahora no hay propiedades publicadas a su nombre. Escríbele y te ayuda a encontrar la ideal.",
+    "viewAll": "Ver todas las propiedades",
+    "seeTeam": "Ver al equipo",
+    "notFoundTitle": "No encontramos esta página",
+    "notFoundBody": "El enlace puede estar mal escrito o la persona ya no está en el equipo.",
+    "errorTitle": "No pudimos cargar la página",
+    "errorBody": "Intenta de nuevo en un momento.",
+    "form": {
+      "title": "Escríbele a {{name}}",
+      "name": "Tu nombre",
+      "phone": "Tu teléfono",
+      "message": "¿En qué te ayuda?",
+      "messagePlaceholder": "Busco una casa en Torreón de hasta $1,800,000…",
+      "send": "Enviar mensaje",
+      "sending": "Enviando…",
+      "required": "Este campo es obligatorio.",
+      "invalidPhone": "Escribe un teléfono de 10 dígitos.",
+      "success": "¡Listo! {{name}} recibió tu mensaje y te contactará pronto.",
+      "another": "Enviar otro mensaje",
+      "rateLimited": "Ya enviaste un mensaje hace un momento. Espera un minuto para mandar otro.",
+      "error": "No se pudo enviar el mensaje. Intenta de nuevo."
+    }
+  },
+  "advisorShare": {
+    "title": "Tu tarjeta digital",
+    "intro": "Tu página pública con tu foto, tus datos y tus propiedades. Quien entre puede escribirte, llamarte o guardar tu contacto, y lo que te escriba llega a ti. Mándala por WhatsApp o pon el QR en tu tarjeta o firma.",
+    "unavailable": "Tu enlace estará disponible en cuanto se active la página del asesor en la base de datos.",
+    "link": "Tu enlace",
+    "copy": "Copiar enlace",
+    "copied": "Copiado",
+    "copyManual": "Copia el enlace:",
+    "whatsapp": "Mandar por WhatsApp",
+    "share": "Compartir…",
+    "view": "Ver mi página",
+    "noWhatsapp": "Agrega tu WhatsApp o teléfono en tu perfil para que el botón de WhatsApp de tu página funcione.",
+    "downloadQr": "Descargar QR",
+    "qrLabel": "Código QR de tu tarjeta digital",
+    "qrError": "No se pudo generar la imagen del QR."
   }
 }

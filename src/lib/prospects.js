@@ -144,7 +144,7 @@ export function messageToProspectFields(message, property) {
     email: message.email || null,
     source: ["whatsapp", "simulador", "estimacion", "comparador", "alerta"].includes(message.channel) ? message.channel : "sitio",
     stage: "nuevo",
-    advisor_id: advisors.length > 0 ? advisors[0].id : null,
+    advisor_id: message.advisor_id || (advisors.length > 0 ? advisors[0].id : null),
     property_id: message.property_id || null,
     message_id: message.id,
     looking_for: null,

@@ -4,6 +4,7 @@ import { db } from "../../lib/dataStore";
 import { whatsappDigits } from "../../lib/format";
 import { useAuth } from "../../context/AuthContext";
 import VisitScheduleEditor from "../../components/VisitScheduleEditor";
+import AdvisorShareCard from "../../components/AdvisorShareCard";
 import "./admin.css";
 import LoadingState from "../../components/LoadingState";
 import { notify } from "../../lib/toast";
@@ -24,6 +25,7 @@ export default function AdminMyProfile() {
   const { advisorId, hasSection } = useAuth();
 
   const [form, setForm] = useState(EMPTY);
+  const [advisor, setAdvisor] = useState(null);
   const [existingPhoto, setExistingPhoto] = useState("");
   const [photoFile, setPhotoFile] = useState(null);
   const [preview, setPreview] = useState("");
@@ -39,6 +41,7 @@ export default function AdminMyProfile() {
       return;
     }
     db.getAdvisorById(advisorId).then((advisor) => {
+      setAdvisor(advisor);
       if (!advisor) {
         setNotFound(true);
         setLoading(false);
@@ -110,6 +113,8 @@ export default function AdminMyProfile() {
       <div className="admin-header">
         <h1>Mi perfil</h1>
       </div>
+
+      {advisor && <AdvisorShareCard advisor={advisor} />}
 
       <form className="card admin-form" onSubmit={handleSubmit} noValidate>
         <div className="form-field">

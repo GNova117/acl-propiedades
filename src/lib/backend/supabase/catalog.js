@@ -2,6 +2,7 @@
 // un método puede llamar a los de otros módulos como siempre.
 import { supabase } from "../../supabaseClient";
 import { slugify } from "../../format";
+import { SLUG_PATTERN } from "../../advisorPage";
 import { uploadFiles, discardUploads } from "./shared.js";
 
 export const catalogMethods = {
@@ -22,6 +23,13 @@ export const catalogMethods = {
 
   async getAdvisorById(id) {
     const { data, error } = await supabase.from("advisors").select("*").eq("id", id).maybeSingle();
+    if (error) throw error;
+    return data;
+  },
+
+  async getAdvisorBySlug(slug) {
+    if (!SLUG_PATTERN.test(String(slug || ""))) return null;
+    const { data, error } = await supabase.from("advisors").select("*").eq("slug", slug).maybeSingle();
     if (error) throw error;
     return data;
   },

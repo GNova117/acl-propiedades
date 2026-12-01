@@ -41,10 +41,12 @@ export function AuthProvider({ children }) {
       return;
     }
     if (!isSupabaseConfigured) {
-      // Modo demo: siempre "ve todas las agendas" (sin asesor vinculado),
-      // igual que el resto de secciones se tratan como administrador aquí.
+      // Modo demo: el resto de secciones se tratan como administrador, y "ve todas las agendas"
+      // salvo que el correo tenga un asesor vinculado en los accesos guardados del demo (Roles → Accesos): así se puede
+      // probar el panel como asesor (Mi perfil, Mi mes…). No filtra datos: el demo no tiene RLS.
       setRole(DEMO_ROLE);
-      setAdvisorId(null);
+      const linked = await db.getMyAccess(email).catch(() => null);
+      setAdvisorId(linked?.advisor_id || null);
       return;
     }
     const access = await resolveAccess(db, email);

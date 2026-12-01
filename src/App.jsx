@@ -28,6 +28,7 @@ import LoadingState from "./components/LoadingState";
 import { installConversionClicks } from "./lib/conversions";
 const Properties = lazy(() => import("./pages/Properties"));
 const PropertyDetail = lazy(() => import("./pages/PropertyDetail"));
+const AdvisorPage = lazy(() => import("./pages/AdvisorPage"));
 const ZoneLanding = lazy(() => import("./pages/ZoneLanding"));
 const Development = lazy(() => import("./pages/Development"));
 const Calculator = lazy(() => import("./pages/Calculator"));
@@ -195,6 +196,7 @@ export default function App() {
       <Route path="/propiedades/zona/:zoneSlug" element={<PublicLayout><ZoneLanding /></PublicLayout>} />
       <Route path="/propiedades/zona/:zoneSlug/:colonySlug" element={<PublicLayout><ZoneLanding /></PublicLayout>} />
       <Route path="/propiedades/:id" element={<PublicLayout><PropertyDetail /></PublicLayout>} />
+      <Route path="/asesor/:slug" element={<PublicLayout><AdvisorPage /></PublicLayout>} />
       <Route path="/desarrollos/:slug" element={<PublicLayout><Development /></PublicLayout>} />
       <Route
         path="/naves-industriales"

@@ -53,6 +53,7 @@ export default function AdminMessages() {
   const [expandedId, setExpandedId] = useState(null);
   const [updatingId, setUpdatingId] = useState(null);
   const [deletingId, setDeletingId] = useState(null);
+  const [allAdvisors, setAllAdvisors] = useState([]);
   const [prospects, setProspects] = useState([]);
   const [promotingId, setPromotingId] = useState(null);
 
@@ -64,9 +65,11 @@ export default function AdminMessages() {
     // copiado: si mañana se reasigna la propiedad a otro asesor, los
     // mensajes viejos apuntan al asesor que la lleva hoy, que es a quien
     // hay que buscar para darles seguimiento.
-    Promise.all([db.getContactMessages(), db.getProperties({})]).then(([messageData, propertyData]) => {
+    // Los mensajes escritos en la tarjeta de un asesor (channel «asesor») traen su advisor_id: de ahí sale a quién le tocan.
+    Promise.all([db.getContactMessages(), db.getProperties({}), db.getAdvisors().catch(() => [])]).then(([messageData, propertyData, advisorData]) => {
       setMessages(messageData);
       setProperties(propertyData);
+      setAllAdvisors(advisorData);
       setLoading(false);
     });
   };
@@ -102,19 +105,26 @@ export default function AdminMessages() {
 
   const propertyById = useMemo(() => new Map(properties.map((p) => [p.id, p])), [properties]);
 
+  const advisorById = useMemo(() => new Map(allAdvisors.map((a) => [a.id, a])), [allAdvisors]);
   const advisorOptions = useMemo(() => {
     const byId = new Map();
     properties.forEach((p) => (p.advisors || []).forEach((a) => byId.set(a.id, a)));
+    messages.forEach((m) => m.advisor_id && advisorById.has(m.advisor_id) && byId.set(m.advisor_id, advisorById.get(m.advisor_id)));
     return Array.from(byId.values()).sort((a, b) => a.name.localeCompare(b.name));
-  }, [properties]);
+  }, [properties, messages, advisorById]);
 
-  const messageAdvisors = (message) => propertyById.get(message.property_id)?.advisors || [];
+  // A quién le tocan: el asesor de la tarjeta donde escribieron o, si no, los de la propiedad.
+  const advisorsOf = (message) => {
+    const own = message.advisor_id ? advisorById.get(message.advisor_id) : null;
+    return own ? [own] : propertyById.get(message.property_id)?.advisors || [];
+  };
+  const messageAdvisors = advisorsOf;
 
   const filtered = useMemo(() => {
     return messages.filter((m) => {
       if (statusFilter && (m.status || "nuevo") !== statusFilter) return false;
       if (advisorFilter) {
-        const advisors = propertyById.get(m.property_id)?.advisors || [];
+        const advisors = advisorsOf(m);
         // "Sin asesor": mensajes del formulario de Contacto (sin propiedad)
         // y propiedades que todavía no tienen a nadie asignado — son los
         // que nadie está viendo como propios, así que conviene poder
@@ -124,7 +134,8 @@ export default function AdminMessages() {
       }
       return true;
     });
-  }, [messages, statusFilter, advisorFilter, propertyById]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [messages, statusFilter, advisorFilter, propertyById, advisorById]);
 
   const handleToggleStatus = async (message) => {
     const next = (message.status || "nuevo") === "nuevo" ? "atendido" : "nuevo";
@@ -217,7 +228,7 @@ export default function AdminMessages() {
                     <td>{new Date(message.created_at).toLocaleDateString("es-MX", { day: "2-digit", month: "short", year: "numeric" })}</td>
                     <td>
                       {message.name}
-                      {["whatsapp", "simulador", "estimacion", "comparador", "alerta", "guia", "visita", "visita_cambio", "visita_solicitud"].includes(message.channel) && <span className="form-hint d-block m-0">{t(`messages.via_${message.channel}`)}</span>}
+                      {["whatsapp", "simulador", "estimacion", "comparador", "alerta", "guia", "asesor", "visita", "visita_cambio", "visita_solicitud"].includes(message.channel) && <span className="form-hint d-block m-0">{t(`messages.via_${message.channel}`)}</span>}
                     </td>
                     <td>{message.phone || "—"}</td>
                     <td>{message.email || "—"}</td>

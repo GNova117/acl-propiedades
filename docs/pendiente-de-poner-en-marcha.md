@@ -51,6 +51,19 @@ Un cambio más, **solo SQL** (no hay funciones ni variables nuevas; el aviso pus
 2. **Sitio:** al desplegar este PR aparece el botón **«Enlace de registro»** en Clientes y el aviso en la campana. Sin las migraciones, el botón sale pero al generar un enlace marcará error.
 3. Quien quiera recibir el aviso como notificación del dispositivo debe activarlas en la campana del panel (igual que con los mensajes de contacto).
 
+## 1D. «Página y tarjeta digital del asesor» (migración 0118) — agregado después
+
+Otro cambio **solo SQL** (sin funciones ni variables nuevas; el push usa `enviar-push` y las llaves que ya tienes):
+
+1. Pega en el SQL Editor el archivo `supabase/migrations/0118_pagina_y_tarjeta_digital_del_asesor.sql` y ejecútalo (es re-ejecutable). Después anótalo:
+   ```sql
+   insert into supabase_migrations.schema_migrations (version, name) values
+     ('0118', 'pagina_y_tarjeta_digital_del_asesor')
+   on conflict do nothing;
+   ```
+2. **Sitio:** al desplegar este PR cada asesor activo y visible en el equipo tiene su página `/asesor/<nombre>` y, en **Mi perfil**, su enlace y su QR. Sin la migración la página no encuentra a nadie.
+3. Lo que escriban en esa página le llega al asesor por WhatsApp, por push (si activó las notificaciones) y como prospecto nuevo.
+
 ## 2. Supabase (panel)
 
 1. **Authentication → Multi-Factor:** activar **TOTP**. Sin esto, «Seguridad → verificación en dos pasos» no funciona.
