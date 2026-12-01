@@ -2016,6 +2016,14 @@
     "reminderLink": "Ir a Roles y accesos"
   },
   "prospects": {
+    "split": {
+      "on": "Vista dividida",
+      "off": "Ver tablero",
+      "list": "Lista de prospectos",
+      "noResults": "No hay prospectos con estos filtros.",
+      "empty": "Elige un prospecto de la lista para ver su ficha.",
+      "openFull": "Abrir la ficha completa para editarla"
+    },
     "bulk": {
       "label": "Acciones en lote",
       "select": "Seleccionar",

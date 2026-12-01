@@ -2016,6 +2016,14 @@
     "reminderLink": "Go to Roles & access"
   },
   "prospects": {
+    "split": {
+      "on": "Split view",
+      "off": "Show board",
+      "list": "Prospect list",
+      "noResults": "No prospects match these filters.",
+      "empty": "Pick a prospect from the list to see their profile.",
+      "openFull": "Open the full profile to edit it"
+    },
     "bulk": {
       "label": "Bulk actions",
       "select": "Select",
