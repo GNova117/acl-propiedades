@@ -145,7 +145,8 @@
   object-fit: cover;
 }
 
-.property-card__monthly {
+.property-card__monthly,
+.property-card__per-m2 {
   margin: 0.15rem 0 0;
   font-size: 0.85rem;
   color: var(--color-text-muted);

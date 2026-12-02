@@ -44,6 +44,8 @@ import { breadcrumbJsonLd, faqJsonLd, propertyListingJsonLd } from "../lib/struc
 import { siteOrigin } from "../lib/site.js";
 import { colonyPath } from "../lib/zoneLandingPages.js";
 import Breadcrumbs from "../components/Breadcrumbs";
+import PropertyExtrasDetail from "../components/PropertyExtrasDetail";
+import { pricePerM2 as extraPricePerM2, showsPricePerM2 } from "../lib/propertyExtras";
 
 // Leaflet (react-leaflet + leaflet, ~150KB) queda fuera del bundle
 // principal del sitio público — aquí siempre se termina mostrando (no es
@@ -452,6 +454,7 @@ export default function PropertyDetail() {
                   <ShareButton title={seoTitle} text={shareText} url={`${siteOrigin()}${propertyPath(property)}`} propertyId={property.id} />
                 </div>
                 <span className="property-detail__price">{formatMXN(property.price)}{property.operation_type === "renta" && <small className="property-price-period">{t("propertyOperation.perMonth")}</small>}</span>
+                {showsPricePerM2(property) && <p className="property-detail__per-m2">{t("propertyExtras.perM2", { amount: formatMXN(extraPricePerM2(property)) })}</p>}
                 {priceDrop && (
                   <p className="property-detail__was-price">
                     <s>{formatMXN(priceDrop.previousPrice)}</s>
@@ -566,6 +569,8 @@ export default function PropertyDetail() {
                 );
               })()
             )}
+
+            <PropertyExtrasDetail property={property} />
 
             {property.floor_plan_url && (
               <section>

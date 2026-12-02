@@ -78,6 +78,17 @@
   white-space: nowrap;
 }
 
+.property-detail__per-m2 {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--color-text-muted);
+  text-align: right;
+}
+
+.property-detail__credit {
+  margin-right: 0.4rem;
+}
+
 .property-detail__was-price {
   margin: 0;
   font-size: 0.9rem;

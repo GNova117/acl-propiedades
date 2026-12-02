@@ -46,6 +46,7 @@ const EMPTY_FILTERS = {
   minBathrooms: "",
   minParking: "",
   amenities: [],
+  gated: false,
   sortBy: "newest",
 };
 
@@ -66,7 +67,7 @@ const writeLastVisit = () => {
   }
 };
 
-const SORT_OPTIONS = ["newest", "price_asc", "price_desc", "area_desc"];
+const SORT_OPTIONS = ["newest", "price_asc", "price_desc", "area_desc", "price_per_m2"];
 
 // Tamaño de página del listado: solo aplica a la vista de lista — la vista
 // de mapa necesita todas las propiedades que cumplen el filtro para poner
@@ -195,6 +196,7 @@ export default function Properties({
     minBathrooms: searchParams.get("banos") || "",
     minParking: searchParams.get("estacionamiento") || "",
     amenities: searchParams.get("amenidades")?.split(",").filter(Boolean) || [],
+    gated: searchParams.get("privada") === "1",
     sortBy: searchParams.get("orden") || "newest",
   });
   // Lo que devuelve el servidor cuando la lista pagina allá (vista de lista) y
@@ -267,6 +269,7 @@ export default function Properties({
     if (filters.minBathrooms) params.set("banos", filters.minBathrooms);
     if (filters.minParking) params.set("estacionamiento", filters.minParking);
     if (filters.amenities.length) params.set("amenidades", filters.amenities.join(","));
+    if (filters.gated) params.set("privada", "1");
     if (filters.sortBy && filters.sortBy !== "newest") params.set("orden", filters.sortBy);
     if (filters.bounds) params.set("area", boundsToParam(filters.bounds));
     // La página y la vista también viajan en la dirección: «Atrás» desde una
@@ -339,6 +342,7 @@ export default function Properties({
       minBathrooms: f.minBathrooms ? Number(f.minBathrooms) : undefined,
       minParking: f.minParking ? Number(f.minParking) : undefined,
       amenities: f.amenities.length ? f.amenities : undefined,
+      gated: f.gated ? true : undefined,
       q: f.q || undefined,
       bounds: f.bounds || undefined,
       sortBy: f.sortBy,

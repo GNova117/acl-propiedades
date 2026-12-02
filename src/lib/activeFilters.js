@@ -31,6 +31,8 @@ export function buildActiveFilterChips(filters, { t, typeLabel, amenityLabel, fi
   if (filters.minBathrooms) add("minBathrooms", t("activeFilters.bathrooms", { count: filters.minBathrooms }), { minBathrooms: "" });
   if (filters.minParking) add("minParking", t("activeFilters.parking", { count: filters.minParking }), { minParking: "" });
 
+  if (filters.gated) add("gated", t("activeFilters.gated"), { gated: false });
+
   for (const key of filters.amenities || []) {
     add(`amenity:${key}`, amenityLabel(key), { amenities: (filters.amenities || []).filter((a) => a !== key) });
   }

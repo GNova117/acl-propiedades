@@ -238,7 +238,8 @@
       "newest": "Newest first",
       "price_asc": "Price: low to high",
       "price_desc": "Price: high to low",
-      "area_desc": "Area: largest first"
+      "area_desc": "Area: largest first",
+      "price_per_m2": "Lowest price per m²"
     },
     "searchByCode": "Search by code",
     "codePlaceholder": "ACL-1042",
@@ -258,7 +259,8 @@
     "colonyTitle": "Properties in {{colony}}, {{city}}",
     "colonySubtitle": "Houses, apartments and land available in the {{colony}} neighborhood, in {{city}}.",
     "colonyBack": "See all of {{city}}",
-    "coloniesTitle": "Neighborhoods in {{city}} with listings"
+    "coloniesTitle": "Neighborhoods in {{city}} with listings",
+    "gatedOnly": "Gated community only"
   },
   "detail": {
     "presentationMode": "Presentation mode",
@@ -4292,7 +4294,8 @@
     "bedrooms": "{{count}}+ bedrooms",
     "bathrooms": "{{count}}+ bathrooms",
     "parking": "{{count}}+ parking spots",
-    "mapArea": "Map area"
+    "mapArea": "Map area",
+    "gated": "Gated community"
   },
   "mortgageCalc": {
     "title": "Calculate your monthly payment",
@@ -5508,5 +5511,44 @@
     "deactivateWarning": "Deactivating this advisor leaves without an owner: {{upcomingCitas}} upcoming appointments, {{openProspects}} open prospects and {{ownedProperties}} properties. Reassign them afterwards. Deactivate?",
     "photoNeeded": "Without a photo they do not appear on the About page: upload one to show them.",
     "whatsappLabel": "WhatsApp (10 digits; saved with the 52 country code)"
+  },
+  "propertyExtras": {
+    "title": "More details (optional)",
+    "hint": "Anything left empty is not shown on the listing.",
+    "yes": "Yes",
+    "no": "No",
+    "landM2": "Land (m²)",
+    "builtM2": "Built area (m²)",
+    "lotFront": "Frontage (m)",
+    "lotDepth": "Depth (m)",
+    "zoning": "Zoning",
+    "topography": "Topography",
+    "maintenanceFee": "Monthly maintenance fee (MXN)",
+    "gated": "Located in a gated community",
+    "floor": "Floor",
+    "elevator": "Elevator",
+    "parkingAssignment": "Assigned parking spots (e.g. \"12 and 13\")",
+    "powerKva": "Electrical power (kVA)",
+    "industrialPark": "Industrial park",
+    "highwayKm": "Distance to highway (km)",
+    "customsKm": "Distance to customs (km)",
+    "rentHint": "Rental terms:",
+    "rentDeposit": "Deposit (MXN)",
+    "minLease": "Minimum term (months)",
+    "availableFrom": "Available from",
+    "pets": "Pets allowed",
+    "furnished": "Furnished",
+    "credits": "Accepted credit types",
+    "credit": {
+      "infonavit": "Infonavit",
+      "fovissste": "Fovissste",
+      "bancario": "Bank mortgage",
+      "contado": "Cash"
+    },
+    "detailTitle": "More details",
+    "gatedShort": "Gated community",
+    "parkingAssignmentShort": "Assigned parking",
+    "creditsAccepted": "Accepts",
+    "perM2": "{{amount}} per m²"
   }
 }

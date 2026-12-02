@@ -16,7 +16,7 @@ const MIN_OPTIONS = ["1", "2", "3", "4", "5"];
 // que abrir el panel.
 function countActiveFilters(filters, showHomeFilters) {
   const fields = ["type", "operationType", "status", "tipoNave", "zone", "minPrice", "maxPrice", "minArea", "maxArea"];
-  if (showHomeFilters) fields.push("minBedrooms", "minBathrooms", "minParking");
+  if (showHomeFilters) fields.push("minBedrooms", "minBathrooms", "minParking", "gated");
   return fields.filter((field) => filters[field]).length + (showHomeFilters ? filters.amenities?.length || 0 : 0);
 }
 
@@ -261,6 +261,15 @@ export default function PropertyFilters({ filters, zones, typeOptions = [], show
                 ))}
               </select>
             </div>
+          </div>
+        )}
+
+        {showHomeFilters && (
+          <div className="form-field">
+            <label className="property-filters__amenity">
+              <input type="checkbox" checked={Boolean(filters.gated)} onChange={(e) => onChange({ ...filters, gated: e.target.checked })} />
+              {t("properties.gatedOnly")}
+            </label>
           </div>
         )}
 

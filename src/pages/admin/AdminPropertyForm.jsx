@@ -25,6 +25,8 @@ import SaleDataModal from "../../components/SaleDataModal";
 import { needsSaleData } from "../../lib/saleData";
 import { priceAlertNotice } from "../../lib/priceAlertNotice";
 import { useAuth } from "../../context/useAuth.js";
+import { EXTRA_FORM_DEFAULTS, extraToForm } from "../../lib/propertyExtras";
+import PropertyExtrasFields from "../../components/PropertyExtrasFields";
 
 const EMPTY = {
   title: "",
@@ -63,6 +65,7 @@ const EMPTY = {
   mantenimiento_pct: "",
   tipo_nave: "",
   amenities: [],
+  ...EXTRA_FORM_DEFAULTS,
 };
 
 // Los campos del formulario a partir de una propiedad (para editarla o para crear una copia).
@@ -104,6 +107,7 @@ function propertyToForm(property) {
     mantenimiento_pct: property.mantenimiento_pct ?? "",
     tipo_nave: property.tipo_nave || "",
     amenities: property.amenities || [],
+    ...extraToForm(property),
   };
 }
 
@@ -580,6 +584,8 @@ export default function AdminPropertyForm({
               <textarea id="p-sistema-constructivo" rows={2} value={form.sistema_constructivo} onChange={handleChange("sistema_constructivo")} />
             </div>
           </div>
+
+          <PropertyExtrasFields form={form} setForm={setForm} handleChange={handleChange} isNave={fixedType === "nave_industrial" || form.type === "nave_industrial"} />
 
           {fixedType === "nave_industrial" && (
             <>

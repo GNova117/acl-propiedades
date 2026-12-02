@@ -7,7 +7,7 @@ Numeración = la de `docs/auditoria-areas-de-oportunidad.md` (101–506).
 ## Cómo se maneja el SQL
 
 - Todo el SQL nuevo se escribe como migración (`npm run migration:new -- "Qué hace"`), con su prueba en `supabase/testdb/tests/`.
-- **Todo junto, para pegarlo una sola vez:** `supabase/pendiente-de-aplicar-0118-en-adelante.sql` (se regenera con `npm run sql:pendiente`; una prueba vigila que esté al día). Hoy trae las migraciones **0118 a 0130**. Al final de cada tanda con SQL nuevo se regenera y ese mismo archivo crece.
+- **Todo junto, para pegarlo una sola vez:** `supabase/pendiente-de-aplicar-0118-en-adelante.sql` (se regenera con `npm run sql:pendiente`; una prueba vigila que esté al día). Hoy trae las migraciones **0118 a 0131**. Al final de cada tanda con SQL nuevo se regenera y ese mismo archivo crece.
 - Las funciones que dependen de SQL **se programan al final** (junto con su migración), no antes: así el sitio nunca queda esperando algo que la base todavía no tiene.
 
 ## A. Necesitan diseño o decisión tuya (sin SQL)
@@ -30,7 +30,7 @@ Ya hechos en `docs/auditoria-A-y-B.md`: 351, 357, 360, 368, 376 (pies²), 378, 3
 
 ## C. Necesitan Supabase / SQL (se hacen al final, con todo el SQL junto)
 
-**Propiedad y catálogo**: 375 página pública por asesor (propiedades asignadas visibles: consulta pública y decisión de privacidad) · 432–433 agenda: traslados y color por tipo de cita (la cita no tiene «tipo» guardado) · 401 conteo por zona en el filtro (función agregada en la base) · 424 gráfica del historial de precios (hace falta una tabla de historial) · 172 amenidades y tipos en dos idiomas · 256 y 468 descripción y etiqueta por foto · 311 preguntas frecuentes por propiedad · 338 sección de Rentas (precio mensual, amueblado, mascotas, depósito, plazo, disponibilidad) · 339–344 precio por m², m² de terreno y construcción, mantenimiento, datos de terreno y etiquetas de crédito · 346 (ya hecho en el cliente) · 377 datos de naves (kVA, andenes, distancia a carretera) · 385–386 privada, piso, elevador y cajones · 425 estatus «en negociación» · 426 propietario ligado a la propiedad · 454 papelera de propiedades · 455 destacar a mano en el inicio · 412 archivar vendidas automáticamente.
+**Propiedad y catálogo**: 375 página pública por asesor (propiedades asignadas visibles: consulta pública y decisión de privacidad) · 432–433 agenda: traslados y color por tipo de cita (la cita no tiene «tipo» guardado) · 401 conteo por zona en el filtro (función agregada en la base) · 424 gráfica del historial de precios (hace falta una tabla de historial) · 172 amenidades y tipos en dos idiomas · 256 y 468 descripción y etiqueta por foto · 311 preguntas frecuentes por propiedad · 338 sección `/rentas` con sus filtros (los datos de renta ya se capturan: tanda 1) · 340 filtro «solo rebajadas» y orden «Rebajadas» · 344 filtro por tipo de crédito (las etiquetas ya salen) · 346 (ya hecho en el cliente). Hechos en la tanda 1 (`docs/auditoria-C.md`): 339, 341, 342, 343, 344 (etiquetas), 377, 385, 386, 338 (datos) · 425 estatus «en negociación» · 426 propietario ligado a la propiedad · 454 papelera de propiedades · 455 destacar a mano en el inicio · 412 archivar vendidas automáticamente.
 
 **Contenido y marketing**: 200 y 418 blog con categorías, etiquetas, autor, URL editable, programación y versión en inglés · 371 casa abierta · 372 referidos · 373 boletín · 374 testimonios con video · 419 testimonios con foto, fecha y origen · 387 «avísame si se libera» · 444 fecha de actualización del precio por m².
 

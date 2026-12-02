@@ -238,7 +238,8 @@
       "newest": "Más recientes",
       "price_asc": "Precio: menor a mayor",
       "price_desc": "Precio: mayor a menor",
-      "area_desc": "Superficie: mayor a menor"
+      "area_desc": "Superficie: mayor a menor",
+      "price_per_m2": "Menor precio por m²"
     },
     "searchByCode": "Buscar por código",
     "codePlaceholder": "ACL-1042",
@@ -258,7 +259,8 @@
     "colonyTitle": "Propiedades en {{colony}}, {{city}}",
     "colonySubtitle": "Casas, departamentos y terrenos disponibles en la colonia {{colony}}, en {{city}}.",
     "colonyBack": "Ver todo {{city}}",
-    "coloniesTitle": "Colonias de {{city}} con propiedades"
+    "coloniesTitle": "Colonias de {{city}} con propiedades",
+    "gatedOnly": "Solo en privada o fraccionamiento cerrado"
   },
   "detail": {
     "presentationMode": "Modo presentación",
@@ -4292,7 +4294,8 @@
     "bedrooms": "{{count}}+ recámaras",
     "bathrooms": "{{count}}+ baños",
     "parking": "{{count}}+ estacionamientos",
-    "mapArea": "Zona del mapa"
+    "mapArea": "Zona del mapa",
+    "gated": "Privada o fraccionamiento cerrado"
   },
   "mortgageCalc": {
     "title": "Calcula tu mensualidad",
@@ -5508,5 +5511,44 @@
     "deactivateWarning": "Al desactivar a este asesor se quedan sin responsable: {{upcomingCitas}} citas por venir, {{openProspects}} prospectos abiertos y {{ownedProperties}} propiedades. Reasígnalos después. ¿Desactivar?",
     "photoNeeded": "Sin foto no aparece en Nosotros: sube una para que se muestre.",
     "whatsappLabel": "WhatsApp (10 dígitos; se guarda con la lada 52)"
+  },
+  "propertyExtras": {
+    "title": "Más datos (opcionales)",
+    "hint": "Lo que dejes vacío no se muestra en la ficha.",
+    "yes": "Sí",
+    "no": "No",
+    "landM2": "Terreno (m²)",
+    "builtM2": "Construcción (m²)",
+    "lotFront": "Frente (m)",
+    "lotDepth": "Fondo (m)",
+    "zoning": "Uso de suelo",
+    "topography": "Topografía",
+    "maintenanceFee": "Cuota de mantenimiento mensual (MXN)",
+    "gated": "Está en privada o fraccionamiento cerrado",
+    "floor": "Piso",
+    "elevator": "Elevador",
+    "parkingAssignment": "Cajones asignados (ej. «12 y 13»)",
+    "powerKva": "Potencia eléctrica (kVA)",
+    "industrialPark": "Parque industrial",
+    "highwayKm": "Distancia a carretera (km)",
+    "customsKm": "Distancia a aduana (km)",
+    "rentHint": "Condiciones de la renta:",
+    "rentDeposit": "Depósito (MXN)",
+    "minLease": "Plazo mínimo (meses)",
+    "availableFrom": "Disponible desde",
+    "pets": "Acepta mascotas",
+    "furnished": "Amueblado",
+    "credits": "Créditos que acepta",
+    "credit": {
+      "infonavit": "Infonavit",
+      "fovissste": "Fovissste",
+      "bancario": "Crédito bancario",
+      "contado": "Contado"
+    },
+    "detailTitle": "Más datos",
+    "gatedShort": "Privada o fraccionamiento cerrado",
+    "parkingAssignmentShort": "Cajones asignados",
+    "creditsAccepted": "Acepta",
+    "perM2": "{{amount}} por m²"
   }
 }

@@ -2,6 +2,7 @@
 // Aquí vive UNA versión de cada una: los dos backends solo hacen el acceso a datos (guardar, leer, subir archivos).
 // Todo son funciones puras: convierten lo que manda el formulario en lo que se guarda, o deciden un cambio de estatus.
 import { numOrNull } from "./format";
+import { extraFields } from "./propertyExtras";
 import { COMMISSION_CONCEPTS } from "./commissions";
 import { CLIENT_EXPEDIENTE_KEYS } from "./clientExpedienteFields";
 
@@ -56,6 +57,8 @@ export function propertyFields(data, media, { isNew = false } = {}) {
     mantenimiento_pct: numOrNull(data.mantenimiento_pct),
     tipo_nave: text(data.tipo_nave),
     amenities: data.amenities || [],
+    // 0131: terreno/construcción, mantenimiento, privada, piso, naves, renta, créditos (opcionales).
+    ...extraFields(data),
   };
 }
 

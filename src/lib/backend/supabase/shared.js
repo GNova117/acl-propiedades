@@ -5,6 +5,11 @@ import { markVariantName, variantUrl } from "../../imageVariants";
 
 // La tabla aún no existe en la base (falta correr su bloque de schema.sql):
 // 42P01 es Postgres directo, PGRST205 es PostgREST ("no está en el schema cache").
+// Una columna que la base todavía no tiene (migración sin correr): Postgres 42703 o PostgREST PGRST204.
+export function isMissingColumn(error) {
+  return error?.code === "42703" || error?.code === "PGRST204";
+}
+
 export function isMissingTable(error) {
   return error?.code === "42P01" || error?.code === "PGRST205";
 }
@@ -162,6 +167,8 @@ export const PROPERTY_SORTERS = {
   price_asc: [["price", true], ["id", true]],
   price_desc: [["price", false], ["id", true]],
   area_desc: [["area_m2", false], ["id", true]],
+  // Las que no tienen superficie (precio por m² nulo) quedan al final: en orden ascendente Postgres pone los nulos al último.
+  price_per_m2: [["price_per_m2", true], ["id", true]],
 };
 
 export const SECRETARIA_TABLES = { keys: "secretaria_llaves", docs: "secretaria_documentos" };

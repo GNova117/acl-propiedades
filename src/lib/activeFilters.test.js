@@ -42,4 +42,11 @@ describe("buildActiveFilterChips", () => {
     expect(chips[0].label).toContain("alberca");
     expect(chips[1].patch).toEqual({ bounds: null });
   });
+
+  it("«privada» es un chip que se limpia solo", () => {
+    const chips = buildActiveFilterChips({ ...EMPTY, gated: true }, ctx);
+    expect(chips).toHaveLength(1);
+    expect(chips[0].patch).toEqual({ gated: false });
+    expect(buildActiveFilterChips({ ...EMPTY, gated: false }, ctx)).toEqual([]);
+  });
 });

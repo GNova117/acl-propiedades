@@ -1,5 +1,6 @@
 // Piezas compartidas por los módulos de Backend de modo demo (localStorage) (ver localBackend.js): constantes y ayudantes de este lado.
 import { matchesBounds, matchesSearch } from "../../propertySearch";
+import { comparePricePerM2 } from "../../propertyExtras";
 
 export { clientExpedientePayload } from "../../backendRules";
 
@@ -199,6 +200,7 @@ export function matchesFilters(property, filters = {}) {
   if (filters.minBedrooms != null && (property.bedrooms ?? -Infinity) < filters.minBedrooms) return false;
   if (filters.minBathrooms != null && (property.bathrooms ?? -Infinity) < filters.minBathrooms) return false;
   if (filters.minParking != null && (property.parking ?? -Infinity) < filters.minParking) return false;
+  if (filters.gated && !property.gated_community) return false;
   if (filters.amenities?.length && !filters.amenities.every((a) => (property.amenities || []).includes(a))) return false;
   if (filters.q && !matchesSearch(property, filters.q)) return false;
   if (filters.bounds && !matchesBounds(property, filters.bounds)) return false;
@@ -213,6 +215,7 @@ export const SORTERS = {
   price_asc: (list) => list.slice().sort((a, b) => a.price - b.price),
   price_desc: (list) => list.slice().sort((a, b) => b.price - a.price),
   area_desc: (list) => list.slice().sort((a, b) => b.area_m2 - a.area_m2),
+  price_per_m2: (list) => list.slice().sort(comparePricePerM2),
 };
 
 export const authListeners = new Set();

@@ -6,8 +6,11 @@ import { supabase } from "../../supabaseClient";
 import { propertyFields } from "../../backendRules";
 import { getOrCreateVisitorId } from "../../visitorId";
 import { isValidBounds, supabaseSearchFilters } from "../../propertySearch";
-import { discardUploads, collectMedia, mapPropertyRow, propertySelect, hasStaffSession, PROPERTY_SELECT_STAFF, PROPERTY_SELECT_PUBLIC, PROPERTY_SORTERS } from "./shared.js";
+import { saveWithExtrasFallback } from "../../propertyExtras";
+import { discardUploads, collectMedia, isMissingColumn, mapPropertyRow, propertySelect, hasStaffSession, PROPERTY_SELECT_STAFF, PROPERTY_SELECT_PUBLIC, PROPERTY_SORTERS } from "./shared.js";
 import { normalizePropertyCode } from "../../propertyUrl.js";
+
+const withExtrasFallback = (payload, run) => saveWithExtrasFallback(payload, run, isMissingColumn);
 
 export const propertiesMethods = {
   // `page`/`pageSize` son opcionales: sin ellos se comporta exactamente
@@ -40,6 +43,7 @@ export const propertiesMethods = {
     if (filters.minBathrooms != null) query = query.gte("bathrooms", filters.minBathrooms);
     if (filters.minParking != null) query = query.gte("parking", filters.minParking);
     if (filters.amenities?.length) query = query.contains("amenities", filters.amenities);
+    if (filters.gated) query = query.eq("gated_community", true);
     // Búsqueda de texto: un `or` por palabra (se combinan con Y). Ver propertySearch.js.
     for (const clause of supabaseSearchFilters(filters.q)) query = query.or(clause);
     // "Buscar en esta zona" del mapa.
@@ -180,7 +184,7 @@ export const propertiesMethods = {
     const uploaded = [];
     const { images, videos, tour_360_images } = await collectMedia(data, uploaded);
     const payload = propertyFields(data, { images, videos, tour_360_images }, { isNew: true });
-    const { data: inserted, error } = await supabase.from("properties").insert(payload).select().single();
+    const { data: inserted, error } = await withExtrasFallback(payload, (row) => supabase.from("properties").insert(row).select().single());
     if (error) {
       await discardUploads(uploaded);
       throw error;
@@ -204,7 +208,7 @@ export const propertiesMethods = {
     const uploaded = [];
     const { images, videos, tour_360_images } = await collectMedia(data, uploaded);
     const payload = { ...propertyFields(data, { images, videos, tour_360_images }), updated_at: new Date().toISOString() };
-    const { data: updated, error } = await supabase.from("properties").update(payload).eq("id", id).select().single();
+    const { data: updated, error } = await withExtrasFallback(payload, (row) => supabase.from("properties").update(row).eq("id", id).select().single());
     if (error) {
       await discardUploads(uploaded);
       throw error;

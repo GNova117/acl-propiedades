@@ -12,6 +12,7 @@ globalThis.window = {
 
 const { localBackend: db } = await import("./localBackend");
 const { PROPERTIES } = await import("./seedData");
+const { pricePerM2 } = await import("./propertyExtras");
 
 const base = PROPERTIES.find((p) => p.active && p.status === "disponible");
 const form = (extra = {}) => ({
@@ -36,5 +37,18 @@ describe("modo demo: reglas compartidas", () => {
 
   it("comisión inválida se rechaza con el mismo código que en Supabase", async () => {
     await expect(db.saveCommission(base.id, { advisor_id: "", concept: "venta", amount: 10 })).rejects.toThrow("commission:invalid");
+  });
+
+  it("los datos extra de la propiedad (0131) se guardan, se filtran por privada y se ordenan por precio por m²", async () => {
+    await db.updateProperty(base.id, form({ gated_community: true, land_m2: "250", maintenance_fee: "1800", credit_types: ["infonavit", "otro"], has_elevator: "no" }));
+    const saved = await db.getPropertyById(base.id);
+    expect(saved).toMatchObject({ gated_community: true, land_m2: 250, maintenance_fee: 1800, credit_types: ["infonavit"], has_elevator: false, built_m2: null });
+
+    const gated = await db.getProperties({ gated: true });
+    expect(gated.map((p) => p.id)).toEqual([base.id]);
+
+    const ordered = await db.getProperties({ sortBy: "price_per_m2" });
+    const values = ordered.map((p) => pricePerM2(p) ?? Infinity);
+    expect(values).toEqual([...values].sort((a, b) => a - b));
   });
 });

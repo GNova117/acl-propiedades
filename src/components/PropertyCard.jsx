@@ -13,6 +13,7 @@ import { formatMXN, formatArea, propertyTypeLabel, propertyShareLines, statusBad
 import { getPropertyBadge } from "../lib/propertyBadges";
 import { nextVisitTag } from "../lib/nextVisit";
 import { estimateMonthlyPayment } from "../lib/monthlyEstimate";
+import { pricePerM2, showsPricePerM2 } from "../lib/propertyExtras";
 import "./PropertyCard.css";
 import { propertyPath } from "../lib/propertyUrl.js";
 import { siteOrigin } from "../lib/site";
@@ -83,6 +84,7 @@ export default function PropertyCard({ property, nextVisitSlot, soldInDays }) {
           {formatMXN(property.price)}
           {property.operation_type === "renta" && <span className="property-price-period">{t("propertyOperation.perMonth")}</span>}
         </p>
+        {showsPricePerM2(property) && <p className="property-card__per-m2">{t("propertyExtras.perM2", { amount: formatMXN(pricePerM2(property)) })}</p>}
         {monthly && (
           <p
             className="property-card__monthly"
