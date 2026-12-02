@@ -1,5 +1,5 @@
 -- ─────────────────────────────────────────────
--- SQL PENDIENTE DE APLICAR en Supabase — migraciones 0118 a 0135 (18 archivos), todo junto.
+-- SQL PENDIENTE DE APLICAR en Supabase — migraciones 0118 a 0136 (19 archivos), todo junto.
 -- Pégalo COMPLETO en el SQL Editor y ejecútalo UNA vez. Cada bloque es re-ejecutable y van en orden: lo que ya exista se respeta.
 -- Al final anota las migraciones como aplicadas y devuelve la cuenta. Se genera con `npm run sql:pendiente`; no lo edites a mano.
 -- ─────────────────────────────────────────────
@@ -1734,6 +1734,53 @@ drop policy if exists "Public lee blog publicado" on blog_posts;
 create policy "Public lee blog publicado" on blog_posts for select
   using (published = true and (published_at is null or published_at <= now()));
 
+
+-- ─────────────────────────────────────────────
+-- Testimonios con foto, video, fecha, origen y propiedad (2026-12-02)
+-- Auditoría 374 y 419.
+-- · `photo_url`: foto de quien da el testimonio (bucket público `testimonial-photos`; solo el equipo con el apartado «testimonios» sube y borra).
+-- · `video_url`: enlace al video (YouTube, Vimeo, Facebook… o un archivo de video). Es solo un enlace: el sitio no sube videos.
+-- · `source`: de dónde viene (directo, Google, WhatsApp, Facebook, Instagram).
+-- · `testimonial_date`: cuándo lo dijo; el sitio muestra mes y año.
+-- · `property_id`: la propiedad que compró o rentó. Si la propiedad se borra, el testimonio se queda sin ese dato.
+-- · Lectura pública: antes se podía leer TODO (también los desactivados, que el sitio ya ocultaba). Ahora solo los activos; el equipo con
+--   el apartado «testimonios» sigue viéndolos todos.
+-- (bloque re-ejecutable: puede copiarse y pegarse solo en el SQL Editor)
+-- ─────────────────────────────────────────────
+
+alter table testimonials add column if not exists photo_url text;
+alter table testimonials add column if not exists video_url text;
+alter table testimonials add column if not exists source text not null default 'directo';
+alter table testimonials add column if not exists testimonial_date date;
+alter table testimonials add column if not exists property_id uuid references properties(id) on delete set null;
+
+alter table testimonials drop constraint if exists testimonials_source_check;
+alter table testimonials add constraint testimonials_source_check check (source in ('directo', 'google', 'whatsapp', 'facebook', 'instagram'));
+
+alter table testimonials drop constraint if exists testimonials_video_url_check;
+alter table testimonials add constraint testimonials_video_url_check check (video_url is null or video_url ~* '^https://');
+
+create index if not exists idx_testimonials_property on testimonials (property_id) where property_id is not null;
+
+drop policy if exists "Public can read testimonials" on testimonials;
+create policy "Public can read testimonials" on testimonials for select using (active = true);
+
+insert into storage.buckets (id, name, public)
+values ('testimonial-photos', 'testimonial-photos', true)
+on conflict (id) do nothing;
+
+drop policy if exists "Public can view testimonial photos" on storage.objects;
+create policy "Public can view testimonial photos" on storage.objects
+  for select using (bucket_id = 'testimonial-photos');
+
+drop policy if exists "Rol con apartado testimonios sube fotos de testimonios" on storage.objects;
+create policy "Rol con apartado testimonios sube fotos de testimonios" on storage.objects
+  for insert with check (bucket_id = 'testimonial-photos' and has_admin_section('testimonios'));
+
+drop policy if exists "Rol con apartado testimonios borra fotos de testimonios" on storage.objects;
+create policy "Rol con apartado testimonios borra fotos de testimonios" on storage.objects
+  for delete using (bucket_id = 'testimonial-photos' and has_admin_section('testimonios'));
+
 -- ── Anotar como aplicadas (para llevar la cuenta con `npm run db:migrate`) ──
 create schema if not exists supabase_migrations;
 create table if not exists supabase_migrations.schema_migrations (version text primary key, statements text[], name text);
@@ -1755,8 +1802,9 @@ insert into supabase_migrations.schema_migrations (version, name) values
   ('0132', 'propiedades_destacar_a_mano_papelera_archivar_vendidas_propi'),
   ('0133', 'conteo_de_propiedades_por_zona_y_nombres_en_ingles_de_amenid'),
   ('0134', 'fotos_con_descripcion_y_espacio_y_tipo_de_cita_en_la_agenda'),
-  ('0135', 'blog_categoria_etiquetas_autor_seo_version_en_ingles_y_publi')
+  ('0135', 'blog_categoria_etiquetas_autor_seo_version_en_ingles_y_publi'),
+  ('0136', 'testimonios_con_foto_video_fecha_origen_y_propiedad')
 on conflict (version) do nothing;
 
--- Comprobación: debe devolver 0135 (la última versión anotada).
+-- Comprobación: debe devolver 0136 (la última versión anotada).
 select max(version) as ultima_migracion_anotada from supabase_migrations.schema_migrations;

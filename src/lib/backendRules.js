@@ -4,6 +4,7 @@
 import { numOrNull } from "./format";
 import { extraFields } from "./propertyExtras";
 import { buildImageMeta } from "./photoMeta";
+import { testimonialExtras } from "./testimonialMedia";
 import { COMMISSION_CONCEPTS } from "./commissions";
 import { CLIENT_EXPEDIENTE_KEYS } from "./clientExpedienteFields";
 
@@ -85,6 +86,8 @@ export const testimonialFields = (data) => ({
   role: trimmed(data.role),
   quote: data.quote.trim(),
   rating: Number(data.rating) || 5,
+  // 374/419 (migración 0136): origen, fecha, propiedad y enlace de video (la foto la sube cada backend).
+  ...testimonialExtras(data),
 });
 
 export const siteUpdateFields = (data) => ({ title: data.title.trim(), body: data.body.trim() });

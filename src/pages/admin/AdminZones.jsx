@@ -10,6 +10,7 @@ import { LAGUNA_CITIES, cityOfZone } from "../../lib/zones";
 import "./admin.css";
 import { confirmDialog, notify } from "../../lib/toast";
 import { notifyLoadError } from "../../lib/loadError";
+import { STALE_PRICE_MONTHS, isPriceStale, priceAgeMonths } from "../../lib/testimonialMedia";
 
 const normalize = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
@@ -29,7 +30,7 @@ function SuggestionHint({ zoneName, kind, properties, current, onUse }) {
 }
 
 export default function AdminZones() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [zones, setZones] = useState([]);
   const [properties, setProperties] = useState([]);
   const [propertyTypes, setPropertyTypes] = useState([]);
@@ -71,6 +72,7 @@ export default function AdminZones() {
   useEffect(load, []);
 
   const availableCities = LAGUNA_CITIES.filter((city) => zones.some((z) => cityOfZone(z.name) === city));
+  const staleCount = zones.filter((z) => isPriceStale(z.updated_at)).length; // 444: precios con más de 6 meses sin tocar
   const visibleZones = zones.filter((z) => {
     if (cityFilter && cityOfZone(z.name) !== cityFilter) return false;
     if (zoneSearch.trim() && !normalize(z.name).includes(normalize(zoneSearch.trim()))) return false;
@@ -242,6 +244,11 @@ export default function AdminZones() {
         <h1>{t("admin.zones")}</h1>
       </div>
       <p className="form-hint mt-n2 mb-5">{t("zones.pricesDisclaimer")}</p>
+      {staleCount > 0 && (
+        <p className="zone-stale-notice" role="status" data-testid="zone-stale-notice">
+          {t(staleCount === 1 ? "zones.staleNotice_one" : "zones.staleNotice_other", { count: staleCount, months: STALE_PRICE_MONTHS })}
+        </p>
+      )}
 
       <form className="card admin-form" onSubmit={handleAdd} style={{ maxWidth: 480, marginBottom: "1.5rem" }}>
         <h2 className="profiling-section-title">{t("admin.newZone")}</h2>
@@ -318,6 +325,12 @@ export default function AdminZones() {
               <InlineRename value={zone.name} label={t("zones.name")} onSave={(name) => handleRenameZone(zone, name)} />
               <p className="form-hint">{t("zones.builtPricePerM2")}: {formatMXN(zone.price_per_m2)}</p>
               <p className="form-hint">{t("zones.landPricePerM2")}: {formatMXN(zone.land_price_per_m2 ?? 0)}</p>
+              {zone.updated_at && (
+                <p className={`form-hint${isPriceStale(zone.updated_at) ? " zone-price-stale" : ""}`} data-testid="zone-price-date">
+                  {t("zones.priceUpdated", { date: new Date(zone.updated_at).toLocaleDateString(i18n.language === "en" ? "en-US" : "es-MX", { day: "numeric", month: "short", year: "numeric" }) })}
+                  {isPriceStale(zone.updated_at) && ` · ${t("zones.priceStale", { months: priceAgeMonths(zone.updated_at) })}`}
+                </p>
+              )}
               <p className="form-hint">{t(inUse === 1 ? "zones.inUse_one" : "zones.inUse_other", { count: inUse })}</p>
               <div className="form-field">
                 <label htmlFor={`zone-built-${zone.id}`}>{t("zones.builtPricePerM2")}</label>

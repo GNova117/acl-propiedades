@@ -19,6 +19,7 @@ export const contentMethods = {
     const record = {
       id: uid("testimonial"),
       ...testimonialFields(data),
+      photo_url: data.photoFile ? await fileToDataUrl(data.photoFile) : null,
       active: true,
       created_at: new Date().toISOString(),
     };
@@ -34,6 +35,7 @@ export const contentMethods = {
     testimonials[idx] = {
       ...testimonials[idx],
       ...testimonialFields(data),
+      photo_url: data.photoFile ? await fileToDataUrl(data.photoFile) : data.removePhoto ? null : testimonials[idx].photo_url ?? null,
     };
     writeStore(KEYS.testimonials, testimonials);
     return testimonials[idx];

@@ -520,7 +520,28 @@
     "quote": "Testimonio",
     "noResults": "Aún no hay testimonios.",
     "homeEyebrow": "Confianza",
-    "homeTitle": "Lo que dicen nuestros clientes"
+    "homeTitle": "Lo que dicen nuestros clientes",
+    "source": "Origen",
+    "date": "Fecha",
+    "property": "Propiedad que compró o rentó",
+    "noProperty": "Ninguna",
+    "propertyHint": "Si la propiedad se puede ver en el sitio, el testimonio lleva un enlace a ella.",
+    "video": "Enlace del video",
+    "videoHint": "YouTube, Vimeo, Facebook… o un archivo de video. Solo https; el video se abre en su sitio.",
+    "videoInvalid": "El enlace del video debe empezar con https://.",
+    "photo": "Foto",
+    "removePhoto": "Quitar foto",
+    "hasVideo": "Con video",
+    "bought": "Compró:",
+    "watchVideo": "Ver el video en {{host}}",
+    "videoOf": "Video de {{name}}",
+    "sources": {
+      "directo": "Directo",
+      "google": "Reseña de Google",
+      "whatsapp": "WhatsApp",
+      "facebook": "Facebook",
+      "instagram": "Instagram"
+    }
   },
   "blog": {
     "share": "Compartir este artículo",
@@ -1136,7 +1157,11 @@
     "showingCount_one": "{{count}} zona",
     "showingCount_other": "{{count}} zonas",
     "pricesDisclaimer": "Los precios de las colonias son estimados a partir de precios promedio de mercado por zona y pueden ajustarse aquí en cualquier momento.",
-    "otherZones": "Otras zonas"
+    "otherZones": "Otras zonas",
+    "priceUpdated": "Precios actualizados el {{date}}",
+    "priceStale": "hace {{months}} meses: conviene revisarlos",
+    "staleNotice_one": "{{count}} zona lleva más de {{months}} meses sin actualizar su precio por m².",
+    "staleNotice_other": "{{count}} zonas llevan más de {{months}} meses sin actualizar su precio por m²."
   },
   "propertyTypesModule": {
     "name": "Nombre del tipo",

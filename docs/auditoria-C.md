@@ -146,3 +146,27 @@ Todo es opcional: lo que se deja vacío no se muestra. Las propiedades existente
 ### Pruebas
 
 - SQL: `25_blog_programado_y_mas_campos.sql` (incluye lo que ve el público). Unitarias: `blogPosts`. e2e: `e2e/grupo-c-blog.spec.js`.
+
+## Tanda 6 · Testimonios y precio por m² de las zonas (migración 0136)
+
+### Despliegue
+
+1. Pegar `supabase/pendiente-de-aplicar-0118-en-adelante.sql` en el SQL Editor (o solo la `0136`; es re-ejecutable). Agrega los campos nuevos de `testimonials`, crea el bucket público `testimonial-photos` (solo el equipo con el apartado «testimonios» sube y borra) y **cierra la lectura pública** a los testimonios activos (antes la API pública también devolvía los desactivados, aunque el sitio ya los ocultaba).
+2. Publicar el sitio. Si se publica **antes** que el SQL: los testimonios siguen funcionando y se pueden guardar sin lo nuevo; capturar foto, origen, fecha, propiedad o video muestra el error hasta correr el SQL, sin perder lo escrito.
+
+### Hecho
+
+| # | Qué cambió |
+|---|---|
+| 419 | **Foto, fecha, origen (directo, Google, WhatsApp, Facebook, Instagram) y propiedad ligada** en cada testimonio. En `/testimonios` se ve la foto redonda, «Reseña de Google · marzo de 2026» y, si hay propiedad que todavía se puede abrir en el sitio, «Compró: …» con su enlace. La importación automática de reseñas de Google queda como está (ya hay un bloque de reseñas de Google en la página). |
+| 374 | **Video**: un enlace https (YouTube, Vimeo, Facebook…, que se abre en su sitio con `noopener`) o un archivo de video (mp4, webm…, que se reproduce en la propia tarjeta). No se cambió la política de seguridad ni se cargan reproductores de terceros. Un enlace que no sea https se rechaza al guardar. |
+| 444 | La pantalla Zonas y precios dice **cuándo se actualizó** el precio por m² de cada zona y marca en ámbar las que llevan **6 meses o más**, con un aviso arriba («N zonas llevan más de 6 meses sin actualizar su precio»). Las zonas de demostración no traen fecha hasta que se les cambia el precio. |
+
+### Pendiente
+
+- Subir el video a la página (hoy es solo enlace; subir archivos pesados necesita un almacenamiento y un tope que conviene decidir).
+- Testimonios en el inicio con foto y origen (hoy solo `/testimonios`).
+
+### Pruebas
+
+- SQL: `26_testimonios_con_mas_datos.sql` (incluye lo que ve el público). Unitarias: `testimonialMedia`, `backendRules`, demo backend. e2e: `e2e/grupo-c-testimonios.spec.js`.

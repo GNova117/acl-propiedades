@@ -68,7 +68,7 @@ export const catalogMethods = {
     if (zones.some((z) => z.name.toLowerCase() === name.toLowerCase())) {
       throw new Error("Ya existe una zona con ese nombre");
     }
-    const record = { id: uid("zone"), ...zoneFields({ ...data, name }) };
+    const record = { id: uid("zone"), ...zoneFields({ ...data, name }), updated_at: new Date().toISOString() };
     zones.push(record);
     writeStore(KEYS.zones, zones);
     return record;
@@ -102,7 +102,8 @@ export const catalogMethods = {
     const zones = readStore(KEYS.zones, ZONES);
     const idx = zones.findIndex((z) => z.id === id);
     if (idx === -1) throw new Error("Zona no encontrada");
-    zones[idx] = { ...zones[idx], ...zonePriceFields(price_per_m2, land_price_per_m2) };
+    // 444: la fecha de la última vez que se tocó el precio (en Supabase la pone el guardado).
+    zones[idx] = { ...zones[idx], ...zonePriceFields(price_per_m2, land_price_per_m2), updated_at: new Date().toISOString() };
     writeStore(KEYS.zones, zones);
     return zones[idx];
   },

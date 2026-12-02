@@ -4,6 +4,7 @@ import { supabase } from "../../supabaseClient";
 import { developmentSlug, resolveDevelopmentMedia, buildDevelopmentPayload } from "../../developments";
 import { fetchAll, isMissingColumn, isMissingTable, uploadFiles, discardUploads } from "./shared.js";
 import { testimonialFields, siteUpdateFields } from "../../backendRules";
+import { saveTestimonialWithFallback } from "../../testimonialMedia";
 import { blogFields, blogSlug, isLive, resolvePublication, saveBlogWithFallback } from "../../blogPosts";
 
 export const contentMethods = {
@@ -15,14 +16,17 @@ export const contentMethods = {
 
   async addTestimonial(data) {
     const payload = testimonialFields(data);
-    const { data: inserted, error } = await supabase.from("testimonials").insert(payload).select().single();
+    if (data.photoFile) [payload.photo_url] = await uploadFiles("testimonial-photos", [data.photoFile], []);
+    const { data: inserted, error } = await saveTestimonialWithFallback(payload, (row) => supabase.from("testimonials").insert(row).select().single(), isMissingColumn);
     if (error) throw error;
     return inserted;
   },
 
   async updateTestimonial(id, data) {
     const payload = testimonialFields(data);
-    const { data: updated, error } = await supabase.from("testimonials").update(payload).eq("id", id).select().single();
+    if (data.photoFile) [payload.photo_url] = await uploadFiles("testimonial-photos", [data.photoFile], []);
+    else if (data.removePhoto) payload.photo_url = null;
+    const { data: updated, error } = await saveTestimonialWithFallback(payload, (row) => supabase.from("testimonials").update(row).eq("id", id).select().single(), isMissingColumn);
     if (error) throw error;
     return updated;
   },

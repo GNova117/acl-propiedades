@@ -72,7 +72,7 @@ describe("commissionFields", () => {
 
 describe("contenido, zonas y catálogos", () => {
   it("testimonio: recorta, rol vacío es null y calificación por omisión 5", () => {
-    expect(testimonialFields({ name: " Ana ", role: "  ", quote: " Excelente ", rating: "" })).toEqual({ name: "Ana", role: null, quote: "Excelente", rating: 5 });
+    expect(testimonialFields({ name: " Ana ", role: "  ", quote: " Excelente ", rating: "" })).toEqual({ name: "Ana", role: null, quote: "Excelente", rating: 5, source: "directo", testimonial_date: null, property_id: null, video_url: null });
     expect(testimonialFields({ name: "B", role: " Dueña ", quote: "q", rating: "4" }).rating).toBe(4);
   });
   it("novedad del sitio", () => {

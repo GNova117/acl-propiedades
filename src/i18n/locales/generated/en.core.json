@@ -531,7 +531,28 @@
   "quote": "Testimonial",
   "noResults": "No testimonials yet.",
   "homeEyebrow": "Trust",
-  "homeTitle": "What our clients say"
+  "homeTitle": "What our clients say",
+  "source": "Source",
+  "date": "Date",
+  "property": "Property bought or rented",
+  "noProperty": "None",
+  "propertyHint": "If the property can be seen on the site, the testimonial links to it.",
+  "video": "Video link",
+  "videoHint": "YouTube, Vimeo, Facebook… or a video file. https only; the video opens on its own site.",
+  "videoInvalid": "The video link must start with https://.",
+  "photo": "Photo",
+  "removePhoto": "Remove photo",
+  "hasVideo": "With video",
+  "bought": "Bought:",
+  "watchVideo": "Watch the video on {{host}}",
+  "videoOf": "Video from {{name}}",
+  "sources": {
+   "directo": "Direct",
+   "google": "Google review",
+   "whatsapp": "WhatsApp",
+   "facebook": "Facebook",
+   "instagram": "Instagram"
+  }
  },
  "blog": {
   "share": "Share this article",
@@ -1048,7 +1069,11 @@
   "showingCount_one": "{{count}} zone",
   "showingCount_other": "{{count}} zones",
   "pricesDisclaimer": "Neighborhood prices are estimated from average market rates per area and can be adjusted here at any time.",
-  "otherZones": "Other zones"
+  "otherZones": "Other zones",
+  "priceUpdated": "Prices updated on {{date}}",
+  "priceStale": "{{months}} months ago: worth reviewing",
+  "staleNotice_one": "{{count}} zone has gone more than {{months}} months without updating its price per m².",
+  "staleNotice_other": "{{count}} zones have gone more than {{months}} months without updating their price per m²."
  },
  "clients": {
   "expediente": {

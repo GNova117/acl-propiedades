@@ -69,4 +69,21 @@ describe("modo demo: reglas compartidas", () => {
     const total = Object.values(counts).reduce((sum, byType) => sum + Object.values(byType).reduce((a, n) => a + n, 0), 0);
     expect(total).toBe(offered.length);
   });
+
+  it("testimonio con origen, fecha, propiedad y video (374 y 419): lo inválido se limpia", async () => {
+    const t = await db.addTestimonial({ name: "Ana", quote: "Muy bien", source: "google", testimonial_date: "2026-03-10", property_id: base.id, video_url: "https://youtu.be/abc" });
+    expect(t).toMatchObject({ source: "google", testimonial_date: "2026-03-10", property_id: base.id, video_url: "https://youtu.be/abc", photo_url: null });
+    const bad = await db.addTestimonial({ name: "Beto", quote: "ok", source: "tiktok", video_url: "http://inseguro.example/v.mp4", testimonial_date: "mañana" });
+    expect(bad).toMatchObject({ source: "directo", video_url: null, testimonial_date: null });
+    const edited = await db.updateTestimonial(t.id, { name: "Ana", quote: "Muy bien", source: "whatsapp", removePhoto: true });
+    expect(edited).toMatchObject({ source: "whatsapp", photo_url: null, property_id: null });
+  });
+
+  it("la fecha del precio por m² de una zona se actualiza al cambiarlo (444)", async () => {
+    const zone = await db.addZone({ name: "Zona fecha QA", price_per_m2: 1000 });
+    expect(Date.parse(zone.updated_at)).toBeGreaterThan(Date.now() - 60_000);
+    const updated = await db.updateZonePrice(zone.id, 1200);
+    expect(updated.price_per_m2).toBe(1200);
+    expect(Date.parse(updated.updated_at)).toBeGreaterThan(Date.now() - 60_000);
+  });
 });
