@@ -21,6 +21,7 @@ import DayRouteCard from "../../components/DayRouteCard";
 import NewMatchesPanel from "../../components/NewMatchesPanel";
 import HoldsDuePanel from "../../components/HoldsDuePanel";
 import ContractsDuePanel from "../../components/ContractsDuePanel";
+import ClientFollowupsPanel from "../../components/ClientFollowupsPanel";
 import MyCommissionsPanel from "../../components/MyCommissionsPanel";
 import TeamLeaderboard from "../../components/TeamLeaderboard";
 import { HOME_MY_DAY, HOME_PANEL } from "../../lib/adminHome";
@@ -418,6 +419,7 @@ export default function AdminMyDay() {
       {canProspects && <NewMatchesPanel prospects={prospects} properties={properties} scope={advisorId} />}
       {hasSection("propiedades") && <HoldsDuePanel advisorId={advisorId} propertyTitle={propertyTitle} />}
       {hasSection("propiedades") && <ContractsDuePanel propertyTitle={propertyTitle} />}
+      {hasSection("clientes") && <ClientFollowupsPanel />}
       {canProspects && section("urgent", plan.urgent, (e) => renderProspect(e, unattendedChip(e)))}
       {canProspects &&
         section("overdue", plan.overdue, (e) =>

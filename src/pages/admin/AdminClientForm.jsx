@@ -11,6 +11,7 @@ import LoadingState from "../../components/LoadingState";
 import { confirmDialog, notify } from "../../lib/toast";
 import { notifyLoadError } from "../../lib/loadError";
 import { useUnsavedChanges } from "../../lib/useUnsavedChanges";
+import { tagCounts } from "../../lib/clientFollowup";
 
 // Mismos tipos que soporta el perfilamiento (ver FieldInput en
 // PerfilamientoManager.jsx). Un campo sensible (la contraseña del portal de
@@ -65,6 +66,8 @@ const EMPTY = {
   notes: "",
   active: true,
   financiamiento: "",
+  tags: "", // 435: etiquetas separadas por coma
+  purchase_date: "", // 436: para el aniversario de compra
   ...Object.fromEntries(CLIENT_EXPEDIENTE_KEYS.map((key) => [key, ""])),
 };
 
@@ -111,6 +114,8 @@ export default function AdminClientForm() {
         notes: client.notes || "",
         active: client.active !== false,
         financiamiento: client.financiamiento || "",
+        tags: (client.tags || []).join(", "),
+        purchase_date: client.purchase_date || "",
         ...Object.fromEntries(CLIENT_EXPEDIENTE_KEYS.map((key) => [key, client[key] || ""])),
       });
       setLoading(false);
@@ -326,6 +331,24 @@ export default function AdminClientForm() {
               ))}
             </select>
             <span className="form-hint">{t("clients.financiamientoHint")}</span>
+          </div>
+        </div>
+
+        <div className="form-row">
+          <div className="form-field">
+            <label htmlFor="c-tags">{t("clients.tags")}</label>
+            <input id="c-tags" list="c-tags-list" value={form.tags} onChange={handleChange("tags")} placeholder={t("clients.tagsPlaceholder")} />
+            <datalist id="c-tags-list">
+              {tagCounts(otherClients).map(({ tag }) => (
+                <option key={tag} value={tag} />
+              ))}
+            </datalist>
+            <span className="form-hint">{t("clients.tagsHint")}</span>
+          </div>
+          <div className="form-field">
+            <label htmlFor="c-purchase-date">{t("clients.purchaseDate")}</label>
+            <input id="c-purchase-date" type="date" value={form.purchase_date} onChange={handleChange("purchase_date")} />
+            <span className="form-hint">{t("clients.purchaseDateHint")}</span>
           </div>
         </div>
 

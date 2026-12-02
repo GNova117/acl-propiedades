@@ -1321,3 +1321,27 @@ a.admin-stat-card:focus-visible {
   border-radius: var(--radius-sm);
   color: var(--color-text);
 }
+
+/* 435: etiquetas de cliente */
+.client-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin: 0.25rem 0;
+}
+
+.client-tag {
+  padding: 0.05rem 0.55rem;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.client-tag:hover {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}

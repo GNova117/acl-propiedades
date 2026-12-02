@@ -6,6 +6,7 @@ import { generatePortalToken, isExtractedDocType, PORTAL_TOKEN_PATTERN, PORTAL_T
 import { PERFILAMIENTO_VENDEDOR_LIST_FIELDS } from "../../perfilamientoVendedor";
 import { PERFILAMIENTO_COMPRADOR_LIST_FIELDS } from "../../perfilamientoComprador";
 import { clientExpedientePayload, KEYS, readStore, writeStore, uid, fileToDataUrl } from "./shared.js";
+import { clientExtraFields } from "../../clientFollowup";
 
 export const clientsMethods = {
   async getClients(filters = {}) {
@@ -32,6 +33,9 @@ export const clientsMethods = {
       active: data.active !== false,
       financiamiento: data.financiamiento || null,
       ...clientExpedientePayload(data),
+      tags: [],
+      purchase_date: null,
+      ...clientExtraFields(data),
       created_at: new Date().toISOString(),
       updated_at: new Date().toISOString(),
     };
@@ -54,6 +58,7 @@ export const clientsMethods = {
       active: data.active !== false,
       financiamiento: data.financiamiento || null,
       ...clientExpedientePayload(data),
+      ...clientExtraFields(data),
       updated_at: new Date().toISOString(),
     };
     clients[idx] = updated;

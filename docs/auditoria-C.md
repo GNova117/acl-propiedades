@@ -170,3 +170,26 @@ Todo es opcional: lo que se deja vacío no se muestra. Las propiedades existente
 ### Pruebas
 
 - SQL: `26_testimonios_con_mas_datos.sql` (incluye lo que ve el público). Unitarias: `testimonialMedia`, `backendRules`, demo backend. e2e: `e2e/grupo-c-testimonios.spec.js`.
+
+## Tanda 7 · Clientes: etiquetas y seguimiento (migración 0137)
+
+### Despliegue
+
+1. Pegar `supabase/pendiente-de-aplicar-0118-en-adelante.sql` en el SQL Editor (o solo la `0137`; es re-ejecutable). Agrega `clients.tags` (hasta 8) y `clients.purchase_date`.
+2. Publicar el sitio. Si se publica **antes** que el SQL: los clientes se guardan igual (sin etiquetas ni fecha de compra); capturar una etiqueta o la fecha muestra el error hasta correr el SQL, sin perder lo escrito.
+
+### Hecho
+
+| # | Qué cambió |
+|---|---|
+| 435 | **Etiquetas libres** por cliente (inversionista, primera vivienda, reubicación…; minúsculas, sin repetir, hasta 8) con sugerencias de las ya usadas. Salen bajo el nombre en la lista (tocar una la filtra), se **buscan** escribiéndolas en el buscador y hay un filtro «Etiqueta» con cuántos clientes tiene cada una. Guardar un cliente desde otra pantalla (activar/desactivar) no borra sus etiquetas. |
+| 436 | **Fecha de compra** del cliente y panel **«Cumpleaños y aniversarios»** en Mi día (para quien tiene el apartado Clientes): los de los próximos 14 días, con la edad o los años de la compra, «Hoy / Mañana / En N días» y un botón **«Felicitar por WhatsApp»** con el mensaje ya escrito. El 29 de febrero se celebra el 28 en años sin bisiesto; un aniversario de «0 años» no cuenta. El cumpleaños sale de la fecha de nacimiento que ya se capturaba en los datos personales. |
+
+### Pendiente
+
+- El recordatorio es un panel dentro de Mi día (no manda correo ni notificación por sí solo).
+- Aniversario de la venta ligado automáticamente a la propiedad vendida (hoy la fecha de compra se captura en el cliente).
+
+### Pruebas
+
+- SQL: `27_clientes_con_etiquetas.sql`. Unitarias: `clientFollowup` (incluye fin de año y 29 de febrero), demo backend. e2e: `e2e/grupo-c-clientes.spec.js`.

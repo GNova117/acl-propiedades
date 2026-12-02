@@ -1129,7 +1129,14 @@
   "jointHeading": "Joint file",
   "jointDocuments": "Both people's documents",
   "jointNoLink": "This client doesn't have a joint file.",
-  "jointBackToClient": "Back to client"
+  "jointBackToClient": "Back to client",
+  "tags": "Tags",
+  "tagsPlaceholder": "investor, first home",
+  "tagsHint": "Comma separated (up to 8). Used to search and filter.",
+  "tag": "Tag",
+  "filterByTag": "Filter by \"{{tag}}\"",
+  "purchaseDate": "Purchase date",
+  "purchaseDateHint": "If they bought (or rented) with us: used to remind their anniversary."
  },
  "profiling": {
   "sellerSection": "Seller general details",

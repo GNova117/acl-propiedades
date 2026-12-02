@@ -19,6 +19,7 @@ import SortableTh from "../../components/SortableTh";
 import ColumnPicker from "../../components/ColumnPicker";
 import { loadHiddenColumns, nextSort, saveHiddenColumns, sortRows, toggleColumn } from "../../lib/tableTools";
 import { confirmDialog, notify } from "../../lib/toast";
+import { tagCounts } from "../../lib/clientFollowup";
 
 function clientTypeLabel(t, type) {
   return t(`clients.${type === "comprador" ? "buyer" : type === "vendedor" ? "seller" : "both"}`);
@@ -45,6 +46,7 @@ export default function AdminClients() {
   };
   const [typeFilter, setTypeFilter] = useState("");
   const [financiamientoFilter, setFinanciamientoFilter] = useState("");
+  const [tagFilter, setTagFilter] = useState(""); // 435
   const [monthFilter, setMonthFilter] = useState("");
   const [yearFilter, setYearFilter] = useState("");
   const [showPdfModal, setShowPdfModal] = useState(false);
@@ -71,7 +73,8 @@ export default function AdminClients() {
   const filteredClients = useMemo(() => {
     const term = search.trim().toLowerCase();
     const matching = clients.filter((c) => {
-      if (term && !c.name?.toLowerCase().includes(term) && !c.phone?.includes(term)) return false;
+      if (term && !c.name?.toLowerCase().includes(term) && !c.phone?.includes(term) && !(c.tags || []).some((tag) => tag.includes(term))) return false;
+      if (tagFilter && !(c.tags || []).includes(tagFilter)) return false;
       if (financiamientoFilter && c.financiamiento !== financiamientoFilter) return false;
       if (!c.created_at && (monthFilter || yearFilter)) return false;
       if (monthFilter || yearFilter) {
@@ -82,7 +85,8 @@ export default function AdminClients() {
       return true;
     });
     return sortRows(matching, sort, SORT_BY);
-  }, [clients, search, financiamientoFilter, monthFilter, yearFilter, sort]);
+  }, [clients, search, tagFilter, financiamientoFilter, monthFilter, yearFilter, sort]);
+  const tags = useMemo(() => tagCounts(clients), [clients]);
 
   const handleDelete = async (id) => {
     if (!await confirmDialog(t("common.confirmDelete"))) return;
@@ -145,7 +149,7 @@ export default function AdminClients() {
     ]);
   };
 
-  const activeFilters = [typeFilter, financiamientoFilter, monthFilter, yearFilter].filter(Boolean).length;
+  const activeFilters = [typeFilter, financiamientoFilter, tagFilter, monthFilter, yearFilter].filter(Boolean).length;
 
   return (
     <div>
@@ -204,6 +208,17 @@ export default function AdminClients() {
             <option value="ambos">{t("clients.both")}</option>
           </select>
         </div>
+        {tags.length > 0 && (
+          <div className="form-field">
+            <label htmlFor="client-tag-filter">{t("clients.tag")}</label>
+            <select id="client-tag-filter" value={tagFilter} onChange={(e) => setTagFilter(e.target.value)}>
+              <option value="">—</option>
+              {tags.map(({ tag, count }) => (
+                <option key={tag} value={tag}>{tag} ({count})</option>
+              ))}
+            </select>
+          </div>
+        )}
         <div className="form-field">
           <label htmlFor="client-financiamiento-filter">{t("clients.financiamiento")}</label>
           <select
@@ -301,6 +316,15 @@ export default function AdminClients() {
                     </td>
                     <td className="cell-name">
                       <span className="cell-name__text">{client.name}</span>
+                      {(client.tags || []).length > 0 && (
+                        <span className="client-tags" data-testid="client-tags">
+                          {client.tags.map((tag) => (
+                            <button key={tag} type="button" className="client-tag" onClick={() => setTagFilter(tag)} title={t("clients.filterByTag", { tag })}>
+                              {tag}
+                            </button>
+                          ))}
+                        </span>
+                      )}
                       {(() => {
                         const status = expedienteStatus(client);
                         const missing = status.missing.map((m) => m.label).join(", ");

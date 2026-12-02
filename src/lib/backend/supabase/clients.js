@@ -5,7 +5,8 @@ import { PERFILAMIENTO_VENDEDOR_LIST_FIELDS } from "../../perfilamientoVendedor"
 import { PERFILAMIENTO_COMPRADOR_LIST_FIELDS } from "../../perfilamientoComprador";
 import { generatePortalToken, PORTAL_TOKEN_PATTERN, PORTAL_TOKEN_TTL_DAYS, PortalUploadError, blobToBase64 } from "../../clientPortal";
 import { generateIntakeToken, intakeExpiry, INTAKE_TOKEN_PATTERN } from "../../clientIntake";
-import { clientExpedientePayload, fetchAll } from "./shared.js";
+import { clientExpedientePayload, fetchAll, isMissingColumn } from "./shared.js";
+import { clientExtraFields, saveClientWithFallback } from "../../clientFollowup";
 
 export const clientsMethods = {
   // Las dos de abajo leen de `clients_decrypted` (vista, ver supabase/schema.sql
@@ -39,8 +40,9 @@ export const clientsMethods = {
       active: data.active !== false,
       financiamiento: data.financiamiento || null,
       ...clientExpedientePayload(data),
+      ...clientExtraFields(data),
     };
-    const { data: inserted, error } = await supabase.from("clients").insert(payload).select().single();
+    const { data: inserted, error } = await saveClientWithFallback(payload, (row) => supabase.from("clients").insert(row).select().single(), isMissingColumn);
     if (error) throw error;
     return inserted;
   },
@@ -55,9 +57,10 @@ export const clientsMethods = {
       active: data.active !== false,
       financiamiento: data.financiamiento || null,
       ...clientExpedientePayload(data),
+      ...clientExtraFields(data),
       updated_at: new Date().toISOString(),
     };
-    const { data: updated, error } = await supabase.from("clients").update(payload).eq("id", id).select().single();
+    const { data: updated, error } = await saveClientWithFallback(payload, (row) => supabase.from("clients").update(row).eq("id", id).select().single(), isMissingColumn);
     if (error) throw error;
     return updated;
   },

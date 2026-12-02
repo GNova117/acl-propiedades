@@ -1,5 +1,5 @@
 -- ─────────────────────────────────────────────
--- SQL PENDIENTE DE APLICAR en Supabase — migraciones 0118 a 0136 (19 archivos), todo junto.
+-- SQL PENDIENTE DE APLICAR en Supabase — migraciones 0118 a 0137 (20 archivos), todo junto.
 -- Pégalo COMPLETO en el SQL Editor y ejecútalo UNA vez. Cada bloque es re-ejecutable y van en orden: lo que ya exista se respeta.
 -- Al final anota las migraciones como aplicadas y devuelve la cuenta. Se genera con `npm run sql:pendiente`; no lo edites a mano.
 -- ─────────────────────────────────────────────
@@ -1781,6 +1781,24 @@ drop policy if exists "Rol con apartado testimonios borra fotos de testimonios" 
 create policy "Rol con apartado testimonios borra fotos de testimonios" on storage.objects
   for delete using (bucket_id = 'testimonial-photos' and has_admin_section('testimonios'));
 
+
+-- ─────────────────────────────────────────────
+-- Clientes con etiquetas y fecha de compra (2026-12-02)
+-- Auditoría 435 y 436.
+-- · `tags`: etiquetas libres por cliente (inversionista, primera vivienda, reubicación…), hasta 8, para buscar y filtrar.
+-- · `purchase_date`: cuándo compró (o rentó) con nosotros; sirve para recordar el aniversario de compra y dar seguimiento posventa.
+--   El cumpleaños ya existía (`fecha_nacimiento`).
+-- (bloque re-ejecutable: puede copiarse y pegarse solo en el SQL Editor)
+-- ─────────────────────────────────────────────
+
+alter table clients add column if not exists tags text[] not null default '{}';
+alter table clients add column if not exists purchase_date date;
+
+alter table clients drop constraint if exists clients_tags_check;
+alter table clients add constraint clients_tags_check check (coalesce(array_length(tags, 1), 0) <= 8);
+
+create index if not exists idx_clients_tags on clients using gin (tags);
+
 -- ── Anotar como aplicadas (para llevar la cuenta con `npm run db:migrate`) ──
 create schema if not exists supabase_migrations;
 create table if not exists supabase_migrations.schema_migrations (version text primary key, statements text[], name text);
@@ -1803,8 +1821,9 @@ insert into supabase_migrations.schema_migrations (version, name) values
   ('0133', 'conteo_de_propiedades_por_zona_y_nombres_en_ingles_de_amenid'),
   ('0134', 'fotos_con_descripcion_y_espacio_y_tipo_de_cita_en_la_agenda'),
   ('0135', 'blog_categoria_etiquetas_autor_seo_version_en_ingles_y_publi'),
-  ('0136', 'testimonios_con_foto_video_fecha_origen_y_propiedad')
+  ('0136', 'testimonios_con_foto_video_fecha_origen_y_propiedad'),
+  ('0137', 'clientes_con_etiquetas_y_fecha_de_compra')
 on conflict (version) do nothing;
 
--- Comprobación: debe devolver 0136 (la última versión anotada).
+-- Comprobación: debe devolver 0137 (la última versión anotada).
 select max(version) as ultima_migracion_anotada from supabase_migrations.schema_migrations;

@@ -2360,5 +2360,25 @@
   "altOf": "Descripción de la foto {{n}}",
   "saveFirst": "Guarda la propiedad para describir esta foto.",
   "sortBySpace": "Ordenar fotos por espacio"
+ },
+ "clientFollowups": {
+  "title": "Cumpleaños y aniversarios",
+  "hint": "Clientes que cumplen años o años de su compra en los próximos 14 días: una felicitación a tiempo abre la puerta a referidos.",
+  "kind": {
+   "cumpleanos_one": "Cumple {{count}} año",
+   "cumpleanos_other": "Cumple {{count}} años",
+   "aniversario_one": "{{count}} año de su compra",
+   "aniversario_other": "{{count}} años de su compra"
+  },
+  "message": {
+   "cumpleanos": "¡Hola {{name}}! De parte de todo el equipo de ACL Propiedades, ¡feliz cumpleaños! 🎉 Que tengas un día excelente.",
+   "aniversario_one": "¡Hola {{name}}! Hoy se cumple {{count}} año desde que compraste con nosotros en ACL Propiedades. ¡Gracias por tu confianza! Si necesitas algo de tu casa o conoces a alguien que busque, aquí estamos.",
+   "aniversario_other": "¡Hola {{name}}! Se cumplen {{count}} años desde que compraste con nosotros en ACL Propiedades. ¡Gracias por tu confianza! Si necesitas algo de tu casa o conoces a alguien que busque, aquí estamos."
+  },
+  "today": "Hoy",
+  "tomorrow": "Mañana",
+  "inDays": "En {{count}} días",
+  "congratulate": "Felicitar por WhatsApp",
+  "open": "Abrir Clientes"
  }
 }

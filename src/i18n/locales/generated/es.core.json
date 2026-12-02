@@ -1129,7 +1129,14 @@
   "jointHeading": "Expediente conjunto",
   "jointDocuments": "Documentos de ambos",
   "jointNoLink": "Este cliente no tiene un expediente conjunto.",
-  "jointBackToClient": "Volver al cliente"
+  "jointBackToClient": "Volver al cliente",
+  "tags": "Etiquetas",
+  "tagsPlaceholder": "inversionista, primera vivienda",
+  "tagsHint": "Separadas por coma (hasta 8). Sirven para buscar y filtrar.",
+  "tag": "Etiqueta",
+  "filterByTag": "Filtrar por «{{tag}}»",
+  "purchaseDate": "Fecha de compra",
+  "purchaseDateHint": "Si compró (o rentó) con nosotros: sirve para recordar su aniversario."
  },
  "profiling": {
   "sellerSection": "Datos generales del vendedor",

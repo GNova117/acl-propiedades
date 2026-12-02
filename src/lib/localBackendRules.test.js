@@ -86,4 +86,15 @@ describe("modo demo: reglas compartidas", () => {
     expect(updated.price_per_m2).toBe(1200);
     expect(Date.parse(updated.updated_at)).toBeGreaterThan(Date.now() - 60_000);
   });
+
+  it("clientes: etiquetas y fecha de compra se guardan y un guardado parcial no las borra (435 y 436)", async () => {
+    const client = await db.addClient({ name: "Cliente QA", type: "comprador", tags: " Inversionista, inversionista, Reubicación ", purchase_date: "2025-06-15" });
+    expect(client).toMatchObject({ tags: ["inversionista", "reubicación"], purchase_date: "2025-06-15" });
+    // Otra pantalla guarda el cliente sin mandar etiquetas ni fecha (p. ej. activar o desactivar): se conservan.
+    const updated = await db.updateClient(client.id, { name: "Cliente QA", type: "comprador", active: false });
+    expect(updated).toMatchObject({ tags: ["inversionista", "reubicación"], purchase_date: "2025-06-15", active: false });
+    // El formulario sí las manda: se pueden quitar.
+    const cleared = await db.updateClient(client.id, { name: "Cliente QA", type: "comprador", tags: "", purchase_date: "" });
+    expect(cleared).toMatchObject({ tags: [], purchase_date: null });
+  });
 });
