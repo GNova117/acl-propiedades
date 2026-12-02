@@ -1,12 +1,12 @@
 // Backend de modo demo (localStorage): métodos de «content» (30). Se juntan en localBackend.js; `this` es el objeto completo, así que
 // un método puede llamar a los de otros módulos como siempre.
 import { DEMO_ADMIN } from "../../seedData";
-import { slugify } from "../../format";
 import { compressImageFiles } from "../../imageCompression";
 import { DEVELOPMENTS_SEED } from "../../developmentsSeed";
 import { developmentSlug, resolveDevelopmentMedia, buildDevelopmentPayload } from "../../developments";
 import { KEYS, BLOG_POSTS_SEED, readStore, writeStore, FILE_QUOTA_MESSAGE, writeStoreOrThrowFriendly, uid, fileToDataUrl, filesToDataUrls, getSession } from "./shared.js";
 import { testimonialFields, siteUpdateFields } from "../../backendRules";
+import { blogFields, blogSlug, isLive, resolvePublication } from "../../blogPosts";
 
 export const contentMethods = {
   async getTestimonials() {
@@ -83,7 +83,8 @@ export const contentMethods = {
 
   async getBlogPosts({ publishedOnly = false } = {}) {
     const posts = readStore(KEYS.blogPosts, BLOG_POSTS_SEED);
-    const filtered = publishedOnly ? posts.filter((p) => p.published) : posts;
+    // En el sitio solo se ve lo publicado cuya fecha ya llegó (418: publicación programada).
+    const filtered = publishedOnly ? posts.filter((p) => isLive(p)) : posts;
     return filtered.slice().sort((a, b) => {
       const da = publishedOnly ? a.published_at : a.created_at;
       const db_ = publishedOnly ? b.published_at : b.created_at;
@@ -93,23 +94,20 @@ export const contentMethods = {
 
   async getBlogPostBySlug(slug) {
     const posts = readStore(KEYS.blogPosts, BLOG_POSTS_SEED);
-    return posts.find((p) => p.slug === slug && p.published) || null;
+    return posts.find((p) => p.slug === slug && isLive(p)) || null;
   },
 
   async addBlogPost(data) {
     const posts = readStore(KEYS.blogPosts, BLOG_POSTS_SEED);
-    let slug = slugify(data.title);
+    let slug = blogSlug(data.slug, data.title);
     if (posts.some((p) => p.slug === slug)) slug = `${slug}-${Math.random().toString(36).slice(2, 6)}`;
     const now = new Date().toISOString();
     const record = {
       id: uid("blog"),
-      title: data.title.trim(),
+      ...blogFields(data),
       slug,
-      excerpt: data.excerpt?.trim() || null,
-      body: data.body.trim(),
       cover_image: data.coverFile ? await fileToDataUrl(data.coverFile) : null,
-      published: Boolean(data.published),
-      published_at: data.published ? now : null,
+      ...resolvePublication({ published: data.published, publishAt: data.publishAt }),
       created_at: now,
       updated_at: now,
     };
@@ -123,13 +121,14 @@ export const contentMethods = {
     const idx = posts.findIndex((p) => p.id === id);
     if (idx === -1) throw new Error("Artículo no encontrado");
     const current = posts[idx];
+    // La dirección se puede editar; no puede ser la de otro artículo.
+    const slug = data.slug !== undefined ? blogSlug(data.slug, data.title) : current.slug;
+    if (posts.some((p) => p.id !== id && p.slug === slug)) throw new Error("blog:slug_taken");
     posts[idx] = {
       ...current,
-      title: data.title.trim(),
-      excerpt: data.excerpt?.trim() || null,
-      body: data.body.trim(),
-      published: Boolean(data.published),
-      published_at: data.published ? current.published_at || (existing?.published_at ?? new Date().toISOString()) : current.published_at,
+      ...blogFields(data),
+      slug,
+      ...resolvePublication({ published: data.published, publishAt: data.publishAt, currentPublishedAt: current.published_at ?? existing?.published_at }),
       cover_image: data.coverFile ? await fileToDataUrl(data.coverFile) : data.removeCover ? null : current.cover_image,
       updated_at: new Date().toISOString(),
     };

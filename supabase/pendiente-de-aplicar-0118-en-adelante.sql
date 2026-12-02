@@ -1,5 +1,5 @@
 -- ─────────────────────────────────────────────
--- SQL PENDIENTE DE APLICAR en Supabase — migraciones 0118 a 0134 (17 archivos), todo junto.
+-- SQL PENDIENTE DE APLICAR en Supabase — migraciones 0118 a 0135 (18 archivos), todo junto.
 -- Pégalo COMPLETO en el SQL Editor y ejecútalo UNA vez. Cada bloque es re-ejecutable y van en orden: lo que ya exista se respeta.
 -- Al final anota las migraciones como aplicadas y devuelve la cuenta. Se genera con `npm run sql:pendiente`; no lo edites a mano.
 -- ─────────────────────────────────────────────
@@ -1704,6 +1704,36 @@ end $$;
 alter table agenda_citas drop constraint if exists agenda_citas_kind_check;
 alter table agenda_citas add constraint agenda_citas_kind_check check (kind in ('visita', 'firma', 'avaluo', 'entrega', 'otro'));
 
+
+-- ─────────────────────────────────────────────
+-- Blog: categoría, etiquetas, autor, SEO, versión en inglés y publicación programada (2026-12-02)
+-- Auditoría 200 y 418.
+-- · `category`, `tags` y `author_name`: para filtrar el blog, mostrar quién lo escribió y sugerir artículos parecidos.
+-- · `meta_title` y `meta_description`: el título y la descripción que ve Google (si están vacíos se usan el título y el extracto).
+-- · `title_en`, `excerpt_en` y `body_en`: la versión en inglés; sin ella el artículo se muestra en español.
+-- · Publicación programada: un artículo publicado con `published_at` en el futuro NO se ve en el sitio hasta esa fecha. La política de
+--   lectura pública ahora exige `published_at <= now()` además de `published`; el formulario del panel ya guarda la fecha elegida.
+-- (bloque re-ejecutable: puede copiarse y pegarse solo en el SQL Editor)
+-- ─────────────────────────────────────────────
+
+alter table blog_posts add column if not exists category text;
+alter table blog_posts add column if not exists tags text[] not null default '{}';
+alter table blog_posts add column if not exists author_name text;
+alter table blog_posts add column if not exists meta_title text;
+alter table blog_posts add column if not exists meta_description text;
+alter table blog_posts add column if not exists title_en text;
+alter table blog_posts add column if not exists excerpt_en text;
+alter table blog_posts add column if not exists body_en text;
+
+alter table blog_posts drop constraint if exists blog_posts_tags_check;
+alter table blog_posts add constraint blog_posts_tags_check check (coalesce(array_length(tags, 1), 0) <= 8);
+
+create index if not exists idx_blog_posts_category on blog_posts (category) where published;
+
+drop policy if exists "Public lee blog publicado" on blog_posts;
+create policy "Public lee blog publicado" on blog_posts for select
+  using (published = true and (published_at is null or published_at <= now()));
+
 -- ── Anotar como aplicadas (para llevar la cuenta con `npm run db:migrate`) ──
 create schema if not exists supabase_migrations;
 create table if not exists supabase_migrations.schema_migrations (version text primary key, statements text[], name text);
@@ -1724,8 +1754,9 @@ insert into supabase_migrations.schema_migrations (version, name) values
   ('0131', 'mas_datos_en_la_propiedad_terreno_y_construccion_mantenimien'),
   ('0132', 'propiedades_destacar_a_mano_papelera_archivar_vendidas_propi'),
   ('0133', 'conteo_de_propiedades_por_zona_y_nombres_en_ingles_de_amenid'),
-  ('0134', 'fotos_con_descripcion_y_espacio_y_tipo_de_cita_en_la_agenda')
+  ('0134', 'fotos_con_descripcion_y_espacio_y_tipo_de_cita_en_la_agenda'),
+  ('0135', 'blog_categoria_etiquetas_autor_seo_version_en_ingles_y_publi')
 on conflict (version) do nothing;
 
--- Comprobación: debe devolver 0134 (la última versión anotada).
+-- Comprobación: debe devolver 0135 (la última versión anotada).
 select max(version) as ultima_migracion_anotada from supabase_migrations.schema_migrations;

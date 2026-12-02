@@ -8,58 +8,12 @@ import "./Blog.css";
 import LoadingState from "../components/LoadingState";
 import EmptyState from "../components/EmptyState";
 import { articleJsonLd } from "../lib/structuredData";
-import { readingMinutes } from "../lib/readingTime";
-import { parseBlogBody } from "../lib/blogMarkdown";
+import BlogBody from "../components/BlogBody";
+import { metaDescriptionOf, metaTitleOf, postText, readMinutesOf, relatedPosts } from "../lib/blogPosts";
 import { siteOrigin } from "../lib/site";
 import ShareButton from "../components/ShareButton";
 
 const formatDate = (iso, locale) => new Date(iso).toLocaleDateString(locale === "en" ? "en-US" : "es-MX", { dateStyle: "long" });
-
-// Texto en línea del artículo: enlaces internos con <Link>, externos en pestaña nueva, negritas.
-function Inline({ parts }) {
-  return parts.map((part, i) => {
-    if (part.type === "bold") return <strong key={i}>{part.text}</strong>;
-    if (part.type !== "link") return <span key={i}>{part.text}</span>;
-    return part.external || part.href.startsWith("mailto:") || part.href.startsWith("tel:") ? (
-      <a key={i} href={part.href} target={part.external ? "_blank" : undefined} rel={part.external ? "noopener noreferrer" : undefined}>
-        {part.text}
-      </a>
-    ) : (
-      <Link key={i} to={part.href}>
-        {part.text}
-      </Link>
-    );
-  });
-}
-
-function BlogBlock({ block }) {
-  if (block.type === "heading") {
-    const Tag = block.level === 2 ? "h2" : "h3";
-    return (
-      <Tag>
-        <Inline parts={block.inline} />
-      </Tag>
-    );
-  }
-  if (block.type === "image") return <img src={block.src} alt={block.alt} loading="lazy" decoding="async" className="blog-post__figure" />;
-  if (block.type === "list") {
-    const List = block.ordered ? "ol" : "ul";
-    return (
-      <List>
-        {block.items.map((item, i) => (
-          <li key={i}>
-            <Inline parts={item} />
-          </li>
-        ))}
-      </List>
-    );
-  }
-  return (
-    <p>
-      <Inline parts={block.inline} />
-    </p>
-  );
-}
 
 export default function BlogPost() {
   const { slug } = useParams();
@@ -88,7 +42,7 @@ export default function BlogPost() {
     if (!post) return undefined;
     let active = true;
     db.getBlogPosts({ publishedOnly: true })
-      .then((posts) => active && setRelated(posts.filter((p) => p.id !== post.id).slice(0, 3)))
+      .then((posts) => active && setRelated(relatedPosts(post, posts, 3)))
       .catch(() => {});
     return () => {
       active = false;
@@ -97,8 +51,8 @@ export default function BlogPost() {
 
   const jsonLd = useMemo(() => {
     if (!post || typeof window === "undefined") return undefined;
-    return articleJsonLd({ post, url: `${siteOrigin()}/blog/${slug}`, siteUrl: siteOrigin() });
-  }, [post, slug]);
+    return articleJsonLd({ post: { ...post, ...postText(post, i18n.language) }, url: `${siteOrigin()}/blog/${slug}`, siteUrl: siteOrigin() });
+  }, [post, slug, i18n.language]);
 
   if (loading) return <LoadingState />;
   if (loadFailed) {
@@ -122,26 +76,31 @@ export default function BlogPost() {
     );
   }
 
+  const text = postText(post, i18n.language);
   return (
     <>
-      <Seo title={post.title} description={post.excerpt || undefined} image={post.cover_image || undefined} jsonLd={jsonLd} />
+      <Seo title={metaTitleOf(post, i18n.language)} description={metaDescriptionOf(post, i18n.language)} image={post.cover_image || undefined} jsonLd={jsonLd} />
 
       <section className="section">
         <div className="container blog-post">
           <Link to="/blog" className="blog-post__back">{t("blog.back")}</Link>
-          {i18n.resolvedLanguage === "en" && <p className="form-hint" role="note">{t("blog.spanishOnly")}</p>}
+          {i18n.resolvedLanguage === "en" && !text.translated && <p className="form-hint" role="note">{t("blog.spanishOnly")}</p>}
           <p className="blog-post__date">
-            {formatDate(post.published_at, i18n.language)} · {t("blog.readTime", { count: readingMinutes(post.body) })} · {t("blog.byline")}
+            {formatDate(post.published_at, i18n.language)} · {t("blog.readTime", { count: readMinutesOf(post, i18n.language) })} · {post.author_name ? t("blog.byAuthor", { name: post.author_name }) : t("blog.byline")}
           </p>
-          <h1>{post.title}</h1>
+          <h1>{text.title}</h1>
+          {(post.category || (post.tags || []).length > 0) && (
+            <p className="blog-post__labels">
+              {post.category && <Link to={`/blog?categoria=${encodeURIComponent(post.category)}`} className="blog-label blog-label--category">{post.category}</Link>}
+              {(post.tags || []).map((tag) => (
+                <span key={tag} className="blog-label">#{tag}</span>
+              ))}
+            </p>
+          )}
           {post.cover_image && <img src={post.cover_image} alt="" className="blog-post__cover" decoding="async" />}
-          <div className="blog-post__body" lang="es">
-            {parseBlogBody(post.body).map((block, i) => (
-              <BlogBlock key={i} block={block} />
-            ))}
-          </div>
+          <BlogBody body={text.body} lang={text.lang} />
           <div className="blog-post__share">
-            <ShareButton title={post.title} url={`${siteOrigin()}/blog/${slug}`} openUpward />
+            <ShareButton title={text.title} url={`${siteOrigin()}/blog/${slug}`} openUpward />
           </div>
           <GuideBanner className="guide-banner--post" />
           {related.length > 0 && (
@@ -150,7 +109,7 @@ export default function BlogPost() {
               <ul>
                 {related.map((item) => (
                   <li key={item.id}>
-                    <Link to={`/blog/${item.slug}`}>{item.title}</Link>
+                    <Link to={`/blog/${item.slug}`}>{postText(item, i18n.language).title}</Link>
                   </li>
                 ))}
               </ul>

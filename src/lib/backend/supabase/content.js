@@ -1,10 +1,10 @@
 // Backend con Supabase: métodos de «content» (30). Se juntan en supabaseBackend.js; `this` es el objeto completo, así que
 // un método puede llamar a los de otros módulos como siempre.
 import { supabase } from "../../supabaseClient";
-import { slugify } from "../../format";
 import { developmentSlug, resolveDevelopmentMedia, buildDevelopmentPayload } from "../../developments";
-import { fetchAll, isMissingTable, uploadFiles, discardUploads } from "./shared.js";
+import { fetchAll, isMissingColumn, isMissingTable, uploadFiles, discardUploads } from "./shared.js";
 import { testimonialFields, siteUpdateFields } from "../../backendRules";
+import { blogFields, blogSlug, isLive, resolvePublication, saveBlogWithFallback } from "../../blogPosts";
 
 export const contentMethods = {
   async getTestimonials() {
@@ -73,32 +73,31 @@ export const contentMethods = {
     query = publishedOnly ? query.eq("published", true).order("published_at", { ascending: false }) : query.order("created_at", { ascending: false });
     const { data, error } = await query;
     if (error) throw error;
-    return data || [];
+    // La base ya oculta lo programado (política de lectura, migración 0135); el filtro cubre también una base sin ese SQL.
+    return publishedOnly ? (data || []).filter((p) => isLive(p)) : data || [];
   },
 
   async getBlogPostBySlug(slug) {
     const { data, error } = await supabase.from("blog_posts").select("*").eq("slug", slug).eq("published", true).maybeSingle();
     if (error) throw error;
-    return data || null;
+    return data && isLive(data) ? data : null;
   },
 
   async addBlogPost(data) {
     const payload = {
-      title: data.title.trim(),
-      slug: slugify(data.title),
-      excerpt: data.excerpt?.trim() || null,
-      body: data.body.trim(),
-      published: Boolean(data.published),
-      published_at: data.published ? new Date().toISOString() : null,
+      ...blogFields(data),
+      slug: blogSlug(data.slug, data.title),
+      ...resolvePublication({ published: data.published, publishAt: data.publishAt }),
     };
     if (data.coverFile) {
       const [url] = await uploadFiles("blog-images", [data.coverFile], []);
       payload.cover_image = url;
     }
-    let { data: inserted, error } = await supabase.from("blog_posts").insert(payload).select().single();
+    const insert = (row) => supabase.from("blog_posts").insert(row).select().single();
+    let { data: inserted, error } = await saveBlogWithFallback(payload, insert, isMissingColumn);
     if (error?.code === "23505") {
       payload.slug = `${payload.slug}-${Math.random().toString(36).slice(2, 6)}`;
-      ({ data: inserted, error } = await supabase.from("blog_posts").insert(payload).select().single());
+      ({ data: inserted, error } = await saveBlogWithFallback(payload, insert, isMissingColumn));
     }
     if (error) throw error;
     return inserted;
@@ -106,21 +105,22 @@ export const contentMethods = {
 
   async updateBlogPost(id, data, existing) {
     const payload = {
-      title: data.title.trim(),
-      excerpt: data.excerpt?.trim() || null,
-      body: data.body.trim(),
-      published: Boolean(data.published),
+      ...blogFields(data),
       updated_at: new Date().toISOString(),
     };
-    if (data.published && !existing?.published_at) payload.published_at = new Date().toISOString();
+    // La dirección se puede editar; si ya es de otro artículo la base lo rechaza (23505).
+    if (data.slug !== undefined) payload.slug = blogSlug(data.slug, data.title);
+    const publication = resolvePublication({ published: data.published, publishAt: data.publishAt, currentPublishedAt: existing?.published_at });
+    payload.published = publication.published;
+    if (publication.published) payload.published_at = publication.published_at;
     if (data.coverFile) {
       const [url] = await uploadFiles("blog-images", [data.coverFile], []);
       payload.cover_image = url;
     } else if (data.removeCover) {
       payload.cover_image = null;
     }
-    const { data: updated, error } = await supabase.from("blog_posts").update(payload).eq("id", id).select().single();
-    if (error) throw error;
+    const { data: updated, error } = await saveBlogWithFallback(payload, (row) => supabase.from("blog_posts").update(row).eq("id", id).select().single(), isMissingColumn);
+    if (error) throw error.code === "23505" ? new Error("blog:slug_taken") : error;
     return updated;
   },
 

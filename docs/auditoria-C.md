@@ -123,3 +123,26 @@ Todo es opcional: lo que se deja vacío no se muestra. Las propiedades existente
 ### Pruebas
 
 - SQL: `24_fotos_con_descripcion_y_tipo_de_cita.sql`. Unitarias: `photoMeta`, `citaKinds`, `travelTime`, `backendRules`, `propertyExtras`. e2e: `e2e/grupo-c-fotos-y-agenda.spec.js`.
+
+## Tanda 5 · Blog (migración 0135)
+
+### Despliegue
+
+1. Pegar `supabase/pendiente-de-aplicar-0118-en-adelante.sql` en el SQL Editor (o solo la `0135`; es re-ejecutable). Agrega los campos nuevos del blog y **cambia la política de lectura pública**: un artículo publicado con fecha futura no se ve hasta esa fecha.
+2. Publicar el sitio. Si se publica **antes** que el SQL: los artículos siguen funcionando (el sitio también oculta lo programado por su cuenta); guardar un artículo sin campos nuevos funciona, y capturar uno de los nuevos muestra el error hasta correr el SQL, sin perder lo escrito.
+
+### Hecho
+
+| # | Qué cambió |
+|---|---|
+| 200 | **Categoría y etiquetas** (hasta 8) por artículo; filtro por categoría en `/blog` (`?categoria=`), **autor** («Por Ana»), **paginación** de 9 en 9 (`?pagina=`), y «sigue leyendo» ahora sugiere primero los de la misma categoría o con etiquetas en común. El tiempo de lectura ya existía. |
+| 418 | **Dirección editable** (`/blog/<dirección>`, se arma sola con el título y se limpia; no se puede repetir y avisa si se cambia la de un artículo ya publicado); **título y descripción para Google** con contador de caracteres; **versión en inglés** (título, extracto y texto: quien navega en inglés la ve, y si falta se le avisa que está en español); **publicación programada** (fecha y hora; el panel lo marca «Programado» y el sitio no lo muestra hasta entonces); **vista previa** con el texto ya armado antes de publicar. |
+
+### Pendiente de esta tanda
+
+- Programar también la baja de un artículo (hoy solo el alta).
+- Importar o traducir automáticamente el inglés: se captura a mano.
+
+### Pruebas
+
+- SQL: `25_blog_programado_y_mas_campos.sql` (incluye lo que ve el público). Unitarias: `blogPosts`. e2e: `e2e/grupo-c-blog.spec.js`.

@@ -7,8 +7,13 @@ import LoadingState from "../../components/LoadingState";
 import { notify } from "../../lib/toast";
 import { notifyLoadError } from "../../lib/loadError";
 import { useUnsavedChanges } from "../../lib/useUnsavedChanges";
+import BlogBody from "../../components/BlogBody";
+import { META_DESCRIPTION_MAX, META_TITLE_MAX, blogSlug, categoriesOf, isScheduled, readMinutesOf, toDatetimeLocal } from "../../lib/blogPosts";
 
-const EMPTY = { title: "", excerpt: "", body: "", published: false };
+const EMPTY = {
+  title: "", excerpt: "", body: "", published: false, publishAt: "", slug: "", category: "", tags: "", author_name: "",
+  meta_title: "", meta_description: "", title_en: "", excerpt_en: "", body_en: "",
+};
 
 export default function AdminBlogForm() {
   const { id } = useParams();
@@ -17,6 +22,9 @@ export default function AdminBlogForm() {
   const navigate = useNavigate();
 
   const [form, setForm] = useState(EMPTY);
+  const [slugTouched, setSlugTouched] = useState(isEdit); // la dirección sigue al título hasta que alguien la edita
+  const [categories, setCategories] = useState([]);
+  const [showPreview, setShowPreview] = useState(false);
   const [existing, setExisting] = useState(null);
   const [existingCover, setExistingCover] = useState("");
   const [removeCover, setRemoveCover] = useState(false);
@@ -31,10 +39,17 @@ export default function AdminBlogForm() {
   useEffect(() => {
     if (!isEdit) return;
     db.getBlogPosts().then((posts) => {
+      setCategories(categoriesOf(posts));
       const post = posts.find((p) => p.id === id);
       if (!post) return;
       setExisting(post);
-      setForm({ title: post.title, excerpt: post.excerpt || "", body: post.body, published: post.published });
+      setForm({
+        title: post.title, excerpt: post.excerpt || "", body: post.body, published: post.published,
+        publishAt: post.published ? toDatetimeLocal(post.published_at) : "",
+        slug: post.slug || "", category: post.category || "", tags: (post.tags || []).join(", "), author_name: post.author_name || "",
+        meta_title: post.meta_title || "", meta_description: post.meta_description || "",
+        title_en: post.title_en || "", excerpt_en: post.excerpt_en || "", body_en: post.body_en || "",
+      });
       setExistingCover(post.cover_image || "");
       setLoading(false);
     }).catch((err) => { notifyLoadError(err); setLoading(false); });
@@ -50,15 +65,28 @@ export default function AdminBlogForm() {
     return undefined;
   }, [coverFile, existingCover, removeCover]);
 
+  // En un artículo nuevo, la lista de categorías ya usadas se pide aparte (para sugerirlas).
+  useEffect(() => {
+    if (isEdit) return;
+    db.getBlogPosts().then((posts) => setCategories(categoriesOf(posts))).catch(() => {});
+  }, [isEdit]);
+
   const handleChange = (field) => (e) => {
     const value = e.target.type === "checkbox" ? e.target.checked : e.target.value;
-    setForm((prev) => ({ ...prev, [field]: value }));
+    setForm((prev) => {
+      const next = { ...prev, [field]: value };
+      // Mientras la dirección no se edite a mano, se arma sola con el título.
+      if (field === "title" && !slugTouched) next.slug = blogSlug("", value);
+      return next;
+    });
   };
 
   const validate = () => {
     const next = {};
     if (!form.title.trim()) next.title = t("contact.required");
     if (!form.body.trim()) next.body = t("contact.required");
+    if (!blogSlug(form.slug, form.title)) next.slug = t("contact.required");
+    if (form.published && form.publishAt && !Number.isFinite(Date.parse(form.publishAt))) next.publishAt = t("blog.admin.fields.publishAtInvalid");
     setErrors(next);
     return Object.keys(next).length === 0;
   };
@@ -76,7 +104,7 @@ export default function AdminBlogForm() {
       }
       navigate("/admin/blog");
     } catch (err) {
-      notify(err.message || t("common.saveError"));
+      notify(err.message === "blog:slug_taken" ? t("blog.admin.slugTaken") : err.message || t("common.saveError"));
     } finally {
       setSaving(false);
     }
@@ -103,10 +131,91 @@ export default function AdminBlogForm() {
           <p className="form-hint">{t("blog.admin.fields.excerptHint")}</p>
         </div>
 
+
+        <div className="form-row">
+          <div className="form-field">
+            <label htmlFor="blog-category">{t("blog.admin.fields.category")}</label>
+            <input id="blog-category" list="blog-category-list" value={form.category} onChange={handleChange("category")} />
+            <datalist id="blog-category-list">
+              {categories.map((name) => (
+                <option key={name} value={name} />
+              ))}
+            </datalist>
+          </div>
+          <div className="form-field">
+            <label htmlFor="blog-author">{t("blog.admin.fields.author")}</label>
+            <input id="blog-author" value={form.author_name} onChange={handleChange("author_name")} />
+          </div>
+        </div>
+
+        <div className="form-field">
+          <label htmlFor="blog-tags">{t("blog.admin.fields.tags")}</label>
+          <input id="blog-tags" value={form.tags} onChange={handleChange("tags")} />
+          <p className="form-hint">{t("blog.admin.fields.tagsHint")}</p>
+        </div>
+
+        <div className="form-field">
+          <label htmlFor="blog-slug">{t("blog.admin.fields.slug")}</label>
+          <input
+            id="blog-slug"
+            value={form.slug}
+            onChange={(e) => {
+              setSlugTouched(true);
+              setForm((prev) => ({ ...prev, slug: e.target.value }));
+            }}
+            onBlur={() => setForm((prev) => ({ ...prev, slug: blogSlug(prev.slug, prev.title) }))}
+          />
+          <p className="form-hint">{t("blog.admin.fields.slugHint", { slug: blogSlug(form.slug, form.title) || "…" })}</p>
+          {isEdit && existing?.published && existing.slug !== blogSlug(form.slug, form.title) && <p className="form-hint" role="note">{t("blog.admin.fields.slugChangeWarning")}</p>}
+          {errors.slug && <span className="form-error">{errors.slug}</span>}
+        </div>
+
+        <fieldset className="form-field blog-seo">
+          <legend>{t("blog.admin.fields.seoTitle")}</legend>
+          <p className="form-hint">{t("blog.admin.fields.seoHint")}</p>
+          <label htmlFor="blog-meta-title">{t("blog.admin.fields.metaTitle")}</label>
+          <input id="blog-meta-title" value={form.meta_title} onChange={handleChange("meta_title")} placeholder={form.title} />
+          <p className={`form-hint${form.meta_title.length > META_TITLE_MAX ? " form-hint--warn" : ""}`}>{t("blog.admin.fields.counter", { count: form.meta_title.length || form.title.length, max: META_TITLE_MAX })}</p>
+          <label htmlFor="blog-meta-description">{t("blog.admin.fields.metaDescription")}</label>
+          <textarea id="blog-meta-description" rows={2} value={form.meta_description} onChange={handleChange("meta_description")} placeholder={form.excerpt} />
+          <p className={`form-hint${form.meta_description.length > META_DESCRIPTION_MAX ? " form-hint--warn" : ""}`}>{t("blog.admin.fields.counter", { count: form.meta_description.length || form.excerpt.length, max: META_DESCRIPTION_MAX })}</p>
+        </fieldset>
+
         <div className="form-field">
           <label htmlFor="blog-body">{t("blog.admin.fields.body")}</label>
           <textarea id="blog-body" rows={14} value={form.body} onChange={handleChange("body")} />
           {errors.body && <span className="form-error">{errors.body}</span>}
+        </div>
+
+
+        <details className="form-field blog-english" open={Boolean(form.title_en || form.body_en)}>
+          <summary>{t("blog.admin.fields.englishVersion")}</summary>
+          <p className="form-hint">{t("blog.admin.fields.englishHint")}</p>
+          <div className="form-field">
+            <label htmlFor="blog-title-en">{t("blog.admin.fields.titleEn")}</label>
+            <input id="blog-title-en" value={form.title_en} onChange={handleChange("title_en")} />
+          </div>
+          <div className="form-field">
+            <label htmlFor="blog-excerpt-en">{t("blog.admin.fields.excerptEn")}</label>
+            <textarea id="blog-excerpt-en" rows={2} value={form.excerpt_en} onChange={handleChange("excerpt_en")} />
+          </div>
+          <div className="form-field">
+            <label htmlFor="blog-body-en">{t("blog.admin.fields.bodyEn")}</label>
+            <textarea id="blog-body-en" rows={10} value={form.body_en} onChange={handleChange("body_en")} />
+          </div>
+        </details>
+
+        <div className="form-field">
+          <button type="button" className="btn btn-outline btn-sm" aria-expanded={showPreview} onClick={() => setShowPreview((v) => !v)} data-testid="blog-preview-toggle">
+            {showPreview ? t("blog.admin.hidePreview") : t("blog.admin.preview")}
+          </button>
+          {showPreview && (
+            <article className="blog-preview card" data-testid="blog-preview" aria-label={t("blog.admin.preview")}>
+              <p className="blog-post__date">{t("blog.readTime", { count: readMinutesOf(form, "es") })}{form.author_name ? ` · ${t("blog.byAuthor", { name: form.author_name })}` : ""}</p>
+              <h2>{form.title || "…"}</h2>
+              <BlogBody body={form.body} lang="es" />
+            </article>
+          )}
         </div>
 
         <div className="form-field">
@@ -143,6 +252,19 @@ export default function AdminBlogForm() {
           </label>
           <p className="form-hint">{t("blog.admin.fields.publishedHint")}</p>
         </div>
+
+          {form.published && (
+            <div className="form-field">
+              <label htmlFor="blog-publish-at">{t("blog.admin.fields.publishAt")}</label>
+              <input id="blog-publish-at" type="datetime-local" value={form.publishAt} onChange={handleChange("publishAt")} />
+              <p className="form-hint">{t("blog.admin.fields.publishAtHint")}</p>
+              {errors.publishAt && <span className="form-error">{errors.publishAt}</span>}
+              {isScheduled({ published: form.published, published_at: form.publishAt ? new Date(form.publishAt).toISOString() : null }) && (
+                <p className="form-hint blog-scheduled" role="status" data-testid="blog-scheduled">{t("blog.admin.fields.scheduledNote")}</p>
+              )}
+            </div>
+          )}
+
 
         <div className="admin-form__actions">
           <button type="submit" className="btn btn-primary" disabled={saving}>
