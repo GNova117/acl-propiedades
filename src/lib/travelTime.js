@@ -1,45 +1,98 @@
-// 432: tiempo de traslado entre dos citas del mismo día para el aviso de la agenda («saldrías con 10 min para llegar a otra zona»).
-// Es una estimación gruesa y a propósito simple: misma zona, 10 min; otra zona, 30 min. No bloquea nada: solo avisa.
-export const SAME_ZONE_MIN = 10;
-export const OTHER_ZONE_MIN = 30;
+// «A X min de tu trabajo»: la persona escribe una dirección (trabajo, escuela…) y la ficha le dice cuánto
+// tarda en auto hasta la propiedad.
+//
+// Cómo se calcula, de mejor a peor:
+//  1. Ruta real en auto (OSRM, servidor público de demostración): duración y kilómetros por calle.
+//  2. Si ese servicio no contesta a tiempo: estimación a partir de la distancia en línea recta
+//     (ver estimateDrivingMinutes), y la pantalla lo dice («aprox.»).
+//
+// Privacidad: la dirección que se escribe sale hacia OpenStreetMap (búsqueda) y OSRM (ruta), solo cuando la
+// persona toca «Calcular» —nunca al teclear—. Aquí no se guarda en ningún servidor; la pantalla la recuerda
+// solo en el dispositivo (localStorage) y se puede quitar.
 
-const fold = (text) => String(text ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
+const OSRM = "https://router.project-osrm.org/route/v1/driving";
+export const ROUTE_TIMEOUT_MS = 5000;
+// Ciudad de La Laguna: las calles no van en línea recta y el tráfico urbano es lento.
+const ROAD_FACTOR = 1.35;
+const AVERAGE_SPEED_KMH = 35;
+const STORAGE_KEY = "acl_travel_place";
 
-// null si no se sabe de alguna de las dos zonas (no se avisa de lo que no se conoce).
-export function travelMinutes(zoneA, zoneB) {
-  const a = fold(zoneA);
-  const b = fold(zoneB);
-  if (!a || !b) return null;
-  return a === b ? SAME_ZONE_MIN : OTHER_ZONE_MIN;
+const toRad = (deg) => (deg * Math.PI) / 180;
+
+export function haversineKm(a, b) {
+  const dLat = toRad(b.lat - a.lat);
+  const dLng = toRad(b.lng - a.lng);
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(a.lat)) * Math.cos(toRad(b.lat)) * Math.sin(dLng / 2) ** 2;
+  return 2 * 6371 * Math.asin(Math.min(1, Math.sqrt(h)));
 }
 
-const toMin = (hhmm) => {
-  const match = /^(\d{1,2}):(\d{2})/.exec(String(hhmm ?? ""));
-  return match ? Number(match[1]) * 60 + Number(match[2]) : null;
-};
-const durationOf = (cita) => (Number(cita?.duracion_min) > 0 ? Number(cita.duracion_min) : 60);
+// Minutos en auto a partir de kilómetros en línea recta (estimación gruesa, nunca menos de 1).
+export function estimateDrivingMinutes(straightKm) {
+  return Math.max(1, Math.round(((straightKm * ROAD_FACTOR) / AVERAGE_SPEED_KMH) * 60));
+}
 
-// Citas del mismo asesor y día, al lado de la nueva (la anterior y la siguiente en el tiempo) que no alcanzan a llegar:
-// el hueco entre una y otra es menor que el traslado. `zoneOf(cita)` da la zona de una cita (o null).
-// → [{ other, gapMin, needMin, position: "before" | "after" }]
-export function travelConflicts(cita, citas, zoneOf) {
-  const start = toMin(cita?.hora);
-  if (!cita?.advisor_id || !cita?.fecha || start == null) return [];
-  const end = start + durationOf(cita);
-  const sameDay = (citas || [])
-    .filter((o) => o.id !== cita.id && o.advisor_id === cita.advisor_id && o.fecha === cita.fecha && o.status !== "cancelada" && toMin(o.hora) != null)
-    .map((o) => ({ other: o, from: toMin(o.hora), to: toMin(o.hora) + durationOf(o) }));
+// Lo que se muestra: de 1 a 9 min tal cual; de ahí en adelante de 5 en 5 (no aparentar precisión que no hay).
+export function roundMinutes(minutes) {
+  const m = Math.max(1, Math.round(minutes));
+  return m < 10 ? m : Math.round(m / 5) * 5;
+}
 
-  const before = sameDay.filter((o) => o.to <= start).sort((a, b) => b.to - a.to)[0];
-  const after = sameDay.filter((o) => o.from >= end).sort((a, b) => a.from - b.from)[0];
-  const here = zoneOf(cita);
-  const out = [];
-  for (const [entry, position] of [[before, "before"], [after, "after"]]) {
-    if (!entry) continue;
-    const need = travelMinutes(here, zoneOf(entry.other));
-    if (need == null) continue;
-    const gap = position === "before" ? start - entry.to : entry.from - end;
-    if (gap < need) out.push({ other: entry.other, gapMin: gap, needMin: need, position });
+export function formatDuration(minutes) {
+  const m = roundMinutes(minutes);
+  if (m < 60) return { hours: 0, minutes: m };
+  return { hours: Math.floor(m / 60), minutes: m % 60 };
+}
+
+async function fetchRoute(from, to, { fetchImpl = fetch, timeoutMs = ROUTE_TIMEOUT_MS } = {}) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const url = `${OSRM}/${from.lng},${from.lat};${to.lng},${to.lat}?overview=false`;
+    const response = await fetchImpl(url, { signal: controller.signal });
+    if (!response.ok) return null;
+    const body = await response.json();
+    const route = body?.routes?.[0];
+    if (body?.code !== "Ok" || !route || !Number.isFinite(route.duration) || !Number.isFinite(route.distance)) return null;
+    return { minutes: route.duration / 60, km: route.distance / 1000 };
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
   }
-  return out;
+}
+
+// { minutes, km, source: "route" | "estimate" }. `from` y `to`: { lat, lng }.
+export async function travelTimeBetween(from, to, deps = {}) {
+  const route = await fetchRoute(from, to, deps);
+  if (route) return { ...route, source: "route" };
+  const km = haversineKm(from, to);
+  return { minutes: estimateDrivingMinutes(km), km: km * ROAD_FACTOR, source: "estimate" };
+}
+
+// Nombre corto para mostrar (Nominatim devuelve direcciones larguísimas): las tres primeras partes.
+export function shortPlaceLabel(label) {
+  return String(label ?? "")
+    .split(",")
+    .map((part) => part.trim())
+    .filter(Boolean)
+    .slice(0, 3)
+    .join(", ");
+}
+
+export function readSavedPlace(storage = typeof window !== "undefined" ? window.localStorage : null) {
+  try {
+    const place = JSON.parse(storage?.getItem(STORAGE_KEY) || "null");
+    return place && Number.isFinite(place.lat) && Number.isFinite(place.lng) && typeof place.label === "string" ? place : null;
+  } catch {
+    return null;
+  }
+}
+
+export function savePlace(place, storage = typeof window !== "undefined" ? window.localStorage : null) {
+  try {
+    if (place) storage?.setItem(STORAGE_KEY, JSON.stringify({ label: place.label, lat: place.lat, lng: place.lng }));
+    else storage?.removeItem(STORAGE_KEY);
+  } catch {
+    /* sin almacenamiento: solo no se recuerda */
+  }
 }

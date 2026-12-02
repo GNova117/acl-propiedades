@@ -13,7 +13,7 @@ test.describe("Grupo C · fotos y agenda", () => {
     await seedAdminSession();
     await go("/admin/propiedades/prop-1");
     for (let i = 0; i < 4; i += 1) await press(page.getByRole("button", { name: "Siguiente", exact: true }));
-    const uploader = page.locator(".image-uploader");
+    const uploader = page.locator(".image-uploader").first(); // el primero es el de las fotos (el segundo, el de los recorridos 360°)
     await expect(uploader).toBeVisible();
     // Foto 1: cocina con descripción propia; foto 2: fachada (sin descripción).
     await uploader.getByLabel("Espacio de la foto 1").selectOption("cocina");
@@ -41,7 +41,7 @@ test.describe("Grupo C · fotos y agenda", () => {
     await seedAdminSession();
     await go("/admin/propiedades/nueva");
     for (let i = 0; i < 4; i += 1) await press(page.getByRole("button", { name: "Siguiente", exact: true }));
-    await page.locator(".image-uploader input[type=file]").setInputFiles({ name: "foto.png", mimeType: "image/png", buffer: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64") });
+    await page.locator(".image-uploader input[type=file]").first().setInputFiles({ name: "foto.png", mimeType: "image/png", buffer: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64") });
     await expect(page.locator(".image-uploader__meta-hint")).toContainText("Guarda la propiedad para describir esta foto");
   });
 
@@ -59,6 +59,7 @@ test.describe("Grupo C · fotos y agenda", () => {
     await page.waitForURL(/\/admin\/agenda\/[^/]+$/);
 
     await go("/admin/agenda");
+    await press(page.getByRole("group", { name: "Vista de la agenda" }).getByRole("button", { name: "Lista" }));
     // La leyenda trae los cinco tipos.
     await expect(page.getByRole("list", { name: "Tipos de cita" }).getByRole("listitem")).toHaveCount(5);
     const fila = page.locator("tbody tr", { hasText: "Firma de contrato QA tipo" });
@@ -69,6 +70,7 @@ test.describe("Grupo C · fotos y agenda", () => {
     await page.selectOption("#cita-kind", "avaluo");
     await press(page.locator("main form button[type=submit]").last());
     await go("/admin/agenda");
+    await press(page.getByRole("group", { name: "Vista de la agenda" }).getByRole("button", { name: "Lista" }));
     await expect(page.locator("tbody tr", { hasText: "Firma de contrato QA tipo" }).locator(".agenda-kind--avaluo")).toHaveText("Avalúo");
   });
 

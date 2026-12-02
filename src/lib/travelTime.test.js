@@ -1,48 +1,78 @@
-import { describe, expect, it } from "vitest";
-import { OTHER_ZONE_MIN, SAME_ZONE_MIN, travelConflicts, travelMinutes } from "./travelTime";
+import { describe, expect, it, vi } from "vitest";
+import { estimateDrivingMinutes, formatDuration, haversineKm, readSavedPlace, roundMinutes, savePlace, shortPlaceLabel, travelTimeBetween } from "./travelTime";
 
-const zones = { a: "Senderos", b: "Las Villas", c: "senderos" };
-const zoneOf = (cita) => zones[cita.zoneKey] ?? null;
-const cita = (extra) => ({ id: "x", advisor_id: "ase", fecha: "2026-12-10", hora: "10:00", duracion_min: 60, status: "confirmada", ...extra });
+const centro = { lat: 25.5428, lng: -103.4068 };
+const lerdo = { lat: 25.5361, lng: -103.5297 };
 
-describe("travelMinutes", () => {
-  it("misma zona (sin importar acentos o mayúsculas), otra zona, o no se sabe", () => {
-    expect(travelMinutes("Senderos", "senderos")).toBe(SAME_ZONE_MIN);
-    expect(travelMinutes("Senderos", "Las Villas")).toBe(OTHER_ZONE_MIN);
-    expect(travelMinutes("Senderos", "")).toBeNull();
-    expect(travelMinutes(null, "Senderos")).toBeNull();
+const memoryStorage = () => {
+  const data = new Map();
+  return { getItem: (k) => (data.has(k) ? data.get(k) : null), setItem: (k, v) => data.set(k, v), removeItem: (k) => data.delete(k) };
+};
+
+describe("distancia y estimación", () => {
+  it("la distancia en línea recta es razonable (Torreón–Lerdo ≈ 12 km)", () => {
+    const km = haversineKm(centro, lerdo);
+    expect(km).toBeGreaterThan(11);
+    expect(km).toBeLessThan(14);
+    expect(haversineKm(centro, centro)).toBe(0);
+  });
+  it("la estimación sube con la distancia y nunca baja de 1 minuto", () => {
+    expect(estimateDrivingMinutes(0)).toBe(1);
+    expect(estimateDrivingMinutes(10)).toBeGreaterThan(estimateDrivingMinutes(5));
+    expect(estimateDrivingMinutes(12)).toBeGreaterThan(20);
+    expect(estimateDrivingMinutes(12)).toBeLessThan(40);
+  });
+  it("se redondea de 5 en 5 a partir de 10 min y se parte en horas", () => {
+    expect(roundMinutes(7.4)).toBe(7);
+    expect(roundMinutes(23)).toBe(25);
+    expect(roundMinutes(0.2)).toBe(1);
+    expect(formatDuration(42)).toEqual({ hours: 0, minutes: 40 });
+    expect(formatDuration(78)).toEqual({ hours: 1, minutes: 20 });
   });
 });
 
-describe("travelConflicts", () => {
-  const nueva = cita({ id: "nueva", hora: "11:00", zoneKey: "a" });
-  it("avisa si la cita anterior termina en otra zona con menos tiempo del necesario", () => {
-    const anterior = cita({ id: "ant", hora: "10:00", zoneKey: "b" }); // termina 11:00 → hueco 0 < 30
-    const out = travelConflicts(nueva, [anterior], zoneOf);
-    expect(out).toHaveLength(1);
-    expect(out[0]).toMatchObject({ position: "before", gapMin: 0, needMin: OTHER_ZONE_MIN });
+describe("travelTimeBetween", () => {
+  it("usa la ruta real cuando el servicio contesta", async () => {
+    const fetchImpl = vi.fn(async () => ({ ok: true, json: async () => ({ code: "Ok", routes: [{ duration: 1260, distance: 14500 }] }) }));
+    const result = await travelTimeBetween(centro, lerdo, { fetchImpl });
+    expect(result).toEqual({ minutes: 21, km: 14.5, source: "route" });
+    expect(fetchImpl.mock.calls[0][0]).toContain("-103.4068,25.5428;-103.5297,25.5361");
   });
-  it("no avisa si alcanza el tiempo o si es la misma zona con hueco suficiente", () => {
-    expect(travelConflicts(nueva, [cita({ id: "ant", hora: "09:00", zoneKey: "b" })], zoneOf)).toEqual([]); // hueco 60
-    expect(travelConflicts(nueva, [cita({ id: "ant", hora: "09:45", duracion_min: 60, zoneKey: "c" })], zoneOf)).toEqual([]); // misma zona, hueco 15 ≥ 10
+  it("si el servicio falla, responde mal o tarda de más, cae en la estimación", async () => {
+    for (const fetchImpl of [
+      async () => {
+        throw new Error("sin red");
+      },
+      async () => ({ ok: false }),
+      async () => ({ ok: true, json: async () => ({ code: "NoRoute", routes: [] }) }),
+      async () => ({ ok: true, json: async () => ({ code: "Ok", routes: [{ duration: "x", distance: 1 }] }) }),
+      (_url, { signal }) => new Promise((_resolve, reject) => signal.addEventListener("abort", () => reject(new Error("abortado")))),
+    ]) {
+      const result = await travelTimeBetween(centro, lerdo, { fetchImpl, timeoutMs: 20 });
+      expect(result.source).toBe("estimate");
+      expect(result.minutes).toBeGreaterThan(10);
+    }
   });
-  it("también mira la cita siguiente", () => {
-    const siguiente = cita({ id: "sig", hora: "12:10", zoneKey: "b" }); // la nueva termina 12:00 → hueco 10 < 30
-    const out = travelConflicts(nueva, [siguiente], zoneOf);
-    expect(out[0]).toMatchObject({ position: "after", gapMin: 10 });
+});
+
+describe("lugar recordado", () => {
+  it("se guarda, se lee y se quita", () => {
+    const storage = memoryStorage();
+    expect(readSavedPlace(storage)).toBeNull();
+    savePlace({ label: "Mi trabajo", lat: 25.5, lng: -103.4, extra: "no se guarda" }, storage);
+    expect(readSavedPlace(storage)).toEqual({ label: "Mi trabajo", lat: 25.5, lng: -103.4 });
+    savePlace(null, storage);
+    expect(readSavedPlace(storage)).toBeNull();
   });
-  it("ignora otras fechas, otros asesores, canceladas, sin hora y zonas desconocidas", () => {
-    const otras = [
-      cita({ id: "1", fecha: "2026-12-11", hora: "10:00", zoneKey: "b" }),
-      cita({ id: "2", advisor_id: "otro", hora: "10:00", zoneKey: "b" }),
-      cita({ id: "3", status: "cancelada", hora: "10:00", zoneKey: "b" }),
-      cita({ id: "4", hora: null, zoneKey: "b" }),
-      cita({ id: "5", hora: "10:00", zoneKey: "zzz" }),
-    ];
-    expect(travelConflicts(nueva, otras, zoneOf)).toEqual([]);
+  it("ignora datos dañados", () => {
+    const storage = memoryStorage();
+    storage.setItem("acl_travel_place", "{no es json");
+    expect(readSavedPlace(storage)).toBeNull();
+    storage.setItem("acl_travel_place", JSON.stringify({ label: "x", lat: "a", lng: 1 }));
+    expect(readSavedPlace(storage)).toBeNull();
   });
-  it("sin hora o sin asesor no hay nada que revisar", () => {
-    expect(travelConflicts(cita({ hora: "" }), [cita({})], zoneOf)).toEqual([]);
-    expect(travelConflicts(cita({ advisor_id: "" }), [cita({})], zoneOf)).toEqual([]);
+  it("acorta los nombres largos de Nominatim", () => {
+    expect(shortPlaceLabel("Parque Industrial, Gómez Palacio, Durango, 35000, México")).toBe("Parque Industrial, Gómez Palacio, Durango");
+    expect(shortPlaceLabel(null)).toBe("");
   });
 });

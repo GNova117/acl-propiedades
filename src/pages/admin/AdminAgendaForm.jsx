@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { db } from "../../lib/dataStore";
 import { CITA_KINDS, citaKind } from "../../lib/citaKinds";
-import { travelConflicts } from "../../lib/travelTime";
+import { travelConflicts } from "../../lib/agendaTravel";
 import { citaContact, citaStatus, findOverlappingCitas, isOpenRequest, visitLink, visitLinkTextKey } from "../../lib/agendaCitas";
 import VisitLinkPanel from "../../components/VisitLinkPanel";
 import { QUICK_TIMES, quickDates } from "../../lib/quickSchedule";
