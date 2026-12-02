@@ -2,6 +2,7 @@
 // el formulario, el panel de pendientes y la búsqueda global.
 
 import { filtersToCriteria } from "./alertMatch";
+import { emptyProfileForm, profileFields, profileToForm } from "./prospectProfile";
 
 export const PROSPECT_STAGES = ["nuevo", "contactado", "interesado", "negociacion", "cerrado", "perdido"];
 export const OPEN_STAGES = ["nuevo", "contactado", "interesado", "negociacion"];
@@ -183,6 +184,8 @@ export const emptyWantForm = () => ({
   want_extra: {},
 });
 
+export { emptyProfileForm };
+
 export function criteriaToForm(criteria) {
   const c = criteria && typeof criteria === "object" ? criteria : {};
   const text = (v) => (v == null ? "" : String(v));
@@ -224,6 +227,7 @@ export const emptyProspectForm = (overrides = {}) => ({
   next_followup_at: "",
   lost_reason: "",
   ...emptyWantForm(),
+  ...emptyProfileForm(),
   ...overrides,
 });
 
@@ -240,6 +244,7 @@ export const prospectToForm = (p) => ({
   next_followup_at: p.next_followup_at || "",
   lost_reason: p.lost_reason || "",
   ...criteriaToForm(p.search_criteria),
+  ...profileToForm(p),
 });
 
 const blank = (v) => {
@@ -251,11 +256,12 @@ const blank = (v) => {
 // manda search_criteria vacío (null) para borrarlo; si nunca tuvo y sigue sin
 // nada, el campo ni se envía, así guardar un prospecto no depende de que la
 // columna exista en bases que aún no tienen la migración.
-export function toProspectFields(form, { hadCriteria = false } = {}) {
+export function toProspectFields(form, { hadCriteria = false, hadProfile = false } = {}) {
   const criteria = criteriaFromForm(form);
   const hasCriteria = Object.keys(criteria).length > 0;
   return {
     ...(hasCriteria ? { search_criteria: criteria } : hadCriteria ? { search_criteria: null } : {}),
+    ...profileFields(form, { had: hadProfile }), // 413: crédito, monto preaprobado, urgencia y otras zonas
     name: form.name.trim(),
     phone: blank(form.phone),
     email: blank(form.email),

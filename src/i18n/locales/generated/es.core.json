@@ -1636,7 +1636,32 @@
    "back": "Volver a Prospectos",
    "edit": "Editar datos del prospecto",
    "lastContact": "Último contacto",
-   "created": "Capturado"
+   "created": "Capturado",
+   "title": "Perfil de compra",
+   "hint": "Ayuda a saber cuánto puede pagar y qué tan pronto va a comprar. Todo es opcional.",
+   "credit": "Tipo de crédito",
+   "preapproved": "Monto preaprobado (MXN)",
+   "urgency": "¿Cuándo quiere comprar?",
+   "unknown": "Sin definir",
+   "upTo": "Hasta {{amount}}",
+   "soonOnly": "Compran pronto",
+   "moreZones": "Otras zonas de interés",
+   "addZone": "Agregar otra zona…",
+   "removeZone": "Quitar la zona {{name}}",
+   "moreZonesHint": "Hasta {{max}} zonas además de la de «qué busca». Si una propiedad está en cualquiera de ellas, aparece como coincidencia.",
+   "credits": {
+    "infonavit": "Infonavit",
+    "fovissste": "Fovissste",
+    "bancario": "Crédito bancario",
+    "contado": "De contado",
+    "mixto": "Mixto"
+   },
+   "urgencies": {
+    "inmediata": "Compra inmediata",
+    "1_3_meses": "En 1 a 3 meses",
+    "3_6_meses": "En 3 a 6 meses",
+    "sin_prisa": "Sin prisa"
+   }
   },
   "postsale": {
    "step30": "Posventa: 1 mes (hace {{days}} d)",

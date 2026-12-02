@@ -5,6 +5,7 @@ import { db } from "../../lib/dataStore";
 import { useAuth } from "../../context/useAuth.js";
 import { propertyTypeLabel } from "../../lib/format";
 import { criteriaSummary } from "../../lib/prospectMatch";
+import { MAX_INTEREST_ZONES, PROSPECT_CREDITS, PROSPECT_URGENCIES, hasProfile } from "../../lib/prospectProfile";
 import { groupZonesByCity, zoneDisplayName } from "../../lib/zones";
 import {
   PROSPECT_SOURCES,
@@ -49,6 +50,8 @@ export default function AdminProspectForm() {
   const propertyTypes = useQuery(queries.propertyTypes).data ?? NONE;
   // ¿Ya tenía "qué busca" guardado? Solo entonces se manda null al vaciarlo.
   const hadCriteria = useRef(false);
+  // ¿Ya tenía perfil de compra (crédito, monto, urgencia, zonas)? Solo entonces se manda vacío al limpiarlo (413).
+  const hadProfile = useRef(false);
   const [prospect, setProspect] = useState(null); // el prospecto guardado (solo al editar)
   // Sube cada vez que la ficha registra un contacto, cambia la etapa o se agrega una nota, para recargar la línea de tiempo.
   const [historyKey, setHistoryKey] = useState(0);
@@ -73,6 +76,7 @@ export default function AdminProspectForm() {
         if (cancelled) return;
         if (saved) {
           hadCriteria.current = Object.keys(saved.search_criteria || {}).length > 0;
+          hadProfile.current = hasProfile(saved);
           setProspect(saved);
           setForm(prospectToForm(saved));
         } else setNotFound(true);
@@ -93,6 +97,14 @@ export default function AdminProspectForm() {
   // conserva como opción para no perderla en silencio al guardar.
   const orphanZone = form.want_zone && !zones.some((z) => z.name === form.want_zone) ? form.want_zone : null;
   const extraSummary = criteriaSummary(form.want_extra, t);
+  // Otras zonas de interés (413): las que aún no se eligieron, sin repetir la de «qué busca».
+  const pickableZones = zones.filter((z) => z.name !== form.want_zone && !form.interest_zones.includes(z.name));
+  const addInterestZone = (e) => {
+    const name = e.target.value;
+    if (!name) return;
+    setForm((prev) => (prev.interest_zones.length >= MAX_INTEREST_ZONES || prev.interest_zones.includes(name) ? prev : { ...prev, interest_zones: [...prev.interest_zones, name] }));
+  };
+  const removeInterestZone = (name) => setForm((prev) => ({ ...prev, interest_zones: prev.interest_zones.filter((z) => z !== name) }));
 
   const setField = (key) => (e) => {
     setForm((prev) => ({ ...prev, [key]: e.target.value }));
@@ -108,7 +120,7 @@ export default function AdminProspectForm() {
     setSaving(true);
     setSaveError("");
     try {
-      const fields = toProspectFields({ ...form, advisor_id: advisorId || form.advisor_id }, { hadCriteria: hadCriteria.current });
+      const fields = toProspectFields({ ...form, advisor_id: advisorId || form.advisor_id }, { hadCriteria: hadCriteria.current, hadProfile: hadProfile.current });
       if (isEdit) await db.updateProspect(id, fields);
       else {
         if (duplicates.length === 0) {
@@ -286,6 +298,63 @@ export default function AdminProspectForm() {
           </div>
         </div>
         {extraSummary && <p className="form-hint">{t("prospects.form.searchExtra", { text: extraSummary })}</p>}
+        <div className="form-field">
+          <label htmlFor="pr-more-zones">{t("prospects.profile.moreZones")}</label>
+          <select id="pr-more-zones" value="" onChange={addInterestZone} disabled={form.interest_zones.length >= MAX_INTEREST_ZONES}>
+            <option value="">{t("prospects.profile.addZone")}</option>
+            {pickableZones.map((zone) => (
+              <option key={zone.id} value={zone.name}>
+                {zoneDisplayName(zone)}
+              </option>
+            ))}
+          </select>
+          {form.interest_zones.length > 0 && (
+            <ul className="interest-zones" aria-label={t("prospects.profile.moreZones")}>
+              {form.interest_zones.map((name) => (
+                <li key={name} className="interest-zones__item">
+                  {name}
+                  <button type="button" onClick={() => removeInterestZone(name)} aria-label={t("prospects.profile.removeZone", { name })}>
+                    ×
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+          <span className="form-hint">{t("prospects.profile.moreZonesHint", { max: MAX_INTEREST_ZONES })}</span>
+        </div>
+      </fieldset>
+
+      <fieldset className="prospect-profile">
+        <legend>{t("prospects.profile.title")}</legend>
+        <p className="form-hint">{t("prospects.profile.hint")}</p>
+        <div className="form-row">
+          <div className="form-field">
+            <label htmlFor="pr-credit">{t("prospects.profile.credit")}</label>
+            <select id="pr-credit" value={form.credit_type} onChange={setField("credit_type")}>
+              <option value="">{t("prospects.profile.unknown")}</option>
+              {PROSPECT_CREDITS.map((c) => (
+                <option key={c} value={c}>
+                  {t(`prospects.profile.credits.${c}`)}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="form-field">
+            <label htmlFor="pr-preapproved">{t("prospects.profile.preapproved")}</label>
+            <input id="pr-preapproved" type="number" min="0" inputMode="numeric" value={form.preapproved_amount} onChange={setField("preapproved_amount")} />
+          </div>
+        </div>
+        <div className="form-field">
+          <label htmlFor="pr-urgency">{t("prospects.profile.urgency")}</label>
+          <select id="pr-urgency" value={form.purchase_urgency} onChange={setField("purchase_urgency")}>
+            <option value="">{t("prospects.profile.unknown")}</option>
+            {PROSPECT_URGENCIES.map((u) => (
+              <option key={u} value={u}>
+                {t(`prospects.profile.urgencies.${u}`)}
+              </option>
+            ))}
+          </select>
+        </div>
       </fieldset>
 
       {form.stage === "perdido" && (

@@ -2307,7 +2307,32 @@
       "back": "Back to Prospects",
       "edit": "Edit prospect details",
       "lastContact": "Last contact",
-      "created": "Added"
+      "created": "Added",
+      "title": "Buying profile",
+      "hint": "Helps you know how much they can pay and how soon they will buy. Everything is optional.",
+      "credit": "Credit type",
+      "preapproved": "Pre-approved amount (MXN)",
+      "urgency": "When do they want to buy?",
+      "unknown": "Not set",
+      "upTo": "Up to {{amount}}",
+      "soonOnly": "Buying soon",
+      "moreZones": "Other zones of interest",
+      "addZone": "Add another zone…",
+      "removeZone": "Remove zone {{name}}",
+      "moreZonesHint": "Up to {{max}} zones besides the \"what they look for\" one. A property in any of them shows up as a match.",
+      "credits": {
+        "infonavit": "Infonavit",
+        "fovissste": "Fovissste",
+        "bancario": "Bank loan",
+        "contado": "Cash",
+        "mixto": "Mixed"
+      },
+      "urgencies": {
+        "inmediata": "Buying now",
+        "1_3_meses": "In 1–3 months",
+        "3_6_meses": "In 3–6 months",
+        "sin_prisa": "No rush"
+      }
     },
     "postsale": {
       "step30": "After-sale: 1 month ({{days}} d ago)",

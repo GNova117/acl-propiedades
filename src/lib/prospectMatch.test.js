@@ -15,6 +15,27 @@ describe("hasCriteria", () => {
   });
 });
 
+describe("varias zonas de interés (413)", () => {
+  it("hasCriteria cuenta las zonas de interés, aunque no haya «qué busca»", () => {
+    expect(hasCriteria(prospect({ search_criteria: null, interest_zones: ["Lerdo"] }))).toBe(true);
+    expect(hasCriteria(prospect({ search_criteria: null, interest_zones: [] }))).toBe(false);
+  });
+  it("una propiedad coincide si está en la zona de «qué busca» o en cualquiera de las otras", () => {
+    const list = [house({ id: "lerdo" }), house({ id: "gp", zone: "Gómez Palacio" }), house({ id: "torreon", zone: "Torreón" })];
+    const p = prospect({ interest_zones: ["Gómez Palacio"] });
+    expect(matchingProperties(p, list).map((x) => x.id).sort()).toEqual(["gp", "lerdo"]);
+  });
+  it("las otras zonas siguen respetando tipo y presupuesto", () => {
+    const list = [house({ id: "gp-caro", zone: "Gómez Palacio", price: 3000000 }), house({ id: "gp-ok", zone: "Gómez Palacio" })];
+    expect(matchingProperties(prospect({ interest_zones: ["Gómez Palacio"] }), list).map((x) => x.id)).toEqual(["gp-ok"]);
+  });
+  it("matchingProspects incluye al prospecto cuya zona extra es la de la propiedad", () => {
+    const withExtra = prospect({ id: "x", interest_zones: ["Gómez Palacio"] });
+    const without = prospect({ id: "y" });
+    expect(matchingProspects(house({ zone: "Gómez Palacio" }), [withExtra, without]).map((p) => p.id)).toEqual(["x"]);
+  });
+});
+
 describe("matchingProperties", () => {
   it("devuelve las propiedades disponibles que cumplen todos los criterios", () => {
     const list = [house(), house({ id: "h2", zone: "Gómez Palacio" }), house({ id: "h3", price: 2500000 }), house({ id: "h4", type: "departamento" })];

@@ -13,7 +13,7 @@ import ProspectContactForm from "./ProspectContactForm";
 import ProspectMatches from "./ProspectMatches";
 import ProspectSelections from "./ProspectSelections";
 import SelectionBuilder from "./SelectionBuilder";
-import { FollowChip, UnattendedChip } from "./ProspectChips";
+import { FollowChip, ProfileChips, UnattendedChip } from "./ProspectChips";
 import { confirmDialog } from "../lib/toast";
 import { siteOrigin } from "../lib/site";
 
@@ -96,6 +96,7 @@ export default function ProspectProfile({ prospect: p, properties, advisors, onU
             {p.source && p.source !== "manual" && <span className="prospect-chip">{t(`prospects.sources.${p.source}`)}</span>}
             <UnattendedChip prospect={p} />
             <FollowChip prospect={p} />
+            <ProfileChips prospect={p} />
           </div>
         </div>
         <Link to="/admin/prospectos" className="btn btn-outline btn-sm">

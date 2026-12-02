@@ -1,5 +1,5 @@
 -- ─────────────────────────────────────────────
--- SQL PENDIENTE DE APLICAR en Supabase — migraciones 0118 a 0137 (20 archivos), todo junto.
+-- SQL PENDIENTE DE APLICAR en Supabase — migraciones 0118 a 0138 (21 archivos), todo junto.
 -- Pégalo COMPLETO en el SQL Editor y ejecútalo UNA vez. Cada bloque es re-ejecutable y van en orden: lo que ya exista se respeta.
 -- Al final anota las migraciones como aplicadas y devuelve la cuenta. Se genera con `npm run sql:pendiente`; no lo edites a mano.
 -- ─────────────────────────────────────────────
@@ -1799,6 +1799,40 @@ alter table clients add constraint clients_tags_check check (coalesce(array_leng
 
 create index if not exists idx_clients_tags on clients using gin (tags);
 
+
+-- ─────────────────────────────────────────────
+-- Prospectos con tipo de crédito, monto preaprobado, urgencia y varias zonas (2026-12-02)
+-- Auditoría 413. Cuatro datos nuevos y opcionales del prospecto:
+-- · `credit_type`: cómo piensa pagar (infonavit, fovissste, bancario, contado, mixto).
+-- · `preapproved_amount`: el monto que ya le autorizaron (MXN).
+-- · `purchase_urgency`: en cuánto tiempo quiere comprar (inmediata, 1 a 3 meses, 3 a 6 meses, sin prisa).
+-- · `interest_zones`: otras zonas que le interesan además de la principal de «qué busca» (hasta 6).
+-- Van como columnas aparte (no dentro de `search_criteria`) para que un prospecto con solo uno de estos datos no cuente como «con criterios
+-- de búsqueda» y empiece a coincidir con todas las propiedades.
+-- (bloque re-ejecutable: puede copiarse y pegarse solo en el SQL Editor)
+-- ─────────────────────────────────────────────
+
+alter table prospectos add column if not exists credit_type text;
+alter table prospectos add column if not exists preapproved_amount numeric;
+alter table prospectos add column if not exists purchase_urgency text;
+alter table prospectos add column if not exists interest_zones text[] not null default '{}';
+
+alter table prospectos drop constraint if exists prospectos_credit_type_check;
+alter table prospectos add constraint prospectos_credit_type_check
+  check (credit_type is null or credit_type in ('infonavit', 'fovissste', 'bancario', 'contado', 'mixto'));
+
+alter table prospectos drop constraint if exists prospectos_preapproved_amount_check;
+alter table prospectos add constraint prospectos_preapproved_amount_check check (preapproved_amount is null or preapproved_amount >= 0);
+
+alter table prospectos drop constraint if exists prospectos_purchase_urgency_check;
+alter table prospectos add constraint prospectos_purchase_urgency_check
+  check (purchase_urgency is null or purchase_urgency in ('inmediata', '1_3_meses', '3_6_meses', 'sin_prisa'));
+
+alter table prospectos drop constraint if exists prospectos_interest_zones_check;
+alter table prospectos add constraint prospectos_interest_zones_check check (coalesce(array_length(interest_zones, 1), 0) <= 6);
+
+create index if not exists idx_prospectos_urgency on prospectos (purchase_urgency) where purchase_urgency is not null;
+
 -- ── Anotar como aplicadas (para llevar la cuenta con `npm run db:migrate`) ──
 create schema if not exists supabase_migrations;
 create table if not exists supabase_migrations.schema_migrations (version text primary key, statements text[], name text);
@@ -1822,8 +1856,9 @@ insert into supabase_migrations.schema_migrations (version, name) values
   ('0134', 'fotos_con_descripcion_y_espacio_y_tipo_de_cita_en_la_agenda'),
   ('0135', 'blog_categoria_etiquetas_autor_seo_version_en_ingles_y_publi'),
   ('0136', 'testimonios_con_foto_video_fecha_origen_y_propiedad'),
-  ('0137', 'clientes_con_etiquetas_y_fecha_de_compra')
+  ('0137', 'clientes_con_etiquetas_y_fecha_de_compra'),
+  ('0138', 'prospectos_con_tipo_de_credito_monto_preaprobado_urgencia_y')
 on conflict (version) do nothing;
 
--- Comprobación: debe devolver 0137 (la última versión anotada).
+-- Comprobación: debe devolver 0138 (la última versión anotada).
 select max(version) as ultima_migracion_anotada from supabase_migrations.schema_migrations;

@@ -193,3 +193,29 @@ Todo es opcional: lo que se deja vacío no se muestra. Las propiedades existente
 ### Pruebas
 
 - SQL: `27_clientes_con_etiquetas.sql`. Unitarias: `clientFollowup` (incluye fin de año y 29 de febrero), demo backend. e2e: `e2e/grupo-c-clientes.spec.js`.
+
+## Tanda 8 · Prospectos: perfil de compra (migración 0138)
+
+### Despliegue
+
+1. Pegar `supabase/pendiente-de-aplicar-0118-en-adelante.sql` en el SQL Editor (o solo la `0138`; es re-ejecutable). Agrega a `prospectos`: `credit_type`, `preapproved_amount`, `purchase_urgency` e `interest_zones` (hasta 6).
+2. Publicar el sitio. Si se publica **antes** que el SQL: un prospecto sin perfil se guarda igual (no se manda ningún campo nuevo); capturar crédito, monto, urgencia o zonas muestra el error hasta correr el SQL, sin perder lo escrito.
+
+### Hecho
+
+| # | Qué cambió |
+|---|---|
+| 413 | **Perfil de compra** en el formulario del prospecto: tipo de crédito (Infonavit, Fovissste, bancario, contado, mixto), monto preaprobado y «¿cuándo quiere comprar?» (inmediata, 1–3 meses, 3–6 meses, sin prisa). Salen como chips en la tarjeta y en la ficha, y hay un filtro **«Compran pronto»** (inmediata o 1–3 meses) que también se guarda en las vistas. Además, **otras zonas de interés** (hasta 6): una propiedad coincide si está en la zona de «qué busca» o en cualquiera de ellas, respetando tipo y presupuesto. |
+
+### Decisiones
+
+- El perfil va en **columnas propias**, no dentro de `search_criteria`: así un prospecto que solo tiene crédito o urgencia no coincide con *todas* las propiedades (`hasCriteria` solo cuenta «qué busca» y las zonas de interés).
+- Vaciar el perfil de un prospecto que ya lo tenía lo borra de verdad (se manda `null`/`[]`); si nunca tuvo perfil no se manda nada.
+
+### Pendiente
+
+- El monto preaprobado no se usa todavía para filtrar propiedades (el presupuesto máximo de «qué busca» sigue siendo el criterio).
+
+### Pruebas
+
+- SQL: `28_prospectos_con_perfil_de_compra.sql`. Unitarias: `prospectProfile`, `prospectMatch` (varias zonas). e2e: `e2e/grupo-c-prospectos.spec.js`.

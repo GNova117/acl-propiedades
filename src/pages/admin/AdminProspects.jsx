@@ -23,6 +23,7 @@ import "./admin.css";
 import SavedViews from "../../components/SavedViews";
 import "./AdminProspects.css";
 import { confirmDialog, notify, undoableDelete } from "../../lib/toast";
+import { buysSoon } from "../../lib/prospectProfile";
 
 // Embudo de prospectos por etapas. RLS recorta del lado de Supabase: un asesor
 // con login vinculado ve solo los suyos; un correo sin asesor vinculado ve todos
@@ -32,7 +33,7 @@ import { confirmDialog, notify, undoableDelete } from "../../lib/toast";
 // funciona igual con el dedo en el celular).
 
 // Lo que guarda una vista de Prospectos (lib/savedViews.js).
-const PROSPECT_VIEW_SCHEMA = { query: "string", advisorFilter: "string", overdueOnly: "boolean", unattendedOnly: "boolean", forgottenOnly: "boolean", hotOnly: "boolean", sequenceOnly: "boolean", sortBy: "string" };
+const PROSPECT_VIEW_SCHEMA = { query: "string", advisorFilter: "string", overdueOnly: "boolean", unattendedOnly: "boolean", forgottenOnly: "boolean", hotOnly: "boolean", soonOnly: "boolean", sequenceOnly: "boolean", sortBy: "string" };
 const NONE = [];
 
 const normalize = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
@@ -77,6 +78,7 @@ export default function AdminProspects() {
   const [forgottenOnly, setForgottenOnly] = useState(filtro === "olvidados");
   // Calificación (caliente/tibio/frío) y secuencia de seguimiento sugerida: ver lib/prospectScore.js y lib/prospectSequence.js.
   const [hotOnly, setHotOnly] = useState(filtro === "calientes");
+  const [soonOnly, setSoonOnly] = useState(false); // 413: compra inmediata o en 1–3 meses
   const [sequenceOnly, setSequenceOnly] = useState(filtro === "secuencia");
   const [sortBy, setSortBy] = useState("recent"); // recent | temperature
   // Arrastrar una tarjeta a otra columna cambia su etapa.
@@ -147,12 +149,13 @@ export default function AdminProspects() {
       if (unattendedOnly && !unattendedState(p)) return false;
       if (forgottenOnly && !isForgotten(p)) return false;
       if (hotOnly && scores.get(p.id)?.level !== "hot") return false;
+      if (soonOnly && !buysSoon(p)) return false;
       if (sequenceOnly && sequences.get(p.id)?.state !== "due") return false;
       if (!q) return true;
       return [p.name, p.phone, p.email, p.looking_for, propertyTitle(p.property_id)].some((v) => normalize(v).includes(q));
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [prospects, query, advisorFilter, overdueOnly, unattendedOnly, forgottenOnly, hotOnly, sequenceOnly, scores, sequences, activeAdvisorIds, properties]);
+  }, [prospects, query, advisorFilter, overdueOnly, unattendedOnly, forgottenOnly, hotOnly, soonOnly, sequenceOnly, scores, sequences, activeAdvisorIds, properties]);
 
   // Si se llegó con filtros en la dirección (Equipo hoy), en el teléfono el tablero abre en la primera etapa que tenga algo de lo filtrado.
   const filtersFromUrl = useRef(Boolean(params.get("asesor") || params.get("filtro")));
@@ -345,7 +348,7 @@ export default function AdminProspects() {
         list="prospectos"
         schema={PROSPECT_VIEW_SCHEMA}
         defaults={{ sortBy: "recent" }}
-        current={{ query, advisorFilter, overdueOnly, unattendedOnly, forgottenOnly, hotOnly, sequenceOnly, sortBy }}
+        current={{ query, advisorFilter, overdueOnly, unattendedOnly, forgottenOnly, hotOnly, soonOnly, sequenceOnly, sortBy }}
         onApply={(f) => {
           setQuery(f.query ?? "");
           setAdvisorFilter(seesAll ? f.advisorFilter ?? "" : "");
@@ -353,6 +356,7 @@ export default function AdminProspects() {
           setUnattendedOnly(Boolean(f.unattendedOnly));
           setForgottenOnly(Boolean(f.forgottenOnly));
           setHotOnly(Boolean(f.hotOnly));
+          setSoonOnly(Boolean(f.soonOnly));
           setSequenceOnly(Boolean(f.sequenceOnly));
           setSortBy(f.sortBy === "temperature" ? "temperature" : "recent");
         }}
@@ -392,6 +396,10 @@ export default function AdminProspects() {
         <label className="prospect-filters__check">
           <input type="checkbox" checked={hotOnly} onChange={(e) => setHotOnly(e.target.checked)} />
           {t("prospectScore.hotOnly")}
+        </label>
+        <label className="prospect-filters__check">
+          <input type="checkbox" checked={soonOnly} onChange={(e) => setSoonOnly(e.target.checked)} />
+          {t("prospects.profile.soonOnly")}
         </label>
         <label className="prospect-filters__check">
           <input type="checkbox" checked={sequenceOnly} onChange={(e) => setSequenceOnly(e.target.checked)} />

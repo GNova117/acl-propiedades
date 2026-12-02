@@ -8,7 +8,7 @@ import { prospectToCitaPrefill } from "../lib/prospectAgenda";
 import QuickReplyButton from "./QuickReplyButton";
 import ProspectContactForm from "./ProspectContactForm";
 import ProspectMatches from "./ProspectMatches";
-import { FollowChip, ScoreChip, SelectionChip, SequenceBlock, UnattendedChip } from "./ProspectChips";
+import { FollowChip, ProfileChips, ScoreChip, SelectionChip, SequenceBlock, UnattendedChip } from "./ProspectChips";
 import { siteOrigin } from "../lib/site";
 
 // Tarjeta de un prospecto en el tablero de Prospectos. Lo que se hace casi
@@ -104,6 +104,7 @@ export default function ProspectCard({
       <UnattendedChip prospect={p} />
       <FollowChip prospect={p} />
       <ScoreChip score={score} />
+      <ProfileChips prospect={p} />
       <SelectionChip prospect={p} selections={selections} />
       <SequenceBlock prospect={p} sequence={sequence} whatsappUrl={wa} propertyTitle={propertyTitle} advisorName={advisorName} onWrite={(channel) => contact.open(p, channel, true)} />
       {due && (
