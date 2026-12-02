@@ -1,3 +1,4 @@
+import { isInvalidFinalPrice } from "./saleSource";
 // 459: al marcar una propiedad como vendida se piden los datos de la venta (fecha y asesor) en el mismo paso. Antes el estatus
 // «vendida» se podía poner sin registrar la venta (quedaba como «pendiente» en Reportes) y «días para vender» y los reportes
 // dependían de capturarla aparte. Funciones puras.
@@ -22,8 +23,9 @@ export function defaultAdvisorId(advisors, propertyAdvisorIds = []) {
 }
 
 // Valida lo capturado: la fecha es obligatoria, con formato AAAA-MM-DD, y no puede ser futura. → { field: "clave de error" }
-export function validateSaleData({ fecha_venta }, today = new Date().toISOString().slice(0, 10)) {
+export function validateSaleData({ fecha_venta, final_price }, today = new Date().toISOString().slice(0, 10)) {
   const errors = {};
+  if (isInvalidFinalPrice(final_price)) errors.final_price = "invalidPrice";
   if (!fecha_venta) errors.fecha_venta = "required";
   else if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha_venta)) errors.fecha_venta = "invalidDate";
   else if (fecha_venta > today) errors.fecha_venta = "futureDate";

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { db } from "../lib/dataStore";
 import { advisorOptions, defaultAdvisorId, validateSaleData } from "../lib/saleData";
+import { SALE_SOURCES, saleExtraFields } from "../lib/saleSource";
 import { errorId, fieldErrorProps } from "../lib/formErrors";
 import "./PropertyProspectsModal.css";
 import "./SaleDataModal.css";
@@ -14,7 +15,7 @@ const today = () => new Date().toISOString().slice(0, 10);
 export default function SaleDataModal({ property, advisors, onDone }) {
   const { t } = useTranslation();
   const options = advisorOptions(advisors, property.advisor_ids || []);
-  const [form, setForm] = useState({ fecha_venta: today(), advisor_id: defaultAdvisorId(advisors, property.advisor_ids || []) });
+  const [form, setForm] = useState({ fecha_venta: today(), advisor_id: defaultAdvisorId(advisors, property.advisor_ids || []), source: "", final_price: "" });
   const [errors, setErrors] = useState({});
   const [saving, setSaving] = useState(false);
   const [failure, setFailure] = useState("");
@@ -37,7 +38,7 @@ export default function SaleDataModal({ property, advisors, onDone }) {
     setSaving(true);
     setFailure("");
     try {
-      await db.saveVenta(property.id, { advisor_id: form.advisor_id || null, fecha_venta: form.fecha_venta });
+      await db.saveVenta(property.id, { advisor_id: form.advisor_id || null, fecha_venta: form.fecha_venta, ...saleExtraFields(form) });
       onDone(true);
     } catch (err) {
       setFailure(err?.message || t("saleData.error"));
@@ -73,6 +74,26 @@ export default function SaleDataModal({ property, advisors, onDone }) {
                 </option>
               ))}
             </select>
+          </div>
+          <div className="form-field">
+            <label htmlFor="sale-source">{t("saleData.source")}</label>
+            <select id="sale-source" name="source" value={form.source} onChange={handleChange}>
+              <option value="">{t("saleData.sourceUnknown")}</option>
+              {SALE_SOURCES.map((source) => (
+                <option key={source} value={source}>
+                  {t(`saleSource.${source}`)}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="form-field">
+            <label htmlFor="sale-final-price">{t("saleData.finalPrice")}</label>
+            <input id="sale-final-price" name="final_price" type="text" inputMode="numeric" value={form.final_price} onChange={handleChange} placeholder={t("saleData.finalPricePlaceholder", { price: new Intl.NumberFormat("es-MX").format(Number(property.price) || 0) })} {...fieldErrorProps("sale-final-price", errors.final_price)} />
+            {errors.final_price && (
+              <span id={errorId("sale-final-price")} className="form-error">
+                {t(`saleData.errors.${errors.final_price}`)}
+              </span>
+            )}
           </div>
           {failure && <p className="form-error" role="alert">{failure}</p>}
           <div className="sale-data__actions">

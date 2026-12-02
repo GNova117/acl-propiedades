@@ -50,7 +50,11 @@ export function buildSaleRows({ ventas, properties, advisors, liquidaciones = []
     const property = propertyById.get(venta.property_id);
     if (!property) continue;
     const { year, month } = dateParts(venta.fecha_venta);
-    const price = Number(property.price) || 0;
+    const listPrice = Number(property.price) || 0;
+    // 441: si se capturó el precio de cierre, ese es el monto de la venta en los reportes (volumen, ticket); la liquidación sigue
+    // calculándose con el precio de lista de la propiedad, como antes.
+    const finalPrice = venta.final_price == null ? null : Number(venta.final_price);
+    const price = finalPrice ?? listPrice;
 
     let diasCierre = null;
     if (property.created_at) {
@@ -66,7 +70,7 @@ export function buildSaleRows({ ventas, properties, advisors, liquidaciones = []
       const remodel = remodelByProperty.get(venta.property_id);
       const b = computeLiquidacion({
         ...liq,
-        precio_propiedad: price,
+        precio_propiedad: listPrice,
         inversion_remodelacion: computeMaterialsTotals(remodel?.materials).grandTotalInternal,
         gastos_bitacora: expensesByProperty.get(venta.property_id) || 0,
       });
@@ -93,6 +97,9 @@ export function buildSaleRows({ ventas, properties, advisors, liquidaciones = []
       advisorId: venta.advisor_id || null,
       advisorName: venta.advisor_id ? advisorById.get(venta.advisor_id)?.name || "—" : null,
       fecha: venta.fecha_venta,
+      source: venta.source || null,
+      finalPrice,
+      listPrice,
       year,
       month,
       price,

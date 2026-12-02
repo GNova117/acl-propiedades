@@ -250,3 +250,31 @@ Todo es opcional: lo que se deja vacío no se muestra. Las propiedades existente
 ### Pruebas
 
 - SQL: `29_mensajes_spam_plantillas_y_novedades.sql`. Unitarias: `contactBlocking`, `messageFollowup`, `messageTemplates`, `siteUpdatesUnread`. e2e: `e2e/grupo-c-mensajes.spec.js`.
+
+## Tanda 10 · Ventas: fuente y precio de cierre (migración 0140)
+
+### Despliegue
+
+1. Pegar `supabase/pendiente-de-aplicar-0118-en-adelante.sql` en el SQL Editor (o solo la `0140`; es re-ejecutable). Agrega `ventas.source` (sitio, Facebook, portal, referido, letrero/QR u otro) y `ventas.final_price`.
+2. Publicar el sitio. Si se publica **antes** que el SQL: registrar una venta sin fuente ni precio de cierre funciona igual (no se manda ningún campo nuevo); capturar alguno muestra el error hasta correr el SQL, sin perder lo escrito.
+
+### Hecho
+
+| # | Qué cambió |
+|---|---|
+| 441 | **Fuente de la venta**: se pregunta al marcar una propiedad como vendida («¿De dónde vino esta venta?») y al corregir una venta en Reportes. El resumen de Reportes trae **«Ventas por fuente»** con cuántas, qué porcentaje y cuánto dinero vino de cada una, y «Sin dato» para las que no tienen fuente (las anteriores y las que se omitieron). La lista de ventas y el CSV llevan la columna Fuente. |
+| — | **Precio final de cierre** (opcional): si se captura, es el monto de la venta en los reportes (volumen, ticket promedio, por fuente); la lista muestra el precio de lista y el porcentaje por encima o por debajo. El CSV trae las dos columnas (cierre y lista). Un precio con letras no se guarda. |
+
+### Decisiones
+
+- La **utilidad** (liquidación) sigue calculándose con el precio de lista de la propiedad, como antes: cambiarla a precio de cierre haría que Reportes y la pantalla de Liquidaciones mostraran utilidades distintas para la misma casa.
+- Vaciar la fuente o el precio de una venta que ya los tenía los borra de verdad; si nunca los tuvo, no se manda nada.
+
+### Pendiente
+
+- Usar el precio de cierre también en Liquidaciones y comisiones (hoy usan el de lista).
+- Fuente de los **prospectos** (ya existe «origen» en prospectos) cruzada con la venta: hoy la fuente de la venta se captura a mano.
+
+### Pruebas
+
+- SQL: `30_ventas_con_fuente_y_precio_de_cierre.sql`. Unitarias: `saleSource`, `salesReport` (precio de cierre). e2e: `e2e/grupo-c-ventas.spec.js`.

@@ -322,7 +322,9 @@
    "property": "Property",
    "advisor": "Advisor",
    "price": "Price",
-   "date": "Sale date"
+   "date": "Sale date",
+   "source": "Source",
+   "listPrice": "List price"
   },
   "kpi": {
    "sold": "Homes sold ({{period}})",
@@ -390,6 +392,14 @@
   },
   "list": {
    "title": "Recorded sales — {{period}}"
+  },
+  "priceGap": "List {{list}} ({{pct}} %)",
+  "sources": {
+   "title": "Sales by source · {{period}}",
+   "source": "Source",
+   "sales": "Sales",
+   "share": "% of total",
+   "noDataHint": "\"No data\" are sales without a source captured (older ones and skipped ones). Fix them with \"Edit\" in the sales list."
   }
  },
  "propertyLog": {
@@ -2102,8 +2112,13 @@
   "errors": {
    "required": "Enter the sale date.",
    "invalidDate": "The date is not valid.",
-   "futureDate": "The date cannot be in the future."
-  }
+   "futureDate": "The date cannot be in the future.",
+   "invalidPrice": "The closing price must be a number, no letters."
+  },
+  "source": "Where did this sale come from?",
+  "sourceUnknown": "No data",
+  "finalPrice": "Closing price (MXN, optional)",
+  "finalPricePlaceholder": "List price: ${{price}}"
  },
  "adminNav": {
   "pin": "Pin to top",
@@ -2380,5 +2395,14 @@
   "inDays": "In {{count}} days",
   "congratulate": "Greet on WhatsApp",
   "open": "Open Clients"
+ },
+ "saleSource": {
+  "sitio": "Website",
+  "facebook": "Facebook",
+  "portal": "Portals (Inmuebles24, Vivanuncios…)",
+  "referido": "Referral",
+  "letrero_qr": "Sign / QR",
+  "otro": "Other",
+  "sin_dato": "No data"
  }
 }

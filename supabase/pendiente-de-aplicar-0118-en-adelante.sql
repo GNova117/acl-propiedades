@@ -1,5 +1,5 @@
 -- ─────────────────────────────────────────────
--- SQL PENDIENTE DE APLICAR en Supabase — migraciones 0118 a 0139 (22 archivos), todo junto.
+-- SQL PENDIENTE DE APLICAR en Supabase — migraciones 0118 a 0140 (23 archivos), todo junto.
 -- Pégalo COMPLETO en el SQL Editor y ejecútalo UNA vez. Cada bloque es re-ejecutable y van en orden: lo que ya exista se respeta.
 -- Al final anota las migraciones como aplicadas y devuelve la cuenta. Se genera con `npm run sql:pendiente`; no lo edites a mano.
 -- ─────────────────────────────────────────────
@@ -1941,6 +1941,24 @@ create policy "Cada quien registra que leyó las novedades" on site_updates_seen
 drop policy if exists "Cada quien actualiza cuándo leyó las novedades" on site_updates_seen;
 create policy "Cada quien actualiza cuándo leyó las novedades" on site_updates_seen for update using (auth.email() = email) with check (auth.email() = email);
 
+-- ─────────────────────────────────────────────
+-- Ventas con fuente y precio de cierre (2026-12-02)
+-- Auditoría 441 y «precio final de cierre».
+-- · `source`: de dónde vino la venta (sitio, Facebook, portales, referido, letrero/QR u otro), para el reporte «Ventas por fuente».
+-- · `final_price`: en cuánto se cerró de verdad (puede ser menos que el precio de lista); el reporte usa este monto cuando existe.
+-- Las dos son opcionales: las ventas que ya estaban siguen sin fuente («sin dato») y con el precio de lista.
+-- (bloque re-ejecutable: puede copiarse y pegarse solo en el SQL Editor)
+-- ─────────────────────────────────────────────
+
+alter table ventas add column if not exists source text;
+alter table ventas add column if not exists final_price numeric;
+
+alter table ventas drop constraint if exists ventas_source_check;
+alter table ventas add constraint ventas_source_check check (source is null or source in ('sitio', 'facebook', 'portal', 'referido', 'letrero_qr', 'otro'));
+
+alter table ventas drop constraint if exists ventas_final_price_check;
+alter table ventas add constraint ventas_final_price_check check (final_price is null or final_price >= 0);
+
 -- ── Anotar como aplicadas (para llevar la cuenta con `npm run db:migrate`) ──
 create schema if not exists supabase_migrations;
 create table if not exists supabase_migrations.schema_migrations (version text primary key, statements text[], name text);
@@ -1966,8 +1984,9 @@ insert into supabase_migrations.schema_migrations (version, name) values
   ('0136', 'testimonios_con_foto_video_fecha_origen_y_propiedad'),
   ('0137', 'clientes_con_etiquetas_y_fecha_de_compra'),
   ('0138', 'prospectos_con_tipo_de_credito_monto_preaprobado_urgencia_y'),
-  ('0139', 'mensajes_con_spam_y_bloqueo_plantillas_editables_y_novedades')
+  ('0139', 'mensajes_con_spam_y_bloqueo_plantillas_editables_y_novedades'),
+  ('0140', 'ventas_con_fuente_y_precio_de_cierre')
 on conflict (version) do nothing;
 
--- Comprobación: debe devolver 0139 (la última versión anotada).
+-- Comprobación: debe devolver 0140 (la última versión anotada).
 select max(version) as ultima_migracion_anotada from supabase_migrations.schema_migrations;

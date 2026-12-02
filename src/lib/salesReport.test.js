@@ -94,6 +94,19 @@ describe("buildSaleRows", () => {
     expect(row.diasCierre).toBe(31); // 1 ene -> 1 feb
   });
 
+  it("441: con precio de cierre, ese es el monto de la venta; la utilidad sigue con el precio de lista", () => {
+    const withFinal = ventas.map((v) => (v.id === "v1" ? { ...v, final_price: 900000, source: "facebook" } : v));
+    const row = buildSaleRows({ ventas: withFinal, properties, advisors, liquidaciones }).find((r) => r.propertyId === "p1");
+    expect(row).toMatchObject({ price: 900000, listPrice: 1000000, finalPrice: 900000, source: "facebook" });
+    const base = buildSaleRows({ ventas, properties, advisors, liquidaciones }).find((r) => r.propertyId === "p1");
+    expect(row.profit.utilidadOficina).toBe(base.profit.utilidadOficina);
+  });
+
+  it("441: sin precio de cierre ni fuente, el monto es el de lista y la fuente queda vacía", () => {
+    const row = buildSaleRows({ ventas, properties, advisors, liquidaciones }).find((r) => r.propertyId === "p2");
+    expect(row).toMatchObject({ price: 500000, listPrice: 500000, finalPrice: null, source: null });
+  });
+
   it("descarta ventas cuya propiedad ya no existe", () => {
     const rows = buildSaleRows({ ventas, properties, advisors, liquidaciones });
     expect(rows.some((r) => r.propertyId === "p-no-existe")).toBe(false);

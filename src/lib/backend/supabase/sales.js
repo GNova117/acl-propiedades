@@ -5,7 +5,8 @@ import { HOLD_STATUSES, OFFER_STATUSES, validateHold, validateOffer } from "../.
 import { validateContract } from "../../contracts";
 import { validatePayment } from "../../commissions";
 import { commissionFields, propertyStatusAfterHoldAdded, propertyStatusAfterHoldChange } from "../../backendRules";
-import { isMissingTable } from "./shared.js";
+import { isMissingColumn, isMissingTable } from "./shared.js";
+import { saveVentaWithFallback } from "../../saleSource";
 
 export const salesMethods = {
   // Confidencial: restringida por RLS a los dos socios (ver schema.sql). Un
@@ -214,15 +215,18 @@ export const salesMethods = {
     return data || [];
   },
 
-  async saveVenta(propertyId, { advisor_id, fecha_venta }) {
+  // `source` y `final_price` (441, migración 0140) son opcionales: si no vienen, no se tocan (un valor ya guardado se conserva).
+  async saveVenta(propertyId, { advisor_id, fecha_venta, source, final_price }) {
     const { data: sessionData } = await supabase.auth.getSession();
     const row = {
       property_id: propertyId,
       advisor_id: advisor_id || null,
       fecha_venta,
       usuario_registro: sessionData?.session?.user?.email || null,
+      ...(source !== undefined ? { source } : {}),
+      ...(final_price !== undefined ? { final_price } : {}),
     };
-    const { data, error } = await supabase.from("ventas").upsert(row, { onConflict: "property_id" }).select().single();
+    const { data, error } = await saveVentaWithFallback(row, (r) => supabase.from("ventas").upsert(r, { onConflict: "property_id" }).select().single(), isMissingColumn);
     if (error) throw error;
     await this.setPropertyStatus(propertyId, "vendida");
     return data;

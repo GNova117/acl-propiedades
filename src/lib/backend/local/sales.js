@@ -200,7 +200,8 @@ export const salesMethods = {
     return readStore(KEYS.ventas, VENTAS_SEED);
   },
 
-  async saveVenta(propertyId, { advisor_id, fecha_venta }) {
+  // `source` y `final_price` (441) son opcionales: si no vienen, se conserva lo ya guardado.
+  async saveVenta(propertyId, { advisor_id, fecha_venta, source, final_price }) {
     const items = readStore(KEYS.ventas, VENTAS_SEED);
     const idx = items.findIndex((v) => v.property_id === propertyId);
     const record = {
@@ -210,6 +211,9 @@ export const salesMethods = {
       fecha_venta,
       usuario_registro: DEMO_ADMIN.email,
       created_at: idx === -1 ? new Date().toISOString() : items[idx].created_at,
+      ...(idx === -1 ? {} : { source: items[idx].source, final_price: items[idx].final_price }),
+      ...(source !== undefined ? { source } : {}),
+      ...(final_price !== undefined ? { final_price } : {}),
     };
     if (idx === -1) items.push(record);
     else items[idx] = record;

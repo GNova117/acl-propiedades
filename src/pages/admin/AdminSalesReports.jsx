@@ -24,9 +24,10 @@ import "./admin.css";
 import "./AdminSalesReports.css";
 import LoadingState from "../../components/LoadingState";
 import { confirmDialog, notify } from "../../lib/toast";
+import { NO_SOURCE, SALE_SOURCES, hasSaleExtras, isInvalidFinalPrice, priceGap, saleExtraFields, sourceBreakdown } from "../../lib/saleSource";
 
 const TABS = ["summary", "advisors", "profit", "sales"];
-const EMPTY_FORM = { propertyId: "", advisorId: "", fecha: "" };
+const EMPTY_FORM = { propertyId: "", advisorId: "", fecha: "", source: "", final_price: "" };
 const INVENTORY_PREVIEW_ROWS = 10;
 
 function useMonthLabels(language) {
@@ -237,6 +238,11 @@ export default function AdminSalesReports() {
   const years = useMemo(() => availableYears(properties, ventas), [properties, ventas]);
   const yearRows = useMemo(() => filterRows(allRows, { year, type }), [allRows, year, type]);
   const periodRows = useMemo(() => filterRows(allRows, { year, month, type }), [allRows, year, month, type]);
+  const bySource = useMemo(() => sourceBreakdown(periodRows), [periodRows]);
+  const gapOf = (row) => {
+    const gap = row.finalPrice == null ? null : priceGap(row.listPrice, row.finalPrice);
+    return gap && Math.abs(gap.pct) >= 0.05 ? gap : null; // diferencias de centavos no se muestran
+  };
   const team = useMemo(() => salesTeam(advisors, yearRows), [advisors, yearRows]);
   const matrix = useMemo(() => monthlyMatrix(allRows, team, { year, type }), [allRows, team, year, type]);
   const performance = useMemo(() => advisorPerformance(periodRows, team, { year, month }), [periodRows, team, year, month]);
@@ -259,13 +265,13 @@ export default function AdminSalesReports() {
     const advisorId = (property.advisor_ids || []).find((id) => advisors.some((a) => a.id === id)) || "";
     setEditing(null);
     setFormError("");
-    setForm({ propertyId: property.id, advisorId, fecha: todayIso() });
+    setForm({ ...EMPTY_FORM, propertyId: property.id, advisorId, fecha: todayIso() });
   }
 
   const startEdit = (row) => {
     setEditing(row);
     setFormError("");
-    setForm({ propertyId: row.propertyId, advisorId: row.advisorId || "", fecha: row.fecha });
+    setForm({ propertyId: row.propertyId, advisorId: row.advisorId || "", fecha: row.fecha, source: row.source || "", final_price: row.finalPrice == null ? "" : String(row.finalPrice) });
     setTab("sales");
   };
 
@@ -299,10 +305,15 @@ export default function AdminSalesReports() {
       setFormError(t("salesReports.form.futureDate"));
       return;
     }
+    if (isInvalidFinalPrice(form.final_price)) {
+      setFormError(t("saleData.errors.invalidPrice"));
+      return;
+    }
     setSaving(true);
     setFormError("");
     try {
-      await db.saveVenta(form.propertyId, { advisor_id: form.advisorId, fecha_venta: form.fecha });
+      // Al corregir una venta que ya traía fuente o precio de cierre, vaciarlos los borra; si nunca los tuvo, no se manda nada.
+      await db.saveVenta(form.propertyId, { advisor_id: form.advisorId, fecha_venta: form.fecha, ...saleExtraFields(form, { had: hasSaleExtras({ source: editing?.source, final_price: editing?.finalPrice }) }) });
       cancelForm();
       setSavedNote(true);
       setTimeout(() => setSavedNote(false), 2500);
@@ -343,6 +354,8 @@ export default function AdminSalesReports() {
       { label: t("properties.type"), value: (r) => propertyTypeLabel(t, r.property.type) },
       { label: t("salesReports.table.advisor"), value: (r) => r.advisorName || t("salesReports.noAdvisor") },
       { label: t("salesReports.table.price"), value: (r) => r.price },
+      { label: t("salesReports.table.listPrice"), value: (r) => r.listPrice },
+      { label: t("salesReports.table.source"), value: (r) => (r.source ? t(`saleSource.${r.source}`) : t("saleSource.sin_dato")) },
     ]);
   };
 
@@ -481,6 +494,37 @@ export default function AdminSalesReports() {
           )}
 
           <InventoryChart series={series} monthLabels={monthLabels} t={t} />
+
+          {periodRows.length > 0 && (
+            <div className="card sr-panel" data-testid="sales-by-source">
+              <div className="sr-panel__header">
+                <h2>{t("salesReports.sources.title", { period: periodLabel })}</h2>
+              </div>
+              <div className="admin-table-wrapper">
+                <table className="admin-table">
+                  <thead>
+                    <tr>
+                      <th>{t("salesReports.sources.source")}</th>
+                      <th className="sr-num">{t("salesReports.sources.sales")}</th>
+                      <th className="sr-num">{t("salesReports.sources.share")}</th>
+                      <th className="sr-num">{t("salesReports.kpi.volume")}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {bySource.map((row) => (
+                      <tr key={row.source}>
+                        <td>{t(`saleSource.${row.source}`)}</td>
+                        <td className="sr-num">{row.count}</td>
+                        <td className="sr-num">{Math.round(row.share * 100)} %</td>
+                        <td className="sr-num">{formatMXN(row.volume)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              {bySource.some((row) => row.source === NO_SOURCE) && <p className="form-hint">{t("salesReports.sources.noDataHint")}</p>}
+            </div>
+          )}
 
           <div className="card sr-panel">
             <div className="sr-panel__header">
@@ -813,6 +857,23 @@ export default function AdminSalesReports() {
                 <input id="sr-form-date" type="date" value={form.fecha} max={todayIso()} onChange={handleFormChange("fecha")} />
               </div>
             </div>
+            <div className="form-row">
+              <div className="form-field">
+                <label htmlFor="sr-form-source">{t("saleData.source")}</label>
+                <select id="sr-form-source" value={form.source} onChange={handleFormChange("source")}>
+                  <option value="">{t("saleData.sourceUnknown")}</option>
+                  {SALE_SOURCES.map((source) => (
+                    <option key={source} value={source}>
+                      {t(`saleSource.${source}`)}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="form-field">
+                <label htmlFor="sr-form-final-price">{t("saleData.finalPrice")}</label>
+                <input id="sr-form-final-price" type="text" inputMode="numeric" value={form.final_price} onChange={handleFormChange("final_price")} />
+              </div>
+            </div>
             {formError && <span className="form-error">{formError}</span>}
             <p className="form-hint">{t("salesReports.form.hint")}</p>
             <div className="admin-form__actions">
@@ -844,6 +905,7 @@ export default function AdminSalesReports() {
                       <th>{t("properties.type")}</th>
                       <th>{t("salesReports.table.advisor")}</th>
                       <th>{t("salesReports.table.price")}</th>
+                      <th>{t("salesReports.table.source")}</th>
                       <th>{t("common.actions")}</th>
                     </tr>
                   </thead>
@@ -854,7 +916,15 @@ export default function AdminSalesReports() {
                         <td>{propertyLabel(r.property)}</td>
                         <td>{propertyTypeLabel(t, r.property.type)}</td>
                         <td>{r.advisorName ?? t("salesReports.noAdvisor")}</td>
-                        <td>{formatMXN(r.price)}</td>
+                        <td>
+                          {formatMXN(r.price)}
+                          {gapOf(r) && (
+                            <span className="form-hint d-block m-0" data-testid="price-gap">
+                              {t("salesReports.priceGap", { list: formatMXN(r.listPrice), pct: `${gapOf(r).pct > 0 ? "+" : ""}${gapOf(r).pct.toFixed(1)}` })}
+                            </span>
+                          )}
+                        </td>
+                        <td>{r.source ? t(`saleSource.${r.source}`) : "—"}</td>
                         <td className="admin-table__actions">
                           <button type="button" className="btn btn-outline btn-sm" onClick={() => startEdit(r)}>
                             {t("common.edit")}

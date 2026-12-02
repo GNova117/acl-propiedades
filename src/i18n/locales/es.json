@@ -1692,7 +1692,9 @@
       "property": "Propiedad",
       "advisor": "Asesor",
       "price": "Precio",
-      "date": "Fecha de venta"
+      "date": "Fecha de venta",
+      "source": "Fuente",
+      "listPrice": "Precio de lista"
     },
     "kpi": {
       "sold": "Casas vendidas ({{period}})",
@@ -1760,6 +1762,14 @@
     },
     "list": {
       "title": "Ventas registradas — {{period}}"
+    },
+    "priceGap": "Lista {{list}} ({{pct}} %)",
+    "sources": {
+      "title": "Ventas por fuente · {{period}}",
+      "source": "Fuente",
+      "sales": "Ventas",
+      "share": "% del total",
+      "noDataHint": "«Sin dato» son las ventas sin fuente capturada (las anteriores y las que se omitieron). Se corrige con «Editar» en la lista de ventas."
     }
   },
   "propertyLog": {
@@ -5228,8 +5238,13 @@
     "errors": {
       "required": "Pon la fecha de la venta.",
       "invalidDate": "La fecha no es válida.",
-      "futureDate": "La fecha no puede ser futura."
-    }
+      "futureDate": "La fecha no puede ser futura.",
+      "invalidPrice": "El precio de cierre debe ser un número, sin letras."
+    },
+    "source": "¿De dónde vino esta venta?",
+    "sourceUnknown": "Sin dato",
+    "finalPrice": "Precio de cierre (MXN, opcional)",
+    "finalPricePlaceholder": "Precio de lista: ${{price}}"
   },
   "zoneCombobox": {
     "list": "Zonas"
@@ -5823,5 +5838,14 @@
     "inDays": "En {{count}} días",
     "congratulate": "Felicitar por WhatsApp",
     "open": "Abrir Clientes"
+  },
+  "saleSource": {
+    "sitio": "Sitio web",
+    "facebook": "Facebook",
+    "portal": "Portales (Inmuebles24, Vivanuncios…)",
+    "referido": "Referido",
+    "letrero_qr": "Letrero / QR",
+    "otro": "Otro",
+    "sin_dato": "Sin dato"
   }
 }
