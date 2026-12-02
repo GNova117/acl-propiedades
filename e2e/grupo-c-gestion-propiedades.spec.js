@@ -1,4 +1,4 @@
-import { test, expect } from "./fixtures.js";
+import { test, expect, llenarDatosBasicosCliente } from "./fixtures.js";
 
 // Grupo C, tanda 2 (migración 0132): destacar a mano, papelera, archivo, propietario ligado y preguntas propias.
 
@@ -121,7 +121,7 @@ test.describe("Grupo C · gestión de propiedades", () => {
     await go("/admin/clientes/nuevo");
     await page.fill("#c-name", "Dueño QA Gestión");
     await page.selectOption("#c-type", "vendedor");
-    await page.fill("#c-phone", "871 555 0199");
+    await llenarDatosBasicosCliente(page); // teléfono 871 555 0101 y demás datos obligatorios
     await press(page.locator("form button[type=submit]").last());
     await page.waitForURL((u) => u.pathname === "/admin/clientes");
 
@@ -131,11 +131,17 @@ test.describe("Grupo C · gestión de propiedades", () => {
     await press(page.locator("form.admin-form button[type=submit]").last());
     await page.waitForURL((u) => u.pathname === "/admin/propiedades");
 
-    const fila = page.locator(".admin-table tbody tr.admin-row", { has: page.locator(".cell-code", { hasText: /./ }) }).filter({ hasText: "prop-1" }).or(page.locator(".admin-table tbody tr.admin-row").first());
-    await abrirMas(fila.first(), press);
-    await press(fila.first().getByRole("button", { name: "Avisar al dueño" }));
+    // Quedó ligado: una fila en la tabla de propietarios del modo demo.
+    const ligas = await page.evaluate(() => JSON.parse(localStorage.getItem("acl_local_property_owners") || "[]"));
+    expect(ligas).toHaveLength(1);
+    expect(ligas[0].property_id).toBe("prop-1");
+
+    const titulo = await page.evaluate(() => JSON.parse(localStorage.getItem("acl_local_properties") || "[]").find((p) => p.id === "prop-1").title);
+    const fila = page.locator(".admin-table tbody tr.admin-row", { hasText: titulo }).first();
+    await abrirMas(fila, press);
+    await press(fila.getByRole("button", { name: "Avisar al dueño" }));
     const modal = page.getByRole("dialog", { name: /dueño/i });
     await expect(modal.getByTestId("owner-message-to")).toContainText("Dueño QA Gestión");
-    await expect(modal.getByRole("link", { name: /WhatsApp/ })).toHaveAttribute("href", /wa\.me\/52871555019\d/);
+    await expect(modal.getByRole("link", { name: /WhatsApp/ })).toHaveAttribute("href", /wa\.me\/528715550101/);
   });
 });
