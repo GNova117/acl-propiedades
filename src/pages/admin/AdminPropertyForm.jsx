@@ -27,6 +27,7 @@ import { priceAlertNotice } from "../../lib/priceAlertNotice";
 import { useAuth } from "../../context/useAuth.js";
 import { EXTRA_FORM_DEFAULTS, extraToForm } from "../../lib/propertyExtras";
 import PropertyExtrasFields from "../../components/PropertyExtrasFields";
+import PropertyFaqsEditor from "../../components/PropertyFaqsEditor";
 
 const EMPTY = {
   title: "",
@@ -157,6 +158,10 @@ export default function AdminPropertyForm({
     setGeo({ status: "idle", results: [] });
   };
   const [advisors, setAdvisors] = useState([]);
+  // 426: propietario (cliente vendedor) ligado a la propiedad. `clients` = null si esta persona no puede ver Clientes.
+  const [clients, setClients] = useState(null);
+  const [ownerId, setOwnerId] = useState("");
+  const ownerBaselineRef = useRef("");
   const { hasSection } = useAuth();
   // 459: al guardar una propiedad que pasó a «vendida» se piden los datos de la venta antes de salir.
   const [saleFor, setSaleFor] = useState(null);
@@ -194,6 +199,7 @@ export default function AdminPropertyForm({
     db.getAdvisors().then(setAdvisors).catch(notifyLoadError);
     db.getPropertyTypes().then(setPropertyTypes).catch(notifyLoadError);
     db.getAmenities().then(setAmenitiesCatalog).catch(() => setAmenitiesCatalog([]));
+    db.getClients().then((list) => setClients((list || []).filter((c) => c.active !== false && ["vendedor", "ambos"].includes(c.type)))).catch(() => setClients(null));
   }, []);
 
   useEffect(() => {
@@ -209,6 +215,10 @@ export default function AdminPropertyForm({
       setPropertyCode(property.code || "");
       setLoading(false);
     }).catch((err) => { notifyLoadError(err); setLoading(false); });
+    db.getPropertyOwner(id).then((owner) => {
+      ownerBaselineRef.current = owner?.id || "";
+      setOwnerId(owner?.id || "");
+    }).catch(() => {});
   }, [id, isEdit]);
 
   // /nueva?duplicar=<id>: una propiedad nueva con los datos de otra parecida (los de siempre se copian; fotos, videos,
@@ -335,6 +345,14 @@ export default function AdminPropertyForm({
           await db.setPropertyFloorPlan(isEdit ? id : saved?.id, floorPlanFile || null);
         } catch (planErr) {
           notify(t("floorPlan.saveFailed", { message: planErr.message || "" }));
+        }
+      }
+      // 426: el propietario va aparte de la propiedad; si falla, la propiedad ya quedó guardada.
+      if (clients && ownerId !== ownerBaselineRef.current) {
+        try {
+          await db.setPropertyOwner(isEdit ? id : saved?.id, ownerId || null);
+        } catch (ownerErr) {
+          notify(t("propertyOwner.saveFailed", { message: ownerErr.message || "" }));
         }
       }
       clearDraft(draftStorageKey);
@@ -695,6 +713,21 @@ export default function AdminPropertyForm({
               ))}
             </div>
           </div>
+
+          {clients && (
+            <div className="form-field">
+              <label htmlFor="p-owner">{t("propertyOwner.label")}</label>
+              <select id="p-owner" value={ownerId} onChange={(e) => setOwnerId(e.target.value)}>
+                <option value="">{t("propertyOwner.none")}</option>
+                {clients.map((client) => (
+                  <option key={client.id} value={client.id}>{client.name}</option>
+                ))}
+              </select>
+              <span className="form-hint">{t("propertyOwner.hint")}</span>
+            </div>
+          )}
+
+          <PropertyFaqsEditor faqs={form.faqs || []} onChange={(faqs) => setForm((prev) => ({ ...prev, faqs }))} />
 
           {amenitiesCatalog.length > 0 && (
             <div className="form-field">

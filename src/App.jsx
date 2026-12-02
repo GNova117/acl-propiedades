@@ -71,6 +71,7 @@ const AdminLayout = lazy(() => import("./pages/admin/AdminLayout"));
 const AdminDashboard = lazy(() => import("./pages/admin/AdminDashboard"));
 const AdminHome = lazy(() => import("./pages/admin/AdminHome"));
 const AdminProperties = lazy(() => import("./pages/admin/AdminProperties"));
+const AdminPropertyTrash = lazy(() => import("./pages/admin/AdminPropertyTrash"));
 const AdminPropertyForm = lazy(() => import("./pages/admin/AdminPropertyForm"));
 const AdminDevelopments = lazy(() => import("./pages/admin/AdminDevelopments"));
 const AdminDevelopmentForm = lazy(() => import("./pages/admin/AdminDevelopmentForm"));
@@ -287,6 +288,7 @@ export default function App() {
               </RequireSection>
             }
           />
+          <Route path="propiedades/papelera" element={<RequireSection section="propiedades"><AdminPropertyTrash /></RequireSection>} />
           <Route path="propiedades/nueva" element={<RequireSection section="propiedades"><AdminPropertyForm /></RequireSection>} />
           <Route path="desarrollos" element={<RequireSection section="propiedades"><AdminDevelopments /></RequireSection>} />
           <Route path="desarrollos/nuevo" element={<RequireSection section="propiedades"><AdminDevelopmentForm /></RequireSection>} />

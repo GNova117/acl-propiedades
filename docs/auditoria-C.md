@@ -41,3 +41,35 @@ Todo es opcional: lo que se deja vacío no se muestra. Las propiedades existente
 ### Pruebas
 
 - SQL: `21_datos_nuevos_de_propiedad.sql` (precio por m², validaciones, créditos permitidos). Unitarias: `propertyExtras`, `propertyExtrasRows`, filtro/chip y demo backend. e2e: `e2e/grupo-c-datos-propiedad.spec.js`.
+
+## Tanda 2 · Gestión de propiedades (migración 0132)
+
+### Despliegue
+
+1. Pegar `supabase/pendiente-de-aplicar-0118-en-adelante.sql` en el SQL Editor (o solo la `0132`; es re-ejecutable). Crea las columnas `featured_at`, `deleted_at`, `archived_at` y `faqs`, las tablas `property_owners` y `property_archive_rule`, las funciones `ventas_por_archivar` y `archivar_vendidas` y el trabajo diario `archivar-vendidas` (08:10 UTC).
+2. Publicar el sitio. Si se publica **antes** que el SQL: el listado y guardar propiedades siguen funcionando (se reintenta sin las columnas nuevas), el inicio no tiene fijadas, y papelera/propietario/regla muestran «necesita correr el SQL» o no hacen nada hasta entonces.
+
+### Hecho
+
+| # | Qué cambió |
+|---|---|
+| 455 | «Destacar en el inicio» / «Quitar de destacadas» en el menú «Más» de cada propiedad disponible. Las fijadas salen primero en las destacadas del inicio (la más reciente arriba) y luego siguen eligiéndose solas por rebaja y fecha. En el listado llevan la etiqueta «Destacada». |
+| 454 | «Eliminar» ahora es **«Mover a la papelera»** (también en lote): la propiedad queda inactiva (el público no la ve) y desaparece del listado, pero se puede restaurar. Nueva pantalla **Papelera y archivo** (`/admin/propiedades/papelera`): restaurar o **eliminar para siempre** (con confirmación; ahí sí se borran fotos, visitas y bitácora). Al restaurar vuelve como borrador. |
+| 412 | «Archivar» a mano (menú «Más») y regla automática: las vendidas con más de N días (30–3650, por omisión 180) se archivan solas cada día (inactivas, con marca; conservan todo el historial). **Viene apagada**; se enciende en Papelera y archivo, donde también dice cuántas archivaría hoy. La fecha es la de la venta registrada (o, sin venta, la última vez que cambió la propiedad). Se restauran desde la misma pantalla. |
+| 426 | Propietario (cliente vendedor) ligado a la propiedad, desde el paso «Publicar» del formulario. Vive en una tabla aparte solo para el personal (la API pública no lo devuelve). «Avisar al dueño» ahora va dirigido a su nombre y abre WhatsApp directo con su número. |
+| 311 | Preguntas frecuentes propias (hasta 10, con pregunta y respuesta) en el formulario; la ficha las suma a las que arma sola y salen también en los datos estructurados de búsqueda. Las filas incompletas no se guardan. |
+| (extra) | En la lista de propiedades había un estatus «Rentada» repetido en el filtro; se quitó el duplicado. |
+
+### Cómo está hecho
+
+- `src/lib/propertyTrash.js` (papelera/archivo), `soldArchive.js` (misma regla que la función SQL), `propertyFaqs.js`; `propertyExtras.js` ahora incluye `faqs` en el respaldo por si la base aún no tiene la columna.
+- Los dos backends (demo y Supabase) tienen los mismos métodos: `trashProperty`, `restoreProperty`, `archiveProperty`, `setPropertyFeatured`, `getPropertyOwner`/`setPropertyOwner`, `getArchiveRule`/`saveArchiveRule`, `countSoldToArchive`. En el modo demo no hay trabajo diario: la regla se aplica al abrir Papelera y archivo.
+
+### Pendiente de esta tanda
+
+- **425** («en negociación»): toca todas las pantallas que enumeran estatus; conviene hacerlo aparte.
+- Avisar por correo antes de vaciar la papelera: no hay vaciado automático (a propósito: los archivos de Storage se limpian desde la app al eliminar para siempre).
+
+### Pruebas
+
+- SQL: `22_propiedades_papelera_archivo_y_mas.sql`. Unitarias: `propertyTrash`, `soldArchive`, `propertyFaqs`, `propertyExtras`, `propertyBadges`. e2e: `e2e/grupo-c-gestion-propiedades.spec.js`.

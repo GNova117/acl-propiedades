@@ -5055,7 +5055,8 @@
       "apartada": "Hi, good news: we received a deposit for your property “{{title}}” ({{code}}). We're coordinating the next steps with the interested party and I'll keep you posted.",
       "vendida": "Hi, congratulations! Your property “{{title}}” ({{code}}) is now sold. I'll contact you about the next steps: paperwork, deed signing and settlement.",
       "rentada": "Hi, good news! Your property “{{title}}” ({{code}}) is now rented. I'll contact you to coordinate the contract details and the handover."
-    }
+    },
+    "to": "To"
   },
   "saleData": {
     "title": "Sale details",
@@ -5550,5 +5551,57 @@
     "parkingAssignmentShort": "Assigned parking",
     "creditsAccepted": "Accepts",
     "perM2": "{{amount}} per m²"
+  },
+  "propertyFaqs": {
+    "title": "Custom FAQs",
+    "hint": "Questions people usually ask about this property (up to {{max}}). They appear on the listing after the automatic ones. Incomplete rows are not saved.",
+    "question": "Question {{n}}",
+    "answer": "Answer {{n}}",
+    "add": "Add a question",
+    "remove": "Remove question {{n}}"
+  },
+  "propertyOwner": {
+    "label": "Owner (seller client)",
+    "none": "No owner linked",
+    "hint": "Only the team sees this. \"Notify the owner\" uses their name.",
+    "saveFailed": "The property was saved, but it could not be linked to the owner: {{message}}"
+  },
+  "propertyTrash": {
+    "title": "Trash and archive",
+    "back": "Back to Properties",
+    "button": "Trash and archive",
+    "trashHeading": "Trash",
+    "trashHint": "Properties you \"delete\" land here: they disappear from the site and the list but can be restored. Deleting them forever also removes their photos, visits and log.",
+    "trashEmpty": "The trash is empty.",
+    "archiveHeading": "Archived",
+    "archiveHint": "Properties that were archived (by hand or by the rule below): not shown on the site, but they keep their whole history. \"Restore\" brings them back as a draft.",
+    "archiveEmpty": "There are no archived properties.",
+    "deletedAgo": "In the trash",
+    "archivedOn": "Archived on",
+    "days_one": "{{count}} day ago",
+    "days_other": "{{count}} days ago",
+    "today": "today",
+    "restore": "Restore",
+    "deleteForever": "Delete forever",
+    "deleteForeverConfirm": "Delete \"{{title}}\" forever? Its photos, visits and log are removed too and this cannot be undone.",
+    "toTrash": "Move to trash",
+    "toTrashConfirm": "Move this property to the trash? It disappears from the site and can be restored.",
+    "bulkToTrashConfirm_one": "Move {{count}} property to the trash? They can be restored.",
+    "bulkToTrashConfirm_other": "Move {{count}} properties to the trash? They can be restored.",
+    "archive": "Archive",
+    "archived": "Archived",
+    "pin": "Feature on the home page",
+    "unpin": "Remove from featured",
+    "pinned": "Featured",
+    "rule": {
+      "heading": "Automatic archive of sold properties",
+      "hint": "Properties sold more than N days ago are archived automatically (hidden from the site, history kept). Off by default.",
+      "enable": "Archive sold properties automatically",
+      "days": "Days since the sale",
+      "invalidDays": "Between {{min}} and {{max}} days.",
+      "due": "{{count}} would be archived today.",
+      "saved": "Rule saved",
+      "unavailable": "This feature needs the migration 0132 SQL to run first."
+    }
   }
 }

@@ -25,6 +25,8 @@ export const KEYS = {
   perfilamientosComprador: "acl_local_perfilamientos_comprador",
   liquidaciones: "acl_local_liquidaciones",
   ventas: "acl_local_ventas",
+  propertyOwners: "acl_local_property_owners",
+  archiveRule: "acl_local_archive_rule",
   propertyLog: "acl_local_property_log",
   propertyBudgets: "acl_local_property_budgets",
   visits: "acl_local_visits",
@@ -184,6 +186,8 @@ export function withAdvisors(property, advisors) {
 
 export function matchesFilters(property, filters = {}) {
   if (filters.activeOnly && !property.active) return false;
+  // 454: la papelera solo sale al pedirla (`trashed`); el resto de las pantallas no la ven.
+  if (filters.trashed ? !property.deleted_at : property.deleted_at) return false;
   if (filters.type && property.type !== filters.type) return false;
   else if (!filters.type && filters.types && !filters.types.includes(property.type)) return false;
   if (filters.operation_type && property.operation_type !== filters.operation_type) return false;

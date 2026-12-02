@@ -186,10 +186,29 @@ export default function AdminProperties({
     return sortRows(matching, sort, SORT_BY);
   }, [properties, completeness, onlyIncomplete, onlyMine, advisorId, stallDays, stalled, search, zoneFilter, operationFilter, statusFilter, minPrice, maxPrice, sort]);
 
+  // 454: «eliminar» manda a la papelera (se puede restaurar); el borrado para siempre vive en la papelera.
   const handleDelete = async (id) => {
-    if (!await confirmDialog(t("common.confirmDelete"))) return;
-    await db.deleteProperty(id);
+    if (!await confirmDialog(t("propertyTrash.toTrashConfirm"))) return;
+    await db.trashProperty(id);
     load();
+  };
+
+  // 455 y 412: fijar entre las destacadas del inicio, archivar o sacar del archivo.
+  const handleFeature = async (property) => {
+    try {
+      await db.setPropertyFeatured(property.id, !property.featured_at);
+      load();
+    } catch (error) {
+      notify(error.message || t("common.saveError"));
+    }
+  };
+  const handleArchive = async (property) => {
+    try {
+      await (property.archived_at ? db.restoreProperty(property.id) : db.archiveProperty(property.id));
+      load();
+    } catch (error) {
+      notify(error.message || t("common.saveError"));
+    }
   };
 
   const toggleActive = async (property) => {
@@ -246,8 +265,8 @@ export default function AdminProperties({
 
   const handleBulkDelete = async () => {
     if (selected.size === 0) return;
-    if (!await confirmDialog(t("bulkActions.deleteConfirm", { count: selected.size }))) return;
-    runBulk((property) => db.deleteProperty(property.id));
+    if (!await confirmDialog(t("propertyTrash.bulkToTrashConfirm", { count: selected.size }))) return;
+    runBulk((property) => db.trashProperty(property.id));
   };
 
   const handleBulkActive = (active) => runBulk((property) => db.updateProperty(property.id, mediaPreservingPatch(property, { active })));
@@ -336,6 +355,9 @@ export default function AdminProperties({
           <Link to={`${basePath}/nueva`} className="btn btn-primary">
             {t(newLabelKey)}
           </Link>
+          <Link to="/admin/propiedades/papelera" className="btn btn-outline">
+            {t("propertyTrash.button")}
+          </Link>
           <button type="button" className="btn btn-outline" onClick={() => setBuildingSelection(true)}>
             {t("selection.list.new")}
           </button>
@@ -408,7 +430,6 @@ export default function AdminProperties({
             <option value="disponible">{t("propertyStatus.disponible")}</option>
             <option value="apartada">{t("propertyStatus.apartada")}</option>
             <option value="vendida">{t("propertyStatus.vendida")}</option>
-          <option value="rentada">{t("propertyStatus.rentada")}</option>
             <option value="rentada">{t("propertyStatus.rentada")}</option>
           </select>
         </div>
@@ -575,6 +596,8 @@ export default function AdminProperties({
                     <td className="cell-code" {...col("code")}>{property.code || "—"}</td>
                     <td className="cell-title">
                       {property.title}
+                      {property.featured_at && <span className="badge badge-available property-featured-badge">{t("propertyTrash.pinned")}</span>}
+                      {property.archived_at && <span className="badge badge-sold property-archived-badge">{t("propertyTrash.archived")}</span>}
                       {(property.advisor_ids || []).length === 0 && <span className="badge badge-reserved property-no-advisor">{t("properties.noAdvisor")}</span>}
                       {(() => {
                         const who = advisorSummary(advisorNames(property.advisor_ids, advisors), (n) => t("properties.andMoreAdvisors", { count: n }));
@@ -700,8 +723,16 @@ export default function AdminProperties({
                             {t("salesReports.registerSale")}
                           </Link>
                         )}
+                        {property.status === "disponible" && property.active && (
+                          <button type="button" className="btn btn-outline btn-sm" onClick={() => handleFeature(property)}>
+                            {property.featured_at ? t("propertyTrash.unpin") : t("propertyTrash.pin")}
+                          </button>
+                        )}
+                        <button type="button" className="btn btn-outline btn-sm" onClick={() => handleArchive(property)}>
+                          {property.archived_at ? t("propertyTrash.restore") : t("propertyTrash.archive")}
+                        </button>
                         <button type="button" className="btn btn-danger btn-sm" onClick={() => handleDelete(property.id)}>
-                          {t("common.delete")}
+                          {t("propertyTrash.toTrash")}
                         </button>
                       </RowMore>
                     </td>

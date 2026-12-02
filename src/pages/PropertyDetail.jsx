@@ -45,6 +45,7 @@ import { siteOrigin } from "../lib/site.js";
 import { colonyPath } from "../lib/zoneLandingPages.js";
 import Breadcrumbs from "../components/Breadcrumbs";
 import PropertyExtrasDetail from "../components/PropertyExtrasDetail";
+import { mergeFaqs } from "../lib/propertyFaqs";
 import { pricePerM2 as extraPricePerM2, showsPricePerM2 } from "../lib/propertyExtras";
 
 // Leaflet (react-leaflet + leaflet, ~150KB) queda fuera del bundle
@@ -200,7 +201,8 @@ function buildFaq(property, t) {
 
   if (property.parking != null) candidates.push([t("detail.faq.parkingQ"), t("detail.faq.parkingA", { count: property.parking })]);
 
-  return candidates.slice(0, 6);
+  // 311: las preguntas propias de la propiedad se suman a las que arma la ficha.
+  return mergeFaqs(candidates.slice(0, 6), property.faqs);
 }
 
 export default function PropertyDetail() {

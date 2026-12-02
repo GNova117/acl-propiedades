@@ -7,7 +7,8 @@ import { propertyFields } from "../../backendRules";
 import { getOrCreateVisitorId } from "../../visitorId";
 import { isValidBounds, supabaseSearchFilters } from "../../propertySearch";
 import { saveWithExtrasFallback } from "../../propertyExtras";
-import { discardUploads, collectMedia, isMissingColumn, mapPropertyRow, propertySelect, hasStaffSession, PROPERTY_SELECT_STAFF, PROPERTY_SELECT_PUBLIC, PROPERTY_SORTERS } from "./shared.js";
+import { archivePatch, restorePatch, trashPatch } from "../../propertyTrash";
+import { discardUploads, collectMedia, isMissingColumn, isMissingTable, mapPropertyRow, propertySelect, hasStaffSession, PROPERTY_SELECT_STAFF, PROPERTY_SELECT_PUBLIC, PROPERTY_SORTERS } from "./shared.js";
 import { normalizePropertyCode } from "../../propertyUrl.js";
 
 const withExtrasFallback = (payload, run) => saveWithExtrasFallback(payload, run, isMissingColumn);
@@ -23,45 +24,54 @@ export const propertiesMethods = {
   // (vía el header Content-Range), sin una segunda ida y vuelta.
   async getProperties(filters = {}) {
     const paginated = filters.pageSize != null;
-    let query = supabase.from("properties").select(await propertySelect(), paginated ? { count: "exact" } : undefined);
-    if (filters.activeOnly) query = query.eq("active", true);
-    if (filters.type) query = query.eq("type", filters.type);
-    else if (filters.types) query = query.in("type", filters.types);
-    if (filters.operation_type) query = query.eq("operation_type", filters.operation_type);
-    if (filters.statuses?.length) query = query.in("status", filters.statuses);
-    if (filters.tipo_nave) query = query.eq("tipo_nave", filters.tipo_nave);
-    if (filters.zone) {
-      // Colonia exacta (páginas de aterrizaje) o parte del nombre, sin importar mayúsculas (lo que se escribe en el filtro).
-      if (filters.zoneExact) query = query.eq("zone", filters.zone);
-      else query = query.ilike("zone", `%${String(filters.zone).replace(/[\\%_]/g, (c) => `\\${c}`)}%`);
-    }
-    if (filters.minPrice != null) query = query.gte("price", filters.minPrice);
-    if (filters.maxPrice != null) query = query.lte("price", filters.maxPrice);
-    if (filters.minArea != null) query = query.gte("area_m2", filters.minArea);
-    if (filters.maxArea != null) query = query.lte("area_m2", filters.maxArea);
-    if (filters.minBedrooms != null) query = query.gte("bedrooms", filters.minBedrooms);
-    if (filters.minBathrooms != null) query = query.gte("bathrooms", filters.minBathrooms);
-    if (filters.minParking != null) query = query.gte("parking", filters.minParking);
-    if (filters.amenities?.length) query = query.contains("amenities", filters.amenities);
-    if (filters.gated) query = query.eq("gated_community", true);
-    // Búsqueda de texto: un `or` por palabra (se combinan con Y). Ver propertySearch.js.
-    for (const clause of supabaseSearchFilters(filters.q)) query = query.or(clause);
-    // "Buscar en esta zona" del mapa.
-    if (isValidBounds(filters.bounds)) {
-      query = query
-        .gte("lat", filters.bounds.south)
-        .lte("lat", filters.bounds.north)
-        .gte("lng", filters.bounds.west)
-        .lte("lng", filters.bounds.east);
-    }
-    for (const [column, ascending] of PROPERTY_SORTERS[filters.sortBy] || PROPERTY_SORTERS.newest) {
-      query = query.order(column, { ascending });
-    }
-    if (paginated) {
-      const from = (filters.page || 0) * filters.pageSize;
-      query = query.range(from, from + filters.pageSize - 1);
-    }
-    const { data, error, count } = await query;
+    const select = await propertySelect();
+    // 454: lo que está en la papelera solo sale al pedirlo (`trashed`); las pantallas del panel (sin `activeOnly`) no lo ven. Si la base
+    // aún no tiene la columna `deleted_at` (SQL sin correr), se reintenta sin ese filtro.
+    const build = (withTrashFilter) => {
+      let query = supabase.from("properties").select(select, paginated ? { count: "exact" } : undefined);
+      if (filters.trashed) query = query.not("deleted_at", "is", null);
+      else if (withTrashFilter && !filters.activeOnly) query = query.is("deleted_at", null);
+      if (filters.activeOnly) query = query.eq("active", true);
+      if (filters.type) query = query.eq("type", filters.type);
+      else if (filters.types) query = query.in("type", filters.types);
+      if (filters.operation_type) query = query.eq("operation_type", filters.operation_type);
+      if (filters.statuses?.length) query = query.in("status", filters.statuses);
+      if (filters.tipo_nave) query = query.eq("tipo_nave", filters.tipo_nave);
+      if (filters.zone) {
+        // Colonia exacta (páginas de aterrizaje) o parte del nombre, sin importar mayúsculas (lo que se escribe en el filtro).
+        if (filters.zoneExact) query = query.eq("zone", filters.zone);
+        else query = query.ilike("zone", `%${String(filters.zone).replace(/[\\%_]/g, (c) => `\\${c}`)}%`);
+      }
+      if (filters.minPrice != null) query = query.gte("price", filters.minPrice);
+      if (filters.maxPrice != null) query = query.lte("price", filters.maxPrice);
+      if (filters.minArea != null) query = query.gte("area_m2", filters.minArea);
+      if (filters.maxArea != null) query = query.lte("area_m2", filters.maxArea);
+      if (filters.minBedrooms != null) query = query.gte("bedrooms", filters.minBedrooms);
+      if (filters.minBathrooms != null) query = query.gte("bathrooms", filters.minBathrooms);
+      if (filters.minParking != null) query = query.gte("parking", filters.minParking);
+      if (filters.amenities?.length) query = query.contains("amenities", filters.amenities);
+      if (filters.gated) query = query.eq("gated_community", true);
+      // Búsqueda de texto: un `or` por palabra (se combinan con Y). Ver propertySearch.js.
+      for (const clause of supabaseSearchFilters(filters.q)) query = query.or(clause);
+      // "Buscar en esta zona" del mapa.
+      if (isValidBounds(filters.bounds)) {
+        query = query
+          .gte("lat", filters.bounds.south)
+          .lte("lat", filters.bounds.north)
+          .gte("lng", filters.bounds.west)
+          .lte("lng", filters.bounds.east);
+      }
+      for (const [column, ascending] of PROPERTY_SORTERS[filters.sortBy] || PROPERTY_SORTERS.newest) {
+        query = query.order(column, { ascending });
+      }
+      if (paginated) {
+        const from = (filters.page || 0) * filters.pageSize;
+        query = query.range(from, from + filters.pageSize - 1);
+      }
+      return query;
+    };
+    let { data, error, count } = await build(true);
+    if (error && isMissingColumn(error) && !filters.trashed) ({ data, error, count } = await build(false));
     if (error) throw error;
     const mapped = (data || []).map(mapPropertyRow);
     return paginated ? { data: mapped, total: count ?? mapped.length } : mapped;
@@ -85,15 +95,18 @@ export const propertiesMethods = {
     const since = new Date(Date.now() - 30 * 86400000).toISOString();
     const select = await propertySelect();
     const base = () => supabase.from("properties").select(select).eq("active", true).eq("status", "disponible");
-    const [available, newest, dropped, videos] = await Promise.all([
+    const [available, newest, dropped, videos, pinned] = await Promise.all([
       supabase.from("properties").select("id", { count: "exact", head: true }).eq("active", true).eq("status", "disponible"),
       base().not("main_image", "is", null).order("created_at", { ascending: false }).limit(FEATURED_POOL),
       base().not("main_image", "is", null).not("previous_price", "is", null).gte("price_changed_at", since).order("created_at", { ascending: false }).limit(FEATURED_POOL),
       base().neq("videos", "{}").order("created_at", { ascending: false }).limit(VIDEO_POOL),
+      // 455: las fijadas a mano (si la base aún no tiene `featured_at`, esta consulta falla y simplemente no hay fijadas).
+      base().not("main_image", "is", null).not("featured_at", "is", null).order("featured_at", { ascending: false }).limit(FEATURED_POOL),
     ]);
     const failed = [available, newest, dropped, videos].find((r) => r.error);
     if (failed) throw failed.error;
-    const pool = new Map([...(dropped.data || []), ...(newest.data || [])].map((row) => [row.id, mapPropertyRow(row)]));
+    if (pinned.error && !isMissingColumn(pinned.error)) throw pinned.error;
+    const pool = new Map([...(pinned.data || []), ...(dropped.data || []), ...(newest.data || [])].map((row) => [row.id, mapPropertyRow(row)]));
     return {
       counts: counts.data,
       availableCount: available.count || 0,
@@ -262,6 +275,76 @@ export const propertiesMethods = {
       const { error: removeError } = await supabase.storage.from(bucket).remove(paths);
       if (removeError) console.error("deleteProperty: no se pudieron borrar archivos de", bucket, removeError);
     }
+  },
+
+  // ── 454 papelera · 412 archivo · 455 destacar a mano (migración 0132) ──
+  // Mandar a la papelera, archivar o restaurar no borra nada: la propiedad queda inactiva (el público no la ve) con su marca.
+  async trashProperty(id) {
+    return this._patchProperty(id, trashPatch());
+  },
+  async restoreProperty(id) {
+    return this._patchProperty(id, restorePatch());
+  },
+  async archiveProperty(id) {
+    return this._patchProperty(id, archivePatch());
+  },
+  // Fijar (o quitar) la propiedad entre las destacadas del inicio. Las fijadas salen primero, la más reciente arriba.
+  async setPropertyFeatured(id, featured) {
+    return this._patchProperty(id, { featured_at: featured ? new Date().toISOString() : null });
+  },
+  async _patchProperty(id, patch) {
+    const { data, error } = await supabase.from("properties").update(patch).eq("id", id).select().single();
+    if (error) throw error;
+    return data;
+  },
+
+  // 426: el cliente vendedor ligado a la propiedad (o null). Tabla aparte solo para el personal.
+  async getPropertyOwner(propertyId) {
+    const { data, error } = await supabase.from("property_owners").select("client_id, clients(id, name, phone, email)").eq("property_id", propertyId).maybeSingle();
+    if (error) {
+      if (isMissingTable(error)) return null; // aún sin el SQL
+      throw error;
+    }
+    return data?.clients || null;
+  },
+  async setPropertyOwner(propertyId, clientId) {
+    if (!clientId) {
+      const { error } = await supabase.from("property_owners").delete().eq("property_id", propertyId);
+      if (error && !isMissingTable(error)) throw error;
+      return null;
+    }
+    const { error } = await supabase.from("property_owners").upsert({ property_id: propertyId, client_id: clientId, updated_at: new Date().toISOString() }, { onConflict: "property_id" });
+    if (error) throw error;
+    return clientId;
+  },
+
+  // 412: regla de archivo automático de vendidas (una fila; apagada por omisión) y cuántas archivaría hoy.
+  async getArchiveRule() {
+    const { data, error } = await supabase.from("property_archive_rule").select("enabled, days").eq("id", true).maybeSingle();
+    if (error) {
+      if (isMissingTable(error)) return null;
+      throw error;
+    }
+    return data || null;
+  },
+  async saveArchiveRule({ enabled, days }) {
+    const { error } = await supabase
+      .from("property_archive_rule")
+      .update({ enabled: Boolean(enabled), days: Number(days), updated_at: new Date().toISOString() })
+      .eq("id", true);
+    if (error) throw error;
+  },
+  // La corrida diaria la hace la base (pg_cron `archivar-vendidas`): aquí no hay nada que hacer.
+  async archiveDueProperties() {
+    return 0;
+  },
+  async countSoldToArchive(days) {
+    const { data, error } = await supabase.rpc("ventas_por_archivar", { p_days: Number(days) });
+    if (error) {
+      if (isMissingTable(error) || error.code === "42883" || error.code === "PGRST202") return null;
+      throw error;
+    }
+    return (data || []).length;
   },
 
   async getPropertyChanges(propertyId) {

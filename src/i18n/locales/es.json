@@ -5055,7 +5055,8 @@
       "apartada": "Hola, buenas noticias: recibimos un apartado por tu propiedad «{{title}}» ({{code}}). Estamos coordinando los siguientes pasos con el interesado y te mantengo al tanto.",
       "vendida": "Hola, ¡felicidades! Tu propiedad «{{title}}» ({{code}}) quedó como vendida. Te contacto para los siguientes pasos: documentos, escrituración y liquidación.",
       "rentada": "Hola, ¡buenas noticias! Tu propiedad «{{title}}» ({{code}}) quedó rentada. Te contacto para coordinar los detalles del contrato y la entrega."
-    }
+    },
+    "to": "Para"
   },
   "saleData": {
     "title": "Datos de la venta",
@@ -5550,5 +5551,57 @@
     "parkingAssignmentShort": "Cajones asignados",
     "creditsAccepted": "Acepta",
     "perM2": "{{amount}} por m²"
+  },
+  "propertyFaqs": {
+    "title": "Preguntas frecuentes propias",
+    "hint": "Preguntas que suele hacer la gente de esta propiedad (hasta {{max}}). Salen en la ficha, después de las que arma sola. Las filas incompletas no se guardan.",
+    "question": "Pregunta {{n}}",
+    "answer": "Respuesta {{n}}",
+    "add": "Agregar una pregunta",
+    "remove": "Quitar la pregunta {{n}}"
+  },
+  "propertyOwner": {
+    "label": "Propietario (cliente vendedor)",
+    "none": "Sin propietario ligado",
+    "hint": "Solo lo ve el equipo. «Avisar al dueño» usa su nombre.",
+    "saveFailed": "La propiedad se guardó, pero no se pudo ligar al propietario: {{message}}"
+  },
+  "propertyTrash": {
+    "title": "Papelera y archivo",
+    "back": "Volver a Propiedades",
+    "button": "Papelera y archivo",
+    "trashHeading": "Papelera",
+    "trashHint": "Las propiedades que «eliminas» llegan aquí: dejan de verse en el sitio y en el listado, pero se pueden restaurar. Eliminarlas para siempre borra también sus fotos, visitas y bitácora.",
+    "trashEmpty": "La papelera está vacía.",
+    "archiveHeading": "Archivadas",
+    "archiveHint": "Propiedades que se archivaron (a mano o por la regla de abajo): no se ven en el sitio, pero conservan todo su historial. «Restaurar» las deja como borrador.",
+    "archiveEmpty": "No hay propiedades archivadas.",
+    "deletedAgo": "En la papelera",
+    "archivedOn": "Archivada el",
+    "days_one": "hace {{count}} día",
+    "days_other": "hace {{count}} días",
+    "today": "hoy",
+    "restore": "Restaurar",
+    "deleteForever": "Eliminar para siempre",
+    "deleteForeverConfirm": "¿Eliminar para siempre «{{title}}»? Se borran también sus fotos, visitas y bitácora y no se puede deshacer.",
+    "toTrash": "Mover a la papelera",
+    "toTrashConfirm": "¿Mover esta propiedad a la papelera? Deja de verse en el sitio y se puede restaurar.",
+    "bulkToTrashConfirm_one": "¿Mover {{count}} propiedad a la papelera? Se pueden restaurar.",
+    "bulkToTrashConfirm_other": "¿Mover {{count}} propiedades a la papelera? Se pueden restaurar.",
+    "archive": "Archivar",
+    "archived": "Archivada",
+    "pin": "Destacar en el inicio",
+    "unpin": "Quitar de destacadas",
+    "pinned": "Destacada",
+    "rule": {
+      "heading": "Archivo automático de vendidas",
+      "hint": "Las propiedades vendidas hace más de N días se archivan solas (dejan de verse en el sitio y conservan su historial). Viene apagado.",
+      "enable": "Archivar solas las vendidas",
+      "days": "Días desde la venta",
+      "invalidDays": "Entre {{min}} y {{max}} días.",
+      "due": "Hoy se archivarían {{count}}.",
+      "saved": "Regla guardada",
+      "unavailable": "Esta función necesita correr primero el SQL de la migración 0132."
+    }
   }
 }

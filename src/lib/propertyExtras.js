@@ -1,6 +1,7 @@
 // Datos extra de la propiedad (migración 0131; auditoría 338, 339, 341–344, 377, 385, 386). Todo es opcional: vacío = «no capturado».
 // Funciones puras: las usan el formulario del panel, los dos backends (demo y Supabase), el listado y la ficha.
 import { numOrNull } from "./format";
+import { cleanFaqs } from "./propertyFaqs";
 
 export const CREDIT_TYPES = ["infonavit", "fovissste", "bancario", "contado"];
 
@@ -11,7 +12,7 @@ const NUMBER_FIELDS = [
 ];
 const TEXT_FIELDS = ["zoning", "topography", "industrial_park", "parking_assignment"];
 const TRISTATE_FIELDS = ["has_elevator", "pets_allowed", "furnished"];
-export const EXTRA_FIELD_KEYS = [...NUMBER_FIELDS, ...TEXT_FIELDS, ...TRISTATE_FIELDS, "gated_community", "credit_types", "available_from"];
+export const EXTRA_FIELD_KEYS = [...NUMBER_FIELDS, ...TEXT_FIELDS, ...TRISTATE_FIELDS, "gated_community", "credit_types", "available_from", "faqs"];
 
 // El formulario manda "", "yes" o "no" en los sí/no sin valor por omisión; la base guarda null, true o false.
 export function tristate(value) {
@@ -35,6 +36,7 @@ export function extraFields(data = {}) {
   out.gated_community = data.gated_community === true;
   out.credit_types = CREDIT_TYPES.filter((credit) => (data.credit_types || []).includes(credit));
   out.available_from = /^\d{4}-\d{2}-\d{2}$/.test(String(data.available_from ?? "")) ? data.available_from : null;
+  out.faqs = cleanFaqs(data.faqs); // 311: preguntas propias de la propiedad
   return out;
 }
 
@@ -89,15 +91,17 @@ export const EXTRA_FORM_DEFAULTS = Object.freeze({
   gated_community: false,
   credit_types: [],
   available_from: "",
+  faqs: [],
 });
 
 export function extraToForm(property = {}) {
-  const out = { ...EXTRA_FORM_DEFAULTS, credit_types: [] };
+  const out = { ...EXTRA_FORM_DEFAULTS, credit_types: [], faqs: [] };
   for (const key of NUMBER_FIELDS) out[key] = property[key] ?? "";
   for (const key of TEXT_FIELDS) out[key] = property[key] || "";
   for (const key of TRISTATE_FIELDS) out[key] = fromTristate(property[key]);
   out.gated_community = property.gated_community === true;
   out.credit_types = creditsOf(property);
   out.available_from = property.available_from || "";
+  out.faqs = Array.isArray(property.faqs) ? property.faqs.map((f) => ({ q: f.q || "", a: f.a || "" })) : [];
   return out;
 }

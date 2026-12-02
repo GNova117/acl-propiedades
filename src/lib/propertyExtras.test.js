@@ -34,6 +34,8 @@ describe("hasExtraData / withoutExtraFields", () => {
     expect(hasExtraData(extraFields({ gated_community: true }))).toBe(true);
     expect(hasExtraData(extraFields({ credit_types: ["infonavit"] }))).toBe(true);
     expect(hasExtraData(extraFields({ has_elevator: "no" }))).toBe(true);
+    expect(hasExtraData(extraFields({ faqs: [{ q: "a", a: "b" }] }))).toBe(true);
+    expect(hasExtraData(extraFields({ faqs: [{ q: "a", a: "" }] }))).toBe(false);
   });
   it("quita solo los campos extra", () => {
     expect(withoutExtraFields({ title: "x", price: 1, land_m2: 5, credit_types: [] })).toEqual({ title: "x", price: 1 });
@@ -105,9 +107,9 @@ describe("saveWithExtrasFallback", () => {
 
 describe("formulario", () => {
   it("ida y vuelta: lo guardado vuelve al formulario y del formulario a lo guardado", () => {
-    const saved = extraFields({ land_m2: "250", maintenance_fee: "1800", gated_community: true, has_elevator: "no", credit_types: ["fovissste"], available_from: "2027-02-01", zoning: "Mixto" });
+    const saved = extraFields({ land_m2: "250", maintenance_fee: "1800", gated_community: true, has_elevator: "no", credit_types: ["fovissste"], available_from: "2027-02-01", zoning: "Mixto", faqs: [{ q: "¿Acepta crédito?", a: "Sí" }] });
     const form = extraToForm(saved);
-    expect(form).toMatchObject({ land_m2: 250, maintenance_fee: 1800, gated_community: true, has_elevator: "no", credit_types: ["fovissste"], available_from: "2027-02-01", zoning: "Mixto", built_m2: "" });
+    expect(form).toMatchObject({ land_m2: 250, maintenance_fee: 1800, gated_community: true, has_elevator: "no", credit_types: ["fovissste"], available_from: "2027-02-01", zoning: "Mixto", built_m2: "", faqs: [{ q: "¿Acepta crédito?", a: "Sí" }] });
     expect(extraFields(form)).toEqual(saved);
   });
   it("una propiedad sin datos extra da el formulario vacío y no comparte el arreglo de créditos", () => {

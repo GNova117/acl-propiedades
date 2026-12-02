@@ -49,13 +49,14 @@ export function applyPriceChange(current, newPrice, now = Date.now()) {
 }
 
 // Destacadas del inicio: solo disponibles y activas, con foto; primero las
+// fijadas a mano (455: `featured_at`, la más reciente arriba), luego las
 // que bajaron de precio y luego las más recientes. Así la sección nunca queda
 // vacía mientras haya inventario, y lo que se ve arriba es lo más atractivo.
 export function pickFeaturedProperties(properties, { limit = MAX_FEATURED, now = Date.now() } = {}) {
   return (properties || [])
     .filter((p) => p.status === "disponible" && p.active !== false && p.main_image)
-    .map((p) => ({ property: p, dropped: getPriceDrop(p, now) ? 0 : 1, created: new Date(p.created_at).getTime() || 0 }))
-    .sort((a, b) => a.dropped - b.dropped || b.created - a.created)
+    .map((p) => ({ property: p, pinned: Date.parse(p.featured_at || "") || 0, dropped: getPriceDrop(p, now) ? 0 : 1, created: new Date(p.created_at).getTime() || 0 }))
+    .sort((a, b) => Number(Boolean(b.pinned)) - Number(Boolean(a.pinned)) || b.pinned - a.pinned || a.dropped - b.dropped || b.created - a.created)
     .slice(0, limit)
     .map((entry) => entry.property);
 }

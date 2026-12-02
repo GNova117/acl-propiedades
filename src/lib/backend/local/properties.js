@@ -6,6 +6,8 @@ import { propertyFields } from "../../backendRules";
 import { compressImageFile, compressImageFiles } from "../../imageCompression";
 import { getOrCreateVisitorId } from "../../visitorId";
 import { applyPriceChange } from "../../propertyBadges";
+import { archivePatch, restorePatch, trashPatch } from "../../propertyTrash";
+import { soldToArchive } from "../../soldArchive";
 import { computeSalesStats } from "../../trustStats";
 import { KEYS, readStore, writeStore, writeStoreOrThrowFriendly, uid, nextPropertyCode, filesToDataUrls, withAdvisors, matchesFilters, SORTERS } from "./shared.js";
 import { normalizePropertyCode } from "../../propertyUrl.js";
@@ -202,6 +204,64 @@ export const propertiesMethods = {
     writeStore(KEYS.propertyBudgets, readStore(KEYS.propertyBudgets, []).filter((b) => b.property_id !== id));
     writeStore(KEYS.visits, readStore(KEYS.visits, VISITS_SEED).filter((v) => v.property_id !== id));
     writeStore(KEYS.reportLinks, readStore(KEYS.reportLinks, []).filter((l) => l.property_id !== id));
+    writeStore(KEYS.propertyOwners, readStore(KEYS.propertyOwners, []).filter((o) => o.property_id !== id));
+  },
+
+  // ── 454 papelera · 412 archivo · 455 destacar a mano (mismas reglas que en Supabase) ──
+  async trashProperty(id) {
+    return this._patchProperty(id, trashPatch());
+  },
+  async restoreProperty(id) {
+    return this._patchProperty(id, restorePatch());
+  },
+  async archiveProperty(id) {
+    return this._patchProperty(id, archivePatch());
+  },
+  async setPropertyFeatured(id, featured) {
+    return this._patchProperty(id, { featured_at: featured ? new Date().toISOString() : null });
+  },
+  async _patchProperty(id, patch) {
+    const properties = readStore(KEYS.properties, PROPERTIES);
+    const idx = properties.findIndex((p) => p.id === id);
+    if (idx === -1) throw new Error("Propiedad no encontrada");
+    properties[idx] = { ...properties[idx], ...patch, updated_at: new Date().toISOString() };
+    writeStore(KEYS.properties, properties);
+    return properties[idx];
+  },
+
+  // 426: el cliente vendedor ligado a la propiedad (o null).
+  async getPropertyOwner(propertyId) {
+    const link = readStore(KEYS.propertyOwners, []).find((o) => o.property_id === propertyId);
+    if (!link) return null;
+    const client = readStore(KEYS.clients, []).find((c) => c.id === link.client_id);
+    return client ? { id: client.id, name: client.name, phone: client.phone || null, email: client.email || null } : null;
+  },
+  async setPropertyOwner(propertyId, clientId) {
+    const rest = readStore(KEYS.propertyOwners, []).filter((o) => o.property_id !== propertyId);
+    writeStore(KEYS.propertyOwners, clientId ? [...rest, { property_id: propertyId, client_id: clientId, updated_at: new Date().toISOString() }] : rest);
+    return clientId || null;
+  },
+
+  // 412: regla de archivo automático de vendidas (apagada por omisión). En el modo demo no hay corrida diaria: se aplica al abrir el panel.
+  async getArchiveRule() {
+    return readStore(KEYS.archiveRule, { enabled: false, days: 180 });
+  },
+  async saveArchiveRule({ enabled, days }) {
+    writeStore(KEYS.archiveRule, { enabled: Boolean(enabled), days: Number(days) });
+  },
+  // Lo que en Supabase hace la corrida diaria (pg_cron): archiva las vendidas vencidas si la regla está encendida.
+  async archiveDueProperties() {
+    const rule = readStore(KEYS.archiveRule, { enabled: false, days: 180 });
+    if (!rule.enabled) return 0;
+    const properties = readStore(KEYS.properties, PROPERTIES);
+    const due = new Set(soldToArchive(properties, readStore(KEYS.ventas, VENTAS_SEED), rule.days).map((p) => p.id));
+    if (due.size === 0) return 0;
+    const patch = archivePatch();
+    writeStore(KEYS.properties, properties.map((p) => (due.has(p.id) ? { ...p, ...patch } : p)));
+    return due.size;
+  },
+  async countSoldToArchive(days) {
+    return soldToArchive(readStore(KEYS.properties, PROPERTIES), readStore(KEYS.ventas, VENTAS_SEED), Number(days)).length;
   },
 
   async _prepareLocalChecklist(checklist) {

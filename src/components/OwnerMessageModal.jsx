@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { OWNER_STATUSES, buildOwnerMessage, whatsappDraftUrl } from "../lib/ownerMessage";
 import { propertyPath } from "../lib/propertyUrl.js";
+import { db } from "../lib/dataStore";
+import { whatsappUrl } from "../lib/format";
 import { siteOrigin } from "../lib/site";
 import "./PropertyProspectsModal.css";
 import "./SaleDataModal.css";
@@ -14,6 +16,16 @@ export default function OwnerMessageModal({ property, onClose }) {
   const url = `${siteOrigin()}${propertyPath(property)}`;
   const [text, setText] = useState(() => buildOwnerMessage(t, property, initial, url));
   const [copied, setCopied] = useState(false);
+  // 426: si la propiedad tiene propietario ligado, el aviso va a su nombre y WhatsApp abre su chat; si no, se elige el contacto a mano.
+  const [owner, setOwner] = useState(null);
+
+  useEffect(() => {
+    let active = true;
+    db.getPropertyOwner?.(property.id).then((found) => active && setOwner(found)).catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [property.id]);
 
   useEffect(() => {
     const onKey = (e) => e.key === "Escape" && onClose();
@@ -47,6 +59,7 @@ export default function OwnerMessageModal({ property, onClose }) {
           </button>
         </div>
         <p className="form-hint">{t("ownerMessage.intro", { title: property.title })}</p>
+        {owner && <p data-testid="owner-message-to"><strong>{t("ownerMessage.to")}:</strong> {owner.name}{owner.phone ? ` · ${owner.phone}` : ""}</p>}
         <div className="form-field">
           <label htmlFor="owner-message-status">{t("ownerMessage.statusLabel")}</label>
           <select id="owner-message-status" value={status} onChange={changeStatus}>
@@ -65,7 +78,7 @@ export default function OwnerMessageModal({ property, onClose }) {
           <button type="button" className="btn btn-primary" onClick={copy}>
             {copied ? t("ownerMessage.copied") : t("ownerMessage.copy")}
           </button>
-          <a className="btn btn-outline" href={whatsappDraftUrl(text)} target="_blank" rel="noopener noreferrer">
+          <a className="btn btn-outline" href={(owner?.phone && whatsappUrl(owner.phone, text)) || whatsappDraftUrl(text)} target="_blank" rel="noopener noreferrer">
             {t("ownerMessage.whatsapp")}
           </a>
         </div>

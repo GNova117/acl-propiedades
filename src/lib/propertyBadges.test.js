@@ -79,4 +79,15 @@ describe("pickFeaturedProperties", () => {
     const list = Array.from({ length: 10 }, (_, i) => ({ ...base, id: `p${i}`, created_at: daysAgo(i) }));
     expect(pickFeaturedProperties(list, { limit: 4, now: NOW })).toHaveLength(4);
   });
+
+  it("las fijadas a mano salen primero (la fijada más reciente arriba), aunque sean viejas, y solo si se pueden mostrar", () => {
+    const list = [
+      { ...base, id: "nueva", created_at: daysAgo(1) },
+      { ...base, id: "rebajada", created_at: daysAgo(60), previous_price: 1200000, price_changed_at: daysAgo(4) },
+      { ...base, id: "fijadaVieja", created_at: daysAgo(300), featured_at: daysAgo(10) },
+      { ...base, id: "fijadaReciente", created_at: daysAgo(200), featured_at: daysAgo(2) },
+      { ...base, id: "fijadaVendida", status: "vendida", featured_at: daysAgo(1) },
+    ];
+    expect(pickFeaturedProperties(list, { now: NOW }).map((p) => p.id)).toEqual(["fijadaReciente", "fijadaVieja", "rebajada", "nueva"]);
+  });
 });
