@@ -7,8 +7,12 @@
     "node": ">=22"
   },
   "scripts": {
+    "predev": "node scripts/splitLocales.mjs",
     "dev": "vite",
+    "prebuild": "node scripts/splitLocales.mjs",
     "build": "vite build",
+    "i18n:split": "node scripts/splitLocales.mjs",
+    "i18n:split:check": "node scripts/splitLocales.mjs --check",
     "lint": "oxlint --max-warnings 20",
     "typecheck": "tsc -p tsconfig.json",
     "typecheck:js": "node scripts/typecheckJs.mjs",

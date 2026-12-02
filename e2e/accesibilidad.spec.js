@@ -1,25 +1,12 @@
 import AxeBuilder from "@axe-core/playwright";
 import { test, expect } from "./fixtures.js";
+import { PANEL, PUBLICAS } from "./rutas.js";
 
 // Revisión automática de accesibilidad (axe-core, reglas WCAG 2 A y AA) de las pantallas principales, en modo claro y
 // oscuro, en PC y teléfono. Falla ante CUALQUIER violación «serious» o «critical» que no esté en EXCEPCIONES. Cada
 // excepción lleva su motivo: es una deuda conocida, no algo que se ignora; al corregirla se quita de la lista (y si la
 // regla ya no falla, la prueba lo avisa para que no se quede una excepción de más). Ver también src/lib/contrast.test.js,
 // que revisa el contraste de las variables de color sin abrir el navegador.
-
-const PUBLICAS = [
-  "/", "/propiedades", "/propiedades?vista=mapa", "/propiedades/prop-1", "/propiedades/zona/torreon", "/desarrollos", "/desarrollos/torre-aurora", "/testimonios",
-  "/calculadora", "/vende-tu-casa", "/comparar-creditos", "/simulador-credito", "/guia-del-comprador", "/blog", "/contacto", "/nosotros", "/favoritos", "/comparar",
-  "/aviso-de-privacidad", "/ruta-que-no-existe",
-];
-const PANEL = [
-  "/admin", "/admin/mi-dia", "/admin/propiedades", "/admin/propiedades/nueva", "/admin/desarrollos", "/admin/zonas", "/admin/asesores", "/admin/clientes",
-  "/admin/clientes/nuevo", "/admin/prospectos", "/admin/prospectos/nuevo", "/admin/equipo", "/admin/estadisticas", "/admin/alertas", "/admin/mensajes",
-  "/admin/testimonios", "/admin/blog", "/admin/visitas", "/admin/gastos", "/admin/valuacion", "/admin/solicitud-avaluo", "/admin/inspecciones",
-  "/admin/credito-infonavit", "/admin/solicitud-credito", "/admin/documentos-legales", "/admin/plantillas-documentos", "/admin/firmas", "/admin/remodelaciones",
-  "/admin/materiales", "/admin/agenda", "/admin/agenda/nueva", "/admin/secretaria", "/admin/reportes", "/admin/reporte-mensual", "/admin/comisiones",
-  "/admin/actividad", "/admin/errores", "/admin/respaldo", "/admin/arco", "/admin/novedades", "/admin/roles", "/admin/ayuda", "/admin/seguridad",
-];
 
 // ruta → { regla: motivo }. Vacío = la pantalla pasa limpia.
 const EXCEPCIONES = {};

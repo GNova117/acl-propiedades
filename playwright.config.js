@@ -52,7 +52,7 @@ export default defineConfig({
   ],
   webServer: {
     // dist-e2e (no dist) para no pisar el build de nadie.
-    command: `npx vite build --outDir dist-e2e && npx vite preview --outDir dist-e2e --host 127.0.0.1 --port ${PORT} --strictPort`,
+    command: `node scripts/splitLocales.mjs && npx vite build --outDir dist-e2e && npx vite preview --outDir dist-e2e --host 127.0.0.1 --port ${PORT} --strictPort`,
     url: baseURL,
     // Nunca reutilizar un servidor ya corriendo: podría estar construido con un .env real.
     reuseExistingServer: false,

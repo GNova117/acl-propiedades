@@ -1,0 +1,2364 @@
+{
+ "badges": {
+  "wasPrice": "Was {{price}}"
+ },
+ "googleReviews": {
+  "soon": "Coming soon",
+  "soonText": "Soon you'll see our customers' Google reviews here."
+ },
+ "detail": {
+  "features": "Features",
+  "contactAdvisor": "Contact advisor",
+  "advisorCard": "Assigned advisor",
+  "code": "Code"
+ },
+ "propertyHistory": {
+  "title": "Change history",
+  "field": "Field",
+  "before": "Before",
+  "after": "After",
+  "changedBy": "Changed by",
+  "noResults": "No changes recorded yet for this property.",
+  "button": "History"
+ },
+ "bulkActions": {
+  "selectAll": "Select all",
+  "selectRow": "Select row",
+  "selectedCount_one": "{{count}} selected",
+  "selectedCount_other": "{{count}} selected",
+  "clearSelection": "Clear selection",
+  "deleteSelected": "Delete selected",
+  "deleteConfirm_one": "Delete {{count}} record? This can't be undone.",
+  "deleteConfirm_other": "Delete {{count}} records? This can't be undone.",
+  "activateSelected": "Activate",
+  "deactivateSelected": "Deactivate",
+  "applyStatus": "Apply",
+  "done_one": "Done: {{count}} updated.",
+  "done_other": "Done: {{count}} updated.",
+  "someFailed": "Some records couldn't be updated — try again."
+ },
+ "common": {
+  "exportCsvEmpty": "There is nothing to export with the current filters",
+  "saveError": "Could not save. Please try again.",
+  "more": "More",
+  "save": "Save",
+  "edit": "Edit",
+  "delete": "Delete",
+  "confirmDelete": "Are you sure you want to delete this item?",
+  "add": "Add",
+  "active": "Active",
+  "inactive": "Inactive",
+  "toggleActiveHint": "Click to turn on or off",
+  "photo": "Photo",
+  "search": "Search",
+  "exportCsv": "Export CSV",
+  "exportXlsx": "Export Excel"
+ },
+ "accessControl": {
+  "sections": {
+   "propiedades": "Properties",
+   "naves_industriales": "Industrial Warehouses",
+   "asesores": "Advisors",
+   "zonas": "Zones & pricing",
+   "clientes": "Clients",
+   "remodelaciones": "Remodel projects",
+   "materiales": "Materials",
+   "credito_infonavit": "Infonavit Credit",
+   "liquidaciones": "Profit",
+   "documentos_legales": "Legal documents",
+   "roles": "Roles & access",
+   "agenda": "Agenda",
+   "mensajes": "Messages",
+   "testimonios": "Testimonials",
+   "reportes": "Sales & reports",
+   "bitacora": "Log & expenses",
+   "valuacion": "Value estimate",
+   "inspecciones": "Inspection",
+   "construccion": "Construction",
+   "visitas": "Visits",
+   "gastos": "Expense breakdown",
+   "secretaria": "Front desk",
+   "prospectos": "Prospects",
+   "blog": "Blog",
+   "arco": "ARCO rights (look up and erase a person's data)",
+   "membrete": "Letterhead template (PDF with logo)"
+  },
+  "rolesTitle": "Roles",
+  "newRole": "New role",
+  "roleName": "Role name",
+  "roleSections": "Sections granted",
+  "addRole": "Create role",
+  "editAffects": "{{count}} email(s) use this role: changes apply to them the next time they open or reload the panel.",
+  "adminRoleLocked": "This role always has access to everything and can't be edited or deleted.",
+  "roleInUse": "This role has emails assigned to it; remove their access before deleting it.",
+  "noRoles": "No roles yet.",
+  "accessesTitle": "Access by email",
+  "newAccess": "Grant access to an email",
+  "accessEmail": "Email",
+  "accessRole": "Role",
+  "accessAdvisor": "Linked advisor",
+  "accessAdvisorNone": "— (sees every agenda and visit)",
+  "accessAdvisorHint": "Only applies to the Agenda and Visits sections: link this email to their own advisor record so they only see and edit their own appointments and visits. Leave empty so they see everyone's.",
+  "addAccess": "Grant access",
+  "removeAccess": "Remove access",
+  "noAccess": "No emails have access assigned yet.",
+  "sendInvite": "Send them an invitation by email",
+  "sendInviteHint": "They get a link to choose their password; no need to create the account by hand in Supabase.",
+  "resendInvite": "Invite",
+  "inviteSent": "Invitation sent to {{email}}. They will get an email with the link to choose their password.",
+  "inviteExists": "{{email}} already has an account. If they forgot the password, they can use “Forgot your password?” on the sign-in page.",
+  "inviteErrors": {
+   "failed": "Could not send the invitation (the access was granted). Try again with “Invite”.",
+   "demo": "Demo mode does not send invitations: there are no real accounts.",
+   "forbidden": "Only people with the Roles section can invite.",
+   "no_access_row": "That email has no access granted in Roles.",
+   "invalid_email": "That email is not valid."
+  }
+ },
+ "propertyTypesModule": {
+  "name": "Type name",
+  "add": "Add type",
+  "inUse_one": "{{count}} property uses this type.",
+  "inUse_other": "{{count}} properties use this type.",
+  "cannotDelete": "Can't delete: there are properties registered with this type.",
+  "changeImage": "Change image",
+  "comingSoon": "Coming soon"
+ },
+ "dateFilter": {
+  "month": "Month",
+  "year": "Year",
+  "allMonths": "All months",
+  "allYears": "All years",
+  "months": [
+   "January",
+   "February",
+   "March",
+   "April",
+   "May",
+   "June",
+   "July",
+   "August",
+   "September",
+   "October",
+   "November",
+   "December"
+  ]
+ },
+ "materialsCatalog": {
+  "priceJumpLine": "{{label}}: from {{before}} to {{after}} (+{{pct}}%).",
+  "priceJumpConfirm": "That is a big increase. Save anyway?",
+  "title": "Materials",
+  "subtitle": "Materials and price catalog. Remodel projects pick from this list instead of entering prices every time.",
+  "name": "Material name",
+  "noResults": "No materials found in the catalog.",
+  "consumptionRate": "Consumption rate",
+  "consumptionBasis": "Calculated over",
+  "consumptionBasisOptions": {
+   "floor_area": "Floor area (sqm)",
+   "wall_area": "Wall area (sqm)",
+   "volume": "Volume (m³)"
+  },
+  "consumptionHint": "Optional — how much material is needed per sqm/m³. If set, it will show up as an automatic suggestion when a space's dimensions are entered in a project."
+ },
+ "laborCatalog": {
+  "title": "Labor",
+  "subtitle": "Labor concepts and the price charged per unit (sqm, linear meter, piece, etc.).",
+  "new": "New concept",
+  "concepto": "Concept",
+  "unidad": "Unit",
+  "precioUnitario": "Price per unit",
+  "add": "Add concept",
+  "noResults": "No labor concepts registered yet."
+ },
+ "spaces": {
+  "title": "Project spaces",
+  "noSpaces": "No spaces added yet. Add a room or wall to calculate its render and suggested materials.",
+  "namePlaceholder": "Space name (e.g. Main bedroom)",
+  "length": "Length (m)",
+  "width": "Width (m)",
+  "height": "Height (m)",
+  "floorArea": "Floor area",
+  "wallArea": "Wall area",
+  "volume": "Volume",
+  "suggestedMaterials": "Suggested materials",
+  "noStandardsYet": "No materials with a consumption rate defined yet. Set one in Materials to see suggestions here.",
+  "addToProject": "Add to project",
+  "addSpace": "Add space"
+ },
+ "profiling": {
+  "title": "Profiling",
+  "sellerTab": "Seller",
+  "buyerTab": "Buyer",
+  "seller": "Seller",
+  "buyer": "Buyer",
+  "property": "Property",
+  "createdAt": "Created on",
+  "noResultsSeller": "No seller profiling records for this client yet.",
+  "noResultsBuyer": "No buyer profiling records for this client yet.",
+  "newSeller": "New seller profiling record",
+  "newBuyer": "New buyer profiling record",
+  "open": "Open",
+  "downloadPdf": "Download PDF",
+  "saveAndPdf": "Save and generate PDF",
+  "backToList": "Back to list"
+ },
+ "documentCapture": {
+  "instructions": "Place the document inside the frame, with good lighting and no glare.",
+  "activateCamera": "Activate camera",
+  "capture": "Capture",
+  "retake": "Retake",
+  "confirm": "Confirm and save",
+  "cancel": "Cancel",
+  "analyzing": "Analyzing image quality...",
+  "validCapture": "Valid capture",
+  "cameraError": "Could not access the camera.",
+  "cameraErrorHint": "Check your browser permissions or upload a photo from this device.",
+  "uploadInstead": "Upload photo from file",
+  "errors": {
+   "blurry": "The image is blurry. Hold the device steady and try again.",
+   "tooDark": "Low light. Find a better lit spot.",
+   "tooBright": "Too much brightness or glare on the document.",
+   "noDocumentDetected": "No document detected inside the frame. Align it properly."
+  },
+  "noDocuments": "No documents captured for this client yet.",
+  "addDocument": "Capture document",
+  "capturedAt": "Captured on",
+  "uploadPdf": "Upload PDF",
+  "viewPdf": "View PDF",
+  "downloadPdf": "Download PDF",
+  "downloadError": "Couldn't download the document. Try again.",
+  "uploadError": "Couldn't upload the PDF: {{detail}}",
+  "pdfTooLarge": "The PDF is {{size}} MB and the limit is {{max}} MB. Compress it (for example rescanning at 150 DPI) and upload it again.",
+  "uploading": "Uploading…",
+  "previewError": "Couldn't load the preview. Try again.",
+  "closePreview": "Close preview"
+ },
+ "adminPortal": {
+  "generate": "Generate document link",
+  "regenerate": "Regenerate link",
+  "revoke": "Disable link",
+  "copyLink": "Copy link",
+  "copied": "Copied!",
+  "copyPrompt": "Copy this link:",
+  "shareWhatsapp": "Share on WhatsApp",
+  "whatsappText": "Hi, to continue your process we need these documents: {{docs}}. You can upload them and see how your process is going through this link: {{url}}",
+  "linkReady": "Link valid until {{date}}.",
+  "expired": "The link expired — generate a new one.",
+  "revoked": "The link is disabled.",
+  "confirmRevoke": "Disable this client's document link?",
+  "fromPortal": "Uploaded by the client",
+  "notConfirmed": "not confirmed yet",
+  "notRead": "couldn't be read",
+  "qrMismatch": "The QR code doesn't match the official validator.",
+  "qrUnread": "Couldn't read the document's QR code.",
+  "notesPlaceholder": "Reason (required to reject)",
+  "approve": "Approve",
+  "reject": "Reject",
+  "reasonRequired": "Write the reason before rejecting.",
+  "rejectedReason": "Rejection reason: {{reason}}",
+  "backupImage": "Backup photo (no automatic review).",
+  "yourDocuments": "your documents",
+  "manualReview": "No automatic reading: review it and approve or reject it.",
+  "tramite": {
+   "title": "Client portal: process and to-dos",
+   "hint": "What the client sees in their documents link: the stage of their process, your note and the documents you request.",
+   "stage": "Process stage",
+   "note": "Note for the client (optional)",
+   "notePlaceholder": "E.g.: The appraisal is set for Thursday at 10.",
+   "requestedDocs": "Documents you request",
+   "save": "Save",
+   "saved": "Saved. The client can see it in their portal.",
+   "saveError": "Could not save.",
+   "needOneDoc": "Select at least one document.",
+   "lastUpdate": "Last update: {{date}}"
+  }
+ },
+ "expedienteAvaluo": {
+  "title": "Appraisal file",
+  "subtitle": "Pick whose documents go in. Everything downloads as a single PDF, in the order the appraiser expects.",
+  "buyers": "Buyer(s)",
+  "seller": "Seller",
+  "noBuyers": "No clients registered as buyers.",
+  "download": "Download file as PDF",
+  "building": "Building the PDF with the documents, this can take a few seconds...",
+  "downloadError": "Couldn't build the appraisal file.",
+  "pdfTitle": "APPRAISAL FILE",
+  "contents": "Contents",
+  "generatedOn": "Generated on",
+  "missing": "not captured",
+  "failed": "could not be attached",
+  "clientSheet": "Client data"
+ },
+ "salesReports": {
+  "compare": {
+   "line": "Versus {{period}}: {{sold}} sales ({{countDelta}}), volume {{volume}} ({{volumeChange}}).",
+   "noBase": "no basis to compare"
+  },
+  "title": "Sales & reports",
+  "subtitle": "Internal use — none of this is shown on the public site.",
+  "loadError": "Couldn't load the data: {{error}}",
+  "month": "Month",
+  "noSales": "No sales recorded in this period.",
+  "noAdvisor": "No advisor",
+  "registerSale": "Record sale",
+  "undo": "Undo sale",
+  "confirmUndo": "Undo the sale of \"{{title}}\"? The record is deleted and the property goes back to \"Available\".",
+  "viewChart": "View chart",
+  "viewTable": "View table",
+  "tabs": {
+   "summary": "Summary",
+   "advisors": "By advisor",
+   "profit": "Profit",
+   "sales": "Sales"
+  },
+  "filters": {
+   "year": "Year",
+   "month": "Month",
+   "allYear": "Whole year",
+   "type": "Type",
+   "allTypes": "All"
+  },
+  "table": {
+   "property": "Property",
+   "advisor": "Advisor",
+   "price": "Price",
+   "date": "Sale date"
+  },
+  "kpi": {
+   "sold": "Homes sold ({{period}})",
+   "volume": "Sales volume",
+   "officeProfit": "Office profit",
+   "profitCoverage": "{{done}} of {{total}} sales with profit entered",
+   "inventory": "Homes in inventory",
+   "inventoryAge": "average age {{days}} days"
+  },
+  "inventory": {
+   "chartTitle": "Inventory: homes added vs. sold per month",
+   "added": "Added to the system",
+   "sold": "Sold",
+   "noData": "No homes added or sold yet this year.",
+   "currentTitle": "Current inventory (unsold)",
+   "currentEmpty": "No homes in inventory.",
+   "daysInInventory": "Days in inventory",
+   "more": "and {{count}} more —"
+  },
+  "matrix": {
+   "title": "Homes sold by advisor and month — {{year}}",
+   "total": "Total"
+  },
+  "performance": {
+   "title": "Advisor performance — {{period}}",
+   "explain": "Team average: {{avg}} sales per advisor per month. \"vs. team\" compares each advisor against that average.",
+   "sales": "Sales",
+   "perMonth": "Sales per month (average)",
+   "vsTeam": "vs. team",
+   "avgDays": "Average days to sell",
+   "avgTicket": "Average price",
+   "commission": "Commission earned"
+  },
+  "profit": {
+   "monthlyTitle": "Profit by month — {{year}}",
+   "month": "Month",
+   "sales": "Sales",
+   "margin": "Margin",
+   "pendingShort_one": "{{count}} not settled",
+   "pendingShort_other": "{{count}} not settled",
+   "noSalesYear": "No sales this year.",
+   "netProfit": "Partnership net profit",
+   "commissions": "Advisor commissions",
+   "detailTitle": "Profit per sale — {{period}}",
+   "pendingNote": "{{count}} sale(s) in this period have no profit entered and aren't included in the totals. Enter it from their row.",
+   "captureLiquidation": "Enter profit",
+   "mismatch": "The sale's advisor differs from the one on this property's profit record.",
+   "disclaimer": "Profit uses the same calculation as each property's \"Profit\" screen; only sales that already have their profit entered are added up."
+  },
+  "pending": {
+   "banner": "{{count}} propert(ies) marked as sold still have no advisor or sale date.",
+   "review": "Review",
+   "title": "Sold, pending to record",
+   "explain": "These properties are marked \"Sold\" but who sold them and when is missing; until then they don't count in the reports."
+  },
+  "form": {
+   "title": "Record a sale",
+   "editTitle": "Correct sale",
+   "advisor": "Advisor who sold",
+   "date": "Sale date",
+   "required": "Choose the property, the advisor and the date.",
+   "futureDate": "The sale date can't be in the future.",
+   "saveError": "Couldn't save the sale.",
+   "hint": "Recording the sale sets the property to \"Sold\" on the site."
+  },
+  "list": {
+   "title": "Recorded sales — {{period}}"
+  }
+ },
+ "propertyLog": {
+  "title": "Log & expenses",
+  "button": "Log",
+  "loadError": "Couldn't load the log: {{error}}",
+  "saveError": "Couldn't save.",
+  "confirmDelete": "Delete this entry? If it has a receipt, the file is deleted too.",
+  "noReceipt": "No receipt",
+  "kinds": {
+   "gasto": "Expense",
+   "nota": "Note"
+  },
+  "categories": {
+   "predial": "Property tax",
+   "agua": "Water",
+   "luz": "Electricity",
+   "gas": "Gas",
+   "mantenimiento": "Maintenance",
+   "remodelacion": "Remodeling",
+   "tramites": "Paperwork & fees",
+   "otro": "Other"
+  },
+  "summary": {
+   "totalSpent": "Total spent",
+   "count": "{{count}} expense(s) recorded",
+   "withoutReceipt": "{{count}} without receipt",
+   "inProfit": "This total is subtracted on the",
+   "byCategory": "Spending by category",
+   "noExpenses": "No expenses yet."
+  },
+  "budget": {
+   "houseTitle": "House budget",
+   "remodelTitle": "Remodeling budget",
+   "of": "of {{budget}} budgeted ({{pct}}%)",
+   "remaining": "{{amount}} left",
+   "warn": "Close to the limit: {{amount}} left",
+   "over": "Over by {{amount}}",
+   "noHouseBudget": "You haven't set a budget for this house yet.",
+   "setLabel": "Total house budget (MXN)",
+   "noRemodelBudget": "This house's remodeling project has no budgeted materials.",
+   "remodelHint": "Only spending in the \"Remodeling\" category is compared against the project's materials total."
+  },
+  "form": {
+   "title": "Add to the log",
+   "editTitle": "Correct entry",
+   "date": "Date",
+   "category": "Category",
+   "amount": "Amount (MXN)",
+   "amountInvalid": "Enter an amount greater than 0.",
+   "concept": "Concept",
+   "conceptPlaceholder": "E.g. 2026 property tax, electricity bill, locksmith…",
+   "description": "Description or note",
+   "optional": "optional",
+   "receipt": "Receipt",
+   "attach": "Attach photo or PDF",
+   "changeFile": "Change file",
+   "removeFile": "Remove",
+   "receiptHint": "Photo or PDF of a ticket, receipt or invoice. Max {{mb}} MB.",
+   "replaceReceiptHint": "To change the receipt, delete the entry and record it again.",
+   "add": "Add"
+  },
+  "fileErrors": {
+   "type": "Only photos (JPG, PNG, WEBP, HEIC) or PDF are accepted.",
+   "size": "The file is larger than {{mb}} MB."
+  },
+  "timeline": {
+   "title": "Day-by-day summary",
+   "allKinds": "Expenses and notes",
+   "allMonths": "All months",
+   "month": "Month",
+   "empty": "Nothing in this house's log yet.",
+   "noMatches": "Nothing matches the filters.",
+   "dayTotal": "Expenses that day: {{amount}}",
+   "cumulative": "Running total: {{amount}}"
+  },
+  "table": {
+   "type": "Type",
+   "detail": "Detail",
+   "receipt": "Receipt"
+  }
+ },
+ "expenses": {
+  "creditAmount": "Loan amount",
+  "refund": {
+   "surplus": "Credit surplus",
+   "refund": "Refund to the buyer",
+   "shortfall": "Amount the buyer still owes",
+   "exact": "The credit covers exactly the house and the costs: no refund and nothing owed.",
+   "hint": "The approved credit, minus the price of the house, is the surplus; the costs on this list are subtracted from that surplus. If it's enough, what's left is returned to the buyer; if not, the buyer covers the difference."
+  },
+  "houseRequired": "Enter the house name before saving the history.",
+  "history": {
+   "editTitle": "Edit history record",
+   "editHint": "The items are the ones saved that day. Only the amount of each one, the price, the credit and the house name can be changed.",
+   "recalculate": "Recalculate with these figures",
+   "recalculateHint": "Recomputes the percentage items with the price/credit above and the rate that was saved. Fixed-amount items do not change.",
+   "save": "Save history",
+   "saveHint": "Saves an exact copy of this breakdown for this house. If a rate changes later, this record stays as it was.",
+   "saved": "Saved to this house's history.",
+   "view": "View history",
+   "title": "Expense history",
+   "subtitle": "The breakdowns saved per house, with the exact amounts from the day they were saved. If a rate later changes in the catalog, these records do not move.",
+   "searchHouse": "Search by house",
+   "allMunicipalities": "All municipalities",
+   "allProfiles": "All profiles",
+   "empty": "No breakdowns saved yet.",
+   "noMatches": "No record matches the filters.",
+   "viewPdf": "View PDF",
+   "confirmDelete": "Delete this history record? This cannot be undone.",
+   "loadError": "Could not load the history: {{error}}",
+   "backToExpenses": "Back to expenses",
+   "colDate": "Date",
+   "colHouse": "House",
+   "colMunicipality": "Municipality",
+   "colProfile": "Profile",
+   "colTotal": "Total"
+  },
+  "pdf": {
+   "title": "Expense breakdown",
+   "generated": "Generated on {{date}}",
+   "download": "Download PDF",
+   "error": "Could not generate the PDF.",
+   "emailPlaceholder": "Client's email",
+   "emailSend": "Send by email",
+   "emailSent": "Sent",
+   "emailError": "Could not send the email. Please try again.",
+   "emailSubject": "Expense breakdown — ACL Propiedades",
+   "emailBody": "Hi, here's the expense breakdown in the attached PDF."
+  },
+  "title": "Expense breakdown",
+  "subtitle": "Transaction costs by municipality, for the buyer or the seller. Internal use only: it does not include the office profit margin.",
+  "municipality": "Municipality",
+  "profile": "Profile",
+  "comprador": "Buyer",
+  "vendedor": "Seller",
+  "price": "Sale price",
+  "credit": "Loan amount (optional)",
+  "calculator": "Breakdown",
+  "concepts": "Items and amounts",
+  "total": "Total costs",
+  "concept": "Item",
+  "amount": "Amount",
+  "rate": "Rate",
+  "empty": "This municipality has no items for this profile yet.",
+  "loadTemplate": "Load base items for {{municipality}}",
+  "templateHint": "Creates the typical items at zero so you can enter the real figures for that town.",
+  "confirmTemplate": "Load the base items for {{municipality}}? They are added at zero, without touching existing ones.",
+  "add": "Add item",
+  "name": "Item name",
+  "kind": "Type",
+  "percent": "Percentage",
+  "fixed": "Fixed amount",
+  "value": "Value",
+  "base": "Percentage base",
+  "basePrice": "Sale price",
+  "baseCredit": "Loan amount",
+  "save": "Save",
+  "cancel": "Cancel",
+  "confirmDelete": "Delete this item?",
+  "errName": "Enter the item name.",
+  "errValue": "Invalid value (percentage 0 to 100, amount 0 or more).",
+  "saveError": "Could not save: {{error}}",
+  "loadError": "Could not load the items: {{error}}",
+  "copy": "Copy for WhatsApp",
+  "copied": "Copied",
+  "copyHeader": "Estimated costs — {{profile}} — {{municipality}}",
+  "house": "House / property",
+  "housePlaceholder": "Type or pick a property",
+  "lockedHint": "This item is already part of that municipality's permanent list: the name and type do not change, only the amount (when the rate is updated).",
+  "copyHeaderHouse": "Estimated costs — {{house}} — {{profile}} — {{municipality}}",
+  "copyNote": "Informational estimate; final amounts are confirmed by the notary.",
+  "note": "Estimates using the rates entered under Items and amounts. Confirm final amounts with the notary."
+ },
+ "inspections": {
+  "compare": {
+   "button": "Compare inspections",
+   "title": "Compare inspections",
+   "hint": "Pick two inspections of the same property (for example a tenant's move-in and move-out) to see what got worse, what improved and the photos side by side.",
+   "before": "Before",
+   "after": "After",
+   "choose": "Choose an inspection",
+   "suggest": "Suggest the two most recent for that property",
+   "sameOne": "Pick two different inspections.",
+   "summary": "Worse {{worse}} · Better {{better}} · Changed {{changed}} · Same {{same}}",
+   "criterion": "Criterion",
+   "change": "Change",
+   "photoAlt": "Inspection photo",
+   "changes": {
+    "worse": "Worse",
+    "better": "Better",
+    "same": "Same",
+    "changed": "Changed"
+   }
+  },
+  "title": "Inspection",
+  "button": "Inspection",
+  "newInspection": "New inspection",
+  "backToList": "Back to inspections",
+  "loadError": "Couldn't load inspections: {{error}}",
+  "confirmDelete": "Delete this inspection checklist?",
+  "empty": "No inspections recorded yet.",
+  "noMatches": "No inspection matches the filter.",
+  "table": {
+   "folio": "Folio",
+   "address": "Address",
+   "property": "Property",
+   "inspector": "Inspector",
+   "when": "Date",
+   "status": "Status"
+  },
+  "filters": {
+   "allStatuses": "All statuses"
+  },
+  "status": {
+   "green": "Green — Ready for appraisal",
+   "greenNote": "Meets 100% of the critical points.",
+   "yellow": "Yellow — Ready with observations",
+   "yellowNote": "Fails on non-structural points. Check the items to correct.",
+   "red": "Red — Not ready",
+   "redNote": "Fails a critical point. Not recommended to proceed to appraisal until re-inspected."
+  },
+  "categories": {
+   "estructura": "Structure",
+   "servicios": "Utilities",
+   "habitabilidad": "Habitability",
+   "exteriores": "Exterior"
+  },
+  "estado": {
+   "si": "Yes",
+   "no": "No",
+   "na": "N/A"
+  },
+  "checklist": {
+   "removePhoto": "Remove photo",
+   "addPhoto": "📷 Photo",
+   "estructura": {
+    "grietas": "No diagonal cracks or sinking",
+    "aplanados": "Plastered and waterproofed ceilings and walls",
+    "uso_habitacional": "100% residential use (no businesses)"
+   },
+   "servicios": {
+    "agua": "Working potable water (bathroom and kitchen taps)",
+    "drenaje": "Working drainage (shower, sink, toilet)",
+    "electrica": "Electrical installation (outlets, switches, breaker panel)",
+    "gas": "Gas outlets outside enclosed areas"
+   },
+   "habitabilidad": {
+    "espacios_minimos": "Minimum spaces (1 bedroom, living room, kitchen, 1 bathroom)",
+    "ventanas": "Windows with glass/guards in common areas",
+    "ventilacion_banos": "Working bathroom ventilation"
+   },
+   "exteriores": {
+    "acceso_vial": "Road access or right of way",
+    "banqueta": "Sidewalk / curb in front of the property",
+    "puerta_cerradura": "Front door with lock"
+   }
+  },
+  "form": {
+   "newTitle": "New inspection",
+   "editTitle": "Edit inspection",
+   "notFound": "That inspection wasn't found.",
+   "folio": "Folio",
+   "when": "Visit date and time",
+   "property": "Link to a property",
+   "noProperty": "Not linked",
+   "address": "Address",
+   "inspector": "Inspector",
+   "checklistTitle": "Checklist",
+   "checklistIncomplete": "Answer Yes/No (or N/A where it applies) for every criterion before saving.",
+   "correctionsTitle": "Items to correct",
+   "observations": "Observations",
+   "signature": "Signature",
+   "signAction": "Sign",
+   "signAgain": "Sign again",
+   "noSignatureYet": "Not signed yet.",
+   "saveAndPdf": "Save and generate PDF",
+   "saveError": "Couldn't save the inspection.",
+   "pdfError": "Couldn't generate the PDF."
+  },
+  "pdf": {
+   "title": "Inspection checklist — Folio {{folio}}",
+   "addressLine": "Address: {{address}}",
+   "inspectorLine": "Inspector: {{inspector}}",
+   "dateLine": "Visit date: {{date}}",
+   "generatedLine": "Generated on {{date}}",
+   "checklistTitle": "Checklist",
+   "correctionsTitle": "Items to correct",
+   "correctionsEmpty": "No observations: every criterion passes.",
+   "observationsTitle": "Observations",
+   "observationsEmpty": "No additional observations.",
+   "signatureTitle": "Signature",
+   "signedByLine": "Signed by {{name}} — {{date}}",
+   "noSignature": "Not signed."
+  }
+ },
+ "liquidacion": {
+  "button": "Profit",
+  "title": "Property profit",
+  "breakdownTitle": "Summary",
+  "sameAsCaptador": "Same person who acquired it",
+  "expensesLabel": "Documented expenses (log)",
+  "autoFromLog": "Automatic sum of the expenses recorded in the house's log.",
+  "editInLog": "View log",
+  "expensesRow": "(−) Documented expenses (log)",
+  "doubleCountWarning": "There are documented expenses and also captured investment (services or remodeling). Check that the same payment isn't counted twice.",
+  "restricted": "This section is confidential — access restricted to the partners.",
+  "disclaimer": "The breakdown recalculates automatically from the amounts and percentages above; it isn't stored as a fixed figure, so changing any input updates the summary on its own.",
+  "autoFromProperty": "Taken automatically from the property's price.",
+  "autoFromRemodel": "Taken automatically from the total materials cost of the linked remodel project.",
+  "editInProperty": "Edit price in Properties",
+  "editInRemodel": "Edit in Remodel projects",
+  "noRemodelProject": "This property doesn't have a linked remodel project yet."
+ },
+ "backup": {
+  "navTitle": "Backup",
+  "movedHint": "Backup and records retention now have their own page:",
+  "fullTitle": "Full backup (data + photos and documents)",
+  "fullHint": "A single ZIP file with the data and every stored photo, ID, contract and other file. It can take several minutes and weigh hundreds of MB; best done from a computer with a good connection.",
+  "includeVideos": "Include property videos (they can be very large)",
+  "fullDownload": "Download full backup",
+  "cancel": "Cancel",
+  "phase_listing": "Finding files…",
+  "phase_data": "Preparing the data…",
+  "progress": "Downloading file {{done}} of {{total}}…",
+  "confirmFull": "The backup includes {{count}} files (about {{mb}} MB). Continue?",
+  "tooBigForMemory": "The backup would weigh about {{mb}} MB and this browser cannot save it straight to disk. Use Chrome, Edge or Brave, or remove the videos.",
+  "fullDone": "Full backup saved: {{added}} files ({{mb}} MB).",
+  "failedFiles": "{{count}} files could not be downloaded; they are listed inside the ZIP (datos/archivos_no_descargados.json).",
+  "warning": "It contains confidential client information (tax IDs, CURP, portal passwords, IDs). Keep it somewhere safe and do not share it. The data-only backup does not include photos or scanned documents; the full one does.",
+  "title": "Data backup",
+  "hint": "Download a file with all the panel data (properties, clients, visits, settlements, etc.) in case something goes wrong in Supabase.",
+  "last": "Last backup",
+  "never": "You haven't downloaded any backup from this browser yet.",
+  "stale": "more than {{days}} days ago, you should download a new one",
+  "download": "Download backup",
+  "running": "Generating backup…",
+  "done": "Backup downloaded: {{rows}} records from {{tables}} tables ({{mb}} MB).",
+  "partial": "Could not read: {{tables}}.",
+  "error": "Could not generate the backup",
+  "reminderTitle": "Time to back up.",
+  "reminderText": "You haven't downloaded a data backup in over {{days}} days.",
+  "reminderLink": "Go to Backup"
+ },
+ "sectionSearch": {
+  "open": "Search panel sections",
+  "title": "Search the panel",
+  "close": "Close search",
+  "placeholder": "Type a word: credit, expenses, signature…",
+  "hint": "Type a keyword and we'll show every related screen. For example: “credit”, “expenses” or “contract”.",
+  "noResults": "Nothing found for \"{{query}}\". Try another word.",
+  "count_one": "{{count}} result",
+  "count_other": "{{count}} results",
+  "extra": {
+   "expenseHistory": "Expense history",
+   "newProperty": "New property",
+   "newClient": "New client",
+   "newProspect": "New prospect",
+   "newVisit": "Log a visit",
+   "newAppointment": "New appointment"
+  }
+ },
+ "photoFreshness": {
+  "chip_one": "Review photos: {{count}} month unchanged",
+  "chip_other": "Review photos: {{count}} months unchanged",
+  "hint": "This listing has gone over 6 months without changes. Check that its photos are current or update them."
+ },
+ "liquidacionUi": {
+  "price": "Property price",
+  "totalCost": "Total settlement cost",
+  "refund": "Refund to the original seller",
+  "investRemodel": "Investment — remodeling cost",
+  "investServices": "Investment — utilities payments",
+  "whoListed": "Who listed the property",
+  "whoSold": "Who sold the property",
+  "listingPct": "% Listing commission",
+  "salePct": "% Sale commission (if applicable)",
+  "lessTotalCost": "(−) Total settlement cost",
+  "lessRefund": "(−) Refund to the seller",
+  "lessInvest": "(−) Investment (remodeling + utilities)",
+  "officeProfit": "= Office profit",
+  "netProfit": "= Net profit of the partnership"
+ },
+ "profileUi": {
+  "fieldName": "Name",
+  "fieldPhone": "Phone",
+  "fieldEmail": "Email",
+  "fieldBio": "Title / short description",
+  "bioHint": "Shown under your name on the About page."
+ },
+ "advisorsUi": {
+  "colName": "Name",
+  "colPhone": "Phone",
+  "colEmail": "Email"
+ },
+ "contracts": {
+  "sendToSign": "Send to sign (link)",
+  "sendError": "Could not create the signature request",
+  "signaturesTitle": "On-screen signatures (optional)",
+  "signaturesHint": "You can sign right here, with your finger on a phone or tablet, and the PDF comes out already signed.",
+  "signer_client": "Client / owner",
+  "signer_office": "ACL Propiedades",
+  "unsigned": "Not signed",
+  "sign": "Sign",
+  "resign": "Sign again",
+  "removeSignature": "Remove",
+  "signatureNote": "This is a digitized handwritten signature (an image with date and time), not an advanced electronic signature with a certificate. Its validity depends on the document and on what the parties agree; ask your lawyer.",
+  "saveToFile": "Save to client file",
+  "saved": "Saved to the client's file.",
+  "openFile": "Open file",
+  "saveError": "Could not save the document to the client file",
+  "title": "Documents with client data",
+  "subtitle": "Pick the client and the property and the PDF is generated on the letterhead with their details filled in.",
+  "disclaimer": "These are generic templates. Ask your lawyer to review the text before using them with clients.",
+  "docType": "Document",
+  "client": "Client",
+  "owner": "Owner",
+  "property": "Property",
+  "advisor": "Advisor signing for ACL",
+  "noAdvisor": "— No advisor —",
+  "choose": "— Choose —",
+  "required": "Required",
+  "error": "Could not generate the document",
+  "types": {
+   "recibo_apartado": "Deposit receipt",
+   "autorizacion_venta": "Sale authorization",
+   "carta_oferta": "Purchase offer letter"
+  },
+  "fields": {
+   "monto": "Amount (MXN)",
+   "forma_pago": "Payment method",
+   "fecha_limite": "Deadline to formalize",
+   "reembolso": "If not formalized",
+   "notas": "Remarks (optional)",
+   "precio": "List price (MXN)",
+   "comision_pct": "Commission (%)",
+   "vigencia_meses": "Term (months)",
+   "fecha_inicio": "Start date",
+   "exclusiva": "Exclusive",
+   "fecha_vigencia": "Offer valid until"
+  },
+  "options": {
+   "efectivo": "Cash",
+   "transferencia": "Bank transfer",
+   "cheque": "Check",
+   "tarjeta": "Card",
+   "no_reembolsable": "Deposit is non-refundable",
+   "reembolsable": "Deposit is refunded"
+  }
+ },
+ "activity": {
+  "title": "Activity log",
+  "subtitle": "Who created, edited or deleted what. It is written by the database and cannot be edited or deleted from the panel. It stores the names of the fields that changed, never their values.",
+  "demoNote": "There is no activity log in demo mode: it only exists with Supabase.",
+  "loadError": "Could not load the log",
+  "filterTable": "Section",
+  "filterActor": "Person",
+  "all": "All",
+  "from": "From",
+  "to": "To",
+  "when": "When",
+  "who": "Who",
+  "action": "Action",
+  "what": "Section",
+  "record": "Record",
+  "changed": "Changed fields",
+  "system": "System or visitor",
+  "empty": "No activity for these filters.",
+  "loadMore": "Load more",
+  "actions": {
+   "INSERT": "Created",
+   "UPDATE": "Edited",
+   "DELETE": "Deleted"
+  },
+  "tables": {
+   "properties": "Properties",
+   "property_advisors": "Property advisors",
+   "property_types": "Property types",
+   "zones": "Zones",
+   "advisors": "Advisors",
+   "amenities_catalog": "Amenities",
+   "clients": "Clients",
+   "client_documents": "Client documents",
+   "client_links": "Joint files",
+   "perfilamientos": "Seller profiling",
+   "perfilamientos_comprador": "Buyer profiling",
+   "prospectos": "Prospects",
+   "contact_messages": "Messages",
+   "testimonials": "Testimonials",
+   "valuation_estimates": "Value estimates",
+   "property_visits": "Visits",
+   "property_report_links": "Report links",
+   "liquidaciones": "Settlements",
+   "ventas": "Sales",
+   "property_budgets": "Budgets",
+   "property_log": "Property log",
+   "remodel_projects": "Remodel projects",
+   "agenda_citas": "Agenda",
+   "agenda_expedientes": "Agenda files",
+   "secretaria_llaves": "Front desk: keys",
+   "secretaria_documentos": "Front desk: documents",
+   "construccion_proyectos": "Construction",
+   "materials_catalog": "Materials",
+   "labor_catalog": "Labor",
+   "admin_roles": "Roles",
+   "admin_access": "Access"
+  }
+ },
+ "clientHistory": {
+  "title": "Client history",
+  "button": "History",
+  "all": "All",
+  "open": "Open",
+  "notFound": "Client not found.",
+  "note": "Messages and visits are matched by phone or email; only sections you have access to are shown.",
+  "kinds": {
+   "signing": "Signature",
+   "client": "Client",
+   "message": "Message",
+   "prospect": "Prospect",
+   "visit": "Visit",
+   "valuation": "Estimate",
+   "agenda": "Appointment",
+   "document": "Document"
+  },
+  "events": {
+   "message_alerta": "Asked for property alerts",
+   "message_comparador": "Used the credit comparison",
+   "signed": "Signed: {{title}}",
+   "signingSent": "Sent to sign: {{title}}",
+   "client": "Client registered",
+   "message_formulario": "Wrote from the contact form",
+   "message_solicitud": "Asked to be contacted",
+   "message_whatsapp": "Opened WhatsApp from a property",
+   "message_simulador": "Used the credit simulator",
+   "message_estimacion": "Asked for a value estimate",
+   "prospect": "Prospect — stage: {{stage}}",
+   "contact": "Last contact logged",
+   "visit": "Visit to {{property}}",
+   "valuation": "Value estimate",
+   "agenda": "Appointment: {{title}}",
+   "document": "Document captured: {{type}}"
+  }
+ },
+ "socialPost": {
+  "button": "Post on social media",
+  "title": "Post on social media",
+  "caption": "Post text",
+  "choosePhoto": "Choose photo",
+  "previewAlt": "Image preview",
+  "copy": "Copy text",
+  "copied": "Text copied",
+  "downloadImage": "Download image",
+  "downloadPhotos_one": "Download the photo (ZIP)",
+  "downloadPhotos_other": "Download {{count}} photos (ZIP)",
+  "share": "Share…",
+  "shareError": "Could not share",
+  "noPhotos": "This property has no photos.",
+  "imageError": "Could not generate the image with that photo.",
+  "instagramNote": "Instagram does not allow posting from a web page: download the image, copy the text and paste them in the app. Facebook opens the box to share the property link."
+ },
+ "signing": {
+  "status": {
+   "pendiente": "Pending",
+   "firmado": "Signed",
+   "cancelado": "Cancelled",
+   "expirado": "Expired",
+   "bloqueado": "Locked"
+  },
+  "credentials": {
+   "title": "Link and code to sign",
+   "hint": "Send the client the link and give them the code separately (by phone or in another message). Without the code the document cannot be opened.",
+   "link": "Link",
+   "code": "Code",
+   "codeOnce": "The code is only shown now. If it is lost, generate a new one.",
+   "copyLink": "Copy link",
+   "copyCode": "Copy code",
+   "copied": "Copied",
+   "whatsapp": "Send link by WhatsApp",
+   "openHere": "Sign here (in this office)",
+   "whatsappNote": "The WhatsApp message carries only the link, never the code."
+  },
+  "admin": {
+   "waiting_one": "Unsigned for {{count}} day",
+   "waiting_other": "Unsigned for {{count}} days",
+   "remind": "Remind on WhatsApp",
+   "title": "Contract signatures",
+   "subtitle": "Upload a contract as a PDF, give the client a link and a code, and they sign it from their phone. Here you see who has signed and add their fingerprint.",
+   "legalNote": "The signature is recorded with date, time, IP and the PDF's SHA-256 fingerprint. It is a simple electronic signature: ask your lawyer which contracts it is enough for.",
+   "new": "New signature request",
+   "client": "Client",
+   "choose": "— Choose —",
+   "signerName": "Name of the signer",
+   "docTitle": "Document name",
+   "docTitlePlaceholder": "E.g. Purchase agreement — Las Fuentes house",
+   "pdf": "Contract (PDF)",
+   "pdfHint": "PDF only, up to {{mb}} MB. You can also send a document from the Legal documents generator.",
+   "property": "Property (optional)",
+   "none": "— None —",
+   "validity": "Link validity (days)",
+   "create": "Create link and code",
+   "formRequired": "Choose the client and fill in the name, title and PDF.",
+   "onlyPdf": "The file must be a PDF.",
+   "tooBig": "The PDF is too large (maximum {{mb}} MB).",
+   "createError": "Could not create the request",
+   "loadError": "Could not load the requests",
+   "actionError": "Could not complete the action",
+   "empty": "No signature requests yet.",
+   "colDocument": "Document",
+   "colClient": "Client",
+   "colDates": "Dates",
+   "signedAt": "Signed",
+   "createdAt": "Created",
+   "expiresAt": "Expires",
+   "withFingerprint": "With fingerprint",
+   "downloadSigned": "Signed PDF",
+   "addFingerprint": "Add fingerprint",
+   "replaceFingerprint": "Change fingerprint",
+   "saveToFile": "Save to client file",
+   "savedAgain": "Save again",
+   "savedToFile": "The signed PDF was saved to the client's file.",
+   "newCode": "New code",
+   "cancel": "Cancel",
+   "confirmCancel": "Cancel this request? The link will stop working.",
+   "confirmDelete": "Delete this request? The stored signature is deleted too.",
+   "fingerprintTitle": "Fingerprint for “{{title}}”",
+   "fingerprintHint": "Capture the client's fingerprint with the reader, export it as an image from the reader's program and upload it here, or copy it and paste it with Ctrl+V.",
+   "fingerprintPreview": "Fingerprint preview",
+   "fingerprintSave": "Save fingerprint",
+   "fingerprintNote": "It is recorded with your email and the date. It goes on the PDF signature sheet next to the signature.",
+   "badImage": "That image could not be read."
+  }
+ },
+ "funnel": {
+  "visits": {
+   "title": "Visits booked on the site",
+   "hint": "Bookings made on property pages during the chosen period. Attendance only counts visits that are already closed (done or no-show).",
+   "empty": "There are no website bookings in this period yet.",
+   "booked": "Booked",
+   "upcomingHint_one": "{{count}} upcoming",
+   "upcomingHint_other": "{{count}} upcoming",
+   "attendance": "Attendance",
+   "attendanceHint": "{{attended}} of {{closed}} closed visits",
+   "noClosed": "No closed visits yet",
+   "noShow": "No-shows",
+   "cancelled": "Cancelled",
+   "cancelledHint": "{{pct}} % of bookings · {{client}} client, {{advisor}} advisor",
+   "leadDays": "Days of notice",
+   "rescheduledHint_one": "{{count}} rescheduled",
+   "rescheduledHint_other": "{{count}} rescheduled",
+   "colAttended": "Attended",
+   "toClose_one": "{{count}} visit already took place and nobody closed it: attendance leaves out unclosed visits.",
+   "toClose_other": "{{count}} visits already took place and nobody closed them: attendance leaves out unclosed visits.",
+   "toCloseLink": "Close them in My day",
+   "openRequests_one": "There is {{count}} visit request without an advisor.",
+   "openRequests_other": "There are {{count}} visit requests without an advisor.",
+   "openRequestsLink": "See them in the Agenda",
+   "confirmInsight": "Attendance of those who confirmed: {{confirmed}} % · of those who didn't: {{unconfirmed}} %."
+  },
+  "title": "Funnel statistics",
+  "subtitle": "How your prospects move from one stage to the next, how long they take to close and why they are lost.",
+  "period": "Period",
+  "periods": {
+   "0": "All time",
+   "30": "Last 30 days",
+   "90": "Last 90 days",
+   "365": "Last year"
+  },
+  "periodHint": "Counts the prospects created in that period.",
+  "allAdvisors": "All advisors",
+  "advisor": "Advisor",
+  "loadError": "Could not load the statistics",
+  "empty": "There are no prospects in this period yet.",
+  "kpi": {
+   "total": "Prospects",
+   "active": "In progress",
+   "closed": "Closed",
+   "lost": "Lost",
+   "rate": "Close rate",
+   "days": "Days to close",
+   "daysHint": "average · median {{median}}",
+   "noDays": "No dated closings",
+   "firstContact": "First response",
+   "firstContactHint": "average · median {{median}}",
+   "noFirstContact": "No data yet"
+  },
+  "funnelTitle": "Funnel",
+  "funnelHint": "How many reached each stage. A prospect that reached “Closed” also counts in the earlier ones.",
+  "toNext": "{{pct}} % of the previous stage reached this one",
+  "byNextHint": "of those that reached the previous stage",
+  "bySourceTitle": "By source",
+  "byAdvisorTitle": "By advisor",
+  "colName": "Source",
+  "colTotal": "Prospects",
+  "colClosed": "Closed",
+  "colRate": "Rate",
+  "colDays": "Days to close",
+  "colFirstContact": "First response (h)",
+  "colStagePct": "% of total",
+  "colConversion": "Conversion from previous stage (%)",
+  "noAdvisor": "Unassigned",
+  "lostTitle": "Why they are lost",
+  "lostEmpty": "No lost prospects in this period.",
+  "noReason": "No reason recorded",
+  "lostTip": "Write the reason when you mark a prospect as lost so it shows up here.",
+  "historyNote": "Prospects created before September 25, 2026 only have their current stage: their closing times may be approximate."
+ },
+ "monthly": {
+  "title": "Monthly report",
+  "subtitle": "What happened in the month and how it compares with the previous one: sales, visits, prospects, estimates, signatures and messages.",
+  "month": "Month",
+  "download": "Download PDF",
+  "loadError": "Could not load the report",
+  "pdfError": "Could not generate the PDF",
+  "kpiTitle": "Month indicators",
+  "colConcept": "Item",
+  "colThis": "This month",
+  "colPrev": "Previous month",
+  "colChange": "Change",
+  "scopeNote": "It only includes what your role can see. It does not include profits (they belong to the partners, in Settlements).",
+  "salesTitle": "Sales of the month",
+  "prospectsBySource": "New prospects by source",
+  "visitsByInterest": "Visits by interest",
+  "messagesByChannel": "Messages by channel",
+  "estimatesByZone": "Estimates by zone",
+  "metrics": {
+   "salesCount": "Properties sold",
+   "salesValue": "Value sold",
+   "propertiesAdded": "New properties",
+   "visits": "Visits made",
+   "visitsInterested": "Visits with interest",
+   "visitsOffers": "Offers during visits",
+   "prospectsCreated": "New prospects",
+   "prospectsClosed": "Prospects closed",
+   "prospectsLost": "Prospects lost",
+   "estimates": "Value estimates",
+   "signaturesSent": "Contracts sent to sign",
+   "signaturesSigned": "Contracts signed",
+   "messages": "Messages received",
+   "clientsAdded": "New clients"
+  },
+  "channels": {
+   "alerta": "Property alerts",
+   "formulario": "Contact form",
+   "solicitud": "Asked to be contacted",
+   "whatsapp": "WhatsApp",
+   "simulador": "Credit simulator",
+   "estimacion": "Sell your home",
+   "comparador": "Credit comparison",
+   "guia": "Buyer's guide"
+  },
+  "pdf": {
+   "title": "Monthly report",
+   "generated": "Generated on {{date}}",
+   "note": "It only includes the information the person generating the report has access to. It does not include profits or settlement data. The figures come from the panel's records at the time it is generated."
+  }
+ },
+ "installApp": {
+  "button": "Install app"
+ },
+ "solicitudAvaluo": {
+  "navTitle": "Appraisal request",
+  "title": "Real estate appraisal request",
+  "subtitle": "Fill out the real estate appraisal and technical quality report request (INFONAVIT form) online and download it as a PDF.",
+  "new": "New request",
+  "linkClient": "Client (optional)",
+  "linkClientHint": "Pre-fills section 1 with the client's details (and their buyer profile, if any).",
+  "autofillOwner": "Current owner (client, optional)",
+  "autofillOwnerHint": "Only pre-fills section 2 with that client's details — it isn't saved as a relationship.",
+  "linkProperty": "Property (optional)",
+  "saveError": "The request could not be saved",
+  "notFound": "The request to download was not found",
+  "pdfError": "The PDF could not be generated",
+  "list": {
+   "derechohabiente": "Loan holder",
+   "vivienda": "Property",
+   "destino": "Purpose of the loan",
+   "createdAt": "Created on",
+   "empty": "No appraisal requests saved yet."
+  }
+ },
+ "solicitudCredito": {
+  "navTitle": "Credit application",
+  "title": "Credit registration application",
+  "subtitle": "Fill out the credit registration application (INFONAVIT form, 3 pages) online and download it as a PDF.",
+  "new": "New application",
+  "linkClient": "Client (optional)",
+  "linkClientHint": "Pre-fills section 5 with the client's details (and their buyer profile, if any).",
+  "linkProperty": "Property (optional)",
+  "saveError": "The application could not be saved",
+  "notFound": "The application to download was not found",
+  "pdfError": "The PDF could not be generated",
+  "list": {
+   "derechohabiente": "Loan holder",
+   "vivienda": "Property",
+   "destino": "Purpose of the loan",
+   "createdAt": "Created on",
+   "empty": "No credit applications saved yet."
+  }
+ },
+ "legalDocs": {
+  "title": "Legal documents",
+  "subtitle": "Download the Privacy Notice and the Consumer Rights Notice on the letterhead, ready to print and sign. Same text published on the site.",
+  "privacyHint": "Same content published at /aviso-de-privacidad.",
+  "rightsHint": "Same content published at /carta-de-derechos.",
+  "download": "Download PDF",
+  "officialLinksTitle": "Official online procedures",
+  "officialLinksSubtitle": "Direct links to the government portals where the client (or you) can get these documents without standing in line. See also the client Document Portal on each client's page, which walks through the same process step by step.",
+  "satHint": "To get the RFC/tax certificate: the client signs in with their RFC and SAT password (CIEC) or their e.firma — that password is never captured on our site.",
+  "actasHint": "Downloaded by typing in the CURP — no password required."
+ },
+ "documentTemplates": {
+  "title": "Document templates",
+  "subtitle": "Create your own document types with placeholders that fill themselves in with client, property and advisor data — no code changes needed.",
+  "new": "New template",
+  "edit": "Edit template",
+  "empty": "No templates yet. Create the first one to start generating custom documents.",
+  "backToLegalDocs": "Back to Legal documents",
+  "manage": "Manage templates",
+  "noneActive": "No active templates yet.",
+  "generate": "Generate and download PDF",
+  "generateError": "Error generating the document",
+  "saveError": "Error saving the template",
+  "deleteError": "Error deleting the template",
+  "yes": "Yes",
+  "no": "No",
+  "fields": {
+   "name": "Document name",
+   "body": "Content",
+   "bodyHint": "Free text. Separate paragraphs with a blank line. Use the buttons below to insert a placeholder at the cursor.",
+   "template": "Template",
+   "customFields": "Custom fields",
+   "customFieldsHint": "Data that doesn't come from an already-captured client/property and is asked for when generating the document (e.g. reason, file number, extra amount).",
+   "customFieldsCount": "Custom fields",
+   "fieldKeyPlaceholder": "key (e.g. reason)",
+   "fieldLabelPlaceholder": "Visible label",
+   "fieldError": "The key must be lowercase with no spaces (e.g. extra_amount) and the label can't be empty.",
+   "fieldDuplicate": "Another field already uses that key.",
+   "fieldTypes": {
+    "text": "Text",
+    "number": "Number",
+    "date": "Date"
+   },
+   "addField": "Add field",
+   "requiresSignatures": "Include signature area (client and office)",
+   "requiresSignaturesHint": "Adds two signature lines at the end of the PDF, same as the built-in documents.",
+   "activeHint": "An inactive template won't show up when generating documents, but it isn't deleted."
+  }
+ },
+ "panorama360": {
+  "adminLabel": "360° photos",
+  "adminHint": "Panoramic (equirectangular, 2:1) photos of each space. Shown in a viewer the client can drag to look around."
+ },
+ "internalNotes": {
+  "title": "Internal notes",
+  "subtitle": "Notes visible to the whole team about this record — the client never sees these.",
+  "newNote": "New note",
+  "notify": "Notify:",
+  "add": "Add note",
+  "empty": "No notes yet.",
+  "you": "You",
+  "saveError": "Error saving the note",
+  "deleteError": "Error deleting the note"
+ },
+ "retention": {
+  "title": "Client paperwork",
+  "rule": "A client's documents are kept for {{years}} years from the last activity with them (sign-up, edit, document, case or appointment) and then purged. Any activity restarts the clock.",
+  "due": "{{documents}} documents from {{clients}} clients have passed the retention period (oldest: last activity on {{date}}).",
+  "none": "No paperwork has passed the retention period.",
+  "lastDry": "Last check: {{date}} (dry run, nothing deleted): {{due}} expired documents.",
+  "lastReal": "Last purge: {{date}}: {{due}} expired, {{deleted}} deleted, {{failed}} files could not be deleted (retried next month).",
+  "noRuns": "The purge runs on the 1st of each month. It starts as a dry run: it only counts what has expired and deletes nothing until it is switched on."
+ },
+ "remodelCalculator": {
+  "button": "Remodel",
+  "linkedProperty": "Linked to property",
+  "projectName": "Project name",
+  "client": "Client",
+  "noClient": "No client associated",
+  "area": "Area to remodel (sqm)",
+  "notes": "Notes",
+  "materials": "Materials",
+  "addMaterial": "Add material",
+  "material": "Material",
+  "category": "Category",
+  "quantity": "Quantity",
+  "unit": "Unit",
+  "unitPriceInternal": "Unit price (in-house hardware store)",
+  "unitPriceExternal": "Unit price (external market)",
+  "totalInternal": "Total (in-house)",
+  "totalExternal": "Total (external)",
+  "savings": "Savings",
+  "grandTotalInternal": "Grand total (in-house)",
+  "grandTotalExternal": "Grand total (external)",
+  "totalSavings": "Total savings",
+  "noMaterials": "No materials added yet.",
+  "noResults": "No remodel projects found.",
+  "selectMaterial": "— select a material —",
+  "emptyCatalog": "No materials in the catalog yet.",
+  "manageCatalog": "Manage materials catalog",
+  "disclaimer": "Totals are calculated only from the captured line items; they do not include labor or contingencies unless added as extra lines."
+ },
+ "remodelProgress": {
+  "button": "Progress",
+  "title": "Remodel progress",
+  "avanceTab": "Work progress",
+  "reciboTab": "Receipts",
+  "addPhoto": "Add photo",
+  "notePlaceholder": "Note (optional)",
+  "noEntries": "No photos here yet.",
+  "addedAt": "Added on",
+  "confirmAdd": "Add",
+  "cancelAdd": "Cancel"
+ },
+ "sendProperty": {
+  "button": "Send",
+  "title": "Send property",
+  "hint": "Pick who gets it and review the message; WhatsApp opens with the text ready.",
+  "search": "Search prospect by name or phone",
+  "prospects": "Prospects",
+  "noProspects": "No open prospects match.",
+  "noPhone": "No phone",
+  "otherNumber": "Other number",
+  "phone": "Phone (10 digits)",
+  "message": "Message",
+  "openWhatsApp": "Open WhatsApp",
+  "copy": "Copy message",
+  "copied": "Copied!",
+  "needRecipient": "Pick a prospect or type a phone number.",
+  "logTitle": "Already sent it? Log the contact with {{name}}:",
+  "logged": "Contact logged."
+ },
+ "prospectImport": {
+  "open": "Paste or import a list",
+  "title": "Paste or import prospects",
+  "intro": "Paste names and phone numbers (from a chat or a WhatsApp list), or upload a CSV (Facebook Lead Ads, a spreadsheet) or shared contacts (.vcf). You review everything before saving.",
+  "pasteLabel": "Text or list",
+  "pastePlaceholder": "Luis Pérez 871 123 4567\nAna López - 871 234 5678 - ana@mail.com",
+  "file": "Upload a file (.csv, .txt, .vcf)",
+  "review": "Review",
+  "nothing": "I could not find any phone number or email in that text.",
+  "fileError": "The file could not be read.",
+  "fileTooBig": "The file is too large (1 MB maximum).",
+  "kind": {
+   "text": "text list",
+   "csv": "CSV file",
+   "vcard": ".vcf contacts"
+  },
+  "found_one": "Found {{count}} contact ({{kind}}).",
+  "found_other": "Found {{count}} contacts ({{kind}}).",
+  "truncated": "Only the first {{max}} are taken.",
+  "checking": "Checking whether they already exist…",
+  "summary": "{{ready}} to import · {{skipped}} left out",
+  "assignTo": "Assign to",
+  "noAdvisor": "No advisor",
+  "columns": {
+   "name": "Name",
+   "phone": "Phone",
+   "email": "Email"
+  },
+  "pick": "Import {{name}}",
+  "issues": {
+   "noName": "Name missing",
+   "badPhone": "Incomplete phone",
+   "noContact": "Phone or email missing"
+  },
+  "repeated": "Repeated in the list",
+  "dupe": "Already exists: {{name}} ({{kind}})",
+  "kinds": {
+   "prospect": "prospect",
+   "client": "client"
+  },
+  "import_one": "Import {{count}} prospect",
+  "import_other": "Import {{count}} prospects",
+  "importing": "Importing…",
+  "back": "Change the text",
+  "needOnline": "You need a connection to import.",
+  "error": "The prospects could not be imported.",
+  "done_one": "{{count}} prospect imported.",
+  "done_other": "{{count}} prospects imported.",
+  "doneHint": "They are in the «New» stage, with source «Imported».",
+  "finish": "Done"
+ },
+ "team": {
+  "navTitle": "Team today",
+  "title": "Team today",
+  "subtitle": "what each advisor has pending (same rules as their “My day”)",
+  "totals": "Team totals",
+  "officeOnly": "This summary is for the office: your day is in “My day”.",
+  "empty": "There are no advisors or prospects to show yet.",
+  "tiles": {
+   "unattended": "Unattended",
+   "urgentSome_one": "{{count}} urgent",
+   "urgentSome_other": "{{count}} urgent",
+   "overdue": "Overdue follow-ups",
+   "dueToday": "Follow-up today",
+   "forgotten": "No follow-up (7+ days)",
+   "agendaToday": "Appointments left today",
+   "toClose": "Visits to close",
+   "toConfirm": "To confirm"
+  },
+  "state": {
+   "ok": "Up to date",
+   "attention": "Needs attention",
+   "urgent": "Urgent"
+  },
+  "unassigned": {
+   "title": "No advisor",
+   "hint": "Prospects with no advisor, or with one who is no longer active: nobody is following them up."
+  },
+  "requests_one": "{{count}} website visit request not taken yet.",
+  "requests_other": "{{count}} website visit requests not taken yet.",
+  "requestsOpen": "See them in My day",
+  "viewProspects_one": "View {{count}} open prospect",
+  "viewProspects_other": "View {{count}} open prospects",
+  "reassign": "Reassign…"
+ },
+ "quickCapture": {
+  "menu": "Quick actions",
+  "newAppointment": "New appointment",
+  "logVisit": "Log visit",
+  "open": "Quick prospect",
+  "title": "Quick prospect",
+  "hint": "Just enough so you don't lose them; fill in the rest later.",
+  "name": "Name",
+  "phone": "Phone",
+  "lookingFor": "Looking for",
+  "lookingForPlaceholder": "E.g. 3-bedroom house in Lerdo, up to 1.5 million",
+  "pasted": "Paste WhatsApp message (optional)",
+  "pastedHint": "If you didn't type a phone, it is taken from the message. The text is saved in the notes.",
+  "save": "Save prospect",
+  "saveError": "The prospect could not be saved.",
+  "saved": "Saved: {{name}}",
+  "openProspect": "View in prospects",
+  "addAnother": "Add another",
+  "errors": {
+   "name": "Enter the name.",
+   "phone": "Enter a phone (or paste a message that has one)."
+  }
+ },
+ "duplicates": {
+  "title": "This contact already exists",
+  "client": "Client",
+  "prospect": "Prospect ({{stage}})",
+  "ofAdvisor": "handled by {{name}}",
+  "matched": {
+   "phone": "same phone",
+   "email": "same email"
+  },
+  "open": "Open",
+  "hint": "If it's a different person, save anyway; if it's the same one, open it so follow-up isn't duplicated.",
+  "saveAnyway": "Save anyway"
+ },
+ "adminTabs": {
+  "label": "Quick access",
+  "home": "Home",
+  "prospects": "Leads",
+  "agenda": "Calendar",
+  "clients": "Clients",
+  "properties": "Properties",
+  "messages": "Messages",
+  "more": "More"
+ },
+ "myDay": {
+  "title": "My day",
+  "summary": "Today: {{appointments}} appointments to attend and {{contacts}} contacts to make.",
+  "allClear": "Free day: no appointments or pending contacts for today. 🎉",
+  "fullAgenda": "Full agenda",
+  "allProspects": "All prospects",
+  "call": "Call",
+  "daysLate_one": "{{count}} day overdue",
+  "daysLate_other": "{{count}} days overdue",
+  "agenda": {
+   "now": "In progress",
+   "inMinutes_one": "In {{count}} min",
+   "inMinutes_other": "In {{count}} min",
+   "past": "Done",
+   "allDay": "Today",
+   "logVisit": "Log visit"
+  },
+  "confirm": {
+   "today": "today",
+   "tomorrow": "tomorrow",
+   "at": "at",
+   "ask": "Ask to confirm",
+   "whatsappText": "Hi {{name}}, this is {{advisor}} from ACL Propiedades. I'm writing to confirm your visit ({{title}}): {{when}}. Can you confirm you'll be able to attend? If you need to change it, let me know in advance and we'll find another time."
+  },
+  "close": {
+   "done": "Done",
+   "noShow": "No-show",
+   "register": "Log visit",
+   "error": "The appointment could not be updated."
+  },
+  "sections": {
+   "close": "Visits to close",
+   "closeHint": "They already took place and nobody marked them (last 7 days). Close them so the attendance metrics add up.",
+   "confirm": "Visits to confirm",
+   "confirmHint": "Bookings made on the website that the client hasn't confirmed yet (today and the next 2 days). A timely message keeps people from not showing up.",
+   "requests": "Visit requests without an advisor",
+   "requestsHint": "The client asked for a day and time and nobody has taken it: every advisor can see it. Whoever takes it first keeps it.",
+   "agenda": "Today's appointments",
+   "agendaHint": "In time order; the next one is highlighted.",
+   "urgent": "Reply now",
+   "urgentHint": "They came in on their own and nobody has attended them: the faster you reply, the better.",
+   "overdue": "Overdue follow-ups",
+   "overdueHint": "A contact was due before today; the most overdue first.",
+   "today": "Today's follow-ups",
+   "todayHint": "Scheduled for today."
+  },
+  "homeToggle": "Open the panel on My day (on this device)"
+ },
+ "visitSchedule": {
+  "title": "Hours for receiving visits",
+  "intro": "Set when you are available. Clients who want to visit one of your properties will only see the free times from this calendar, and their visit goes straight into your Agenda.",
+  "enable": "Let clients book visits online",
+  "disabledHint": "Off: your property pages keep the usual form (someone contacts you to arrange the visit).",
+  "slotMinutes": "Length of each visit",
+  "minutes_one": "{{count}} min",
+  "minutes_other": "{{count}} min",
+  "minNotice": "Minimum notice",
+  "noNotice": "No notice needed",
+  "hours_one": "{{count}} hour",
+  "hours_other": "{{count}} hours",
+  "horizon": "How many days ahead can be booked",
+  "days_one": "{{count}} day",
+  "days_other": "{{count}} days",
+  "weekTitle": "Weekly hours",
+  "noService": "Not available",
+  "from": "Start time, {{day}}",
+  "to": "End time, {{day}}",
+  "removeWindow": "Remove this time slot",
+  "addWindow": "+ Add hours",
+  "copyMonday": "Copy Monday's hours to Tuesday–Friday",
+  "timeOffTitle": "Days off",
+  "timeOffHint": "Vacation, errands or any day you won't receive visits. No times are offered on those dates.",
+  "offFrom": "First day off",
+  "offTo": "Last day off",
+  "offReason": "Reason (optional)",
+  "removeOff": "Remove this day off",
+  "addTimeOff": "+ Add days off",
+  "enabledWithoutWindows": "You turned on online visits but have no hours set: nobody will be able to book. Tick at least one day.",
+  "preview_one": "With these hours, a client would see {{count}} free time in the next {{days}} days.",
+  "preview_other": "With these hours, a client would see {{count}} free times in the next {{days}} days.",
+  "saved": "Saved.",
+  "saveError": "The hours could not be saved.",
+  "loadError": "The hours could not be loaded.",
+  "issues": {
+   "invalid_window": "The end time must be after the start time.",
+   "overlap": "Some hours overlap on this day.",
+   "invalid_time_off": "Check your days off: each needs a start and end date, and the end can't be before the start."
+  }
+ },
+ "visitLink": {
+  "copy": "Copy link",
+  "copied": "Link copied!",
+  "copyFallback": "Copy the visit link:",
+  "panelTitle": "Appointment link",
+  "panelHint": "Send it to the client so they can confirm, change the time or cancel without calling.",
+  "needsTime": "To get a link, the appointment needs a time.",
+  "noPhone": "This person has no phone: copy the link and send it however you prefer.",
+  "send": "Send link"
+ },
+ "adCopy": {
+  "language": "Language",
+  "languages": {
+   "es": "Spanish",
+   "en": "English"
+  },
+  "title": "Write with AI",
+  "hint": "Claude writes three versions with different angles from the property's real data. Pick one and tweak it before posting.",
+  "channel": "Where will you post it?",
+  "channels": {
+   "whatsapp": "WhatsApp",
+   "facebook": "Facebook / Marketplace",
+   "instagram": "Instagram",
+   "portal": "Real estate portal"
+  },
+  "tone": "Tone",
+  "tones": {
+   "cercano": "Friendly",
+   "profesional": "Professional",
+   "aspiracional": "Aspirational"
+  },
+  "extra": "What do you want to highlight? (optional)",
+  "extraPlaceholder": "E.g. ideal for families with kids",
+  "write": "Write",
+  "again": "Write other versions",
+  "writing": "Writing…",
+  "use": "Use this text",
+  "copy": "Copy",
+  "reviewNote": "Review the text before posting: price, bedrooms and square meters are checked against the listing, but the rest is written by the AI.",
+  "errors": {
+   "notConfigured": "AI writing isn't enabled yet: the ANTHROPIC_API_KEY variable is missing in Vercel.",
+   "limitUser": "You've used your {{count}} writes for today. They renew tomorrow.",
+   "limitTeam": "The team reached today's limit of {{count}} writes. They renew tomorrow.",
+   "demo": "AI writing isn't available in demo mode (it needs Supabase and the site deployed on Vercel).",
+   "no_table": "The usage table is missing: run the \"Textos de anuncio con IA\" block of supabase/schema.sql in Supabase.",
+   "no_function": "AI writing isn't available in this environment (it only exists on the site deployed to Vercel).",
+   "unauthorized": "Your session expired. Sign in again.",
+   "forbidden": "Your role has no access to Properties.",
+   "rate_limited": "Anthropic is rate limiting requests right now. Try again in a minute.",
+   "refused": "Claude couldn't write this text. Try different instructions.",
+   "bad_output": "No version matched the property's data. Try again.",
+   "timeout": "Writing took too long. Try again.",
+   "upstream": "The text couldn't be written. Try again."
+  }
+ },
+ "propertyQr": {
+  "button": "QR",
+  "title": "QR code",
+  "hint": "whoever scans it lands on its page with photos, price and contact. Use it on signs and flyers.",
+  "alt": "QR code for {{title}}",
+  "logo": "Include the ACL logo in the center",
+  "downloadSign": "Download sign (PDF)",
+  "downloadPng": "Download QR (PNG)",
+  "copyLink": "Copy link",
+  "copied": "Copied!",
+  "notAvailable": "This property is no longer available: the sign would say \"{{heading}}\". Make sure you want to print it that way.",
+  "tips": "Before printing, scan it with your phone to check that it opens the right page (if it is hard to read, remove the logo). On a sign, the QR should be at least 5 cm per side. If the site has Google Analytics enabled, visits that arrive by QR should show up with source \"qr\" (campaign = the property's code).",
+  "error": "The file could not be generated."
+ },
+ "floorPlan": {
+  "adminLabel": "Floor plan",
+  "adminHint": "Optional. PNG or JPG image of the floor plan, shown on the public listing. It can also be published from Construction (“Publish to listing”).",
+  "upload": "Upload plan",
+  "replace": "Replace plan",
+  "remove": "Remove plan",
+  "previewAlt": "Floor plan preview",
+  "invalidType": "Upload a PNG or JPG image.",
+  "tooBig": "The plan is too large (max {{mb}} MB).",
+  "saveFailed": "The property was saved, but the floor plan was not: {{message}}"
+ },
+ "selectionReactions": {
+  "summary": "👍 {{like}} · 👎 {{dislike}} · 💬 {{comments}} — view replies"
+ },
+ "portalAvisos": {
+  "label": "Email the client",
+  "hint": "They get an email when you change the stage of their process and, while any document is missing, a reminder every 7 days (3 per stage at most). Only if they have an email and a valid portal link.",
+  "noEmail": "This client has no email, so they cannot be notified. Add it in their profile."
+ },
+ "clientIntake": {
+  "button": "Registration link",
+  "title": "Link for the client to enter their own details",
+  "hint": "Pick buyer or seller, create the link and send it. The client fills in their name, phone, email and details without logging in, and they show up in Clients when sent. Each link works once and expires in {{days}} days.",
+  "typeLabel": "The client is a",
+  "labelLabel": "Client name (optional)",
+  "labelPlaceholder": "To greet them and recognize the link",
+  "create": "Create link",
+  "ready": "{{type}} link ready to send",
+  "linkAria": "Registration link",
+  "sendWhatsapp": "Send by WhatsApp",
+  "copy": "Copy link",
+  "copied": "Link copied!",
+  "copyFallback": "Copy the registration link:",
+  "recent": "Recent links",
+  "refresh": "Refresh",
+  "empty": "You haven't created any links yet.",
+  "noLabel": "No name",
+  "createdOn": "created {{date}}",
+  "expiresOn": "expires {{date}}",
+  "state": {
+   "pending": "Waiting for the client",
+   "used": "Filled in",
+   "expired": "Expired",
+   "revoked": "Disabled"
+  },
+  "revoke": "Disable",
+  "confirmRevoke": "Disable this link? The client will no longer be able to use it.",
+  "openClient": "View client",
+  "new": "New",
+  "loadError": "The links could not be loaded.",
+  "createError": "The link could not be created.",
+  "revokeError": "The link could not be disabled."
+ },
+ "surveyAdmin": {
+  "ratingAria": "{{rating}} out of 5 stars",
+  "noComment": "No comment"
+ },
+ "prospectScore": {
+  "title": "Score {{score}}/100",
+  "levels": {
+   "hot": "Hot",
+   "warm": "Warm",
+   "cold": "Cold"
+  },
+  "hotOnly": "Hot only",
+  "sortLabel": "Sort prospects",
+  "sortRecent": "Order: most recent",
+  "sortTemperature": "Order: hottest first",
+  "reasons": {
+   "stage_nuevo": "New prospect",
+   "stage_contactado": "Already contacted",
+   "stage_interesado": "Interested",
+   "stage_negociacion": "In negotiation",
+   "source_visita_agendada": "Booked a visit",
+   "source_simulador": "Used the credit simulator",
+   "source_estimacion": "Asked for an estimate",
+   "source_comparador": "Used the credit comparison",
+   "source_whatsapp": "Wrote on WhatsApp",
+   "source_chatbot": "Talked to the chat",
+   "source_visita": "Went to a visit",
+   "source_alerta": "Asked for alerts",
+   "source_sitio": "Came from the website",
+   "hasProperty": "Has a property of interest",
+   "hasBudget": "Shared their budget",
+   "hasMatches": "There are matching properties",
+   "openedSelection": "Opened the selection you sent",
+   "recentContact": "Contacted recently",
+   "stale": "No contact for over 2 weeks",
+   "followOverdue": "Follow-up overdue"
+  }
+ },
+ "sequence": {
+  "step": "Sequence: step {{n}} of {{total}}",
+  "today": "due today",
+  "late_one": "{{count}} day late",
+  "late_other": "{{count}} days late",
+  "on": "due on {{date}}",
+  "finished": "Sequence complete",
+  "write": "Write: {{step}}",
+  "dueOnly": "Sequence due today",
+  "stepName": {
+   "first": "first message",
+   "day1": "day 1 follow-up",
+   "day3": "day 3 follow-up",
+   "day7": "last follow-up"
+  },
+  "messages": {
+   "first": "Hi {{name}}, this is {{advisor}} from ACL Propiedades. I saw you were interested in {{property}}. Can I help you with more information or schedule a visit?",
+   "firstGeneric": "Hi {{name}}, this is {{advisor}} from ACL Propiedades. Thanks for your interest. What kind of property are you looking for? Happy to help.",
+   "day1": "Hi {{name}}, I'm following up from ACL Propiedades. Were you able to look at the information? If you like, we can schedule a visit this week.",
+   "day3": "Hi {{name}}, how is your search going? We have new options that might interest you; tell me your budget and area and I'll send you the best ones.",
+   "day7": "Hi {{name}}, I don't want to be pushy: I just want to confirm whether you are still interested. If your plans changed, no problem; I'm here whenever you need me."
+  }
+ },
+ "autoAssign": {
+  "open": "Assign automatically",
+  "title": "Automatic assignment",
+  "hint": "Suggests an advisor for each open prospect without an owner: if it comes from a property, one of its advisors; otherwise whoever has the fewest open prospects. Nothing is saved until you confirm.",
+  "reason": {
+   "property": "by property",
+   "load": "by workload"
+  },
+  "apply": "Assign all {{count}} prospects",
+  "more": "…and {{count}} more with the same rule.",
+  "nothing": "There are no open prospects without an advisor.",
+  "done_one": "Done: {{count}} prospect assigned.",
+  "done_other": "Done: {{count}} prospects assigned.",
+  "partial": "{{done}} assigned; {{failed}} could not be saved (try again)."
+ },
+ "completeness": {
+  "label": "Listing {{percent}}%",
+  "complete": "Listing complete",
+  "missing": "Missing: {{items}}",
+  "onlyIncomplete": "Incomplete listings only",
+  "items": {
+   "photos": "photos (at least 5)",
+   "description": "a longer description",
+   "location": "address and map location",
+   "basics": "price and size",
+   "specs": "property details (bedrooms, bathrooms…)",
+   "zone": "zone",
+   "advisor": "assigned advisor",
+   "media": "video or 360° tour",
+   "amenities": "amenities",
+   "plan": "floor plan"
+  }
+ },
+ "bulkProperties": {
+  "priceLabel": "Price change",
+  "amountLabel": "Amount",
+  "modes": {
+   "percentDown": "Lower %",
+   "percentUp": "Raise %",
+   "exact": "Exact price"
+  },
+  "applyPrice": "Change price",
+  "confirmPrice": "Change the price of {{count}} properties? For example: {{title}}: {{from}} → {{to}}.",
+  "skipped": "{{count}} are skipped because their price could not be calculated.",
+  "advisorLabel": "Advisor",
+  "advisorPick": "Advisor…",
+  "addAdvisor": "Add advisor",
+  "replaceAdvisor": "Replace advisors",
+  "confirmReplace": "This leaves ONLY {{name}} as the advisor of {{count}} properties (the others are removed). Continue?",
+  "nothingToChange": "None of the selected properties needs the change.",
+  "errors": {
+   "amount": "Enter an amount greater than zero.",
+   "percent": "The percentage cannot exceed 50%.",
+   "current": "Those properties have no price to calculate from.",
+   "nochange": "That change does not modify the price.",
+   "mode": "Choose how to change the price."
+  }
+ },
+ "dictation": {
+  "start": "Dictate",
+  "stop": "Stop",
+  "listening": "Listening…",
+  "denied": "The browser is not allowed to use the microphone.",
+  "error": "Dictation failed. Type the note by hand.",
+  "privacy": "Uses your browser's speech recognition: depending on the browser, the audio is transcribed by its provider's service. It only listens while active."
+ },
+ "dayRoute": {
+  "print": "Print day sheet",
+  "sheetTitle": "Today's visits — {{date}}",
+  "sheet": {
+   "time": "Time",
+   "what": "What",
+   "where": "Where",
+   "contact": "Contact",
+   "notes": "Notes"
+  },
+  "title": "Today's route",
+  "hint": "Your remaining visits today, in time order. The link opens Google Maps with every stop.",
+  "open": "Open route in Google Maps",
+  "openOne": "Get directions",
+  "truncated_one": "{{count}} more stop is left out (Google Maps allows 10).",
+  "truncated_other": "{{count}} more stops are left out (Google Maps allows 10).",
+  "unplaced_one": "{{count}} visit today has no address that can go on the route.",
+  "unplaced_other": "{{count}} visits today have no address that can go on the route."
+ },
+ "newMatches": {
+  "title": "New properties for your prospects",
+  "hint": "Published this week and matching what an open prospect is looking for. You decide whether to tell them.",
+  "notify": "Tell them",
+  "hide": "Hide",
+  "more_one": "…and {{count}} more prospect.",
+  "more_other": "…and {{count}} more prospects."
+ },
+ "holdsDue": {
+  "title": "Holds about to expire",
+  "hint": "They expire in 3 days or less, or already did. Close them from “Offers & hold” in Properties.",
+  "property": "Property"
+ },
+ "agendaFeed": {
+  "open": "See my Agenda in Google, Apple or Outlook",
+  "hint": "A secret address your calendar reads on its own from time to time: your confirmed appointments show up there and update when they change on the site.",
+  "privacy": "It is read-only and one-way: what you change in the external calendar does NOT reach the site. Anyone with the address can see your appointments (title, time, place and activities; not client phone numbers): do not share it, and if it leaks, generate another.",
+  "create": "Create my address",
+  "urlLabel": "Calendar address",
+  "copy": "Copy",
+  "copied": "Copied",
+  "regenerate": "Generate another (invalidates the old one)",
+  "confirmRegenerate": "The old address will stop working and you will have to subscribe the calendar again with the new one. Continue?",
+  "howTo": "In Google Calendar: Other calendars → From URL. In Apple Calendar: File → New Calendar Subscription. In Outlook: Add calendar → Subscribe from web. They can take a few hours to update.",
+  "demo": "Not available in demo mode: it needs the site's server.",
+  "error": "Could not create the address. Try again.",
+  "copyError": "Could not copy; select it and copy it by hand."
+ },
+ "passwordReset": {
+  "forgot": "Forgot your password?",
+  "sendLink": "Email me the link",
+  "backToLogin": "Back to sign in",
+  "needEmail": "Enter your email above so we can send you the link.",
+  "sent": "If that email has an account, you will get a link to choose a new password. Check your spam folder too.",
+  "demo": "Demo mode has no real accounts: the password cannot be reset.",
+  "title": "New password",
+  "hint": "Choose a password of at least 8 characters.",
+  "newPassword": "New password",
+  "confirm": "Repeat the password",
+  "save": "Save password",
+  "done": "Done: your password was changed. Taking you to the panel…",
+  "invalidLink": "This link no longer works (it expired or was already used). Request a new one from “Forgot your password?”.",
+  "errors": {
+   "short": "Use at least 8 characters.",
+   "spaces": "The password cannot start or end with spaces.",
+   "mismatch": "The two passwords do not match.",
+   "generic": "Could not change the password. Request a new link and try again."
+  }
+ },
+ "contract": {
+  "button": "Contract",
+  "title": "Listing agreement",
+  "hint": "For {{title}}. It is internal: it is not published on the site.",
+  "kind": "Type",
+  "expires": "Expires on",
+  "kinds": {
+   "exclusiva": "Exclusive",
+   "abierta": "Open"
+  },
+  "remove": "Remove contract",
+  "confirmRemove": "Remove this property's contract?",
+  "chip": "{{kind}} · {{state}}",
+  "states": {
+   "vigente": "Active",
+   "porVencer_one": "Expires in {{count}} day",
+   "porVencer_other": "Expires in {{count}} days",
+   "urgente_one": "Expires in {{count}} day",
+   "urgente_other": "Expires in {{count}} days",
+   "vencido_one": "Expired {{count}} day ago",
+   "vencido_other": "Expired {{count}} days ago"
+  },
+  "errors": {
+   "kind": "Choose the contract type.",
+   "date": "Choose the expiration date.",
+   "generic": "Could not save. Try again."
+  }
+ },
+ "contractsDue": {
+  "title": "Exclusives about to expire",
+  "hint": "Agreements with the owner that expire in 30 days or less, or already did. Renew them from “Contract” in Properties.",
+  "open": "Go to Properties"
+ },
+ "stalled": {
+  "filter": "No activity",
+  "any": "Any",
+  "days": "{{count}}+ days",
+  "chip": "No activity for {{count}} days",
+  "hint": "Activity: listing changes, visits, appointments or new prospects for that property."
+ },
+ "mergeDuplicates": {
+  "title": "Possible duplicates",
+  "merge": "Merge into this one",
+  "confirm": "“{{keep}}” will be kept and “{{remove}}” merged into it: its stages, contacts, appointments, selections and notes move to this prospect, missing details are filled in and “{{remove}}” is deleted. This cannot be undone. Continue?",
+  "hint": "Same phone or email. Merging keeps this prospect and moves the other's whole history to it. Clients and other advisors' prospects are only flagged.",
+  "errors": {
+   "forbidden": "You can only merge prospects that are yours.",
+   "not_found": "That prospect no longer exists.",
+   "invalid": "Those two cannot be merged.",
+   "generic": "Could not merge. Try again."
+  }
+ },
+ "savedViews": {
+  "title": "My views",
+  "save": "Save this view",
+  "nothingToSave": "Set a filter first so there is something to save.",
+  "nameLabel": "View name",
+  "namePlaceholder": "Name (e.g. “Hot today”)",
+  "remove": "Remove the view {{name}}",
+  "confirmRemove": "Remove the view “{{name}}”?",
+  "confirmReplace": "There is already a view called “{{name}}”. Replace it with the current filters?",
+  "errors": {
+   "name": "Enter a name.",
+   "full": "You already have 8 views: remove one to save another."
+  }
+ },
+ "leaderboard": {
+  "title": "This month's board",
+  "hint": "Points this month: {{contacts}} per contact, {{visits}} per visit, {{prospects}} per prospect brought in and {{sales}} per sale. Only numbers are counted; no clients or amounts are shown.",
+  "place": "Place {{count}}",
+  "you": "You",
+  "goalsMet": "Goals met",
+  "points_one": "{{count}} point",
+  "points_other": "{{count}} points",
+  "detail": "{{contacts}} contacts · {{visits}} visits · {{prospects}} prospects · {{sales}} sales"
+ },
+ "help": {
+  "navTitle": "Help",
+  "title": "Help",
+  "hint": "How to use each part of the panel. Only the topics for the sections your role has are shown.",
+  "search": "Search the help…",
+  "empty": "No topics match that search.",
+  "goThere": "Go there",
+  "banner": {
+   "label": "Guided tour",
+   "text": "First time in the panel? A one-minute tour shows you where the important things are.",
+   "start": "Take the tour",
+   "later": "Not now"
+  },
+  "tour": {
+   "start": "See the guided tour",
+   "progress": "Step {{current}} of {{total}}",
+   "goThere": "Go there",
+   "skip": "Exit",
+   "back": "Back",
+   "next": "Next",
+   "finish": "Finish",
+   "steps": {
+    "welcome": {
+     "title": "Welcome to the panel",
+     "body": "This is where you manage your prospects, your agenda and your properties. This tour is short and you can repeat it any time from Help."
+    },
+    "myDay": {
+     "title": "My day",
+     "body": "Start here: today's appointments in order, the route to reach them, the prospects you need to write to and the important alerts."
+    },
+    "prospects": {
+     "title": "Prospects",
+     "body": "Each interested person is a card you drag from one stage to another. Log every contact so the follow-up date is worked out."
+    },
+    "agenda": {
+     "title": "Agenda",
+     "body": "Your visits and appointments by month, week or day. You can also see your agenda in Google, Apple or Outlook with a read-only address."
+    },
+    "properties": {
+     "title": "Properties",
+     "body": "The site's listings. Each one shows how complete it is and what is missing; from there you log offers, holds and the agreement with the owner."
+    },
+    "help": {
+     "title": "Questions?",
+     "body": "“Help” (in the menu) explains everything by topic with a search box, and you can repeat this tour from there."
+    }
+   }
+  },
+  "topics": {
+   "shortcuts": {
+    "title": "Keyboard shortcuts",
+    "points": [
+     "Press “G” and then a letter to jump to a screen: G D dashboard, G H My day, G P Prospects, G C Clients, G A Agenda, G M Messages, G O properties.",
+     "“/” opens the global search from any screen.",
+     "Shortcuts are off while you type in a field."
+    ]
+   },
+   "myDay": {
+    "title": "My day",
+    "points": [
+     "It gathers today: appointments in time order, unattended prospects, overdue follow-ups and today's.",
+     "“Today's route” opens Google Maps with your remaining visits as stops.",
+     "“New properties for your prospects” shows what was published this week that fits someone; you decide whether to tell them.",
+     "Holds and exclusives about to expire, your commissions and the team's monthly board also show up here."
+    ]
+   },
+   "prospects": {
+    "title": "Prospects",
+    "points": [
+     "Drag the card to another column to change its stage (on a phone, use “More”).",
+     "“Log contact” saves the channel and a note and sets the next follow-up; you can dictate the note with the microphone.",
+     "The hot/warm/cold chip explains with points why a prospect is hot or cold; hover to see it.",
+     "“My views” saves your usual filters (on this device) so you can return to them with one tap.",
+     "If two prospects are the same person (same phone or email), open one and use “Merge into this one”: it keeps the whole history."
+    ]
+   },
+   "agenda": {
+    "title": "Agenda",
+    "points": [
+     "Switch between month, week, day and list with the buttons on top; in week and day, appointments sit at their hour.",
+     "A visit request without an advisor is seen by the whole team: whoever takes it first keeps it.",
+     "At the bottom you can create the secret address to see your agenda in Google, Apple or Outlook. It is read-only: what you change there does not reach the panel."
+    ]
+   },
+   "properties": {
+    "title": "Properties",
+    "points": [
+     "The “Listing N%” bar says what is missing (photos, description, location…); “Incomplete listings only” filters the pending ones.",
+     "“Duplicate” creates an inactive copy without photos so you can enter a similar one faster.",
+     "Select several rows to change price (capped at 50% at a time) or advisor for all of them at once; you are asked to confirm.",
+     "“Offers & hold” stores offers and the hold (one active per property); “Contract” stores whether it is exclusive and when it expires.",
+     "Listings with no visits, appointments or changes in 30 days are flagged “No activity” (office only)."
+    ]
+   },
+   "visits": {
+    "title": "Visits",
+    "points": [
+     "Log each visit to feed the report given to the owner.",
+     "When you mark a visit booked from the site as “Done”, the client gets a survey and their opinion shows in your Agenda."
+    ]
+   },
+   "commissions": {
+    "title": "Commissions",
+    "points": [
+     "Each saved settlement works out the listing and sale commission of each advisor.",
+     "“Register” saves the amount as of that moment; later it is marked paid with its date.",
+     "Only the partners see all of them; each advisor sees their own in My day."
+    ]
+   },
+   "roles": {
+    "title": "Roles and access",
+    "points": [
+     "A role groups the sections that can be seen; an access links an email to a role (and to an advisor).",
+     "When granting new access you can send an email invitation: the person chooses their password with the link and the account does not have to be created by hand.",
+     "“Invite” in the table sends the invitation again."
+    ]
+   },
+   "account": {
+    "title": "My account",
+    "points": [
+     "Forgot your password? On the sign-in page use “Forgot your password?”: you get a link to choose a new one.",
+     "The “Show” button next to the password lets you see what you type (handy on a phone).",
+     "Language and light or dark mode are changed at the top right."
+    ]
+   }
+  }
+ },
+ "toast": {
+  "undo": "Undo"
+ },
+ "priceAlert": {
+  "confirm_one": "You are lowering the price from {{from}} to {{to}}. One person asked to be told if the price drops: they will get a message within the hour. Save the change?",
+  "confirm_other": "You are lowering the price from {{from}} to {{to}}. {{count}} people asked to be told if the price drops: they will get a message within the hour. Save the change?"
+ },
+ "ownerMessage": {
+  "title": "Update the owner",
+  "intro": "A message to tell the owner how “{{title}}” is going. Edit it if you like, copy it, or open it in WhatsApp and choose who to send it to.",
+  "statusLabel": "Status to report",
+  "textLabel": "Message",
+  "copy": "Copy message",
+  "copied": "Copied ✓",
+  "copiedHint": "Message copied to the clipboard.",
+  "whatsapp": "Open in WhatsApp",
+  "action": "Update the owner",
+  "templates": {
+   "disponible": "Hi, your property “{{title}}” ({{code}}) is now published and available on our site: {{url}}\nI'll share any news or visits right away.",
+   "apartada": "Hi, good news: we received a deposit for your property “{{title}}” ({{code}}). We're coordinating the next steps with the interested party and I'll keep you posted.",
+   "vendida": "Hi, congratulations! Your property “{{title}}” ({{code}}) is now sold. I'll contact you about the next steps: paperwork, deed signing and settlement.",
+   "rentada": "Hi, good news! Your property “{{title}}” ({{code}}) is now rented. I'll contact you to coordinate the contract details and the handover."
+  },
+  "to": "To"
+ },
+ "saleData": {
+  "title": "Sale details",
+  "intro": "You marked “{{title}}” as sold. Record the sale now so Reports and “days to sell” stay up to date.",
+  "date": "Sale date",
+  "advisor": "Advisor who closed it",
+  "noAdvisor": "No advisor",
+  "save": "Save sale",
+  "skip": "Skip for now",
+  "skipHint": "If you skip it, the property stays sold and shows up as “pending to record” in Reports.",
+  "error": "The sale could not be saved. Please try again.",
+  "saved": "Sale recorded.",
+  "bulkPending": "{{count}} properties were marked as sold without recording their sale. Record them from Reports (pending).",
+  "errors": {
+   "required": "Enter the sale date.",
+   "invalidDate": "The date is not valid.",
+   "futureDate": "The date cannot be in the future."
+  }
+ },
+ "adminNav": {
+  "pin": "Pin to top",
+  "unpin": "Unpin",
+  "pinned": "Pinned",
+  "recent": "Recent",
+  "compact": "Compact menu",
+  "expand": "Expand menu",
+  "scrollTable": "Scrollable table",
+  "breadcrumb": "Breadcrumb",
+  "backTo": "Back to {{section}}",
+  "signedInAs": "Signed in as {{email}}",
+  "noRole": "No role"
+ },
+ "a11y": {
+  "removeImage": "Remove image",
+  "removeVideo": "Remove video",
+  "switchLanguage": "Cambiar idioma / Switch language"
+ },
+ "propertyForm": {
+  "photoWarning": {
+   "dark": "“{{name}}” looks very dark: a bright photo sells better.",
+   "bright": "“{{name}}” looks overexposed (too much light).",
+   "duplicate": "“{{name}}” looks like a duplicate of “{{other}}”."
+  },
+  "geoFind": "Find on map",
+  "geoSearching": "Searching…",
+  "geoEmpty": "Address not found: adjust the text or enter latitude and longitude by hand.",
+  "geoError": "The map could not be reached right now. Enter latitude and longitude by hand.",
+  "titleWarning": {
+   "caps": "The title is all in capitals, which looks unprofessional on the site and in Google. Save anyway?",
+   "punctuation": "The title has repeated exclamation or question marks. Save anyway?"
+  },
+  "viewOnSite": "View on the site",
+  "descriptionCount_one": "{{count}} character (Google shows about 155)",
+  "descriptionCount_other": "{{count}} characters (Google shows about 155)",
+  "priceWarning": {
+   "lowSale": "The price {{price}} is very low for a sale: is a zero missing? Save anyway?",
+   "highSale": "The price {{price}} is very high for a sale: is there an extra zero? Save anyway?",
+   "lowRent": "The price {{price}} is very low for a monthly rent: is a zero missing? Save anyway?",
+   "highRent": "The price {{price}} is very high for a monthly rent: is there an extra zero? Save anyway?"
+  },
+  "title": "Title",
+  "priceMxn": "Price (MXN)",
+  "address": "Address",
+  "lat": "Latitude",
+  "lng": "Longitude",
+  "parking": "Parking spaces",
+  "locationApproximate": "Show only the area, not the exact spot (approximate location)",
+  "locationApproximateHint": "The site will show a circle of about 500 m and the area, without the street, \"Directions\" or Street View. Only people with Properties access see the exact coordinates. Enter only the neighborhood in \"Address\".",
+  "descriptionHint": "Leave a blank line to separate paragraphs and start a line with “- ” to make a list (with “1. ” to number it). On the site it shows with its paragraphs and bullets.",
+  "steps": {
+   "basics": "Basics",
+   "location": "Location and status",
+   "specs": "Features",
+   "publish": "Publishing and team",
+   "media": "Photos and media"
+  },
+  "stepLabel": "Step {{current}} of {{total}}",
+  "progress": "Form progress",
+  "stepHasErrors": "(has fields to fix)",
+  "prev": "Back",
+  "next": "Next",
+  "draftSaved": "Draft saved in this browser",
+  "draftFound": "An unsaved draft from {{when}} was left behind.",
+  "draftRestore": "Restore draft",
+  "draftDiscard": "Discard"
+ },
+ "charts": {
+  "title": "Charts",
+  "viewData": "View the data",
+  "item": "Item",
+  "value": "Value",
+  "empty": "There is no data for this chart yet.",
+  "none": "none",
+  "otherSources": "Other sources",
+  "prospects": "Prospects",
+  "sales": "Sales",
+  "stagesTitle": "Prospect funnel",
+  "stagesSubtitle": "Prospects by stage (today)",
+  "stagesAria": "Prospects by stage: {{summary}}",
+  "fullFunnel": "Full funnel",
+  "noProspects": "There are no prospects yet.",
+  "sourcesTitle": "Prospects by source",
+  "sourcesSubtitle": "Where prospects come from",
+  "sourcesAria": "Prospects by source: {{summary}}",
+  "salesTitle": "Sales per month",
+  "salesSubtitle_one": "Last 12 months: {{count}} sale",
+  "salesSubtitle_other": "Last 12 months: {{count}} sales",
+  "salesAria": "Sales per month over the last 12 months: {{summary}}",
+  "salesReport": "Sales report",
+  "noSales": "There are no sales in the last 12 months yet."
+ },
+ "tableTools": {
+  "columns": "Columns",
+  "showAll": "Show all",
+  "sortBy": "Sort by {{column}}"
+ },
+ "security": {
+  "title": "Account security",
+  "navTitle": "Security",
+  "subtitle": "Protect the panel: it stores your clients' ID, CURP and portal passwords."
+ },
+ "devices": {
+  "title": "Signed-in devices",
+  "intro": "Browsers that have signed in to the panel with your account.",
+  "empty": "No devices registered yet.",
+  "unknown": "Device",
+  "thisOne": "this one",
+  "lastSeen": "seen {{when}}",
+  "signOutOthers": "Sign out of all other devices",
+  "signOutOthersConfirm": "Sign out of every other device? They will have to sign in again.",
+  "signedOutOthers": "Signed out of the other devices",
+  "error": "Could not complete this.",
+  "limit": "The list shows devices that have signed in since this screen existed. For now you can only sign out of all the others at once, not one by one."
+ },
+ "reportProblem": {
+  "button": "Report a problem",
+  "title": "Report a problem",
+  "hint": "Did something go wrong, does some data look odd or does a button not do what it should? Tell us in your own words. The administrators will see it.",
+  "label": "What happened?",
+  "placeholder": "For example: “When I save the lead I get an error” or “Today's agenda doesn't show the 4 o'clock appointment”.",
+  "counter": "{{count}} of {{max}} characters",
+  "attached": "It will be sent with your email ({{email}}), the screen you are on ({{screen}}) and your browser.",
+  "send": "Send report",
+  "thanks": "Thank you! We received it. The administrators will see it in “Site errors”.",
+  "errors": {
+   "empty": "Write what happened.",
+   "short": "Tell us a bit more (at least 10 characters).",
+   "rateLimited": "You sent several reports in a row. Please try again in a while.",
+   "generic": "The report could not be sent. Please try again."
+  }
+ },
+ "dataRetention": {
+  "title": "Personal data cleanup",
+  "intro": "Every day the system checks what has passed its limit. «Dry run» only counts what would be erased, without erasing; check the number and turn each rule on when you agree. Erasing is permanent.",
+  "what": "Data",
+  "rule": "Limit",
+  "due": "Already due",
+  "state": "Status",
+  "lastRun": "Last run",
+  "active": "Erasing",
+  "dry": "Dry run",
+  "turnOn": "Turn on erasing",
+  "turnOff": "Back to dry run",
+  "noRuns": "Hasn't run yet",
+  "lastRunText": "{{date}}: {{due}} due, {{deleted}} erased",
+  "confirmOn": "From the next run on, {{name}} past their limit will be permanently erased (today: {{due}}). Turn on?",
+  "confirmOff": "{{name}}: erasing stops and it goes back to dry run. Continue?",
+  "error": "The rule could not be changed.",
+  "kinds": {
+   "chats": "Chats (assistant sessions and IP)",
+   "mensajes": "Contact messages",
+   "prospectos": "Prospects",
+   "contratos": "Contracts sent for signing"
+  },
+  "periods": {
+   "chats": "1 week",
+   "mensajes": "1 week",
+   "prospectos": "1 month without activity",
+   "contratos": "6 months"
+  }
+ },
+ "advisorForm": {
+  "fieldName": "Name",
+  "fieldPhone": "Phone",
+  "fieldEmail": "Email",
+  "fieldBio": "Title / short description",
+  "bioHint": "Shown under the name on the About page — leaving it filled keeps every team card the same height.",
+  "teamHint": "Uncheck it for the company's general contact (e.g. \"ACL Propiedades\") — it stays available as the advisor for properties without an assigned agent, it just stops being listed as a team member.",
+  "bioPlaceholder": "E.g. Real estate advisor",
+  "deactivateWarning": "Deactivating this advisor leaves without an owner: {{upcomingCitas}} upcoming appointments, {{openProspects}} open prospects and {{ownedProperties}} properties. Reassign them afterwards. Deactivate?",
+  "photoNeeded": "Without a photo they do not appear on the About page: upload one to show them.",
+  "whatsappLabel": "WhatsApp (10 digits; saved with the 52 country code)"
+ },
+ "propertyExtras": {
+  "title": "More details (optional)",
+  "hint": "Anything left empty is not shown on the listing.",
+  "gated": "Located in a gated community",
+  "parkingAssignment": "Assigned parking spots (e.g. \"12 and 13\")",
+  "rentHint": "Rental terms:",
+  "credits": "Accepted credit types"
+ },
+ "propertyFaqs": {
+  "title": "Custom FAQs",
+  "hint": "Questions people usually ask about this property (up to {{max}}). They appear on the listing after the automatic ones. Incomplete rows are not saved.",
+  "question": "Question {{n}}",
+  "answer": "Answer {{n}}",
+  "add": "Add a question",
+  "remove": "Remove question {{n}}"
+ },
+ "propertyOwner": {
+  "label": "Owner (seller client)",
+  "none": "No owner linked",
+  "hint": "Only the team sees this. \"Notify the owner\" uses their name.",
+  "saveFailed": "The property was saved, but it could not be linked to the owner: {{message}}"
+ },
+ "propertyTrash": {
+  "title": "Trash and archive",
+  "back": "Back to Properties",
+  "button": "Trash and archive",
+  "trashHeading": "Trash",
+  "trashHint": "Properties you \"delete\" land here: they disappear from the site and the list but can be restored. Deleting them forever also removes their photos, visits and log.",
+  "trashEmpty": "The trash is empty.",
+  "archiveHeading": "Archived",
+  "archiveHint": "Properties that were archived (by hand or by the rule below): not shown on the site, but they keep their whole history. \"Restore\" brings them back as a draft.",
+  "archiveEmpty": "There are no archived properties.",
+  "deletedAgo": "In the trash",
+  "archivedOn": "Archived on",
+  "days_one": "{{count}} day ago",
+  "days_other": "{{count}} days ago",
+  "today": "today",
+  "restore": "Restore",
+  "deleteForever": "Delete forever",
+  "deleteForeverConfirm": "Delete \"{{title}}\" forever? Its photos, visits and log are removed too and this cannot be undone.",
+  "toTrash": "Move to trash",
+  "toTrashConfirm": "Move this property to the trash? It disappears from the site and can be restored.",
+  "bulkToTrashConfirm_one": "Move {{count}} property to the trash? They can be restored.",
+  "bulkToTrashConfirm_other": "Move {{count}} properties to the trash? They can be restored.",
+  "archive": "Archive",
+  "archived": "Archived",
+  "pin": "Feature on the home page",
+  "unpin": "Remove from featured",
+  "pinned": "Featured",
+  "rule": {
+   "heading": "Automatic archive of sold properties",
+   "hint": "Properties sold more than N days ago are archived automatically (hidden from the site, history kept). Off by default.",
+   "enable": "Archive sold properties automatically",
+   "days": "Days since the sale",
+   "invalidDays": "Between {{min}} and {{max}} days.",
+   "due": "{{count}} would be archived today.",
+   "saved": "Rule saved",
+   "unavailable": "This feature needs the migration 0132 SQL to run first."
+  }
+ },
+ "priceHistory": {
+  "title": "Price history",
+  "chartTitle": "Property price over time",
+  "summary": {
+   "down": "Dropped from {{from}} to {{to}} (−{{percent}}%) over {{count}} price changes.",
+   "up": "Rose from {{from}} to {{to}} (+{{percent}}%) over {{count}} price changes.",
+   "flat": "Ended at {{to}} after {{count}} price changes."
+  }
+ },
+ "englishLabel": {
+  "label": "English name",
+  "placeholder": "If left empty, the built-in translation or the Spanish name is used",
+  "saved": "English name saved"
+ },
+ "photoMeta": {
+  "noSpace": "Space…",
+  "altPlaceholder": "Photo description (optional)",
+  "spaceOf": "Space of photo {{n}}",
+  "altOf": "Description of photo {{n}}",
+  "saveFirst": "Save the property to describe this photo.",
+  "sortBySpace": "Sort photos by space"
+ }
+}

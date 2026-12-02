@@ -12,7 +12,7 @@
 // - Tipo renombrado, o agregado por el admin: el nombre guardado se usa tal cual
 //   en ambos idiomas (con sus acentos — antes se perdían al humanizar la clave).
 import i18n from "../i18n";
-import es from "../i18n/locales/es.json";
+import es from "../i18n/locales/generated/es.core.json";
 import { slugify } from "./format";
 
 // Copia de los textos de fábrica tomada al cargar este módulo, antes de inyectar

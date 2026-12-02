@@ -1,0 +1,4 @@
+{
+  "keep": [],
+  "nota": "Grupos o «grupo.subgrupo» de las traducciones que siempre viajan en la carga inicial aunque el análisis crea que solo los usa el panel (por ejemplo, una llave armada con una variable). Normalmente va vacío."
+}
