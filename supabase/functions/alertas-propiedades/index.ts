@@ -43,6 +43,7 @@ export type Property = {
   operation_type?: string | null;
   tipo_nave?: string | null;
   price: number;
+  price_alert_muted_price?: number | null; // «no avisar» esta baja: solo se avisa si baja de aquí
   area_m2?: number | null;
   bedrooms?: number | null;
   bathrooms?: number | null;
@@ -140,6 +141,8 @@ export function planNotifications({
       const baseline = Math.min(Number(alert.price_at_subscribe ?? Infinity), ...previous);
       const price = Number(p.price);
       if (!(price < baseline)) continue;
+      // El asesor marcó «no avisar» al bajar el precio: solo se avisa una baja posterior a esa.
+      if (p.price_alert_muted_price != null && price >= Number(p.price_alert_muted_price)) continue;
       out.push({
         alert,
         kind: "price",

@@ -107,7 +107,7 @@ export const agendaMethods = {
     return citas.find((c) => c.id === id) || null;
   },
 
-  async addAgendaCita({ id, advisor_id, client_id, titulo, fecha, hora, actividades, lugar, contact_name, contact_phone, contact_email, property_id, prospecto_id, kind }) {
+  async addAgendaCita({ id, advisor_id, client_id, titulo, fecha, hora, actividades, lugar, contact_name, contact_phone, contact_email, property_id, prospecto_id, kind, serie_id }) {
     const citas = readStore(KEYS.agendaCitas, []);
     // Un id que ya existe (reenvío de la cola sin señal) se rechaza igual que Supabase (23505).
     if (id && citas.some((c) => c.id === id)) throw duplicateKeyError();
@@ -128,6 +128,8 @@ export const agendaMethods = {
       prospecto_id: prospecto_id || null,
       // 433: tipo de cita (visita, firma, avalúo, entrega u otro).
       kind: cleanKind(kind) || "visita",
+      // 434: las citas creadas con «Repetir» comparten este id.
+      serie_id: serie_id || null,
       status: "confirmada",
       source: "admin",
       // Toda cita tiene su enlace /visita/<token> (en Supabase es el valor por omisión de la columna).

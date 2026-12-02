@@ -310,3 +310,36 @@ Todo es opcional: lo que se deja vacío no se muestra. Las propiedades existente
 ### Pruebas
 
 - SQL: `31_firmas_con_visto_abierto_y_recordatorios.sql`. Unitarias: `signing` (avance y recordatorios), `documentFreshness`. e2e: `e2e/grupo-c-firmas.spec.js`.
+
+---
+
+## Tanda 12 · Citas en serie y «no avisar» una baja de precio (migración 0142)
+
+### Despliegue
+
+1. Pegar `supabase/pendiente-de-aplicar-0118-en-adelante.sql` en el SQL Editor (o solo la `0142`; es re-ejecutable). Agrega `agenda_citas.serie_id`, `properties.price_alert_muted_price` y actualiza el trigger `set_price_drop`.
+2. Publicar el sitio. Si se publica **antes** que el SQL: crear citas con «Repetir» funciona (se crean todas, pero sueltas, sin «Cita 3 de 8» ni cancelar la serie); marcar «no avisar» guarda el precio y muestra un aviso de que no se pudo silenciar.
+3. **Volver a desplegar la función `alertas-propiedades`** (`supabase functions deploy alertas-propiedades`): es la que respeta el «no avisar». Sin redesplegarla, las alertas de baja se siguen mandando como antes.
+
+### Hecho
+
+| # | Qué cambió |
+|---|---|
+| 434 | **Citas recurrentes**: al crear una cita aparece «Repetir» (cada semana, cada 2 semanas o cada mes, de 2 a 12 veces contando la primera) con una vista previa («Se crearán 4 citas; la última será el …»). Se crea una cita normal por fecha, cada una con su propio enlace `/visita/…`, ligadas por un `serie_id`. Mensual conserva el día del mes (31 → último día del mes si no existe). Se revisan los empalmes de **todas** las fechas antes de guardar. |
+| 434 | En la lista de la Agenda cada cita de una serie dice «Cita 3 de 8» y trae **«Cancelar esta y las siguientes (N)»**, que cancela de un jalón las que siguen confirmadas (con el motivo). Cada cita se sigue moviendo, cerrando o borrando por separado. |
+| — | **«No avisar» una baja de precio**: al bajar el precio de una propiedad, el formulario ofrece «No avisar esta baja a quienes pidieron alerta de precio». Si se marca, no se pide la confirmación de «les llegará un mensaje» y se guarda `price_alert_muted_price` = el precio nuevo: la función de alertas solo avisará si el precio baja **más** que eso. Si el precio sube, se limpia solo (la siguiente baja sí se avisa). El cambio de precio y la etiqueta «Bajó de precio» no se tocan. |
+
+### Decisiones
+
+- Las series **no** son una regla que se expande sola: se crean las citas de una vez (máximo 12). Así cada una puede moverse, cancelarse o quedar «realizada» sin afectar a las demás, y los recordatorios, el calendario suscribible y los enlaces de cada cita funcionan igual que siempre.
+- «Repetir» necesita conexión (si no hay señal se pide guardar la cita sin repetir): la cola sin conexión solo guarda una cita.
+- Editar una cita de una serie cambia solo esa cita (no hay «editar todas»).
+
+### Pendiente
+
+- «Editar esta y las siguientes» (cambiar hora o lugar a toda la serie) y series más largas de 12.
+- Avisar a los clientes de una serie con un solo mensaje (hoy cada cita tiene su enlace).
+
+### Pruebas
+
+- SQL: `32_citas_en_serie_y_no_avisar_baja.sql`. Unitarias: `agendaRecurrence`, `priceAlertMute` (la función de alertas). e2e: `e2e/grupo-c-agenda-serie.spec.js`.

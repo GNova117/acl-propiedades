@@ -2086,7 +2086,9 @@
  },
  "priceAlert": {
   "confirm_one": "Bajas el precio de {{from}} a {{to}}. Una persona pidió que le avisemos si baja de precio: le llegará un mensaje en la próxima hora. ¿Guardar el cambio?",
-  "confirm_other": "Bajas el precio de {{from}} a {{to}}. {{count}} personas pidieron que les avisemos si baja de precio: les llegará un mensaje en la próxima hora. ¿Guardar el cambio?"
+  "confirm_other": "Bajas el precio de {{from}} a {{to}}. {{count}} personas pidieron que les avisemos si baja de precio: les llegará un mensaje en la próxima hora. ¿Guardar el cambio?",
+  "mute": "No avisar esta baja a quienes pidieron alerta de precio",
+  "muteFailed": "El precio quedó guardado, pero no se pudo silenciar el aviso: {{message}}"
  },
  "ownerMessage": {
   "title": "Avisar al dueño",

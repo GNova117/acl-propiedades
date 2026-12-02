@@ -5,6 +5,7 @@ import { db } from "../../lib/dataStore";
 import { useAuth } from "../../context/useAuth.js";
 import { whatsappDigits } from "../../lib/format";
 import { citaToIcs, downloadIcs, mapsUrl } from "../../lib/calendarEvent";
+import { cancellableFromHere, seriesPosition } from "../../lib/agendaRecurrence";
 import { canRegisterVisit, citaContact, citaStatus, citaToVisitPrefill, isFromSite, isOpenRequest, isPending, statusActions, visitLink, visitLinkTextKey } from "../../lib/agendaCitas";
 import { formatIsoDate } from "../../lib/propertyLog";
 import CopyVisitLinkButton from "../../components/CopyVisitLinkButton";
@@ -158,6 +159,22 @@ export default function AdminAgenda() {
   const writeClient = (cita) => {
     const contact = contactOf(cita);
     openWhatsApp(contact.phone, t("agenda.requestText", { name: contact.name.split(/\s+/)[0], title: cita.titulo, when: whenLabel(cita) }));
+  };
+
+  // 434: cancelar de un jalón esta cita y las siguientes de su serie que siguen confirmadas (cada una queda cancelada por separado).
+  const cancelSeries = async (cita) => {
+    const targets = cancellableFromHere(cita, citas);
+    const reason = await promptDialog(t("agenda.repeat.cancelPrompt", { count: targets.length }));
+    if (reason === null) return;
+    setBusyId(cita.id);
+    try {
+      for (const target of targets) await db.setAgendaCitaStatus(target.id, "cancelada", { reason });
+      notify(t("agenda.repeat.cancelled", { count: targets.length }));
+    } catch (err) {
+      notify(err.message || t("agenda.statusError"));
+    }
+    setBusyId(null);
+    load();
   };
 
   // Cerrar una cita (realizada / no asistió), cancelarla o reactivarla. Al cancelar
@@ -366,6 +383,11 @@ export default function AdminAgenda() {
                           </span>
                         )}
                         {cita.reschedule_count > 0 && <span className="agenda-chip">{t("agenda.rescheduled", { count: cita.reschedule_count })}</span>}
+                        {seriesPosition(cita, citas) && (
+                          <span className="agenda-chip agenda-chip--series" data-testid="series-chip">
+                            {t("agenda.repeat.position", seriesPosition(cita, citas))}
+                          </span>
+                        )}
                       </div>
                       {open && <div className="form-hint">{t("agenda.requestHint")}</div>}
                       {status === "cancelada" && cita.cancelled_by && (
@@ -481,6 +503,11 @@ export default function AdminAgenda() {
                           {t(`agenda.statusActions.${next}`)}
                         </button>
                       ))}
+                      {cancellableFromHere(cita, citas).length > 1 && (
+                        <button type="button" className="btn btn-outline btn-sm agenda-action--cancel" disabled={busyId === cita.id} onClick={() => cancelSeries(cita)}>
+                          {t("agenda.repeat.cancelFromHere", { count: cancellableFromHere(cita, citas).length })}
+                        </button>
+                      )}
                       <button type="button" className="btn btn-danger btn-sm" onClick={() => handleDelete(cita.id)}>
                         {t("common.delete")}
                       </button>

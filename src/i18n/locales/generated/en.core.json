@@ -2647,6 +2647,26 @@
   "travelWarning": {
    "before": "You have \"{{title}}\" right before, with {{gap}} min between them; getting to another area takes about {{need}} min. Save anyway?",
    "after": "You have \"{{title}}\" right after, with {{gap}} min between them; getting to another area takes about {{need}} min. Save anyway?"
+  },
+  "repeat": {
+   "label": "Repeat",
+   "frequency": "Every",
+   "none": "Does not repeat",
+   "weekly": "Week",
+   "biweekly": "2 weeks",
+   "monthly": "Month",
+   "count": "Times (including the first)",
+   "preview": "{{count}} appointments will be created; the last one on {{last}}.",
+   "needsConnection": "Repeating an appointment needs a connection. Save it without repeating or wait for signal.",
+   "created": "{{count}} appointments created.",
+   "partial": "{{made}} of {{total}} appointments were created; the next one failed. {{message}}",
+   "position": "Appointment {{index}} of {{total}}",
+   "cancelFromHere_one": "Cancel this series",
+   "cancelFromHere_other": "Cancel this and the following ({{count}})",
+   "cancelPrompt_one": "This appointment will be cancelled. Reason (optional):",
+   "cancelPrompt_other": "{{count}} appointments will be cancelled (this one and the following in the series). Reason (optional):",
+   "cancelled_one": "1 appointment cancelled.",
+   "cancelled_other": "{{count}} appointments cancelled."
   }
  },
  "selection": {

@@ -2086,7 +2086,9 @@
  },
  "priceAlert": {
   "confirm_one": "You are lowering the price from {{from}} to {{to}}. One person asked to be told if the price drops: they will get a message within the hour. Save the change?",
-  "confirm_other": "You are lowering the price from {{from}} to {{to}}. {{count}} people asked to be told if the price drops: they will get a message within the hour. Save the change?"
+  "confirm_other": "You are lowering the price from {{from}} to {{to}}. {{count}} people asked to be told if the price drops: they will get a message within the hour. Save the change?",
+  "mute": "Don't notify people who asked for a price alert about this drop",
+  "muteFailed": "The price was saved, but the alert could not be muted: {{message}}"
  },
  "ownerMessage": {
   "title": "Update the owner",

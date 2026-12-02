@@ -305,6 +305,11 @@ export const propertiesMethods = {
   async setPropertyFeatured(id, featured) {
     return this._patchProperty(id, { featured_at: featured ? new Date().toISOString() : null });
   },
+  // «No avisar» esta baja de precio a quienes pidieron alerta: solo se les avisará si el precio baja más (migración 0142).
+  // Sin el SQL el error se muestra: la baja ya está guardada, solo no se pudo silenciar.
+  async mutePriceAlerts(id, price) {
+    return this._patchProperty(id, { price_alert_muted_price: Number(price) });
+  },
   async _patchProperty(id, patch) {
     const { data, error } = await supabase.from("properties").update(patch).eq("id", id).select().single();
     if (error) throw error;

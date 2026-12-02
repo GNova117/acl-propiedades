@@ -506,3 +506,18 @@
 .agenda-calendar__chip[class*="agenda-calendar__chip--"] {
   border-left: 3px solid var(--kind-color);
 }
+
+/* 434: la cita forma parte de una serie («Cita 3 de 8»). */
+.agenda-chip--series {
+  background: var(--color-surface-2, #eef1f4);
+  color: var(--color-text);
+}
+.agenda-repeat {
+  border: 0;
+  padding: 0;
+  margin: 0 0 1rem;
+}
+.agenda-repeat legend {
+  font-weight: 600;
+  margin-bottom: 0.35rem;
+}

@@ -1,5 +1,5 @@
 -- ─────────────────────────────────────────────
--- SQL PENDIENTE DE APLICAR en Supabase — migraciones 0118 a 0141 (24 archivos), todo junto.
+-- SQL PENDIENTE DE APLICAR en Supabase — migraciones 0118 a 0142 (25 archivos), todo junto.
 -- Pégalo COMPLETO en el SQL Editor y ejecútalo UNA vez. Cada bloque es re-ejecutable y van en orden: lo que ya exista se respeta.
 -- Al final anota las migraciones como aplicadas y devuelve la cuenta. Se genera con `npm run sql:pendiente`; no lo edites a mano.
 -- ─────────────────────────────────────────────
@@ -2035,6 +2035,42 @@ revoke execute on function signing_open(text, text) from public;
 grant execute on function signing_info(text) to anon, authenticated;
 grant execute on function signing_open(text, text) to anon, authenticated;
 
+-- ─────────────────────────────────────────────
+-- Citas en serie y «no avisar» una baja de precio (2026-12-02)
+-- Auditoría 434 y «no avisar al bajar el precio».
+-- · `agenda_citas.serie_id`: las citas creadas con «Repetir» (cada semana, cada 2 semanas, cada mes) comparten este id, para ver
+--   «cita 3 de 8» y cancelar esta y las siguientes de un jalón. Cada cita sigue siendo una cita normal e independiente (se mueve, se
+--   cierra o se borra sola). Las citas que ya existían quedan sin serie.
+-- · `properties.price_alert_muted_price`: al bajar el precio y marcar «no avisar», se guarda aquí el precio nuevo; la función de alertas
+--   no avisa mientras el precio no baje de ahí. Si el precio sube, se limpia solo (la siguiente baja sí se avisa).
+-- (bloque re-ejecutable: puede copiarse y pegarse solo en el SQL Editor)
+-- ─────────────────────────────────────────────
+
+alter table agenda_citas add column if not exists serie_id uuid;
+create index if not exists idx_agenda_citas_serie on agenda_citas(serie_id) where serie_id is not null;
+
+alter table properties add column if not exists price_alert_muted_price numeric;
+alter table properties drop constraint if exists properties_price_alert_muted_price_check;
+alter table properties add constraint properties_price_alert_muted_price_check check (price_alert_muted_price is null or price_alert_muted_price >= 0);
+
+-- Mismo trigger de la rebaja (0097) y, además, al subir el precio se borra el «no avisar».
+create or replace function set_price_drop() returns trigger
+language plpgsql
+as $$
+begin
+  if new.price is distinct from old.price then
+    if new.price < old.price then
+      new.previous_price := old.price;
+    else
+      new.previous_price := null;
+      new.price_alert_muted_price := null;
+    end if;
+    new.price_changed_at := now();
+  end if;
+  return new;
+end;
+$$;
+
 -- ── Anotar como aplicadas (para llevar la cuenta con `npm run db:migrate`) ──
 create schema if not exists supabase_migrations;
 create table if not exists supabase_migrations.schema_migrations (version text primary key, statements text[], name text);
@@ -2062,8 +2098,9 @@ insert into supabase_migrations.schema_migrations (version, name) values
   ('0138', 'prospectos_con_tipo_de_credito_monto_preaprobado_urgencia_y'),
   ('0139', 'mensajes_con_spam_y_bloqueo_plantillas_editables_y_novedades'),
   ('0140', 'ventas_con_fuente_y_precio_de_cierre'),
-  ('0141', 'firmas_con_visto_abierto_y_recordatorios')
+  ('0141', 'firmas_con_visto_abierto_y_recordatorios'),
+  ('0142', 'citas_en_serie_y_no_avisar_la_baja_de_precio')
 on conflict (version) do nothing;
 
--- Comprobación: debe devolver 0141 (la última versión anotada).
+-- Comprobación: debe devolver 0142 (la última versión anotada).
 select max(version) as ultima_migracion_anotada from supabase_migrations.schema_migrations;

@@ -4,7 +4,7 @@ import { supabase } from "../../supabaseClient";
 import { generateReportToken, REPORT_TOKEN_PATTERN, reportLinkExpiry } from "../../visitReport";
 import { CITA_STATUSES } from "../../agendaCitas";
 import { BOOKING_TOKEN_PATTERN, DEFAULT_VISIT_SETTINGS, hhmm, normalizeVisitSchedule } from "../../visitSlots";
-import { fetchAll, isMissingTable, sanitizeFileName } from "./shared.js";
+import { fetchAll, isMissingColumn, isMissingTable, sanitizeFileName } from "./shared.js";
 import { cleanKind } from "../../citaKinds";
 
 export const agendaMethods = {
@@ -141,7 +141,7 @@ export const agendaMethods = {
   // `contact_*`: datos de quien no es un cliente registrado (para mandarle el enlace de la cita). Como `lugar`,
   // solo se mandan si se capturaron. La cita trae su `booking_token` por omisión (ver "fase 8" en schema.sql).
   // `id` (opcional): lo pone quien guarda sin señal (cola de offlineQueue.js) para que un reenvío no duplique la cita.
-  async addAgendaCita({ id, advisor_id, client_id, titulo, fecha, hora, actividades, lugar, contact_name, contact_phone, contact_email, property_id, prospecto_id, kind }) {
+  async addAgendaCita({ id, advisor_id, client_id, titulo, fecha, hora, actividades, lugar, contact_name, contact_phone, contact_email, property_id, prospecto_id, kind, serie_id }) {
     const payload = {
       ...(id ? { id } : {}),
       advisor_id,
@@ -163,9 +163,13 @@ export const agendaMethods = {
       // de que la columna `kind` ya exista.
       ...(cleanKind(kind) && cleanKind(kind) !== "visita" ? { kind: cleanKind(kind) } : {}),
     };
-    const { data, error } = await supabase.from("agenda_citas").insert(payload).select().single();
-    if (error) throw error;
-    return data;
+    // 434: las citas de una serie («Repetir») comparten serie_id. Si la base aún no tiene la columna (migración 0142), la cita se
+    // guarda igual, solo que suelta.
+    const withSerie = serie_id ? { ...payload, serie_id } : payload;
+    let res = await supabase.from("agenda_citas").insert(withSerie).select().single();
+    if (res.error && serie_id && isMissingColumn(res.error)) res = await supabase.from("agenda_citas").insert(payload).select().single();
+    if (res.error) throw res.error;
+    return res.data;
   },
 
   async getAgendaCitaById(id) {

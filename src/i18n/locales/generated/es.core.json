@@ -2647,6 +2647,26 @@
   "travelWarning": {
    "before": "Antes tienes «{{title}}» y entre una y otra hay {{gap}} min; trasladarte a otra zona toma unos {{need}} min. ¿Guardar de todos modos?",
    "after": "Después tienes «{{title}}» y entre una y otra hay {{gap}} min; trasladarte a otra zona toma unos {{need}} min. ¿Guardar de todos modos?"
+  },
+  "repeat": {
+   "label": "Repetir",
+   "frequency": "Cada",
+   "none": "No se repite",
+   "weekly": "Semana",
+   "biweekly": "2 semanas",
+   "monthly": "Mes",
+   "count": "Veces (con la primera)",
+   "preview": "Se crearán {{count}} citas; la última será el {{last}}.",
+   "needsConnection": "Repetir una cita necesita conexión. Guárdala sin repetir o espera a tener señal.",
+   "created": "Se crearon {{count}} citas.",
+   "partial": "Se crearon {{made}} de {{total}} citas; falló la siguiente. {{message}}",
+   "position": "Cita {{index}} de {{total}}",
+   "cancelFromHere_one": "Cancelar esta serie",
+   "cancelFromHere_other": "Cancelar esta y las siguientes ({{count}})",
+   "cancelPrompt_one": "Se cancelará esta cita. Motivo (opcional):",
+   "cancelPrompt_other": "Se cancelarán {{count}} citas (esta y las siguientes de la serie). Motivo (opcional):",
+   "cancelled_one": "Se canceló 1 cita.",
+   "cancelled_other": "Se cancelaron {{count}} citas."
   }
  },
  "selection": {

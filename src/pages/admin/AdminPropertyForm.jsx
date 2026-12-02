@@ -166,6 +166,7 @@ export default function AdminPropertyForm({
   const { hasSection } = useAuth();
   // 459: al guardar una propiedad que pasó a «vendida» se piden los datos de la venta antes de salir.
   const [saleFor, setSaleFor] = useState(null);
+  const [muteAlerts, setMuteAlerts] = useState(false); // «no avisar» esta baja a quienes pidieron alerta de precio (0142)
   const [propertyTypes, setPropertyTypes] = useState([]);
   const [amenitiesCatalog, setAmenitiesCatalog] = useState([]);
   const [propertyCode, setPropertyCode] = useState("");
@@ -326,7 +327,9 @@ export default function AdminPropertyForm({
     if (titleWarning && !(await confirmDialog(t(`propertyForm.titleWarning.${titleWarning}`)))) return;
     if (priceWarning && !(await confirmDialog(t(`propertyForm.priceWarning.${priceWarning}`, { price: formatMXN(form.price) })))) return;
     // 458: si baja el precio, se dice a cuántas personas con alerta de baja les va a llegar el aviso (lo manda el servidor) y se confirma.
-    if (isEdit && hasSection("prospectos") && Number(form.price) < Number(baselineRef.current.price)) {
+    const priceDropped = isEdit && Number(form.price) < Number(baselineRef.current.price);
+    const muting = priceDropped && muteAlerts;
+    if (isEdit && hasSection("prospectos") && priceDropped && !muting) {
       try {
         const notice = priceAlertNotice({ oldPrice: baselineRef.current.price, newPrice: form.price, alerts: await db.getAlerts(), propertyId: id });
         if (notice.drop && notice.count > 0) {
@@ -351,6 +354,14 @@ export default function AdminPropertyForm({
         tour360Files: newTour360Files,
       };
       const saved = isEdit ? await db.updateProperty(id, payload) : await db.addProperty(payload);
+      // «No avisar»: va aparte del guardado; si falla (p. ej. sin correr el SQL), el precio ya quedó guardado y se dice.
+      if (muting) {
+        try {
+          await db.mutePriceAlerts(id, form.price);
+        } catch (muteErr) {
+          notify(t("priceAlert.muteFailed", { message: muteErr.message || "" }));
+        }
+      }
       // El plano va aparte (setPropertyFloorPlan): si falla, la propiedad ya quedó guardada.
       const planChanged = floorPlanFile || (floorPlanRemoved && floorPlanUrl);
       if (planChanged) {
@@ -488,6 +499,12 @@ export default function AdminPropertyForm({
               <label htmlFor="p-price">{t("propertyForm.priceMxn")}</label>
               <input id="p-price" type="number" min="0" value={form.price} onChange={handleChange("price")} />
               {errors.price && <span className="form-error">{errors.price}</span>}
+              {isEdit && hasSection("prospectos") && Number(form.price) > 0 && Number(form.price) < Number(baselineRef.current.price) && (
+                <label className="form-field--check" htmlFor="p-mute-alerts" data-testid="mute-price-alerts">
+                  <input id="p-mute-alerts" type="checkbox" checked={muteAlerts} onChange={(e) => setMuteAlerts(e.target.checked)} />
+                  {t("priceAlert.mute")}
+                </label>
+              )}
             </div>
             <div className="form-field">
               <label htmlFor="p-area">{t("calculator.area")}</label>
