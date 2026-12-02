@@ -63,6 +63,7 @@ export const KEYS = {
   blockedContacts: "acl_local_blocked_contacts",
   messageTemplates: "acl_local_message_templates",
   siteUpdatesSeen: "acl_local_site_updates_seen",
+  siteSettings: "acl_local_site_settings",
   blogPosts: "acl_local_blog_posts",
   clientPortalTokens: "acl_local_client_portal_tokens",
   clientIntakeLinks: "acl_local_client_intake_links",

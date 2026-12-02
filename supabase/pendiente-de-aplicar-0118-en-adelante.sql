@@ -1,5 +1,5 @@
 -- ─────────────────────────────────────────────
--- SQL PENDIENTE DE APLICAR en Supabase — migraciones 0118 a 0142 (25 archivos), todo junto.
+-- SQL PENDIENTE DE APLICAR en Supabase — migraciones 0118 a 0144 (27 archivos), todo junto.
 -- Pégalo COMPLETO en el SQL Editor y ejecútalo UNA vez. Cada bloque es re-ejecutable y van en orden: lo que ya exista se respeta.
 -- Al final anota las migraciones como aplicadas y devuelve la cuenta. Se genera con `npm run sql:pendiente`; no lo edites a mano.
 -- ─────────────────────────────────────────────
@@ -2071,6 +2071,176 @@ begin
 end;
 $$;
 
+-- ─────────────────────────────────────────────
+-- Ajustes del sitio, con el interruptor de temporada (2026-12-02)
+-- Auditoría 453 (y base de 456–457).
+-- · `site_settings`: ajustes públicos del sitio en pares clave → valor. Hoy trae uno: `season` (decoraciones de temporada), con
+--   modo «auto» (por la fecha, como siempre), «off» (apagadas) o el id de una temporada para dejarla puesta.
+-- · Cualquiera puede leerlos (el sitio los necesita para pintarse); solo escribe quien tenga el apartado `sitio`
+--   (se le da al rol Administrador; a los demás se les activa en Roles y accesos).
+-- Sin correr esto el sitio sigue igual: las decoraciones salen por la fecha, y `?temporada=` en la URL sigue funcionando.
+-- (bloque re-ejecutable: puede copiarse y pegarse solo en el SQL Editor)
+-- ─────────────────────────────────────────────
+
+create table if not exists site_settings (
+  key text primary key check (key ~ '^[a-z_]{1,40}$'),
+  value jsonb not null default '{}'::jsonb,
+  updated_at timestamptz not null default now(),
+  updated_by text
+);
+
+-- La temporada, si se guarda, es «auto», «off» o un id con letras minúsculas, números y guiones.
+alter table site_settings drop constraint if exists site_settings_season_check;
+alter table site_settings add constraint site_settings_season_check
+  check (key <> 'season' or (value ->> 'mode') ~ '^(auto|off|[a-z0-9-]{1,40})$');
+
+alter table site_settings enable row level security;
+
+drop policy if exists "Todos ven los ajustes del sitio" on site_settings;
+create policy "Todos ven los ajustes del sitio" on site_settings for select using (true);
+
+drop policy if exists "Personal con sitio crea ajustes" on site_settings;
+create policy "Personal con sitio crea ajustes" on site_settings for insert with check (has_admin_section('sitio'));
+
+drop policy if exists "Personal con sitio edita ajustes" on site_settings;
+create policy "Personal con sitio edita ajustes" on site_settings for update
+  using (has_admin_section('sitio')) with check (has_admin_section('sitio'));
+
+drop policy if exists "Personal con sitio borra ajustes" on site_settings;
+create policy "Personal con sitio borra ajustes" on site_settings for delete using (has_admin_section('sitio'));
+
+grant select on site_settings to anon, authenticated;
+grant insert, update, delete on site_settings to authenticated;
+
+do $$
+begin
+  if to_regprocedure('public.audit_row_change()') is not null then
+    drop trigger if exists trg_audit_row_change on site_settings;
+    create trigger trg_audit_row_change after insert or update or delete on site_settings
+      for each row execute function audit_row_change();
+  end if;
+end;
+$$;
+
+update admin_roles
+set sections = array_append(sections, 'sitio')
+where slug = 'admin' and not ('sitio' = any(sections));
+
+-- ─────────────────────────────────────────────
+-- «Avísame si se libera» en una propiedad apartada (2026-12-02)
+-- Auditoría 387. Una propiedad apartada ya no ofrecía ninguna alerta (la de precio solo aplica a disponibles): ahora la ficha
+-- ofrece «Avísame si se libera» y, en cuanto la propiedad vuelve a estar disponible, la función de alertas manda un solo aviso.
+-- · property_alerts.kind acepta 'available' (necesita la propiedad; no lleva precio).
+-- · alert_subscribe acepta 'available' solo para propiedades apartadas y activas.
+-- (bloque re-ejecutable: puede copiarse y pegarse solo en el SQL Editor)
+-- ─────────────────────────────────────────────
+
+do $$
+declare con record;
+begin
+  for con in
+    select c.conname from pg_constraint c
+    where c.conrelid = 'public.property_alerts'::regclass and c.contype = 'c' and pg_get_constraintdef(c.oid) ilike '%kind%' and pg_get_constraintdef(c.oid) ilike '%search%'
+      and pg_get_constraintdef(c.oid) not ilike '%property_id%'
+  loop
+    execute format('alter table property_alerts drop constraint %I', con.conname);
+  end loop;
+end;
+$$;
+alter table property_alerts drop constraint if exists property_alerts_kind_check;
+alter table property_alerts add constraint property_alerts_kind_check check (kind in ('search', 'price', 'available'));
+alter table property_alerts drop constraint if exists property_alerts_available_needs_property;
+alter table property_alerts add constraint property_alerts_available_needs_property check (kind <> 'available' or property_id is not null);
+
+create or replace function alert_subscribe(
+  p_kind text, p_name text, p_phone text, p_criteria jsonb, p_property_id uuid,
+  p_contact_method text default 'whatsapp', p_email text default null
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  digits text := regexp_replace(coalesce(p_phone, ''), '\D', '', 'g');
+  v_phone text;
+  v_email text;
+  v_method text := coalesce(p_contact_method, 'whatsapp');
+  p properties;
+  crit jsonb := coalesce(p_criteria, '{}'::jsonb);
+  existing uuid;
+begin
+  if p_kind not in ('search', 'price', 'available') then
+    return jsonb_build_object('error', 'bad_kind');
+  end if;
+  if v_method not in ('whatsapp', 'email') then
+    return jsonb_build_object('error', 'bad_contact_method');
+  end if;
+  if coalesce(trim(p_name), '') = '' or length(p_name) > 80 then
+    return jsonb_build_object('error', 'name_required');
+  end if;
+
+  if v_method = 'whatsapp' then
+    if length(digits) = 10 then
+      v_phone := '52' || digits;
+    elsif length(digits) = 12 and left(digits, 2) = '52' then
+      v_phone := digits;
+    elsif length(digits) = 13 and left(digits, 3) = '521' then
+      v_phone := '52' || right(digits, 10);
+    else
+      return jsonb_build_object('error', 'bad_phone');
+    end if;
+  else
+    v_email := lower(trim(coalesce(p_email, '')));
+    if v_email !~ '^[^\s@]+@[^\s@]+\.[^\s@]+$' or length(v_email) > 180 then
+      return jsonb_build_object('error', 'bad_email');
+    end if;
+  end if;
+
+  if jsonb_typeof(crit) <> 'object' or length(crit::text) > 1500 then
+    return jsonb_build_object('error', 'bad_criteria');
+  end if;
+
+  if p_kind in ('price', 'available') then
+    -- 'price': solo de una propiedad disponible. 'available' («avísame si se libera», 387): solo de una apartada.
+    select * into p from properties
+      where id = p_property_id and active and status = (case when p_kind = 'price' then 'disponible' else 'apartada' end);
+    if not found then
+      return jsonb_build_object('error', 'property_unavailable');
+    end if;
+    crit := '{}'::jsonb;
+    select id into existing from property_alerts
+      where active and kind = p_kind and contact_method = v_method
+        and (case when v_method = 'whatsapp' then phone = v_phone else email = v_email end)
+        and property_id = p.id limit 1;
+  else
+    select id into existing from property_alerts
+      where active and kind = 'search' and contact_method = v_method
+        and (case when v_method = 'whatsapp' then phone = v_phone else email = v_email end)
+        and criteria = crit limit 1;
+  end if;
+
+  if existing is not null then
+    return jsonb_build_object('ok', true, 'duplicate', true);
+  end if;
+
+  if (
+    select count(*) from property_alerts
+    where active and contact_method = v_method
+      and (case when v_method = 'whatsapp' then phone = v_phone else email = v_email end)
+  ) >= 5 then
+    return jsonb_build_object('error', 'limit');
+  end if;
+
+  insert into property_alerts (kind, name, phone, email, contact_method, criteria, property_id, price_at_subscribe)
+  values (p_kind, trim(p_name), v_phone, v_email, v_method, crit, case when p_kind in ('price', 'available') then p.id end, case when p_kind = 'price' then p.price end);
+  return jsonb_build_object('ok', true);
+end;
+$$;
+
+revoke execute on function alert_subscribe(text, text, text, jsonb, uuid, text, text) from public;
+grant execute on function alert_subscribe(text, text, text, jsonb, uuid, text, text) to anon, authenticated;
+
 -- ── Anotar como aplicadas (para llevar la cuenta con `npm run db:migrate`) ──
 create schema if not exists supabase_migrations;
 create table if not exists supabase_migrations.schema_migrations (version text primary key, statements text[], name text);
@@ -2099,8 +2269,10 @@ insert into supabase_migrations.schema_migrations (version, name) values
   ('0139', 'mensajes_con_spam_y_bloqueo_plantillas_editables_y_novedades'),
   ('0140', 'ventas_con_fuente_y_precio_de_cierre'),
   ('0141', 'firmas_con_visto_abierto_y_recordatorios'),
-  ('0142', 'citas_en_serie_y_no_avisar_la_baja_de_precio')
+  ('0142', 'citas_en_serie_y_no_avisar_la_baja_de_precio'),
+  ('0143', 'ajustes_del_sitio_con_interruptor_de_temporada'),
+  ('0144', 'avisame_si_se_libera_una_propiedad_apartada')
 on conflict (version) do nothing;
 
--- Comprobación: debe devolver 0142 (la última versión anotada).
+-- Comprobación: debe devolver 0144 (la última versión anotada).
 select max(version) as ultima_migracion_anotada from supabase_migrations.schema_migrations;

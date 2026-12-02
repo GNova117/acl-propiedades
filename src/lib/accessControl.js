@@ -30,6 +30,7 @@ export const SECTION_KEYS = [
   "blog",
   "novedades",
   "membrete",
+  "sitio",
   "arco",
 ];
 

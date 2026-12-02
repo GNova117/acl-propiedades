@@ -1,6 +1,7 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import SeasonalShape from "./SeasonalShape";
 import { getActiveSeason } from "../lib/seasons";
+import { useSeasonMode } from "../lib/useSeasonMode";
 import "./SeasonalParticles.css";
 
 // Lluvia breve de la temporada activa (confeti, pétalos, murciélagos...):
@@ -50,10 +51,16 @@ function prefersReducedMotion() {
 }
 
 export default function SeasonalParticles() {
-  const [particles] = useState(() => {
-    const season = getActiveSeason();
-    return season?.particles && !prefersReducedMotion() ? buildParticles(season) : [];
-  });
+  // La lluvia espera al ajuste del panel (453) para no empezar si ya la apagaron; se arma una sola vez por visita.
+  const { mode, settled } = useSeasonMode();
+  const [particles, setParticles] = useState([]);
+  const built = useRef(false);
+  useEffect(() => {
+    if (!settled || built.current) return;
+    built.current = true;
+    const season = getActiveSeason(new Date(), mode);
+    if (season?.particles && !prefersReducedMotion()) setParticles(buildParticles(season));
+  }, [settled, mode]);
   const [done, setDone] = useState(false);
 
   useEffect(() => {

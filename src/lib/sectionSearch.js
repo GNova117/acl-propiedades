@@ -41,6 +41,7 @@ export const KEYWORDS = {
   "/admin/reporte-mensual": "mes mensual resumen reporte ventas cierres monthly report",
   "/admin/comisiones": "utilidad liquidacion pagos comisiones ganancias asesores commissions payouts",
   "/admin/actividad": "bitacora quien cambio historial registro de cambios auditoria activity log audit",
+  "/admin/sitio": "ajustes sitio temporada decoraciones navidad halloween guirnalda apagar configuracion site settings season decorations",
   "/admin/arco": "arco privacidad datos personales borrar eliminar cancelar acceso solicitud derechos erase delete privacy personal data request",
   "/admin/errores": "fallas problemas errores del sitio monitoreo bugs errors",
   "/admin/novedades": "noticias novedades avisos anuncios cambios del sistema news updates",

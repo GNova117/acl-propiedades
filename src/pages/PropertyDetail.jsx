@@ -632,6 +632,12 @@ export default function PropertyDetail() {
 
             {property.status === "disponible" ? (
               <AlertSignupCard mode="price" property={property} />
+            ) : property.status === "apartada" ? (
+              // 387: una apartada puede liberarse; se ofrece avisar (y, aparte, ver algo parecido).
+              <>
+                <AlertSignupCard mode="available" property={property} />
+                <AlertSignupCard mode="search" variant="similar" criteria={buildSimilarCriteria(property)} />
+              </>
             ) : (
               <AlertSignupCard mode="search" variant="similar" criteria={buildSimilarCriteria(property)} />
             )}

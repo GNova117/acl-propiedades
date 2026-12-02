@@ -1150,7 +1150,8 @@
       "prospectos": "Prospects",
       "blog": "Blog",
       "arco": "ARCO rights (look up and erase a person's data)",
-      "membrete": "Letterhead template (PDF with logo)"
+      "membrete": "Letterhead template (PDF with logo)",
+      "sitio": "Site settings (season)"
     },
     "rolesTitle": "Roles",
     "newRole": "New role",
@@ -3270,7 +3271,15 @@
       "priceThen": "When subscribed",
       "priceNow": "Now",
       "confirmDelete": "Delete this alert?",
-      "empty": "There are no alerts yet."
+      "empty": "There are no alerts yet.",
+      "kind_available": "If it frees up",
+      "availableNow": "Now: {{status}}"
+    },
+    "available": {
+      "title": "Notify me if it frees up",
+      "subtitle": "This property is on hold. Leave your details and we'll let you know if it becomes available again.",
+      "submit": "Notify me if it frees up",
+      "success": "Done! We'll write to you by {{channel}} if this property frees up."
     }
   },
   "installApp": {
@@ -5885,5 +5894,33 @@
     "stale": "is {{days}} days old: time to ask for a new one",
     "soon": "is {{days}} days old: about to reach 3 months",
     "hint": "Banks, notaries and Infonavit ask for recent proofs (3 months at most). Ask again from the portal link."
+  },
+  "siteSettings": {
+    "navTitle": "Site settings",
+    "title": "Site settings",
+    "subtitle": "What you change here shows on the public site without waiting for a deploy.",
+    "season": {
+      "title": "Seasonal decorations",
+      "hint": "The garland under the menu, the greeting and the short shower of shapes (confetti, flowers, bats…).",
+      "auto": "Automatic, by date",
+      "autoNow": "Today the site shows: {{name}}.",
+      "autoNone": "No season is on today: the site looks normal.",
+      "off": "Off",
+      "offHint": "The site always looks plain, even near a holiday.",
+      "pin": "Keep one season on",
+      "pinWhich": "Season to keep on",
+      "saved": "Done: the site now uses this setting.",
+      "previewHint": "To preview a season without changing the setting, open the site with ?temporada=halloween (or ?temporada=ninguna) at the end of the address; that preview only applies in your own browser."
+    },
+    "seasonNames": {
+      "anio-nuevo": "New Year",
+      "san-valentin": "Valentine's Day",
+      "dia-de-las-madres": "Mother's Day",
+      "dia-del-padre": "Father's Day",
+      "fiestas-patrias": "Mexican Independence",
+      "halloween": "Halloween",
+      "dia-de-muertos": "Day of the Dead",
+      "navidad": "Christmas"
+    }
   }
 }

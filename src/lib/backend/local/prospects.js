@@ -47,7 +47,7 @@ export const prospectsMethods = {
 
   // Alertas de propiedades (modo demo): mismas reglas que alert_subscribe en la base.
   async subscribeAlert({ kind, name, phone, contactMethod, email, criteria, propertyId }) {
-    if (!["search", "price"].includes(kind)) return { error: "bad_kind" };
+    if (!["search", "price", "available"].includes(kind)) return { error: "bad_kind" };
     const method = contactMethod === "email" ? "email" : "whatsapp";
     if (!String(name || "").trim() || String(name).length > 80) return { error: "name_required" };
 
@@ -67,13 +67,14 @@ export const prospectsMethods = {
     if (!crit || JSON.stringify(crit).length > 1500) return { error: "bad_criteria" };
 
     let property = null;
-    if (kind === "price") {
+    if (kind === "price" || kind === "available") {
       property = await this.getPropertyById(propertyId);
-      if (!property || property.active === false || property.status !== "disponible") return { error: "property_unavailable" };
+      // «Avísame si baja» es de una disponible; «avísame si se libera» (387), de una apartada.
+      if (!property || property.active === false || property.status !== (kind === "price" ? "disponible" : "apartada")) return { error: "property_unavailable" };
     }
     const items = readStore(KEYS.alerts, []);
     const sameContact = (a) => (method === "whatsapp" ? a.phone === normalized : a.email === normalizedEmail);
-    const same = (a) => a.active && a.contact_method === method && sameContact(a) && a.kind === kind && (kind === "price" ? a.property_id === propertyId : JSON.stringify(a.criteria) === JSON.stringify(crit));
+    const same = (a) => a.active && a.contact_method === method && sameContact(a) && a.kind === kind && (kind !== "search" ? a.property_id === propertyId : JSON.stringify(a.criteria) === JSON.stringify(crit));
     if (items.some(same)) return { ok: true, duplicate: true };
     if (items.filter((a) => a.active && a.contact_method === method && sameContact(a)).length >= 5) return { error: "limit" };
     items.push({
@@ -83,8 +84,8 @@ export const prospectsMethods = {
       phone: normalized,
       email: normalizedEmail,
       contact_method: method,
-      criteria: kind === "price" ? {} : crit,
-      property_id: kind === "price" ? propertyId : null,
+      criteria: kind !== "search" ? {} : crit,
+      property_id: kind !== "search" ? propertyId : null,
       price_at_subscribe: kind === "price" ? Number(property.price) : null,
       active: true,
       unsubscribe_token: Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, "0")).join(""),

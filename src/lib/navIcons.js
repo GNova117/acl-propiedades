@@ -44,6 +44,7 @@ export const ICON_BY_PATH = {
   "/admin/respaldo": "box",
   "/admin/errores": "clipboard",
   "/admin/arco": "shield",
+  "/admin/sitio": "today",
 };
 
 export const ICON_BY_GROUP = { propiedades: "home", clientes: "briefcase", herramientas: "calculator", obra: "hammer", oficina: "calendar", sitio: "megaphone" };

@@ -290,6 +290,21 @@ export const contentMethods = {
     if (error) throw error;
   },
 
+  // 453: ajustes públicos del sitio (site_settings). Lectura abierta; sin la tabla (migración 0143) o sin red devuelve null y el
+  // sitio se queda con sus valores de siempre.
+  async getSiteSetting(key) {
+    const { data, error } = await supabase.from("site_settings").select("value").eq("key", key).maybeSingle();
+    if (error) return null;
+    return data?.value ?? null;
+  },
+
+  async saveSiteSetting(key, value) {
+    const { data: sessionData } = await supabase.auth.getSession();
+    const updated_by = sessionData?.session?.user?.email || null;
+    const { error } = await supabase.from("site_settings").upsert({ key, value, updated_at: new Date().toISOString(), updated_by }, { onConflict: "key" });
+    if (error) throw error;
+  },
+
   // 471: hasta cuándo leyó esta persona las Novedades (null si nunca).
   async getSiteUpdatesSeen() {
     const { data: sessionData } = await supabase.auth.getSession();

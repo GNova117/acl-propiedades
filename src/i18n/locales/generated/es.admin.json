@@ -81,7 +81,8 @@
    "prospectos": "Prospectos",
    "blog": "Blog",
    "arco": "Derechos ARCO (consultar y borrar datos de una persona)",
-   "membrete": "Plantilla membretada (PDF con logotipo)"
+   "membrete": "Plantilla membretada (PDF con logotipo)",
+   "sitio": "Ajustes del sitio (temporada)"
   },
   "rolesTitle": "Roles",
   "newRole": "Nuevo rol",
@@ -2422,5 +2423,33 @@
   "stale": "tiene {{days}} días: ya conviene pedirlo de nuevo",
   "soon": "tiene {{days}} días: está por cumplir 3 meses",
   "hint": "Bancos, notarías y el Infonavit piden comprobantes recientes (máximo 3 meses). Pídelo de nuevo desde el enlace del portal."
+ },
+ "siteSettings": {
+  "navTitle": "Ajustes del sitio",
+  "title": "Ajustes del sitio",
+  "subtitle": "Lo que cambia aquí se ve en el sitio público sin esperar un despliegue.",
+  "season": {
+   "title": "Decoraciones de temporada",
+   "hint": "La guirnalda bajo el menú, el saludo y la lluvia breve de figuras (confeti, flores, murciélagos…).",
+   "auto": "Automáticas, según la fecha",
+   "autoNow": "Hoy se ve: {{name}}.",
+   "autoNone": "Hoy no hay ninguna temporada vigente: el sitio se ve normal.",
+   "off": "Apagadas",
+   "offHint": "El sitio se ve siempre sin decoraciones, aunque haya una fiesta cerca.",
+   "pin": "Dejar puesta una temporada",
+   "pinWhich": "Temporada a dejar puesta",
+   "saved": "Listo: el sitio ya usa este ajuste.",
+   "previewHint": "Para ver cómo queda una temporada sin cambiar el ajuste, abre el sitio con ?temporada=halloween (o ?temporada=ninguna) al final de la dirección; esa vista previa manda solo en tu navegador."
+  },
+  "seasonNames": {
+   "anio-nuevo": "Año Nuevo",
+   "san-valentin": "San Valentín",
+   "dia-de-las-madres": "Día de las Madres",
+   "dia-del-padre": "Día del Padre",
+   "fiestas-patrias": "Fiestas patrias",
+   "halloween": "Halloween",
+   "dia-de-muertos": "Día de Muertos",
+   "navidad": "Navidad"
+  }
  }
 }

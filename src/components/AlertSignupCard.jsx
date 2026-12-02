@@ -33,6 +33,8 @@ const ERRORS = {
 // similar" en una propiedad ya vendida/apartada, reusando mode="search".
 export default function AlertSignupCard({ mode, variant = mode, criteria, property, matchCount }) {
   const { t } = useTranslation();
+  // «price» (avísame si baja) y «available» (avísame si se libera, 387) son de una propiedad; «search», de un listado.
+  const forProperty = mode === "price" || mode === "available";
   const [form, setForm] = useState(() => fillBlanks({ name: "", phone: "", email: "", empresa: "" }));
   const shareContact = useSharedContact(setForm); // 308
   const [contactMethod, setContactMethod] = useState("whatsapp");
@@ -53,7 +55,7 @@ export default function AlertSignupCard({ mode, variant = mode, criteria, proper
   const chips = mode === "search" ? describeCriteria(criteria, { money: formatMXN }) : [];
 
   const summary = () => {
-    if (mode === "price") return `${property.title} (${formatMXN(property.price)})`;
+    if (forProperty) return `${property.title} (${formatMXN(property.price)})`;
     return chips
       .map(({ key, value }) => `${t(`alerts.criteria.${key}`)}: ${key === "type" ? propertyTypeLabel(t, value) : value}`)
       .join(" · ") || t("alerts.anyProperty");
@@ -101,7 +103,7 @@ export default function AlertSignupCard({ mode, variant = mode, criteria, proper
         contactMethod,
         email: contactMethod === "email" ? form.email.trim() : "",
         criteria: mode === "search" ? criteria : {},
-        propertyId: mode === "price" ? property.id : null,
+        propertyId: forProperty ? property.id : null,
       });
       if (result?.error) {
         setErrorKey(ERRORS[result.error] || "alerts.errors.generic");
@@ -114,14 +116,14 @@ export default function AlertSignupCard({ mode, variant = mode, criteria, proper
         /* sin almacenamiento */
       }
       setStatus(result?.duplicate ? "duplicate" : "success");
-      if (!result?.duplicate) trackConversion("alert_signup", { mode, property_id: mode === "price" ? property?.id : undefined });
+      if (!result?.duplicate) trackConversion("alert_signup", { mode, property_id: forProperty ? property?.id : undefined });
       // Aviso interno: llega a Mensajes (y de ahí a Prospectos) para que el equipo sepa que hay un interesado.
       db.submitContactMessage({
         name: form.name.trim(),
         email: contactMethod === "email" ? form.email.trim() : "",
         phone: contactMethod === "whatsapp" ? form.phone.trim() : "",
-        message: `${mode === "price" ? "Pidió aviso de baja de precio" : "Pidió avisos de propiedades nuevas"} — ${summary()}`,
-        property_id: mode === "price" ? property.id : null,
+        message: `${mode === "price" ? "Pidió aviso de baja de precio" : mode === "available" ? "Pidió aviso si se libera la propiedad apartada" : "Pidió avisos de propiedades nuevas"} — ${summary()}`,
+        property_id: forProperty ? property.id : null,
         channel: "alerta",
       }).catch(() => {});
     } catch {
@@ -162,7 +164,7 @@ export default function AlertSignupCard({ mode, variant = mode, criteria, proper
           {typeof matchCount === "number" && <span className="form-hint">{t("alerts.todayMatches", { count: matchCount })}</span>}
         </p>
       )}
-      {mode === "price" && (
+      {forProperty && (
         <p className="alert-signup__criteria">
           <span className="alert-signup__chip">
             {t("alerts.currentPrice")}: {formatMXN(property.price)}

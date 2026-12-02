@@ -343,3 +343,37 @@ Todo es opcional: lo que se deja vacío no se muestra. Las propiedades existente
 ### Pruebas
 
 - SQL: `32_citas_en_serie_y_no_avisar_baja.sql`. Unitarias: `agendaRecurrence`, `priceAlertMute` (la función de alertas). e2e: `e2e/grupo-c-agenda-serie.spec.js`.
+
+---
+
+## Tanda 13 · Ajustes del sitio con interruptor de temporada y «avísame si se libera» (migraciones 0143 y 0144)
+
+### Despliegue
+
+1. Pegar `supabase/pendiente-de-aplicar-0118-en-adelante.sql` en el SQL Editor (o solo la `0143` y la `0144`; son re-ejecutables).
+   - `0143`: tabla `site_settings` (lectura pública, escritura solo con el apartado `sitio`) y el apartado `sitio` para el rol Administrador. Para otros roles se activa en **Roles y accesos** («Ajustes del sitio (temporada)»).
+   - `0144`: acepta alertas de tipo `available` y actualiza `alert_subscribe`.
+2. **Volver a desplegar la función `alertas-propiedades`** (`supabase functions deploy alertas-propiedades`): es la que manda el aviso «ya está disponible otra vez». Sin redesplegarla, la alerta se guarda pero nunca se avisa.
+3. Publicar el sitio. Si se publica **antes** que el SQL: el sitio sigue con las decoraciones por fecha (y `?temporada=` funciona); en la ficha de una propiedad apartada, pedir «Avísame si se libera» muestra el error genérico hasta correr la `0144`.
+
+### Hecho
+
+| # | Qué cambió |
+|---|---|
+| 453 | **Interruptor de temporada en el panel** (Oficina → «Ajustes del sitio»): decoraciones **automáticas** (por la fecha, como siempre y diciendo cuál se ve hoy), **apagadas** o **una temporada dejada puesta** (p. ej. Navidad todo diciembre). El sitio público lo lee al abrir y recuerda el último valor para pintar sin esperar la red; la lluvia de figuras espera el valor fresco (máx. 1.5 s) para no empezar si ya la apagaron. La vista previa `?temporada=…` de la dirección sigue mandando, solo en el navegador de quien la usa. |
+| 387 | **«Avísame si se libera»**: la ficha de una propiedad **apartada** ofrece la alerta (WhatsApp o correo, mismo formulario y límites que las demás) además de «algo parecido». Cuando la propiedad vuelve a estar disponible, la función de alertas manda **un solo aviso** («la propiedad … ya está disponible otra vez») con su enlace para darse de baja. En el panel de Alertas aparece como «Si se libera», se puede filtrar y pasar a prospecto. La alerta de baja de precio sigue siendo solo de propiedades disponibles. |
+
+### Decisiones
+
+- `site_settings` es una tabla general de ajustes públicos (clave → valor): es la base para 456–457 (datos del negocio y textos editables), que **no** se hicieron aquí porque el teléfono, la dirección y los textos viven en código compartido con el prerender y los datos estructurados de Google; moverlos a la base es una decisión aparte.
+- El interruptor guarda `auto`, `off` o el id de una temporada; si más adelante se quita una temporada del código, el sitio vuelve solo a «por la fecha».
+- «Si se libera» avisa una vez por alerta (no cada vez que la propiedad se aparte y se libere).
+
+### Pendiente
+
+- 456–457: datos del negocio (teléfono, dirección, horarios, redes) y textos del inicio editables desde el panel (ver arriba).
+- «Si se libera» para propiedades **vendidas o rentadas** que se reabren (hoy solo apartadas).
+
+### Pruebas
+
+- SQL: `33_ajustes_del_sitio_y_temporada.sql`, `34_avisame_si_se_libera.sql`. Unitarias: `seasons` (con el ajuste del panel), `priceAlertMute` (la función de alertas, también el caso `available`). e2e: `e2e/grupo-c-sitio.spec.js`.

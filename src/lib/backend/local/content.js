@@ -294,6 +294,15 @@ export const contentMethods = {
     writeStore(KEYS.messageTemplates, readStore(KEYS.messageTemplates, []).filter((r) => r.key !== key));
   },
 
+  // 453: ajustes públicos del sitio (en el modo demo, localStorage).
+  async getSiteSetting(key) {
+    return readStore(KEYS.siteSettings, {})[key] ?? null;
+  },
+
+  async saveSiteSetting(key, value) {
+    writeStore(KEYS.siteSettings, { ...readStore(KEYS.siteSettings, {}), [key]: value });
+  },
+
   // 471: hasta cuándo leyó esta persona las Novedades (null si nunca).
   async getSiteUpdatesSeen() {
     return readStore(KEYS.siteUpdatesSeen, null)?.seen_at ?? null;

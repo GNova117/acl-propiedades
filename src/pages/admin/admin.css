@@ -1405,3 +1405,23 @@ a.admin-stat-card:focus-visible {
 .doc-fresh--soon {
   color: var(--color-warning);
 }
+
+/* Ajustes del sitio (453). */
+.site-settings__group {
+  border: 0;
+  padding: 0;
+  margin: 0 0 1rem;
+}
+.site-settings__group legend {
+  font-weight: 700;
+  margin-bottom: 0.35rem;
+}
+.site-settings__option {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+  padding: 0.5rem 0;
+}
+.site-settings__option input[type="radio"] {
+  margin-top: 0.3rem;
+}

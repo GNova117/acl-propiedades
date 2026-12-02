@@ -22,7 +22,7 @@ const MAX_ALERTS_PER_RUN = 200;
 
 export type Alert = {
   id: string;
-  kind: "search" | "price";
+  kind: "search" | "price" | "available";
   name: string;
   phone: string | null;
   email: string | null;
@@ -106,7 +106,7 @@ const oneLine = (s: string) => s.replace(/\s+/g, " ").trim();
 
 export type Notification = {
   alert: Alert;
-  kind: "search" | "price";
+  kind: "search" | "price" | "available";
   propertyIds: string[]; // todo lo que se marca como avisado
   prices: Record<string, number>; // precio avisado por propiedad (para 'price')
   aviso: string;
@@ -149,6 +149,22 @@ export function planNotifications({
         propertyIds: [p.id],
         prices: { [p.id]: price },
         aviso: oneLine(`la propiedad ${p.title} bajó de precio: ahora ${money(price)} (antes ${money(baseline)}).`),
+        link: `${siteUrl}/propiedades/${p.id}`,
+      });
+      continue;
+    }
+
+    // «Avísame si se libera» (387): la propiedad que estaba apartada vuelve a estar disponible (la lista solo trae disponibles). Un
+    // solo aviso por alerta.
+    if (alert.kind === "available") {
+      const p = alert.property_id ? byId.get(alert.property_id) : undefined;
+      if (!p || !isAvailable(p) || sent.has(`${alert.id}|${p.id}|available`)) continue;
+      out.push({
+        alert,
+        kind: "available",
+        propertyIds: [p.id],
+        prices: {},
+        aviso: oneLine(`la propiedad ${p.title} ya está disponible otra vez (${money(Number(p.price))}).`),
         link: `${siteUrl}/propiedades/${p.id}`,
       });
       continue;
@@ -205,7 +221,8 @@ export function buildPayload(n: Notification, siteUrl = DEFAULT_SITE_URL) {
 export function buildEmailContent(n: Notification, siteUrl = DEFAULT_SITE_URL): { subject: string; html: string } {
   const first = n.alert.name.trim().split(/\s+/)[0] || n.alert.name;
   const unsubUrl = `${siteUrl}/alertas/baja/${n.alert.unsubscribe_token}`;
-  const subject = n.kind === "price" ? "Bajó de precio una propiedad que te interesó" : "Hay novedades en tu búsqueda de propiedades";
+  const subject =
+    n.kind === "price" ? "Bajó de precio una propiedad que te interesó" : n.kind === "available" ? "Se liberó una propiedad que te interesó" : "Hay novedades en tu búsqueda de propiedades";
   const html = renderEmail({
     preheader: subject,
     heading: subject,

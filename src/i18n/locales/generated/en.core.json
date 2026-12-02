@@ -2169,7 +2169,15 @@
    "priceThen": "When subscribed",
    "priceNow": "Now",
    "confirmDelete": "Delete this alert?",
-   "empty": "There are no alerts yet."
+   "empty": "There are no alerts yet.",
+   "kind_available": "If it frees up",
+   "availableNow": "Now: {{status}}"
+  },
+  "available": {
+   "title": "Notify me if it frees up",
+   "subtitle": "This property is on hold. Leave your details and we'll let you know if it becomes available again.",
+   "submit": "Notify me if it frees up",
+   "success": "Done! We'll write to you by {{channel}} if this property frees up."
   }
  },
  "installApp": {

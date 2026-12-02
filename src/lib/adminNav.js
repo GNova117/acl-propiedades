@@ -79,6 +79,7 @@ export const NAV = [
       { section: "roles", to: "/admin/respaldo", labelKey: "backup.navTitle" },
       { section: "roles", to: "/admin/errores", labelKey: "errors.navTitle" },
       { section: "arco", to: "/admin/arco", labelKey: "arco.navTitle" },
+      { section: "sitio", to: "/admin/sitio", labelKey: "siteSettings.navTitle" },
     ],
   },
   { section: "roles", to: "/admin/roles", labelKey: "accessControl.sections.roles" },

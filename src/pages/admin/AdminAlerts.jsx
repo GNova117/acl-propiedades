@@ -58,13 +58,15 @@ export default function AdminAlerts() {
   };
 
   const detail = (a) => {
-    if (a.kind === "price") {
+    if (a.kind === "price" || a.kind === "available") {
       const p = propertyById[a.property_id];
       return p ? (
         <>
           <strong>{p.title}</strong>
           <span className="form-hint d-block m-0">
-            {t("alerts.admin.priceThen")}: {formatMXN(a.price_at_subscribe)} → {t("alerts.admin.priceNow")}: {formatMXN(p.price)}
+            {a.kind === "available"
+              ? t("alerts.admin.availableNow", { status: t(`propertyStatus.${p.status}`, { defaultValue: p.status }) })
+              : `${t("alerts.admin.priceThen")}: ${formatMXN(a.price_at_subscribe)} → ${t("alerts.admin.priceNow")}: ${formatMXN(p.price)}`}
           </span>
         </>
       ) : (
@@ -82,7 +84,7 @@ export default function AdminAlerts() {
     run(a.id, async () => {
       const existing = prospects.find((p) => last10(p.phone) && last10(p.phone) === last10(a.phone));
       if (existing && !await confirmDialog(t("alerts.admin.prospectExists", { name: existing.name }))) return;
-      const summary = a.kind === "price" ? propertyById[a.property_id]?.title || "" : detail(a);
+      const summary = a.kind !== "search" ? propertyById[a.property_id]?.title || "" : detail(a);
       await db.addProspect({
         name: a.name,
         phone: a.phone || null,
@@ -90,7 +92,7 @@ export default function AdminAlerts() {
         source: "alerta",
         stage: "nuevo",
         advisor_id: null,
-        property_id: a.kind === "price" ? a.property_id : null,
+        property_id: a.kind !== "search" ? a.property_id : null,
         looking_for: typeof summary === "string" ? summary : null,
         // Los criterios de la búsqueda quedan como "qué busca" estructurado, para
         // cruzarlo con las propiedades (ver prospectMatch.js).
@@ -121,6 +123,7 @@ export default function AdminAlerts() {
           <option value="">{t("alerts.admin.all")}</option>
           <option value="search">{t("alerts.admin.kind_search")}</option>
           <option value="price">{t("alerts.admin.kind_price")}</option>
+          <option value="available">{t("alerts.admin.kind_available")}</option>
         </select>
       </div>
 

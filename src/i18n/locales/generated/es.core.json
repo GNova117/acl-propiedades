@@ -2169,7 +2169,15 @@
    "priceThen": "Al suscribirse",
    "priceNow": "Ahora",
    "confirmDelete": "¿Eliminar esta alerta?",
-   "empty": "Aún no hay alertas."
+   "empty": "Aún no hay alertas.",
+   "kind_available": "Si se libera",
+   "availableNow": "Ahora está: {{status}}"
+  },
+  "available": {
+   "title": "Avísame si se libera",
+   "subtitle": "Esta propiedad está apartada. Déjanos tus datos y te avisamos si vuelve a estar disponible.",
+   "submit": "Avísame si se libera",
+   "success": "¡Listo! Te escribiremos por {{channel}} si esta propiedad se libera."
   }
  },
  "installApp": {

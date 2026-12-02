@@ -23,3 +23,24 @@ describe("alertas de baja de precio con «no avisar»", () => {
     expect(plan(1000000, null)).toHaveLength(0);
   });
 });
+
+describe("alerta «avísame si se libera» (387)", () => {
+  const available = { id: "a2", kind: "available", property_id: "p1", active: true, price_at_subscribe: null, created_at: "2026-01-01T00:00:00Z", contact_method: "email", email: "x@y.z", name: "Ana", phone: null };
+  const run = (properties, deliveries = []) => planNotifications({ alerts: [available], properties, deliveries });
+
+  it("avisa cuando la propiedad vuelve a estar disponible (la lista solo trae disponibles)", () => {
+    const [n] = run([{ ...property, price: 1500000 }]);
+    expect(n.kind).toBe("available");
+    expect(n.propertyIds).toEqual(["p1"]);
+    expect(n.aviso).toContain("ya está disponible otra vez");
+  });
+
+  it("no avisa mientras la propiedad sigue apartada (no está en la lista)", () => {
+    expect(run([])).toHaveLength(0);
+    expect(run([{ ...property, status: "apartada", price: 1500000 }])).toHaveLength(0);
+  });
+
+  it("avisa una sola vez", () => {
+    expect(run([{ ...property, price: 1500000 }], [{ alert_id: "a2", property_id: "p1", kind: "available", price: null }])).toHaveLength(0);
+  });
+});

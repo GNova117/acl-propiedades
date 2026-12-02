@@ -111,6 +111,7 @@ const AdminAgendaForm = lazy(() => import("./pages/admin/AdminAgendaForm"));
 const AdminAgendaExpedientes = lazy(() => import("./pages/admin/AdminAgendaExpedientes"));
 const AdminMessages = lazy(() => import("./pages/admin/AdminMessages"));
 const AdminMessageTemplates = lazy(() => import("./pages/admin/AdminMessageTemplates"));
+const AdminSiteSettings = lazy(() => import("./pages/admin/AdminSiteSettings"));
 const AdminTestimonials = lazy(() => import("./pages/admin/AdminTestimonials"));
 const AdminSalesReports = lazy(() => import("./pages/admin/AdminSalesReports"));
 const AdminPropertyBitacora = lazy(() => import("./pages/admin/AdminPropertyBitacora"));
@@ -410,6 +411,7 @@ export default function App() {
           <Route path="plantillas-documentos/:id" element={<RequireSection section="documentos_legales"><AdminDocumentTemplateForm /></RequireSection>} />
           <Route path="actividad" element={<RequireSection section="roles"><AdminActivity /></RequireSection>} />
           <Route path="arco" element={<RequireSection section="arco"><AdminArco /></RequireSection>} />
+          <Route path="sitio" element={<RequireSection section="sitio"><AdminSiteSettings /></RequireSection>} />
           <Route path="novedades" element={<RequireSection section="novedades"><AdminNovedades /></RequireSection>} />
           <Route path="novedades/nueva" element={<RequireSection section="novedades"><AdminNovedadesForm /></RequireSection>} />
           <Route path="novedades/:id" element={<RequireSection section="novedades"><AdminNovedadesForm /></RequireSection>} />
