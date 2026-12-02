@@ -278,3 +278,35 @@ Todo es opcional: lo que se deja vacío no se muestra. Las propiedades existente
 ### Pruebas
 
 - SQL: `30_ventas_con_fuente_y_precio_de_cierre.sql`. Unitarias: `saleSource`, `salesReport` (precio de cierre). e2e: `e2e/grupo-c-ventas.spec.js`.
+
+---
+
+## Tanda 11 · Firmas con «visto / abierto» y recordatorios, y documentos por actualizar (migración 0141)
+
+### Despliegue
+
+1. Pegar `supabase/pendiente-de-aplicar-0118-en-adelante.sql` en el SQL Editor (o solo la `0141`; es re-ejecutable). Agrega a `signing_requests` las columnas `viewed_at`, `opened_at`, `last_reminder_at` y `reminder_count`, y cambia `signing_info` (ahora anota la primera vez que se abre el enlace) y `signing_open` (anota cuándo se abrió el documento).
+2. Publicar el sitio. Si se publica **antes** que el SQL: la lista de firmas se carga igual (sin las columnas nuevas) y «Recordar por WhatsApp» sale igual, solo que no se anota; todo lo demás sigue como estaba. Los documentos por actualizar (438) **no necesitan SQL**.
+
+### Hecho
+
+| # | Qué cambió |
+|---|---|
+| 439 | **Visto / no visto**: en Firmas cada solicitud pendiente dice hasta dónde llegó el cliente: «Aún sin abrir el enlace» (rojo), «Abrió el enlace, no el documento» (ámbar) o «Abrió el documento, falta firmar» (verde). El enlace cuenta como visto solo si sigue pendiente y vigente (uno vencido o ya firmado no se anota). El «abierto» se anota solo con el código bueno. Ni el visto ni el abierto los puede borrar el personal: son evidencia. |
+| 439 | **Recordatorios registrados**: «Recordar por WhatsApp» anota cuándo y cuántas veces («Recordado hace 2 días (3 veces)»). El botón se resalta cuando ya toca (3 días o más desde que se mandó y sin recordatorio en los últimos 2 días), y el pendiente de hoy «Firmas sin completar» deja de listar la firma durante 2 días después de recordarle, para no insistir a ciegas. |
+| 438 | **Documentos por actualizar**: en el expediente del cliente, un aviso arriba y una marca en la tarjeta indican los comprobantes de agua y luz, el estado de cuenta y la constancia fiscal que ya pasaron de 3 meses («tiene 120 días: ya conviene pedirlo de nuevo») o los que cumplen en menos de 15 días. Solo cuenta el documento más reciente de cada tipo: si ya subieron uno nuevo, el viejo no avisa. |
+
+### Decisiones
+
+- La antigüedad se cuenta desde la **fecha de captura o subida**, no desde la fecha que dice el documento (no hay forma fiable de leerla). Es una guía para pedir uno nuevo, no una validación.
+- INE, CURP, acta, escrituras y predial **no** entran en el aviso: su vigencia no depende de cuándo se subieron.
+- Las solicitudes de firma anteriores a la migración no traen dato de visto/abierto y aparecen como «Aún sin abrir el enlace» aunque el cliente ya lo hubiera abierto. Si el asesor abre el enlace él mismo para probarlo, también cuenta como visto.
+
+### Pendiente
+
+- Mostrar al **cliente** (en su portal) cuáles de sus comprobantes ya están viejos, para que los suba sin que el asesor se lo pida.
+- Recordatorios de firma **automáticos** (hoy el asesor es quien toca el botón; uno automático necesita una función programada y un servicio de envío).
+
+### Pruebas
+
+- SQL: `31_firmas_con_visto_abierto_y_recordatorios.sql`. Unitarias: `signing` (avance y recordatorios), `documentFreshness`. e2e: `e2e/grupo-c-firmas.spec.js`.

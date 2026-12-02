@@ -3,6 +3,7 @@
 import { supabase } from "../../supabaseClient";
 import { SOLICITUD_AVALUO_LIST_FIELDS } from "../../solicitudAvaluo";
 import { SOLICITUD_CREDITO_LIST_FIELDS } from "../../solicitudCredito";
+import { isMissingColumn } from "./shared.js";
 
 export const documentsMethods = {
   async getDocumentTemplates() {
@@ -49,9 +50,12 @@ export const documentsMethods = {
   async getSigningRequests() {
     const cols =
       "id,token,client_id,property_id,title,signer_name,doc_sha256,failed_attempts,status,expires_at,created_by,created_at,signed_at,signed_name,signer_ip,fingerprint_at,fingerprint_by,sealed_at";
-    const { data, error } = await supabase.from("signing_requests").select(cols).order("created_at", { ascending: false });
-    if (error) throw error;
-    return data || [];
+    // Visto / abierto y recordatorios llegan con la migración 0141; sin ella se pide lo de antes.
+    const withProgress = `${cols},viewed_at,opened_at,last_reminder_at,reminder_count`;
+    let res = await supabase.from("signing_requests").select(withProgress).order("created_at", { ascending: false });
+    if (res.error && isMissingColumn(res.error)) res = await supabase.from("signing_requests").select(cols).order("created_at", { ascending: false });
+    if (res.error) throw res.error;
+    return res.data || [];
   },
 
   // Con el PDF, la firma y la huella (pesado): solo al abrir o descargar uno.

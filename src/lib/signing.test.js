@@ -83,3 +83,35 @@ describe("signingWhatsappText / signingReminderText", () => {
     expect(reminder).toContain("pendiente");
   });
 });
+
+describe("avance de la firma y recordatorios (439)", () => {
+  const NOW = new Date("2026-12-10T12:00:00Z").getTime();
+  const base = { status: "pendiente", expires_at: "2027-01-01T00:00:00Z", created_at: "2026-12-01T12:00:00Z", failed_attempts: 0 };
+
+  it("signingProgress distingue sin abrir, visto y documento abierto", async () => {
+    const { signingProgress } = await import("./signing");
+    expect(signingProgress(base)).toBe("unseen");
+    expect(signingProgress({ ...base, viewed_at: "2026-12-02T00:00:00Z" })).toBe("viewed");
+    expect(signingProgress({ ...base, viewed_at: "2026-12-02T00:00:00Z", opened_at: "2026-12-02T00:05:00Z" })).toBe("opened");
+    expect(signingProgress({ ...base, status: "firmado" })).toBeNull();
+    expect(signingProgress({ ...base, expires_at: "2020-01-01T00:00:00Z" })).toBeNull();
+  });
+
+  it("signingNeedsReminder espera 3 días y no insiste antes de 2 días", async () => {
+    const { signingNeedsReminder } = await import("./signing");
+    expect(signingNeedsReminder({ ...base, created_at: "2026-12-09T12:00:00Z" }, NOW)).toBe(false);
+    expect(signingNeedsReminder(base, NOW)).toBe(true);
+    expect(signingNeedsReminder({ ...base, last_reminder_at: "2026-12-09T12:00:00Z" }, NOW)).toBe(false);
+    expect(signingNeedsReminder({ ...base, last_reminder_at: "2026-12-08T12:00:00Z" }, NOW)).toBe(true);
+    expect(signingNeedsReminder({ ...base, status: "cancelado" }, NOW)).toBe(false);
+  });
+
+  it("signingReminderFields suma uno al conteo", async () => {
+    const { signingReminderFields, signingReminderAgeDays } = await import("./signing");
+    const f = signingReminderFields({ reminder_count: 2 }, new Date("2026-12-10T12:00:00Z"));
+    expect(f).toEqual({ last_reminder_at: "2026-12-10T12:00:00.000Z", reminder_count: 3 });
+    expect(signingReminderFields({}).reminder_count).toBe(1);
+    expect(signingReminderAgeDays({ last_reminder_at: "2026-12-08T12:00:00Z" }, NOW)).toBe(2);
+    expect(signingReminderAgeDays({}, NOW)).toBeNull();
+  });
+});

@@ -111,8 +111,15 @@ export const documentsMethods = {
   },
 
   async signingInfo(token) {
-    const r = readStore(KEYS.signing, []).find((x) => x.token === token);
-    if (!r) return null;
+    const items = readStore(KEYS.signing, []);
+    const idx = items.findIndex((x) => x.token === token);
+    if (idx === -1) return null;
+    const r = items[idx];
+    // Primera vez que se abre el enlace (solo si sigue pendiente y vigente), como en la base.
+    if (r.status === "pendiente" && new Date(r.expires_at) >= new Date() && !r.viewed_at) {
+      items[idx] = { ...r, viewed_at: new Date().toISOString() };
+      writeStore(KEYS.signing, items);
+    }
     let status = r.status;
     if (status === "pendiente" && new Date(r.expires_at) < new Date()) status = "expirado";
     else if (status === "pendiente" && r.failed_attempts >= 5) status = "bloqueado";
@@ -139,6 +146,9 @@ export const documentsMethods = {
     const { idx, error } = this._signingCheck(items, token, code);
     writeStore(KEYS.signing, items);
     if (error) return { error };
+    const now = new Date().toISOString();
+    items[idx] = { ...items[idx], opened_at: items[idx].opened_at || now, viewed_at: items[idx].viewed_at || now };
+    writeStore(KEYS.signing, items);
     const r = items[idx];
     return { title: r.title, signer_name: r.signer_name, document_b64: r.document_b64, doc_sha256: r.doc_sha256 };
   },

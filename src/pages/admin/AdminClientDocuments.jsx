@@ -12,6 +12,7 @@ import AdminPortalLinkPanel from "../../components/portal/AdminPortalLinkPanel";
 import AdminPortalDocumentReview from "../../components/portal/AdminPortalDocumentReview";
 import AdminPortalTramitePanel from "../../components/portal/AdminPortalTramitePanel";
 import { requestedDocsFor } from "../../lib/clientPortal";
+import { documentAgeDays, documentFreshness, documentsToRenew } from "../../lib/documentFreshness";
 import "./admin.css";
 import LoadingState from "../../components/LoadingState";
 import { confirmDialog } from "../../lib/toast";
@@ -144,6 +145,9 @@ export default function AdminClientDocuments() {
   const baseDocTypes = docTypesForClientType(client?.type);
   const gridDocTypes = [...baseDocTypes, ...[...new Set(documents.map((d) => d.doc_type))].filter((d) => !baseDocTypes.includes(d))];
 
+  // 438: comprobantes y constancias con más de 3 meses (o a punto) que conviene volver a pedir.
+  const toRenew = documentsToRenew(documents);
+
   if (loading) return <LoadingState />;
 
   return (
@@ -165,6 +169,20 @@ export default function AdminClientDocuments() {
 
       <AdminPortalLinkPanel clientId={id} requestedDocs={client ? requestedDocsFor(tramite, client.type) : []} />
       {client && <AdminPortalTramitePanel key={client.id} client={client} documents={documents} onSaved={setTramite} />}
+
+      {toRenew.length > 0 && (
+        <div className="card docs-renew" role="status" data-testid="docs-renew">
+          <strong>{t("documentFreshness.title", { count: toRenew.length })}</strong>
+          <ul className="docs-renew__list">
+            {toRenew.map((x) => (
+              <li key={x.docType} className={`doc-fresh doc-fresh--${x.state}`}>
+                {t(`documentCapture.docTypes.${x.docType}`)} — {t(`documentFreshness.${x.state}`, { days: x.ageDays })}
+              </li>
+            ))}
+          </ul>
+          <p className="form-hint mb-0">{t("documentFreshness.hint")}</p>
+        </div>
+      )}
 
       <div className="form-row" style={{ maxWidth: 480, marginBottom: "1.25rem" }}>
         <div className="form-field">
@@ -214,6 +232,11 @@ export default function AdminClientDocuments() {
                       <span className="form-hint">
                         {t("documentCapture.capturedAt")} {new Date(doc.captured_at).toLocaleString(i18n.language)}
                       </span>
+                      {(documentFreshness(doc) === "stale" || documentFreshness(doc) === "soon") && !docsOfType.some((o) => o !== doc && new Date(o.captured_at) > new Date(doc.captured_at)) && (
+                        <span className={`doc-fresh doc-fresh--${documentFreshness(doc)}`} data-testid="doc-fresh">
+                          {t(`documentFreshness.${documentFreshness(doc)}`, { days: documentAgeDays(doc) })}
+                        </span>
+                      )}
                       {doc.source === "client_portal" && (
                         <AdminPortalDocumentReview doc={doc} clientId={id} onChanged={load} />
                       )}

@@ -2962,7 +2962,11 @@
       "fingerprintPreview": "Fingerprint preview",
       "fingerprintSave": "Save fingerprint",
       "fingerprintNote": "It is recorded with your email and the date. It goes on the PDF signature sheet next to the signature.",
-      "badImage": "That image could not be read."
+      "badImage": "That image could not be read.",
+      "reminded_one": "Reminded {{when}} (once)",
+      "reminded_other": "Reminded {{when}} ({{count}} times)",
+      "remindedAgo_one": "{{count}} day ago",
+      "remindedAgo_other": "{{count}} days ago"
     },
     "public": {
       "tabTitle": "Document signing",
@@ -3001,6 +3005,11 @@
       "unavailable_bloqueado": "Link locked",
       "unavailable_cancelado": "Request cancelled",
       "unavailableText": "Contact your ACL Propiedades advisor to get a new one."
+    },
+    "progress": {
+      "unseen": "Link not opened yet",
+      "viewed": "Opened the link, not the document",
+      "opened": "Opened the document, still to sign"
     }
   },
   "funnel": {
@@ -5847,5 +5856,12 @@
     "letrero_qr": "Sign / QR",
     "otro": "Other",
     "sin_dato": "No data"
+  },
+  "documentFreshness": {
+    "title_one": "{{count}} document to refresh",
+    "title_other": "{{count}} documents to refresh",
+    "stale": "is {{days}} days old: time to ask for a new one",
+    "soon": "is {{days}} days old: about to reach 3 months",
+    "hint": "Banks, notaries and Infonavit ask for recent proofs (3 months at most). Ask again from the portal link."
   }
 }

@@ -59,7 +59,7 @@ test.describe("Grupo C · mensajes", () => {
     expect(await leer(page, "acl_local_blocked_contacts")).toEqual([]);
   });
 
-  test("los mensajes con 2 h o más sin atender se marcan, se filtran y ponen rojo el pendiente de hoy (429)", async ({ page, seedAdminSession, go, press }) => {
+  test("los mensajes con 2 h o más sin atender se marcan, se filtran y ponen rojo el pendiente de hoy (429)", async ({ page, seedAdminSession, go }) => {
     await seedAdminSession();
     await go("/admin");
     await sembrar(page, "acl_local_messages", [

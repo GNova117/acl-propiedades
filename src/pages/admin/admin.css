@@ -1367,3 +1367,41 @@ a.admin-stat-card:focus-visible {
   justify-content: space-between;
   gap: 0.5rem;
 }
+
+/* Firmas: hasta dónde llegó el cliente (439) y documentos del expediente por actualizar (438). */
+.signing-progress {
+  display: block;
+  margin: 0.15rem 0 0;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+.signing-progress--unseen {
+  color: var(--color-danger);
+}
+.signing-progress--viewed {
+  color: var(--color-warning);
+}
+.signing-progress--opened {
+  color: var(--color-success);
+}
+
+.docs-renew {
+  margin: 0 0 1.25rem;
+  padding: 0.85rem 1rem;
+  border-left: 4px solid var(--color-warning);
+}
+.docs-renew__list {
+  margin: 0.4rem 0 0;
+  padding-left: 1.1rem;
+}
+.doc-fresh {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+.doc-fresh--stale {
+  color: var(--color-danger);
+}
+.doc-fresh--soon {
+  color: var(--color-warning);
+}

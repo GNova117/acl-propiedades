@@ -1030,7 +1030,16 @@
    "fingerprintPreview": "Vista previa de la huella",
    "fingerprintSave": "Guardar huella",
    "fingerprintNote": "Queda registrada con tu correo y la fecha. Va en la hoja de firma del PDF junto a la firma.",
-   "badImage": "No se pudo leer esa imagen."
+   "badImage": "No se pudo leer esa imagen.",
+   "reminded_one": "Recordado {{when}} (1 vez)",
+   "reminded_other": "Recordado {{when}} ({{count}} veces)",
+   "remindedAgo_one": "hace {{count}} día",
+   "remindedAgo_other": "hace {{count}} días"
+  },
+  "progress": {
+   "unseen": "Aún sin abrir el enlace",
+   "viewed": "Abrió el enlace, no el documento",
+   "opened": "Abrió el documento, falta firmar"
   }
  },
  "funnel": {
@@ -2404,5 +2413,12 @@
   "letrero_qr": "Letrero / QR",
   "otro": "Otro",
   "sin_dato": "Sin dato"
+ },
+ "documentFreshness": {
+  "title_one": "{{count}} documento por actualizar",
+  "title_other": "{{count}} documentos por actualizar",
+  "stale": "tiene {{days}} días: ya conviene pedirlo de nuevo",
+  "soon": "tiene {{days}} días: está por cumplir 3 meses",
+  "hint": "Bancos, notarías y el Infonavit piden comprobantes recientes (máximo 3 meses). Pídelo de nuevo desde el enlace del portal."
  }
 }

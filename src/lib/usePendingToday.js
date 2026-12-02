@@ -4,7 +4,7 @@ import { useAuth } from "../context/useAuth.js";
 import { db } from "./dataStore";
 import { activeCitas } from "./agendaCitas";
 import { daysSince, followUpState, todayISO, unattendedAge, unattendedState } from "./prospects";
-import { effectiveStatus, signingAgeDays } from "./signing";
+import { signingAgeDays, signingNeedsReminder } from "./signing";
 import { postsaleDue } from "./postsale";
 import { useLiveRefresh } from "./liveUpdates";
 import { unattendedMessages } from "./messageFollowup";
@@ -104,8 +104,9 @@ export function usePendingToday() {
       }
 
       if (signings) {
-        // Contratos enviados a firmar que llevan 3 días o más sin firmarse.
-        const waiting = signings.filter((s) => effectiveStatus(s) === "pendiente" && signingAgeDays(s) >= 3).sort((a, b) => signingAgeDays(b) - signingAgeDays(a));
+        // Contratos que llevan 3 días o más sin firmarse y a los que hoy toca recordarles
+        // (si ya se les recordó hace menos de 2 días, no se vuelve a listar).
+        const waiting = signings.filter((s) => signingNeedsReminder(s)).sort((a, b) => signingAgeDays(b) - signingAgeDays(a));
         if (waiting.length) {
           list.push({
             key: "signatures",
