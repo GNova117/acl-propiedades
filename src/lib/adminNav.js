@@ -28,7 +28,7 @@ export const NAV = [
       { section: "prospectos", to: "/admin/equipo", labelKey: "team.navTitle", officeOnly: true },
       { section: "prospectos", to: "/admin/estadisticas", labelKey: "funnel.title" },
       { section: "prospectos", to: "/admin/alertas", labelKey: "alerts.admin.title" },
-      { section: "mensajes", to: "/admin/mensajes", labelKey: "admin.messages", badge: true },
+      { section: "mensajes", to: "/admin/mensajes", labelKey: "admin.messages", badge: "messages" },
       { section: "visitas", to: "/admin/visitas", labelKey: "accessControl.sections.visitas" },
     ],
   },
@@ -39,7 +39,7 @@ export const NAV = [
     items: [
       { section: "testimonios", to: "/admin/testimonios", labelKey: "admin.testimonials" },
       { section: "blog", to: "/admin/blog", labelKey: "blog.admin.title" },
-      { section: "novedades", to: "/admin/novedades", labelKey: "novedades.admin.title" },
+      { section: "novedades", to: "/admin/novedades", labelKey: "novedades.admin.title", badge: "news" },
     ],
   },
   {

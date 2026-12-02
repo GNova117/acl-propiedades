@@ -250,6 +250,66 @@ export const contentMethods = {
     return true;
   },
 
+  // 428: correos y teléfonos bloqueados. Un mensaje nuevo de uno de ellos entra como «spam» (lo decide la base, migración 0139).
+  async getBlockedContacts() {
+    const { data, error } = await supabase.from("blocked_contacts").select("*").order("created_at", { ascending: false });
+    if (error) throw error;
+    return data || [];
+  },
+
+  async blockContact({ kind, value, reason = null }) {
+    const { data: sessionData } = await supabase.auth.getSession();
+    const row = { kind, value, reason: reason || null, created_by: sessionData?.session?.user?.email || null };
+    const { data, error } = await supabase.from("blocked_contacts").upsert(row, { onConflict: "kind,value", ignoreDuplicates: true }).select().maybeSingle();
+    if (error) throw error;
+    return data;
+  },
+
+  async unblockContact(id) {
+    const { error } = await supabase.from("blocked_contacts").delete().eq("id", id);
+    if (error) throw error;
+  },
+
+  // 473: textos editados de las plantillas de respuesta (los que no estén aquí siguen con el texto de siempre).
+  async getMessageTemplates() {
+    const { data, error } = await supabase.from("message_templates").select("*");
+    if (error) throw error;
+    return data || [];
+  },
+
+  async saveMessageTemplate(key, body) {
+    const { data: sessionData } = await supabase.auth.getSession();
+    const row = { key, body: String(body).trim(), updated_by: sessionData?.session?.user?.email || null, updated_at: new Date().toISOString() };
+    const { data, error } = await supabase.from("message_templates").upsert(row, { onConflict: "key" }).select().single();
+    if (error) throw error;
+    return data;
+  },
+
+  async deleteMessageTemplate(key) {
+    const { error } = await supabase.from("message_templates").delete().eq("key", key);
+    if (error) throw error;
+  },
+
+  // 471: hasta cuándo leyó esta persona las Novedades (null si nunca).
+  async getSiteUpdatesSeen() {
+    const { data: sessionData } = await supabase.auth.getSession();
+    const email = sessionData?.session?.user?.email;
+    if (!email) return null;
+    const { data, error } = await supabase.from("site_updates_seen").select("seen_at").eq("email", email).maybeSingle();
+    if (error) throw error;
+    return data?.seen_at ?? null;
+  },
+
+  async markSiteUpdatesSeen() {
+    const { data: sessionData } = await supabase.auth.getSession();
+    const email = sessionData?.session?.user?.email;
+    if (!email) return null;
+    const seen_at = new Date().toISOString();
+    const { error } = await supabase.from("site_updates_seen").upsert({ email, seen_at }, { onConflict: "email" });
+    if (error) throw error;
+    return seen_at;
+  },
+
   // Solo el número (sin bajar los mensajes): lo usa el contador del menú.
   async countNewContactMessages() {
     const { count, error } = await supabase.from("contact_messages").select("id", { count: "exact", head: true }).eq("status", "nuevo");

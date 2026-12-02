@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useUnreadNews } from "../../lib/siteUpdatesUnread";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import Logo from "../../components/Logo";
@@ -70,6 +71,9 @@ export default function AdminLayout() {
   useScrollableRegions(contentRef, t("adminNav.scrollTable"));
   useFormErrorLinks(); // 261
   const [newMessagesCount, setNewMessagesCount] = useState(0);
+  // 471: Novedades del sitio que esta persona aún no lee (se vuelven a pedir al cambiar de pantalla).
+  const unreadNews = useUnreadNews({ enabled: hasSection("novedades"), email: session?.user?.email, refreshKey: pathname }).length;
+  const badgeCount = (item) => (item.badge === "messages" ? newMessagesCount : item.badge === "news" ? unreadNews : 0);
   const [openGroups, setOpenGroups] = useState(readOpen);
   // Atajos del menú (ver lib/navShortcuts.js): lo fijado arriba, lo visitado hace poco y el modo compacto (solo iconos).
   const email = session?.user?.email;
@@ -222,7 +226,7 @@ export default function AdminLayout() {
     <NavLink key={item.to} to={item.to} end={item.end} onClick={() => setMenuOpen(false)} title={compact ? labelOf(item) : undefined} id={`nav-link-${item.to.replace(/\W+/g, "-")}`}>
       <NavIcon name={iconFor(item)} />
       <span className="admin-layout__nav-label">{labelOf(item)}</span>
-      {item.badge && newMessagesCount > 0 && <span className="admin-layout__nav-badge">{newMessagesCount}</span>}
+      {badgeCount(item) > 0 && <span className="admin-layout__nav-badge">{badgeCount(item)}</span>}
     </NavLink>
   );
 
@@ -318,7 +322,7 @@ export default function AdminLayout() {
           {navWithoutPinned.map((entry) => {
             if (!entry.items) return renderRow(entry, false);
             const open = openGroups.includes(entry.key);
-            const hasBadge = !open && newMessagesCount > 0 && entry.items.some((i) => i.badge);
+            const groupBadge = open ? 0 : entry.items.reduce((sum, i) => sum + badgeCount(i), 0);
             return (
               <div key={entry.key} className="admin-layout__group">
                 <button
@@ -330,7 +334,7 @@ export default function AdminLayout() {
                 >
                   <NavIcon name={ICON_BY_GROUP[entry.key] || "dashboard"} />
                   <span className="admin-layout__nav-label">{t(entry.labelKey)}</span>
-                  {hasBadge && <span className="admin-layout__nav-badge">{newMessagesCount}</span>}
+                  {groupBadge > 0 && <span className="admin-layout__nav-badge">{groupBadge}</span>}
                   <span className={`admin-layout__chevron${open ? " is-open" : ""}`} aria-hidden="true">›</span>
                 </button>
                 {open && <div className="admin-layout__group-items">{entry.items.map((item) => renderRow(item, false))}</div>}
@@ -413,7 +417,7 @@ export default function AdminLayout() {
         >
           <span className="admin-tabbar__icon" aria-hidden="true">☰</span>
           <span className="admin-tabbar__label">{t("adminTabs.more")}</span>
-          {newMessagesCount > 0 && <span className="admin-layout__nav-badge admin-tabbar__badge">{newMessagesCount}</span>}
+          {newMessagesCount + unreadNews > 0 && <span className="admin-layout__nav-badge admin-tabbar__badge">{newMessagesCount + unreadNews}</span>}
         </button>
       </nav>
       <QuickCapture />

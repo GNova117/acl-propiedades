@@ -1345,3 +1345,25 @@ a.admin-stat-card:focus-visible {
   border-color: var(--color-primary);
   color: var(--color-primary);
 }
+
+/* Mensajes: aviso de «sin atender» (429) y lista de contactos bloqueados (428). */
+.message-late {
+  color: var(--color-danger);
+  font-weight: 600;
+}
+
+.blocked-list {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.blocked-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}

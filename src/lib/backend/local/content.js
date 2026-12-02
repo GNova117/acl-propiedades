@@ -6,6 +6,7 @@ import { DEVELOPMENTS_SEED } from "../../developmentsSeed";
 import { developmentSlug, resolveDevelopmentMedia, buildDevelopmentPayload } from "../../developments";
 import { KEYS, BLOG_POSTS_SEED, readStore, writeStore, FILE_QUOTA_MESSAGE, writeStoreOrThrowFriendly, uid, fileToDataUrl, filesToDataUrls, getSession } from "./shared.js";
 import { testimonialFields, siteUpdateFields } from "../../backendRules";
+import { isBlockedContact, blockTargets } from "../../contactBlocking";
 import { blogFields, blogSlug, isLive, resolvePublication } from "../../blogPosts";
 
 export const contentMethods = {
@@ -247,9 +248,61 @@ export const contentMethods = {
 
   async submitContactMessage(data) {
     const messages = readStore(KEYS.messages, []);
-    messages.push({ id: uid("msg"), ...data, status: "nuevo", created_at: new Date().toISOString() });
+    // 428: un mensaje de un contacto bloqueado entra como spam y se cuenta el intento (igual que el trigger de la base).
+    const blocked = readStore(KEYS.blockedContacts, []);
+    const spam = isBlockedContact(data, blocked);
+    if (spam) {
+      const targets = blockTargets(data);
+      writeStore(KEYS.blockedContacts, blocked.map((b) => (targets.some((t) => t.kind === b.kind && t.value === b.value) ? { ...b, hits: (b.hits || 0) + 1, last_hit_at: new Date().toISOString() } : b)));
+    }
+    messages.push({ id: uid("msg"), ...data, status: spam ? "spam" : "nuevo", created_at: new Date().toISOString() });
     writeStore(KEYS.messages, messages);
     return true;
+  },
+
+  async getBlockedContacts() {
+    return readStore(KEYS.blockedContacts, []).slice().sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
+  },
+
+  // Bloquea un correo o teléfono ya normalizado (ver lib/contactBlocking.js). Bloquear dos veces lo mismo no repite la fila.
+  async blockContact({ kind, value, reason = null }) {
+    const items = readStore(KEYS.blockedContacts, []);
+    const existing = items.find((b) => b.kind === kind && b.value === value);
+    if (existing) return existing;
+    const record = { id: uid("blocked"), kind, value, reason: reason || null, hits: 0, last_hit_at: null, created_by: DEMO_ADMIN.email, created_at: new Date().toISOString() };
+    writeStore(KEYS.blockedContacts, [record, ...items]);
+    return record;
+  },
+
+  async unblockContact(id) {
+    writeStore(KEYS.blockedContacts, readStore(KEYS.blockedContacts, []).filter((b) => b.id !== id));
+  },
+
+  // 473: textos editados de las plantillas de respuesta (los que no estén aquí siguen con el texto de siempre).
+  async getMessageTemplates() {
+    return readStore(KEYS.messageTemplates, []);
+  },
+
+  async saveMessageTemplate(key, body) {
+    const items = readStore(KEYS.messageTemplates, []).filter((r) => r.key !== key);
+    const record = { key, body: String(body).trim(), updated_by: DEMO_ADMIN.email, updated_at: new Date().toISOString() };
+    writeStore(KEYS.messageTemplates, [...items, record]);
+    return record;
+  },
+
+  async deleteMessageTemplate(key) {
+    writeStore(KEYS.messageTemplates, readStore(KEYS.messageTemplates, []).filter((r) => r.key !== key));
+  },
+
+  // 471: hasta cuándo leyó esta persona las Novedades (null si nunca).
+  async getSiteUpdatesSeen() {
+    return readStore(KEYS.siteUpdatesSeen, null)?.seen_at ?? null;
+  },
+
+  async markSiteUpdatesSeen() {
+    const seen_at = new Date().toISOString();
+    writeStore(KEYS.siteUpdatesSeen, { seen_at });
+    return seen_at;
   },
 
   async countNewContactMessages() {

@@ -8,7 +8,7 @@ export const PUBLICAS = [
 ];
 export const PANEL = [
   "/admin", "/admin/mi-dia", "/admin/propiedades", "/admin/propiedades/nueva", "/admin/desarrollos", "/admin/zonas", "/admin/asesores", "/admin/clientes",
-  "/admin/clientes/nuevo", "/admin/prospectos", "/admin/prospectos/nuevo", "/admin/equipo", "/admin/estadisticas", "/admin/alertas", "/admin/mensajes",
+  "/admin/clientes/nuevo", "/admin/prospectos", "/admin/prospectos/nuevo", "/admin/equipo", "/admin/estadisticas", "/admin/alertas", "/admin/mensajes", "/admin/mensajes/plantillas",
   "/admin/testimonios", "/admin/blog", "/admin/visitas", "/admin/gastos", "/admin/valuacion", "/admin/solicitud-avaluo", "/admin/inspecciones",
   "/admin/credito-infonavit", "/admin/solicitud-credito", "/admin/documentos-legales", "/admin/plantillas-documentos", "/admin/firmas", "/admin/remodelaciones",
   "/admin/materiales", "/admin/agenda", "/admin/agenda/nueva", "/admin/secretaria", "/admin/reportes", "/admin/reporte-mensual", "/admin/comisiones",

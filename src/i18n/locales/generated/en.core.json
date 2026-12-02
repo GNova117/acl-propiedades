@@ -513,6 +513,50 @@
    "visitText": "Hi {{name}}, perfect! Let me know what day and time work best for you to visit {{property}} and I'll confirm right away.",
    "thanksLabel": "Thank you",
    "thanksText": "Hi {{name}}, thanks for your message. We've seen your inquiry and one of our advisors will contact you shortly. Have a great day!"
+  },
+  "statusSpam": "Spam",
+  "spamAndBlock": "Spam and block",
+  "notSpam": "Not spam",
+  "confirmSpam": "Mark as spam and block {{targets}}? Their next messages will arrive as spam and notify no one.",
+  "confirmSpamNoTargets": "Mark this message as spam?",
+  "spamError": "The message could not be updated.",
+  "hiddenSpam_one": "{{count}} spam message (hidden; see the \"Spam\" filter)",
+  "hiddenSpam_other": "{{count}} spam messages (hidden; see the \"Spam\" filter)",
+  "unattendedOnly": "Unanswered (+{{hours}} h): {{count}}",
+  "templatesLink": "Edit reply templates",
+  "unattended": {
+   "hours_one": "Unanswered for {{count}} h",
+   "hours_other": "Unanswered for {{count}} h",
+   "days_one": "Unanswered for {{count}} day",
+   "days_other": "Unanswered for {{count}} days"
+  },
+  "blockedList": {
+   "title": "Blocked contacts ({{count}})",
+   "hint": "New messages from these emails and phones arrive as spam and notify no one. Phones are compared by their last 10 digits.",
+   "empty": "You haven't blocked anyone yet. Use \"Spam and block\" on a message.",
+   "kind_email": "Email",
+   "kind_phone": "Phone",
+   "hits_one": "{{count}} attempt",
+   "hits_other": "{{count}} attempts",
+   "unblock": "Unblock",
+   "confirmUnblock": "Unblock {{value}}? Their next messages will arrive as new again."
+  },
+  "templatesPage": {
+   "title": "Reply templates",
+   "back": "Back to Messages",
+   "subtitle": "The texts of the quick replies. You can use {{vars}}: they are filled in from the message.",
+   "text": "Text",
+   "preview": "Preview",
+   "original": "original text",
+   "custom": "edited",
+   "reset": "Reset",
+   "confirmReset": "Go back to this template's original text?",
+   "saved": "Template saved",
+   "resetDone": "Template reset",
+   "empty": "Write the template text.",
+   "error": "The template could not be saved.",
+   "confirmUnknown": "The text uses {{vars}}, which don't exist and would show as written. Save anyway?",
+   "priceNote": "This template is only offered when the message comes from a property."
   }
  },
  "testimonials": {
@@ -1851,8 +1895,11 @@
    "newProspects": "New prospects not contacted",
    "stale": "Properties with no visits in 15 days",
    "intakes": "Clients who filled in their registration",
-   "monthlyReports": "Monthly owner reports to send"
-  }
+   "monthlyReports": "Monthly owner reports to send",
+   "news": "Unread site updates"
+  },
+  "messagesLate_one": "{{count}} has been unanswered for 2 h or more",
+  "messagesLate_other": "{{count}} have been unanswered for 2 h or more"
  },
  "search": {
   "call": "Call",
@@ -1888,7 +1935,8 @@
    "fields": {
     "title": "Change title",
     "body": "What changed"
-   }
+   },
+   "unreadBadge": "New"
   }
  },
  "signature": {

@@ -513,6 +513,50 @@
    "visitText": "Hola {{name}}, ¡perfecto! Dime qué día y horario te quedan mejor para agendar tu visita a {{property}} y te confirmo cuanto antes.",
    "thanksLabel": "Agradecimiento",
    "thanksText": "Hola {{name}}, gracias por tu mensaje. Ya vimos tu consulta y en breve uno de nuestros asesores te contacta. ¡Que tengas excelente día!"
+  },
+  "statusSpam": "Spam",
+  "spamAndBlock": "Spam y bloquear",
+  "notSpam": "No es spam",
+  "confirmSpam": "¿Marcar como spam y bloquear {{targets}}? Sus próximos mensajes llegarán ya como spam y no avisarán a nadie.",
+  "confirmSpamNoTargets": "¿Marcar este mensaje como spam?",
+  "spamError": "No se pudo actualizar el mensaje.",
+  "hiddenSpam_one": "{{count}} mensaje en spam (oculto; se ve en el filtro «Spam»)",
+  "hiddenSpam_other": "{{count}} mensajes en spam (ocultos; se ven en el filtro «Spam»)",
+  "unattendedOnly": "Sin atender (+{{hours}} h): {{count}}",
+  "templatesLink": "Editar plantillas de respuesta",
+  "unattended": {
+   "hours_one": "Sin atender hace {{count}} h",
+   "hours_other": "Sin atender hace {{count}} h",
+   "days_one": "Sin atender hace {{count}} día",
+   "days_other": "Sin atender hace {{count}} días"
+  },
+  "blockedList": {
+   "title": "Contactos bloqueados ({{count}})",
+   "hint": "Los mensajes nuevos de estos correos y teléfonos llegan ya como spam y no avisan a nadie. Los teléfonos se comparan por sus últimos 10 dígitos.",
+   "empty": "Todavía no bloqueas ningún contacto. Usa «Spam y bloquear» en un mensaje.",
+   "kind_email": "Correo",
+   "kind_phone": "Teléfono",
+   "hits_one": "{{count}} intento",
+   "hits_other": "{{count}} intentos",
+   "unblock": "Desbloquear",
+   "confirmUnblock": "¿Desbloquear {{value}}? Sus próximos mensajes volverán a llegar como nuevos."
+  },
+  "templatesPage": {
+   "title": "Plantillas de respuesta",
+   "back": "Volver a Mensajes",
+   "subtitle": "Los textos de los mensajes rápidos al contestar. Puedes usar {{vars}}: se llenan solos con los datos del mensaje.",
+   "text": "Texto",
+   "preview": "Vista previa",
+   "original": "texto original",
+   "custom": "editada",
+   "reset": "Restablecer",
+   "confirmReset": "¿Volver al texto original de esta plantilla?",
+   "saved": "Plantilla guardada",
+   "resetDone": "Plantilla restablecida",
+   "empty": "Escribe el texto de la plantilla.",
+   "error": "No se pudo guardar la plantilla.",
+   "confirmUnknown": "El texto usa {{vars}}, que no existen y saldrían tal cual. ¿Guardar de todos modos?",
+   "priceNote": "Esta plantilla solo se ofrece cuando el mensaje viene de una propiedad."
   }
  },
  "testimonials": {
@@ -1851,8 +1895,11 @@
    "newProspects": "Prospectos nuevos sin contactar",
    "stale": "Propiedades sin visitas en 15 días",
    "intakes": "Clientes que llenaron su registro",
-   "monthlyReports": "Informes del mes por enviar a propietarios"
-  }
+   "monthlyReports": "Informes del mes por enviar a propietarios",
+   "news": "Novedades del sitio sin leer"
+  },
+  "messagesLate_one": "{{count}} lleva 2 h o más sin atenderse",
+  "messagesLate_other": "{{count}} llevan 2 h o más sin atenderse"
  },
  "search": {
   "call": "Llamar",
@@ -1888,7 +1935,8 @@
    "fields": {
     "title": "Título del cambio",
     "body": "Qué se cambió"
-   }
+   },
+   "unreadBadge": "Nueva"
   }
  },
  "signature": {

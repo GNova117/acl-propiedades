@@ -110,6 +110,7 @@ const AdminAgenda = lazy(() => import("./pages/admin/AdminAgenda"));
 const AdminAgendaForm = lazy(() => import("./pages/admin/AdminAgendaForm"));
 const AdminAgendaExpedientes = lazy(() => import("./pages/admin/AdminAgendaExpedientes"));
 const AdminMessages = lazy(() => import("./pages/admin/AdminMessages"));
+const AdminMessageTemplates = lazy(() => import("./pages/admin/AdminMessageTemplates"));
 const AdminTestimonials = lazy(() => import("./pages/admin/AdminTestimonials"));
 const AdminSalesReports = lazy(() => import("./pages/admin/AdminSalesReports"));
 const AdminPropertyBitacora = lazy(() => import("./pages/admin/AdminPropertyBitacora"));
@@ -418,6 +419,7 @@ export default function App() {
           <Route path="agenda/:id" element={<RequireSection section="agenda"><AdminAgendaForm /></RequireSection>} />
           <Route path="agenda/:id/expedientes" element={<RequireSection section="agenda"><AdminAgendaExpedientes /></RequireSection>} />
           <Route path="mensajes" element={<RequireSection section="mensajes"><AdminMessages /></RequireSection>} />
+          <Route path="mensajes/plantillas" element={<RequireSection section="mensajes"><AdminMessageTemplates /></RequireSection>} />
           <Route path="testimonios" element={<RequireSection section="testimonios"><AdminTestimonials /></RequireSection>} />
           <Route path="reporte-mensual" element={<RequireSection section="reportes"><AdminMonthlyReport /></RequireSection>} />
           <Route path="reportes" element={<RequireSection section="reportes"><AdminSalesReports /></RequireSection>} />

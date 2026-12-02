@@ -219,3 +219,34 @@ Todo es opcional: lo que se deja vacío no se muestra. Las propiedades existente
 ### Pruebas
 
 - SQL: `28_prospectos_con_perfil_de_compra.sql`. Unitarias: `prospectProfile`, `prospectMatch` (varias zonas). e2e: `e2e/grupo-c-prospectos.spec.js`.
+
+## Tanda 9 · Mensajes: spam, sin atender, plantillas y novedades (migración 0139)
+
+### Despliegue
+
+1. Pegar `supabase/pendiente-de-aplicar-0118-en-adelante.sql` en el SQL Editor (o solo la `0139`; es re-ejecutable). Crea `blocked_contacts`, `message_templates` y `site_updates_seen`, el trigger que marca como spam y cambia los dos avisos por evento (WhatsApp y push) para que **no** corran con mensajes de spam.
+2. Publicar el sitio. Si se publica **antes** que el SQL: la bandeja funciona igual; «Spam y bloquear» y las plantillas editadas muestran error hasta correr el SQL (la lista de bloqueados y las plantillas se leen con tolerancia: vacías), y las novedades sin leer simplemente no avisan.
+
+### Hecho
+
+| # | Qué cambió |
+|---|---|
+| 428 | **«Spam y bloquear»** en cada mensaje (menú «Más»): lo marca como spam y bloquea su correo y teléfono. Los mensajes nuevos de un contacto bloqueado entran **ya como spam**: no se borran (se revisan con el filtro «Spam»), no cuentan en el contador del menú y **no mandan aviso por WhatsApp ni push**. El correo se compara en minúsculas y el teléfono por sus últimos 10 dígitos, con cualquier formato. Hay un panel **«Contactos bloqueados»** con cuántos intentos lleva cada uno y «Desbloquear»; «No es spam» regresa el mensaje a «nuevo» y desbloquea a ese contacto. |
+| 429 | Un mensaje **nuevo** con **2 h o más sin atender** muestra «Sin atender hace N h/días» en la bandeja, hay una casilla para ver solo esos y, en el Panel y la campana, el aviso de «Mensajes sin contestar» se pone en rojo y lleva primero a los más viejos. No cuentan las alertas de búsqueda ni los avisos de visita ya reservada o cambiada. |
+| 471 | **Novedades del sitio sin leer**: aviso en el Panel y la campana, insignia con el número en el menú (Sitio → Novedades, y en «Más» del teléfono) y marca «Nueva» en cada entrada al abrir la pantalla; abrirla las da por leídas (por persona). Lo que uno mismo escribe no cuenta; quien nunca la abrió solo ve las de los últimos 30 días. |
+| 473 | **Plantillas de respuesta editables** (Mensajes → «Editar plantillas de respuesta»): disponibilidad, precio, agendar visita y agradecimiento, con `{{name}}`, `{{property}}` y `{{price}}`, vista previa, aviso si se escribe una variable que no existe y «Restablecer» al texto original. Lo que no se edita sigue con el texto de siempre. |
+
+### Decisiones
+
+- El spam **no se descarta**: así se puede rescatar un falso positivo y se ve cuánto intenta el contacto. El costo es que las filas de spam se acumulan (la depuración diaria de mensajes de contacto ya las borra con el resto).
+- El bloqueo es por contacto (correo o teléfono), no por IP ni por contenido: frenar bots de verdad sigue necesitando Turnstile (ya anotado en «Freno de envíos públicos»).
+
+### Pendiente
+
+- El recordatorio de «sin atender» es un aviso dentro del panel; no manda notificación ni WhatsApp por sí solo a las 2 h (eso pide una función programada nueva).
+- Las plantillas editables son las de **Mensajes** (4). Los mensajes rápidos de **Prospectos** (por etapa) y de **posventa** siguen en código.
+- Un texto editado vale para cualquier idioma del mensaje (un solo texto por plantilla).
+
+### Pruebas
+
+- SQL: `29_mensajes_spam_plantillas_y_novedades.sql`. Unitarias: `contactBlocking`, `messageFollowup`, `messageTemplates`, `siteUpdatesUnread`. e2e: `e2e/grupo-c-mensajes.spec.js`.
