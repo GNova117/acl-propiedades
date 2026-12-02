@@ -72,7 +72,7 @@ test.describe("Grupo C · blog", () => {
     await expect(page.locator(".blog-card", { hasText: "Artículo programado QA" })).toHaveCount(0);
     await go("/blog/articulo-programado-qa");
     await expect(page.getByText("No encontramos ese artículo").first()).toBeVisible();
-    await expect(page.locator("h1")).not.toHaveText("Artículo programado QA");
+    await expect(page.locator("h1", { hasText: "Artículo programado QA" })).toHaveCount(0);
 
     // Al quitar la fecha futura (publicar ahora) ya se ve.
     await go("/admin/blog");
