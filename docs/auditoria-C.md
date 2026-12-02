@@ -99,3 +99,27 @@ Todo es opcional: lo que se deja vacío no se muestra. Las propiedades existente
 ### Pruebas
 
 - SQL: `23_conteo_por_zona_y_nombres_en_ingles.sql`. Unitarias: `zoneCounts`, `priceHistory`, `amenityLabel`, filtros y chips, modo demo. e2e: `e2e/grupo-c-listado.spec.js` (el e2e detectó que el primer conteo incluía naves que el listado no muestra; por eso es por tipo).
+
+## Tanda 4 · Fotos con descripción y agenda con tipo (migración 0134)
+
+### Despliegue
+
+1. Pegar `supabase/pendiente-de-aplicar-0118-en-adelante.sql` en el SQL Editor (o solo la `0134`; es re-ejecutable). Agrega `properties.image_meta` y `agenda_citas.kind` (las citas que ya existen quedan como «visita» si traen propiedad y «otro» si no).
+2. Publicar el sitio. Si se publica **antes** que el SQL: guardar propiedades y citas sigue funcionando; solo falla guardar un dato nuevo (una foto descrita o un tipo de cita distinto de «visita») hasta correr el SQL, y el panel muestra el error sin perder lo escrito.
+
+### Hecho
+
+| # | Qué cambió |
+|---|---|
+| 256 | Cada foto **ya guardada** de una propiedad tiene su descripción (texto alternativo) en el paso «Fotos» del formulario. La galería de la ficha (foto principal y visor ampliado) la usa; sin descripción queda «Espacio — Título» y, sin espacio, el «Título - número» de siempre. |
+| 468 | Espacio de cada foto (fachada, sala, comedor, cocina, recámara, baño, patio o jardín, cochera, vista aérea, plano, otro) y botón **«Ordenar fotos por espacio»** (fachada primero; lo que no tiene espacio al final; la foto principal sigue siendo la misma). Las fotos recién subidas se describen después de guardar la propiedad (todavía no tienen dirección): el formulario lo avisa. Se guarda como una huella corta por foto, no la dirección completa, y al guardar una propiedad sin tocar las fotos (activar/desactivar, cambios en lote) no se pierde. |
+| 433 | Tipo de cita (visita, firma, avalúo, entrega, otro): se elige al capturar, sale en la lista con su color **y su nombre** (el color solo no basta), en el calendario con una franja del mismo color y hay una leyenda arriba. |
+| 432 | Al guardar una cita, si la anterior o la siguiente del mismo asesor ese día queda en otra zona sin tiempo para llegar, se avisa y se puede guardar de todos modos. Estimación gruesa: 10 min en la misma zona, 30 en otra; no avisa si no se conoce la zona. No cambia cómo se proponen los horarios en línea (eso vive en el SQL de las visitas y no se tocó). |
+
+### Decisión: 375 no se hace
+
+**375** (página pública por asesor con su foto, reseñas y propiedades asignadas) se deja fuera: contradice la decisión del dueño de que la ficha no muestra al asesor (354–356, 317) y expondría qué propiedades lleva cada quien. Si se quiere, se hace como página opcional solo para los asesores que acepten aparecer (`show_in_team`).
+
+### Pruebas
+
+- SQL: `24_fotos_con_descripcion_y_tipo_de_cita.sql`. Unitarias: `photoMeta`, `citaKinds`, `travelTime`, `backendRules`, `propertyExtras`. e2e: `e2e/grupo-c-fotos-y-agenda.spec.js`.

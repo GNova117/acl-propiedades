@@ -46,6 +46,7 @@ import { colonyPath } from "../lib/zoneLandingPages.js";
 import Breadcrumbs from "../components/Breadcrumbs";
 import PropertyExtrasDetail from "../components/PropertyExtrasDetail";
 import { amenityLabel } from "../lib/amenityLabel";
+import { photoAlt } from "../lib/photoMeta";
 import { mergeFaqs } from "../lib/propertyFaqs";
 import { pricePerM2 as extraPricePerM2, showsPricePerM2 } from "../lib/propertyExtras";
 
@@ -412,7 +413,7 @@ export default function PropertyDetail() {
         )}
         <div className="property-detail__layout">
           <div>
-            <Gallery images={property.images} alt={property.title} />
+            <Gallery images={property.images} alt={property.title} altFor={(i) => photoAlt(property, i, { spaceLabel: (s) => t(`photoMeta.spaces.${s}`), fallback: t("gallery.imageAlt", { alt: property.title, number: i + 1 }) })} />
 
             {property.tour_360_images?.length > 0 && (
               <button type="button" className="btn btn-outline property-detail__tour360-btn" onClick={() => setShowPanorama(true)}>

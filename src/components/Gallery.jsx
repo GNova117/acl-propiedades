@@ -22,7 +22,8 @@ const distance = (a, b) => Math.hypot(a.clientX - b.clientX, a.clientY - b.clien
 // para acercar y mover el cursor para recorrer la foto. Se monta con un portal
 // a <body> — igual que el mapa en pantalla completa — para no quedar atrapado
 // detrás de algún ancestro de la página que cree su propio stacking context.
-export function Lightbox({ images, index, onIndexChange, onClose, alt }) {
+// `altFor(index)` (opcional, 256/468): texto alternativo propio de cada foto; sin él, «Título - número».
+export function Lightbox({ images, index, onIndexChange, onClose, alt, altFor = null }) {
   const { t } = useTranslation();
   const [view, setView] = useState({ scale: 1, x: 0, y: 0 });
   const [gesturing, setGesturing] = useState(false);
@@ -193,7 +194,7 @@ export function Lightbox({ images, index, onIndexChange, onClose, alt }) {
         <img
           ref={imgRef}
           src={images[index]}
-          alt={`${alt} - ${index + 1}`}
+          alt={altFor ? altFor(index) : `${alt} - ${index + 1}`}
           className={`gallery-lightbox__image ${zoomed ? "gallery-lightbox__image--zoomed" : ""} ${gesturing ? "is-gesturing" : ""}`}
           style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.scale})` }}
           draggable="false"
@@ -230,7 +231,7 @@ export function Lightbox({ images, index, onIndexChange, onClose, alt }) {
 // Foto de reemplazo propia (sin texto, sin servicio externo): antes venía de placehold.co, en inglés y con un tercero.
 export const NO_PHOTO = "/sin-foto.svg";
 
-export default function Gallery({ images, alt }) {
+export default function Gallery({ images, alt, altFor = null }) {
   const [active, setActive] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const list = images && images.length > 0 ? images : [NO_PHOTO];
@@ -281,7 +282,7 @@ export default function Gallery({ images, alt }) {
       >
         {/* Es la imagen principal de la ficha de propiedad — normalmente el
             LCP de la página — así que se carga eager, no lazy. */}
-        <ResponsiveImg src={list[active]} sizes="(min-width: 980px) 640px, 100vw" alt={t("gallery.imageAlt", { alt, number: active + 1 })} decoding="async" fetchPriority="high" />
+        <ResponsiveImg src={list[active]} sizes="(min-width: 980px) 640px, 100vw" alt={altFor ? altFor(active) : t("gallery.imageAlt", { alt, number: active + 1 })} decoding="async" fetchPriority="high" />
         {list.length > 1 && <span className="gallery__counter">{t("gallery.counter", { current: active + 1, total: list.length })}</span>}
         <span className="gallery__expand-badge">⤢ {t("gallery.expand")}</span>
       </button>
@@ -325,7 +326,7 @@ export default function Gallery({ images, alt }) {
       )}
 
       {lightboxOpen && (
-        <Lightbox images={list} index={active} onIndexChange={setLightboxIndex} onClose={() => setLightboxOpen(false)} alt={alt} />
+        <Lightbox images={list} index={active} onIndexChange={setLightboxIndex} onClose={() => setLightboxOpen(false)} alt={alt} altFor={altFor} />
       )}
     </div>
   );

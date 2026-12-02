@@ -7,6 +7,7 @@ import { suspiciousPrice, titleStyleWarning } from "../../lib/priceCheck";
 import { groupZonesByCity, zoneDisplayName } from "../../lib/zones";
 import { searchAddress } from "../../lib/geocode";
 import { moveItem, moveWithMain } from "../../lib/imageOrder";
+import { imageKey, sortBySpace } from "../../lib/photoMeta";
 import { photoWarnings } from "../../lib/photoCheck";
 import { addressQuery, formatCoordinate } from "../../lib/addressSearch";
 import ImageUploader from "../../components/ImageUploader";
@@ -171,6 +172,8 @@ export default function AdminPropertyForm({
   const [existingImages, setExistingImages] = useState([]);
   const [newFiles, setNewFiles] = useState([]);
   const [mainIndex, setMainIndex] = useState(0);
+  // 256/468: descripción y espacio de cada foto ya guardada, { [clave de la foto]: { alt, space } } (lib/photoMeta.js).
+  const [imageMeta, setImageMeta] = useState({});
   const [existingVideos, setExistingVideos] = useState([]);
   const [newVideoFiles, setNewVideoFiles] = useState([]);
   const [existingTour360, setExistingTour360] = useState([]);
@@ -209,6 +212,7 @@ export default function AdminPropertyForm({
       baselineRef.current = propertyToForm(property);
       setForm(baselineRef.current);
       setExistingImages(property.images || []);
+      setImageMeta(property.image_meta || {});
       setExistingVideos(property.videos || []);
       setExistingTour360(property.tour_360_images || []);
       setFloorPlanUrl(property.floor_plan_url || "");
@@ -275,6 +279,14 @@ export default function AdminPropertyForm({
     setForm((prev) => ({ ...prev, [field]: value }));
   };
 
+  // 468: acomoda las fotos guardadas por espacio (fachada, sala, cocina…); la foto principal sigue siendo la misma.
+  const sortPhotosBySpace = () => {
+    const mainUrl = mainIndex < existingImages.length ? existingImages[mainIndex] : null;
+    const sorted = sortBySpace(existingImages, imageMeta);
+    setExistingImages(sorted);
+    if (mainUrl) setMainIndex(sorted.indexOf(mainUrl));
+  };
+
   const toggleAdvisor = (advisorId) => {
     setForm((prev) => ({
       ...prev,
@@ -330,6 +342,7 @@ export default function AdminPropertyForm({
       const payload = {
         ...form,
         existingImages,
+        imageMeta,
         imageFiles: newFiles,
         mainImageIndex: mainIndex,
         existingVideos,
@@ -750,6 +763,8 @@ export default function AdminPropertyForm({
             <label>{t("admin.images")}</label>
             <ImageUploader
               existingImages={existingImages}
+              meta={imageMeta}
+              onMetaChange={(url, patch) => setImageMeta((prev) => ({ ...prev, [imageKey(url)]: { ...prev[imageKey(url)], ...patch } }))}
               files={newFiles}
               mainIndex={mainIndex}
               onAddFiles={(files) => {
@@ -774,6 +789,11 @@ export default function AdminPropertyForm({
                 setNewFiles((prev) => moveItem(prev, index, index + delta));
               }}
             />
+            {existingImages.some((url) => imageMeta[imageKey(url)]?.space) && (
+              <button type="button" className="btn btn-outline btn-sm" data-testid="sort-photos-by-space" onClick={sortPhotosBySpace}>
+                {t("photoMeta.sortBySpace")}
+              </button>
+            )}
             {(() => {
               const notes = photoWarnings(newFiles.map((f) => photoAnalysis.current.get(f)).filter(Boolean));
               return notes.length > 0 ? (

@@ -36,6 +36,8 @@ describe("hasExtraData / withoutExtraFields", () => {
     expect(hasExtraData(extraFields({ has_elevator: "no" }))).toBe(true);
     expect(hasExtraData(extraFields({ faqs: [{ q: "a", a: "b" }] }))).toBe(true);
     expect(hasExtraData(extraFields({ faqs: [{ q: "a", a: "" }] }))).toBe(false);
+    expect(hasExtraData({ ...extraFields({}), image_meta: {} })).toBe(false);
+    expect(hasExtraData({ ...extraFields({}), image_meta: { abc: { alt: "x" } } })).toBe(true);
   });
   it("quita solo los campos extra", () => {
     expect(withoutExtraFields({ title: "x", price: 1, land_m2: 5, credit_types: [] })).toEqual({ title: "x", price: 1 });

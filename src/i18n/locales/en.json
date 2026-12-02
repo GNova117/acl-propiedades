@@ -3714,7 +3714,20 @@
     "prevDay": "Previous day",
     "nextDay": "Next day",
     "timeGrid": "Appointments by hour",
-    "allDay": "All day"
+    "allDay": "All day",
+    "kind": {
+      "label": "Appointment type",
+      "legend": "Appointment types",
+      "visita": "Showing",
+      "firma": "Signing",
+      "avaluo": "Appraisal",
+      "entrega": "Handover",
+      "otro": "Other"
+    },
+    "travelWarning": {
+      "before": "You have \"{{title}}\" right before, with {{gap}} min between them; getting to another area takes about {{need}} min. Save anyway?",
+      "after": "You have \"{{title}}\" right after, with {{gap}} min between them; getting to another area takes about {{need}} min. Save anyway?"
+    }
   },
   "sendProperty": {
     "button": "Send",
@@ -5631,5 +5644,26 @@
     "label": "English name",
     "placeholder": "If left empty, the built-in translation or the Spanish name is used",
     "saved": "English name saved"
+  },
+  "photoMeta": {
+    "noSpace": "Space…",
+    "altPlaceholder": "Photo description (optional)",
+    "spaceOf": "Space of photo {{n}}",
+    "altOf": "Description of photo {{n}}",
+    "saveFirst": "Save the property to describe this photo.",
+    "sortBySpace": "Sort photos by space",
+    "spaces": {
+      "fachada": "Front",
+      "sala": "Living room",
+      "comedor": "Dining room",
+      "cocina": "Kitchen",
+      "recamara": "Bedroom",
+      "bano": "Bathroom",
+      "patio": "Yard or garden",
+      "cochera": "Garage",
+      "vista_aerea": "Aerial view",
+      "plano": "Floor plan",
+      "otro": "Other"
+    }
   }
 }

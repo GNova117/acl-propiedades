@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { imageKey } from "./photoMeta";
 import {
   clientExpedientePayload,
   commissionFields,
@@ -31,6 +32,15 @@ describe("propertyFields", () => {
   it("la ubicación aproximada se guarda también al editar (el modo demo la olvidaba)", () => {
     expect(propertyFields({ ...form, location_approximate: true }, media).location_approximate).toBe(true);
     expect(propertyFields(form, media).location_approximate).toBe(false);
+  });
+
+  it("guarda la descripción de las fotos que siguen y descarta la de las que ya no están (256/468)", () => {
+    const meta = { [imageKey("a.jpg")]: { alt: "Cocina", space: "cocina" }, [imageKey("gone.jpg")]: { alt: "Ya no está" } };
+    const p = propertyFields({ ...form, imageMeta: meta }, media);
+    expect(p.image_meta).toEqual({ [imageKey("a.jpg")]: { alt: "Cocina", space: "cocina" } });
+    expect(propertyFields(form, media).image_meta).toEqual({});
+    // Guardar la propiedad completa sin tocar las fotos (activar/desactivar, lote) conserva lo capturado.
+    expect(propertyFields({ ...form, image_meta: meta }, media).image_meta).toEqual({ [imageKey("a.jpg")]: { alt: "Cocina", space: "cocina" } });
   });
 
   it("sin fotos la principal queda vacía", () => {

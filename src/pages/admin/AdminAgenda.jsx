@@ -18,6 +18,7 @@ import "./AdminAgenda.css";
 import LoadingState from "../../components/LoadingState";
 import { confirmDialog, notify, promptDialog } from "../../lib/toast";
 import { siteOrigin } from "../../lib/site";
+import { CITA_KINDS, citaKind } from "../../lib/citaKinds";
 
 const pad2 = (n) => String(n).padStart(2, "0");
 const isoOf = (date) => `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}`;
@@ -287,6 +288,12 @@ export default function AdminAgenda() {
         </div>
       </div>
 
+      <ul className="agenda-kind-legend" aria-label={t("agenda.kind.legend")}>
+        {CITA_KINDS.map((kind) => (
+          <li key={kind} className={`agenda-kind agenda-kind--${kind}`}>{t(`agenda.kind.${kind}`)}</li>
+        ))}
+      </ul>
+
       <div className="agenda-filters">
         {seesAll && (
           <div className="form-field">
@@ -350,6 +357,7 @@ export default function AdminAgenda() {
                     <td className="agenda-cell--wrap">
                       <span className="agenda-row__title">{cita.titulo}</span>
                       <div className="agenda-chips">
+                        <span className={`agenda-chip agenda-kind agenda-kind--${citaKind(cita)}`}>{t(`agenda.kind.${citaKind(cita)}`)}</span>
                         {status !== "confirmada" && <span className={`agenda-chip agenda-chip--${status}`}>{t(`agenda.status.${status}`)}</span>}
                         {isFromSite(cita) && <span className="agenda-chip agenda-chip--site">{t("agenda.fromSite")}</span>}
                         {isFromSite(cita) && isPending(cita) && (
@@ -566,7 +574,7 @@ export default function AdminAgenda() {
                       </button>
                       <div className="agenda-calendar__chips">
                         {shown.map((cita) => (
-                          <Link key={cita.id} to={`/admin/agenda/${cita.id}`} className="agenda-calendar__chip" title={cita.titulo}>
+                          <Link key={cita.id} to={`/admin/agenda/${cita.id}`} className={`agenda-calendar__chip agenda-calendar__chip--${citaKind(cita)}`} title={`${t(`agenda.kind.${citaKind(cita)}`)}: ${cita.titulo}`}>
                             {cita.hora ? `${cita.hora.slice(0, 5)} · ` : ""}
                             {cita.titulo}
                           </Link>

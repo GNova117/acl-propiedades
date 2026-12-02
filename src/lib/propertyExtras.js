@@ -12,7 +12,7 @@ const NUMBER_FIELDS = [
 ];
 const TEXT_FIELDS = ["zoning", "topography", "industrial_park", "parking_assignment"];
 const TRISTATE_FIELDS = ["has_elevator", "pets_allowed", "furnished"];
-export const EXTRA_FIELD_KEYS = [...NUMBER_FIELDS, ...TEXT_FIELDS, ...TRISTATE_FIELDS, "gated_community", "credit_types", "available_from", "faqs"];
+export const EXTRA_FIELD_KEYS = [...NUMBER_FIELDS, ...TEXT_FIELDS, ...TRISTATE_FIELDS, "gated_community", "credit_types", "available_from", "faqs", "image_meta"];
 
 // El formulario manda "", "yes" o "no" en los sí/no sin valor por omisión; la base guarda null, true o false.
 export function tristate(value) {
@@ -45,6 +45,7 @@ export function hasExtraData(fields) {
   return EXTRA_FIELD_KEYS.some((key) => {
     const value = fields[key];
     if (Array.isArray(value)) return value.length > 0;
+    if (key === "image_meta") return Boolean(value) && Object.keys(value).length > 0;
     if (key === "gated_community") return value === true; // «no» es el valor de partida
     return value !== null && value !== undefined; // un «no» en elevador, mascotas o amueblado sí es un dato
   });

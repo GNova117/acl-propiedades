@@ -7,7 +7,7 @@ Numeración = la de `docs/auditoria-areas-de-oportunidad.md` (101–506).
 ## Cómo se maneja el SQL
 
 - Todo el SQL nuevo se escribe como migración (`npm run migration:new -- "Qué hace"`), con su prueba en `supabase/testdb/tests/`.
-- **Todo junto, para pegarlo una sola vez:** `supabase/pendiente-de-aplicar-0118-en-adelante.sql` (se regenera con `npm run sql:pendiente`; una prueba vigila que esté al día). Hoy trae las migraciones **0118 a 0133**. Al final de cada tanda con SQL nuevo se regenera y ese mismo archivo crece.
+- **Todo junto, para pegarlo una sola vez:** `supabase/pendiente-de-aplicar-0118-en-adelante.sql` (se regenera con `npm run sql:pendiente`; una prueba vigila que esté al día). Hoy trae las migraciones **0118 a 0134**. Al final de cada tanda con SQL nuevo se regenera y ese mismo archivo crece.
 - Las funciones que dependen de SQL **se programan al final** (junto con su migración), no antes: así el sitio nunca queda esperando algo que la base todavía no tiene.
 
 ## A. Necesitan diseño o decisión tuya (sin SQL)
@@ -30,7 +30,7 @@ Ya hechos en `docs/auditoria-A-y-B.md`: 351, 357, 360, 368, 376 (pies²), 378, 3
 
 ## C. Necesitan Supabase / SQL (se hacen al final, con todo el SQL junto)
 
-**Propiedad y catálogo**: 375 página pública por asesor (propiedades asignadas visibles: consulta pública y decisión de privacidad) · 432–433 agenda: traslados y color por tipo de cita (la cita no tiene «tipo» guardado) · 256 y 468 descripción y etiqueta por foto · 338 sección `/rentas` con sus filtros (los datos de renta ya se capturan: tanda 1) · 346 (ya hecho en el cliente). Hechos en la tanda 1 (`docs/auditoria-C.md`): 339, 341, 342, 343, 344 (etiquetas), 377, 385, 386, 338 (datos). Tanda 2: 311, 412, 426, 454, 455. Tanda 3: 340, 344 (filtro), 401, 424, 172 (amenidades; los tipos propios quedan) · 425 estatus «en negociación».
+**Propiedad y catálogo**: 375 página pública por asesor (**no se hace**: contradice que la ficha no muestre al asesor; ver `docs/auditoria-C.md`) · 338 sección `/rentas` con sus filtros (los datos de renta ya se capturan: tanda 1) · 346 (ya hecho en el cliente). Hechos en la tanda 1 (`docs/auditoria-C.md`): 339, 341, 342, 343, 344 (etiquetas), 377, 385, 386, 338 (datos). Tanda 2: 311, 412, 426, 454, 455. Tanda 3: 340, 344 (filtro), 401, 424, 172 (amenidades; los tipos propios quedan). Tanda 4: 256, 468, 432, 433 · 425 estatus «en negociación».
 
 **Contenido y marketing**: 200 y 418 blog con categorías, etiquetas, autor, URL editable, programación y versión en inglés · 371 casa abierta · 372 referidos · 373 boletín · 374 testimonios con video · 419 testimonios con foto, fecha y origen · 387 «avísame si se libera» · 444 fecha de actualización del precio por m².
 

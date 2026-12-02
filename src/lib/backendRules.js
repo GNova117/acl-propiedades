@@ -3,6 +3,7 @@
 // Todo son funciones puras: convierten lo que manda el formulario en lo que se guarda, o deciden un cambio de estatus.
 import { numOrNull } from "./format";
 import { extraFields } from "./propertyExtras";
+import { buildImageMeta } from "./photoMeta";
 import { COMMISSION_CONCEPTS } from "./commissions";
 import { CLIENT_EXPEDIENTE_KEYS } from "./clientExpedienteFields";
 
@@ -59,6 +60,9 @@ export function propertyFields(data, media, { isNew = false } = {}) {
     amenities: data.amenities || [],
     // 0131: terreno/construcción, mantenimiento, privada, piso, naves, renta, créditos (opcionales).
     ...extraFields(data),
+    // 256/468: descripción y espacio de cada foto (solo las que siguen en la propiedad).
+    // `image_meta` (sin camel) llega cuando se guarda la propiedad completa tal cual (activar/desactivar, cambios en lote): no se pierde.
+    image_meta: buildImageMeta(images, data.imageMeta ?? data.image_meta),
   };
 }
 

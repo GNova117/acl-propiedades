@@ -6,6 +6,7 @@ import { CITA_STATUSES } from "../../agendaCitas";
 import { findOpenProspect, mergeBookingIntoProspect, prospectFieldsFromBooking } from "../../visitProspect";
 import { BOOKING_TOKEN_PATTERN, DEFAULT_VISIT_SETTINGS, MAX_ACTIVE_BOOKINGS_PER_PHONE, activeBookingsForPhone, bookingPermissions, buildBookingChangeMessage, buildBookingMessage, buildRequestMessage, generateBookingToken, generateSlots, hhmm, mergeSlots, mexicoParts, normalizeVisitSchedule, addDays, phoneDigits, pickAdvisor, requestSlotError, validateBookingInput, MAX_RESCHEDULES } from "../../visitSlots";
 import { KEYS, readStore, writeStore, uid, duplicateKeyError, filesToDataUrls } from "./shared.js";
+import { cleanKind } from "../../citaKinds";
 
 export const agendaMethods = {
   // El calendario suscribible necesita el servidor (una URL que Google/Apple lean); en modo demo no existe.
@@ -106,7 +107,7 @@ export const agendaMethods = {
     return citas.find((c) => c.id === id) || null;
   },
 
-  async addAgendaCita({ id, advisor_id, client_id, titulo, fecha, hora, actividades, lugar, contact_name, contact_phone, contact_email, property_id, prospecto_id }) {
+  async addAgendaCita({ id, advisor_id, client_id, titulo, fecha, hora, actividades, lugar, contact_name, contact_phone, contact_email, property_id, prospecto_id, kind }) {
     const citas = readStore(KEYS.agendaCitas, []);
     // Un id que ya existe (reenvío de la cola sin señal) se rechaza igual que Supabase (23505).
     if (id && citas.some((c) => c.id === id)) throw duplicateKeyError();
@@ -125,6 +126,8 @@ export const agendaMethods = {
       // La propiedad que se enseña y el prospecto del que sale la cita (opcionales).
       property_id: property_id || null,
       prospecto_id: prospecto_id || null,
+      // 433: tipo de cita (visita, firma, avalúo, entrega u otro).
+      kind: cleanKind(kind) || "visita",
       status: "confirmada",
       source: "admin",
       // Toda cita tiene su enlace /visita/<token> (en Supabase es el valor por omisión de la columna).
@@ -137,7 +140,7 @@ export const agendaMethods = {
     return record;
   },
 
-  async updateAgendaCita(id, { advisor_id, client_id, titulo, fecha, hora, actividades, lugar, contact_name, contact_phone, contact_email, property_id }) {
+  async updateAgendaCita(id, { advisor_id, client_id, titulo, fecha, hora, actividades, lugar, contact_name, contact_phone, contact_email, property_id, kind }) {
     const citas = readStore(KEYS.agendaCitas, []);
     const idx = citas.findIndex((c) => c.id === id);
     if (idx === -1) throw new Error("Cita no encontrada");
@@ -155,6 +158,7 @@ export const agendaMethods = {
       ...(contact_phone !== undefined ? { contact_phone: contact_phone?.trim() || null } : {}),
       ...(contact_email !== undefined ? { contact_email: contact_email?.trim() || null } : {}),
       ...(property_id !== undefined ? { property_id: property_id || null } : {}),
+      ...(cleanKind(kind) ? { kind: cleanKind(kind) } : {}),
       updated_at: new Date().toISOString(),
     };
     writeStore(KEYS.agendaCitas, citas);

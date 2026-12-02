@@ -5,6 +5,7 @@ import { generateReportToken, REPORT_TOKEN_PATTERN, reportLinkExpiry } from "../
 import { CITA_STATUSES } from "../../agendaCitas";
 import { BOOKING_TOKEN_PATTERN, DEFAULT_VISIT_SETTINGS, hhmm, normalizeVisitSchedule } from "../../visitSlots";
 import { fetchAll, isMissingTable, sanitizeFileName } from "./shared.js";
+import { cleanKind } from "../../citaKinds";
 
 export const agendaMethods = {
   // Crea o REGENERA la URL secreta del calendario suscribible de quien llama (la anterior deja de servir).
@@ -140,7 +141,7 @@ export const agendaMethods = {
   // `contact_*`: datos de quien no es un cliente registrado (para mandarle el enlace de la cita). Como `lugar`,
   // solo se mandan si se capturaron. La cita trae su `booking_token` por omisión (ver "fase 8" en schema.sql).
   // `id` (opcional): lo pone quien guarda sin señal (cola de offlineQueue.js) para que un reenvío no duplique la cita.
-  async addAgendaCita({ id, advisor_id, client_id, titulo, fecha, hora, actividades, lugar, contact_name, contact_phone, contact_email, property_id, prospecto_id }) {
+  async addAgendaCita({ id, advisor_id, client_id, titulo, fecha, hora, actividades, lugar, contact_name, contact_phone, contact_email, property_id, prospecto_id, kind }) {
     const payload = {
       ...(id ? { id } : {}),
       advisor_id,
@@ -158,6 +159,9 @@ export const agendaMethods = {
       // La propiedad que se enseña y el prospecto del que sale la cita (opcionales).
       ...(property_id ? { property_id } : {}),
       ...(prospecto_id ? { prospecto_id } : {}),
+      // 433: el tipo solo se manda si no es el de siempre («visita» es el valor por omisión de la columna): crear una visita no depende
+      // de que la columna `kind` ya exista.
+      ...(cleanKind(kind) && cleanKind(kind) !== "visita" ? { kind: cleanKind(kind) } : {}),
     };
     const { data, error } = await supabase.from("agenda_citas").insert(payload).select().single();
     if (error) throw error;
@@ -171,7 +175,7 @@ export const agendaMethods = {
   },
 
   // `lugar`: undefined = no tocarlo; texto vacío = borrarlo.
-  async updateAgendaCita(id, { advisor_id, client_id, titulo, fecha, hora, actividades, lugar, contact_name, contact_phone, contact_email, property_id }) {
+  async updateAgendaCita(id, { advisor_id, client_id, titulo, fecha, hora, actividades, lugar, contact_name, contact_phone, contact_email, property_id, kind }) {
     const payload = {
       advisor_id,
       client_id: client_id || null,
@@ -186,6 +190,8 @@ export const agendaMethods = {
       ...(contact_email !== undefined ? { contact_email: contact_email?.trim() || null } : {}),
       // undefined = no tocarla; vacío = quitarla.
       ...(property_id !== undefined ? { property_id: property_id || null } : {}),
+      // 433: solo si cambió (undefined = no tocarlo).
+      ...(cleanKind(kind) ? { kind: cleanKind(kind) } : {}),
       updated_at: new Date().toISOString(),
     };
     const { data, error } = await supabase.from("agenda_citas").update(payload).eq("id", id).select().single();

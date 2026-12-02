@@ -2,6 +2,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { db } from "../../lib/dataStore";
+import { CITA_KINDS, citaKind } from "../../lib/citaKinds";
+import { travelConflicts } from "../../lib/travelTime";
 import { citaContact, citaStatus, findOverlappingCitas, isOpenRequest, visitLink, visitLinkTextKey } from "../../lib/agendaCitas";
 import VisitLinkPanel from "../../components/VisitLinkPanel";
 import { QUICK_TIMES, quickDates } from "../../lib/quickSchedule";
@@ -16,7 +18,7 @@ import { notifyLoadError } from "../../lib/loadError";
 import { siteOrigin } from "../../lib/site";
 import { useUnsavedChanges } from "../../lib/useUnsavedChanges";
 
-const EMPTY = { advisor_id: "", client_id: "", property_id: "", prospecto_id: "", titulo: "", fecha: "", hora: "", actividades: "", lugar: "", contact_name: "", contact_phone: "", contact_email: "" };
+const EMPTY = { advisor_id: "", client_id: "", property_id: "", prospecto_id: "", kind: "visita", titulo: "", fecha: "", hora: "", actividades: "", lugar: "", contact_name: "", contact_phone: "", contact_email: "" };
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const NONE = [];
 
@@ -65,6 +67,8 @@ export default function AdminAgendaForm() {
   const hadLugar = useRef(false);
   // Igual con la propiedad: solo se manda vacía para quitarla si ya tenía una.
   const hadProperty = useRef(false);
+  // 433: el tipo con el que se abrió la cita; al editar solo se manda si cambió.
+  const loadedKind = useRef(null);
   const backTo = location.state?.from || "/admin/agenda";
 
   useEffect(() => {
@@ -77,7 +81,9 @@ export default function AdminAgendaForm() {
         setCitaRow(cita);
         hadLugar.current = Boolean(cita.lugar);
         hadProperty.current = Boolean(cita.property_id);
+        loadedKind.current = citaKind(cita);
         setForm({
+          kind: citaKind(cita),
           advisor_id: cita.advisor_id,
           client_id: cita.client_id || "",
           property_id: cita.property_id || "",
@@ -145,6 +151,13 @@ export default function AdminAgendaForm() {
       try {
         const overlaps = findOverlappingCitas({ ...form, id: isEdit ? id : undefined }, await db.getAgendaCitas());
         if (overlaps.length > 0 && !(await confirmDialog(t("agenda.overlapWarning", { title: overlaps[0].titulo || "—", count: overlaps.length })))) return;
+        // 432: aviso (no bloqueo) si la cita de antes o de después queda en otra zona sin tiempo para llegar.
+        const zoneOf = (cita) => properties.find((p) => p.id === cita.property_id)?.zone || null;
+        const tight = travelConflicts({ ...form, id: isEdit ? id : undefined }, await db.getAgendaCitas(), zoneOf);
+        if (tight.length > 0) {
+          const first = tight[0];
+          if (!(await confirmDialog(t(`agenda.travelWarning.${first.position}`, { title: first.other.titulo || "—", gap: Math.max(first.gapMin, 0), need: first.needMin })))) return;
+        }
       } catch {
         /* sin poder revisar: se deja guardar */
       }
@@ -158,7 +171,7 @@ export default function AdminAgendaForm() {
         ...(lugar.trim() || hadLugar.current ? { lugar } : {}),
         ...(property_id || hadProperty.current ? { property_id } : {}),
       };
-      const payload = { ...rest, ...contact, ...optional };
+      const payload = { ...rest, ...contact, ...optional, kind: isEdit ? (form.kind !== loadedKind.current ? form.kind : undefined) : form.kind };
       if (isEdit) {
         // El prospecto ligado no se edita aquí: no se manda y se conserva.
         await db.updateAgendaCita(id, payload);
@@ -278,6 +291,15 @@ export default function AdminAgendaForm() {
           <label htmlFor="cita-titulo">{t("agenda.titleField")}</label>
           <input id="cita-titulo" value={form.titulo} onChange={handleChange("titulo")} />
           {errors.titulo && <span className="form-error">{errors.titulo}</span>}
+        </div>
+
+        <div className="form-field">
+          <label htmlFor="cita-kind">{t("agenda.kind.label")}</label>
+          <select id="cita-kind" value={form.kind} onChange={handleChange("kind")}>
+            {CITA_KINDS.map((kind) => (
+              <option key={kind} value={kind}>{t(`agenda.kind.${kind}`)}</option>
+            ))}
+          </select>
         </div>
 
         <div className="form-row">

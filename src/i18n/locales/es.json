@@ -3714,7 +3714,20 @@
     "prevDay": "Día anterior",
     "nextDay": "Día siguiente",
     "timeGrid": "Citas por hora",
-    "allDay": "Todo el día"
+    "allDay": "Todo el día",
+    "kind": {
+      "label": "Tipo de cita",
+      "legend": "Tipos de cita",
+      "visita": "Visita",
+      "firma": "Firma",
+      "avaluo": "Avalúo",
+      "entrega": "Entrega",
+      "otro": "Otro"
+    },
+    "travelWarning": {
+      "before": "Antes tienes «{{title}}» y entre una y otra hay {{gap}} min; trasladarte a otra zona toma unos {{need}} min. ¿Guardar de todos modos?",
+      "after": "Después tienes «{{title}}» y entre una y otra hay {{gap}} min; trasladarte a otra zona toma unos {{need}} min. ¿Guardar de todos modos?"
+    }
   },
   "sendProperty": {
     "button": "Enviar",
@@ -5631,5 +5644,26 @@
     "label": "Nombre en inglés",
     "placeholder": "Si lo dejas vacío, se usa la traducción de fábrica o el nombre en español",
     "saved": "Nombre en inglés guardado"
+  },
+  "photoMeta": {
+    "noSpace": "Espacio…",
+    "altPlaceholder": "Descripción de la foto (opcional)",
+    "spaceOf": "Espacio de la foto {{n}}",
+    "altOf": "Descripción de la foto {{n}}",
+    "saveFirst": "Guarda la propiedad para describir esta foto.",
+    "sortBySpace": "Ordenar fotos por espacio",
+    "spaces": {
+      "fachada": "Fachada",
+      "sala": "Sala",
+      "comedor": "Comedor",
+      "cocina": "Cocina",
+      "recamara": "Recámara",
+      "bano": "Baño",
+      "patio": "Patio o jardín",
+      "cochera": "Cochera",
+      "vista_aerea": "Vista aérea",
+      "plano": "Plano",
+      "otro": "Otro"
+    }
   }
 }

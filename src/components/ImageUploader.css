@@ -107,3 +107,22 @@
   opacity: 0.35;
   cursor: default;
 }
+
+.image-uploader__meta {
+  display: grid;
+  gap: 0.3rem;
+  margin-top: 0.35rem;
+}
+
+.image-uploader__meta select,
+.image-uploader__meta input {
+  width: 100%;
+  min-width: 0;
+  font-size: 0.8rem;
+}
+
+.image-uploader__meta-hint {
+  display: block;
+  margin-top: 0.35rem;
+  font-size: 0.75rem;
+}
