@@ -131,6 +131,10 @@ export async function expectHealthyPage(page) {
 // lo menos frecuente —y lo destructivo, como Eliminar— va ahí dentro.
 export async function abrirMas(contenedor, press) {
   const mas = contenedor.locator("details.prospect-more, details.row-more");
-  if (!(await mas.evaluate((el) => el.open))) await press(mas.locator("summary"));
+  if (!(await mas.evaluate((el) => el.open))) {
+    // Centrado en pantalla: pegado al borde de abajo, un aviso flotante o la barra de pestañas del teléfono pueden quedar encima y recibir el toque.
+    await mas.locator("summary").evaluate((el) => el.scrollIntoView({ block: "center" }));
+    await press(mas.locator("summary"));
+  }
   await expect(mas).toHaveJSProperty("open", true);
 }

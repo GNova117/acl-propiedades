@@ -324,7 +324,7 @@ export default function AdminProspectForm() {
         </div>
       </fieldset>
 
-      <fieldset className="prospect-profile">
+      <fieldset className="prospect-buying-profile">
         <legend>{t("prospects.profile.title")}</legend>
         <p className="form-hint">{t("prospects.profile.hint")}</p>
         <div className="form-row">
