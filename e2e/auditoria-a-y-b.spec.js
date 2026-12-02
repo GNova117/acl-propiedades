@@ -451,18 +451,20 @@ test.describe("Tanda A y B", () => {
     await expect(lista).toBeVisible();
     const todas = await lista.getByRole("option").count();
     expect(todas).toBeGreaterThan(1);
+    // Cada opción trae su conteo («Senderos (4)», 401): el nombre de la zona es lo de antes del conteo.
+    const sinConteo = (texto) => texto.trim().replace(/\s*\(\d+\)$/, "");
     // Filtra mientras se escribe (sin importar mayúsculas ni acentos): se teclea una zona concreta en mayúsculas y sin acentos.
-    const objetivo = (await lista.getByRole("option").nth(todas - 1).textContent()).trim();
+    const objetivo = sinConteo(await lista.getByRole("option").nth(todas - 1).textContent());
     const sinAcentos = objetivo.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase();
     await campo.fill(sinAcentos);
     const filtradas = await lista.getByRole("option").count();
     expect(filtradas).toBeGreaterThan(0);
     expect(filtradas).toBeLessThan(todas);
-    await expect(lista.getByRole("option", { name: objetivo, exact: true })).toHaveCount(1);
+    await expect(lista.getByRole("option", { name: new RegExp(`^${objetivo.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}( \\(\\d+\\))?$`) })).toHaveCount(1);
     // Teclado: ↓ marca la primera, Enter la elige y cierra la lista.
     await campo.press("ArrowDown");
     await expect(lista.getByRole("option").first()).toHaveAttribute("aria-selected", "true");
-    const nombre = (await lista.getByRole("option").first().textContent()).trim();
+    const nombre = sinConteo(await lista.getByRole("option").first().textContent());
     await campo.press("Enter");
     await expect(campo).toHaveValue(nombre);
     await expect(lista).toHaveCount(0);
@@ -470,7 +472,7 @@ test.describe("Tanda A y B", () => {
     await campo.fill("");
     await expect(lista).toBeVisible();
     const segunda = lista.getByRole("option").nth(1);
-    const segundoNombre = (await segunda.textContent()).trim();
+    const segundoNombre = sinConteo(await segunda.textContent());
     await segunda.dispatchEvent("pointerdown");
     await expect(campo).toHaveValue(segundoNombre);
     // Esc cierra.
