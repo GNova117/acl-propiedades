@@ -1,6 +1,7 @@
 // Piezas compartidas por los módulos de Backend de modo demo (localStorage) (ver localBackend.js): constantes y ayudantes de este lado.
 import { matchesBounds, matchesSearch } from "../../propertySearch";
 import { comparePricePerM2 } from "../../propertyExtras";
+import { getPriceDrop } from "../../propertyBadges";
 
 export { clientExpedientePayload } from "../../backendRules";
 
@@ -205,6 +206,8 @@ export function matchesFilters(property, filters = {}) {
   if (filters.minBathrooms != null && (property.bathrooms ?? -Infinity) < filters.minBathrooms) return false;
   if (filters.minParking != null && (property.parking ?? -Infinity) < filters.minParking) return false;
   if (filters.gated && !property.gated_community) return false;
+  if (filters.dropped && !getPriceDrop(property)) return false;
+  if (filters.credit && !(property.credit_types || []).includes(filters.credit)) return false;
   if (filters.amenities?.length && !filters.amenities.every((a) => (property.amenities || []).includes(a))) return false;
   if (filters.q && !matchesSearch(property, filters.q)) return false;
   if (filters.bounds && !matchesBounds(property, filters.bounds)) return false;

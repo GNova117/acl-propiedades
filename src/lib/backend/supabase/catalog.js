@@ -216,6 +216,13 @@ export const catalogMethods = {
     return data;
   },
 
+  // 172: el nombre en inglés de una amenidad ("" lo quita). Necesita la columna `label_en` (migración 0133).
+  async setAmenityLabelEn(id, labelEn) {
+    const { data, error } = await supabase.from("amenities_catalog").update({ label_en: String(labelEn ?? "").trim() || null }).eq("id", id).select().single();
+    if (error) throw error;
+    return data;
+  },
+
   async togglePropertyTypeActive(id, active) {
     forgetShared("property-types");
     const { data, error } = await supabase.from("property_types").update({ active }).eq("id", id).select().single();

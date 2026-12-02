@@ -1,5 +1,9 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import ZoneCombobox from "./ZoneCombobox";
+import { useZoneCounts } from "../lib/useZoneCounts";
+import { zoneTotals } from "../lib/zoneCounts";
+import { CREDIT_TYPES } from "../lib/propertyExtras";
+import { amenityLabel } from "../lib/amenityLabel";
 import { hasMoreFiltersApplied } from "../lib/moreFilters";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -16,12 +20,15 @@ const MIN_OPTIONS = ["1", "2", "3", "4", "5"];
 // que abrir el panel.
 function countActiveFilters(filters, showHomeFilters) {
   const fields = ["type", "operationType", "status", "tipoNave", "zone", "minPrice", "maxPrice", "minArea", "maxArea"];
-  if (showHomeFilters) fields.push("minBedrooms", "minBathrooms", "minParking", "gated");
+  if (showHomeFilters) fields.push("minBedrooms", "minBathrooms", "minParking", "gated", "dropped", "credit");
   return fields.filter((field) => filters[field]).length + (showHomeFilters ? filters.amenities?.length || 0 : 0);
 }
 
-export default function PropertyFilters({ filters, zones, typeOptions = [], showOperation = true, showNaveTipo = false, showHomeFilters = true, onChange, onClear }) {
-  const { t } = useTranslation();
+export default function PropertyFilters({ filters, zones, typeOptions = [], countTypes = null, showOperation = true, showNaveTipo = false, showHomeFilters = true, onChange, onClear }) {
+  const { t, i18n } = useTranslation();
+  const zoneCounts = useZoneCounts();
+  // El número de cada zona cuenta solo los tipos que esta sección lista (y el tipo elegido, si hay uno).
+  const zoneTotalsByType = useMemo(() => zoneTotals(zoneCounts, filters.type ? [filters.type] : countTypes), [zoneCounts, filters.type, countTypes]);
   const navigate = useNavigate();
   const [amenities, setAmenities] = useState([]);
   const [codeInput, setCodeInput] = useState("");
@@ -174,7 +181,7 @@ export default function PropertyFilters({ filters, zones, typeOptions = [], show
 
       <div className="form-field">
         <label htmlFor="filter-zone">{t("properties.zone")}</label>
-        <ZoneCombobox id="filter-zone" name="zone" value={filters.zone} onChange={handle("zone")} zones={zones} placeholder={t("hero.allZones")} />
+        <ZoneCombobox id="filter-zone" name="zone" value={filters.zone} onChange={handle("zone")} zones={zones} counts={zoneTotalsByType} placeholder={t("hero.allZones")} />
       </div>
 
       <div className="form-field">
@@ -270,6 +277,22 @@ export default function PropertyFilters({ filters, zones, typeOptions = [], show
               <input type="checkbox" checked={Boolean(filters.gated)} onChange={(e) => onChange({ ...filters, gated: e.target.checked })} />
               {t("properties.gatedOnly")}
             </label>
+            <label className="property-filters__amenity">
+              <input type="checkbox" checked={Boolean(filters.dropped)} onChange={(e) => onChange({ ...filters, dropped: e.target.checked })} />
+              {t("properties.droppedOnly")}
+            </label>
+          </div>
+        )}
+
+        {showHomeFilters && (
+          <div className="form-field">
+            <label htmlFor="filter-credit">{t("properties.creditFilter")}</label>
+            <select id="filter-credit" value={filters.credit || ""} onChange={handle("credit")}>
+              <option value="">—</option>
+              {CREDIT_TYPES.map((credit) => (
+                <option key={credit} value={credit}>{t(`propertyExtras.credit.${credit}`)}</option>
+              ))}
+            </select>
           </div>
         )}
 
@@ -284,7 +307,7 @@ export default function PropertyFilters({ filters, zones, typeOptions = [], show
                     checked={(filters.amenities || []).includes(amenity.key)}
                     onChange={() => toggleAmenity(amenity.key)}
                   />
-                  {amenity.label}
+                  {amenityLabel(t, i18n.language, amenity)}
                 </label>
               ))}
             </div>

@@ -73,3 +73,29 @@ Todo es opcional: lo que se deja vacío no se muestra. Las propiedades existente
 ### Pruebas
 
 - SQL: `22_propiedades_papelera_archivo_y_mas.sql`. Unitarias: `propertyTrash`, `soldArchive`, `propertyFaqs`, `propertyExtras`, `propertyBadges`. e2e: `e2e/grupo-c-gestion-propiedades.spec.js`.
+
+## Tanda 3 · Listado y filtros (migración 0133)
+
+### Despliegue
+
+1. Pegar `supabase/pendiente-de-aplicar-0118-en-adelante.sql` en el SQL Editor (o solo la `0133`; es re-ejecutable). Crea la función `public_zone_counts()` y la columna `label_en` en amenidades y tipos.
+2. Publicar el sitio. Si se publica **antes** que el SQL, todo sigue funcionando: los números de zona se calculan con una consulta ligera de respaldo y el nombre en inglés cae a la traducción de fábrica.
+
+### Hecho
+
+| # | Qué cambió |
+|---|---|
+| 401 | El selector de zona del buscador del inicio y del filtro del listado muestra cuántas propiedades hay en cada una («Senderos (4)»). El número cuenta **lo que ese listado muestra**: propiedades activas, disponibles o apartadas, y solo los tipos de esa sección (las naves tienen su propio listado), así que coincide con los resultados. Lo calcula la base por zona y por tipo; se guarda un minuto en el navegador. |
+| 340 | Filtro «Solo con precio rebajado» (`?rebajadas=1`), con su chip: propiedades que bajaron de precio en los últimos 30 días (la misma regla de la etiqueta «Bajó de precio»). El orden «Recién publicadas» ya existe como «Más recientes». |
+| 344 | Filtro «Acepta crédito» (Infonavit, Fovissste, bancario, contado; `?credito=…`), con su chip, sobre las etiquetas de la tanda 1. |
+| 424 | Historial de precios con **gráfica de escalones** en la pantalla Historial de cada propiedad (de la bitácora de cambios que ya existía: no hizo falta tabla nueva): de cuánto a cuánto, cuántos cambios y el cambio porcentual. La tabla de cambios de abajo es el detalle accesible; la gráfica trae título y descripción para lectores de pantalla. |
+| 172 | Nombres de amenidades en inglés. Las 8 de fábrica ya salen traducidas («Pool», «24/7 security»…); el equipo puede poner el suyo desde Zonas y precios (campo «Nombre en inglés», para amenidades nuevas o para cambiar el de fábrica). Aplica en la ficha, el texto de «Compartir», el filtro y los chips. |
+
+### Pendiente de esta tanda
+
+- **172, tipos de propiedad propios**: los cuatro de fábrica ya se traducen; un tipo que el equipo crea sigue mostrándose con su nombre tal cual en inglés (hay 34 lugares que lo muestran por clave). Queda para cuando haya tipos propios reales.
+- **256 y 468** (descripción y etiqueta por foto): toca el cargador de fotos y la galería; va en la tanda 4.
+
+### Pruebas
+
+- SQL: `23_conteo_por_zona_y_nombres_en_ingles.sql`. Unitarias: `zoneCounts`, `priceHistory`, `amenityLabel`, filtros y chips, modo demo. e2e: `e2e/grupo-c-listado.spec.js` (el e2e detectó que el primer conteo incluía naves que el listado no muestra; por eso es por tipo).

@@ -18,6 +18,8 @@ import { useDebouncedValue } from "../lib/useDebouncedValue";
 import { propertyMatchesCity } from "../lib/zoneLandingPages";
 import { db } from "../lib/dataStore";
 import "./Properties.css";
+import { CREDIT_TYPES } from "../lib/propertyExtras";
+import { amenityLabel as amenityLabelFor } from "../lib/amenityLabel";
 import LoadingState from "../components/LoadingState";
 import EmptyState from "../components/EmptyState";
 import { OFFICE_WHATSAPP } from "../lib/office";
@@ -47,6 +49,8 @@ const EMPTY_FILTERS = {
   minParking: "",
   amenities: [],
   gated: false,
+  dropped: false,
+  credit: "",
   sortBy: "newest",
 };
 
@@ -174,7 +178,7 @@ export default function Properties({
   zoneFilter,
   noindex = false,
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
   const navigationType = useNavigationType();
   const restoreScrollY = useRef(undefined);
@@ -197,6 +201,8 @@ export default function Properties({
     minParking: searchParams.get("estacionamiento") || "",
     amenities: searchParams.get("amenidades")?.split(",").filter(Boolean) || [],
     gated: searchParams.get("privada") === "1",
+    dropped: searchParams.get("rebajadas") === "1",
+    credit: CREDIT_TYPES.includes(searchParams.get("credito")) ? searchParams.get("credito") : "",
     sortBy: searchParams.get("orden") || "newest",
   });
   // Lo que devuelve el servidor cuando la lista pagina allá (vista de lista) y
@@ -270,6 +276,8 @@ export default function Properties({
     if (filters.minParking) params.set("estacionamiento", filters.minParking);
     if (filters.amenities.length) params.set("amenidades", filters.amenities.join(","));
     if (filters.gated) params.set("privada", "1");
+    if (filters.dropped) params.set("rebajadas", "1");
+    if (filters.credit) params.set("credito", filters.credit);
     if (filters.sortBy && filters.sortBy !== "newest") params.set("orden", filters.sortBy);
     if (filters.bounds) params.set("area", boundsToParam(filters.bounds));
     // La página y la vista también viajan en la dirección: «Atrás» desde una
@@ -343,6 +351,8 @@ export default function Properties({
       minParking: f.minParking ? Number(f.minParking) : undefined,
       amenities: f.amenities.length ? f.amenities : undefined,
       gated: f.gated ? true : undefined,
+      dropped: f.dropped ? true : undefined,
+      credit: f.credit || undefined,
       q: f.q || undefined,
       bounds: f.bounds || undefined,
       sortBy: f.sortBy,
@@ -450,9 +460,12 @@ export default function Properties({
         t,
         fixedType,
         typeLabel: (key) => propertyTypeLabel(t, key),
-        amenityLabel: (key) => amenitiesCatalog.find((a) => a.key === key)?.label || key,
+        amenityLabel: (key) => {
+          const found = amenitiesCatalog.find((a) => a.key === key);
+          return found ? amenityLabelFor(t, i18n.language, found) : key;
+        },
       }),
-    [filters, t, fixedType, amenitiesCatalog]
+    [filters, t, i18n.language, fixedType, amenitiesCatalog]
   );
 
   // Solo en el listado general, sin filtros ni mapa y en la primera página:
@@ -518,6 +531,7 @@ export default function Properties({
         <div className="properties-page__layout">
           <aside>
             <PropertyFilters
+              countTypes={fixedType ? [fixedType] : sectionTypes}
               filters={filters}
               zones={zones}
               typeOptions={typeOptions}

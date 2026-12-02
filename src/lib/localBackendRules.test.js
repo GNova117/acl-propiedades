@@ -51,4 +51,22 @@ describe("modo demo: reglas compartidas", () => {
     const values = ordered.map((p) => pricePerM2(p) ?? Infinity);
     expect(values).toEqual([...values].sort((a, b) => a - b));
   });
+
+  it("filtros «solo rebajadas» y «acepta crédito» (340 y 344)", async () => {
+    const [a, b] = (await db.getProperties({})).filter((p) => p.active && p.status === "disponible");
+    // `a` bajó de precio hace poco y acepta Fovissste; `b` no.
+    await db.updateProperty(a.id, form({ ...a, price: Math.round(a.price * 0.9), credit_types: ["fovissste"], existingImages: a.images }));
+    const dropped = await db.getProperties({ dropped: true });
+    expect(dropped.map((p) => p.id)).toContain(a.id);
+    expect(dropped.map((p) => p.id)).not.toContain(b.id);
+    expect((await db.getProperties({ credit: "fovissste" })).map((p) => p.id)).toEqual([a.id]);
+    expect(await db.getProperties({ credit: "infonavit" })).toEqual([]);
+  });
+
+  it("conteo por zona: solo lo que se ofrece", async () => {
+    const counts = await db.getZoneCounts();
+    const offered = (await db.getProperties({})).filter((p) => p.active && ["disponible", "apartada"].includes(p.status));
+    const total = Object.values(counts).reduce((sum, byType) => sum + Object.values(byType).reduce((a, n) => a + n, 0), 0);
+    expect(total).toBe(offered.length);
+  });
 });

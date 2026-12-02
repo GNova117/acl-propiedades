@@ -32,6 +32,8 @@ export function buildActiveFilterChips(filters, { t, typeLabel, amenityLabel, fi
   if (filters.minParking) add("minParking", t("activeFilters.parking", { count: filters.minParking }), { minParking: "" });
 
   if (filters.gated) add("gated", t("activeFilters.gated"), { gated: false });
+  if (filters.dropped) add("dropped", t("activeFilters.dropped"), { dropped: false });
+  if (filters.credit) add("credit", t("activeFilters.credit", { credit: t(`propertyExtras.credit.${filters.credit}`) }), { credit: "" });
 
   for (const key of filters.amenities || []) {
     add(`amenity:${key}`, amenityLabel(key), { amenities: (filters.amenities || []).filter((a) => a !== key) });

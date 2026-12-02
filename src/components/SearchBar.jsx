@@ -1,10 +1,12 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { db } from "../lib/dataStore";
 import { propertyListPath, propertyTypeLabel } from "../lib/format";
 import "./SearchBar.css";
 import ZoneCombobox from "./ZoneCombobox";
+import { useZoneCounts } from "../lib/useZoneCounts";
+import { zoneTotals } from "../lib/zoneCounts";
 import { propertyPath } from "../lib/propertyUrl.js";
 
 const LAST_SEARCH_KEY = "acl_last_search";
@@ -30,6 +32,7 @@ function rememberSearch(form) {
 
 export default function SearchBar() {
   const { t } = useTranslation();
+  const zoneCounts = useZoneCounts();
   const navigate = useNavigate();
   const [zones, setZones] = useState([]);
   const [propertyTypes, setPropertyTypes] = useState([]);
@@ -43,6 +46,12 @@ export default function SearchBar() {
     db.getZones().then(setZones).catch(() => setZones([]));
     db.getPropertyTypes().then(setPropertyTypes).catch(() => setPropertyTypes([]));
   }, []);
+
+  // El número de cada zona cuenta lo que mostrará el listado: el tipo elegido o, sin tipo, los de /propiedades (las naves tienen su sección).
+  const zoneTotalsForSearch = useMemo(() => {
+    const types = form.type ? [form.type] : propertyTypes.filter((pt) => pt.active !== false && pt.key !== "nave_industrial").map((pt) => pt.key);
+    return zoneTotals(zoneCounts, types);
+  }, [zoneCounts, form.type, propertyTypes]);
 
   const handleChange = (e) => {
     setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
@@ -104,7 +113,7 @@ export default function SearchBar() {
 
         <div className="search-bar__field">
           <label htmlFor="search-zone">{t("hero.searchZone")}</label>
-          <ZoneCombobox id="search-zone" name="zone" value={form.zone} onChange={handleChange} zones={zones} placeholder={t("hero.allZones")} />
+          <ZoneCombobox id="search-zone" name="zone" value={form.zone} onChange={handleChange} zones={zones} counts={zoneTotalsForSearch} placeholder={t("hero.allZones")} />
         </div>
 
         <div className="search-bar__field">

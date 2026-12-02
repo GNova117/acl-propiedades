@@ -1,5 +1,5 @@
 -- ─────────────────────────────────────────────
--- SQL PENDIENTE DE APLICAR en Supabase — migraciones 0118 a 0132 (15 archivos), todo junto.
+-- SQL PENDIENTE DE APLICAR en Supabase — migraciones 0118 a 0133 (16 archivos), todo junto.
 -- Pégalo COMPLETO en el SQL Editor y ejecútalo UNA vez. Cada bloque es re-ejecutable y van en orden: lo que ya exista se respeta.
 -- Al final anota las migraciones como aplicadas y devuelve la cuenta. Se genera con `npm run sql:pendiente`; no lo edites a mano.
 -- ─────────────────────────────────────────────
@@ -1639,6 +1639,43 @@ begin
   perform cron.schedule('archivar-vendidas', '10 8 * * *', 'select archivar_vendidas()');
 end $$;
 
+
+-- ─────────────────────────────────────────────
+-- Conteo de propiedades por zona y nombres en inglés de amenidades y tipos (2026-12-02)
+-- Auditoría 401 y 172.
+-- · 401 `public_zone_counts()`: cuántas propiedades ofrecidas (activas, disponibles o apartadas) hay en cada zona y de cada tipo —
+--   { zona: { casa: 2, nave_industrial: 1 } }— para el filtro («Senderos (4)»). Por tipo porque cada sección del sitio (propiedades,
+--   naves, terrenos) lista solo los suyos y el número debe coincidir con lo que se ve. Es un conteo en la base: sin esto cada número
+--   pediría el catálogo completo. Solo devuelve nombres de zona, tipos y totales, nada de las propiedades.
+-- · 172 `label_en`: el nombre en inglés de cada amenidad y de cada tipo de propiedad que da de alta el equipo (los cuatro tipos de fábrica
+--   ya se traducen en el sitio). Vacío = se muestra el nombre en español en inglés también.
+-- (bloque re-ejecutable: puede copiarse y pegarse solo en el SQL Editor)
+-- ─────────────────────────────────────────────
+
+alter table amenities_catalog add column if not exists label_en text;
+alter table property_types add column if not exists label_en text;
+
+create or replace function public_zone_counts()
+returns jsonb
+language sql
+stable
+as $$
+  select coalesce(jsonb_object_agg(zone, by_type), '{}'::jsonb)
+  from (
+    select zone, jsonb_object_agg(type, n) as by_type
+    from (
+      select zone, type, count(*)::int as n
+      from properties
+      where active and status in ('disponible', 'apartada')
+      group by zone, type
+    ) per_type
+    group by zone
+  ) per_zone;
+$$;
+
+revoke all on function public_zone_counts() from public;
+grant execute on function public_zone_counts() to anon, authenticated;
+
 -- ── Anotar como aplicadas (para llevar la cuenta con `npm run db:migrate`) ──
 create schema if not exists supabase_migrations;
 create table if not exists supabase_migrations.schema_migrations (version text primary key, statements text[], name text);
@@ -1657,8 +1694,9 @@ insert into supabase_migrations.schema_migrations (version, name) values
   ('0129', 'indices_para_lo_que_mas_se_consulta'),
   ('0130', 'updated_at_de_propiedades_lo_pone_la_base'),
   ('0131', 'mas_datos_en_la_propiedad_terreno_y_construccion_mantenimien'),
-  ('0132', 'propiedades_destacar_a_mano_papelera_archivar_vendidas_propi')
+  ('0132', 'propiedades_destacar_a_mano_papelera_archivar_vendidas_propi'),
+  ('0133', 'conteo_de_propiedades_por_zona_y_nombres_en_ingles_de_amenid')
 on conflict (version) do nothing;
 
--- Comprobación: debe devolver 0132 (la última versión anotada).
+-- Comprobación: debe devolver 0133 (la última versión anotada).
 select max(version) as ultima_migracion_anotada from supabase_migrations.schema_migrations;

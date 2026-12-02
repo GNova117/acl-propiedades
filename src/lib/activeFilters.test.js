@@ -49,4 +49,12 @@ describe("buildActiveFilterChips", () => {
     expect(chips[0].patch).toEqual({ gated: false });
     expect(buildActiveFilterChips({ ...EMPTY, gated: false }, ctx)).toEqual([]);
   });
+
+  it("«rebajadas» y el crédito son chips que se limpian solos", () => {
+    const chips = buildActiveFilterChips({ ...EMPTY, dropped: true, credit: "infonavit" }, ctx);
+    expect(chips.map((c) => c.key)).toEqual(["dropped", "credit"]);
+    expect(chips[0].patch).toEqual({ dropped: false });
+    expect(chips[1].patch).toEqual({ credit: "" });
+    expect(chips[1].label).toContain("credit");
+  });
 });

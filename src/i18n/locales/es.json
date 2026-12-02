@@ -260,7 +260,9 @@
     "colonySubtitle": "Casas, departamentos y terrenos disponibles en la colonia {{colony}}, en {{city}}.",
     "colonyBack": "Ver todo {{city}}",
     "coloniesTitle": "Colonias de {{city}} con propiedades",
-    "gatedOnly": "Solo en privada o fraccionamiento cerrado"
+    "gatedOnly": "Solo en privada o fraccionamiento cerrado",
+    "droppedOnly": "Solo con precio rebajado",
+    "creditFilter": "Acepta crédito"
   },
   "detail": {
     "presentationMode": "Modo presentación",
@@ -4295,7 +4297,9 @@
     "bathrooms": "{{count}}+ baños",
     "parking": "{{count}}+ estacionamientos",
     "mapArea": "Zona del mapa",
-    "gated": "Privada o fraccionamiento cerrado"
+    "gated": "Privada o fraccionamiento cerrado",
+    "dropped": "Precio rebajado",
+    "credit": "Acepta {{credit}}"
   },
   "mortgageCalc": {
     "title": "Calcula tu mensualidad",
@@ -5603,5 +5607,29 @@
       "saved": "Regla guardada",
       "unavailable": "Esta función necesita correr primero el SQL de la migración 0132."
     }
+  },
+  "priceHistory": {
+    "title": "Historial de precios",
+    "chartTitle": "Precio de la propiedad a lo largo del tiempo",
+    "summary": {
+      "down": "Bajó de {{from}} a {{to}} (−{{percent}} %) en {{count}} cambios de precio.",
+      "up": "Subió de {{from}} a {{to}} (+{{percent}} %) en {{count}} cambios de precio.",
+      "flat": "Quedó en {{to}} después de {{count}} cambios de precio."
+    }
+  },
+  "amenityNames": {
+    "alberca": "Alberca",
+    "seguridad_24h": "Seguridad 24h",
+    "acepta_mascotas": "Acepta mascotas",
+    "amueblado": "Amueblado",
+    "estacionamiento_techado": "Estacionamiento techado",
+    "area_comun": "Área común / jardín",
+    "aire_acondicionado": "Aire acondicionado",
+    "bodega": "Bodega"
+  },
+  "englishLabel": {
+    "label": "Nombre en inglés",
+    "placeholder": "Si lo dejas vacío, se usa la traducción de fábrica o el nombre en español",
+    "saved": "Nombre en inglés guardado"
   }
 }

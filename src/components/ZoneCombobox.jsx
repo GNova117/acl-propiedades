@@ -1,13 +1,15 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { filterZones } from "../lib/zoneSearch";
+import { zoneCount } from "../lib/zoneCounts";
 import "./ZoneCombobox.css";
 
 // 322: selector de zona con búsqueda. Antes era un <input list="…"> con <datalist>: en iPhone las sugerencias salen como una
 // tira sobre el teclado y casi nadie las descubre. Aquí la lista se ve debajo del campo (al enfocarlo y mientras se escribe),
 // busca sin importar acentos y se maneja con teclado (↑ ↓ Enter Esc). El valor sigue siendo el texto del campo: se puede
 // escribir una zona que no esté en la lista (los filtros la buscan como texto).
-export default function ZoneCombobox({ id, name = "zone", value, onChange, zones, placeholder }) {
+// `counts` (opcional): { zona: n } con las propiedades ofrecidas por zona; sale «Senderos (4)» para no buscar en zonas vacías.
+export default function ZoneCombobox({ id, name = "zone", value, onChange, zones, placeholder, counts = null }) {
   const { t } = useTranslation();
   const listId = useId();
   const boxRef = useRef(null);
@@ -102,6 +104,9 @@ export default function ZoneCombobox({ id, name = "zone", value, onChange, zones
               }}
             >
               {zone.name}
+              {counts && (
+                <span className="zone-combobox__count" data-testid="zone-count"> ({zoneCount(counts, zone.name)})</span>
+              )}
             </li>
           ))}
         </ul>

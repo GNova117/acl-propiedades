@@ -5,6 +5,7 @@ import { db } from "../../lib/dataStore";
 import { formatMXN, propertyTypeLabel } from "../../lib/format";
 import { applyPropertyTypeLabels } from "../../lib/propertyTypeLabels";
 import InlineRename from "../../components/InlineRename";
+import EnglishLabelField from "../../components/EnglishLabelField";
 import { LAGUNA_CITIES, cityOfZone } from "../../lib/zones";
 import "./admin.css";
 import { confirmDialog, notify } from "../../lib/toast";
@@ -109,6 +110,13 @@ export default function AdminZones() {
 
   const handleRenameType = async (type, label) => {
     await db.renamePropertyType(type.id, label);
+    load();
+  };
+
+  // 172: nombre en inglés de la amenidad (para el sitio en inglés).
+  const handleAmenityLabelEn = async (amenity, labelEn) => {
+    await db.setAmenityLabelEn(amenity.id, labelEn);
+    notify(t("englishLabel.saved"));
     load();
   };
 
@@ -445,6 +453,7 @@ export default function AdminZones() {
           return (
             <div key={amenity.id} className="card admin-zone-card">
               <InlineRename value={amenity.label} label={t("properties.amenities")} onSave={(label) => handleRenameAmenity(amenity, label)} />
+              <EnglishLabelField value={amenity.label_en} onSave={(labelEn) => handleAmenityLabelEn(amenity, labelEn)} />
               <p className="form-hint">{t(inUse === 1 ? "propertyTypesModule.inUse_one" : "propertyTypesModule.inUse_other", { count: inUse })}</p>
               <button
                 type="button"

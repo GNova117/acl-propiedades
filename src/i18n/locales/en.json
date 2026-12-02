@@ -260,7 +260,9 @@
     "colonySubtitle": "Houses, apartments and land available in the {{colony}} neighborhood, in {{city}}.",
     "colonyBack": "See all of {{city}}",
     "coloniesTitle": "Neighborhoods in {{city}} with listings",
-    "gatedOnly": "Gated community only"
+    "gatedOnly": "Gated community only",
+    "droppedOnly": "Price reduced only",
+    "creditFilter": "Accepts financing"
   },
   "detail": {
     "presentationMode": "Presentation mode",
@@ -4295,7 +4297,9 @@
     "bathrooms": "{{count}}+ bathrooms",
     "parking": "{{count}}+ parking spots",
     "mapArea": "Map area",
-    "gated": "Gated community"
+    "gated": "Gated community",
+    "dropped": "Price reduced",
+    "credit": "Accepts {{credit}}"
   },
   "mortgageCalc": {
     "title": "Calculate your monthly payment",
@@ -5603,5 +5607,29 @@
       "saved": "Rule saved",
       "unavailable": "This feature needs the migration 0132 SQL to run first."
     }
+  },
+  "priceHistory": {
+    "title": "Price history",
+    "chartTitle": "Property price over time",
+    "summary": {
+      "down": "Dropped from {{from}} to {{to}} (−{{percent}}%) over {{count}} price changes.",
+      "up": "Rose from {{from}} to {{to}} (+{{percent}}%) over {{count}} price changes.",
+      "flat": "Ended at {{to}} after {{count}} price changes."
+    }
+  },
+  "amenityNames": {
+    "alberca": "Swimming pool",
+    "seguridad_24h": "24/7 security",
+    "acepta_mascotas": "Pets allowed",
+    "amueblado": "Furnished",
+    "estacionamiento_techado": "Covered parking",
+    "area_comun": "Common area / garden",
+    "aire_acondicionado": "Air conditioning",
+    "bodega": "Storage room"
+  },
+  "englishLabel": {
+    "label": "English name",
+    "placeholder": "If left empty, the built-in translation or the Spanish name is used",
+    "saved": "English name saved"
   }
 }

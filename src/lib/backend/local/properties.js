@@ -8,6 +8,7 @@ import { getOrCreateVisitorId } from "../../visitorId";
 import { applyPriceChange } from "../../propertyBadges";
 import { archivePatch, restorePatch, trashPatch } from "../../propertyTrash";
 import { soldToArchive } from "../../soldArchive";
+import { countByZone } from "../../zoneCounts";
 import { computeSalesStats } from "../../trustStats";
 import { KEYS, readStore, writeStore, writeStoreOrThrowFriendly, uid, nextPropertyCode, filesToDataUrls, withAdvisors, matchesFilters, SORTERS } from "./shared.js";
 import { normalizePropertyCode } from "../../propertyUrl.js";
@@ -27,6 +28,11 @@ export const propertiesMethods = {
 
   async getTypeCounts() {
     return buildHomeData(await this.getProperties({ activeOnly: true })).counts;
+  },
+
+  // 401: cuántas propiedades ofrecidas hay por zona (mismo contrato que `public_zone_counts`).
+  async getZoneCounts() {
+    return countByZone(readStore(KEYS.properties, PROPERTIES));
   },
 
   async getHomeData() {

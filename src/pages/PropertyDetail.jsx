@@ -45,6 +45,7 @@ import { siteOrigin } from "../lib/site.js";
 import { colonyPath } from "../lib/zoneLandingPages.js";
 import Breadcrumbs from "../components/Breadcrumbs";
 import PropertyExtrasDetail from "../components/PropertyExtrasDetail";
+import { amenityLabel } from "../lib/amenityLabel";
 import { mergeFaqs } from "../lib/propertyFaqs";
 import { pricePerM2 as extraPricePerM2, showsPricePerM2 } from "../lib/propertyExtras";
 
@@ -320,10 +321,10 @@ export default function PropertyDetail() {
   const shareText = useMemo(() => {
     if (!property || typeof window === "undefined") return "";
     const lines = propertyShareLines(property, t);
-    propertyAmenities.forEach((amenity) => lines.push(`${AMENITY_EMOJI[amenity.key] || "✅"} ${amenity.label}`));
+    propertyAmenities.forEach((amenity) => lines.push(`${AMENITY_EMOJI[amenity.key] || "✅"} ${amenityLabel(t, i18n.language, amenity)}`));
     lines.push("", `${siteOrigin()}${propertyPath(property)}`);
     return lines.join("\n");
-  }, [property, propertyAmenities, t]);
+  }, [property, propertyAmenities, t, i18n.language]);
 
   // Espacios similares: mismo tipo, disponibles, priorizando la misma zona.
   // No es una recomendación "inteligente" — es un filtro simple y honesto.
@@ -513,7 +514,7 @@ export default function PropertyDetail() {
                 <h2>{t("detail.amenitiesTitle")}</h2>
                 <ul className="property-detail__amenities">
                   {propertyAmenities.map((amenity) => (
-                    <li key={amenity.id}>{amenity.label}</li>
+                    <li key={amenity.id}>{amenityLabel(t, i18n.language, amenity)}</li>
                   ))}
                 </ul>
               </section>

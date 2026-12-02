@@ -6,6 +6,7 @@ import { formatMXN } from "../../lib/format";
 import "./admin.css";
 import LoadingState from "../../components/LoadingState";
 import { notifyLoadError } from "../../lib/loadError";
+import PriceHistoryChart from "../../components/PriceHistoryChart";
 
 const FIELD_LABELS = { price: "Precio", status: "Estatus" };
 
@@ -40,6 +41,8 @@ export default function AdminPropertyHistory({ listPath = "/admin/propiedades" }
           {t("detail.back")}
         </Link>
       </div>
+
+      {!loading && <PriceHistoryChart changes={changes} property={property} />}
 
       <div className="card admin-table-wrapper">
         <table className="admin-table">

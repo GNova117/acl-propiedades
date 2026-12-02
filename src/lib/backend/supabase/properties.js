@@ -7,6 +7,8 @@ import { propertyFields } from "../../backendRules";
 import { getOrCreateVisitorId } from "../../visitorId";
 import { isValidBounds, supabaseSearchFilters } from "../../propertySearch";
 import { saveWithExtrasFallback } from "../../propertyExtras";
+import { countByZone } from "../../zoneCounts";
+import { PRICE_DROP_DAYS } from "../../propertyBadges";
 import { archivePatch, restorePatch, trashPatch } from "../../propertyTrash";
 import { discardUploads, collectMedia, isMissingColumn, isMissingTable, mapPropertyRow, propertySelect, hasStaffSession, PROPERTY_SELECT_STAFF, PROPERTY_SELECT_PUBLIC, PROPERTY_SORTERS } from "./shared.js";
 import { normalizePropertyCode } from "../../propertyUrl.js";
@@ -51,6 +53,9 @@ export const propertiesMethods = {
       if (filters.minParking != null) query = query.gte("parking", filters.minParking);
       if (filters.amenities?.length) query = query.contains("amenities", filters.amenities);
       if (filters.gated) query = query.eq("gated_community", true);
+      // 340: «rebajadas» = bajaron de precio en los últimos PRICE_DROP_DAYS días (previous_price solo se guarda al bajar).
+      if (filters.dropped) query = query.not("previous_price", "is", null).gte("price_changed_at", new Date(Date.now() - PRICE_DROP_DAYS * 86400000).toISOString());
+      if (filters.credit) query = query.contains("credit_types", [filters.credit]);
       // Búsqueda de texto: un `or` por palabra (se combinan con Y). Ver propertySearch.js.
       for (const clause of supabaseSearchFilters(filters.q)) query = query.or(clause);
       // "Buscar en esta zona" del mapa.
@@ -83,6 +88,14 @@ export const propertiesMethods = {
     const { data, error } = await supabase.rpc("public_type_counts");
     if (!error && data && typeof data === "object") return data;
     return buildHomeData(await this.getProperties({ activeOnly: true })).counts;
+  },
+
+  // 401: cuántas propiedades ofrecidas hay por zona, { zona: n }. Un conteo en el servidor (public_zone_counts); si esa función aún
+  // no existe (no se ha corrido el SQL), se cuenta con las filas mínimas del resumen de mercado.
+  async getZoneCounts() {
+    const { data, error } = await supabase.rpc("public_zone_counts");
+    if (!error && data && typeof data === "object") return data;
+    return countByZone(await this.getMarketRows());
   },
 
   // Lo del inicio sin bajar el catálogo: conteos por tipo, cuántas están disponibles y solo los candidatos a «destacadas» y

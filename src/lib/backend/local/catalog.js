@@ -164,6 +164,15 @@ export const catalogMethods = {
     return amenities[idx];
   },
 
+  async setAmenityLabelEn(id, labelEn) {
+    const amenities = readStore(KEYS.amenities, AMENITIES_SEED);
+    const idx = amenities.findIndex((a) => a.id === id);
+    if (idx === -1) throw new Error("Amenidad no encontrada");
+    amenities[idx] = { ...amenities[idx], label_en: String(labelEn ?? "").trim() || null };
+    writeStore(KEYS.amenities, amenities);
+    return amenities[idx];
+  },
+
   async deleteAmenity(id) {
     const amenities = readStore(KEYS.amenities, AMENITIES_SEED);
     writeStore(KEYS.amenities, amenities.filter((a) => a.id !== id));
