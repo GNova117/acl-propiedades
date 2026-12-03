@@ -6,6 +6,7 @@ import "./admin.css";
 import LoadingState from "../../components/LoadingState";
 import { confirmDialog, notify } from "../../lib/toast";
 import { notifyLoadError } from "../../lib/loadError";
+import RemodelShareLinks from "../../components/RemodelShareLinks";
 
 const ENTRY_TYPES = [
   { key: "avance", labelKey: "remodelProgress.avanceTab" },
@@ -16,6 +17,7 @@ export default function AdminRemodelProgress() {
   const { id } = useParams();
   const { t, i18n } = useTranslation();
   const [project, setProject] = useState(null);
+  const [clientPhone, setClientPhone] = useState("");
   const [entries, setEntries] = useState([]);
   const [loading, setLoading] = useState(true);
   const [addingType, setAddingType] = useState(null);
@@ -30,6 +32,8 @@ export default function AdminRemodelProgress() {
       setProject(projectData);
       setEntries(entryData);
       setLoading(false);
+      // El teléfono del cliente (si el proyecto lo tiene) arma el botón de WhatsApp del enlace de avance.
+      if (projectData?.client_id) Promise.resolve(db.getClientById(projectData.client_id)).then((c) => setClientPhone(c?.phone || "")).catch(() => {});
     }).catch((err) => { notifyLoadError(err); setLoading(false); });
   };
 
@@ -87,6 +91,8 @@ export default function AdminRemodelProgress() {
           {t("common.close")}
         </Link>
       </div>
+
+      <RemodelShareLinks projectId={id} projectName={project?.name} entries={entries} clientPhone={clientPhone} />
 
       <div className="admin-doc-grid">
         {ENTRY_TYPES.map(({ key, labelKey }) => {

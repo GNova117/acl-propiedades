@@ -6,6 +6,7 @@ import { buildDemoSnapshot } from "../../marketDemo";
 import { KEYS, readStore, writeStore, FILE_QUOTA_MESSAGE, writeStoreOrThrowFriendly, uid, fileToDataUrl, filesToDataUrls } from "./shared.js";
 import { materialFields, laborFields } from "../../backendRules";
 import { materialPriceRecord } from "../../materialPrices";
+import { isRemodelToken, newRemodelToken, remodelShareExpiry, shareLinkStatus } from "../../remodelShare";
 
 export const operationsMethods = {
   async getRemodelProjects(filters = {}) {
@@ -69,6 +70,8 @@ export const operationsMethods = {
   async deleteRemodelProject(id) {
     const projects = readStore(KEYS.remodelProjects, []);
     writeStore(KEYS.remodelProjects, projects.filter((p) => p.id !== id));
+    // Igual que el ON DELETE CASCADE de Supabase: sus enlaces de avance se van con él.
+    writeStore(KEYS.remodelShareLinks, readStore(KEYS.remodelShareLinks, []).filter((l) => l.remodel_project_id !== id));
   },
 
   async getRemodelProgress(remodelProjectId) {
@@ -77,6 +80,36 @@ export const operationsMethods = {
       .filter((e) => e.remodel_project_id === remodelProjectId)
       .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
       .map((e) => ({ ...e, signed_url: e.file_path }));
+  },
+
+  // 451: enlaces de avance de obra para el cliente. En modo demo no hay función edge: aquí se hace lo mismo con los datos locales.
+  async getRemodelShareLinks(remodelProjectId) {
+    return readStore(KEYS.remodelShareLinks, [])
+      .filter((l) => l.remodel_project_id === remodelProjectId)
+      .sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
+  },
+
+  async createRemodelShareLink(remodelProjectId, days) {
+    const record = { token: newRemodelToken(), remodel_project_id: remodelProjectId, expires_at: remodelShareExpiry(days), revoked_at: null, created_at: new Date().toISOString() };
+    writeStore(KEYS.remodelShareLinks, [record, ...readStore(KEYS.remodelShareLinks, [])]);
+    return record;
+  },
+
+  async revokeRemodelShareLink(token) {
+    writeStore(KEYS.remodelShareLinks, readStore(KEYS.remodelShareLinks, []).map((l) => (l.token === token ? { ...l, revoked_at: new Date().toISOString() } : l)));
+  },
+
+  async getPublicRemodelProgress(token) {
+    if (!isRemodelToken(token)) return null;
+    const link = readStore(KEYS.remodelShareLinks, []).find((l) => l.token === token);
+    if (!link || shareLinkStatus(link) !== "activo") return null;
+    const project = readStore(KEYS.remodelProjects, []).find((p) => p.id === link.remodel_project_id);
+    if (!project) return null;
+    const entries = readStore(KEYS.remodelProgress, [])
+      .filter((e) => e.remodel_project_id === link.remodel_project_id && e.entry_type === "avance")
+      .sort((a, b) => String(a.created_at).localeCompare(String(b.created_at)))
+      .map((e) => ({ id: e.id, created_at: e.created_at, note: e.note || null, url: e.file_path }));
+    return { project: { name: project.name }, expires_at: link.expires_at, entries };
   },
 
   async addRemodelProgress({ remodel_project_id, entry_type, blob, note }) {

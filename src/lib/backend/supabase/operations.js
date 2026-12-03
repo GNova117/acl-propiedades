@@ -1,6 +1,7 @@
 // Backend con Supabase: métodos de «operations» (50). Se juntan en supabaseBackend.js; `this` es el objeto completo, así que
 // un método puede llamar a los de otros módulos como siempre.
 import { supabase } from "../../supabaseClient";
+import { isRemodelToken, newRemodelToken, remodelShareExpiry } from "../../remodelShare";
 import { compressImageFile } from "../../imageCompression";
 import { sanitizeFileName, discardUploads, isMissingTable, SECRETARIA_TABLES, signInspectionChecklist, uploadInspectionChecklistPhotos } from "./shared.js";
 import { materialFields, laborFields } from "../../backendRules";
@@ -91,6 +92,39 @@ export const operationsMethods = {
       .single();
     if (error) throw error;
     return data;
+  },
+
+  // 451: enlaces de avance de obra para el cliente (migración 0151). Sin la migración, ninguno.
+  async getRemodelShareLinks(remodelProjectId) {
+    const { data, error } = await supabase.from("remodel_share_links").select("*").eq("remodel_project_id", remodelProjectId).order("created_at", { ascending: false });
+    if (error) {
+      if (isMissingTable(error)) return [];
+      throw error;
+    }
+    return data;
+  },
+
+  async createRemodelShareLink(remodelProjectId, days) {
+    const row = { token: newRemodelToken(), remodel_project_id: remodelProjectId, expires_at: remodelShareExpiry(days) };
+    const { data, error } = await supabase.from("remodel_share_links").insert(row).select().single();
+    if (error) throw error;
+    return data;
+  },
+
+  async revokeRemodelShareLink(token) {
+    const { error } = await supabase.from("remodel_share_links").update({ revoked_at: new Date().toISOString() }).eq("token", token);
+    if (error) throw error;
+  },
+
+  // Lo que ve el cliente (función edge `avance-obra`: valida el enlace y firma las fotos). null = enlace inexistente, vencido o revocado.
+  async getPublicRemodelProgress(token) {
+    if (!isRemodelToken(token)) return null;
+    const { data, error } = await supabase.functions.invoke("avance-obra", { body: { token } });
+    if (error) {
+      if (error.context?.status === 404) return null;
+      throw error;
+    }
+    return data || null;
   },
 
   async deleteRemodelProgress(id) {

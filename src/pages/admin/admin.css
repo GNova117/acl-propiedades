@@ -1538,3 +1538,40 @@ a.admin-stat-card:focus-visible {
   gap: 0.5rem;
   align-items: flex-start;
 }
+.remodel-share {
+  padding: 1rem 1.25rem;
+  margin-bottom: 1rem;
+}
+.remodel-share h2 {
+  margin: 0 0 0.25rem;
+  font-size: 1.1rem;
+}
+.remodel-share__create {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: flex-end;
+  margin: 0.75rem 0;
+}
+.remodel-share__create .form-field {
+  margin: 0;
+}
+.remodel-share__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+.remodel-share__list li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  align-items: center;
+  justify-content: space-between;
+}
+.remodel-share__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}

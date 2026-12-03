@@ -584,3 +584,35 @@ Ejecutar la migración `0150_operaciones_compartidas_con_otras_inmobiliarias.sql
 ### Pruebas
 
 - Unitarias: `sharedOperations`, `localBackendOperacionesCompartidas`. SQL: `40_operaciones_compartidas.sql`. e2e: `e2e/grupo-c-operaciones-compartidas.spec.js` (escritorio y móvil).
+
+## Tanda 21 · Avance de obra de remodelación compartido con el cliente por enlace (migración 0151)
+
+### Despliegue
+
+1. Ejecutar la migración `0151_enlace_de_avance_de_obra_para_el_cliente.sql` (viene en `supabase/pendiente-de-aplicar-0118-en-adelante.sql`).
+2. **Publicar la función `avance-obra`** (`supabase/functions/avance-obra`) con la verificación de JWT activada, igual que las demás. Sin ella, el enlace abre una página que dice «Este enlace ya no sirve».
+3. Publicar el sitio. Antes de la migración el panel de enlaces aparece vacío y no puede crear; no afecta nada más.
+
+### Hecho
+
+| # | Qué cambió |
+|---|---|
+| 451 | En el avance de una remodelación (`/admin/remodelaciones/:id/progreso`) hay un panel **«Compartir con el cliente»**: eliges la vigencia (30, 90 o 180 días; 90 por defecto) y **Crear enlace**. El enlace (`/avance/<clave>`) se copia, se manda por WhatsApp al cliente (si tiene teléfono) o se abre en **Vista previa**. Cada enlace se puede **revocar** al instante. El cliente ve, sin cuenta, el nombre del proyecto y una línea de tiempo con las **fotos de avance** y sus notas, de la más antigua a la más reciente. |
+
+### Decisiones
+
+- **Solo fotos de avance**: nunca recibos, materiales, montos ni las notas internas del proyecto. La función solo devuelve `id`, fecha, nota y foto de las entradas de tipo avance.
+- **Fotos con enlace firmado de 1 hora**: el archivo del bucket sigue privado; la página pide enlaces nuevos cada vez que se abre.
+- **Clave de 32 caracteres hexadecimales aleatorios**; enlace inexistente, vencido o revocado responden igual (404) para no revelar cuáles existieron.
+- La página no se indexa (`noindex`, `Disallow: /avance/`) y vive fuera del diseño público, como las demás páginas con clave privada.
+- Máximo 200 fotos por enlace.
+
+### Pendiente
+
+- Saber si el cliente abrió el enlace (conteo de visitas).
+- Elegir foto por foto cuáles se comparten.
+- Mostrar estado o porcentaje de avance del proyecto.
+
+### Pruebas
+
+- Unitarias: `remodelShare`, `localBackendAvanceDeObra`, `supabase/functions/avance-obra/handler.test.js`, `seasonalRoutes`. SQL: `41_enlace_de_avance_de_obra.sql`. e2e: `e2e/grupo-c-avance-de-obra.spec.js` (escritorio y móvil).

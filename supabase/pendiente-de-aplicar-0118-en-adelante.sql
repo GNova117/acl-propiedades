@@ -1,5 +1,5 @@
 -- ─────────────────────────────────────────────
--- SQL PENDIENTE DE APLICAR en Supabase — migraciones 0118 a 0150 (33 archivos), todo junto.
+-- SQL PENDIENTE DE APLICAR en Supabase — migraciones 0118 a 0151 (34 archivos), todo junto.
 -- Pégalo COMPLETO en el SQL Editor y ejecútalo UNA vez. Cada bloque es re-ejecutable y van en orden: lo que ya exista se respeta.
 -- Al final anota las migraciones como aplicadas y devuelve la cuenta. Se genera con `npm run sql:pendiente`; no lo edites a mano.
 -- ─────────────────────────────────────────────
@@ -2511,6 +2511,37 @@ create policy "Rol con apartado reportes maneja operaciones compartidas" on shar
 
 grant select, insert, update, delete on shared_operations to authenticated;
 
+-- ─────────────────────────────────────────────
+-- Enlace de avance de obra para el cliente (2026-12-03)
+-- Auditoría 451. Desde el avance de una remodelación se genera un enlace privado y con vigencia para que el cliente vea las
+-- fotos de avance con sus notas, sin iniciar sesión (como el informe del vendedor). Las fotos viven en un bucket PRIVADO, así que
+-- el enlace no las toca directo: la función `avance-obra` (service role) valida el enlace y devuelve URLs firmadas de corta
+-- duración. Nunca se comparten los recibos, los materiales, los montos ni las notas internas del proyecto.
+-- Esta tabla solo la leen y manejan quienes tienen el apartado Remodelaciones; el público no tiene política de lectura.
+-- (bloque re-ejecutable: puede copiarse y pegarse solo en el SQL Editor)
+-- ─────────────────────────────────────────────
+
+create table if not exists remodel_share_links (
+  token text primary key check (token ~ '^[0-9a-f]{32}$'),
+  remodel_project_id uuid not null references remodel_projects(id) on delete cascade,
+  expires_at timestamptz not null,
+  revoked_at timestamptz,
+  created_by text default auth.email(),
+  created_at timestamptz not null default now(),
+  constraint remodel_share_links_expiry_after_creation check (expires_at > created_at)
+);
+
+create index if not exists remodel_share_links_project_idx on remodel_share_links (remodel_project_id, created_at desc);
+
+alter table remodel_share_links enable row level security;
+
+drop policy if exists "Rol con apartado remodelaciones maneja enlaces de avance" on remodel_share_links;
+create policy "Rol con apartado remodelaciones maneja enlaces de avance" on remodel_share_links for all
+  using (has_admin_section('remodelaciones'))
+  with check (has_admin_section('remodelaciones'));
+
+grant select, insert, update, delete on remodel_share_links to authenticated;
+
 -- ── Anotar como aplicadas (para llevar la cuenta con `npm run db:migrate`) ──
 create schema if not exists supabase_migrations;
 create table if not exists supabase_migrations.schema_migrations (version text primary key, statements text[], name text);
@@ -2547,8 +2578,9 @@ insert into supabase_migrations.schema_migrations (version, name) values
   ('0147', 'historial_de_precios_de_materiales'),
   ('0148', 'casas_abiertas'),
   ('0149', 'preferencias_de_avisos_por_usuario'),
-  ('0150', 'operaciones_compartidas_con_otras_inmobiliarias')
+  ('0150', 'operaciones_compartidas_con_otras_inmobiliarias'),
+  ('0151', 'enlace_de_avance_de_obra_para_el_cliente')
 on conflict (version) do nothing;
 
--- Comprobación: debe devolver 0150 (la última versión anotada).
+-- Comprobación: debe devolver 0151 (la última versión anotada).
 select max(version) as ultima_migracion_anotada from supabase_migrations.schema_migrations;

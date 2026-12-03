@@ -135,6 +135,7 @@ const AdminPropertyVisits = lazy(() => import("./pages/admin/AdminPropertyVisits
 // Informe que recibe el vendedor por enlace privado. Es público (sin login) pero
 // no es una página del sitio: ver la ruta /informe/:token más abajo.
 const PublicVisitReport = lazy(() => import("./pages/PublicVisitReport"));
+const PublicRemodelProgress = lazy(() => import("./pages/PublicRemodelProgress"));
 const PublicSign = lazy(() => import("./pages/PublicSign"));
 // Portal de documentos del cliente (Constancia de Situación Fiscal + Acta de
 // nacimiento). Público (sin login) pero no es una página del sitio: ver la
@@ -273,6 +274,8 @@ export default function App() {
           Analytics y el token del enlace (que es lo que da acceso) no debe
           llegar ahí; tampoco necesita el menú ni las decoraciones del sitio. */}
       <Route path="/informe/:token" element={<ErrorBoundary><PublicVisitReport /></ErrorBoundary>} />
+      {/* 451: avance de obra para el cliente; fuera de PublicLayout por lo mismo que /informe (el token no va a analítica). */}
+      <Route path="/avance/:token" element={<ErrorBoundary><PublicRemodelProgress /></ErrorBoundary>} />
       <Route path="/firmar/:token" element={<ErrorBoundary><PublicSign /></ErrorBoundary>} />
       <Route path="/documentos/:token" element={<ErrorBoundary><PortalDocuments /></ErrorBoundary>} />
       <Route path="/visita/:token" element={<ErrorBoundary><PublicVisit /></ErrorBoundary>} />

@@ -2588,6 +2588,27 @@
    "future": "The payment date can't be in the future."
   }
  },
+ "remodelShare": {
+  "title": "Share progress with the client",
+  "hint": "Creates a private link so the client can see the progress photos with their notes, without signing in. They don't see receipts, materials or amounts. You can revoke it any time.",
+  "noPhotos": "There are no progress photos yet: the client would see an empty page.",
+  "validity": "Valid for",
+  "days": "{{count}} days",
+  "create": "Create link",
+  "created": "Link created",
+  "none": "You haven't created any link yet.",
+  "status": {
+   "activo": "Active",
+   "vencido": "Expired",
+   "revocado": "Revoked"
+  },
+  "validUntil": "expires {{date}}",
+  "sendWhatsapp": "Send by WhatsApp",
+  "whatsappText": "Hi, here is the progress of your project “{{name}}”: {{url}}",
+  "preview": "Preview",
+  "revoke": "Revoke",
+  "revokeConfirm": "Revoke this link? Whoever has it will no longer be able to see the progress."
+ },
  "negotiation": {
   "filter": "In negotiation (open offers)",
   "badge_one": "In negotiation · {{count}} offer",

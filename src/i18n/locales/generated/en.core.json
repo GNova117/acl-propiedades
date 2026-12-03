@@ -3681,5 +3681,18 @@
   "eventTitle": "Open house: {{title}}",
   "homeEyebrow": "Come and see them",
   "homeTitle": "Upcoming open houses"
+ },
+ "remodelPublic": {
+  "pageTitle": "Your project's progress",
+  "title": "Your project's progress",
+  "intro": "This is how your project is going. Photos are ordered from oldest to newest.",
+  "empty": "There are no progress photos yet. Check back soon.",
+  "invalidTitle": "This link no longer works",
+  "invalidBody": "It may have expired or been revoked. Ask your advisor for a new one.",
+  "errorTitle": "The progress could not be loaded",
+  "errorBody": "Please try again in a few minutes.",
+  "openPhoto": "Open the photo full size",
+  "photoAlt": "Project progress from {{date}}",
+  "footer": "Private link, just for you"
  }
 }

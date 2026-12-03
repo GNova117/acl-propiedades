@@ -7,7 +7,7 @@ Numeración = la de `docs/auditoria-areas-de-oportunidad.md` (101–506).
 ## Cómo se maneja el SQL
 
 - Todo el SQL nuevo se escribe como migración (`npm run migration:new -- "Qué hace"`), con su prueba en `supabase/testdb/tests/`.
-- **Todo junto, para pegarlo una sola vez:** `supabase/pendiente-de-aplicar-0118-en-adelante.sql` (se regenera con `npm run sql:pendiente`; una prueba vigila que esté al día). Hoy trae las migraciones **0118 a 0150**. Al final de cada tanda con SQL nuevo se regenera y ese mismo archivo crece.
+- **Todo junto, para pegarlo una sola vez:** `supabase/pendiente-de-aplicar-0118-en-adelante.sql` (se regenera con `npm run sql:pendiente`; una prueba vigila que esté al día). Hoy trae las migraciones **0118 a 0151**. Al final de cada tanda con SQL nuevo se regenera y ese mismo archivo crece.
 - Las funciones que dependen de SQL **se programan al final** (junto con su migración), no antes: así el sitio nunca queda esperando algo que la base todavía no tiene.
 
 ## A. Necesitan diseño o decisión tuya (sin SQL)
@@ -30,11 +30,11 @@ Ya hechos en `docs/auditoria-A-y-B.md`: 351, 357, 360, 368, 376 (pies²), 378, 3
 
 ## C. Necesitan Supabase / SQL (se hacen al final, con todo el SQL junto)
 
-**Propiedad y catálogo**: 375 página pública por asesor (**no se hace**: contradice que la ficha no muestre al asesor; ver `docs/auditoria-C.md`) · 346 (ya hecho en el cliente). Hechos en la tanda 1 (`docs/auditoria-C.md`): 339, 341, 342, 343, 344 (etiquetas), 377, 385, 386, 338 (datos). Tanda 2: 311, 412, 426, 454, 455. Tanda 3: 340, 344 (filtro), 401, 424, 172 (amenidades; los tipos propios quedan). Tanda 4: 256, 468, 432, 433. Tanda 5 (blog): 200, 418. Tanda 6: 374, 419, 444. Tanda 7: 435, 436 · Tanda 8: 413 · Tanda 9: 428, 429, 471, 473 · Tanda 10: 441 y precio de cierre · Tanda 11: 438, 439 · Tanda 12: 434 y «no avisar» la baja de precio · Tanda 13: 453, 387 · Tanda 14: 338 (sección `/rentas`), 506 (ciudades editables) · Tanda 15: 504 (renombrar una zona con alertas y prospectos) · Tanda 16: 425 (en negociación) · Tanda 17: 452 (alzas de precio de materiales) · Tanda 18: 371 (casas abiertas) · Tanda 19: 464 (preferencias de avisos) · Tanda 20: 466 (operaciones compartidas).
+**Propiedad y catálogo**: 375 página pública por asesor (**no se hace**: contradice que la ficha no muestre al asesor; ver `docs/auditoria-C.md`) · 346 (ya hecho en el cliente). Hechos en la tanda 1 (`docs/auditoria-C.md`): 339, 341, 342, 343, 344 (etiquetas), 377, 385, 386, 338 (datos). Tanda 2: 311, 412, 426, 454, 455. Tanda 3: 340, 344 (filtro), 401, 424, 172 (amenidades; los tipos propios quedan). Tanda 4: 256, 468, 432, 433. Tanda 5 (blog): 200, 418. Tanda 6: 374, 419, 444. Tanda 7: 435, 436 · Tanda 8: 413 · Tanda 9: 428, 429, 471, 473 · Tanda 10: 441 y precio de cierre · Tanda 11: 438, 439 · Tanda 12: 434 y «no avisar» la baja de precio · Tanda 13: 453, 387 · Tanda 14: 338 (sección `/rentas`), 506 (ciudades editables) · Tanda 15: 504 (renombrar una zona con alertas y prospectos) · Tanda 16: 425 (en negociación) · Tanda 17: 452 (alzas de precio de materiales) · Tanda 18: 371 (casas abiertas) · Tanda 19: 464 (preferencias de avisos) · Tanda 20: 466 (operaciones compartidas) · Tanda 21: 451 (avance de obra por enlace).
 
 **Contenido y marketing**: 372 referidos · 373 boletín.
 
-**Panel y operación**: 414 permisos de solo lectura por sección · 451 avance de obra compartido por enlace · 456–457 configuración del negocio y textos editables · 474 unificar Clientes y Prospectos · 481 renombrar `compra` → `venta`.
+**Panel y operación**: 414 permisos de solo lectura por sección · 456–457 configuración del negocio y textos editables · 474 unificar Clientes y Prospectos · 481 renombrar `compra` → `venta`.
 
 ## D. Necesitan datos o cuentas tuyas
 

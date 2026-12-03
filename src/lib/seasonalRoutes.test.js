@@ -6,7 +6,7 @@ describe("showsSeasonalParticles", () => {
     for (const path of ["/", "/propiedades", "/propiedades/casa-en-x-ACL-1001", "/blog", "/contacto"]) expect(showsSeasonalParticles(path)).toBe(true);
   });
   it("no salen en el panel ni en enlaces privados", () => {
-    for (const path of ["/admin", "/admin/clientes", "/informe/abc", "/firmar/abc", "/documentos/abc", "/visita/abc", "/opinion/abc", "/seleccion/abc", "/registro/abc"]) {
+    for (const path of ["/admin", "/admin/clientes", "/informe/abc", "/avance/abc", "/firmar/abc", "/documentos/abc", "/visita/abc", "/opinion/abc", "/seleccion/abc", "/registro/abc"]) {
       expect(showsSeasonalParticles(path)).toBe(false);
     }
   });

@@ -25,6 +25,7 @@ export const KEYS = {
   openHouses: "acl_local_open_houses",
   notificationPrefs: "acl_local_notification_prefs",
   sharedOperations: "acl_local_shared_operations",
+  remodelShareLinks: "acl_local_remodel_share_links",
   laborCatalog: "acl_local_labor_catalog",
   perfilamientosVendedor: "acl_local_perfilamientos",
   perfilamientosComprador: "acl_local_perfilamientos_comprador",

@@ -6086,6 +6086,40 @@
       "future": "La fecha de pago no puede ser futura."
     }
   },
+  "remodelShare": {
+    "title": "Compartir el avance con el cliente",
+    "hint": "Genera un enlace privado para que el cliente vea las fotos de avance con sus notas, sin iniciar sesión. No ve recibos, materiales ni montos. Puedes revocarlo cuando quieras.",
+    "noPhotos": "Todavía no hay fotos de avance: el cliente vería la página vacía.",
+    "validity": "Vigencia",
+    "days": "{{count}} días",
+    "create": "Crear enlace",
+    "created": "Enlace creado",
+    "none": "Todavía no has creado ningún enlace.",
+    "status": {
+      "activo": "Activo",
+      "vencido": "Vencido",
+      "revocado": "Revocado"
+    },
+    "validUntil": "vence el {{date}}",
+    "sendWhatsapp": "Enviar por WhatsApp",
+    "whatsappText": "Hola, aquí puedes ver el avance de tu obra «{{name}}»: {{url}}",
+    "preview": "Vista previa",
+    "revoke": "Revocar",
+    "revokeConfirm": "¿Revocar este enlace? Quien lo tenga dejará de poder ver el avance."
+  },
+  "remodelPublic": {
+    "pageTitle": "Avance de tu obra",
+    "title": "Avance de tu obra",
+    "intro": "Así va tu obra. Las fotos se ordenan de la más antigua a la más reciente.",
+    "empty": "Todavía no hay fotos de avance. Vuelve pronto.",
+    "invalidTitle": "Este enlace ya no sirve",
+    "invalidBody": "Pudo haber vencido o haberse revocado. Pídele a tu asesor uno nuevo.",
+    "errorTitle": "No se pudo cargar el avance",
+    "errorBody": "Inténtalo de nuevo en unos minutos.",
+    "openPhoto": "Abrir la foto en grande",
+    "photoAlt": "Avance de obra del {{date}}",
+    "footer": "Enlace privado, solo para ti"
+  },
   "negotiation": {
     "filter": "En negociación (con ofertas abiertas)",
     "badge_one": "En negociación · {{count}} oferta",

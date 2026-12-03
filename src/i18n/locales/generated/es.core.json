@@ -3681,5 +3681,18 @@
   "eventTitle": "Casa abierta: {{title}}",
   "homeEyebrow": "Ven a conocerlas",
   "homeTitle": "Próximas casas abiertas"
+ },
+ "remodelPublic": {
+  "pageTitle": "Avance de tu obra",
+  "title": "Avance de tu obra",
+  "intro": "Así va tu obra. Las fotos se ordenan de la más antigua a la más reciente.",
+  "empty": "Todavía no hay fotos de avance. Vuelve pronto.",
+  "invalidTitle": "Este enlace ya no sirve",
+  "invalidBody": "Pudo haber vencido o haberse revocado. Pídele a tu asesor uno nuevo.",
+  "errorTitle": "No se pudo cargar el avance",
+  "errorBody": "Inténtalo de nuevo en unos minutos.",
+  "openPhoto": "Abrir la foto en grande",
+  "photoAlt": "Avance de obra del {{date}}",
+  "footer": "Enlace privado, solo para ti"
  }
 }

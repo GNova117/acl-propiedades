@@ -6086,6 +6086,40 @@
       "future": "The payment date can't be in the future."
     }
   },
+  "remodelShare": {
+    "title": "Share progress with the client",
+    "hint": "Creates a private link so the client can see the progress photos with their notes, without signing in. They don't see receipts, materials or amounts. You can revoke it any time.",
+    "noPhotos": "There are no progress photos yet: the client would see an empty page.",
+    "validity": "Valid for",
+    "days": "{{count}} days",
+    "create": "Create link",
+    "created": "Link created",
+    "none": "You haven't created any link yet.",
+    "status": {
+      "activo": "Active",
+      "vencido": "Expired",
+      "revocado": "Revoked"
+    },
+    "validUntil": "expires {{date}}",
+    "sendWhatsapp": "Send by WhatsApp",
+    "whatsappText": "Hi, here is the progress of your project “{{name}}”: {{url}}",
+    "preview": "Preview",
+    "revoke": "Revoke",
+    "revokeConfirm": "Revoke this link? Whoever has it will no longer be able to see the progress."
+  },
+  "remodelPublic": {
+    "pageTitle": "Your project's progress",
+    "title": "Your project's progress",
+    "intro": "This is how your project is going. Photos are ordered from oldest to newest.",
+    "empty": "There are no progress photos yet. Check back soon.",
+    "invalidTitle": "This link no longer works",
+    "invalidBody": "It may have expired or been revoked. Ask your advisor for a new one.",
+    "errorTitle": "The progress could not be loaded",
+    "errorBody": "Please try again in a few minutes.",
+    "openPhoto": "Open the photo full size",
+    "photoAlt": "Project progress from {{date}}",
+    "footer": "Private link, just for you"
+  },
   "negotiation": {
     "filter": "In negotiation (open offers)",
     "badge_one": "In negotiation · {{count}} offer",
