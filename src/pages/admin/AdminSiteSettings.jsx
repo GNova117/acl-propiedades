@@ -10,7 +10,7 @@ import LoadingState from "../../components/LoadingState";
 import { notify } from "../../lib/toast";
 import "./admin.css";
 
-// 453 (migración 0143): ajustes del sitio público. Hoy, las decoraciones de temporada: por la fecha (como siempre), apagadas o una
+// 453 (migración 0145): ajustes del sitio público. Hoy, las decoraciones de temporada: por la fecha (como siempre), apagadas o una
 // dejada puesta. Antes solo se apagaban con ?temporada=ninguna en la dirección y cada visitante lo tenía que hacer solo.
 export default function AdminSiteSettings() {
   const { t } = useTranslation();

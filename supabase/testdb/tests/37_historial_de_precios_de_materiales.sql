@@ -1,4 +1,4 @@
--- Historial de precios de materiales (0147): el disparador registra el alta y cada cambio de precio, y solo eso.
+-- Historial de precios de materiales (0149): el disparador registra el alta y cada cambio de precio, y solo eso.
 begin;
 
 insert into materials_catalog (id, name, unit_price_internal, unit_price_external) values

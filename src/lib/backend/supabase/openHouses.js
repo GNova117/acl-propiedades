@@ -1,4 +1,4 @@
-// Backend con Supabase: casas abiertas (371, migración 0148). Se juntan en supabaseBackend.js.
+// Backend con Supabase: casas abiertas (371, migración 0150). Se juntan en supabaseBackend.js.
 import { supabase } from "../../supabaseClient";
 import { openHouseFields, upcomingOpenHouses, HOME_OPEN_HOUSES } from "../../openHouses";
 import { isMissingTable } from "./shared.js";

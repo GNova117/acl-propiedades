@@ -1,4 +1,4 @@
-// Citas en serie (434): «Repetir» crea varias citas independientes que comparten `serie_id` (migración 0142). Funciones puras.
+// Citas en serie (434): «Repetir» crea varias citas independientes que comparten `serie_id` (migración 0144). Funciones puras.
 // Las fechas son texto AAAA-MM-DD y se calculan en UTC: así el horario de verano o la zona del navegador no mueven un día.
 
 export const RECURRENCE_FREQS = ["weekly", "biweekly", "monthly"];

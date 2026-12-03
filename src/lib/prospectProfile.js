@@ -1,4 +1,4 @@
-// 413: perfil de compra de un prospecto (migración 0138): cómo piensa pagar, cuánto le autorizaron, en cuánto tiempo quiere comprar y qué otras
+// 413: perfil de compra de un prospecto (migración 0140): cómo piensa pagar, cuánto le autorizaron, en cuánto tiempo quiere comprar y qué otras
 // zonas le interesan. Funciones puras (el formulario, las tarjetas, el cruce con propiedades y los dos backends las usan).
 export const PROSPECT_CREDITS = ["infonavit", "fovissste", "bancario", "contado", "mixto"];
 export const PROSPECT_URGENCIES = ["inmediata", "1_3_meses", "3_6_meses", "sin_prisa"];

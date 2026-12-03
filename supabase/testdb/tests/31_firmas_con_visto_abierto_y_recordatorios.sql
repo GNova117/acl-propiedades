@@ -1,4 +1,4 @@
--- Firmas con «visto / abierto» y recordatorios (0141).
+-- Firmas con «visto / abierto» y recordatorios (0143).
 begin;
 
 insert into signing_requests (token, title, signer_name, document_b64, doc_sha256, code_hash, expires_at)

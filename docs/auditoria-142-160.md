@@ -3,8 +3,8 @@
 ## Despliegue
 
 1. Publicar el sitio (merge a `main`). Todo funciona con la base vieja salvo el estatus «rentada».
-2. **Aplicar la migración 0126** (`npm run db:migrate`, o pegar el archivo en el SQL Editor; es re-ejecutable): agrega el estatus `rentada` y hace que las funciones de visitas la traten como una vendida.
-3. Sin pasos manuales más. (Pendientes de las tandas anteriores: migraciones 0124 y 0125, secretos de «Novedades» y revisión legal de los términos; ver `docs/auditoria-122-141.md`.)
+2. **Aplicar la migración 0128** (`npm run db:migrate`, o pegar el archivo en el SQL Editor; es re-ejecutable): agrega el estatus `rentada` y hace que las funciones de visitas la traten como una vendida.
+3. Sin pasos manuales más. (Pendientes de las tandas anteriores: migraciones 0126 y 0127, secretos de «Novedades» y revisión legal de los términos; ver `docs/auditoria-122-141.md`.)
 
 ## Hecho
 
@@ -26,7 +26,7 @@
 | 155 | Tras iniciar sesión se vuelve al enlace profundo que traía la persona (con su query), no siempre a `/admin`. |
 | 156 | El tema ya no se guarda en el primer render: solo cuando la persona toca el botón. Mientras no lo haya elegido sigue al sistema (incluso si cambia con el sitio abierto). No agregué un botón «Automático» aparte. |
 | 157 | El código (ACL-1001) se ve en la tarjeta y en la ficha. |
-| 158 | Estatus nuevo `rentada` (migración 0126): no cuenta como venta, no se ofrece por omisión, no admite visitas. «En pausa» y «retirada» no necesitan estatus: se desactiva la propiedad (casilla «Activa»). El filtro del listado dice «Incluir vendidas y rentadas». |
+| 158 | Estatus nuevo `rentada` (migración 0128): no cuenta como venta, no se ofrece por omisión, no admite visitas. «En pausa» y «retirada» no necesitan estatus: se desactiva la propiedad (casilla «Activa»). El filtro del listado dice «Incluir vendidas y rentadas». |
 | 159 | `main.jsx` tolera el almacenamiento bloqueado al recargar tras un despliegue. |
 | 160 | Las partículas de temporada ya no salen en `/firmar`, `/documentos`, `/visita`, `/opinion`, `/seleccion` ni `/registro` (`lib/seasonalRoutes.js`). |
 

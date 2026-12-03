@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 
-// 504, modo demo (espejo de rename_zone, migración 0146): renombrar una zona arrastra propiedades, desarrollos, alertas y prospectos.
+// 504, modo demo (espejo de rename_zone, migración 0148): renombrar una zona arrastra propiedades, desarrollos, alertas y prospectos.
 const store = new Map();
 globalThis.window = {
   localStorage: {

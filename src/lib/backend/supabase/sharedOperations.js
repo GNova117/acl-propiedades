@@ -1,4 +1,4 @@
-// Backend con Supabase: operaciones compartidas con otras inmobiliarias (466, migración 0150). Se juntan en supabaseBackend.js.
+// Backend con Supabase: operaciones compartidas con otras inmobiliarias (466, migración 0152). Se juntan en supabaseBackend.js.
 import { supabase } from "../../supabaseClient";
 import { sharedOperationFields, validateSharedOperation } from "../../sharedOperations";
 import { isMissingTable } from "./shared.js";

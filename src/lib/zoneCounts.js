@@ -1,5 +1,5 @@
 // 401: cuántas propiedades ofrecidas hay en cada zona, para el filtro («Senderos (4)»). Misma regla que la función `public_zone_counts`
-// de la base (migración 0133): activas y disponibles o apartadas, contadas por zona Y por tipo ({ zona: { casa: 2, nave_industrial: 1 } }),
+// de la base (migración 0135): activas y disponibles o apartadas, contadas por zona Y por tipo ({ zona: { casa: 2, nave_industrial: 1 } }),
 // porque cada sección del sitio lista solo sus tipos y el número tiene que coincidir con lo que se ve. El modo demo y el respaldo
 // (si aún no se corre el SQL) usan esto.
 const OFFERED = new Set(["disponible", "apartada"]);

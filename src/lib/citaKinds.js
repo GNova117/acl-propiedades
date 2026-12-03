@@ -1,4 +1,4 @@
-// 433: tipo de cita de la agenda (visita, firma, avalúo, entrega, otro) para ponerle color. La columna `agenda_citas.kind` (migración 0134)
+// 433: tipo de cita de la agenda (visita, firma, avalúo, entrega, otro) para ponerle color. La columna `agenda_citas.kind` (migración 0136)
 // guarda el tipo; una cita sin tipo guardado (base sin el SQL, o cita vieja) se deduce: con propiedad es una visita, sin propiedad es «otro».
 export const CITA_KINDS = ["visita", "firma", "avaluo", "entrega", "otro"];
 

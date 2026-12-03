@@ -39,7 +39,7 @@ describe("modo demo: reglas compartidas", () => {
     await expect(db.saveCommission(base.id, { advisor_id: "", concept: "venta", amount: 10 })).rejects.toThrow("commission:invalid");
   });
 
-  it("los datos extra de la propiedad (0131) se guardan, se filtran por privada y se ordenan por precio por m²", async () => {
+  it("los datos extra de la propiedad (0133) se guardan, se filtran por privada y se ordenan por precio por m²", async () => {
     await db.updateProperty(base.id, form({ gated_community: true, land_m2: "250", maintenance_fee: "1800", credit_types: ["infonavit", "otro"], has_elevator: "no" }));
     const saved = await db.getPropertyById(base.id);
     expect(saved).toMatchObject({ gated_community: true, land_m2: 250, maintenance_fee: 1800, credit_types: ["infonavit"], has_elevator: false, built_m2: null });

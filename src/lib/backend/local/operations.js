@@ -159,7 +159,7 @@ export const operationsMethods = {
     return record;
   },
 
-  // 452: lo que hace el disparador de la base (migración 0147).
+  // 452: lo que hace el disparador de la base (migración 0149).
   _logMaterialPrice(before, after) {
     const row = materialPriceRecord(before, after);
     if (!row) return;

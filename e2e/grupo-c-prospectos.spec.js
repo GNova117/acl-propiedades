@@ -1,6 +1,6 @@
 import { test, expect } from "./fixtures.js";
 
-// Grupo C, tanda 8 (migración 0138): perfil de compra del prospecto — tipo de crédito, monto preaprobado, urgencia y varias zonas de interés (413).
+// Grupo C, tanda 8 (migración 0140): perfil de compra del prospecto — tipo de crédito, monto preaprobado, urgencia y varias zonas de interés (413).
 
 const prospectos = (page) => page.evaluate(() => JSON.parse(localStorage.getItem("acl_local_prospectos") || "[]"));
 

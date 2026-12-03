@@ -1,4 +1,4 @@
--- Blog (0135): campos nuevos, versión en inglés y publicación programada (RLS).
+-- Blog (0137): campos nuevos, versión en inglés y publicación programada (RLS).
 begin;
 
 insert into blog_posts (id, title, slug, body, published, published_at, category, tags, author_name, title_en)

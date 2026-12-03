@@ -77,7 +77,7 @@ export const contentMethods = {
     query = publishedOnly ? query.eq("published", true).order("published_at", { ascending: false }) : query.order("created_at", { ascending: false });
     const { data, error } = await query;
     if (error) throw error;
-    // La base ya oculta lo programado (política de lectura, migración 0135); el filtro cubre también una base sin ese SQL.
+    // La base ya oculta lo programado (política de lectura, migración 0137); el filtro cubre también una base sin ese SQL.
     return publishedOnly ? (data || []).filter((p) => isLive(p)) : data || [];
   },
 
@@ -250,7 +250,7 @@ export const contentMethods = {
     return true;
   },
 
-  // 428: correos y teléfonos bloqueados. Un mensaje nuevo de uno de ellos entra como «spam» (lo decide la base, migración 0139).
+  // 428: correos y teléfonos bloqueados. Un mensaje nuevo de uno de ellos entra como «spam» (lo decide la base, migración 0141).
   async getBlockedContacts() {
     const { data, error } = await supabase.from("blocked_contacts").select("*").order("created_at", { ascending: false });
     if (error) throw error;
@@ -290,7 +290,7 @@ export const contentMethods = {
     if (error) throw error;
   },
 
-  // 453: ajustes públicos del sitio (site_settings). Lectura abierta; sin la tabla (migración 0143) o sin red devuelve null y el
+  // 453: ajustes públicos del sitio (site_settings). Lectura abierta; sin la tabla (migración 0145) o sin red devuelve null y el
   // sitio se queda con sus valores de siempre.
   async getSiteSetting(key) {
     const { data, error } = await supabase.from("site_settings").select("value").eq("key", key).maybeSingle();

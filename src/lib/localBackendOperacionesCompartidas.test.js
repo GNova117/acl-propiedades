@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 
-// 466, modo demo (espejo de la migración 0150): operaciones compartidas con otras inmobiliarias.
+// 466, modo demo (espejo de la migración 0152): operaciones compartidas con otras inmobiliarias.
 const store = new Map();
 globalThis.window = {
   localStorage: {

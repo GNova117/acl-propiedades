@@ -94,7 +94,7 @@ export const operationsMethods = {
     return data;
   },
 
-  // 451: enlaces de avance de obra para el cliente (migración 0151). Sin la migración, ninguno.
+  // 451: enlaces de avance de obra para el cliente (migración 0153). Sin la migración, ninguno.
   async getRemodelShareLinks(remodelProjectId) {
     const { data, error } = await supabase.from("remodel_share_links").select("*").eq("remodel_project_id", remodelProjectId).order("created_at", { ascending: false });
     if (error) {
@@ -164,7 +164,7 @@ export const operationsMethods = {
     return updated;
   },
 
-  // 452 (migración 0147): cambios de precio de los materiales, los más recientes primero (los registra un disparador de la base).
+  // 452 (migración 0149): cambios de precio de los materiales, los más recientes primero (los registra un disparador de la base).
   // Sin la tabla (SQL sin correr), vacío: el catálogo funciona igual, sin avisos de alzas.
   async getMaterialPriceHistory() {
     const { data, error } = await supabase.from("material_price_history").select("*").order("changed_at", { ascending: false }).limit(1000);

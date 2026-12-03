@@ -1,4 +1,4 @@
--- Destacar a mano, papelera, archivo automático de vendidas, propietario ligado y preguntas propias (0132).
+-- Destacar a mano, papelera, archivo automático de vendidas, propietario ligado y preguntas propias (0134).
 begin;
 
 insert into properties (id, title, type, operation_type, price, status, active, description, zone, address, area_m2, code, lat, lng)

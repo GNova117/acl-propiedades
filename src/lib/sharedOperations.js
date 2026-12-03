@@ -1,4 +1,4 @@
-// Operaciones compartidas con otras inmobiliarias o asesores externos (auditoría 466, migración 0150). Funciones puras: las usan
+// Operaciones compartidas con otras inmobiliarias o asesores externos (auditoría 466, migración 0152). Funciones puras: las usan
 // la pantalla y el modo demo, que replica las reglas de la tabla.
 
 export const SHARED_ROLES = ["traen_comprador", "traen_propiedad"];

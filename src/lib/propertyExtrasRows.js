@@ -1,6 +1,6 @@
 import { formatMXN, formatArea } from "./format";
 
-// «Más datos» de la ficha pública (migración 0131): solo se muestra lo que tiene la propiedad. Los sí/no solo salen si se contestaron
+// «Más datos» de la ficha pública (migración 0133): solo se muestra lo que tiene la propiedad. Los sí/no solo salen si se contestaron
 // (un «No tiene elevador» es un dato; un vacío no).
 const yesNo = (t, value) => (value === true ? t("propertyExtras.yes") : value === false ? t("propertyExtras.no") : null);
 const has = (value) => value !== null && value !== undefined && value !== "";

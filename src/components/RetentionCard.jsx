@@ -5,9 +5,9 @@ import { formatLinkDate } from "./LinkExpiry";
 import { confirmDialog, notify } from "../lib/toast";
 
 // Regla del negocio: la papelería de los clientes se conserva 3 años desde la última actividad y después se depura (ver la
-// migración 0123 y la función depurar-papeleria). Esta tarjeta (Roles y accesos) muestra cuánto ya cumplió el plazo y qué pasó en la
+// migración 0125 y la función depurar-papeleria). Esta tarjeta (Roles y accesos) muestra cuánto ya cumplió el plazo y qué pasó en la
 // última corrida. La depuración arranca como SIMULACRO: solo cuenta; borra de verdad cuando se activa RETENTION_PURGE_ENABLED.
-// Chats, mensajes, prospectos y contratos (migración 0127): cuánto ya cumplió su plazo y si el borrado está activo o es solo simulacro.
+// Chats, mensajes, prospectos y contratos (migración 0129): cuánto ya cumplió su plazo y si el borrado está activo o es solo simulacro.
 function DataRetention() {
   const { t, i18n } = useTranslation();
   const [rules, setRules] = useState(null);

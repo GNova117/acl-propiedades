@@ -1,6 +1,6 @@
 import { test, expect } from "./fixtures.js";
 
-// Grupo C, tanda 11 (migración 0141): firmas con «visto / abierto» y recordatorios registrados (439) y documentos del expediente por
+// Grupo C, tanda 11 (migración 0143): firmas con «visto / abierto» y recordatorios registrados (439) y documentos del expediente por
 // actualizar (438).
 
 const diasAtras = (d) => new Date(Date.now() - d * 86400000).toISOString();

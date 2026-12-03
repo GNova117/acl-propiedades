@@ -167,7 +167,7 @@ export default function AdminPropertyForm({
   const { hasSection } = useAuth();
   // 459: al guardar una propiedad que pasó a «vendida» se piden los datos de la venta antes de salir.
   const [saleFor, setSaleFor] = useState(null);
-  const [muteAlerts, setMuteAlerts] = useState(false); // «no avisar» esta baja a quienes pidieron alerta de precio (0142)
+  const [muteAlerts, setMuteAlerts] = useState(false); // «no avisar» esta baja a quienes pidieron alerta de precio (0144)
   const [propertyTypes, setPropertyTypes] = useState([]);
   const [amenitiesCatalog, setAmenitiesCatalog] = useState([]);
   const [propertyCode, setPropertyCode] = useState("");

@@ -3,7 +3,7 @@
 ## Despliegue
 
 1. Publicar el sitio (merge a `main`).
-2. **Aplicar la migración 0128** (`npm run db:migrate` o SQL Editor; es re-ejecutable): las vistas de una ficha ya no cuentan al equipo con sesión ni a los robots (176).
+2. **Aplicar la migración 0130** (`npm run db:migrate` o SQL Editor; es re-ejecutable): las vistas de una ficha ya no cuentan al equipo con sesión ni a los robots (176).
 3. Opcional: definir `VITE_SITE_URL` en Vercel con el dominio público (ya se usa para el SEO). Con ella, **todos los enlaces que se comparten** (WhatsApp, selecciones, firma, informe, QR…) salen con ese dominio aunque se copien desde una vista previa de Vercel (180).
 
 ## Hecho
@@ -25,7 +25,7 @@
 | 173 | Una foto HEIC/HEIF que el navegador no puede abrir ya no se sube (no se vería en Chrome ni Android): avisa cómo volver a elegirla en JPEG. |
 | 174 | Un PNG con transparencia ya no queda con fondo negro al convertirse a JPEG (fondo blanco). |
 | 175 | Los órdenes por precio y por superficie terminan en `id` (con valores iguales no se repite ni se salta una propiedad entre páginas). |
-| 176 | `record_property_view` no cuenta a quien tiene sesión del panel ni a robots (por su User-Agent). Migración 0128. |
+| 176 | `record_property_view` no cuenta a quien tiene sesión del panel ni a robots (por su User-Agent). Migración 0130. |
 | 177 | Ya estaba resuelto: la vista Lista/Mapa/Dividida viaja en la dirección (`?vista=`). |
 | 178 | El chat usa el generador de ids con respaldo (`generateVisitorId`) también en su camino de error: ya no lanza en iOS anterior a 15.4. |
 | 179 | **Parcial**: la descripción del inicio, seis etiquetas del formulario de propiedad y los mensajes «Error al guardar» (8 formularios) pasaron a i18n. El resto de textos fijos del panel (Liquidación, Mi perfil, Construcción, formulario de asesor) sigue en español. |

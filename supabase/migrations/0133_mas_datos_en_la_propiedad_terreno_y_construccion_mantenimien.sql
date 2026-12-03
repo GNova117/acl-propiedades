@@ -53,7 +53,7 @@ alter table properties add column if not exists price_per_m2 numeric
 create index if not exists idx_properties_price_per_m2 on properties (price_per_m2) where active;
 create index if not exists idx_properties_gated on properties (gated_community) where gated_community and active;
 
--- Una columna calculada todavía no trae su valor nuevo dentro de un disparador BEFORE: sin esto, `properties_touch_updated_at` (0130)
+-- Una columna calculada todavía no trae su valor nuevo dentro de un disparador BEFORE: sin esto, `properties_touch_updated_at` (0132)
 -- vería «cambió» en cada UPDATE aunque nada hubiera cambiado. `price_per_m2` sale de otras columnas, así que no cuenta como cambio propio.
 create or replace function properties_touch_updated_at()
 returns trigger

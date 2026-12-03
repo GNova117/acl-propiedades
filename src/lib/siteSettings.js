@@ -1,4 +1,4 @@
-// Ajustes públicos del sitio (migración 0143, auditoría 453). Hoy: el modo de las decoraciones de temporada.
+// Ajustes públicos del sitio (migración 0145, auditoría 453). Hoy: el modo de las decoraciones de temporada.
 // El sitio los lee al abrir; el último valor se recuerda en el navegador para pintar sin esperar la red.
 import { SEASONS } from "./seasons";
 

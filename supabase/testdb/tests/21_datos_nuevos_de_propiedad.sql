@@ -1,4 +1,4 @@
--- Datos nuevos de la propiedad (0131): opcionales, con validaciones y un precio por m² que calcula la base.
+-- Datos nuevos de la propiedad (0133): opcionales, con validaciones y un precio por m² que calcula la base.
 begin;
 
 insert into properties (id, title, type, operation_type, price, status, active, description, zone, address, area_m2, code, lat, lng)

@@ -9,12 +9,12 @@ import { MFA_OK_KEY, KEYS, readStore, writeStore, uid, authListeners, getSession
 export const adminMethods = {
   mode: "local",
 
-  // La depuración de papelería vive en la base (migración 0123): el modo demostración no la tiene.
+  // La depuración de papelería vive en la base (migración 0125): el modo demostración no la tiene.
   async getRetentionSummary() {
     return null;
   },
 
-  // Derechos ARCO viven en la base (migración 0125): el modo demostración no los tiene.
+  // Derechos ARCO viven en la base (migración 0127): el modo demostración no los tiene.
   async arcoSearch() {
     throw new Error("Los derechos ARCO requieren la base de datos (no están en el modo demostración).");
   },
@@ -25,7 +25,7 @@ export const adminMethods = {
     return [];
   },
 
-  // La depuración de datos vive en la base (migración 0127): el modo demostración no la tiene.
+  // La depuración de datos vive en la base (migración 0129): el modo demostración no la tiene.
   async getDataRetention() {
     return null;
   },

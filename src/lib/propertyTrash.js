@@ -1,4 +1,4 @@
-// 454 y 412: papelera y archivo de propiedades (migración 0132). Una propiedad en la papelera (`deleted_at`) o archivada (`archived_at`)
+// 454 y 412: papelera y archivo de propiedades (migración 0134). Una propiedad en la papelera (`deleted_at`) o archivada (`archived_at`)
 // queda inactiva, así que el público no la ve; el panel las separa del listado normal y permite restaurarlas.
 // Funciones puras para que el modo demo y Supabase usen la misma regla.
 

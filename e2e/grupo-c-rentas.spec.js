@@ -1,6 +1,6 @@
 import { test, expect } from "./fixtures.js";
 
-// Grupo C, tanda 14: sección de Rentas con filtros propios (338) y ciudades del sitio editables desde el panel (506, migración 0145).
+// Grupo C, tanda 14: sección de Rentas con filtros propios (338) y ciudades del sitio editables desde el panel (506, migración 0147).
 
 const leer = (page, clave) => page.evaluate((k) => JSON.parse(localStorage.getItem(k) || "null"), clave);
 

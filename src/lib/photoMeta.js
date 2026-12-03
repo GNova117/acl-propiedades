@@ -1,5 +1,5 @@
 // 256 y 468: descripción y espacio de cada foto de la propiedad («cocina», «fachada»…). Sirve para el texto alternativo de la galería
-// (lectores de pantalla y buscadores) y para ordenar la galería por espacio. Se guarda en `properties.image_meta` (migración 0134) como
+// (lectores de pantalla y buscadores) y para ordenar la galería por espacio. Se guarda en `properties.image_meta` (migración 0136) como
 // { [clave de la foto]: { alt, space } }. La clave es una huella corta de la dirección de la foto: no repite la dirección entera (en el
 // modo demo las fotos son datos en base64 de cientos de KB) y sobrevive a reordenar fotos.
 export const PHOTO_SPACES = ["fachada", "sala", "comedor", "cocina", "recamara", "bano", "patio", "cochera", "vista_aerea", "plano", "otro"];

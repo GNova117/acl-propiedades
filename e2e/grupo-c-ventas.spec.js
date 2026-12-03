@@ -1,6 +1,6 @@
 import { test, expect } from "./fixtures.js";
 
-// Grupo C, tanda 10 (migración 0140): fuente de la venta (441) y precio de cierre.
+// Grupo C, tanda 10 (migración 0142): fuente de la venta (441) y precio de cierre.
 
 const leer = (page, clave) => page.evaluate((k) => JSON.parse(localStorage.getItem(k) || "null"), clave);
 

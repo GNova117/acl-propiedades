@@ -7,7 +7,7 @@ Numeración = la de `docs/auditoria-areas-de-oportunidad.md` (101–506).
 ## Cómo se maneja el SQL
 
 - Todo el SQL nuevo se escribe como migración (`npm run migration:new -- "Qué hace"`), con su prueba en `supabase/testdb/tests/`.
-- **Todo junto, para pegarlo una sola vez:** `supabase/pendiente-de-aplicar-0118-en-adelante.sql` (se regenera con `npm run sql:pendiente`; una prueba vigila que esté al día). Hoy trae las migraciones **0118 a 0151**. Al final de cada tanda con SQL nuevo se regenera y ese mismo archivo crece.
+- **Todo junto, para pegarlo una sola vez:** `supabase/pendiente-de-aplicar-0120-en-adelante.sql` (se regenera con `npm run sql:pendiente`; una prueba vigila que esté al día). Hoy trae las migraciones **0120 a 0153**. Al final de cada tanda con SQL nuevo se regenera y ese mismo archivo crece.
 - Las funciones que dependen de SQL **se programan al final** (junto con su migración), no antes: así el sitio nunca queda esperando algo que la base todavía no tiene.
 
 ## A. Necesitan diseño o decisión tuya (sin SQL)

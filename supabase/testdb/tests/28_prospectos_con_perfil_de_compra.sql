@@ -1,4 +1,4 @@
--- Prospectos con tipo de crédito, monto preaprobado, urgencia y varias zonas (0138).
+-- Prospectos con tipo de crédito, monto preaprobado, urgencia y varias zonas (0140).
 begin;
 
 insert into prospectos (id, name, phone) values ('00000000-0000-0000-0000-0000000000b9', 'Prospecto Perfil', '8711112222');

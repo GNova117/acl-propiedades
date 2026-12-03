@@ -1,6 +1,6 @@
 import { test, expect, llenarDatosBasicosCliente } from "./fixtures.js";
 
-// Grupo C, tanda 7 (migración 0137): etiquetas de cliente con búsqueda y filtro (435), y cumpleaños y aniversario de compra en «Mi día» (436).
+// Grupo C, tanda 7 (migración 0139): etiquetas de cliente con búsqueda y filtro (435), y cumpleaños y aniversario de compra en «Mi día» (436).
 
 const iso = (date) => {
   const pad = (n) => String(n).padStart(2, "0");

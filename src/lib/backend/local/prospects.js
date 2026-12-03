@@ -220,7 +220,7 @@ export const prospectsMethods = {
     return items[idx];
   },
 
-  // Espejo de selection_advisor (migración 0118): el asesor de la selección, para quien tiene el enlace — también si ya
+  // Espejo de selection_advisor (migración 0120): el asesor de la selección, para quien tiene el enlace — también si ya
   // venció o se retiró, para que el cliente sepa a quién escribirle.
   async getSelectionAdvisor(token) {
     const found = readStore(KEYS.selections, []).find((s) => s.token === token);

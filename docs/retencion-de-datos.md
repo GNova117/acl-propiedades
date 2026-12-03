@@ -1,6 +1,6 @@
 # Plazos de conservación de datos personales
 
-Decididos por el dueño. Cada día a las 07:30 UTC corre `depurar_datos()` (pg_cron, migración 0127) y lo registra en `datos_purge_log`.
+Decididos por el dueño. Cada día a las 07:30 UTC corre `depurar_datos()` (pg_cron, migración 0129) y lo registra en `datos_purge_log`.
 
 | Datos | Plazo | Dónde vive | Desde cuándo se cuenta |
 |---|---|---|---|
@@ -8,14 +8,14 @@ Decididos por el dueño. Cada día a las 07:30 UTC corre `depurar_datos()` (pg_c
 | Mensajes de contacto | 1 semana | `contact_messages` | Fecha del mensaje (atendido o no) |
 | Prospectos | 1 mes | `prospectos` (con sus etapas y contactos) | **Última actividad**: alta, edición, contacto o cambio de etapa. Si tiene un seguimiento programado a futuro, no vence hasta que esa fecha pase |
 | Contratos | 6 meses | `signing_requests` (documento enviado a firma, firma, IP, huella) | Lo más reciente entre creado, firmado o sellado |
-| Papelería de clientes | 3 años | `client_documents`, `agenda_expedientes` (ver 0123) | Última actividad con el cliente |
+| Papelería de clientes | 3 años | `client_documents`, `agenda_expedientes` (ver 0125) | Última actividad con el cliente |
 
 ## Cómo se activa
 
 - **Chats**: se borran desde el primer día (es bitácora de límites de uso).
 - **Mensajes, prospectos y contratos arrancan en SIMULACRO**: la corrida cuenta y registra lo que borraría, sin borrar. En **Roles y accesos → Depuración de datos personales** se ve cuántos ya vencieron; cuando la cifra es la esperada se pulsa «Activar borrado» en esa regla (se puede volver a simulacro).
 - La papelería de clientes sigue con su propio simulacro (`RETENTION_PURGE_ENABLED`, ver `docs/auditoria-seguridad-101-121.md`).
-- Aplicar la migración **0127** (`npm run db:migrate` o SQL Editor; es re-ejecutable).
+- Aplicar la migración **0129** (`npm run db:migrate` o SQL Editor; es re-ejecutable).
 
 ## Qué hay que saber antes de activar
 

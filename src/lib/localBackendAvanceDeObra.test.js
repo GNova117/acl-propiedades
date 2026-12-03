@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 
-// 451, modo demo (espejo de la función edge avance-obra y de la migración 0151): enlace de avance de obra para el cliente.
+// 451, modo demo (espejo de la función edge avance-obra y de la migración 0153): enlace de avance de obra para el cliente.
 const store = new Map();
 globalThis.window = {
   localStorage: {

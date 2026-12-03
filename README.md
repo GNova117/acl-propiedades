@@ -63,7 +63,7 @@ SUPABASE_ANON_KEY=xxxxxxxxxxxxxxxxxxxxxxxx            # la llave pública (anon)
 NOVEDADES_TOKEN=un-valor-largo-y-aleatorio             # lo inventas tú; el MISMO valor va en Vault, ver abajo
 ```
 
-Y guardar ese mismo valor en Vault de Supabase (SQL Editor): `select vault.create_secret('<el mismo valor>', 'novedades_token');`. El workflow llama a la función `registrar_novedad` (migración 0124), que **solo** sabe insertar una fila en `site_updates` y solo con ese token. Antes usaba la llave `service_role` (acceso total a la base) guardada en GitHub; ya no hace falta y conviene **borrar el secreto `SUPABASE_SERVICE_ROLE_KEY` del repositorio** cuando el nuevo flujo funcione.
+Y guardar ese mismo valor en Vault de Supabase (SQL Editor): `select vault.create_secret('<el mismo valor>', 'novedades_token');`. El workflow llama a la función `registrar_novedad` (migración 0126), que **solo** sabe insertar una fila en `site_updates` y solo con ese token. Antes usaba la llave `service_role` (acceso total a la base) guardada en GitHub; ya no hace falta y conviene **borrar el secreto `SUPABASE_SERVICE_ROLE_KEY` del repositorio** cuando el nuevo flujo funcione.
 
 Si no se configuran, el workflow no falla: el paso se salta con un aviso en los logs de Actions.
 

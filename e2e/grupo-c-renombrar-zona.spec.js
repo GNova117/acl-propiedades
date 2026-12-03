@@ -1,6 +1,6 @@
 import { test, expect } from "./fixtures.js";
 
-// Grupo C, tanda 15 (migración 0146): renombrar una zona arrastra propiedades, alertas de clientes y prospectos (504).
+// Grupo C, tanda 15 (migración 0148): renombrar una zona arrastra propiedades, alertas de clientes y prospectos (504).
 
 const leer = (page, clave) => page.evaluate((k) => JSON.parse(localStorage.getItem(k) || "null"), clave);
 

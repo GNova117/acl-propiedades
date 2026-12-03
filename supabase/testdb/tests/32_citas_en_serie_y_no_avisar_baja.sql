@@ -1,4 +1,4 @@
--- Citas en serie y «no avisar» la baja de precio (0142).
+-- Citas en serie y «no avisar» la baja de precio (0144).
 begin;
 
 insert into advisors (id, name, phone, email, whatsapp, bio, active, show_in_team)

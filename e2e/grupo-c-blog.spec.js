@@ -1,6 +1,6 @@
 import { test, expect } from "./fixtures.js";
 
-// Grupo C, tanda 5 (migración 0135): categoría, etiquetas, autor, dirección editable, SEO, versión en inglés, publicación programada,
+// Grupo C, tanda 5 (migración 0137): categoría, etiquetas, autor, dirección editable, SEO, versión en inglés, publicación programada,
 // vista previa y paginación del blog.
 
 const unDiaDespues = () => {

@@ -1,7 +1,7 @@
 -- ─────────────────────────────────────────────
 -- Índices para lo que más se consulta (2026-11-26)
 -- · properties: el listado público filtra por activa + estatus y ordena por fecha o precio; el panel ordena por fecha.
--- · contact_messages y prospectos: las listas del panel ordenan por fecha de creación (y las limpiezas diarias de 0127 las recorren).
+-- · contact_messages y prospectos: las listas del panel ordenan por fecha de creación (y las limpiezas diarias de 0129 las recorren).
 -- · prospectos(phone): detección de duplicados y búsqueda por teléfono.
 -- Son solo índices (no cambian datos); `if not exists` los hace re-ejecutables.
 -- (bloque re-ejecutable: puede copiarse y pegarse solo en el SQL Editor)

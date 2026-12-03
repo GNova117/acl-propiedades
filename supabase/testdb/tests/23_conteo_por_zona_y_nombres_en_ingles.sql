@@ -1,4 +1,4 @@
--- Conteo por zona para el filtro (0133) y nombres en inglés de amenidades y tipos.
+-- Conteo por zona para el filtro (0135) y nombres en inglés de amenidades y tipos.
 begin;
 
 insert into properties (id, title, type, operation_type, price, status, active, description, zone, address, area_m2, code, lat, lng)

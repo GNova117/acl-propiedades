@@ -1,4 +1,4 @@
--- Ventas con fuente y precio de cierre (0140).
+-- Ventas con fuente y precio de cierre (0142).
 begin;
 
 insert into properties (id, title, type, operation_type, price, status, active, description, zone, address, area_m2, code, lat, lng)

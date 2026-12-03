@@ -1,4 +1,4 @@
--- Ciudades del sitio editables (0145): la base cuida la forma de la lista.
+-- Ciudades del sitio editables (0147): la base cuida la forma de la lista.
 begin;
 
 do $$

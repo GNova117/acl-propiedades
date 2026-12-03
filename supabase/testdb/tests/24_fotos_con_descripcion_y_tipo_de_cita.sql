@@ -1,4 +1,4 @@
--- Descripción y espacio por foto (image_meta) y tipo de cita (kind), migración 0134.
+-- Descripción y espacio por foto (image_meta) y tipo de cita (kind), migración 0136.
 begin;
 
 insert into properties (id, title, type, operation_type, price, status, active, description, zone, address, area_m2, code, lat, lng)

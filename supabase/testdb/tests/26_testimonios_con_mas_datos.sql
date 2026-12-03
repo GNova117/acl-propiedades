@@ -1,4 +1,4 @@
--- Testimonios (0136): campos nuevos, enlace de video solo https, y lectura pública solo de los activos.
+-- Testimonios (0138): campos nuevos, enlace de video solo https, y lectura pública solo de los activos.
 begin;
 
 insert into properties (id, title, type, operation_type, price, status, active, description, zone, address, area_m2, code, lat, lng)

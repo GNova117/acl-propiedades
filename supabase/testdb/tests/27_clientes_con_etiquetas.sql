@@ -1,4 +1,4 @@
--- Clientes con etiquetas y fecha de compra (0137).
+-- Clientes con etiquetas y fecha de compra (0139).
 begin;
 
 insert into clients (id, name, type) values ('00000000-0000-0000-0000-0000000000c9', 'Cliente Etiquetas', 'comprador');

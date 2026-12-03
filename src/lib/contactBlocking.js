@@ -1,4 +1,4 @@
-// 428: contactos bloqueados (spam). Las mismas reglas que la base (normalize_contact_email / normalize_contact_phone en la migración 0139):
+// 428: contactos bloqueados (spam). Las mismas reglas que la base (normalize_contact_email / normalize_contact_phone en la migración 0141):
 // el correo se compara en minúsculas y el teléfono por sus últimos 10 dígitos (menos de 7 dígitos no cuenta como teléfono).
 export const normalizeEmail = (value) => String(value ?? "").trim().toLowerCase();
 

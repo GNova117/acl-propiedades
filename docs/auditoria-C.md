@@ -1,12 +1,12 @@
 # Grupo C (necesita SQL), por tandas
 
-Cada tanda trae su migración (todas se juntan en `supabase/pendiente-de-aplicar-0118-en-adelante.sql`, que se pega **una sola vez** en el SQL Editor), su prueba de SQL en `supabase/testdb/tests/` y las pantallas que la usan.
+Cada tanda trae su migración (todas se juntan en `supabase/pendiente-de-aplicar-0120-en-adelante.sql`, que se pega **una sola vez** en el SQL Editor), su prueba de SQL en `supabase/testdb/tests/` y las pantallas que la usan.
 
-## Tanda 1 · Más datos en la propiedad (migración 0131)
+## Tanda 1 · Más datos en la propiedad (migración 0133)
 
 ### Despliegue
 
-1. Pegar `supabase/pendiente-de-aplicar-0118-en-adelante.sql` en el SQL Editor de Supabase (o solo la migración `0131`; es re-ejecutable).
+1. Pegar `supabase/pendiente-de-aplicar-0120-en-adelante.sql` en el SQL Editor de Supabase (o solo la migración `0133`; es re-ejecutable).
 2. Publicar el sitio. El orden no importa: si el sitio se publica **antes** que el SQL, guardar una propiedad sigue funcionando (sin los datos nuevos); si alguien captura uno de los datos nuevos antes de correr el SQL, el panel muestra el error en vez de tirar lo que escribió.
 
 ### Hecho
@@ -22,7 +22,7 @@ Cada tanda trae su migración (todas se juntan en `supabase/pendiente-de-aplicar
 | 386 | Departamentos: piso, elevador (sí/no) y cajones asignados. |
 | 338 (datos) | Condiciones de renta: depósito, mascotas, amueblado, plazo mínimo y fecha de disponibilidad, en el formulario y en la ficha. **La sección `/rentas` con sus filtros no se hizo** (ver abajo). |
 | 339 | Precio por m² en la ficha y en las tarjetas (solo ventas) y orden «Menor precio por m²». Lo calcula la base (`price_per_m2`, construcción en casa y departamento, terreno en terreno, superficie principal si falta); el modo demo usa la misma regla. |
-| (extra) | Al agregar la columna calculada, la prueba de `updated_at` (0130) detectó que su disparador creía que había cambios en cada guardado; la 0131 lo corrige. |
+| (extra) | Al agregar la columna calculada, la prueba de `updated_at` (0132) detectó que su disparador creía que había cambios en cada guardado; la 0133 lo corrige. |
 
 Todo es opcional: lo que se deja vacío no se muestra. Las propiedades existentes no cambian.
 
@@ -42,11 +42,11 @@ Todo es opcional: lo que se deja vacío no se muestra. Las propiedades existente
 
 - SQL: `21_datos_nuevos_de_propiedad.sql` (precio por m², validaciones, créditos permitidos). Unitarias: `propertyExtras`, `propertyExtrasRows`, filtro/chip y demo backend. e2e: `e2e/grupo-c-datos-propiedad.spec.js`.
 
-## Tanda 2 · Gestión de propiedades (migración 0132)
+## Tanda 2 · Gestión de propiedades (migración 0134)
 
 ### Despliegue
 
-1. Pegar `supabase/pendiente-de-aplicar-0118-en-adelante.sql` en el SQL Editor (o solo la `0132`; es re-ejecutable). Crea las columnas `featured_at`, `deleted_at`, `archived_at` y `faqs`, las tablas `property_owners` y `property_archive_rule`, las funciones `ventas_por_archivar` y `archivar_vendidas` y el trabajo diario `archivar-vendidas` (08:10 UTC).
+1. Pegar `supabase/pendiente-de-aplicar-0120-en-adelante.sql` en el SQL Editor (o solo la `0134`; es re-ejecutable). Crea las columnas `featured_at`, `deleted_at`, `archived_at` y `faqs`, las tablas `property_owners` y `property_archive_rule`, las funciones `ventas_por_archivar` y `archivar_vendidas` y el trabajo diario `archivar-vendidas` (08:10 UTC).
 2. Publicar el sitio. Si se publica **antes** que el SQL: el listado y guardar propiedades siguen funcionando (se reintenta sin las columnas nuevas), el inicio no tiene fijadas, y papelera/propietario/regla muestran «necesita correr el SQL» o no hacen nada hasta entonces.
 
 ### Hecho
@@ -74,11 +74,11 @@ Todo es opcional: lo que se deja vacío no se muestra. Las propiedades existente
 
 - SQL: `22_propiedades_papelera_archivo_y_mas.sql`. Unitarias: `propertyTrash`, `soldArchive`, `propertyFaqs`, `propertyExtras`, `propertyBadges`. e2e: `e2e/grupo-c-gestion-propiedades.spec.js`.
 
-## Tanda 3 · Listado y filtros (migración 0133)
+## Tanda 3 · Listado y filtros (migración 0135)
 
 ### Despliegue
 
-1. Pegar `supabase/pendiente-de-aplicar-0118-en-adelante.sql` en el SQL Editor (o solo la `0133`; es re-ejecutable). Crea la función `public_zone_counts()` y la columna `label_en` en amenidades y tipos.
+1. Pegar `supabase/pendiente-de-aplicar-0120-en-adelante.sql` en el SQL Editor (o solo la `0135`; es re-ejecutable). Crea la función `public_zone_counts()` y la columna `label_en` en amenidades y tipos.
 2. Publicar el sitio. Si se publica **antes** que el SQL, todo sigue funcionando: los números de zona se calculan con una consulta ligera de respaldo y el nombre en inglés cae a la traducción de fábrica.
 
 ### Hecho
@@ -100,11 +100,11 @@ Todo es opcional: lo que se deja vacío no se muestra. Las propiedades existente
 
 - SQL: `23_conteo_por_zona_y_nombres_en_ingles.sql`. Unitarias: `zoneCounts`, `priceHistory`, `amenityLabel`, filtros y chips, modo demo. e2e: `e2e/grupo-c-listado.spec.js` (el e2e detectó que el primer conteo incluía naves que el listado no muestra; por eso es por tipo).
 
-## Tanda 4 · Fotos con descripción y agenda con tipo (migración 0134)
+## Tanda 4 · Fotos con descripción y agenda con tipo (migración 0136)
 
 ### Despliegue
 
-1. Pegar `supabase/pendiente-de-aplicar-0118-en-adelante.sql` en el SQL Editor (o solo la `0134`; es re-ejecutable). Agrega `properties.image_meta` y `agenda_citas.kind` (las citas que ya existen quedan como «visita» si traen propiedad y «otro» si no).
+1. Pegar `supabase/pendiente-de-aplicar-0120-en-adelante.sql` en el SQL Editor (o solo la `0136`; es re-ejecutable). Agrega `properties.image_meta` y `agenda_citas.kind` (las citas que ya existen quedan como «visita» si traen propiedad y «otro» si no).
 2. Publicar el sitio. Si se publica **antes** que el SQL: guardar propiedades y citas sigue funcionando; solo falla guardar un dato nuevo (una foto descrita o un tipo de cita distinto de «visita») hasta correr el SQL, y el panel muestra el error sin perder lo escrito.
 
 ### Hecho
@@ -124,11 +124,11 @@ Todo es opcional: lo que se deja vacío no se muestra. Las propiedades existente
 
 - SQL: `24_fotos_con_descripcion_y_tipo_de_cita.sql`. Unitarias: `photoMeta`, `citaKinds`, `travelTime`, `backendRules`, `propertyExtras`. e2e: `e2e/grupo-c-fotos-y-agenda.spec.js`.
 
-## Tanda 5 · Blog (migración 0135)
+## Tanda 5 · Blog (migración 0137)
 
 ### Despliegue
 
-1. Pegar `supabase/pendiente-de-aplicar-0118-en-adelante.sql` en el SQL Editor (o solo la `0135`; es re-ejecutable). Agrega los campos nuevos del blog y **cambia la política de lectura pública**: un artículo publicado con fecha futura no se ve hasta esa fecha.
+1. Pegar `supabase/pendiente-de-aplicar-0120-en-adelante.sql` en el SQL Editor (o solo la `0137`; es re-ejecutable). Agrega los campos nuevos del blog y **cambia la política de lectura pública**: un artículo publicado con fecha futura no se ve hasta esa fecha.
 2. Publicar el sitio. Si se publica **antes** que el SQL: los artículos siguen funcionando (el sitio también oculta lo programado por su cuenta); guardar un artículo sin campos nuevos funciona, y capturar uno de los nuevos muestra el error hasta correr el SQL, sin perder lo escrito.
 
 ### Hecho
@@ -147,11 +147,11 @@ Todo es opcional: lo que se deja vacío no se muestra. Las propiedades existente
 
 - SQL: `25_blog_programado_y_mas_campos.sql` (incluye lo que ve el público). Unitarias: `blogPosts`. e2e: `e2e/grupo-c-blog.spec.js`.
 
-## Tanda 6 · Testimonios y precio por m² de las zonas (migración 0136)
+## Tanda 6 · Testimonios y precio por m² de las zonas (migración 0138)
 
 ### Despliegue
 
-1. Pegar `supabase/pendiente-de-aplicar-0118-en-adelante.sql` en el SQL Editor (o solo la `0136`; es re-ejecutable). Agrega los campos nuevos de `testimonials`, crea el bucket público `testimonial-photos` (solo el equipo con el apartado «testimonios» sube y borra) y **cierra la lectura pública** a los testimonios activos (antes la API pública también devolvía los desactivados, aunque el sitio ya los ocultaba).
+1. Pegar `supabase/pendiente-de-aplicar-0120-en-adelante.sql` en el SQL Editor (o solo la `0138`; es re-ejecutable). Agrega los campos nuevos de `testimonials`, crea el bucket público `testimonial-photos` (solo el equipo con el apartado «testimonios» sube y borra) y **cierra la lectura pública** a los testimonios activos (antes la API pública también devolvía los desactivados, aunque el sitio ya los ocultaba).
 2. Publicar el sitio. Si se publica **antes** que el SQL: los testimonios siguen funcionando y se pueden guardar sin lo nuevo; capturar foto, origen, fecha, propiedad o video muestra el error hasta correr el SQL, sin perder lo escrito.
 
 ### Hecho
@@ -171,11 +171,11 @@ Todo es opcional: lo que se deja vacío no se muestra. Las propiedades existente
 
 - SQL: `26_testimonios_con_mas_datos.sql` (incluye lo que ve el público). Unitarias: `testimonialMedia`, `backendRules`, demo backend. e2e: `e2e/grupo-c-testimonios.spec.js`.
 
-## Tanda 7 · Clientes: etiquetas y seguimiento (migración 0137)
+## Tanda 7 · Clientes: etiquetas y seguimiento (migración 0139)
 
 ### Despliegue
 
-1. Pegar `supabase/pendiente-de-aplicar-0118-en-adelante.sql` en el SQL Editor (o solo la `0137`; es re-ejecutable). Agrega `clients.tags` (hasta 8) y `clients.purchase_date`.
+1. Pegar `supabase/pendiente-de-aplicar-0120-en-adelante.sql` en el SQL Editor (o solo la `0139`; es re-ejecutable). Agrega `clients.tags` (hasta 8) y `clients.purchase_date`.
 2. Publicar el sitio. Si se publica **antes** que el SQL: los clientes se guardan igual (sin etiquetas ni fecha de compra); capturar una etiqueta o la fecha muestra el error hasta correr el SQL, sin perder lo escrito.
 
 ### Hecho
@@ -194,11 +194,11 @@ Todo es opcional: lo que se deja vacío no se muestra. Las propiedades existente
 
 - SQL: `27_clientes_con_etiquetas.sql`. Unitarias: `clientFollowup` (incluye fin de año y 29 de febrero), demo backend. e2e: `e2e/grupo-c-clientes.spec.js`.
 
-## Tanda 8 · Prospectos: perfil de compra (migración 0138)
+## Tanda 8 · Prospectos: perfil de compra (migración 0140)
 
 ### Despliegue
 
-1. Pegar `supabase/pendiente-de-aplicar-0118-en-adelante.sql` en el SQL Editor (o solo la `0138`; es re-ejecutable). Agrega a `prospectos`: `credit_type`, `preapproved_amount`, `purchase_urgency` e `interest_zones` (hasta 6).
+1. Pegar `supabase/pendiente-de-aplicar-0120-en-adelante.sql` en el SQL Editor (o solo la `0140`; es re-ejecutable). Agrega a `prospectos`: `credit_type`, `preapproved_amount`, `purchase_urgency` e `interest_zones` (hasta 6).
 2. Publicar el sitio. Si se publica **antes** que el SQL: un prospecto sin perfil se guarda igual (no se manda ningún campo nuevo); capturar crédito, monto, urgencia o zonas muestra el error hasta correr el SQL, sin perder lo escrito.
 
 ### Hecho
@@ -220,11 +220,11 @@ Todo es opcional: lo que se deja vacío no se muestra. Las propiedades existente
 
 - SQL: `28_prospectos_con_perfil_de_compra.sql`. Unitarias: `prospectProfile`, `prospectMatch` (varias zonas). e2e: `e2e/grupo-c-prospectos.spec.js`.
 
-## Tanda 9 · Mensajes: spam, sin atender, plantillas y novedades (migración 0139)
+## Tanda 9 · Mensajes: spam, sin atender, plantillas y novedades (migración 0141)
 
 ### Despliegue
 
-1. Pegar `supabase/pendiente-de-aplicar-0118-en-adelante.sql` en el SQL Editor (o solo la `0139`; es re-ejecutable). Crea `blocked_contacts`, `message_templates` y `site_updates_seen`, el trigger que marca como spam y cambia los dos avisos por evento (WhatsApp y push) para que **no** corran con mensajes de spam.
+1. Pegar `supabase/pendiente-de-aplicar-0120-en-adelante.sql` en el SQL Editor (o solo la `0141`; es re-ejecutable). Crea `blocked_contacts`, `message_templates` y `site_updates_seen`, el trigger que marca como spam y cambia los dos avisos por evento (WhatsApp y push) para que **no** corran con mensajes de spam.
 2. Publicar el sitio. Si se publica **antes** que el SQL: la bandeja funciona igual; «Spam y bloquear» y las plantillas editadas muestran error hasta correr el SQL (la lista de bloqueados y las plantillas se leen con tolerancia: vacías), y las novedades sin leer simplemente no avisan.
 
 ### Hecho
@@ -251,11 +251,11 @@ Todo es opcional: lo que se deja vacío no se muestra. Las propiedades existente
 
 - SQL: `29_mensajes_spam_plantillas_y_novedades.sql`. Unitarias: `contactBlocking`, `messageFollowup`, `messageTemplates`, `siteUpdatesUnread`. e2e: `e2e/grupo-c-mensajes.spec.js`.
 
-## Tanda 10 · Ventas: fuente y precio de cierre (migración 0140)
+## Tanda 10 · Ventas: fuente y precio de cierre (migración 0142)
 
 ### Despliegue
 
-1. Pegar `supabase/pendiente-de-aplicar-0118-en-adelante.sql` en el SQL Editor (o solo la `0140`; es re-ejecutable). Agrega `ventas.source` (sitio, Facebook, portal, referido, letrero/QR u otro) y `ventas.final_price`.
+1. Pegar `supabase/pendiente-de-aplicar-0120-en-adelante.sql` en el SQL Editor (o solo la `0142`; es re-ejecutable). Agrega `ventas.source` (sitio, Facebook, portal, referido, letrero/QR u otro) y `ventas.final_price`.
 2. Publicar el sitio. Si se publica **antes** que el SQL: registrar una venta sin fuente ni precio de cierre funciona igual (no se manda ningún campo nuevo); capturar alguno muestra el error hasta correr el SQL, sin perder lo escrito.
 
 ### Hecho
@@ -281,11 +281,11 @@ Todo es opcional: lo que se deja vacío no se muestra. Las propiedades existente
 
 ---
 
-## Tanda 11 · Firmas con «visto / abierto» y recordatorios, y documentos por actualizar (migración 0141)
+## Tanda 11 · Firmas con «visto / abierto» y recordatorios, y documentos por actualizar (migración 0143)
 
 ### Despliegue
 
-1. Pegar `supabase/pendiente-de-aplicar-0118-en-adelante.sql` en el SQL Editor (o solo la `0141`; es re-ejecutable). Agrega a `signing_requests` las columnas `viewed_at`, `opened_at`, `last_reminder_at` y `reminder_count`, y cambia `signing_info` (ahora anota la primera vez que se abre el enlace) y `signing_open` (anota cuándo se abrió el documento).
+1. Pegar `supabase/pendiente-de-aplicar-0120-en-adelante.sql` en el SQL Editor (o solo la `0143`; es re-ejecutable). Agrega a `signing_requests` las columnas `viewed_at`, `opened_at`, `last_reminder_at` y `reminder_count`, y cambia `signing_info` (ahora anota la primera vez que se abre el enlace) y `signing_open` (anota cuándo se abrió el documento).
 2. Publicar el sitio. Si se publica **antes** que el SQL: la lista de firmas se carga igual (sin las columnas nuevas) y «Recordar por WhatsApp» sale igual, solo que no se anota; todo lo demás sigue como estaba. Los documentos por actualizar (438) **no necesitan SQL**.
 
 ### Hecho
@@ -313,11 +313,11 @@ Todo es opcional: lo que se deja vacío no se muestra. Las propiedades existente
 
 ---
 
-## Tanda 12 · Citas en serie y «no avisar» una baja de precio (migración 0142)
+## Tanda 12 · Citas en serie y «no avisar» una baja de precio (migración 0144)
 
 ### Despliegue
 
-1. Pegar `supabase/pendiente-de-aplicar-0118-en-adelante.sql` en el SQL Editor (o solo la `0142`; es re-ejecutable). Agrega `agenda_citas.serie_id`, `properties.price_alert_muted_price` y actualiza el trigger `set_price_drop`.
+1. Pegar `supabase/pendiente-de-aplicar-0120-en-adelante.sql` en el SQL Editor (o solo la `0144`; es re-ejecutable). Agrega `agenda_citas.serie_id`, `properties.price_alert_muted_price` y actualiza el trigger `set_price_drop`.
 2. Publicar el sitio. Si se publica **antes** que el SQL: crear citas con «Repetir» funciona (se crean todas, pero sueltas, sin «Cita 3 de 8» ni cancelar la serie); marcar «no avisar» guarda el precio y muestra un aviso de que no se pudo silenciar.
 3. **Volver a desplegar la función `alertas-propiedades`** (`supabase functions deploy alertas-propiedades`): es la que respeta el «no avisar». Sin redesplegarla, las alertas de baja se siguen mandando como antes.
 
@@ -346,15 +346,15 @@ Todo es opcional: lo que se deja vacío no se muestra. Las propiedades existente
 
 ---
 
-## Tanda 13 · Ajustes del sitio con interruptor de temporada y «avísame si se libera» (migraciones 0143 y 0144)
+## Tanda 13 · Ajustes del sitio con interruptor de temporada y «avísame si se libera» (migraciones 0145 y 0146)
 
 ### Despliegue
 
-1. Pegar `supabase/pendiente-de-aplicar-0118-en-adelante.sql` en el SQL Editor (o solo la `0143` y la `0144`; son re-ejecutables).
-   - `0143`: tabla `site_settings` (lectura pública, escritura solo con el apartado `sitio`) y el apartado `sitio` para el rol Administrador. Para otros roles se activa en **Roles y accesos** («Ajustes del sitio (temporada)»).
-   - `0144`: acepta alertas de tipo `available` y actualiza `alert_subscribe`.
+1. Pegar `supabase/pendiente-de-aplicar-0120-en-adelante.sql` en el SQL Editor (o solo la `0145` y la `0146`; son re-ejecutables).
+   - `0145`: tabla `site_settings` (lectura pública, escritura solo con el apartado `sitio`) y el apartado `sitio` para el rol Administrador. Para otros roles se activa en **Roles y accesos** («Ajustes del sitio (temporada)»).
+   - `0146`: acepta alertas de tipo `available` y actualiza `alert_subscribe`.
 2. **Volver a desplegar la función `alertas-propiedades`** (`supabase functions deploy alertas-propiedades`): es la que manda el aviso «ya está disponible otra vez». Sin redesplegarla, la alerta se guarda pero nunca se avisa.
-3. Publicar el sitio. Si se publica **antes** que el SQL: el sitio sigue con las decoraciones por fecha (y `?temporada=` funciona); en la ficha de una propiedad apartada, pedir «Avísame si se libera» muestra el error genérico hasta correr la `0144`.
+3. Publicar el sitio. Si se publica **antes** que el SQL: el sitio sigue con las decoraciones por fecha (y `?temporada=` funciona); en la ficha de una propiedad apartada, pedir «Avísame si se libera» muestra el error genérico hasta correr la `0146`.
 
 ### Hecho
 
@@ -378,12 +378,12 @@ Todo es opcional: lo que se deja vacío no se muestra. Las propiedades existente
 
 - SQL: `33_ajustes_del_sitio_y_temporada.sql`, `34_avisame_si_se_libera.sql`. Unitarias: `seasons` (con el ajuste del panel), `priceAlertMute` (la función de alertas, también el caso `available`). e2e: `e2e/grupo-c-sitio.spec.js`.
 
-## Tanda 14 · Sección de Rentas con filtros propios y ciudades del sitio editables (migración 0145)
+## Tanda 14 · Sección de Rentas con filtros propios y ciudades del sitio editables (migración 0147)
 
 ### Despliegue
 
-1. Pegar `supabase/pendiente-de-aplicar-0118-en-adelante.sql` en el SQL Editor (o solo la `0145`; es re-ejecutable). La `0145` agrega a `site_settings` la regla de la clave `cities` (de 1 a 12 nombres de texto de hasta 40 caracteres). Las columnas de renta (amueblado, mascotas, depósito, plazo, disponibilidad) ya existen desde la `0131`.
-2. Publicar el sitio. Si se publica **antes** que el SQL: `/rentas` funciona completa; todo funciona igual (la lista se guarda en `site_settings`, que existe desde la `0143`); la `0145` solo agrega la validación de forma en la base. Sin la `0143` el sitio sigue con Torreón, Gómez Palacio y Lerdo.
+1. Pegar `supabase/pendiente-de-aplicar-0120-en-adelante.sql` en el SQL Editor (o solo la `0147`; es re-ejecutable). La `0147` agrega a `site_settings` la regla de la clave `cities` (de 1 a 12 nombres de texto de hasta 40 caracteres). Las columnas de renta (amueblado, mascotas, depósito, plazo, disponibilidad) ya existen desde la `0133`.
+2. Publicar el sitio. Si se publica **antes** que el SQL: `/rentas` funciona completa; todo funciona igual (la lista se guarda en `site_settings`, que existe desde la `0145`); la `0147` solo agrega la validación de forma en la base. Sin la `0145` el sitio sigue con Torreón, Gómez Palacio y Lerdo.
 
 ### Hecho
 
@@ -408,11 +408,11 @@ Todo es opcional: lo que se deja vacío no se muestra. Las propiedades existente
 
 - SQL: `35_ciudades_del_sitio.sql`. Unitarias: `rentFilters` (incluye las reglas de `matchesFilters`), `landingCities`. e2e: `e2e/grupo-c-rentas.spec.js` (escritorio y móvil) y `/rentas` en `e2e/smoke.spec.js`.
 
-## Tanda 15 · Renombrar una zona de una sola vez (migración 0146)
+## Tanda 15 · Renombrar una zona de una sola vez (migración 0148)
 
 ### Despliegue
 
-1. Pegar `supabase/pendiente-de-aplicar-0118-en-adelante.sql` en el SQL Editor (o solo la `0146`; es re-ejecutable). Crea la función `rename_zone`, que solo ejecuta quien tiene el apartado `zonas`.
+1. Pegar `supabase/pendiente-de-aplicar-0120-en-adelante.sql` en el SQL Editor (o solo la `0148`; es re-ejecutable). Crea la función `rename_zone`, que solo ejecuta quien tiene el apartado `zonas`.
 2. Publicar el sitio. Si se publica **antes** que el SQL, el panel sigue renombrando como antes (en dos pasos y solo propiedades) y no muestra el conteo de alertas y prospectos.
 
 ### Hecho
@@ -463,11 +463,11 @@ Solo publicar el sitio: no hay migración ni función que redesplegar. Usa las o
 
 - Unitarias: `negotiation`. e2e: `e2e/grupo-c-negociacion.spec.js` (escritorio y móvil).
 
-## Tanda 17 · Historial de precios de materiales y aviso de alzas (migración 0147)
+## Tanda 17 · Historial de precios de materiales y aviso de alzas (migración 0149)
 
 ### Despliegue
 
-Ejecutar la migración `0147_historial_de_precios_de_materiales.sql` (viene en `supabase/pendiente-de-aplicar-0118-en-adelante.sql`) y publicar el sitio. Si el sitio se publica antes que la migración, el catálogo funciona igual: solo no muestra alzas (la tabla aún no existe y se trata como «sin historial»).
+Ejecutar la migración `0149_historial_de_precios_de_materiales.sql` (viene en `supabase/pendiente-de-aplicar-0120-en-adelante.sql`) y publicar el sitio. Si el sitio se publica antes que la migración, el catálogo funciona igual: solo no muestra alzas (la tabla aún no existe y se trata como «sin historial»).
 
 ### Hecho
 
@@ -491,11 +491,11 @@ Ejecutar la migración `0147_historial_de_precios_de_materiales.sql` (viene en `
 
 - Unitarias: `materialPrices`, `localBackendHistorialMateriales`. SQL: `37_historial_de_precios_de_materiales.sql`. e2e: `e2e/grupo-c-materiales.spec.js` (escritorio y móvil).
 
-## Tanda 18 · Casas abiertas en la ficha y el inicio (migración 0148)
+## Tanda 18 · Casas abiertas en la ficha y el inicio (migración 0150)
 
 ### Despliegue
 
-Ejecutar la migración `0148_casas_abiertas.sql` (viene en `supabase/pendiente-de-aplicar-0118-en-adelante.sql`) y publicar el sitio. Si el sitio se publica antes que la migración, nada se rompe: la ficha y el inicio simplemente no muestran casas abiertas (la tabla aún no existe y se trata como «sin ninguna»), y el panel no puede agregar hasta que corra el SQL.
+Ejecutar la migración `0150_casas_abiertas.sql` (viene en `supabase/pendiente-de-aplicar-0120-en-adelante.sql`) y publicar el sitio. Si el sitio se publica antes que la migración, nada se rompe: la ficha y el inicio simplemente no muestran casas abiertas (la tabla aún no existe y se trata como «sin ninguna»), y el panel no puede agregar hasta que corra el SQL.
 
 ### Hecho
 
@@ -521,11 +521,11 @@ Ejecutar la migración `0148_casas_abiertas.sql` (viene en `supabase/pendiente-d
 
 - Unitarias: `openHouses`, `localBackendCasasAbiertas`. SQL: `38_casas_abiertas.sql`. e2e: `e2e/grupo-c-casas-abiertas.spec.js` (escritorio y móvil).
 
-## Tanda 19 · Preferencias de avisos por usuario (migración 0149)
+## Tanda 19 · Preferencias de avisos por usuario (migración 0151)
 
 ### Despliegue
 
-1. Ejecutar la migración `0149_preferencias_de_avisos_por_usuario.sql` (viene en `supabase/pendiente-de-aplicar-0118-en-adelante.sql`).
+1. Ejecutar la migración `0151_preferencias_de_avisos_por_usuario.sql` (viene en `supabase/pendiente-de-aplicar-0120-en-adelante.sql`).
 2. **Volver a desplegar tres funciones**: `enviar-push`, `agenda-resumen-diario` y `seguimientos-resumen-diario` (las tres leen ahora las preferencias y comparten `_shared/notificationPrefs.js`).
 3. Publicar el sitio.
 
@@ -556,11 +556,11 @@ Hasta que se haga el paso 1 la pantalla avisa que todavía no puede guardar y to
 
 - Unitarias: `notificationPrefs` (cliente y funciones, con una prueba que vigila que los ids coincidan), `localBackendMisAvisos`. SQL: `39_preferencias_de_avisos.sql`. e2e: `e2e/grupo-c-mis-avisos.spec.js` (escritorio y móvil).
 
-## Tanda 20 · Operaciones compartidas con otras inmobiliarias (migración 0150)
+## Tanda 20 · Operaciones compartidas con otras inmobiliarias (migración 0152)
 
 ### Despliegue
 
-Ejecutar la migración `0150_operaciones_compartidas_con_otras_inmobiliarias.sql` (viene en `supabase/pendiente-de-aplicar-0118-en-adelante.sql`) y publicar el sitio. Antes de la migración la pantalla abre vacía y no puede guardar; no afecta nada más.
+Ejecutar la migración `0152_operaciones_compartidas_con_otras_inmobiliarias.sql` (viene en `supabase/pendiente-de-aplicar-0120-en-adelante.sql`) y publicar el sitio. Antes de la migración la pantalla abre vacía y no puede guardar; no afecta nada más.
 
 ### Hecho
 
@@ -585,11 +585,11 @@ Ejecutar la migración `0150_operaciones_compartidas_con_otras_inmobiliarias.sql
 
 - Unitarias: `sharedOperations`, `localBackendOperacionesCompartidas`. SQL: `40_operaciones_compartidas.sql`. e2e: `e2e/grupo-c-operaciones-compartidas.spec.js` (escritorio y móvil).
 
-## Tanda 21 · Avance de obra de remodelación compartido con el cliente por enlace (migración 0151)
+## Tanda 21 · Avance de obra de remodelación compartido con el cliente por enlace (migración 0153)
 
 ### Despliegue
 
-1. Ejecutar la migración `0151_enlace_de_avance_de_obra_para_el_cliente.sql` (viene en `supabase/pendiente-de-aplicar-0118-en-adelante.sql`).
+1. Ejecutar la migración `0153_enlace_de_avance_de_obra_para_el_cliente.sql` (viene en `supabase/pendiente-de-aplicar-0120-en-adelante.sql`).
 2. **Publicar la función `avance-obra`** (`supabase/functions/avance-obra`) con la verificación de JWT activada, igual que las demás. Sin ella, el enlace abre una página que dice «Este enlace ya no sirve».
 3. Publicar el sitio. Antes de la migración el panel de enlaces aparece vacío y no puede crear; no afecta nada más.
 

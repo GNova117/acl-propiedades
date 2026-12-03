@@ -1,6 +1,6 @@
 import { test, expect } from "./fixtures.js";
 
-// Grupo C, tanda 9 (migración 0139): spam y bloqueo (428), mensajes sin atender 2 h o más (429), novedades sin leer (471) y plantillas de
+// Grupo C, tanda 9 (migración 0141): spam y bloqueo (428), mensajes sin atender 2 h o más (429), novedades sin leer (471) y plantillas de
 // respuesta editables (473).
 
 const horasAtras = (h) => new Date(Date.now() - h * 3600000).toISOString();

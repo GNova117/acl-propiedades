@@ -8,7 +8,7 @@ import { isMissingTable } from "./shared.js";
 export const adminMethods = {
   mode: "supabase",
 
-  // Papelería de clientes que ya cumplió el plazo de 3 años y qué pasó en la última depuración (migración 0123). Solo el apartado
+  // Papelería de clientes que ya cumplió el plazo de 3 años y qué pasó en la última depuración (migración 0125). Solo el apartado
   // 'roles'. null si la migración aún no está aplicada: la tarjeta de Roles simplemente no se muestra.
   async getRetentionSummary() {
     const { data, error } = await supabase.rpc("papeleria_resumen");
@@ -16,7 +16,7 @@ export const adminMethods = {
     return data;
   },
 
-  // Derechos ARCO (migración 0125). Solo el apartado 'arco'. La persona se identifica por teléfono o correo completo.
+  // Derechos ARCO (migración 0127). Solo el apartado 'arco'. La persona se identifica por teléfono o correo completo.
   async arcoSearch(query, { record = false } = {}) {
     const { data, error } = await supabase.rpc("arco_buscar", { p_query: query, p_registrar: record });
     if (error) throw error;
@@ -35,7 +35,7 @@ export const adminMethods = {
     return data || [];
   },
 
-  // Depuración de chats, mensajes, prospectos y contratos (migración 0127). Solo el apartado 'roles'. null si aún no está aplicada.
+  // Depuración de chats, mensajes, prospectos y contratos (migración 0129). Solo el apartado 'roles'. null si aún no está aplicada.
   async getDataRetention() {
     const { data, error } = await supabase.rpc("datos_resumen");
     if (error) return null;
@@ -320,7 +320,7 @@ export const adminMethods = {
     if (error) throw error;
   },
 
-  // 464: los avisos que esta persona silenció (lista de ids). Sin fila o sin la migración 0149: ninguno, recibe todo.
+  // 464: los avisos que esta persona silenció (lista de ids). Sin fila o sin la migración 0151: ninguno, recibe todo.
   async getNotificationPrefs() {
     const { data: session } = await supabase.auth.getSession();
     const email = String(session?.session?.user?.email || "").toLowerCase();

@@ -6,7 +6,7 @@
 -- · signing_info, portal_token_status y client_intake_status ahora también regresan `expires_at` (el resto de lo que devolvían
 --   queda igual), para que la página pública diga «Este enlace vence el …». La selección ya lo mostraba. client_intake_status
 --   además trae `advisor` (nombre, foto y teléfono/WhatsApp del asesor que mandó el enlace): la página de registro lo leía directo
---   de la tabla de asesores, que desde la migración 0118 ya no entrega esas columnas al público.
+--   de la tabla de asesores, que desde la migración 0120 ya no entrega esas columnas al público.
 -- · El enlace del informe de visitas (/informe/<token>) no vencía nunca y solo se podía regenerar o desactivar a mano. Ahora
 --   `property_report_links.expires_at` (180 días desde que se crea o se regenera; los que ya existen cuentan desde hoy) y
 --   visit_report_by_token no responde con uno vencido. El informe además trae `link_expires_at` para mostrarlo.
@@ -134,7 +134,7 @@ begin
   return jsonb_build_object(
     'status', 'activo', 'type', l.type, 'advisor_id', l.advisor_id, 'expires_at', l.expires_at,
     -- El contacto del asesor que mandó el enlace (para «avísale por WhatsApp» al terminar): quien tiene el enlace lo recibe aquí,
-    -- porque el público ya no puede leer el teléfono directo de la tabla de asesores (migración 0118).
+    -- porque el público ya no puede leer el teléfono directo de la tabla de asesores (migración 0120).
     'advisor', (select to_jsonb(x) from (select a.id, a.name, a.photo_url, a.phone, a.whatsapp from advisors a where a.id = l.advisor_id and a.active = true) x));
 end;
 $$;

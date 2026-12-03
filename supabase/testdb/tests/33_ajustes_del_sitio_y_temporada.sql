@@ -1,4 +1,4 @@
--- Ajustes del sitio con interruptor de temporada (0143).
+-- Ajustes del sitio con interruptor de temporada (0145).
 begin;
 
 insert into site_settings (key, value) values ('season', '{"mode":"off"}'::jsonb);

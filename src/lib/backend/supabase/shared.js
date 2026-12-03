@@ -144,7 +144,7 @@ export function mapPropertyRow(row) {
   };
 }
 
-// Del asesor, el público solo puede leer estas columnas (ver la migración 0118): teléfono, correo y WhatsApp salen por
+// Del asesor, el público solo puede leer estas columnas (ver la migración 0120): teléfono, correo y WhatsApp salen por
 // team_advisors() y selection_advisor(). El personal con sesión sí ve todo — el panel usa el teléfono del asesor (ficha en
 // PDF, enviar propiedad, mensajes).
 export const PUBLIC_ADVISOR_COLUMNS = "id, name, photo_url, bio, active, show_in_team, created_at";

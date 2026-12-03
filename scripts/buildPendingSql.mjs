@@ -1,5 +1,5 @@
-// Genera supabase/pendiente-de-aplicar-0118-en-adelante.sql: TODO el SQL nuevo de esta rama junto, para pegarlo una sola vez.
-//   node scripts/buildPendingSql.mjs [--from 0118]     regenera el archivo
+// Genera supabase/pendiente-de-aplicar-0120-en-adelante.sql: TODO el SQL nuevo de esta rama junto, para pegarlo una sola vez.
+//   node scripts/buildPendingSql.mjs [--from 0120]     regenera el archivo
 //   node scripts/buildPendingSql.mjs --check           falla si el archivo no está al día (lo vigila una prueba)
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { buildPendingSql } from "./pendingSqlLib.js";

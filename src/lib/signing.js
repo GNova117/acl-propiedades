@@ -49,7 +49,7 @@ export const SIGNING_REMIND_EVERY_DAYS = 2; // entre un recordatorio y el siguie
 // Dónde se quedó el cliente: «unseen» (no hay registro de que abriera el enlace),
 // «viewed» (abrió el enlace pero no el documento) o «opened» (puso el código y lo
 // abrió, falta firmar). Solo aplica a las pendientes; las demás devuelven null.
-// Las solicitudes anteriores a la migración 0141 no traen dato y cuentan como «unseen».
+// Las solicitudes anteriores a la migración 0143 no traen dato y cuentan como «unseen».
 export function signingProgress(request) {
   if (effectiveStatus(request) !== "pendiente") return null;
   if (request.opened_at) return "opened";

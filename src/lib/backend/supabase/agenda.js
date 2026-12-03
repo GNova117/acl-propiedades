@@ -163,7 +163,7 @@ export const agendaMethods = {
       // de que la columna `kind` ya exista.
       ...(cleanKind(kind) && cleanKind(kind) !== "visita" ? { kind: cleanKind(kind) } : {}),
     };
-    // 434: las citas de una serie («Repetir») comparten serie_id. Si la base aún no tiene la columna (migración 0142), la cita se
+    // 434: las citas de una serie («Repetir») comparten serie_id. Si la base aún no tiene la columna (migración 0144), la cita se
     // guarda igual, solo que suelta.
     const withSerie = serie_id ? { ...payload, serie_id } : payload;
     let res = await supabase.from("agenda_citas").insert(withSerie).select().single();

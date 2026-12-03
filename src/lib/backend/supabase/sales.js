@@ -225,7 +225,7 @@ export const salesMethods = {
     return data || [];
   },
 
-  // `source` y `final_price` (441, migración 0140) son opcionales: si no vienen, no se tocan (un valor ya guardado se conserva).
+  // `source` y `final_price` (441, migración 0142) son opcionales: si no vienen, no se tocan (un valor ya guardado se conserva).
   async saveVenta(propertyId, { advisor_id, fecha_venta, source, final_price }) {
     const { data: sessionData } = await supabase.auth.getSession();
     const row = {

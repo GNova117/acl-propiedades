@@ -131,7 +131,7 @@ export const catalogMethods = {
   // `properties.zone` guarda el NOMBRE de la zona como texto libre (no es FK),
   // así que renombrar tiene que arrastrar a lo que la nombra o quedaría con una
   // zona que ya no existe en filtros ni selectores.
-  // 504 (migración 0146): `rename_zone` lo hace TODO en una transacción — propiedades, desarrollos, alertas de búsqueda y prospectos —
+  // 504 (migración 0148): `rename_zone` lo hace TODO en una transacción — propiedades, desarrollos, alertas de búsqueda y prospectos —
   // y devuelve cuántos registros movió (`moved`). Sin esa función (SQL sin correr) se usa el método de antes: dos peticiones,
   // solo propiedades, y si la segunda falla se regresa el nombre anterior.
   async renameZone(id, name) {
@@ -165,7 +165,7 @@ export const catalogMethods = {
       await supabase.from("zones").update({ name: current.name }).eq("id", id);
       throw propertiesError;
     }
-    return { ...renamed, moved: null }; // sin conteo: así se movía antes de la 0146
+    return { ...renamed, moved: null }; // sin conteo: así se movía antes de la 0148
   },
 
   async getPropertyTypes() {
@@ -227,7 +227,7 @@ export const catalogMethods = {
     return data;
   },
 
-  // 172: el nombre en inglés de una amenidad ("" lo quita). Necesita la columna `label_en` (migración 0133).
+  // 172: el nombre en inglés de una amenidad ("" lo quita). Necesita la columna `label_en` (migración 0135).
   async setAmenityLabelEn(id, labelEn) {
     const { data, error } = await supabase.from("amenities_catalog").update({ label_en: String(labelEn ?? "").trim() || null }).eq("id", id).select().single();
     if (error) throw error;

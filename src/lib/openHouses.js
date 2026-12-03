@@ -1,6 +1,6 @@
 // Casas abiertas («open house», auditoría 371): fechas con horario que se publican en la ficha y en el inicio mientras no
 // hayan pasado. Funciones puras: las usan el panel, la ficha pública, el inicio y el modo demo (que replica las reglas de
-// la migración 0148).
+// la migración 0150).
 
 export const MAX_OPEN_HOUSE_HOURS = 12;
 export const MAX_OPEN_HOUSE_NOTES = 200;

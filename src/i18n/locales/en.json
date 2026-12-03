@@ -5829,7 +5829,7 @@
       "invalidDays": "Between {{min}} and {{max}} days.",
       "due": "{{count}} would be archived today.",
       "saved": "Rule saved",
-      "unavailable": "This feature needs the migration 0132 SQL to run first."
+      "unavailable": "This feature needs the migration 0134 SQL to run first."
     }
   },
   "priceHistory": {

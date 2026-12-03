@@ -110,7 +110,7 @@ export default function AdminZones() {
     if (inUse > 0 && !await confirmDialog(t("zones.renameConfirm", { count: inUse, name }))) return;
     const result = await db.renameZone(zone.id, name);
     const moved = result?.moved;
-    // 504: se dice cuántas alertas y prospectos acompañaron el cambio (sin conteo si la base aún no tiene la 0146).
+    // 504: se dice cuántas alertas y prospectos acompañaron el cambio (sin conteo si la base aún no tiene la 0148).
     if (moved && (moved.alerts > 0 || moved.prospects > 0)) notify(t("zones.renamedMoved", { alerts: moved.alerts, prospects: moved.prospects }));
     load();
   };

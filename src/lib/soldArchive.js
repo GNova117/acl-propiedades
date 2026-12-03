@@ -1,5 +1,5 @@
 // 412: qué propiedades vendidas ya cumplieron el plazo para archivarse. Misma regla que la función `ventas_por_archivar` de la base
-// (migración 0132): la fecha es la de la venta registrada; sin venta registrada, la última vez que cambió la propiedad.
+// (migración 0134): la fecha es la de la venta registrada; sin venta registrada, la última vez que cambió la propiedad.
 // Funciones puras (el modo demo las usa y una prueba las mantiene iguales al SQL).
 const DAY = 86400000;
 

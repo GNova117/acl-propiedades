@@ -1,6 +1,6 @@
 import { test, expect } from "./fixtures.js";
 
-// Grupo C, tanda 6 (migración 0136): testimonios con foto, origen, fecha, propiedad y video (374, 419) y antigüedad del precio por m² (444).
+// Grupo C, tanda 6 (migración 0138): testimonios con foto, origen, fecha, propiedad y video (374, 419) y antigüedad del precio por m² (444).
 
 const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64");
 

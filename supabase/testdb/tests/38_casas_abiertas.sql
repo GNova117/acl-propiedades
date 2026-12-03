@@ -1,4 +1,4 @@
--- Casas abiertas (0148): el público solo ve las próximas de propiedades activas y disponibles; el horario se valida.
+-- Casas abiertas (0150): el público solo ve las próximas de propiedades activas y disponibles; el horario se valida.
 begin;
 
 insert into properties (id, title, type, operation_type, price, status, active, description, zone, address, area_m2, code, lat, lng) values

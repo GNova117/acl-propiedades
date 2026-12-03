@@ -9,7 +9,7 @@ export const queries = {
   advisors: { key: "advisors", fetch: () => db.getAdvisors() },
   properties: { key: "properties", fetch: () => db.getProperties({}) },
   prospects: { key: "prospects", fetch: () => db.getProspects() },
-  // 473: textos editados de las plantillas de respuesta a mensajes (vacío si la migración 0139 aún no se aplica).
+  // 473: textos editados de las plantillas de respuesta a mensajes (vacío si la migración 0141 aún no se aplica).
   messageTemplates: { key: "message-templates", fetch: orEmpty(() => db.getMessageTemplates()) },
   // Cuántos contactos lleva cada prospecto (para la secuencia de seguimiento sugerida).
   contactLog: { key: "prospect-contact-log", fetch: orEmpty(() => db.getProspectContactLog()) },

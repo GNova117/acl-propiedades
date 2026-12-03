@@ -4,7 +4,7 @@ import { parseMigrationFileName } from "./schemaMigrations.js";
 
 const quote = (text) => `'${String(text).replace(/'/g, "''")}'`;
 
-// files: [{ name: "0118_xxx.sql", sql }] ya ordenados. from: número de la primera migración a incluir.
+// files: [{ name: "0120_xxx.sql", sql }] ya ordenados. from: número de la primera migración a incluir.
 export function buildPendingSql(files, from) {
   const selected = files
     .map((file) => ({ ...file, parsed: parseMigrationFileName(file.name) }))

@@ -1,4 +1,4 @@
-// Enlace de avance de obra para el cliente (auditoría 451, migración 0151). Funciones puras: las usan el panel, la página
+// Enlace de avance de obra para el cliente (auditoría 451, migración 0153). Funciones puras: las usan el panel, la página
 // pública /avance/<token> y el modo demo, que replica las reglas de la función edge `avance-obra`.
 import { generateReportToken, REPORT_TOKEN_PATTERN } from "./visitReport";
 

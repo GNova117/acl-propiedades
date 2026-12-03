@@ -1,6 +1,6 @@
 import { test, expect } from "./fixtures.js";
 
-// Grupo C, tanda 13 (migración 0143): ajustes del sitio con interruptor de temporada (453).
+// Grupo C, tanda 13 (migración 0145): ajustes del sitio con interruptor de temporada (453).
 
 const leer = (page, clave) => page.evaluate((k) => JSON.parse(localStorage.getItem(k) || "null"), clave);
 
@@ -44,7 +44,7 @@ test.describe("Grupo C · ajustes del sitio", () => {
   });
 });
 
-// Grupo C, tanda 13 (migración 0144): «avísame si se libera» en una propiedad apartada (387).
+// Grupo C, tanda 13 (migración 0146): «avísame si se libera» en una propiedad apartada (387).
 test.describe("Grupo C · avísame si se libera", () => {
   test("la ficha de una propiedad apartada ofrece «Avísame si se libera» y guarda la alerta ligada a la propiedad (387)", async ({ page, go, press }) => {
     await go("/propiedades/prop-3"); // la propiedad apartada de los datos demo

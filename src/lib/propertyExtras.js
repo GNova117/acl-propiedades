@@ -1,4 +1,4 @@
-// Datos extra de la propiedad (migración 0131; auditoría 338, 339, 341–344, 377, 385, 386). Todo es opcional: vacío = «no capturado».
+// Datos extra de la propiedad (migración 0133; auditoría 338, 339, 341–344, 377, 385, 386). Todo es opcional: vacío = «no capturado».
 // Funciones puras: las usan el formulario del panel, los dos backends (demo y Supabase), el listado y la ficha.
 import { numOrNull } from "./format";
 import { cleanFaqs } from "./propertyFaqs";

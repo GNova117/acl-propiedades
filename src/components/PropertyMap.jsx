@@ -158,7 +158,7 @@ function clusterCenter(properties) {
 }
 
 // Radio del círculo de una propiedad con ubicación aproximada: el punto guardado está a menos de ~350 m del real (ver la migración
-// 0120), así que 500 m lo contiene siempre sin delatar la calle.
+// 0122), así que 500 m lo contiene siempre sin delatar la calle.
 const APPROXIMATE_RADIUS_M = 500;
 
 function PropertyPopup({ property }) {

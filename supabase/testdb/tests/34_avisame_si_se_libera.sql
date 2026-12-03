@@ -1,4 +1,4 @@
--- «Avísame si se libera» (0144): alertas de tipo 'available' solo para propiedades apartadas.
+-- «Avísame si se libera» (0146): alertas de tipo 'available' solo para propiedades apartadas.
 begin;
 
 insert into properties (id, title, type, operation_type, price, status, active, description, zone, address, area_m2, code, lat, lng) values

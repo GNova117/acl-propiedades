@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { planNotifications } from "../../supabase/functions/alertas-propiedades/index.ts";
 
-// «No avisar» una baja de precio (0142): la función de alertas respeta properties.price_alert_muted_price.
+// «No avisar» una baja de precio (0144): la función de alertas respeta properties.price_alert_muted_price.
 const alert = { id: "a1", kind: "price", property_id: "p1", active: true, price_at_subscribe: 1000000, created_at: "2026-01-01T00:00:00Z", contact_method: "email", email: "x@y.z" };
 const property = { id: "p1", title: "Casa", status: "disponible", active: true, created_at: "2026-01-01T00:00:00Z" };
 const plan = (price, muted) => planNotifications({ alerts: [alert], properties: [{ ...property, price, price_alert_muted_price: muted }], deliveries: [] });

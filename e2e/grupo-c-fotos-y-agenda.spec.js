@@ -1,6 +1,6 @@
 import { test, expect } from "./fixtures.js";
 
-// Grupo C, tanda 4 (migración 0134): descripción y espacio por foto, orden por espacio, tipo de cita con color y aviso de traslado.
+// Grupo C, tanda 4 (migración 0136): descripción y espacio por foto, orden por espacio, tipo de cita con color y aviso de traslado.
 
 const isoDate = (days) => {
   const d = new Date();

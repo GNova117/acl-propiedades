@@ -1,4 +1,4 @@
--- Mensajes: spam y bloqueo, plantillas editables y novedades sin leer (0139).
+-- Mensajes: spam y bloqueo, plantillas editables y novedades sin leer (0141).
 begin;
 
 do $$

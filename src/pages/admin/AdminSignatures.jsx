@@ -137,7 +137,7 @@ export default function AdminSignatures() {
 
   // Recordatorio por WhatsApp al cliente (solo el enlace, nunca el código). Se anota
   // cuándo y cuántas veces para no insistirle a ciegas (439); si la base aún no tiene
-  // esas columnas (migración 0141) el recordatorio sale igual y simplemente no se anota.
+  // esas columnas (migración 0143) el recordatorio sale igual y simplemente no se anota.
   const remind = (r) => {
     let digits = whatsappDigits(clientById[r.client_id]?.phone);
     if (digits.length === 10) digits = `52${digits}`;

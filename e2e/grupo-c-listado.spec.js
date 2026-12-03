@@ -1,6 +1,6 @@
 import { test, expect } from "./fixtures.js";
 
-// Grupo C, tanda 3 (migración 0133): conteo por zona, «solo rebajadas», filtro por crédito, historial de precios con gráfica y
+// Grupo C, tanda 3 (migración 0135): conteo por zona, «solo rebajadas», filtro por crédito, historial de precios con gráfica y
 // nombres de amenidades en inglés.
 
 const siguiente = (page, press) => press(page.getByRole("button", { name: "Siguiente", exact: true }));

@@ -1,4 +1,4 @@
-// 374 y 419: lo que un testimonio puede traer además del texto (migración 0136): origen, fecha, propiedad, enlace de video y foto.
+// 374 y 419: lo que un testimonio puede traer además del texto (migración 0138): origen, fecha, propiedad, enlace de video y foto.
 // 444: antigüedad del precio por m² de una zona. Funciones puras (las usan los dos backends y las pantallas).
 export const TESTIMONIAL_SOURCES = ["directo", "google", "whatsapp", "facebook", "instagram"];
 export const TESTIMONIAL_EXTRA_KEYS = ["source", "testimonial_date", "property_id", "video_url", "photo_url"];

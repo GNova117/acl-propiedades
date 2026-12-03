@@ -1,4 +1,4 @@
-// Avance de obra que ve el cliente por un enlace privado (/avance/<token>; auditoría 451, migración 0151). Las fotos viven en un
+// Avance de obra que ve el cliente por un enlace privado (/avance/<token>; auditoría 451, migración 0153). Las fotos viven en un
 // bucket PRIVADO, así que esta función (service role) valida el enlace y devuelve URLs firmadas de corta duración. Comparte SOLO
 // las fotos de avance con su nota y fecha, y el nombre del proyecto: nunca recibos, materiales, montos ni notas internas.
 // La lógica está aquí, con las dependencias inyectadas, para probarla sin Deno.

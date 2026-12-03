@@ -119,7 +119,7 @@ $$;
 revoke all on function papeleria_resumen() from public, anon;
 grant execute on function papeleria_resumen() to authenticated;
 
--- Corrida mensual (día 1, 09:00 UTC). El secreto es el de SU función (migración 0122).
+-- Corrida mensual (día 1, 09:00 UTC). El secreto es el de SU función (migración 0124).
 select cron.schedule(
   'depurar-papeleria',
   '0 9 1 * *',

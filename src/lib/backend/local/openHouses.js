@@ -1,4 +1,4 @@
-// Backend de modo demo (localStorage): casas abiertas (371). Replica las reglas de la migración 0148. Se juntan en localBackend.js.
+// Backend de modo demo (localStorage): casas abiertas (371). Replica las reglas de la migración 0150. Se juntan en localBackend.js.
 import { PROPERTIES } from "../../seedData";
 import { openHouseFields, upcomingOpenHouses, validateOpenHouse, HOME_OPEN_HOUSES } from "../../openHouses";
 import { KEYS, readStore, writeStore, uid } from "./shared.js";

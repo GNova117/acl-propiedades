@@ -11,7 +11,7 @@
 -- ARRANCAN COMO SIMULACRO: cuentan y registran lo que borrarían, sin borrar. Se activan una por una desde la tarjeta «Depuración de
 -- datos» de Roles y accesos (o con datos_activar) cuando se revisó el simulacro.
 -- Al borrar se quita también el nombre del registro de actividad (audit_log). Las citas y visitas conservan su historial: para quitar
--- los datos de una persona concreta está la herramienta de Derechos ARCO (0125).
+-- los datos de una persona concreta está la herramienta de Derechos ARCO (0127).
 -- (bloque re-ejecutable: puede copiarse y pegarse solo en el SQL Editor)
 -- ─────────────────────────────────────────────
 

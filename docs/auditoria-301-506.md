@@ -4,7 +4,7 @@ Esta tanda cierra lo que se puede arreglar con seguridad y sin una decisión de 
 
 ## Despliegue
 
-Publicar el sitio (merge a `main`) y **aplicar las migraciones 0129 (índices) y 0130 (`updated_at` de propiedades)** (`npm run db:migrate` o SQL Editor; son re-ejecutables).
+Publicar el sitio (merge a `main`) y **aplicar las migraciones 0131 (índices) y 0132 (`updated_at` de propiedades)** (`npm run db:migrate` o SQL Editor; son re-ejecutables).
 
 ## Hecho
 
@@ -37,7 +37,7 @@ Publicar el sitio (merge a `main`) y **aplicar las migraciones 0129 (índices) y
 | 462 | En la lista de propiedades del panel se marca «Sin asesor». |
 | 475 | El formulario de propiedad trae «Ver en el sitio». |
 | 476 | Contador de caracteres en la descripción (Google muestra ~155). |
-| 479 | **Migración 0130**: `updated_at` de propiedades lo fija la base en cada cambio real (ya no depende del navegador). Prueba SQL 19. |
+| 479 | **Migración 0132**: `updated_at` de propiedades lo fija la base en cada cambio real (ya no depende del navegador). Prueba SQL 19. |
 | 349 | El comparador suma precio por m² y pago mensual estimado, y resalta el mejor valor de cada renglón. |
 | 352 | Los códigos de propiedad que menciona el chat (ACL-1001) son enlaces a su ficha. |
 | 361 | «Vende tu casa» ya no exige los m² de terreno. |
@@ -50,7 +50,7 @@ Publicar el sitio (merge a `main`) y **aplicar las migraciones 0129 (índices) y
 | 423 | Al guardar una propiedad con título en mayúsculas o con signos repetidos se pide confirmar. |
 | 483 | El CI guarda Chromium de Playwright en caché. |
 | 495 | El flujo de Novedades limpia el cuerpo del PR (sin markdown ni enlaces internos) y lo recorta a 800 caracteres. |
-| 477 | Ya resuelto con la migración 0127: `chat_rate_limits` se limpia a diario (1 semana). |
+| 477 | Ya resuelto con la migración 0129: `chat_rate_limits` se limpia a diario (1 semana). |
 | 478 | Falso positivo: «whatsapp» aparece una sola vez en la expresión de robots. |
 | 484 | El CI cancela las corridas viejas del mismo PR (`concurrency`). |
 | 485 | El CI corre `npm audit` (avisa de vulnerabilidades altas o críticas de producción; no bloquea). |
@@ -62,7 +62,7 @@ Publicar el sitio (merge a `main`) y **aplicar las migraciones 0129 (índices) y
 
 ## Pendiente
 
-La lista de lo que falta vive en **`docs/pendientes-para-el-final.md`** (agrupada: diseño y decisión, construibles sin SQL, necesitan SQL/Supabase, datos o cuentas tuyas, rendimiento y estructura). Ahí también está el acuerdo de cómo se maneja el SQL: todo junto en `supabase/pendiente-de-aplicar-0118-en-adelante.sql`.
+La lista de lo que falta vive en **`docs/pendientes-para-el-final.md`** (agrupada: diseño y decisión, construibles sin SQL, necesitan SQL/Supabase, datos o cuentas tuyas, rendimiento y estructura). Ahí también está el acuerdo de cómo se maneja el SQL: todo junto en `supabase/pendiente-de-aplicar-0120-en-adelante.sql`.
 
 ## Pruebas
 

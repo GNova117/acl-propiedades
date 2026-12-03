@@ -3,12 +3,12 @@
 // Antes todas compartían UN secreto: si se filtraba el de una llamada (un registro, una captura), servía para disparar cualquiera de
 // las doce funciones. Ahora cada función tiene el suyo, DERIVADO del secreto maestro:
 //     secreto de la función = HMAC-SHA256(llave = CRON_SECRET, mensaje = nombre de la función), en hexadecimal.
-// La base lo calcula igual con cron_secret_for('<función>') (migración 0122) y el secreto maestro nunca viaja en una llamada; el que
+// La base lo calcula igual con cron_secret_for('<función>') (migración 0124) y el secreto maestro nunca viaja en una llamada; el que
 // se filtre solo abre esa función y no se puede convertir en el de otra. No hay secretos nuevos que sembrar: sigue siendo el mismo
 // CRON_SECRET (Vault `agenda_cron_secret` ↔ variable de la función).
 //
 // Transición: mientras CRON_ACCEPT_SHARED_SECRET no valga "false", se acepta también el secreto maestro tal cual (llamadas viejas,
-// pruebas a mano con curl). Una vez aplicada la migración 0122 y comprobado que todo funciona, se apaga con
+// pruebas a mano con curl). Una vez aplicada la migración 0124 y comprobado que todo funciona, se apaga con
 // `supabase secrets set CRON_ACCEPT_SHARED_SECRET=false` y desde entonces solo valen los secretos por función.
 
 const encoder = new TextEncoder();

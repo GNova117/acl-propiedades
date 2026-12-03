@@ -59,7 +59,7 @@ export function propertyFields(data, media, { isNew = false } = {}) {
     mantenimiento_pct: numOrNull(data.mantenimiento_pct),
     tipo_nave: text(data.tipo_nave),
     amenities: data.amenities || [],
-    // 0131: terreno/construcción, mantenimiento, privada, piso, naves, renta, créditos (opcionales).
+    // 0133: terreno/construcción, mantenimiento, privada, piso, naves, renta, créditos (opcionales).
     ...extraFields(data),
     // 256/468: descripción y espacio de cada foto (solo las que siguen en la propiedad).
     // `image_meta` (sin camel) llega cuando se guarda la propiedad completa tal cual (activar/desactivar, cambios en lote): no se pierde.
@@ -86,7 +86,7 @@ export const testimonialFields = (data) => ({
   role: trimmed(data.role),
   quote: data.quote.trim(),
   rating: Number(data.rating) || 5,
-  // 374/419 (migración 0136): origen, fecha, propiedad y enlace de video (la foto la sube cada backend).
+  // 374/419 (migración 0138): origen, fecha, propiedad y enlace de video (la foto la sube cada backend).
   ...testimonialExtras(data),
 });
 

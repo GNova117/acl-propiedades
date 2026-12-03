@@ -296,7 +296,7 @@ export const propertiesMethods = {
     }
   },
 
-  // ── 454 papelera · 412 archivo · 455 destacar a mano (migración 0132) ──
+  // ── 454 papelera · 412 archivo · 455 destacar a mano (migración 0134) ──
   // Mandar a la papelera, archivar o restaurar no borra nada: la propiedad queda inactiva (el público no la ve) con su marca.
   async trashProperty(id) {
     return this._patchProperty(id, trashPatch());
@@ -311,7 +311,7 @@ export const propertiesMethods = {
   async setPropertyFeatured(id, featured) {
     return this._patchProperty(id, { featured_at: featured ? new Date().toISOString() : null });
   },
-  // «No avisar» esta baja de precio a quienes pidieron alerta: solo se les avisará si el precio baja más (migración 0142).
+  // «No avisar» esta baja de precio a quienes pidieron alerta: solo se les avisará si el precio baja más (migración 0144).
   // Sin el SQL el error se muestra: la baja ya está guardada, solo no se pudo silenciar.
   async mutePriceAlerts(id, price) {
     return this._patchProperty(id, { price_alert_muted_price: Number(price) });

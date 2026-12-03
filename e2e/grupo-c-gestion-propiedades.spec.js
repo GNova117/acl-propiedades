@@ -1,6 +1,6 @@
 import { test, expect, llenarDatosBasicosCliente } from "./fixtures.js";
 
-// Grupo C, tanda 2 (migración 0132): destacar a mano, papelera, archivo, propietario ligado y preguntas propias.
+// Grupo C, tanda 2 (migración 0134): destacar a mano, papelera, archivo, propietario ligado y preguntas propias.
 
 const abrirMas = (fila, press) => press(fila.locator("details.row-more summary"));
 const filaDe = (page, texto) => page.locator(".admin-table tbody tr.admin-row", { hasText: texto });

@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 
-// 452, modo demo (espejo de la migración 0147): cada cambio de precio del catálogo de materiales queda en un historial.
+// 452, modo demo (espejo de la migración 0149): cada cambio de precio del catálogo de materiales queda en un historial.
 const store = new Map();
 globalThis.window = {
   localStorage: {

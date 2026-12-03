@@ -1,4 +1,4 @@
--- Renombrar una zona de una sola vez (0146): arrastra propiedades, desarrollos, alertas y prospectos; respeta permisos y nombres únicos.
+-- Renombrar una zona de una sola vez (0148): arrastra propiedades, desarrollos, alertas y prospectos; respeta permisos y nombres únicos.
 begin;
 
 insert into zones (id, name, price_per_m2) values

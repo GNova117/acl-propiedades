@@ -1,4 +1,4 @@
-// Depuración de la papelería de clientes cumplidos los 3 años (ver la migración 0123). La lógica vive aquí, con las dependencias
+// Depuración de la papelería de clientes cumplidos los 3 años (ver la migración 0125). La lógica vive aquí, con las dependencias
 // inyectadas, para probarla sin Deno.
 //
 // POR OMISIÓN ES UN SIMULACRO: cuenta lo vencido y lo registra, sin borrar nada. Solo con `enabled: true`

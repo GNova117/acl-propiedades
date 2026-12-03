@@ -1,4 +1,4 @@
-// Preferencias de avisos por usuario (auditoría 464, migración 0149). Se guarda lo que la persona silencia: sin nada guardado
+// Preferencias de avisos por usuario (auditoría 464, migración 0151). Se guarda lo que la persona silencia: sin nada guardado
 // recibe todos los avisos, como antes. Los ids son los mismos que usan las funciones de avisos
 // (supabase/functions/_shared/notificationPrefs.js; una prueba vigila que coincidan).
 

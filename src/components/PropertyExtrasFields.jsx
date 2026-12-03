@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { CREDIT_TYPES } from "../lib/propertyExtras";
 
-// Datos extra de la propiedad (migración 0131). Todo es opcional: lo que se deja vacío no se muestra en la ficha. Qué campos salen
+// Datos extra de la propiedad (migración 0133). Todo es opcional: lo que se deja vacío no se muestra en la ficha. Qué campos salen
 // depende del tipo (terreno, departamento, nave) y de si es renta; el resto de la ficha técnica sigue en el formulario.
 const number = (props) => ({ type: "number", min: "0", inputMode: "decimal", step: "any", ...props });
 

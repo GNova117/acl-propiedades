@@ -1,6 +1,6 @@
 import { test, expect } from "./fixtures.js";
 
-// Grupo C, tanda 1 (migración 0131): más datos en la propiedad — terreno y construcción, mantenimiento, privada, créditos,
+// Grupo C, tanda 1 (migración 0133): más datos en la propiedad — terreno y construcción, mantenimiento, privada, créditos,
 // precio por m², filtro «privada» y orden por precio por m².
 
 const siguiente = (page, press) => press(page.getByRole("button", { name: "Siguiente", exact: true }));

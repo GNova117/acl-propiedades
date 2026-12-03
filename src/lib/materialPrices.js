@@ -1,5 +1,5 @@
 // 452: historial de precios de materiales y aviso de alzas. Funciones puras: las usan el modo demo (que lleva su propio historial,
-// igual que el disparador de la migración 0147 en la base) y la pantalla del catálogo.
+// igual que el disparador de la migración 0149 en la base) y la pantalla del catálogo.
 
 export const DEFAULT_RISE_THRESHOLD_PCT = 10;
 export const RISE_WINDOW_DAYS = 90; // solo cuentan los cambios recientes: una alza de hace un año ya no es una alerta

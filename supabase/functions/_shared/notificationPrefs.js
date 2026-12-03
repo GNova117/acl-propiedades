@@ -1,4 +1,4 @@
-// Preferencias de avisos del equipo (auditoría 464, migración 0149). Funciones puras: las usan enviar-push y los dos resúmenes
+// Preferencias de avisos del equipo (auditoría 464, migración 0151). Funciones puras: las usan enviar-push y los dos resúmenes
 // diarios de WhatsApp (en Deno) y la pantalla «Mis avisos» (los ids se repiten en src/lib/notificationPrefs.js; una prueba vigila
 // que no se desfasen). Se guarda lo que la persona SILENCIA: sin fila, recibe todo.
 
@@ -32,7 +32,7 @@ export function advisorsMuting(prefRows, access, kind) {
   return new Set((access || []).filter((a) => a.advisor_id && muted.has(lower(a.email))).map((a) => a.advisor_id));
 }
 
-// Con la service role: los asesores cuyo login silenció `kind`. Sin la migración 0149 (tabla inexistente) o ante cualquier error
+// Con la service role: los asesores cuyo login silenció `kind`. Sin la migración 0151 (tabla inexistente) o ante cualquier error
 // devuelve un conjunto vacío: el resumen sale como siempre en lugar de dejar de salir.
 export async function mutedAdvisorIds(supabase, kind) {
   try {

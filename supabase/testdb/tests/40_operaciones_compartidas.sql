@@ -1,4 +1,4 @@
--- Operaciones compartidas (0150): validaciones de la tabla y acceso solo con el apartado Reportes.
+-- Operaciones compartidas (0152): validaciones de la tabla y acceso solo con el apartado Reportes.
 begin;
 
 insert into properties (id, title, type, operation_type, price, status, active, description, zone, address, area_m2, code, lat, lng) values

@@ -5,7 +5,7 @@ Esta tanda avanza lo que se puede arreglar sin decisiones de negocio ni rediseñ
 ## Despliegue
 
 1. Publicar el sitio (merge a `main`).
-2. **Aplicar la migración 0129** (`npm run db:migrate` o SQL Editor; es re-ejecutable): solo agrega índices.
+2. **Aplicar la migración 0131** (`npm run db:migrate` o SQL Editor; es re-ejecutable): solo agrega índices.
 
 ## Hecho
 
@@ -15,7 +15,7 @@ Esta tanda avanza lo que se puede arreglar sin decisiones de negocio ni rediseñ
 | 224 | `vercel.json`: `/assets/*` (archivos con hash) con caché de un año e inmutable. |
 | 227, 275 | Foto de reemplazo propia (`public/sin-foto.svg`, sin texto ni servicio externo) en la ficha y en la tarjeta; antes `placehold.co` en inglés y, en la tarjeta, un hueco. |
 | 228 | `sitemap.xml` con `s-maxage`: la caché del CDN lo sirve y el robot no consulta Supabase cada vez. |
-| 230 | Migración 0129: índices en `properties(active, status)`, `(price)`, `(created_at)`, `contact_messages(created_at)`, `prospectos(created_at)` y `(phone)`. |
+| 230 | Migración 0131: índices en `properties(active, status)`, `(price)`, `(created_at)`, `contact_messages(created_at)`, `prospectos(created_at)` y `(phone)`. |
 | 231 | Ya estaba resuelto: el mapa de Contacto solo carga al pulsar «Ver mapa». |
 | 232 | Los videos del inicio piden sus metadatos cuando la tarjeta está por verse. |
 | 233 | Las vistas previas del middleware llevan `Cache-Control` (5–10 min en navegador y CDN). |

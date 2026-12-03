@@ -1,4 +1,4 @@
-// Depuración mensual de la papelería de clientes que cumplió 3 años sin actividad (ver la migración 0123 y handler.js).
+// Depuración mensual de la papelería de clientes que cumplió 3 años sin actividad (ver la migración 0125 y handler.js).
 // La dispara pg_cron el día 1 de cada mes con el secreto propio de esta función (x-cron-secret, ver _shared/cronAuth.js), así que se
 // despliega con la verificación de JWT desactivada. Usa la service role que inyecta Supabase.
 // POR OMISIÓN ES UN SIMULACRO (solo cuenta y registra en retention_purge_log). Para que borre de verdad:

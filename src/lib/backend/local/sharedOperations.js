@@ -1,4 +1,4 @@
-// Backend de modo demo (localStorage): operaciones compartidas (466). Replica las reglas de la migración 0150. Se juntan en localBackend.js.
+// Backend de modo demo (localStorage): operaciones compartidas (466). Replica las reglas de la migración 0152. Se juntan en localBackend.js.
 import { sharedOperationFields, validateSharedOperation } from "../../sharedOperations";
 import { KEYS, readStore, writeStore, uid } from "./shared.js";
 

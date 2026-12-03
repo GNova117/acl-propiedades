@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 
-// 371, modo demo (espejo de la migración 0148): casas abiertas por propiedad.
+// 371, modo demo (espejo de la migración 0150): casas abiertas por propiedad.
 const store = new Map();
 globalThis.window = {
   localStorage: {

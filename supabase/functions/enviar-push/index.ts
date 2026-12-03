@@ -83,7 +83,7 @@ Deno.serve(async (req) => {
   if (subsError) return new Response(JSON.stringify({ error: subsError.message }), { status: 500 });
   if (!subs || subs.length === 0) return new Response(JSON.stringify({ sent: 0, total: 0 }), { headers: { "Content-Type": "application/json" } });
 
-  // Sin la migración 0149 la tabla no existe: el error se ignora y se manda a todos, como antes.
+  // Sin la migración 0151 la tabla no existe: el error se ignora y se manda a todos, como antes.
   const kind = pushKindOf(payload);
   let recipients = subs as PushSubscriptionRow[];
   if (kind) {

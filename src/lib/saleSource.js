@@ -1,4 +1,4 @@
-// 441: de dónde vino cada venta y en cuánto se cerró (migración 0140). Funciones puras: las usan el modal de «vendida», el formulario de
+// 441: de dónde vino cada venta y en cuánto se cerró (migración 0142). Funciones puras: las usan el modal de «vendida», el formulario de
 // Reportes, el reporte «Ventas por fuente» y los dos backends.
 export const SALE_SOURCES = ["sitio", "facebook", "portal", "referido", "letrero_qr", "otro"];
 export const NO_SOURCE = "sin_dato";

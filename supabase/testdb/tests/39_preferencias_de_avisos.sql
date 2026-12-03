@@ -1,4 +1,4 @@
--- Preferencias de avisos (0149): cada quien ve y escribe solo la suya; el correo va en minúsculas.
+-- Preferencias de avisos (0151): cada quien ve y escribe solo la suya; el correo va en minúsculas.
 begin;
 
 insert into notification_preferences (email, muted) values

@@ -9,7 +9,7 @@
 --   apartados, citas, visitas y clientes. Con `registrar = true` deja constancia (sin guardar el dato en claro).
 -- · arco_cancelar(consulta, confirmar): CANCELACIÓN. Borra mensajes, prospectos (con sus etapas y contactos) y alertas; en citas,
 --   visitas y apartados deja el registro pero quita nombre, teléfono y correo. NO toca a los CLIENTES: sus documentos se conservan
---   3 años por obligación (ver 0123) y se avisan como «retenidos». También quita el nombre del registro de actividad.
+--   3 años por obligación (ver 0125) y se avisan como «retenidos». También quita el nombre del registro de actividad.
 -- · arco_requests: constancia de cada solicitud atendida (qué tipo, cuándo, quién y cuántos registros), con la identificación
 --   guardada solo como huella SHA-256. Rectificación y Oposición se atienden con las pantallas normales (editar / quitar la alerta).
 -- (bloque re-ejecutable: puede copiarse y pegarse solo en el SQL Editor)

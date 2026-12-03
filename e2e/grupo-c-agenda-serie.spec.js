@@ -1,6 +1,6 @@
 import { test, expect } from "./fixtures.js";
 
-// Grupo C, tanda 12 (migración 0142): citas en serie (434) y «no avisar» una baja de precio.
+// Grupo C, tanda 12 (migración 0144): citas en serie (434) y «no avisar» una baja de precio.
 
 const isoDate = (days) => {
   const d = new Date();

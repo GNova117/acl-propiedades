@@ -1,4 +1,4 @@
-// 200 y 418: reglas del blog que comparten el modo demo y Supabase y las pantallas (migración 0135): categoría, etiquetas, autor, SEO,
+// 200 y 418: reglas del blog que comparten el modo demo y Supabase y las pantallas (migración 0137): categoría, etiquetas, autor, SEO,
 // versión en inglés, dirección editable y publicación programada. Funciones puras.
 import { urlSlug } from "./slug";
 import { readingMinutes } from "./readingTime";
