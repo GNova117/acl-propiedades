@@ -932,7 +932,7 @@
     "editAffects": "Este rol lo usan {{count}} correo(s): los cambios les aplican la próxima vez que abran o recarguen el panel.",
     "adminRoleLocked": "Este rol siempre tiene acceso a todo y no se puede editar ni borrar.",
     "readOnlyLabel": "Solo lectura (visita)",
-    "readOnlyHint": "Quien tenga este rol puede ver los apartados marcados pero no puede crear, cambiar ni borrar nada (lo exige la base de datos). Por seguridad solo se pueden dar apartados que no tienen información de clientes ni de dinero.",
+    "readOnlyHint": "Quien tenga este rol puede ver los apartados marcados pero no puede crear, cambiar ni borrar nada (lo exige la base de datos). Puedes darle cualquier apartado: si le das clientes, prospectos o dinero los verá completos (con sus datos personales), solo que sin poder cambiar nada.",
     "readOnlyBadge": "Solo lectura",
     "roleInUse": "Este rol tiene correos asignados; quítales el acceso antes de borrarlo.",
     "noRoles": "Aún no hay roles.",

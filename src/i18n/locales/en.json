@@ -932,7 +932,7 @@
     "editAffects": "{{count}} email(s) use this role: changes apply to them the next time they open or reload the panel.",
     "adminRoleLocked": "This role always has access to everything and can't be edited or deleted.",
     "readOnlyLabel": "Read-only (visitor)",
-    "readOnlyHint": "Anyone with this role can see the ticked sections but can't create, change or delete anything (enforced by the database). For safety, only sections without client or money information can be given.",
+    "readOnlyHint": "Anyone with this role can see the ticked sections but can't create, change or delete anything (enforced by the database). You can give it any section: if you give it clients, prospects or money it will see them in full (including personal data), just without being able to change anything.",
     "readOnlyBadge": "Read-only",
     "roleInUse": "This role has emails assigned to it; remove their access before deleting it.",
     "noRoles": "No roles yet.",

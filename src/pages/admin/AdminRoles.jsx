@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { db } from "../../lib/dataStore";
 import BackupCard from "../../components/BackupCard";
-import { ADMIN_ROLE_SLUG, onlyReadOnlySections, sectionsFor } from "../../lib/accessControl";
+import { ADMIN_ROLE_SLUG, SECTION_KEYS } from "../../lib/accessControl";
 import "./admin.css";
 import "./AdminLogin.css";
 import { confirmDialog, notify } from "../../lib/toast";
@@ -68,16 +68,6 @@ export default function AdminRoles() {
     setEditName(role.name);
     setEditSections(role.sections || []);
     setEditReadOnly(Boolean(role.read_only));
-  };
-
-  // Al marcar «solo lectura» se quitan los apartados que ese tipo de rol no puede tener (clientes, utilidades, etc.).
-  const changeNewReadOnly = (checked) => {
-    setNewRoleReadOnly(checked);
-    if (checked) setNewRoleSections((prev) => onlyReadOnlySections(prev));
-  };
-  const changeEditReadOnly = (checked) => {
-    setEditReadOnly(checked);
-    if (checked) setEditSections((prev) => onlyReadOnlySections(prev));
   };
 
   const toggleEditSection = (key) => {
@@ -196,14 +186,14 @@ export default function AdminRoles() {
           <input id="role-new-name" value={newRoleName} onChange={(e) => setNewRoleName(e.target.value)} placeholder="Ventas" />
         </div>
         <label className="access-control__checkbox">
-          <input type="checkbox" checked={newRoleReadOnly} onChange={(e) => changeNewReadOnly(e.target.checked)} />
+          <input type="checkbox" checked={newRoleReadOnly} onChange={(e) => setNewRoleReadOnly(e.target.checked)} />
           {t("accessControl.readOnlyLabel")}
         </label>
         <p className="form-hint">{t("accessControl.readOnlyHint")}</p>
         <div className="form-field">
           <label>{t("accessControl.roleSections")}</label>
           <div className="access-control__checkbox-grid">
-            {sectionsFor(newRoleReadOnly).map((key) => (
+            {SECTION_KEYS.map((key) => (
               <label key={key} className="access-control__checkbox">
                 <input type="checkbox" checked={newRoleSections.includes(key)} onChange={() => toggleNewRoleSection(key)} />
                 {t(`accessControl.sections.${key}`)}
@@ -232,7 +222,7 @@ export default function AdminRoles() {
                 </div>
                 <div className="form-field">
                   <label className="access-control__checkbox">
-                    <input type="checkbox" checked={editReadOnly} onChange={(e) => changeEditReadOnly(e.target.checked)} />
+                    <input type="checkbox" checked={editReadOnly} onChange={(e) => setEditReadOnly(e.target.checked)} />
                     {t("accessControl.readOnlyLabel")}
                   </label>
                   <p className="form-hint">{t("accessControl.readOnlyHint")}</p>
@@ -240,7 +230,7 @@ export default function AdminRoles() {
                 <div className="form-field">
                   <label>{t("accessControl.roleSections")}</label>
                   <div className="access-control__checkbox-grid">
-                    {sectionsFor(editReadOnly).map((key) => (
+                    {SECTION_KEYS.map((key) => (
                       <label key={key} className="access-control__checkbox">
                         <input type="checkbox" checked={editSections.includes(key)} onChange={() => toggleEditSection(key)} />
                         {t(`accessControl.sections.${key}`)}

@@ -564,7 +564,11 @@
 }
 .readonly-scope button[type="submit"],
 .is-readonly .btn-danger,
-.is-readonly [data-write-only] {
+.is-readonly [data-write-only],
+.is-readonly a[href$="/nueva"],
+.is-readonly a[href$="/nuevo"],
+.is-readonly a[href*="/nueva?"],
+.is-readonly a[href*="/nuevo?"] {
   display: none !important; /* gana a los display de las tarjetas móviles de las tablas */
 }
 .readonly-banner {

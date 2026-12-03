@@ -2,7 +2,8 @@ import AxeBuilder from "@axe-core/playwright";
 import { test, expect } from "./fixtures.js";
 
 // Rol «Visita» (solo lectura): el abogado ve el panel y las pantallas de administración que se le dieron, pero no ve
-// apartados sensibles (clientes, utilidades…) y no puede crear, cambiar ni borrar nada.
+// apartados que no se le dieron (el rol de fábrica trae solo los inocuos) y no puede crear, cambiar ni borrar nada.
+// Quien administra los roles puede darle a un rol de solo lectura CUALQUIER apartado.
 
 const VISITA = { email: "visita@aclpropiedades.com", password: "Visita123!" };
 
@@ -98,6 +99,21 @@ test("el administrador demo sigue viendo y pudiendo todo", async ({ page, loginA
   await go("/admin/propiedades");
   await expect(page.getByRole("link", { name: "Nueva propiedad" })).toBeVisible();
   await expect(page.locator("tbody button.badge").first()).toBeVisible();
+});
+
+test("un rol de solo lectura se puede crear con cualquier apartado (clientes incluido)", async ({ page, loginAdmin, go }) => {
+  await loginAdmin();
+  await go("/admin/roles");
+  await page.getByLabel("Solo lectura (visita)").first().check();
+  const clientes = page.getByLabel("Clientes", { exact: true }).first();
+  await expect(clientes).toBeVisible();
+  await clientes.check();
+  await page.locator("#role-new-name").fill("Auditor");
+  await page.getByRole("button", { name: "Crear rol" }).click();
+  const card = page.locator(".admin-zone-card", { has: page.getByRole("heading", { name: /Auditor/ }) });
+  await expect(card).toBeVisible();
+  await expect(card.getByText("Solo lectura")).toBeVisible();
+  await expect(card.getByText("Clientes")).toBeVisible();
 });
 
 // Accesibilidad de lo nuevo (aviso de modo visita, campos desactivados), en claro y oscuro.
