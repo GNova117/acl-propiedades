@@ -86,6 +86,15 @@ Si no se configuran, el workflow no falla: el paso se salta con un aviso en los 
 
 Además crea un tercer bucket, `client-documents`, para los documentos de identidad capturados en el módulo de clientes (INE, CURP, cédula fiscal, acta de nacimiento) — incluidos los que el propio cliente sube desde el Portal de documentos (ver más abajo), que caen en el mismo bucket y la misma ruta por cliente, solo que subidos por `api/portal-upload.js` en vez del panel. A diferencia de los dos anteriores, **es privado**: solo el admin autenticado puede subir/ver/eliminar esos archivos, y el panel los muestra vía URLs firmadas de corta duración, nunca URLs públicas.
 
+### Rol de visita (solo lectura)
+
+Para alguien que viene a ver el panel sin tocar nada (por ejemplo, un abogado). En `/admin/roles` un rol puede marcarse **Solo lectura (visita)**; ya viene creado uno, **Visita**, con Propiedades, Naves Industriales, Zonas, Asesores, Blog y Testimonios. Para dárselo a alguien: `/admin/roles` → «Dar acceso a un correo» → rol *Visita*.
+
+- **Qué ve:** el panel y esas pantallas, completas, pero con todos los campos desactivados y sin botones de crear, guardar, borrar, enviar a clientes, ofertas, contratos ni historial interno. Un aviso fijo dice «Modo visita».
+- **Qué NO ve, por diseño:** clientes, prospectos, mensajes, utilidad/comisiones, gastos, reportes de ventas, documentos legales, agenda, visitas, roles y accesos, notas internas. Un rol de solo lectura **solo puede tener** los apartados de esa lista (`READ_ONLY_SECTION_KEYS` en `src/lib/accessControl.js`; la base de datos lo exige con un `check`, así que no se le puede dar por error algo sensible).
+- **Dónde se hace cumplir:** en la base de datos (migración `0118`): una política restrictiva de insert/update/delete en **todas** las tablas de `public` y en `storage.objects` — aunque alguien usara la API de Supabase directo, no puede escribir. La pantalla además oculta lo que no puede usar. `supabase/testdb/tests/09_rol_solo_lectura.sql` falla si alguna tabla nueva se queda sin esa política: **toda tabla nueva debe sumarla en su migración** (copia el bloque `do $$ … $$` de la 0118).
+- **Probarlo en modo demo:** en la pantalla de login demo aparece también `visita@aclpropiedades.com` / `Visita123!`.
+
 ## Acceso al panel admin
 
 Panel: `/admin` (redirige a `/admin/login` si no has iniciado sesión).

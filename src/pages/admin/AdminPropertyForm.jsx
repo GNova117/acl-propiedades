@@ -9,6 +9,8 @@ import VideoUploader from "../../components/VideoUploader";
 import Tour360Uploader from "../../components/Tour360Uploader";
 import FloorPlanField from "../../components/FloorPlanField";
 import InternalNotes from "../../components/InternalNotes";
+import { useAuth } from "../../context/AuthContext";
+import ReadOnlyScope from "../../components/ReadOnlyScope";
 import "./admin.css";
 import LoadingState from "../../components/LoadingState";
 import { notify } from "../../lib/toast";
@@ -104,6 +106,7 @@ export default function AdminPropertyForm({
   editTitleKey = "admin.editProperty",
 }) {
   const { id } = useParams();
+  const { readOnly } = useAuth();
   const isEdit = Boolean(id);
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
@@ -337,6 +340,8 @@ export default function AdminPropertyForm({
           </ol>
         </div>
 
+        {/* Rol de visita: los campos van desactivados pero los pasos y «Anterior/Siguiente» (más abajo, fuera) siguen funcionando. */}
+        <ReadOnlyScope>
         <div className="admin-form__step" id="p-step-0" role="group" aria-labelledby="p-step-title-0" hidden={step !== 0}>
           <h2 className="admin-form__step-title" id="p-step-title-0">{t("propertyForm.steps.basics")}</h2>
           <div className="form-row">
@@ -659,6 +664,8 @@ export default function AdminPropertyForm({
           </div>
         </div>
 
+        </ReadOnlyScope>
+
         <div className="admin-form__actions">
           <button type="button" className="btn btn-outline" onClick={() => setStep((s) => clampStep(s - 1))} disabled={step === 0}>
             {t("propertyForm.prev")}
@@ -666,17 +673,19 @@ export default function AdminPropertyForm({
           <button type="button" className="btn btn-outline" onClick={() => setStep((s) => clampStep(s + 1))} disabled={step === STEPS.length - 1}>
             {t("propertyForm.next")}
           </button>
-          <button type="submit" className="btn btn-primary" disabled={saving}>
-            {saving ? <span className="spinner" /> : null}
-            {t("common.save")}
-          </button>
+          {!readOnly && (
+            <button type="submit" className="btn btn-primary" disabled={saving}>
+              {saving ? <span className="spinner" /> : null}
+              {t("common.save")}
+            </button>
+          )}
           <button type="button" className="btn btn-outline" onClick={() => navigate(listPath)}>
             {t("common.cancel")}
           </button>
         </div>
       </form>
 
-      {isEdit && <InternalNotes entityType="property" entityId={id} />}
+      {isEdit && !readOnly && <InternalNotes entityType="property" entityId={id} />}
     </div>
   );
 }

@@ -11,6 +11,7 @@ import Toaster from "./components/Toaster";
 import { db } from "./lib/dataStore";
 import { applyPropertyTypeLabels } from "./lib/propertyTypeLabels";
 import RequireSection from "./components/RequireSection";
+import ReadOnlyScope, { HideFromReadOnly, RequireWrite } from "./components/ReadOnlyScope";
 import ProtectedRoute from "./components/ProtectedRoute";
 import ErrorBoundary from "./components/ErrorBoundary";
 import SeasonalGarland from "./components/SeasonalGarland";
@@ -258,10 +259,10 @@ export default function App() {
             </RequireSection>
           }
         />
-        <Route path="propiedades/nueva" element={<RequireSection section="propiedades"><AdminPropertyForm /></RequireSection>} />
+        <Route path="propiedades/nueva" element={<RequireSection section="propiedades"><RequireWrite to="/admin/propiedades"><AdminPropertyForm /></RequireWrite></RequireSection>} />
         <Route path="desarrollos" element={<RequireSection section="propiedades"><AdminDevelopments /></RequireSection>} />
-        <Route path="desarrollos/nuevo" element={<RequireSection section="propiedades"><AdminDevelopmentForm /></RequireSection>} />
-        <Route path="desarrollos/:id" element={<RequireSection section="propiedades"><AdminDevelopmentForm /></RequireSection>} />
+        <Route path="desarrollos/nuevo" element={<RequireSection section="propiedades"><RequireWrite to="/admin/desarrollos"><AdminDevelopmentForm /></RequireWrite></RequireSection>} />
+        <Route path="desarrollos/:id" element={<RequireSection section="propiedades"><ReadOnlyScope><AdminDevelopmentForm /></ReadOnlyScope></RequireSection>} />
         <Route path="propiedades/:id" element={<RequireSection section="propiedades"><AdminPropertyForm /></RequireSection>} />
         <Route path="propiedades/:id/bitacora" element={<RequireSection section="bitacora"><AdminPropertyBitacora /></RequireSection>} />
         <Route
@@ -305,12 +306,14 @@ export default function App() {
           path="naves-industriales/nueva"
           element={
             <RequireSection section="naves_industriales">
-              <AdminPropertyForm
+              <RequireWrite to="/admin/naves-industriales">
+                <AdminPropertyForm
                 fixedType="nave_industrial"
                 listPath="/admin/naves-industriales"
                 newTitleKey="admin.newIndustrialWarehouse"
                 editTitleKey="admin.editIndustrialWarehouse"
               />
+              </RequireWrite>
             </RequireSection>
           }
         />
@@ -327,24 +330,26 @@ export default function App() {
             </RequireSection>
           }
         />
-        <Route path="propiedades/:id/historial" element={<RequireSection section="propiedades"><AdminPropertyHistory /></RequireSection>} />
+        <Route path="propiedades/:id/historial" element={<RequireSection section="propiedades"><HideFromReadOnly><AdminPropertyHistory /></HideFromReadOnly></RequireSection>} />
         <Route
           path="naves-industriales/:id/historial"
           element={
             <RequireSection section="naves_industriales">
-              <AdminPropertyHistory listPath="/admin/naves-industriales" />
+              <HideFromReadOnly>
+                <AdminPropertyHistory listPath="/admin/naves-industriales" />
+              </HideFromReadOnly>
             </RequireSection>
           }
         />
         <Route path="asesores" element={<RequireSection section="asesores"><AdminAdvisors /></RequireSection>} />
-        <Route path="asesores/nuevo" element={<RequireSection section="asesores"><AdminAdvisorForm /></RequireSection>} />
-        <Route path="asesores/:id" element={<RequireSection section="asesores"><AdminAdvisorForm /></RequireSection>} />
+        <Route path="asesores/nuevo" element={<RequireSection section="asesores"><RequireWrite to="/admin/asesores"><AdminAdvisorForm /></RequireWrite></RequireSection>} />
+        <Route path="asesores/:id" element={<RequireSection section="asesores"><ReadOnlyScope><AdminAdvisorForm /></ReadOnlyScope></RequireSection>} />
         <Route path="mi-perfil" element={<AdminMyProfile />} />
         <Route path="mi-dia" element={<AdminMyDay />} />
         <Route path="ayuda" element={<AdminHelp />} />
         <Route path="seguridad" element={<AdminSecurity />} />
         <Route path="errores" element={<RequireSection section="roles"><AdminErrors /></RequireSection>} />
-        <Route path="zonas" element={<RequireSection section="zonas"><AdminZones /></RequireSection>} />
+        <Route path="zonas" element={<RequireSection section="zonas"><ReadOnlyScope><AdminZones /></ReadOnlyScope></RequireSection>} />
         <Route path="clientes" element={<RequireSection section="clientes"><AdminClients /></RequireSection>} />
         <Route path="clientes/nuevo" element={<RequireSection section="clientes"><AdminClientForm /></RequireSection>} />
         <Route path="clientes/:id" element={<RequireSection section="clientes"><AdminClientForm /></RequireSection>} />
@@ -384,15 +389,15 @@ export default function App() {
         <Route path="agenda/:id" element={<RequireSection section="agenda"><AdminAgendaForm /></RequireSection>} />
         <Route path="agenda/:id/expedientes" element={<RequireSection section="agenda"><AdminAgendaExpedientes /></RequireSection>} />
         <Route path="mensajes" element={<RequireSection section="mensajes"><AdminMessages /></RequireSection>} />
-        <Route path="testimonios" element={<RequireSection section="testimonios"><AdminTestimonials /></RequireSection>} />
+        <Route path="testimonios" element={<RequireSection section="testimonios"><ReadOnlyScope><AdminTestimonials /></ReadOnlyScope></RequireSection>} />
         <Route path="reporte-mensual" element={<RequireSection section="reportes"><AdminMonthlyReport /></RequireSection>} />
         <Route path="reportes" element={<RequireSection section="reportes"><AdminSalesReports /></RequireSection>} />
         <Route path="secretaria" element={<RequireSection section="secretaria"><AdminSecretaria /></RequireSection>} />
         <Route path="estadisticas" element={<RequireSection section="prospectos"><AdminFunnel /></RequireSection>} />
         <Route path="alertas" element={<RequireSection section="prospectos"><AdminAlerts /></RequireSection>} />
         <Route path="blog" element={<RequireSection section="blog"><AdminBlog /></RequireSection>} />
-        <Route path="blog/nuevo" element={<RequireSection section="blog"><AdminBlogForm /></RequireSection>} />
-        <Route path="blog/:id" element={<RequireSection section="blog"><AdminBlogForm /></RequireSection>} />
+        <Route path="blog/nuevo" element={<RequireSection section="blog"><RequireWrite to="/admin/blog"><AdminBlogForm /></RequireWrite></RequireSection>} />
+        <Route path="blog/:id" element={<RequireSection section="blog"><ReadOnlyScope><AdminBlogForm /></ReadOnlyScope></RequireSection>} />
         <Route path="prospectos" element={<RequireSection section="prospectos"><AdminProspects /></RequireSection>} />
         <Route path="equipo" element={<RequireSection section="prospectos"><AdminTeamDay /></RequireSection>} />
         <Route path="prospectos/nuevo" element={<RequireSection section="prospectos"><AdminProspectForm /></RequireSection>} />
