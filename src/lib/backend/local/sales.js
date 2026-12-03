@@ -76,6 +76,13 @@ export const salesMethods = {
       .sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
   },
 
+  // 425: todas las ofertas abiertas (de cualquier propiedad).
+  async getOpenOffers() {
+    return readStore(KEYS.propertyOffers, [])
+      .filter((o) => o.status === "abierta")
+      .sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
+  },
+
   async addPropertyOffer(propertyId, fields) {
     const checked = validateOffer(fields);
     if (checked.error) throw new Error(`offer:${checked.error}`);

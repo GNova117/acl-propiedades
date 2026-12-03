@@ -2,10 +2,11 @@ import ResponsiveImg from "../../components/ResponsiveImg";
 import { staleListingDays } from "../../lib/photoFreshness";
 import { advisorNames, advisorSummary } from "../../lib/propertyAdvisorLine";
 import { lazy, Suspense, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { db } from "../../lib/dataStore";
 import { formatMXN, formatArea, propertyTypeLabel, daysSince } from "../../lib/format";
+import { inNegotiation, negotiationByProperty } from "../../lib/negotiation";
 import { downloadFichaTecnicaPdf } from "../../lib/propertyFichaPdf";
 import { exportToCsv } from "../../lib/csvExport";
 import { useAuth } from "../../context/useAuth.js";
@@ -108,7 +109,9 @@ export default function AdminProperties({
   const [search, setSearch] = useState("");
   const [zoneFilter, setZoneFilter] = useState("");
   const [operationFilter, setOperationFilter] = useState("");
-  const [statusFilter, setStatusFilter] = useState("");
+  const [urlParams] = useSearchParams();
+  // 425: Mi día enlaza aquí con ?estatus=negociacion (o cualquier estatus válido).
+  const [statusFilter, setStatusFilter] = useState(() => (["disponible", "apartada", "vendida", "rentada", "negociacion"].includes(urlParams.get("estatus")) ? urlParams.get("estatus") : ""));
   const [minPrice, setMinPrice] = useState("");
   const [maxPrice, setMaxPrice] = useState("");
   const [selected, setSelected] = useState(() => new Set());
@@ -130,6 +133,7 @@ export default function AdminProperties({
   const advisorsQ = useQuery(queries.advisors);
   const prospectsQ = useQuery(queries.prospects, { enabled: hasSection("prospectos") });
   const contractsQ = useQuery(queries.propertyContracts);
+  const openOffersQ = useQuery(queries.openOffers); // 425
   // «Sin movimiento» solo se calcula con TODOS los datos (la oficina con esos apartados): un asesor solo ve lo suyo y
   // una propiedad parecería estancada sin estarlo.
   const canJudgeStalled = advisorId == null && hasSection("prospectos") && hasSection("agenda") && hasSection("visitas");
@@ -146,7 +150,10 @@ export default function AdminProperties({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [propertiesQ.data, fixedType]);
   // Tras cambiar una propiedad se vuelve a pedir la lista de propiedades.
-  const load = () => propertiesQ.reload().catch(() => {});
+  const load = () => {
+    openOffersQ.reload().catch(() => {});
+    return propertiesQ.reload().catch(() => {});
+  };
 
   // A qué prospectos abiertos les encaja cada propiedad disponible.
   const prospectsByProperty = useMemo(() => new Map(properties.map((p) => [p.id, matchingProspects(p, prospects)])), [properties, prospects]);
@@ -158,6 +165,7 @@ export default function AdminProperties({
   );
 
   // Qué tan completa está cada ficha y qué le falta (lib/propertyCompleteness.js).
+  const negotiation = useMemo(() => negotiationByProperty(openOffersQ.data ?? NONE), [openOffersQ.data]); // 425
   const contracts = useMemo(() => new Map((contractsQ.data ?? NONE).map((c) => [c.property_id, c])), [contractsQ.data]);
   const activityIndex = useMemo(
     () => (canJudgeStalled ? buildActivityIndex({ visits: visitsQ.data ?? NONE, citas: citasQ.data ?? NONE, prospects }) : null),
@@ -178,13 +186,13 @@ export default function AdminProperties({
       if (term && !p.title?.toLowerCase().includes(term) && !p.code?.toLowerCase().includes(term) && !p.address?.toLowerCase().includes(term)) return false;
       if (zoneFilter && p.zone !== zoneFilter) return false;
       if (operationFilter && p.operation_type !== operationFilter) return false;
-      if (statusFilter && p.status !== statusFilter) return false;
+      if (statusFilter === "negociacion" ? !inNegotiation(p, negotiation) : statusFilter && p.status !== statusFilter) return false;
       if (minPrice && Number(p.price) < Number(minPrice)) return false;
       if (maxPrice && Number(p.price) > Number(maxPrice)) return false;
       return true;
     });
     return sortRows(matching, sort, SORT_BY);
-  }, [properties, completeness, onlyIncomplete, onlyMine, advisorId, stallDays, stalled, search, zoneFilter, operationFilter, statusFilter, minPrice, maxPrice, sort]);
+  }, [properties, completeness, onlyIncomplete, onlyMine, advisorId, stallDays, stalled, search, zoneFilter, operationFilter, statusFilter, negotiation, minPrice, maxPrice, sort]);
 
   // 454: «eliminar» manda a la papelera (se puede restaurar); el borrado para siempre vive en la papelera.
   const handleDelete = async (id) => {
@@ -431,6 +439,7 @@ export default function AdminProperties({
             <option value="apartada">{t("propertyStatus.apartada")}</option>
             <option value="vendida">{t("propertyStatus.vendida")}</option>
             <option value="rentada">{t("propertyStatus.rentada")}</option>
+            <option value="negociacion">{t("negotiation.filter")}</option>
           </select>
         </div>
         <div className="form-field">
@@ -598,6 +607,14 @@ export default function AdminProperties({
                       {property.title}
                       {property.featured_at && <span className="badge badge-available property-featured-badge">{t("propertyTrash.pinned")}</span>}
                       {property.archived_at && <span className="badge badge-sold property-archived-badge">{t("propertyTrash.archived")}</span>}
+                      {inNegotiation(property, negotiation) && (() => {
+                        const n = negotiation.get(property.id);
+                        return (
+                          <span className={`badge ${n.stale ? "badge-sold" : "badge-reserved"} property-negotiation-badge`} data-testid="negotiation-badge" title={n.best ? t("negotiation.best", { amount: formatMXN(n.best.amount), who: n.best.buyer_name }) : undefined}>
+                            {t("negotiation.badge", { count: n.count })}{n.stale ? ` · ${t("negotiation.stale", { count: n.daysIdle })}` : ""}
+                          </span>
+                        );
+                      })()}
                       {(property.advisor_ids || []).length === 0 && <span className="badge badge-reserved property-no-advisor">{t("properties.noAdvisor")}</span>}
                       {(() => {
                         const who = advisorSummary(advisorNames(property.advisor_ids, advisors), (n) => t("properties.andMoreAdvisors", { count: n }));

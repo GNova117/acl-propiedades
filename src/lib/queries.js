@@ -22,6 +22,7 @@ export const queries = {
   citas: { key: "agenda-citas", fetch: () => db.getAgendaCitas() },
   // Contratos de intermediación con su vencimiento y comisiones por asesor (RLS decide qué ve cada quien).
   propertyContracts: { key: "property-contracts", fetch: orEmpty(() => db.getPropertyContracts()) },
+  openOffers: { key: "open-offers", fetch: orEmpty(() => db.getOpenOffers()) }, // 425: ofertas abiertas = «en negociación»
   teamLeaderboard: { key: "team-leaderboard", fetch: orEmpty(() => db.getTeamLeaderboard()) },
   commissions: { key: "commissions", fetch: orEmpty(() => db.getCommissions()) },
   zones: { key: "zones", fetch: orEmpty(() => db.getZones()) },

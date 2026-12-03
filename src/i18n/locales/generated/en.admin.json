@@ -2467,5 +2467,19 @@
    "dia-de-muertos": "Day of the Dead",
    "navidad": "Christmas"
   }
+ },
+ "negotiation": {
+  "filter": "In negotiation (open offers)",
+  "badge_one": "In negotiation · {{count}} offer",
+  "badge_other": "In negotiation · {{count}} offers",
+  "stale_one": "{{count}} day idle",
+  "stale_other": "{{count}} days idle",
+  "best": "best: {{amount}} ({{who}})",
+  "title": "In negotiation",
+  "hint": "Properties with open offers, those idle for a week or more first: call the client or the owner.",
+  "offers_one": "{{count}} open offer",
+  "offers_other": "{{count}} open offers",
+  "active": "Up to date",
+  "openList": "View in Properties"
  }
 }

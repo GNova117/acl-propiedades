@@ -436,3 +436,30 @@ Todo es opcional: lo que se deja vacío no se muestra. Las propiedades existente
 
 - SQL: `36_renombrar_zona.sql` (permisos, nombre repetido sin efecto, nombre vacío o inexistente, y que todo se mueva y nada más). Unitaria: `localBackendRenombrarZona`. e2e: `e2e/grupo-c-renombrar-zona.spec.js` (escritorio y móvil).
 
+## Tanda 16 · «En negociación» a partir de las ofertas abiertas (sin SQL)
+
+### Despliegue
+
+Solo publicar el sitio: no hay migración ni función que redesplegar. Usa las ofertas que el equipo ya captura (botón «Ofertas» de cada propiedad).
+
+### Hecho
+
+| # | Qué cambió |
+|---|---|
+| 425 | **«En negociación»**: una propiedad con una o más ofertas **abiertas** (aún sin aceptar, rechazar ni retirar) se marca en Propiedades con «En negociación · N ofertas» (al pasar el cursor, la mejor oferta); si lleva **7 días o más** sin movimiento, la insignia se pone en rojo con «N días sin movimiento». Hay un nuevo filtro de estatus **«En negociación (con ofertas abiertas)»**, y **Mi día** trae el panel «En negociación» con las estancadas primero, la mejor oferta y un enlace directo al filtro (`/admin/propiedades?estatus=negociacion`). Cada asesor ve las suyas; la oficina todas. |
+
+### Decisiones
+
+- **No es un estatus nuevo**: se calcula de las ofertas. Así no se toca la lógica de estatus (21 archivos: sitio público, alertas, sitemap, reporte semanal, apartados) y el **público no cambia**: sigue viendo la propiedad como disponible o apartada, con sus visitas y alertas. Evita además tener que acordarse de «marcar» y «desmarcar» una propiedad aparte de sus ofertas.
+- «Mejor oferta» = la más alta de un cliente; si solo hay contraofertas del propietario, la más baja de ellas (lo que pide).
+- Solo cuenta una propiedad que sigue en el mercado (disponible o apartada): una oferta que quedó abierta en una propiedad ya vendida o rentada es un cabo suelto, no una negociación.
+
+### Pendiente
+
+- Que aceptar una oferta proponga apartar la propiedad (hoy son pasos separados).
+- Ofrecer en el sitio público una insignia «con interés» (no se hizo a propósito).
+
+### Pruebas
+
+- Unitarias: `negotiation`. e2e: `e2e/grupo-c-negociacion.spec.js` (escritorio y móvil).
+

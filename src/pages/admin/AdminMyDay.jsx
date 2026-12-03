@@ -20,6 +20,7 @@ import MonthGoals from "../../components/MonthGoals";
 import DayRouteCard from "../../components/DayRouteCard";
 import NewMatchesPanel from "../../components/NewMatchesPanel";
 import HoldsDuePanel from "../../components/HoldsDuePanel";
+import NegotiationPanel from "../../components/NegotiationPanel";
 import ContractsDuePanel from "../../components/ContractsDuePanel";
 import ClientFollowupsPanel from "../../components/ClientFollowupsPanel";
 import MyCommissionsPanel from "../../components/MyCommissionsPanel";
@@ -417,6 +418,7 @@ export default function AdminMyDay() {
         </p>
       )}
       {canProspects && <NewMatchesPanel prospects={prospects} properties={properties} scope={advisorId} />}
+      {hasSection("propiedades") && <NegotiationPanel advisorId={advisorId} />}
       {hasSection("propiedades") && <HoldsDuePanel advisorId={advisorId} propertyTitle={propertyTitle} />}
       {hasSection("propiedades") && <ContractsDuePanel propertyTitle={propertyTitle} />}
       {hasSection("clientes") && <ClientFollowupsPanel />}

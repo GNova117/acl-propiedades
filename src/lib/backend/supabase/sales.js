@@ -72,6 +72,16 @@ export const salesMethods = {
     return data || [];
   },
 
+  // 425: todas las ofertas abiertas (de cualquier propiedad), para saber cuáles están «en negociación». Sin la tabla, ninguna.
+  async getOpenOffers() {
+    const { data, error } = await supabase.from("property_offers").select("*").eq("status", "abierta").order("created_at", { ascending: false });
+    if (error) {
+      if (isMissingTable(error)) return [];
+      throw error;
+    }
+    return data || [];
+  },
+
   async addPropertyOffer(propertyId, fields) {
     const checked = validateOffer(fields);
     if (checked.error) throw new Error(`offer:${checked.error}`);

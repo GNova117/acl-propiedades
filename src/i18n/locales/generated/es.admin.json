@@ -2467,5 +2467,19 @@
    "dia-de-muertos": "Día de Muertos",
    "navidad": "Navidad"
   }
+ },
+ "negotiation": {
+  "filter": "En negociación (con ofertas abiertas)",
+  "badge_one": "En negociación · {{count}} oferta",
+  "badge_other": "En negociación · {{count}} ofertas",
+  "stale_one": "{{count}} día sin movimiento",
+  "stale_other": "{{count}} días sin movimiento",
+  "best": "mejor: {{amount}} ({{who}})",
+  "title": "En negociación",
+  "hint": "Propiedades con ofertas abiertas, primero las que llevan una semana o más sin movimiento: llama al cliente o al propietario.",
+  "offers_one": "{{count}} oferta abierta",
+  "offers_other": "{{count}} ofertas abiertas",
+  "active": "Al día",
+  "openList": "Ver en Propiedades"
  }
 }
