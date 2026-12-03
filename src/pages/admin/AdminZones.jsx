@@ -255,7 +255,7 @@ export default function AdminZones() {
         </p>
       )}
 
-      <form className="card admin-form" onSubmit={handleAdd} style={{ maxWidth: 480, marginBottom: "1.5rem" }}>
+      <form data-write-only className="card admin-form" onSubmit={handleAdd} style={{ maxWidth: 480, marginBottom: "1.5rem" }}>
         <h2 className="profiling-section-title">{t("admin.newZone")}</h2>
         <div className="form-row">
           <div className="form-field">
@@ -383,7 +383,7 @@ export default function AdminZones() {
         <h1>{t("admin.propertyTypes")}</h1>
       </div>
 
-      <form className="card admin-form" onSubmit={handleAddType} style={{ maxWidth: 480, marginBottom: "1.5rem" }}>
+      <form data-write-only className="card admin-form" onSubmit={handleAddType} style={{ maxWidth: 480, marginBottom: "1.5rem" }}>
         <h2 className="profiling-section-title">{t("admin.newPropertyType")}</h2>
         <div className="form-field">
           <label htmlFor="type-new-name">{t("propertyTypesModule.name")}</label>
@@ -451,7 +451,7 @@ export default function AdminZones() {
         <h1>{t("admin.amenities")}</h1>
       </div>
 
-      <form className="card admin-form" onSubmit={handleAddAmenity} style={{ maxWidth: 480, marginBottom: "1.5rem" }}>
+      <form data-write-only className="card admin-form" onSubmit={handleAddAmenity} style={{ maxWidth: 480, marginBottom: "1.5rem" }}>
         <h2 className="profiling-section-title">{t("admin.newAmenity")}</h2>
         <div className="form-field">
           <label htmlFor="amenity-new-name">{t("properties.amenities")}</label>

@@ -87,14 +87,14 @@ export default function OpenHousesPanel({ propertyId }) {
                   {openHouseInProgress(oh, now) && <span className="badge badge-available open-houses__now">{t("openHouses.now")}</span>}
                   {oh.notes && <p className="form-hint">{oh.notes}</p>}
                 </div>
-                <button type="button" className="btn btn-outline" onClick={() => remove(oh.id)}>{t("common.delete")}</button>
+                <button type="button" className="btn btn-outline" data-write-only onClick={() => remove(oh.id)}>{t("common.delete")}</button>
               </li>
             );
           })}
         </ul>
       )}
 
-      <form className="open-houses__form" onSubmit={add} noValidate>
+      <form data-write-only className="open-houses__form" onSubmit={add} noValidate>
         <div className="form-row">
           <div className="form-field">
             <label htmlFor="oh-start">{t("openHousesAdmin.start")}</label>

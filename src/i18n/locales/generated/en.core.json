@@ -1069,6 +1069,7 @@
   "demoModeTitle": "Demo mode (Supabase not configured)",
   "demoModeBody": "No Supabase credentials were detected. Data is stored locally in this browser for demo purposes.",
   "demoCredentials": "Demo user: {{email}} / Password: {{password}}",
+  "demoVisitorCredentials": "Read-only demo user (Visitor): {{email}} / Password: {{password}}",
   "clients": "Clients",
   "newClient": "New client",
   "editClient": "Edit client",
@@ -1095,6 +1096,10 @@
   "blog": "Blog",
   "showPassword": "Show",
   "hidePassword": "Hide"
+ },
+ "readOnly": {
+  "banner": "Visitor mode: you can view the panel but not change anything.",
+  "view": "View"
  },
  "accessControl": {
   "restricted": "You don't have access to this section."

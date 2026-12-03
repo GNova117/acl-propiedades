@@ -50,7 +50,7 @@ const isInside = (pathname, to) => pathname === to || pathname.startsWith(`${to}
 
 export default function AdminLayout() {
   const { t } = useTranslation();
-  const { logout, hasSection, advisorId, session, role } = useAuth();
+  const { logout, hasSection, advisorId, session, role, readOnly } = useAuth();
   const navigate = useNavigate();
   const { pathname } = useLocation();
 
@@ -296,7 +296,7 @@ export default function AdminLayout() {
   };
 
   return (
-    <div className={`admin-layout${compact ? " is-compact" : ""}`}>
+    <div className={`admin-layout${compact ? " is-compact" : ""}${readOnly ? " is-readonly" : ""}`}>
       <aside id="admin-sidebar" className={`admin-layout__sidebar${menuOpen ? " is-open" : ""}`}>
         <NavLink to="/" className="admin-layout__logo">
           <Logo variant="white" size="sm" />
@@ -346,7 +346,7 @@ export default function AdminLayout() {
           <span aria-hidden="true">{compact ? "»" : "«"}</span>
           <span className="admin-layout__nav-label">{compact ? t("adminNav.expand") : t("adminNav.compact")}</span>
         </button>
-        <ReportProblem compact={compact} />
+        {!readOnly && <ReportProblem compact={compact} />}
         {email && (
           <p className="admin-layout__user" title={t("adminNav.signedInAs", { email })}>
             <span className="admin-layout__user-email">{email}</span>
@@ -376,14 +376,20 @@ export default function AdminLayout() {
           <AdminGlobalSearch />
           <div className="admin-layout__topbar-actions">
             <AdminSectionSearch />
-            <NotificationBell />
+            {!readOnly && <NotificationBell />}
             <InstallAppButton />
             <ThemeToggle />
             <LanguageToggle />
           </div>
         </header>
-        <main className="admin-layout__content" ref={contentRef}>
+        {/* Con todo desactivado (rol de visita) no queda nada enfocable dentro: el área se enfoca para poder desplazarla con el teclado. */}
+        <main className="admin-layout__content" ref={contentRef} tabIndex={readOnly ? 0 : undefined}>
           <OfflineBanner />
+          {readOnly && (
+            <p className="readonly-banner" role="status">
+              {t("readOnly.banner")}
+            </p>
+          )}
           <TourBanner />
           <MfaNudge />
           {/* 336: pantallas internas (editar, ficha, bitácora…): migas con «Volver» a la lista, igual en todas. */}
@@ -420,7 +426,7 @@ export default function AdminLayout() {
           {newMessagesCount + unreadNews > 0 && <span className="admin-layout__nav-badge admin-tabbar__badge">{newMessagesCount + unreadNews}</span>}
         </button>
       </nav>
-      <QuickCapture />
+      {!readOnly && <QuickCapture />}
     </div>
   );
 }

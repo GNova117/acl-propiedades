@@ -64,7 +64,7 @@ export default function RemodelShareLinks({ projectId, projectName, entries, cli
             {REMODEL_LINK_DAY_OPTIONS.map((d) => <option key={d} value={d}>{t("remodelShare.days", { count: d })}</option>)}
           </select>
         </div>
-        <button type="button" className="btn btn-primary" onClick={create} disabled={busy}>{t("remodelShare.create")}</button>
+        <button type="button" className="btn btn-primary" data-write-only onClick={create} disabled={busy}>{t("remodelShare.create")}</button>
       </div>
 
       {links.length === 0 ? (
@@ -86,7 +86,7 @@ export default function RemodelShareLinks({ projectId, projectName, entries, cli
                     <CopyVisitLinkButton link={url} />
                     {digits && <a className="btn btn-outline btn-sm" href={`https://wa.me/${digits}?text=${encodeURIComponent(message)}`} target="_blank" rel="noopener noreferrer">{t("remodelShare.sendWhatsapp")}</a>}
                     <a className="btn btn-outline btn-sm" href={remodelSharePath(link.token)} target="_blank" rel="noopener noreferrer">{t("remodelShare.preview")}</a>
-                    <button type="button" className="btn btn-outline btn-sm" onClick={() => revoke(link.token)}>{t("remodelShare.revoke")}</button>
+                    <button type="button" className="btn btn-outline btn-sm" data-write-only onClick={() => revoke(link.token)}>{t("remodelShare.revoke")}</button>
                   </div>
                 )}
               </li>

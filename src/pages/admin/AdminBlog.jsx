@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { useAuth } from "../../context/useAuth.js";
 import { db } from "../../lib/dataStore";
 import "./admin.css";
 import LoadingState from "../../components/LoadingState";
@@ -11,6 +12,7 @@ import { isScheduled } from "../../lib/blogPosts";
 const formatDate = (iso, locale) => new Date(iso).toLocaleDateString(locale === "en" ? "en-US" : "es-MX", { dateStyle: "long" });
 
 export default function AdminBlog() {
+  const { readOnly } = useAuth();
   const { t, i18n } = useTranslation();
   const [posts, setPosts] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -44,7 +46,7 @@ export default function AdminBlog() {
       <div className="admin-header">
         <h1>{t("blog.admin.title")}</h1>
         <div className="admin-header__actions">
-          <Link to="/admin/blog/nuevo" className="btn btn-primary">
+          <Link to="/admin/blog/nuevo" className="btn btn-primary" data-write-only>
             {t("blog.admin.new")}
           </Link>
         </div>
@@ -74,7 +76,7 @@ export default function AdminBlog() {
               </p>
               <div className="admin-zone-card__row">
                 <Link to={`/admin/blog/${post.id}`} className="btn btn-outline btn-sm">
-                  {t("common.edit")}
+                  {readOnly ? t("readOnly.view") : t("common.edit")}
                 </Link>
                 <button
                   type="button"

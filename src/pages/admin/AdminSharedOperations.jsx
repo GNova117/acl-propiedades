@@ -79,7 +79,7 @@ export default function AdminSharedOperations() {
       <div className="admin-header">
         <h1>{t("sharedOps.title")}</h1>
         <div className="admin-header__actions">
-          <button type="button" className="btn btn-primary" onClick={() => open(null)}>{t("sharedOps.add")}</button>
+          <button type="button" className="btn btn-primary" data-write-only onClick={() => open(null)}>{t("sharedOps.add")}</button>
         </div>
       </div>
       <p className="form-hint">{t("sharedOps.hint")}</p>
@@ -206,10 +206,10 @@ export default function AdminSharedOperations() {
                 </div>
                 <div className="shared-ops__actions">
                   {nextStatuses(op.status).map((s) => (
-                    <button key={s} type="button" className="btn btn-outline btn-sm" onClick={() => move(op, s)}>{t(`sharedOps.moveTo.${s}`)}</button>
+                    <button key={s} type="button" className="btn btn-outline btn-sm" data-write-only onClick={() => move(op, s)}>{t(`sharedOps.moveTo.${s}`)}</button>
                   ))}
-                  <button type="button" className="btn btn-outline btn-sm" onClick={() => open(op)}>{t("common.edit")}</button>
-                  <button type="button" className="btn btn-outline btn-sm" onClick={() => remove(op)}>{t("common.delete")}</button>
+                  <button type="button" className="btn btn-outline btn-sm" data-write-only onClick={() => open(op)}>{t("common.edit")}</button>
+                  <button type="button" className="btn btn-outline btn-sm" data-write-only onClick={() => remove(op)}>{t("common.delete")}</button>
                 </div>
               </li>
             );

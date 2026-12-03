@@ -10,7 +10,7 @@ const arg = (name) => {
   const i = process.argv.indexOf(name);
   return i === -1 ? undefined : process.argv[i + 1];
 };
-const from = Number(arg("--from") || "118");
+const from = Number(arg("--from") || "120");
 const out = new URL(`../supabase/pendiente-de-aplicar-${String(from).padStart(4, "0")}-en-adelante.sql`, import.meta.url);
 
 const files = readdirSync(DIR)

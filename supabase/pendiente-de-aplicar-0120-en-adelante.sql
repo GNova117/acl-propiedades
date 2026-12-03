@@ -1,5 +1,5 @@
 -- ─────────────────────────────────────────────
--- SQL PENDIENTE DE APLICAR en Supabase — migraciones 0118 a 0151 (34 archivos), todo junto.
+-- SQL PENDIENTE DE APLICAR en Supabase — migraciones 0120 a 0154 (35 archivos), todo junto.
 -- Pégalo COMPLETO en el SQL Editor y ejecútalo UNA vez. Cada bloque es re-ejecutable y van en orden: lo que ya exista se respeta.
 -- Al final anota las migraciones como aplicadas y devuelve la cuenta. Se genera con `npm run sql:pendiente`; no lo edites a mano.
 -- ─────────────────────────────────────────────
@@ -214,7 +214,7 @@ for each row execute function properties_split_location();
 -- · signing_info, portal_token_status y client_intake_status ahora también regresan `expires_at` (el resto de lo que devolvían
 --   queda igual), para que la página pública diga «Este enlace vence el …». La selección ya lo mostraba. client_intake_status
 --   además trae `advisor` (nombre, foto y teléfono/WhatsApp del asesor que mandó el enlace): la página de registro lo leía directo
---   de la tabla de asesores, que desde la migración 0118 ya no entrega esas columnas al público.
+--   de la tabla de asesores, que desde la migración 0120 ya no entrega esas columnas al público.
 -- · El enlace del informe de visitas (/informe/<token>) no vencía nunca y solo se podía regenerar o desactivar a mano. Ahora
 --   `property_report_links.expires_at` (180 días desde que se crea o se regenera; los que ya existen cuentan desde hoy) y
 --   visit_report_by_token no responde con uno vencido. El informe además trae `link_expires_at` para mostrarlo.
@@ -342,7 +342,7 @@ begin
   return jsonb_build_object(
     'status', 'activo', 'type', l.type, 'advisor_id', l.advisor_id, 'expires_at', l.expires_at,
     -- El contacto del asesor que mandó el enlace (para «avísale por WhatsApp» al terminar): quien tiene el enlace lo recibe aquí,
-    -- porque el público ya no puede leer el teléfono directo de la tabla de asesores (migración 0118).
+    -- porque el público ya no puede leer el teléfono directo de la tabla de asesores (migración 0120).
     'advisor', (select to_jsonb(x) from (select a.id, a.name, a.photo_url, a.phone, a.whatsapp from advisors a where a.id = l.advisor_id and a.active = true) x));
 end;
 $$;
@@ -533,7 +533,7 @@ $$;
 revoke all on function papeleria_resumen() from public, anon;
 grant execute on function papeleria_resumen() to authenticated;
 
--- Corrida mensual (día 1, 09:00 UTC). El secreto es el de SU función (migración 0122).
+-- Corrida mensual (día 1, 09:00 UTC). El secreto es el de SU función (migración 0124).
 select cron.schedule(
   'depurar-papeleria',
   '0 9 1 * *',
@@ -663,7 +663,7 @@ grant execute on function public_type_counts() to anon, authenticated;
 --   apartados, citas, visitas y clientes. Con `registrar = true` deja constancia (sin guardar el dato en claro).
 -- · arco_cancelar(consulta, confirmar): CANCELACIÓN. Borra mensajes, prospectos (con sus etapas y contactos) y alertas; en citas,
 --   visitas y apartados deja el registro pero quita nombre, teléfono y correo. NO toca a los CLIENTES: sus documentos se conservan
---   3 años por obligación (ver 0123) y se avisan como «retenidos». También quita el nombre del registro de actividad.
+--   3 años por obligación (ver 0125) y se avisan como «retenidos». También quita el nombre del registro de actividad.
 -- · arco_requests: constancia de cada solicitud atendida (qué tipo, cuándo, quién y cuántos registros), con la identificación
 --   guardada solo como huella SHA-256. Rectificación y Oposición se atienden con las pantallas normales (editar / quitar la alerta).
 -- (bloque re-ejecutable: puede copiarse y pegarse solo en el SQL Editor)
@@ -1137,7 +1137,7 @@ $function$;
 -- ARRANCAN COMO SIMULACRO: cuentan y registran lo que borrarían, sin borrar. Se activan una por una desde la tarjeta «Depuración de
 -- datos» de Roles y accesos (o con datos_activar) cuando se revisó el simulacro.
 -- Al borrar se quita también el nombre del registro de actividad (audit_log). Las citas y visitas conservan su historial: para quitar
--- los datos de una persona concreta está la herramienta de Derechos ARCO (0125).
+-- los datos de una persona concreta está la herramienta de Derechos ARCO (0127).
 -- (bloque re-ejecutable: puede copiarse y pegarse solo en el SQL Editor)
 -- ─────────────────────────────────────────────
 
@@ -1416,7 +1416,7 @@ grant execute on function record_property_view(uuid, uuid, int) to anon, authent
 -- ─────────────────────────────────────────────
 -- Índices para lo que más se consulta (2026-11-26)
 -- · properties: el listado público filtra por activa + estatus y ordena por fecha o precio; el panel ordena por fecha.
--- · contact_messages y prospectos: las listas del panel ordenan por fecha de creación (y las limpiezas diarias de 0127 las recorren).
+-- · contact_messages y prospectos: las listas del panel ordenan por fecha de creación (y las limpiezas diarias de 0129 las recorren).
 -- · prospectos(phone): detección de duplicados y búsqueda por teléfono.
 -- Son solo índices (no cambian datos); `if not exists` los hace re-ejecutables.
 -- (bloque re-ejecutable: puede copiarse y pegarse solo en el SQL Editor)
@@ -1509,7 +1509,7 @@ alter table properties add column if not exists price_per_m2 numeric
 create index if not exists idx_properties_price_per_m2 on properties (price_per_m2) where active;
 create index if not exists idx_properties_gated on properties (gated_community) where gated_community and active;
 
--- Una columna calculada todavía no trae su valor nuevo dentro de un disparador BEFORE: sin esto, `properties_touch_updated_at` (0130)
+-- Una columna calculada todavía no trae su valor nuevo dentro de un disparador BEFORE: sin esto, `properties_touch_updated_at` (0132)
 -- vería «cambió» en cada UPDATE aunque nada hubiera cambiado. `price_per_m2` sale de otras columnas, así que no cuenta como cambio propio.
 create or replace function properties_touch_updated_at()
 returns trigger
@@ -2542,45 +2542,117 @@ create policy "Rol con apartado remodelaciones maneja enlaces de avance" on remo
 
 grant select, insert, update, delete on remodel_share_links to authenticated;
 
+-- ─────────────────────────────────────────────
+-- Rol de solo lectura en las tablas nuevas (2026-12-03)
+--
+-- Las migraciones 0118 y 0119 (rol de visita de solo lectura) pusieron una política restrictiva de insert/update/delete en
+-- TODAS las tablas que existían entonces. Las tablas que se crearon después (de la 0120 a la 0153) no la tienen, y la prueba
+-- 09 exige que ninguna se quede sin ella. Este bloque las suma: es el mismo ciclo de 0118, así que también cubre cualquier
+-- tabla que falte y no toca las que ya la tienen.
+--
+-- Igual con las funciones `security definer` que escriben (no pasan por RLS): las que se crearon después de la 0119 reciben el
+-- mismo candado «if is_read_only_admin() then raise exception…» como primera instrucción (ver 0119). `arco_buscar` solo lo
+-- aplica cuando va a registrar la consulta (la búsqueda sola es lectura).
+-- (bloque re-ejecutable: «drop policy if exists» y luego «create policy»)
+-- ─────────────────────────────────────────────
+
+do $$
+declare
+  t record;
+begin
+  for t in
+    select c.relname as name
+    from pg_class c
+    join pg_namespace n on n.oid = c.relnamespace
+    where n.nspname = 'public' and c.relkind in ('r', 'p') and not c.relispartition
+      and (
+        select count(*) from pg_policies p
+        where p.schemaname = 'public' and p.tablename = c.relname and p.permissive = 'RESTRICTIVE'
+          and p.policyname in ('Solo lectura: no inserta', 'Solo lectura: no modifica', 'Solo lectura: no borra')
+      ) <> 3
+  loop
+    execute format('drop policy if exists "Solo lectura: no inserta" on public.%I', t.name);
+    execute format('create policy "Solo lectura: no inserta" on public.%I as restrictive for insert to authenticated with check (not (select is_read_only_admin()))', t.name);
+
+    execute format('drop policy if exists "Solo lectura: no modifica" on public.%I', t.name);
+    execute format('create policy "Solo lectura: no modifica" on public.%I as restrictive for update to authenticated using (not (select is_read_only_admin())) with check (not (select is_read_only_admin()))', t.name);
+
+    execute format('drop policy if exists "Solo lectura: no borra" on public.%I', t.name);
+    execute format('create policy "Solo lectura: no borra" on public.%I as restrictive for delete to authenticated using (not (select is_read_only_admin()))', t.name);
+  end loop;
+end $$;
+
+do $$
+declare
+  fn record;
+  def text;
+begin
+  for fn in
+    select * from (values
+      ('arco_buscar', 'p_registrar'),
+      ('arco_cancelar', null),
+      ('datos_activar', null),
+      ('rename_zone', null)
+    ) as v(name, only_when)
+  loop
+    select pg_get_functiondef(p.oid) into def
+    from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+    where n.nspname = 'public' and p.proname = fn.name;
+    assert def is not null, 'no existe la función ' || fn.name;
+
+    if def !~ 'is_read_only_admin' then
+      def := regexp_replace(
+        def,
+        E'\n[ \t]*begin[ \t]*\r?\n',
+        E'\nbegin\n  if ' || coalesce(fn.only_when || ' and ', '') || E'is_read_only_admin() then raise exception \'Tu rol es de solo lectura\' using errcode = \'42501\'; end if;\n',
+        'i'
+      );
+      assert def ~ 'is_read_only_admin', 'no se pudo poner el candado de solo lectura en ' || fn.name;
+      execute def;
+    end if;
+  end loop;
+end $$;
+
 -- ── Anotar como aplicadas (para llevar la cuenta con `npm run db:migrate`) ──
 create schema if not exists supabase_migrations;
 create table if not exists supabase_migrations.schema_migrations (version text primary key, statements text[], name text);
 insert into supabase_migrations.schema_migrations (version, name) values
-  ('0118', 'seguridad_lectura_publica_correo_del_staff_y_limites_por_ip'),
-  ('0119', 'plantilla_membretada_solo_para_roles_con_acceso'),
-  ('0120', 'ubicacion_aproximada_por_propiedad_coordenadas_exactas_solo_para_el_'),
-  ('0121', 'enlaces_con_token_vigencia_visible_y_el_informe_del_vendedor_'),
-  ('0122', 'un_secreto_distinto_por_funcion_programada_derivado_del_maestro'),
-  ('0123', 'papeleria_de_clientes_se_conserva_3_anos_y_despues_se_depura'),
-  ('0124', 'vistas_por_ip_limites_de_mensajes_novedades_sin_llave_maestra_y_conteo_sin_vendidas'),
-  ('0125', 'derechos_arco_consultar_y_borrar_los_datos_de_una_persona'),
-  ('0126', 'estatus_rentada_para_propiedades_en_renta'),
-  ('0127', 'depuracion_de_chats_mensajes_prospectos_y_contratos'),
-  ('0128', 'las_vistas_de_una_ficha_no_cuentan_al_equipo_ni_a_los_robots'),
-  ('0129', 'indices_para_lo_que_mas_se_consulta'),
-  ('0130', 'updated_at_de_propiedades_lo_pone_la_base'),
-  ('0131', 'mas_datos_en_la_propiedad_terreno_y_construccion_mantenimien'),
-  ('0132', 'propiedades_destacar_a_mano_papelera_archivar_vendidas_propi'),
-  ('0133', 'conteo_de_propiedades_por_zona_y_nombres_en_ingles_de_amenid'),
-  ('0134', 'fotos_con_descripcion_y_espacio_y_tipo_de_cita_en_la_agenda'),
-  ('0135', 'blog_categoria_etiquetas_autor_seo_version_en_ingles_y_publi'),
-  ('0136', 'testimonios_con_foto_video_fecha_origen_y_propiedad'),
-  ('0137', 'clientes_con_etiquetas_y_fecha_de_compra'),
-  ('0138', 'prospectos_con_tipo_de_credito_monto_preaprobado_urgencia_y'),
-  ('0139', 'mensajes_con_spam_y_bloqueo_plantillas_editables_y_novedades'),
-  ('0140', 'ventas_con_fuente_y_precio_de_cierre'),
-  ('0141', 'firmas_con_visto_abierto_y_recordatorios'),
-  ('0142', 'citas_en_serie_y_no_avisar_la_baja_de_precio'),
-  ('0143', 'ajustes_del_sitio_con_interruptor_de_temporada'),
-  ('0144', 'avisame_si_se_libera_una_propiedad_apartada'),
-  ('0145', 'ciudades_del_sitio_editables'),
-  ('0146', 'renombrar_una_zona_de_una_sola_vez'),
-  ('0147', 'historial_de_precios_de_materiales'),
-  ('0148', 'casas_abiertas'),
-  ('0149', 'preferencias_de_avisos_por_usuario'),
-  ('0150', 'operaciones_compartidas_con_otras_inmobiliarias'),
-  ('0151', 'enlace_de_avance_de_obra_para_el_cliente')
+  ('0120', 'seguridad_lectura_publica_correo_del_staff_y_limites_por_ip'),
+  ('0121', 'plantilla_membretada_solo_para_roles_con_acceso'),
+  ('0122', 'ubicacion_aproximada_por_propiedad_coordenadas_exactas_solo_para_el_'),
+  ('0123', 'enlaces_con_token_vigencia_visible_y_el_informe_del_vendedor_'),
+  ('0124', 'un_secreto_distinto_por_funcion_programada_derivado_del_maestro'),
+  ('0125', 'papeleria_de_clientes_se_conserva_3_anos_y_despues_se_depura'),
+  ('0126', 'vistas_por_ip_limites_de_mensajes_novedades_sin_llave_maestra_y_conteo_sin_vendidas'),
+  ('0127', 'derechos_arco_consultar_y_borrar_los_datos_de_una_persona'),
+  ('0128', 'estatus_rentada_para_propiedades_en_renta'),
+  ('0129', 'depuracion_de_chats_mensajes_prospectos_y_contratos'),
+  ('0130', 'las_vistas_de_una_ficha_no_cuentan_al_equipo_ni_a_los_robots'),
+  ('0131', 'indices_para_lo_que_mas_se_consulta'),
+  ('0132', 'updated_at_de_propiedades_lo_pone_la_base'),
+  ('0133', 'mas_datos_en_la_propiedad_terreno_y_construccion_mantenimien'),
+  ('0134', 'propiedades_destacar_a_mano_papelera_archivar_vendidas_propi'),
+  ('0135', 'conteo_de_propiedades_por_zona_y_nombres_en_ingles_de_amenid'),
+  ('0136', 'fotos_con_descripcion_y_espacio_y_tipo_de_cita_en_la_agenda'),
+  ('0137', 'blog_categoria_etiquetas_autor_seo_version_en_ingles_y_publi'),
+  ('0138', 'testimonios_con_foto_video_fecha_origen_y_propiedad'),
+  ('0139', 'clientes_con_etiquetas_y_fecha_de_compra'),
+  ('0140', 'prospectos_con_tipo_de_credito_monto_preaprobado_urgencia_y'),
+  ('0141', 'mensajes_con_spam_y_bloqueo_plantillas_editables_y_novedades'),
+  ('0142', 'ventas_con_fuente_y_precio_de_cierre'),
+  ('0143', 'firmas_con_visto_abierto_y_recordatorios'),
+  ('0144', 'citas_en_serie_y_no_avisar_la_baja_de_precio'),
+  ('0145', 'ajustes_del_sitio_con_interruptor_de_temporada'),
+  ('0146', 'avisame_si_se_libera_una_propiedad_apartada'),
+  ('0147', 'ciudades_del_sitio_editables'),
+  ('0148', 'renombrar_una_zona_de_una_sola_vez'),
+  ('0149', 'historial_de_precios_de_materiales'),
+  ('0150', 'casas_abiertas'),
+  ('0151', 'preferencias_de_avisos_por_usuario'),
+  ('0152', 'operaciones_compartidas_con_otras_inmobiliarias'),
+  ('0153', 'enlace_de_avance_de_obra_para_el_cliente'),
+  ('0154', 'rol_de_solo_lectura_en_las_tablas_y_funciones_nuevas')
 on conflict (version) do nothing;
 
--- Comprobación: debe devolver 0151 (la última versión anotada).
+-- Comprobación: debe devolver 0154 (la última versión anotada).
 select max(version) as ultima_migracion_anotada from supabase_migrations.schema_migrations;

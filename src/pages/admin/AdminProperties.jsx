@@ -87,7 +87,7 @@ export default function AdminProperties({
   basePath = "/admin/propiedades",
 }) {
   const { t } = useTranslation();
-  const { hasSection, advisorId } = useAuth();
+  const { hasSection, advisorId, readOnly } = useAuth();
   const [busyFichaId, setBusyFichaId] = useState(null);
   const [socialProperty, setSocialProperty] = useState(null);
   const [ownerProperty, setOwnerProperty] = useState(null); // 460: mensaje para avisar al dueño del estatus
@@ -360,13 +360,13 @@ export default function AdminProperties({
       <div className="admin-header">
         <h1>{t(titleKey)}</h1>
         <div className="admin-header__actions">
-          <Link to={`${basePath}/nueva`} className="btn btn-primary">
+          <Link to={`${basePath}/nueva`} className="btn btn-primary" data-write-only>
             {t(newLabelKey)}
           </Link>
           <Link to="/admin/propiedades/papelera" className="btn btn-outline">
             {t("propertyTrash.button")}
           </Link>
-          <button type="button" className="btn btn-outline" onClick={() => setBuildingSelection(true)}>
+          <button type="button" className="btn btn-outline" data-write-only onClick={() => setBuildingSelection(true)}>
             {t("selection.list.new")}
           </button>
           <ColumnPicker
@@ -475,7 +475,7 @@ export default function AdminProperties({
         )}
       </AdminFilters>
 
-      <BulkActionsBar count={selected.size} onClear={() => setSelected(new Set())} busy={bulkBusy}>
+      <BulkActionsBar count={readOnly ? 0 : selected.size} onClear={() => setSelected(new Set())} busy={bulkBusy}>
         <select value={bulkStatus} onChange={(e) => setBulkStatus(e.target.value)} disabled={bulkBusy} aria-label={t("common.status")}>
           <option value="disponible">{t("propertyStatus.disponible")}</option>
           <option value="apartada">{t("propertyStatus.apartada")}</option>
@@ -550,7 +550,7 @@ export default function AdminProperties({
         <table className="admin-table admin-table--cards admin-table--properties">
           <thead>
             <tr>
-              <th className="cell-select" data-label={t("bulkActions.selectAll")}>
+              <th className="cell-select" data-label={t("bulkActions.selectAll")} data-write-only>
                 <input type="checkbox" checked={allVisibleSelected} onChange={toggleAll} aria-label={t("bulkActions.selectAll")} />
               </th>
               <th><span className="visually-hidden-cell">{t("common.photo")}</span></th>
@@ -593,7 +593,7 @@ export default function AdminProperties({
                 const matchedProspects = prospectsByProperty.get(property.id) || [];
                 return (
                   <tr key={property.id} className="admin-row">
-                    <td className="cell-select">
+                    <td className="cell-select" data-write-only>
                       <input
                         type="checkbox"
                         checked={selected.has(property.id)}
@@ -662,23 +662,27 @@ export default function AdminProperties({
                     <td className="cell-area" {...col("area")}>{formatArea(property.area_m2)}</td>
                     <td className="cell-status" {...col("status")}>{t(`propertyStatus.${property.status}`)}</td>
                     <td className="cell-active" {...col("active")}>
-                      <button type="button" role="switch" aria-checked={Boolean(property.active)} className={`badge badge--switch ${property.active ? "badge-available" : "badge-sold"}`} title={t("common.toggleActiveHint")} onClick={() => toggleActive(property)}>
-                        <span className="badge--switch__track" aria-hidden="true" />
-                        {property.active ? t("common.active") : t("common.inactive")}
-                      </button>
+                      {readOnly ? (
+                        <span className={`badge ${property.active ? "badge-available" : "badge-sold"}`}>{property.active ? t("common.active") : t("common.inactive")}</span>
+                      ) : (
+                        <button type="button" role="switch" aria-checked={Boolean(property.active)} className={`badge badge--switch ${property.active ? "badge-available" : "badge-sold"}`} title={t("common.toggleActiveHint")} onClick={() => toggleActive(property)}>
+                          <span className="badge--switch__track" aria-hidden="true" />
+                          {property.active ? t("common.active") : t("common.inactive")}
+                        </button>
+                      )}
                     </td>
                     <td className="admin-table__actions cell-actions">
                       <Link to={`${basePath}/${property.id}`} className="btn btn-outline btn-sm">
-                        {t("common.edit")}
+                        {readOnly ? t("readOnly.view") : t("common.edit")}
                       </Link>
-                      <button type="button" className="btn btn-primary btn-sm" onClick={() => setSendProperty(property)}>
+                      <button type="button" className="btn btn-primary btn-sm" data-write-only onClick={() => setSendProperty(property)}>
                         {t("sendProperty.button")}
                       </button>
                       <RowMore>
-                        <Link to={`${basePath}/nueva?duplicar=${property.id}`} className="btn btn-outline btn-sm">
+                        <Link to={`${basePath}/nueva?duplicar=${property.id}`} className="btn btn-outline btn-sm" data-write-only>
                           {t("duplicate.button")}
                         </Link>
-                        <Link to={`${basePath}/${property.id}/historial`} className="btn btn-outline btn-sm">
+                        <Link to={`${basePath}/${property.id}/historial`} className="btn btn-outline btn-sm" data-write-only>
                           {t("propertyHistory.button")}
                         </Link>
                         <button
@@ -693,20 +697,20 @@ export default function AdminProperties({
                         <button type="button" className="btn btn-outline btn-sm" onClick={() => setQrProperty(property)}>
                           {t("propertyQr.button")}
                         </button>
-                        <button type="button" className="btn btn-outline btn-sm" onClick={() => setOwnerProperty(property)}>
+                        <button type="button" className="btn btn-outline btn-sm" data-write-only onClick={() => setOwnerProperty(property)}>
                           {t("ownerMessage.action")}
                         </button>
-                        <button type="button" className="btn btn-outline btn-sm" onClick={() => setSocialProperty(property)}>
+                        <button type="button" className="btn btn-outline btn-sm" data-write-only onClick={() => setSocialProperty(property)}>
                           {t("socialPost.button")}
                         </button>
-                        <button type="button" className="btn btn-outline btn-sm" onClick={() => setContractProperty(property)}>
+                        <button type="button" className="btn btn-outline btn-sm" data-write-only onClick={() => setContractProperty(property)}>
                           {t("contract.button")}
                         </button>
-                        <button type="button" className="btn btn-outline btn-sm" onClick={() => setOffersProperty(property)}>
+                        <button type="button" className="btn btn-outline btn-sm" data-write-only onClick={() => setOffersProperty(property)}>
                           {t("offers.button")}
                         </button>
                         {matchedProspects.length > 0 && (
-                          <button type="button" className="btn btn-outline btn-sm" onClick={() => setMatchProperty(property)}>
+                          <button type="button" className="btn btn-outline btn-sm" data-write-only onClick={() => setMatchProperty(property)}>
                             {t("prospects.match.propertyButton", { count: matchedProspects.length })}
                           </button>
                         )}

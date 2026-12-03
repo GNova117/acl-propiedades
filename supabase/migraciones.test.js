@@ -27,7 +27,7 @@ describe("supabase/migrations", () => {
 
   it("el SQL pendiente (todo junto, para pegarlo una vez) está al día", () => {
     const all = files.map((name) => ({ name, sql: readFileSync(new URL(name, dir), "utf8") }));
-    const expected = buildPendingSql(all, 118);
+    const expected = buildPendingSql(all, 120);
     const actual = readFileSync(new URL("./pendiente-de-aplicar-0120-en-adelante.sql", import.meta.url), "utf8");
     expect(actual === expected, "corre `npm run sql:pendiente` y sube el resultado").toBe(true);
   });

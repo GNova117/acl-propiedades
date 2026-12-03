@@ -109,7 +109,7 @@ export default function AdminTestimonials() {
       </div>
       <p className="form-hint mt-n3 mb-5">{t("testimonials.subtitle")}</p>
 
-      <form className="card admin-form" onSubmit={handleAdd} style={{ maxWidth: 640, marginBottom: "1.5rem" }}>
+      <form data-write-only className="card admin-form" onSubmit={handleAdd} style={{ maxWidth: 640, marginBottom: "1.5rem" }}>
         <h2 className="profiling-section-title">{t("testimonials.new")}</h2>
         <TestimonialFields form={newForm} setForm={setNewForm} idPrefix="testimonial-new" properties={properties} />
         <div className="admin-form__actions">

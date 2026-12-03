@@ -137,6 +137,12 @@ export default function AdminLogin() {
                 password: "Admin123!",
               })}
             </p>
+            <p>
+              {t("admin.demoVisitorCredentials", {
+                email: "visita@aclpropiedades.com",
+                password: "Visita123!",
+              })}
+            </p>
           </div>
         )}
 

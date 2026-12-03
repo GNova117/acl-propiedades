@@ -680,6 +680,12 @@ export const DEMO_ADMIN = {
   password: "Admin123!",
 };
 
+// Cuenta de demostración del rol «Visita» (solo lectura), para ver cómo lo ve quien viene a mirar el panel.
+export const DEMO_VISITOR = {
+  email: "visita@aclpropiedades.com",
+  password: "Visita123!",
+};
+
 export const ADMIN_ROLES_SEED = [
   {
     id: "role-admin",
@@ -689,9 +695,11 @@ export const ADMIN_ROLES_SEED = [
   },
   { id: "role-asesores", slug: "asesores", name: "Asesores", sections: ["propiedades", "naves_industriales", "clientes", "agenda", "visitas", "gastos"] },
   { id: "role-remodelaciones", slug: "remodelaciones", name: "Remodelaciones", sections: ["remodelaciones", "propiedades", "naves_industriales"] },
+  { id: "role-visita", slug: "visita", name: "Visita", sections: ["propiedades", "naves_industriales", "zonas", "asesores", "blog", "testimonios"], read_only: true },
 ];
 
 export const ADMIN_ACCESS_SEED = [
   { id: "access-1", email: "inmobiliaria@aclpropiedades.com", role_id: "role-admin" },
   { id: "access-2", email: "mh@aclpropiedades.com", role_id: "role-admin" },
+  { id: "access-3", email: "visita@aclpropiedades.com", role_id: "role-visita" },
 ];

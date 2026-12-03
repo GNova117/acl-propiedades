@@ -91,6 +91,9 @@
   "addRole": "Crear rol",
   "editAffects": "Este rol lo usan {{count}} correo(s): los cambios les aplican la próxima vez que abran o recarguen el panel.",
   "adminRoleLocked": "Este rol siempre tiene acceso a todo y no se puede editar ni borrar.",
+  "readOnlyLabel": "Solo lectura (visita)",
+  "readOnlyHint": "Quien tenga este rol puede ver los apartados marcados pero no puede crear, cambiar ni borrar nada (lo exige la base de datos). Puedes darle cualquier apartado: si le das clientes, prospectos o dinero los verá completos (con sus datos personales), solo que sin poder cambiar nada.",
+  "readOnlyBadge": "Solo lectura",
   "roleInUse": "Este rol tiene correos asignados; quítales el acceso antes de borrarlo.",
   "noRoles": "Aún no hay roles.",
   "accessesTitle": "Accesos por correo",
@@ -2372,7 +2375,7 @@
    "invalidDays": "Entre {{min}} y {{max}} días.",
    "due": "Hoy se archivarían {{count}}.",
    "saved": "Regla guardada",
-   "unavailable": "Esta función necesita correr primero el SQL de la migración 0132."
+   "unavailable": "Esta función necesita correr primero el SQL de la migración 0134."
   }
  },
  "priceHistory": {

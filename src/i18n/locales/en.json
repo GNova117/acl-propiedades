@@ -1098,6 +1098,7 @@
     "demoModeTitle": "Demo mode (Supabase not configured)",
     "demoModeBody": "No Supabase credentials were detected. Data is stored locally in this browser for demo purposes.",
     "demoCredentials": "Demo user: {{email}} / Password: {{password}}",
+    "demoVisitorCredentials": "Read-only demo user (Visitor): {{email}} / Password: {{password}}",
     "clients": "Clients",
     "newClient": "New client",
     "editClient": "Edit client",
@@ -1124,6 +1125,10 @@
     "blog": "Blog",
     "showPassword": "Show",
     "hidePassword": "Hide"
+  },
+  "readOnly": {
+    "banner": "Visitor mode: you can view the panel but not change anything.",
+    "view": "View"
   },
   "accessControl": {
     "restricted": "You don't have access to this section.",
@@ -1163,6 +1168,9 @@
     "addRole": "Create role",
     "editAffects": "{{count}} email(s) use this role: changes apply to them the next time they open or reload the panel.",
     "adminRoleLocked": "This role always has access to everything and can't be edited or deleted.",
+    "readOnlyLabel": "Read-only (visitor)",
+    "readOnlyHint": "Anyone with this role can see the ticked sections but can't create, change or delete anything (enforced by the database). You can give it any section: if you give it clients, prospects or money it will see them in full (including personal data), just without being able to change anything.",
+    "readOnlyBadge": "Read-only",
     "roleInUse": "This role has emails assigned to it; remove their access before deleting it.",
     "noRoles": "No roles yet.",
     "accessesTitle": "Access by email",
