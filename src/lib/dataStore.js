@@ -3,5 +3,7 @@ import { localBackend } from "./localBackend";
 import { supabaseBackend } from "./supabaseBackend";
 import { TYPE_FACTORS } from "./seedData";
 
-export const db = isSupabaseConfigured ? supabaseBackend : localBackend;
+import { guardBackend } from "./readOnlyMode";
+
+export const db = guardBackend(isSupabaseConfigured ? supabaseBackend : localBackend);
 export { TYPE_FACTORS };

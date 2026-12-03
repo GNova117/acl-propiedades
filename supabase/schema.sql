@@ -8663,3 +8663,170 @@ begin
     alter publication supabase_realtime add table public.client_intake_links;
   end if;
 end $$;
+
+-- ─────────────────────────────────────────────
+-- Rol de visita solo lectura (2026-12-02)
+--
+-- Para quien viene a ver el panel sin tocar nada (por ejemplo, un abogado que revisa cómo está armada la administración):
+-- un rol marcado `read_only` que puede MIRAR los apartados que se le den, pero la base de datos no le deja escribir en
+-- ninguna tabla ni archivo, aunque alguien llamara a la API de Supabase directo saltándose la pantalla.
+--
+-- Cuatro piezas:
+--   1) `admin_roles.read_only`: la bandera. Se marca desde /admin/roles.
+--   2) Un rol de solo lectura SOLO puede tener apartados de la lista de abajo (propiedades, naves, zonas, asesores, blog y
+--      testimonios). Nunca clientes, prospectos, mensajes, liquidaciones/comisiones, gastos, reportes, documentos legales,
+--      agenda, visitas, roles…: así no hay forma de darle por error algo sensible ni algo que escriba por funciones.
+--      Si algún día se agrega un apartado a esa lista, se cambia aquí Y en READ_ONLY_SECTION_KEYS de
+--      src/lib/accessControl.js (una prueba revisa que coincidan).
+--   3) Una política RESTRICTIVA de insert/update/delete en TODAS las tablas de `public` y en `storage.objects`: se suma («y»)
+--      a las políticas de cada apartado, así que aunque el rol tuviera 'propiedades', escribir en properties le da error.
+--      Una prueba de SQL (supabase/testdb/tests/09_rol_solo_lectura.sql) falla si alguna tabla nueva se queda sin ella.
+--   4) Lo único del lado de lectura que cualquier cuenta con sesión alcanzaba y no es de un apartado —las notas internas del
+--      equipo y la lista de correos con acceso— se le cierra al rol de solo lectura (puede ver solo su propio acceso).
+--
+-- Se crea además el rol «Visita» (solo lectura) ya listo; solo falta darle el correo de la persona en /admin/roles.
+-- (bloque re-ejecutable: puede copiarse y pegarse solo en el SQL Editor)
+-- ─────────────────────────────────────────────
+
+alter table admin_roles add column if not exists read_only boolean not null default false;
+
+-- El rol «admin» nunca es de solo lectura (es el único que puede gestionar accesos), y uno de solo lectura solo puede
+-- tener los apartados de la lista (ver arriba).
+alter table admin_roles drop constraint if exists admin_roles_read_only_check;
+alter table admin_roles add constraint admin_roles_read_only_check check (
+  not read_only
+  or (slug <> 'admin' and sections <@ array['propiedades', 'naves_industriales', 'zonas', 'asesores', 'blog', 'testimonios']::text[])
+);
+
+-- ¿La cuenta que hace la llamada tiene un rol de solo lectura? Misma forma que has_admin_section() (security definer para
+-- poder consultar admin_access/admin_roles desde las políticas sin recursión).
+create or replace function is_read_only_admin()
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select exists (
+    select 1
+    from admin_access aa
+    join admin_roles ar on ar.id = aa.role_id
+    where aa.email = auth.email()
+      and ar.read_only
+  );
+$$;
+
+revoke all on function is_read_only_admin() from public;
+grant execute on function is_read_only_admin() to authenticated;
+
+-- Una política restrictiva por comando en cada tabla (insert/update/delete no admiten una sola política «for all» sin
+-- también restringir el select). `(select …)` hace que la función se evalúe una sola vez por consulta, no por fila.
+-- Las funciones `security definer` (avisos, registro de dispositivos, reporte de errores…) y las claves de servicio no pasan
+-- por RLS, así que lo propio de la cuenta que ya iba por ahí sigue funcionando.
+do $$
+declare
+  t record;
+begin
+  for t in
+    select c.relname as name
+    from pg_class c
+    join pg_namespace n on n.oid = c.relnamespace
+    where n.nspname = 'public' and c.relkind in ('r', 'p') and not c.relispartition
+  loop
+    execute format('drop policy if exists "Solo lectura: no inserta" on public.%I', t.name);
+    execute format('create policy "Solo lectura: no inserta" on public.%I as restrictive for insert to authenticated with check (not (select is_read_only_admin()))', t.name);
+
+    execute format('drop policy if exists "Solo lectura: no modifica" on public.%I', t.name);
+    execute format('create policy "Solo lectura: no modifica" on public.%I as restrictive for update to authenticated using (not (select is_read_only_admin())) with check (not (select is_read_only_admin()))', t.name);
+
+    execute format('drop policy if exists "Solo lectura: no borra" on public.%I', t.name);
+    execute format('create policy "Solo lectura: no borra" on public.%I as restrictive for delete to authenticated using (not (select is_read_only_admin()))', t.name);
+  end loop;
+end $$;
+
+-- Archivos (fotos, videos, documentos): tampoco se suben, reemplazan ni borran.
+drop policy if exists "Solo lectura: no sube archivos" on storage.objects;
+create policy "Solo lectura: no sube archivos" on storage.objects as restrictive for insert to authenticated
+  with check (not (select is_read_only_admin()));
+
+drop policy if exists "Solo lectura: no reemplaza archivos" on storage.objects;
+create policy "Solo lectura: no reemplaza archivos" on storage.objects as restrictive for update to authenticated
+  using (not (select is_read_only_admin())) with check (not (select is_read_only_admin()));
+
+drop policy if exists "Solo lectura: no borra archivos" on storage.objects;
+create policy "Solo lectura: no borra archivos" on storage.objects as restrictive for delete to authenticated
+  using (not (select is_read_only_admin()));
+
+-- Lectura: las notas internas eran de «cualquier cuenta con sesión» y la lista de accesos también. Al rol de solo lectura
+-- se le cierran (de la lista de accesos conserva su propia fila: es como la app sabe qué rol tiene).
+drop policy if exists "Solo lectura: sin notas internas" on internal_notes;
+create policy "Solo lectura: sin notas internas" on internal_notes as restrictive for select to authenticated
+  using (not (select is_read_only_admin()));
+
+drop policy if exists "Solo lectura: solo su propio acceso" on admin_access;
+create policy "Solo lectura: solo su propio acceso" on admin_access as restrictive for select to authenticated
+  using (not (select is_read_only_admin()) or email = auth.email());
+
+-- El rol ya listo. Lo único que falta es darle el correo de la persona en /admin/roles → Accesos.
+insert into admin_roles (slug, name, sections, read_only)
+values ('visita', 'Visita', array['propiedades', 'naves_industriales', 'zonas', 'asesores', 'blog', 'testimonios'], true)
+on conflict (slug) do nothing;
+-- ─────────────────────────────────────────────
+-- Rol de visita con cualquier apartado (2026-12-03)
+--
+-- En 0118 un rol de solo lectura solo podía tener 6 apartados «seguros». Ahora quien administra los roles puede darle
+-- CUALQUIER apartado (clientes, prospectos, liquidaciones, documentos legales…): lo verá, pero no podrá modificar nada.
+-- Que no escriba lo garantiza la base de datos, no la pantalla:
+--   1) Las políticas restrictivas de 0118 (insert/update/delete en todas las tablas y en storage.objects) no dependen del
+--      apartado, así que siguen cerrando la escritura con cualquier apartado que tenga.
+--   2) Lo que 0118 cerraba «en bloque» al rol de solo lectura (notas internas y lista de accesos) ahora depende del apartado:
+--      ve las notas de lo que sí tiene (clientes, prospectos, propiedades) y la lista de accesos solo si tiene «roles».
+--   3) Las funciones `security definer` NO pasan por RLS, así que las que escriben y son de un apartado (reclamar una solicitud
+--      de visita, enlace de agenda, fusionar prospectos, crear/regenerar firmas) ahora rechazan a un rol de solo lectura.
+--      Las propias de la cuenta (dispositivos, reporte de problemas) no cambian. Una prueba de SQL falla si alguna función
+--      nueva con sesión que escribe no tiene el candado ni está en la lista de excepciones.
+--   4) Se quita la restricción de apartados de `admin_roles_read_only_check`; solo queda que el rol «admin» no sea de solo lectura.
+-- (bloque re-ejecutable: usa «create or replace», «drop policy if exists»…)
+-- ─────────────────────────────────────────────
+
+-- 4) Cualquier apartado; el administrador sigue sin poder ser de solo lectura.
+alter table admin_roles drop constraint if exists admin_roles_read_only_check;
+alter table admin_roles add constraint admin_roles_read_only_check check (not read_only or slug <> 'admin');
+
+-- 2) Lectura que depende del apartado.
+drop policy if exists "Solo lectura: sin notas internas" on internal_notes;
+drop policy if exists "Solo lectura: notas de lo que sí tiene" on internal_notes;
+create policy "Solo lectura: notas de lo que sí tiene" on internal_notes as restrictive for select to authenticated
+  using (
+    not (select is_read_only_admin())
+    or has_admin_section(case entity_type when 'client' then 'clientes' when 'prospect' then 'prospectos' else 'propiedades' end)
+  );
+
+drop policy if exists "Solo lectura: solo su propio acceso" on admin_access;
+create policy "Solo lectura: solo su propio acceso" on admin_access as restrictive for select to authenticated
+  using (not (select is_read_only_admin()) or email = auth.email() or has_admin_section('roles'));
+
+-- 3) Candado en las funciones que escriben saltándose RLS. Se inserta como primera instrucción del cuerpo (después del primer
+-- «begin»), así que cualquier cambio futuro del cuerpo hay que hacerlo conservando esa línea (la prueba 09 lo revisa).
+do $$
+declare
+  fn text;
+  def text;
+  guard constant text := E'begin\n  if is_read_only_admin() then raise exception ''Tu rol es de solo lectura'' using errcode = ''42501''; end if;';
+begin
+  foreach fn in array array['claim_visit_request', 'create_agenda_feed_token', 'merge_prospects', 'signing_create', 'signing_regenerate_code']
+  loop
+    select pg_get_functiondef(p.oid) into def
+    from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+    where n.nspname = 'public' and p.proname = fn;
+    assert def is not null, 'no existe la función ' || fn;
+
+    if def !~ 'is_read_only_admin' then
+      -- Primer «begin» al inicio de línea después del «as $function$» (las declaraciones quedan antes). Tolera sangría,
+      -- espacios al final y saltos de línea de Windows (\r\n), que quedan en el cuerpo si la función se pegó desde allí.
+      def := regexp_replace(def, E'\n[ \t]*begin[ \t]*\r?\n', E'\n' || guard || E'\n', 'i');
+      assert def ~ 'is_read_only_admin', 'no se pudo poner el candado de solo lectura en ' || fn;
+      execute def;
+    end if;
+  end loop;
+end $$;

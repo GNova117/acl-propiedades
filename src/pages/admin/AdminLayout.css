@@ -554,3 +554,29 @@
     position: relative;
   }
 }
+
+/* Rol de visita (solo lectura): ver components/ReadOnlyScope.jsx. Se oculta lo que guarda o borra; los campos van desactivados. */
+.readonly-scope {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+.readonly-scope button[type="submit"],
+.is-readonly .btn-danger,
+.is-readonly [data-write-only],
+.is-readonly a[href$="/nueva"],
+.is-readonly a[href$="/nuevo"],
+.is-readonly a[href*="/nueva?"],
+.is-readonly a[href*="/nuevo?"] {
+  display: none !important; /* gana a los display de las tarjetas móviles de las tablas */
+}
+.readonly-banner {
+  margin: 0 0 1rem;
+  padding: 0.6rem 1rem;
+  border: 1px solid var(--color-border);
+  border-left: 4px solid var(--color-primary);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  font-size: 0.9rem;
+}

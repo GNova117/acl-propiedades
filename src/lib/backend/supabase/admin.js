@@ -25,19 +25,19 @@ export const adminMethods = {
     return data || [];
   },
 
-  async addRole({ name, sections }) {
+  async addRole({ name, sections, read_only }) {
     const trimmed = name.trim();
-    const payload = { slug: slugify(trimmed), name: trimmed, sections: sections || [] };
+    const payload = { slug: slugify(trimmed), name: trimmed, sections: sections || [], read_only: Boolean(read_only) };
     const { data, error } = await supabase.from("admin_roles").insert(payload).select().single();
     if (error) throw error;
     return data;
   },
 
-  async updateRole(id, { name, sections }) {
+  async updateRole(id, { name, sections, read_only }) {
     // El slug se recalcula con el nombre: si quedara el viejo, crear después un
     // rol con el nombre original chocaría con el slug único de este.
     const trimmed = name.trim();
-    const payload = { slug: slugify(trimmed), name: trimmed, sections: sections || [] };
+    const payload = { slug: slugify(trimmed), name: trimmed, sections: sections || [], read_only: Boolean(read_only) };
     const { data, error } = await supabase.from("admin_roles").update(payload).eq("id", id).select().single();
     if (error) {
       if (error.code === "23505") throw new Error("Ya existe un rol con ese nombre");
