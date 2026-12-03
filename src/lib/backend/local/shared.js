@@ -21,6 +21,7 @@ export const KEYS = {
   remodelProjects: "acl_local_remodel_projects",
   remodelProgress: "acl_local_remodel_progress",
   materialsCatalog: "acl_local_materials_catalog",
+  materialPriceHistory: "acl_local_material_price_history",
   laborCatalog: "acl_local_labor_catalog",
   perfilamientosVendedor: "acl_local_perfilamientos",
   perfilamientosComprador: "acl_local_perfilamientos_comprador",

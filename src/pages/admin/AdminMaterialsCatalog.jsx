@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { db } from "../../lib/dataStore";
@@ -7,10 +7,23 @@ import "./admin.css";
 import LoadingState from "../../components/LoadingState";
 import { confirmDialog, notify } from "../../lib/toast";
 import { notifyLoadError } from "../../lib/loadError";
+import { DEFAULT_RISE_THRESHOLD_PCT, latestPriceChanges, priceRises } from "../../lib/materialPrices";
+
+const THRESHOLD_KEY = "acl_material_rise_pct";
+const readThreshold = () => {
+  try {
+    const n = Number(localStorage.getItem(THRESHOLD_KEY));
+    return n > 0 && n <= 1000 ? n : DEFAULT_RISE_THRESHOLD_PCT;
+  } catch {
+    return DEFAULT_RISE_THRESHOLD_PCT;
+  }
+};
 
 export default function AdminMaterialsCatalog() {
   const { t } = useTranslation();
   const [items, setItems] = useState([]);
+  const [history, setHistory] = useState([]); // 452: cambios de precio
+  const [threshold, setThreshold] = useState(readThreshold);
   const [loading, setLoading] = useState(true);
   const [laborItems, setLaborItems] = useState([]);
   const [laborDrafts, setLaborDrafts] = useState({});
@@ -28,6 +41,7 @@ export default function AdminMaterialsCatalog() {
       setItems(data);
       setLoading(false);
     }).catch((err) => { notifyLoadError(err); setLoading(false); });
+    Promise.resolve(db.getMaterialPriceHistory()).then(setHistory).catch(() => setHistory([]));
     db.getLaborCatalog().then((data) => {
       setLaborItems(data);
       setLaborDrafts(Object.fromEntries(data.map((item) => [item.id, item.precio_unitario ?? ""])));
@@ -35,6 +49,20 @@ export default function AdminMaterialsCatalog() {
   };
 
   useEffect(load, []);
+
+  // 452: el último cambio de precio de cada material y las alzas que pasan del umbral.
+  const changes = useMemo(() => latestPriceChanges(history), [history]);
+  const rises = useMemo(() => priceRises(history, threshold), [history, threshold]);
+  const nameOf = (materialId) => items.find((m) => m.id === materialId)?.name || "";
+  const changeThreshold = (value) => {
+    const n = Math.min(1000, Math.max(0, Number(value) || 0));
+    setThreshold(n || DEFAULT_RISE_THRESHOLD_PCT);
+    try {
+      localStorage.setItem(THRESHOLD_KEY, String(n || DEFAULT_RISE_THRESHOLD_PCT));
+    } catch {
+      /* sin almacenamiento: vale para esta visita */
+    }
+  };
 
   const handleDelete = async (id) => {
     if (!await confirmDialog(t("common.confirmDelete"))) return;
@@ -95,6 +123,30 @@ export default function AdminMaterialsCatalog() {
         {t("materialsCatalog.subtitle")}
       </p>
 
+      <section className="card material-rises" data-testid="material-rises" aria-labelledby="material-rises-title">
+        <div className="material-rises__head">
+          <h2 id="material-rises-title">{t("materialsCatalog.rises.title")}</h2>
+          <div className="form-field material-rises__threshold">
+            <label htmlFor="rise-threshold">{t("materialsCatalog.rises.threshold")}</label>
+            <input id="rise-threshold" type="number" min="1" max="1000" step="1" value={threshold} onChange={(e) => changeThreshold(e.target.value)} />
+          </div>
+        </div>
+        {rises.length === 0 ? (
+          <p className="form-hint">{t("materialsCatalog.rises.none", { pct: threshold })}</p>
+        ) : (
+          <ul className="material-rises__list">
+            {rises.map((rise) => (
+              <li key={rise.materialId}>
+                <strong>{nameOf(rise.materialId) || t("materialsCatalog.rises.deleted")}</strong>{" "}
+                <span className="badge badge-sold">{t("materialsCatalog.rises.pct", { pct: rise.pct })}</span>{" "}
+                <span className="form-hint">{formatMXN(rise.from)} → {formatMXN(rise.to)} · {new Date(rise.at).toLocaleDateString("es-MX", { day: "numeric", month: "short" })}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+        <p className="form-hint">{t("materialsCatalog.rises.hint")}</p>
+      </section>
+
       <div className="card admin-table-wrapper">
         <table className="admin-table">
           <thead>
@@ -124,7 +176,14 @@ export default function AdminMaterialsCatalog() {
                   <td>{item.name}</td>
                   <td>{item.category}</td>
                   <td>{item.unit}</td>
-                  <td>{item.unit_price_internal != null ? formatMXN(item.unit_price_internal) : "—"}</td>
+                  <td>
+                    {item.unit_price_internal != null ? formatMXN(item.unit_price_internal) : "—"}
+                    {changes.get(item.id) && (
+                      <span className={`badge ${changes.get(item.id).pct > 0 ? "badge-sold" : "badge-available"} material-change`} data-testid="material-change" title={t("materialsCatalog.rises.was", { from: formatMXN(changes.get(item.id).from) })}>
+                        {changes.get(item.id).pct > 0 ? "▲" : "▼"} {Math.abs(changes.get(item.id).pct)} %
+                      </span>
+                    )}
+                  </td>
                   <td>{item.unit_price_external != null ? formatMXN(item.unit_price_external) : "—"}</td>
                   <td>
                     {item.consumption_rate != null && item.consumption_basis

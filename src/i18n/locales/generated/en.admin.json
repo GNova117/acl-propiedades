@@ -146,6 +146,15 @@
   ]
  },
  "materialsCatalog": {
+  "rises": {
+   "title": "Price increases",
+   "threshold": "Warn if it rises more than (%)",
+   "none": "No material rose {{pct}} % or more in the last 90 days.",
+   "pct": "▲ {{pct}} %",
+   "deleted": "(deleted material)",
+   "was": "Was: {{from}}",
+   "hint": "Compares each new catalog price with the previous one (it does not record purchases). Only changes in the last 90 days count."
+  },
   "priceJumpLine": "{{label}}: from {{before}} to {{after}} (+{{pct}}%).",
   "priceJumpConfirm": "That is a big increase. Save anyway?",
   "title": "Materials",

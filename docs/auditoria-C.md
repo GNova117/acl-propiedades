@@ -463,3 +463,30 @@ Solo publicar el sitio: no hay migración ni función que redesplegar. Usa las o
 
 - Unitarias: `negotiation`. e2e: `e2e/grupo-c-negociacion.spec.js` (escritorio y móvil).
 
+## Tanda 17 · Historial de precios de materiales y aviso de alzas (migración 0147)
+
+### Despliegue
+
+Ejecutar la migración `0147_historial_de_precios_de_materiales.sql` (viene en `supabase/pendiente-de-aplicar-0118-en-adelante.sql`) y publicar el sitio. Si el sitio se publica antes que la migración, el catálogo funciona igual: solo no muestra alzas (la tabla aún no existe y se trata como «sin historial»).
+
+### Hecho
+
+| # | Qué cambió |
+|---|---|
+| 452 | **Aviso de alzas de precio**: un disparador en la base guarda cada vez que cambia el precio interno o externo de un material del catálogo (con el precio anterior, la fecha y quién lo cambió). En **Materiales** hay un recuadro «Alzas de precio» con los materiales que subieron **X %** o más en los últimos 90 días (X por defecto 10; se cambia ahí mismo y se recuerda en ese navegador), y cada fila muestra su último cambio («▲ 25 %» o «▼ 8 %», con el precio anterior al pasar el cursor). El modo demo hace lo mismo con su propio historial. |
+
+### Decisiones
+
+- **El sistema no registra compras**, así que no hay «última compra» contra la cual comparar. Se compara cada precio nuevo del catálogo contra el anterior: es lo que el equipo ya captura y avisa justo cuando el catálogo se actualiza con un precio de proveedor más caro.
+- El historial lo escribe el disparador (no el sitio), de modo que cualquier cambio queda registrado: formulario, importación o SQL directo.
+- Renombrar un material o guardar el mismo precio **no** genera registro.
+- Convive con la confirmación que ya existía al guardar un salto grande de precio (`materialPriceAlert`): aquella avisa al guardar; esta deja el rastro y la lista.
+
+### Pendiente
+
+- Un historial de compras real (proveedor, factura, cantidad) si algún día se quiere comparar contra lo pagado.
+- Gráfica de la evolución del precio de un material.
+
+### Pruebas
+
+- Unitarias: `materialPrices`, `localBackendHistorialMateriales`. SQL: `37_historial_de_precios_de_materiales.sql`. e2e: `e2e/grupo-c-materiales.spec.js` (escritorio y móvil).

@@ -1451,3 +1451,32 @@ a.admin-stat-card:focus-visible {
   flex: 1;
   min-width: 0;
 }
+.material-rises {
+  padding: 1rem 1.25rem;
+  margin-bottom: 1rem;
+}
+.material-rises__head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+.material-rises__head h2 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+.material-rises__threshold {
+  margin: 0;
+  max-width: 11rem;
+}
+.material-rises__list {
+  list-style: none;
+  margin: 0.75rem 0;
+  padding: 0;
+  display: grid;
+  gap: 0.4rem;
+}
+.material-change {
+  margin-left: 0.4rem;
+}

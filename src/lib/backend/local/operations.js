@@ -5,6 +5,7 @@ import { compressImageFile } from "../../imageCompression";
 import { buildDemoSnapshot } from "../../marketDemo";
 import { KEYS, readStore, writeStore, FILE_QUOTA_MESSAGE, writeStoreOrThrowFriendly, uid, fileToDataUrl, filesToDataUrls } from "./shared.js";
 import { materialFields, laborFields } from "../../backendRules";
+import { materialPriceRecord } from "../../materialPrices";
 
 export const operationsMethods = {
   async getRemodelProjects(filters = {}) {
@@ -121,7 +122,19 @@ export const operationsMethods = {
     };
     items.push(record);
     writeStore(KEYS.materialsCatalog, items);
+    this._logMaterialPrice(null, record);
     return record;
+  },
+
+  // 452: lo que hace el disparador de la base (migración 0147).
+  _logMaterialPrice(before, after) {
+    const row = materialPriceRecord(before, after);
+    if (!row) return;
+    writeStore(KEYS.materialPriceHistory, [{ id: uid("mph"), ...row }, ...readStore(KEYS.materialPriceHistory, [])].slice(0, 1000));
+  },
+
+  async getMaterialPriceHistory() {
+    return readStore(KEYS.materialPriceHistory, []).sort((a, b) => String(b.changed_at).localeCompare(String(a.changed_at)));
   },
 
   async updateMaterialCatalogItem(id, data) {
@@ -133,14 +146,17 @@ export const operationsMethods = {
       ...materialFields(data),
       updated_at: new Date().toISOString(),
     };
+    const before = items[idx];
     items[idx] = updated;
     writeStore(KEYS.materialsCatalog, items);
+    this._logMaterialPrice(before, updated);
     return updated;
   },
 
   async deleteMaterialCatalogItem(id) {
     const items = readStore(KEYS.materialsCatalog, []);
     writeStore(KEYS.materialsCatalog, items.filter((m) => m.id !== id));
+    writeStore(KEYS.materialPriceHistory, readStore(KEYS.materialPriceHistory, []).filter((h) => h.material_id !== id));
   },
 
   async getLaborCatalog() {

@@ -1229,6 +1229,15 @@
     "months": ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"]
   },
   "materialsCatalog": {
+    "rises": {
+      "title": "Alzas de precio",
+      "threshold": "Avisar si sube más de (%)",
+      "none": "Ningún material subió {{pct}} % o más en los últimos 90 días.",
+      "pct": "▲ {{pct}} %",
+      "deleted": "(material eliminado)",
+      "was": "Antes: {{from}}",
+      "hint": "Compara cada precio nuevo del catálogo con el anterior (no registra compras). Solo cuentan los cambios de los últimos 90 días."
+    },
     "priceJumpLine": "{{label}}: de {{before}} a {{after}} (+{{pct}} %).",
     "priceJumpConfirm": "Es un aumento fuerte. ¿Guardar así?",
     "title": "Materiales",

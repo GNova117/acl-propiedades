@@ -2,7 +2,7 @@
 // un método puede llamar a los de otros módulos como siempre.
 import { supabase } from "../../supabaseClient";
 import { compressImageFile } from "../../imageCompression";
-import { sanitizeFileName, discardUploads, SECRETARIA_TABLES, signInspectionChecklist, uploadInspectionChecklistPhotos } from "./shared.js";
+import { sanitizeFileName, discardUploads, isMissingTable, SECRETARIA_TABLES, signInspectionChecklist, uploadInspectionChecklistPhotos } from "./shared.js";
 import { materialFields, laborFields } from "../../backendRules";
 
 export const operationsMethods = {
@@ -128,6 +128,17 @@ export const operationsMethods = {
     const { data: updated, error } = await supabase.from("materials_catalog").update(payload).eq("id", id).select().single();
     if (error) throw error;
     return updated;
+  },
+
+  // 452 (migración 0147): cambios de precio de los materiales, los más recientes primero (los registra un disparador de la base).
+  // Sin la tabla (SQL sin correr), vacío: el catálogo funciona igual, sin avisos de alzas.
+  async getMaterialPriceHistory() {
+    const { data, error } = await supabase.from("material_price_history").select("*").order("changed_at", { ascending: false }).limit(1000);
+    if (error) {
+      if (isMissingTable(error)) return [];
+      throw error;
+    }
+    return data || [];
   },
 
   async deleteMaterialCatalogItem(id) {
