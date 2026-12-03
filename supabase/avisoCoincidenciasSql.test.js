@@ -4,15 +4,17 @@ import { describe, expect, it } from "vitest";
 // Migración «Aviso push cuando una propiedad le encaja a un prospecto». Estas pruebas vigilan que el SQL no pierda piezas; la lógica de
 // qué avisar se prueba en supabase/functions/_shared/prospectMatchPush.test.js.
 const dir = new URL("./migrations/", import.meta.url);
-const file = readFileSync(new URL("0119_aviso_push_cuando_una_propiedad_le_encaja_a_un_prospecto.sql", dir), "utf8");
+const file = readFileSync(new URL("0121_aviso_push_cuando_una_propiedad_le_encaja_a_un_prospecto.sql", dir), "utf8");
 
-describe("migración 0119: aviso push de «le encaja»", () => {
+describe("migración 0121: aviso push de «le encaja»", () => {
   it("recuerda qué novedad ya se avisó (una por propiedad, tipo e instante) y nadie más que la función la lee", () => {
     expect(file).toContain("create table if not exists property_match_pushes");
     expect(file).toContain("primary key (property_id, kind, event_at)");
     expect(file).toContain("check (kind in ('new', 'priceDrop'))");
     expect(file).toContain("alter table property_match_pushes enable row level security");
-    expect(file).not.toMatch(/create policy[^;]*property_match_pushes/);
+    // Solo políticas restrictivas (las de solo lectura, migración 0118): ninguna permisiva que le abra la tabla a alguien más.
+    for (const policy of file.match(/create policy[^;]*property_match_pushes[^;]*;/g) || []) expect(policy).toContain("as restrictive");
+    expect(file.match(/create policy "Solo lectura: [^"]+" on property_match_pushes/g)).toHaveLength(3);
   });
 
   it("programa la función cada hora con el secreto de cron, como las demás", () => {

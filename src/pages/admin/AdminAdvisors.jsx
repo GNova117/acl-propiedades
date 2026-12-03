@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { db } from "../../lib/dataStore";
 import { useAuth } from "../../context/AuthContext";
+import { db } from "../../lib/dataStore";
 import { useQuery } from "../../lib/useQuery";
 import { queries } from "../../lib/queries";
 import { buildAdvisorStats } from "../../lib/advisorStats";
@@ -17,7 +17,7 @@ const NONE = [];
 // algo lleva a Prospectos ya filtrado por ese asesor. Solo se pide lo que el rol puede leer: sin el apartado, esa columna sale con «—».
 export default function AdminAdvisors() {
   const { t, i18n } = useTranslation();
-  const { hasSection } = useAuth();
+  const { hasSection, readOnly } = useAuth();
   const [advisors, setAdvisors] = useState([]);
   const [loading, setLoading] = useState(true);
   const canProspects = hasSection("prospectos");
@@ -82,7 +82,7 @@ export default function AdminAdvisors() {
     <div>
       <div className="admin-header">
         <h1>{t("admin.advisors")}</h1>
-        <Link to="/admin/asesores/nuevo" className="btn btn-primary">
+        <Link to="/admin/asesores/nuevo" className="btn btn-primary" data-write-only>
           {t("admin.newAdvisor")}
         </Link>
       </div>
@@ -161,7 +161,7 @@ export default function AdminAdvisors() {
                   </td>
                   <td className="admin-table__actions cell-actions">
                     <Link to={`/admin/asesores/${advisor.id}`} className="btn btn-outline btn-sm">
-                      {t("common.edit")}
+                      {readOnly ? t("readOnly.view") : t("common.edit")}
                     </Link>
                     <button type="button" className="btn btn-danger btn-sm" onClick={() => handleDelete(advisor.id)}>
                       {t("common.delete")}

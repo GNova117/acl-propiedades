@@ -106,7 +106,7 @@ begin
     end if;
   end if;
 
-  -- Mensajes que llegaron por la página de un asesor (0118): también va ese asesor.
+  -- Mensajes que llegaron por la página de un asesor (0120): también va ese asesor.
   if new.advisor_id is not null then
     cita_phone := null;
     select coalesce(nullif(btrim(a.whatsapp), ''), nullif(btrim(a.phone), '')) into cita_phone

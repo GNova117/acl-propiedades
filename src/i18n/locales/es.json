@@ -866,6 +866,7 @@
     "demoModeTitle": "Modo demo (sin Supabase configurado)",
     "demoModeBody": "No se detectaron credenciales de Supabase. Los datos se guardan localmente en este navegador para fines de demostración.",
     "demoCredentials": "Usuario demo: {{email}} / Contraseña: {{password}}",
+    "demoVisitorCredentials": "Usuario demo de solo lectura (Visita): {{email}} / Contraseña: {{password}}",
     "clients": "Clientes",
     "newClient": "Nuevo cliente",
     "editClient": "Editar cliente",
@@ -892,6 +893,10 @@
     "blog": "Blog",
     "showPassword": "Mostrar",
     "hidePassword": "Ocultar"
+  },
+  "readOnly": {
+    "banner": "Modo visita: puedes ver el panel, pero no modificar nada.",
+    "view": "Ver"
   },
   "accessControl": {
     "restricted": "No tienes acceso a este apartado.",
@@ -928,6 +933,9 @@
     "addRole": "Crear rol",
     "editAffects": "Este rol lo usan {{count}} correo(s): los cambios les aplican la próxima vez que abran o recarguen el panel.",
     "adminRoleLocked": "Este rol siempre tiene acceso a todo y no se puede editar ni borrar.",
+    "readOnlyLabel": "Solo lectura (visita)",
+    "readOnlyHint": "Quien tenga este rol puede ver los apartados marcados pero no puede crear, cambiar ni borrar nada (lo exige la base de datos). Puedes darle cualquier apartado: si le das clientes, prospectos o dinero los verá completos (con sus datos personales), solo que sin poder cambiar nada.",
+    "readOnlyBadge": "Solo lectura",
     "roleInUse": "Este rol tiene correos asignados; quítales el acceso antes de borrarlo.",
     "noRoles": "Aún no hay roles.",
     "accessesTitle": "Accesos por correo",

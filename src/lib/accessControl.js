@@ -36,3 +36,7 @@ export const SECTION_KEYS = [
 // editable ni borrable desde /admin/roles para no dejar el sitio sin nadie que
 // pueda gestionar accesos.
 export const ADMIN_ROLE_SLUG = "admin";
+
+// Rol de visita (solo lectura): puede tener CUALQUIER apartado (los verá, pero no podrá escribir nada). Lo único que no puede
+// ser de solo lectura es el rol «admin». La base de datos lo hace cumplir (migraciones 0118 y 0119): políticas restrictivas
+// de escritura en todas las tablas y candado en las funciones que escriben saltándose RLS.

@@ -1,7 +1,7 @@
 // Backend de modo demo (localStorage): métodos de «admin» (32). Se juntan en localBackend.js; `this` es el objeto completo, así que
 // un método puede llamar a los de otros módulos como siempre.
 import { generateSecret, otpauthUri, verifyTotp } from "../../totp";
-import { DEMO_ADMIN, ADMIN_ROLES_SEED, ADMIN_ACCESS_SEED } from "../../seedData";
+import { DEMO_ADMIN, DEMO_VISITOR, ADMIN_ROLES_SEED, ADMIN_ACCESS_SEED } from "../../seedData";
 import { slugify } from "../../format";
 import { MFA_OK_KEY, KEYS, readStore, writeStore, uid, authListeners, getSession, notifyAuthListeners } from "./shared.js";
 
@@ -17,27 +17,27 @@ export const adminMethods = {
     return readStore(KEYS.adminRoles, ADMIN_ROLES_SEED);
   },
 
-  async addRole({ name, sections }) {
+  async addRole({ name, sections, read_only }) {
     const roles = readStore(KEYS.adminRoles, ADMIN_ROLES_SEED);
     const trimmed = name.trim();
     const slug = slugify(trimmed);
     if (roles.some((r) => r.slug === slug)) {
       throw new Error("Ya existe un rol con ese nombre");
     }
-    const record = { id: uid("role"), slug, name: trimmed, sections: sections || [] };
+    const record = { id: uid("role"), slug, name: trimmed, sections: sections || [], read_only: Boolean(read_only) };
     roles.push(record);
     writeStore(KEYS.adminRoles, roles);
     return record;
   },
 
-  async updateRole(id, { name, sections }) {
+  async updateRole(id, { name, sections, read_only }) {
     const roles = readStore(KEYS.adminRoles, ADMIN_ROLES_SEED);
     const idx = roles.findIndex((r) => r.id === id);
     if (idx === -1) throw new Error("Rol no encontrado");
     const trimmed = name.trim();
     const slug = slugify(trimmed);
     if (roles.some((r) => r.id !== id && r.slug === slug)) throw new Error("Ya existe un rol con ese nombre");
-    roles[idx] = { ...roles[idx], slug, name: trimmed, sections: sections || [] };
+    roles[idx] = { ...roles[idx], slug, name: trimmed, sections: sections || [], read_only: Boolean(read_only) };
     writeStore(KEYS.adminRoles, roles);
     return roles[idx];
   },
@@ -101,7 +101,7 @@ export const adminMethods = {
   },
 
   async signIn(email, password) {
-    if (email === DEMO_ADMIN.email && password === DEMO_ADMIN.password) {
+    if ((email === DEMO_ADMIN.email && password === DEMO_ADMIN.password) || (email === DEMO_VISITOR.email && password === DEMO_VISITOR.password)) {
       const session = { user: { email } };
       writeStore(KEYS.session, session);
       try {

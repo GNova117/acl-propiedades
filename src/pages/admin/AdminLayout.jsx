@@ -47,7 +47,7 @@ const isInside = (pathname, to) => pathname === to || pathname.startsWith(`${to}
 
 export default function AdminLayout() {
   const { t } = useTranslation();
-  const { logout, hasSection, advisorId, session } = useAuth();
+  const { logout, hasSection, advisorId, session, readOnly } = useAuth();
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const [newMessagesCount, setNewMessagesCount] = useState(0);
@@ -267,7 +267,7 @@ export default function AdminLayout() {
   };
 
   return (
-    <div className={`admin-layout${compact ? " is-compact" : ""}`}>
+    <div className={`admin-layout${compact ? " is-compact" : ""}${readOnly ? " is-readonly" : ""}`}>
       <aside id="admin-sidebar" className={`admin-layout__sidebar${menuOpen ? " is-open" : ""}`}>
         <NavLink to="/" className="admin-layout__logo">
           <Logo variant="white" size="sm" />
@@ -317,7 +317,7 @@ export default function AdminLayout() {
           <span aria-hidden="true">{compact ? "»" : "«"}</span>
           <span className="admin-layout__nav-label">{compact ? t("adminNav.expand") : t("adminNav.compact")}</span>
         </button>
-        <ReportProblem compact={compact} />
+        {!readOnly && <ReportProblem compact={compact} />}
         <button type="button" className="admin-layout__logout" onClick={handleLogout} title={compact ? t("admin.logout") : undefined}>
           <span className="admin-layout__logout-icon" aria-hidden="true">⏻</span>
           <span className="admin-layout__nav-label">{t("admin.logout")}</span>
@@ -341,14 +341,20 @@ export default function AdminLayout() {
           <AdminGlobalSearch />
           <div className="admin-layout__topbar-actions">
             <AdminSectionSearch />
-            <NotificationBell />
+            {!readOnly && <NotificationBell />}
             <InstallAppButton />
             <ThemeToggle />
             <LanguageToggle />
           </div>
         </header>
-        <main className="admin-layout__content">
+        {/* Con todo desactivado (rol de visita) no queda nada enfocable dentro: el área se enfoca para poder desplazarla con el teclado. */}
+        <main className="admin-layout__content" tabIndex={readOnly ? 0 : undefined}>
           <OfflineBanner />
+          {readOnly && (
+            <p className="readonly-banner" role="status">
+              {t("readOnly.banner")}
+            </p>
+          )}
           <TourBanner />
           <MfaNudge />
           <ErrorBoundary key={pathname} homePath="/admin">
@@ -377,7 +383,7 @@ export default function AdminLayout() {
           {newMessagesCount > 0 && <span className="admin-layout__nav-badge admin-tabbar__badge">{newMessagesCount}</span>}
         </button>
       </nav>
-      <QuickCapture />
+      {!readOnly && <QuickCapture />}
     </div>
   );
 }

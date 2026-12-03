@@ -11,6 +11,7 @@
 -- en el dispositivo, el asesor ve la lista dentro del panel.
 -- ⚠️ ORDEN: desplegar la función `prospecto-coincidencias` (sin verificar JWT, como las demás de cron) ANTES de correr este SQL, y
 -- tener ya desplegada la versión actual de `enviar-push` (la que entiende advisorId y office).
+-- ⚠️ Requiere la migración 0118 (rol de solo lectura): usa is_read_only_admin().
 -- (bloque re-ejecutable: cron.schedule con un nombre que ya existe actualiza ese job)
 -- ─────────────────────────────────────────────
 
@@ -41,3 +42,12 @@ select cron.schedule(
   );
   $$
 );
+
+-- Rol de «solo lectura» (migración 0118): toda tabla lleva sus tres políticas restrictivas, también esta (aunque solo la toque la
+-- función con la service role key, que no pasa por RLS).
+drop policy if exists "Solo lectura: no inserta" on property_match_pushes;
+create policy "Solo lectura: no inserta" on property_match_pushes as restrictive for insert to authenticated with check (not (select is_read_only_admin()));
+drop policy if exists "Solo lectura: no modifica" on property_match_pushes;
+create policy "Solo lectura: no modifica" on property_match_pushes as restrictive for update to authenticated using (not (select is_read_only_admin())) with check (not (select is_read_only_admin()));
+drop policy if exists "Solo lectura: no borra" on property_match_pushes;
+create policy "Solo lectura: no borra" on property_match_pushes as restrictive for delete to authenticated using (not (select is_read_only_admin()));

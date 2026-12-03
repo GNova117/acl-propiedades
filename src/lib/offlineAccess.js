@@ -38,7 +38,7 @@ export function rememberAccess(email, access) {
   try {
     localStorage.setItem(
       KEY,
-      JSON.stringify({ email: key, role: { id: role.id ?? null, slug: role.slug, name: role.name, sections: role.sections }, advisor_id: access.advisor_id ?? null })
+      JSON.stringify({ email: key, role: { id: role.id ?? null, slug: role.slug, name: role.name, sections: role.sections, ...(role.read_only ? { read_only: true } : {}) }, advisor_id: access.advisor_id ?? null })
     );
   } catch {
     /* lleno o bloqueado */
