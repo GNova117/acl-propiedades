@@ -45,6 +45,7 @@ import { siteOrigin } from "../lib/site.js";
 import { colonyPath } from "../lib/zoneLandingPages.js";
 import Breadcrumbs from "../components/Breadcrumbs";
 import PropertyExtrasDetail from "../components/PropertyExtrasDetail";
+import PropertyOpenHouses from "../components/PropertyOpenHouses";
 import { amenityLabel } from "../lib/amenityLabel";
 import { photoAlt } from "../lib/photoMeta";
 import { mergeFaqs } from "../lib/propertyFaqs";
@@ -503,6 +504,8 @@ export default function PropertyDetail() {
                 )}
               </ul>
             )}
+
+            <PropertyOpenHouses property={property} />
 
             <section>
               <h2>{t("detail.description")}</h2>

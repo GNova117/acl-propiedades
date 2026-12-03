@@ -5967,6 +5967,35 @@
     "leaseMonths_other": "Up to {{count}} months",
     "availableBy": "Available no later than"
   },
+  "openHouses": {
+    "title": "Open house",
+    "now": "Happening now",
+    "addToCalendar": "Add to my calendar",
+    "eventTitle": "Open house: {{title}}",
+    "homeEyebrow": "Come and see them",
+    "homeTitle": "Upcoming open houses"
+  },
+  "openHousesAdmin": {
+    "title": "Open houses",
+    "hint": "Dates when the property can be visited without an appointment. They are published on its page and on the home page until they pass. Saved immediately.",
+    "none": "No open houses scheduled yet.",
+    "start": "Starts",
+    "end": "Ends",
+    "notes": "Note for visitors (optional)",
+    "notesPlaceholder": "E.g. Enter through the blue gate",
+    "add": "Add open house",
+    "added": "Open house added",
+    "past": "Past",
+    "deleteConfirm": "Remove this open house?",
+    "errors": {
+      "start_required": "Choose when it starts.",
+      "end_required": "Choose when it ends.",
+      "end_before_start": "The end must be after the start.",
+      "too_long": "An open house lasts 12 hours at most.",
+      "past": "That date has already passed.",
+      "notes_long": "The note allows up to {{max}} characters."
+    }
+  },
   "negotiation": {
     "filter": "In negotiation (open offers)",
     "badge_one": "In negotiation · {{count}} offer",

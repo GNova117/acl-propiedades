@@ -13,6 +13,7 @@ import RecentlyViewed from "../components/RecentlyViewed";
 import FeaturedProperties from "../components/FeaturedProperties";
 import TrustStats from "../components/TrustStats";
 import VideoTours from "../components/VideoTours";
+import HomeOpenHouses from "../components/HomeOpenHouses";
 import GoogleReviews from "../components/GoogleReviews";
 import { db } from "../lib/dataStore";
 import { getRecentlyViewedIds } from "../lib/recentlyViewed";
@@ -114,6 +115,8 @@ export default function Home() {
       <HomeHero />
 
       <FeaturedProperties properties={featuredPool} />
+
+      <HomeOpenHouses />
 
       <section className="section">
         <div className="container">

@@ -3673,5 +3673,13 @@
   "leaseMonths_one": "Hasta {{count}} mes",
   "leaseMonths_other": "Hasta {{count}} meses",
   "availableBy": "Disponible a más tardar el"
+ },
+ "openHouses": {
+  "title": "Casa abierta",
+  "now": "En curso",
+  "addToCalendar": "Agregar a mi calendario",
+  "eventTitle": "Casa abierta: {{title}}",
+  "homeEyebrow": "Ven a conocerlas",
+  "homeTitle": "Próximas casas abiertas"
  }
 }

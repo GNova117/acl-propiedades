@@ -490,3 +490,33 @@ Ejecutar la migración `0147_historial_de_precios_de_materiales.sql` (viene en `
 ### Pruebas
 
 - Unitarias: `materialPrices`, `localBackendHistorialMateriales`. SQL: `37_historial_de_precios_de_materiales.sql`. e2e: `e2e/grupo-c-materiales.spec.js` (escritorio y móvil).
+
+## Tanda 18 · Casas abiertas en la ficha y el inicio (migración 0148)
+
+### Despliegue
+
+Ejecutar la migración `0148_casas_abiertas.sql` (viene en `supabase/pendiente-de-aplicar-0118-en-adelante.sql`) y publicar el sitio. Si el sitio se publica antes que la migración, nada se rompe: la ficha y el inicio simplemente no muestran casas abiertas (la tabla aún no existe y se trata como «sin ninguna»), y el panel no puede agregar hasta que corra el SQL.
+
+### Hecho
+
+| # | Qué cambió |
+|---|---|
+| 371 | **Casas abiertas**: en el formulario de edición de cada propiedad hay un panel «Casas abiertas» para programar fechas con horario y una nota («Entrada por el portón azul»); se guardan al momento, el cierre se propone 3 horas después del inicio y el panel rechaza fechas pasadas, cierres antes del inicio y duraciones de más de 12 horas. Mientras no hayan pasado, la **ficha** muestra el bloque «Casa abierta» con el día, el horario y el botón «Agregar a mi calendario» (Google Calendar), y el **inicio** una sección «Próximas casas abiertas» (las 3 más próximas, con foto y enlace a la ficha). Pasada la hora, desaparecen solas de lo público; el panel las conserva marcadas «Ya pasó». |
+
+### Decisiones
+
+- **Solo propiedades disponibles y activas**: si la propiedad se aparta, se vende o se desactiva, su casa abierta deja de verse (lo hace la propia política de la base, no solo el sitio).
+- Es una **fecha publicada**, no una reservación: no pide registro ni aforo. Quien llegue sin cita sigue el mismo trato que una visita normal.
+- Hasta 12 horas por casa abierta y 200 caracteres de nota (la base lo exige también).
+- No se muestran en Naves industriales por ahora (su formulario es otro flujo y no lo pidió la auditoría).
+- Las horas se muestran en la zona horaria del navegador, que en la práctica es la de la región.
+
+### Pendiente
+
+- Aviso a quienes tengan una alerta sobre esa propiedad («hay casa abierta el sábado»).
+- Añadir las casas abiertas al calendario del equipo (agenda) y al sitemap/JSON-LD de eventos.
+- Registro de asistentes (hoy no se pide).
+
+### Pruebas
+
+- Unitarias: `openHouses`, `localBackendCasasAbiertas`. SQL: `38_casas_abiertas.sql`. e2e: `e2e/grupo-c-casas-abiertas.spec.js` (escritorio y móvil).

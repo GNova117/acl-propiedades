@@ -2477,6 +2477,27 @@
    "navidad": "Navidad"
   }
  },
+ "openHousesAdmin": {
+  "title": "Casas abiertas",
+  "hint": "Fechas en las que la propiedad se puede visitar sin cita. Se publican en su ficha y en el inicio mientras no hayan pasado. Se guardan al momento.",
+  "none": "Todavía no hay casas abiertas programadas.",
+  "start": "Empieza",
+  "end": "Termina",
+  "notes": "Nota para quien llegue (opcional)",
+  "notesPlaceholder": "Ej. Entrada por el portón azul",
+  "add": "Agregar casa abierta",
+  "added": "Casa abierta agregada",
+  "past": "Ya pasó",
+  "deleteConfirm": "¿Quitar esta casa abierta?",
+  "errors": {
+   "start_required": "Elige cuándo empieza.",
+   "end_required": "Elige cuándo termina.",
+   "end_before_start": "El cierre debe ser después del inicio.",
+   "too_long": "Una casa abierta dura máximo 12 horas.",
+   "past": "Esa fecha ya pasó.",
+   "notes_long": "La nota admite hasta {{max}} caracteres."
+  }
+ },
  "negotiation": {
   "filter": "En negociación (con ofertas abiertas)",
   "badge_one": "En negociación · {{count}} oferta",

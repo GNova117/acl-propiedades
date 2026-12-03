@@ -211,6 +211,7 @@ export const propertiesMethods = {
     writeStore(KEYS.visits, readStore(KEYS.visits, VISITS_SEED).filter((v) => v.property_id !== id));
     writeStore(KEYS.reportLinks, readStore(KEYS.reportLinks, []).filter((l) => l.property_id !== id));
     writeStore(KEYS.propertyOwners, readStore(KEYS.propertyOwners, []).filter((o) => o.property_id !== id));
+    writeStore(KEYS.openHouses, readStore(KEYS.openHouses, []).filter((o) => o.property_id !== id));
   },
 
   // ── 454 papelera · 412 archivo · 455 destacar a mano (mismas reglas que en Supabase) ──

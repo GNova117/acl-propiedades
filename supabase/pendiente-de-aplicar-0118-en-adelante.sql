@@ -1,5 +1,5 @@
 -- ─────────────────────────────────────────────
--- SQL PENDIENTE DE APLICAR en Supabase — migraciones 0118 a 0147 (30 archivos), todo junto.
+-- SQL PENDIENTE DE APLICAR en Supabase — migraciones 0118 a 0148 (31 archivos), todo junto.
 -- Pégalo COMPLETO en el SQL Editor y ejecútalo UNA vez. Cada bloque es re-ejecutable y van en orden: lo que ya exista se respeta.
 -- Al final anota las migraciones como aplicadas y devuelve la cuenta. Se genera con `npm run sql:pendiente`; no lo edites a mano.
 -- ─────────────────────────────────────────────
@@ -2389,6 +2389,49 @@ drop trigger if exists trg_log_material_price_change on materials_catalog;
 create trigger trg_log_material_price_change after insert or update on materials_catalog
   for each row execute function log_material_price_change();
 
+-- ─────────────────────────────────────────────
+-- Casas abiertas («open house») de una propiedad (2026-12-03)
+-- Auditoría 371. El equipo programa una o varias fechas con horario para una propiedad y el sitio las publica en su ficha
+-- y en el inicio mientras no hayan pasado. El público solo ve las próximas de propiedades activas y disponibles.
+-- (bloque re-ejecutable: puede copiarse y pegarse solo en el SQL Editor)
+-- ─────────────────────────────────────────────
+
+create table if not exists open_houses (
+  id uuid primary key default gen_random_uuid(),
+  property_id uuid not null references properties(id) on delete cascade,
+  starts_at timestamptz not null,
+  ends_at timestamptz not null,
+  notes text,
+  created_at timestamptz not null default now(),
+  created_by text default auth.email(),
+  constraint open_houses_ends_after_start check (ends_at > starts_at),
+  constraint open_houses_max_duration check (ends_at <= starts_at + interval '12 hours'),
+  constraint open_houses_notes_length check (notes is null or length(notes) <= 200)
+);
+
+create index if not exists open_houses_property_idx on open_houses (property_id, starts_at);
+create index if not exists open_houses_upcoming_idx on open_houses (ends_at);
+
+alter table open_houses enable row level security;
+
+drop policy if exists "Publico lee casas abiertas proximas" on open_houses;
+create policy "Publico lee casas abiertas proximas" on open_houses for select
+  using (
+    auth.role() = 'authenticated'
+    or (
+      ends_at >= now()
+      and exists (select 1 from properties p where p.id = open_houses.property_id and p.active = true and p.status = 'disponible')
+    )
+  );
+
+drop policy if exists "Personal con propiedades maneja casas abiertas" on open_houses;
+create policy "Personal con propiedades maneja casas abiertas" on open_houses for all
+  using (has_admin_section('propiedades') or has_admin_section('naves_industriales'))
+  with check (has_admin_section('propiedades') or has_admin_section('naves_industriales'));
+
+grant select on open_houses to anon, authenticated;
+grant insert, update, delete on open_houses to authenticated;
+
 -- ── Anotar como aplicadas (para llevar la cuenta con `npm run db:migrate`) ──
 create schema if not exists supabase_migrations;
 create table if not exists supabase_migrations.schema_migrations (version text primary key, statements text[], name text);
@@ -2422,8 +2465,9 @@ insert into supabase_migrations.schema_migrations (version, name) values
   ('0144', 'avisame_si_se_libera_una_propiedad_apartada'),
   ('0145', 'ciudades_del_sitio_editables'),
   ('0146', 'renombrar_una_zona_de_una_sola_vez'),
-  ('0147', 'historial_de_precios_de_materiales')
+  ('0147', 'historial_de_precios_de_materiales'),
+  ('0148', 'casas_abiertas')
 on conflict (version) do nothing;
 
--- Comprobación: debe devolver 0147 (la última versión anotada).
+-- Comprobación: debe devolver 0148 (la última versión anotada).
 select max(version) as ultima_migracion_anotada from supabase_migrations.schema_migrations;

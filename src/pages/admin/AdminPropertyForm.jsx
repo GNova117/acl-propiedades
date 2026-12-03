@@ -15,6 +15,7 @@ import VideoUploader from "../../components/VideoUploader";
 import Tour360Uploader from "../../components/Tour360Uploader";
 import FloorPlanField from "../../components/FloorPlanField";
 import InternalNotes from "../../components/InternalNotes";
+import OpenHousesPanel from "../../components/OpenHousesPanel";
 import "./admin.css";
 import LoadingState from "../../components/LoadingState";
 import { confirmDialog, notify } from "../../lib/toast";
@@ -882,6 +883,7 @@ export default function AdminPropertyForm({
         </div>
       </form>
 
+      {isEdit && fixedType !== "nave_industrial" && <OpenHousesPanel propertyId={id} />}
       {isEdit && <InternalNotes entityType="property" entityId={id} />}
 
       {saleFor && (
