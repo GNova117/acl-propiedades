@@ -36,10 +36,13 @@ export const OFFICE_DEFAULTS = Object.freeze({ ...OFFICE, areaServed: Object.fre
 export let OFFICE_WHATSAPP = OFFICE.whatsapp;
 
 // 871 324 3271 (lada de 3 y número de 7 en 3-4, como se ha mostrado siempre).
+/** @param {string} digits */
 export const formatPhoneDisplay = (digits) => `${digits.slice(0, 3)} ${digits.slice(3, 6)} ${digits.slice(6)}`;
 
 let version = 0;
+/** @type {Set<() => void>} */
 const listeners = new Set();
+/** @param {() => void} listener */
 export const subscribeOffice = (listener) => {
   listeners.add(listener);
   return () => listeners.delete(listener);
@@ -49,9 +52,11 @@ export const getOfficeVersion = () => version;
 
 // Aplica los datos cambiados (parciales: lo que falte se queda con el valor de fábrica). Un teléfono se da en 10 dígitos.
 // `{}` o `null` devuelve todo a los valores de fábrica.
+/** @param {Record<string, any> | null | undefined} overrides */
 export function setOfficeOverrides(overrides) {
   const o = overrides && typeof overrides === "object" ? overrides : {};
   const phone = typeof o.phone === "string" && /^\d{10}$/.test(o.phone) ? o.phone : null;
+  /** @param {"email" | "addressShort" | "streetAddress" | "postalCode"} key */
   const text = (key) => (typeof o[key] === "string" && o[key].trim() ? o[key].trim() : OFFICE_DEFAULTS[key]);
   Object.assign(OFFICE, {
     email: text("email"),
