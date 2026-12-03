@@ -6033,6 +6033,59 @@
       }
     }
   },
+  "sharedOps": {
+    "navTitle": "Shared deals",
+    "title": "Shared deals",
+    "hint": "Sales or rentals closed jointly with another agency or an outside agent: with whom, how the commission is split, how much is owed and whether it has been paid.",
+    "add": "Record a shared deal",
+    "edit": "Edit shared deal",
+    "saved": "Deal saved",
+    "deleteConfirm": "Delete the deal with {{name}}?",
+    "owed": "To pay to others",
+    "paid": "Already paid to others",
+    "inProgress": "In progress",
+    "property": "Property",
+    "otherProperty": "Another property (type it)",
+    "propertyLabel": "Which property?",
+    "partner": "Agency or outside agent",
+    "contact": "Contact",
+    "contactPlaceholder": "Phone or email",
+    "role": "Who brings what?",
+    "roles": {
+      "traen_comprador": "They bring the buyer",
+      "traen_propiedad": "They hold the listing"
+    },
+    "pct": "Their share of the commission (%)",
+    "amount": "Total commission ($)",
+    "split": "To them: {{theirs}} · We keep: {{ours}}",
+    "status": "Status",
+    "statuses": {
+      "en_proceso": "In progress",
+      "cerrada": "Closed, to pay",
+      "pagada": "Paid",
+      "cancelada": "Cancelled"
+    },
+    "moveTo": {
+      "en_proceso": "Reactivate",
+      "cerrada": "Mark closed",
+      "pagada": "Mark paid",
+      "cancelada": "Cancel"
+    },
+    "paidOn": "Payment date",
+    "paidOnShort": "paid on {{date}}",
+    "noAmount": "no amount yet",
+    "note": "Note",
+    "all": "All",
+    "empty": "No shared deals yet.",
+    "errors": {
+      "required": "This is required.",
+      "too_long": "It is too long.",
+      "range": "Must be above 0 and at most 100.",
+      "invalid": "Not a valid amount.",
+      "needed": "The commission amount is needed to close or pay it.",
+      "future": "The payment date can't be in the future."
+    }
+  },
   "negotiation": {
     "filter": "In negotiation (open offers)",
     "badge_one": "In negotiation · {{count}} offer",

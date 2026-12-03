@@ -74,6 +74,7 @@ export const NAV = [
       { section: "secretaria", to: "/admin/secretaria", labelKey: "accessControl.sections.secretaria" },
       { section: "reportes", to: "/admin/reportes", labelKey: "accessControl.sections.reportes" },
       { section: "reportes", to: "/admin/reporte-mensual", labelKey: "monthly.title" },
+      { section: "reportes", to: "/admin/operaciones-compartidas", labelKey: "sharedOps.navTitle" },
       { section: "liquidaciones", to: "/admin/comisiones", labelKey: "commissions.navTitle" },
       { section: "roles", to: "/admin/actividad", labelKey: "activity.title" },
       { section: "roles", to: "/admin/respaldo", labelKey: "backup.navTitle" },

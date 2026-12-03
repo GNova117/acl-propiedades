@@ -25,6 +25,7 @@ export const queries = {
   openOffers: { key: "open-offers", fetch: orEmpty(() => db.getOpenOffers()) }, // 425: ofertas abiertas = «en negociación»
   teamLeaderboard: { key: "team-leaderboard", fetch: orEmpty(() => db.getTeamLeaderboard()) },
   commissions: { key: "commissions", fetch: orEmpty(() => db.getCommissions()) },
+  sharedOperations: { key: "shared-operations", fetch: orEmpty(() => db.getSharedOperations()) }, // 466
   zones: { key: "zones", fetch: orEmpty(() => db.getZones()) },
   propertyTypes: { key: "property-types", fetch: orEmpty(() => db.getPropertyTypes()) },
   remodelProjects: { key: "remodel-projects", fetch: () => db.getRemodelProjects({}) },

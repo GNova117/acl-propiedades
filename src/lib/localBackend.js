@@ -12,6 +12,7 @@ import { salesMethods } from "./backend/local/sales.js";
 import { operationsMethods } from "./backend/local/operations.js";
 import { construccionMethods } from "./backend/local/construccion.js";
 import { openHousesMethods } from "./backend/local/openHouses.js";
+import { sharedOperationsMethods } from "./backend/local/sharedOperations.js";
 
 export const localBackend = {
   ...adminMethods,
@@ -26,4 +27,5 @@ export const localBackend = {
   ...operationsMethods,
   ...construccionMethods,
   ...openHousesMethods,
+  ...sharedOperationsMethods,
 };

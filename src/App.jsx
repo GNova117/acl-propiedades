@@ -66,6 +66,7 @@ const AdminCommissions = lazy(() => import("./pages/admin/AdminCommissions"));
 const AdminHelp = lazy(() => import("./pages/admin/AdminHelp"));
 const AdminSecurity = lazy(() => import("./pages/admin/AdminSecurity"));
 const AdminNotificationPrefs = lazy(() => import("./pages/admin/AdminNotificationPrefs"));
+const AdminSharedOperations = lazy(() => import("./pages/admin/AdminSharedOperations"));
 const AdminBackup = lazy(() => import("./pages/admin/AdminBackup"));
 const AdminErrors = lazy(() => import("./pages/admin/AdminErrors"));
 const AdminPasswordReset = lazy(() => import("./pages/admin/AdminPasswordReset"));
@@ -388,6 +389,7 @@ export default function App() {
           <Route path="ayuda" element={<AdminHelp />} />
           <Route path="seguridad" element={<AdminSecurity />} />
           <Route path="mis-avisos" element={<AdminNotificationPrefs />} />
+          <Route path="operaciones-compartidas" element={<RequireSection section="reportes"><AdminSharedOperations /></RequireSection>} />
           <Route path="respaldo" element={<RequireSection section="roles"><AdminBackup /></RequireSection>} />
           <Route path="errores" element={<RequireSection section="roles"><AdminErrors /></RequireSection>} />
           <Route path="zonas" element={<RequireSection section="zonas"><AdminZones /></RequireSection>} />

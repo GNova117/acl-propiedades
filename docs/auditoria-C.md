@@ -555,3 +555,32 @@ Hasta que se haga el paso 1 la pantalla avisa que todavía no puede guardar y to
 ### Pruebas
 
 - Unitarias: `notificationPrefs` (cliente y funciones, con una prueba que vigila que los ids coincidan), `localBackendMisAvisos`. SQL: `39_preferencias_de_avisos.sql`. e2e: `e2e/grupo-c-mis-avisos.spec.js` (escritorio y móvil).
+
+## Tanda 20 · Operaciones compartidas con otras inmobiliarias (migración 0150)
+
+### Despliegue
+
+Ejecutar la migración `0150_operaciones_compartidas_con_otras_inmobiliarias.sql` (viene en `supabase/pendiente-de-aplicar-0118-en-adelante.sql`) y publicar el sitio. Antes de la migración la pantalla abre vacía y no puede guardar; no afecta nada más.
+
+### Hecho
+
+| # | Qué cambió |
+|---|---|
+| 466 | **Operaciones compartidas** (`/admin/operaciones-compartidas`, en la carpeta Oficina, mismo apartado que las ventas: Reportes): registro de las ventas o rentas que se cierran a medias con otra inmobiliaria o con un asesor externo. Cada una lleva la propiedad (una nuestra o, si no, una descripción), con quién (nombre y contacto), quién aporta qué (**ellos traen al comprador** o **ellos tienen la propiedad**), su porcentaje de la comisión, la comisión total y el estado: **en proceso → cerrada, por pagar → pagada** (o cancelada). Al capturar el monto muestra al instante «A ellos: $X · Nos quedamos: $Y». Arriba, el resumen: **por pagar a otros**, **ya pagado** y cuántas siguen en proceso (las canceladas no cuentan). Cerrar o pagar exige el monto, y pagar exige la fecha de pago (no futura); la base lo exige igual. |
+
+### Decisiones
+
+- **Apartado Reportes, no solo socios**: a diferencia de las comisiones de los asesores (que solo ven los socios), quien lleva las ventas necesita ver y registrar esto. Si luego se quiere restringir a socios es cambiar una política.
+- **Registro independiente de las liquidaciones**: no recalcula ni toca la liquidación de la propiedad. Es el control de lo que se le debe a terceros; el monto de la comisión total se captura a mano (puede diferir de lo liquidado).
+- La propiedad puede ser **ajena** (no está en el sistema): se escribe su descripción. Si una propiedad nuestra se borra, la operación sobrevive con su vínculo vacío siempre que tenga descripción.
+- Importes a pesos enteros; el reparto es porcentaje × comisión total.
+
+### Pendiente
+
+- Vincularla automáticamente con la venta o la liquidación de la propiedad cuando sea nuestra.
+- Aviso de «pagos pendientes a otras inmobiliarias» en Mi día.
+- Constancia o recibo del pago a la otra parte.
+
+### Pruebas
+
+- Unitarias: `sharedOperations`, `localBackendOperacionesCompartidas`. SQL: `40_operaciones_compartidas.sql`. e2e: `e2e/grupo-c-operaciones-compartidas.spec.js` (escritorio y móvil).

@@ -6033,6 +6033,59 @@
       }
     }
   },
+  "sharedOps": {
+    "navTitle": "Operaciones compartidas",
+    "title": "Operaciones compartidas",
+    "hint": "Ventas o rentas que se cierran a medias con otra inmobiliaria o con un asesor externo: con quién, cómo se reparte la comisión, cuánto se le debe y si ya se le pagó.",
+    "add": "Registrar operación compartida",
+    "edit": "Editar operación compartida",
+    "saved": "Operación guardada",
+    "deleteConfirm": "¿Borrar la operación con {{name}}?",
+    "owed": "Por pagar a otros",
+    "paid": "Ya pagado a otros",
+    "inProgress": "En proceso",
+    "property": "Propiedad",
+    "otherProperty": "Otra propiedad (escribirla)",
+    "propertyLabel": "¿Cuál propiedad?",
+    "partner": "Inmobiliaria o asesor externo",
+    "contact": "Contacto",
+    "contactPlaceholder": "Teléfono o correo",
+    "role": "¿Quién aporta qué?",
+    "roles": {
+      "traen_comprador": "Ellos traen al comprador",
+      "traen_propiedad": "Ellos tienen la propiedad"
+    },
+    "pct": "Su parte de la comisión (%)",
+    "amount": "Comisión total ($)",
+    "split": "A ellos: {{theirs}} · Nos quedamos: {{ours}}",
+    "status": "Estado",
+    "statuses": {
+      "en_proceso": "En proceso",
+      "cerrada": "Cerrada, por pagar",
+      "pagada": "Pagada",
+      "cancelada": "Cancelada"
+    },
+    "moveTo": {
+      "en_proceso": "Reactivar",
+      "cerrada": "Marcar cerrada",
+      "pagada": "Marcar pagada",
+      "cancelada": "Cancelar"
+    },
+    "paidOn": "Fecha de pago",
+    "paidOnShort": "pagada el {{date}}",
+    "noAmount": "sin monto todavía",
+    "note": "Nota",
+    "all": "Todos",
+    "empty": "Todavía no hay operaciones compartidas.",
+    "errors": {
+      "required": "Falta este dato.",
+      "too_long": "Es demasiado largo.",
+      "range": "Debe ser mayor que 0 y de máximo 100.",
+      "invalid": "No es un monto válido.",
+      "needed": "Para cerrarla o pagarla hace falta el monto de la comisión.",
+      "future": "La fecha de pago no puede ser futura."
+    }
+  },
   "negotiation": {
     "filter": "En negociación (con ofertas abiertas)",
     "badge_one": "En negociación · {{count}} oferta",
