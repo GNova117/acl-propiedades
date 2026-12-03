@@ -103,9 +103,11 @@ export default function Footer() {
         <div>
           <h2 className="site-footer__title">{t("footer.followUs")}</h2>
           <div className="site-footer__social">
-            <a href="https://www.facebook.com/Aclpropiedadess/" target="_blank" rel="noreferrer" aria-label="Facebook">
-              <FacebookIcon />
-            </a>
+            {OFFICE.facebook && (
+              <a href={OFFICE.facebook} target="_blank" rel="noreferrer" aria-label="Facebook">
+                <FacebookIcon />
+              </a>
+            )}
             {/* LinkedIn e Instagram solo aparecen si hay una dirección real (VITE_LINKEDIN_URL / VITE_INSTAGRAM_URL): un icono
                 sin enlace no lleva a ningún lado y confunde a los lectores de pantalla. */}
             {SOCIAL.linkedin && (

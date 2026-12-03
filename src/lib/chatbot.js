@@ -9,11 +9,12 @@ import { addDays, bookingFieldErrors, hhmm, mexicoParts, weekdayOf } from "./vis
 
 export const CHAT_MODEL_DEFAULT = "claude-haiku-5-5";
 
+// Con getters: los datos de la oficina se pueden cambiar desde el panel (456).
 export const OFFICE_INFO = {
-  phone: OFFICE.phoneDisplay,
-  whatsapp: OFFICE_WHATSAPP,
-  email: OFFICE.email,
-  address: `${OFFICE.addressShort}, ${OFFICE.addressCity}`,
+  get phone() { return OFFICE.phoneDisplay; },
+  get whatsapp() { return OFFICE_WHATSAPP; },
+  get email() { return OFFICE.email; },
+  get address() { return `${OFFICE.addressShort}, ${OFFICE.addressCity}`; },
   zones: "Torreón, Gómez Palacio y Lerdo (La Comarca Lagunera)",
 };
 

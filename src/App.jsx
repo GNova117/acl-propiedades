@@ -3,6 +3,7 @@ import { useFormErrorLinks } from "./lib/formErrorLinks";
 import { useTranslation } from "react-i18next";
 import { Routes, Route, useLocation } from "react-router-dom";
 import { useLandingCities } from "./lib/useLandingCities";
+import { useOfficeSettings } from "./lib/useOfficeSettings";
 import Header from "./components/Header";
 import Footer from "./components/Footer";
 import PublicTabBar from "./components/PublicTabBar";
@@ -207,6 +208,7 @@ function PublicLayout({ children }) {
 
 export default function App() {
   const { pathname } = useLocation();
+  useOfficeSettings(); // 456: teléfono, correo, dirección y horario de la oficina vienen del panel (se piden una vez por visita)
   useLandingCities(); // 506: ciudades con página propia (pie, zonas, formularios); se piden una vez por visita
 
   // Qué app instalable se ofrece según la zona (pública o panel): ver lib/manifest.js.
@@ -433,7 +435,7 @@ export default function App() {
           <Route path="plantillas-documentos/:id" element={<RequireSection section="documentos_legales"><ReadOnlyScope><AdminDocumentTemplateForm /></ReadOnlyScope></RequireSection>} />
           <Route path="actividad" element={<RequireSection section="roles"><AdminActivity /></RequireSection>} />
           <Route path="arco" element={<RequireSection section="arco"><AdminArco /></RequireSection>} />
-          <Route path="sitio" element={<RequireSection section="sitio"><AdminSiteSettings /></RequireSection>} />
+          <Route path="sitio" element={<RequireSection section="sitio"><ReadOnlyScope><AdminSiteSettings /></ReadOnlyScope></RequireSection>} />
           <Route path="novedades" element={<RequireSection section="novedades"><AdminNovedades /></RequireSection>} />
           <Route path="novedades/nueva" element={<RequireSection section="novedades"><RequireWrite to="/admin/novedades"><AdminNovedadesForm /></RequireWrite></RequireSection>} />
           <Route path="novedades/:id" element={<RequireSection section="novedades"><ReadOnlyScope><AdminNovedadesForm /></ReadOnlyScope></RequireSection>} />

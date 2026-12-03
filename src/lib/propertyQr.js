@@ -6,7 +6,7 @@
 import qrcode from "qrcode-generator";
 import { ACL_LOGO_ACCENT_COLOR, ACL_LOGO_ACCENT_PATH, ACL_LOGO_BASE_COLOR, ACL_LOGO_BASE_PATH, ACL_LOGO_VIEWBOX } from "./aclLogoPaths";
 import { formatMXN } from "./format";
-import { OFFICE_WHATSAPP } from "./office";
+import { OFFICE } from "./office";
 import { fileSafe, sanitize, wrapText } from "./propertyFichaPdf";
 import { propertyUrl } from "./socialPost";
 import { loadLetterhead } from "./letterhead";
@@ -114,8 +114,6 @@ export function signHeading(property) {
   return STATUS_HEADING[property.status] || (property.operation_type === "renta" ? "SE RENTA" : "SE VENDE");
 }
 
-const OFFICE_PHONE_TEXT = `${OFFICE_WHATSAPP.slice(2, 5)} ${OFFICE_WHATSAPP.slice(5, 8)} ${OFFICE_WHATSAPP.slice(8)}`;
-
 // Letrero listo para imprimir (carta) sobre la hoja membretada de ACL: "SE
 // VENDE", el nombre, la zona y el precio, y el QR grande al centro. El
 // encabezado azul de la plantilla llega hasta y≈653 y su pie desde y≈115.
@@ -179,7 +177,7 @@ export async function buildQrSignPdf(property, { origin, template, logo = true }
 
   const below = boxTop - box - 22;
   centered("Escanea para ver fotos, precio y agendar tu visita", below, 14, bold);
-  centered([property.code, `WhatsApp ${OFFICE_PHONE_TEXT}`].filter(Boolean).join("   |   "), below - 20, 11, regular);
+  centered([property.code, `WhatsApp ${OFFICE.phoneDisplay}`].filter(Boolean).join("   |   "), below - 20, 11, regular);
 
   return doc.save();
 }

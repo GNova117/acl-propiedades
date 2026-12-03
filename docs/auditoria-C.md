@@ -616,3 +616,33 @@ Ejecutar la migración `0152_operaciones_compartidas_con_otras_inmobiliarias.sql
 ### Pruebas
 
 - Unitarias: `remodelShare`, `localBackendAvanceDeObra`, `supabase/functions/avance-obra/handler.test.js`, `seasonalRoutes`. SQL: `41_enlace_de_avance_de_obra.sql`. e2e: `e2e/grupo-c-avance-de-obra.spec.js` (escritorio y móvil).
+
+## Tanda 22 · Datos del negocio editables desde el panel (migración 0155)
+
+### Despliegue
+
+Ejecutar la migración `0155_datos_del_negocio_editables_validados_en_la_base.sql` (viene en `supabase/pendiente-de-aplicar-0120-en-adelante.sql`) y publicar el sitio. **No hay tabla nueva**: los datos viven en `site_settings` (migración 0145, clave `office`); la 0155 solo agrega la misma revisión que hace la pantalla, para que una escritura directa a la API tampoco meta un teléfono roto o un enlace «javascript:». Antes de la migración todo funciona igual; sin la 0145 la pantalla no guarda y el sitio se queda con los valores de fábrica.
+
+### Hecho
+
+| # | Qué cambió |
+|---|---|
+| 456 | En **Sitio** (`/admin/sitio`) hay una tarjeta **«Datos del negocio»**: teléfono y WhatsApp (10 dígitos; sale en el encabezado, el pie, Inicio, Contacto, los botones de WhatsApp, la ficha en PDF, el chatbot, las publicaciones y letreros), correo, dirección corta (pie) y completa con código postal (Contacto y datos para Google), página de Facebook (vacía = se oculta el icono) y el **horario**: días abiertos y hasta 3 turnos. El horario alimenta el «Abierto ahora» de Contacto y el texto de Contacto y Nosotros, que ahora se arma solo («Lunes a viernes: 8:00 AM - 2:00 PM»). Muestra al instante cómo se verá, no deja guardar datos inválidos y **«Volver a los originales»** borra lo guardado. El sitio recuerda lo último en el navegador, así que el teléfono y el horario no esperan la red. |
+
+### Decisiones
+
+- **Se aplica sobre los valores de fábrica** (`src/lib/office.js` y `officeHours.js`), no los reemplaza: lo que no se cambia se queda como estaba, y borrar lo guardado deja todo como antes. Los textos del sitio dependen de un solo objeto `OFFICE`, así que cambió una sola cosa: lo derivado que se guardaba en constantes de módulo (Contacto, ficha en PDF, chatbot, publicaciones, QR, datos estructurados) ahora se lee al usarlo.
+- **Datos para Google**: el negocio local (JSON-LD) sale con los datos vigentes porque el sitio los genera en el navegador, pero la página que Google recibe antes de ejecutar JavaScript conserva los valores de fábrica.
+- **Facebook solo `https` de Facebook** (pantalla y base): evita enlaces maliciosos en el pie.
+- Lo que no cambia desde aquí: la ciudad y el estado, el nombre del negocio, la zona de servicio, el horario de **visitas agendadas** (tiene su propia pantalla) y los **correos, avisos y mensajes automáticos** de Supabase (llevan sus propios datos en las funciones; la pantalla lo avisa).
+
+### Pendiente
+
+- Los textos del sitio (inicio, nosotros, misión; auditoría 457): siguen en los archivos de traducción. Es una tanda aparte: hay que decidir cuáles se editan y cómo se mantienen en dos idiomas.
+- Ciudad, estado, nombre y zona de servicio editables (para una mudanza o un cambio de ciudad).
+- Instagram y LinkedIn desde el panel (hoy salen de variables del despliegue si existen).
+- Que los correos y avisos automáticos tomen el teléfono y el correo de aquí.
+
+### Pruebas
+
+- Unitarias: `officeSettings` (teléfono, Facebook, turnos, validación, aplicar y restaurar, «abierto ahora» con el horario nuevo, texto del horario en español e inglés). SQL: `42_datos_del_negocio.sql`. e2e: `e2e/grupo-c-datos-del-negocio.spec.js` (escritorio y móvil).

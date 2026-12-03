@@ -8,7 +8,7 @@
 // Este archivo también lo importa la función serverless (api/ad-copy.js), que corre
 // en Node sin Vite: los imports llevan la extensión .js y solo van a archivos que a
 // su vez no importan nada sin ella (por eso la URL se arma aquí y no con socialPost.js).
-import { OFFICE_WHATSAPP } from "./office.js";
+import { OFFICE } from "./office.js";
 import { propertyPath } from "./propertyUrl.js";
 
 export const AD_CHANNELS = ["whatsapp", "facebook", "instagram", "portal"];
@@ -16,8 +16,6 @@ export const AD_TONES = ["cercano", "profesional", "aspiracional"];
 // 467: idioma del anuncio. En inglés los datos se siguen revisando contra la ficha (precio en pesos, m², recámaras, baños).
 export const AD_LANGUAGES = ["es", "en"];
 export const MAX_EXTRA_CHARS = 300;
-
-const OFFICE_PHONE_TEXT = `${OFFICE_WHATSAPP.slice(2, 5)} ${OFFICE_WHATSAPP.slice(5, 8)} ${OFFICE_WHATSAPP.slice(8)}`;
 
 const propertyUrl = (property, origin) => `${origin}${propertyPath(property)}`;
 
@@ -111,8 +109,8 @@ const MAX_CHARS = { whatsapp: 900, facebook: 1800, instagram: 2200, portal: 2500
 export function withFooter(text, property, { channel, origin }) {
   const url = propertyUrl(property, origin);
   if (channel === "whatsapp") return `${text}\n\n🔗 ${url}`;
-  if (channel === "facebook") return `${text}\n\n🔗 ${url}\n💬 WhatsApp: ${OFFICE_PHONE_TEXT}`;
-  if (channel === "instagram") return `${text}\n\n💬 WhatsApp: ${OFFICE_PHONE_TEXT}`;
+  if (channel === "facebook") return `${text}\n\n🔗 ${url}\n💬 WhatsApp: ${OFFICE.phoneDisplay}`;
+  if (channel === "instagram") return `${text}\n\n💬 WhatsApp: ${OFFICE.phoneDisplay}`;
   return text;
 }
 

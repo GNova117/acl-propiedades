@@ -2436,6 +2436,43 @@
   "soon": "tiene {{days}} días: está por cumplir 3 meses",
   "hint": "Bancos, notarías y el Infonavit piden comprobantes recientes (máximo 3 meses). Pídelo de nuevo desde el enlace del portal."
  },
+ "officeSettings": {
+  "title": "Datos del negocio",
+  "hint": "Lo que el sitio muestra de la oficina: encabezado, pie, Contacto, Nosotros, botones de WhatsApp, ficha en PDF y datos para Google. Cambia aquí y se actualiza sin pedir un despliegue.",
+  "phone": "Teléfono y WhatsApp de la oficina",
+  "phoneHint": "10 dígitos, sin lada de país.",
+  "phonePreview": "Se verá: {{phone}}",
+  "email": "Correo de la oficina",
+  "addressShort": "Dirección corta (pie del sitio)",
+  "addressShortHint": "Calle, local y plaza, sin ciudad: la ciudad va aparte.",
+  "streetAddress": "Dirección completa (Contacto y Google)",
+  "streetAddressHint": "Con número y colonia; el código postal y {{city}} se agregan solos.",
+  "postalCode": "Código postal",
+  "facebook": "Página de Facebook",
+  "facebookHint": "La dirección completa (https://www.facebook.com/…). Déjala vacía para ocultar el icono.",
+  "hoursTitle": "Horario de atención",
+  "hoursHint": "Los días abiertos y hasta 3 turnos (el mismo horario para todos los días marcados). Alimenta el «Abierto ahora» de Contacto.",
+  "days": "Días abiertos",
+  "from": "Turno {{n}}: abre",
+  "to": "Turno {{n}}: cierra",
+  "removeShift": "Quitar el turno {{n}}",
+  "addShift": "Agregar un turno",
+  "hoursEmpty": "Marca al menos un día y un turno con hora de inicio antes de la de cierre.",
+  "emailsHint": "Los correos, avisos y mensajes automáticos de Supabase llevan sus propios datos: si cambias el teléfono o el correo, avísalo a quien los administra.",
+  "saved": "Datos del negocio guardados",
+  "restored": "Se volvió a los datos originales",
+  "restore": "Volver a los originales",
+  "restoreConfirm": "¿Volver al teléfono, correo, dirección, Facebook y horario originales del sitio? Se borra lo guardado aquí.",
+  "errors": {
+   "phone": "El teléfono debe tener 10 dígitos.",
+   "email": "Escribe un correo válido.",
+   "address": "Escribe la dirección (máximo 100 caracteres la corta y 140 la completa).",
+   "postalCode": "El código postal tiene 5 dígitos.",
+   "facebook": "Usa la dirección completa de Facebook, que empieza con https://",
+   "days": "Marca al menos un día.",
+   "shifts": "Revisa los turnos: de 1 a 3, cada uno con inicio antes del cierre y sin encimarse."
+  }
+ },
  "siteSettings": {
   "cities": {
    "title": "Ciudades del sitio",

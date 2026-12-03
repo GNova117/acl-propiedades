@@ -1,5 +1,5 @@
 -- ─────────────────────────────────────────────
--- SQL PENDIENTE DE APLICAR en Supabase — migraciones 0120 a 0154 (35 archivos), todo junto.
+-- SQL PENDIENTE DE APLICAR en Supabase — migraciones 0120 a 0155 (36 archivos), todo junto.
 -- Pégalo COMPLETO en el SQL Editor y ejecútalo UNA vez. Cada bloque es re-ejecutable y van en orden: lo que ya exista se respeta.
 -- Al final anota las migraciones como aplicadas y devuelve la cuenta. Se genera con `npm run sql:pendiente`; no lo edites a mano.
 -- ─────────────────────────────────────────────
@@ -2613,6 +2613,34 @@ begin
   end loop;
 end $$;
 
+-- ─────────────────────────────────────────────
+-- Datos del negocio editables, validados en la base (2026-12-03)
+--
+-- Auditoría 456: el teléfono, el correo, la dirección, el Facebook y el horario de la oficina se editan en /admin/sitio y se guardan
+-- en `site_settings` con la clave `office`. No hace falta tabla nueva (la 0145 ya sirve y su escritura ya exige el apartado `sitio`);
+-- esto solo agrega la misma revisión que hace la pantalla, para que una escritura directa a la API tampoco meta un teléfono roto, un
+-- enlace «javascript:» en el icono de Facebook o un horario que no es una lista. Cada dato es opcional (lo que falta se queda con el
+-- valor de fábrica del sitio); si está, debe ser válido.
+-- (bloque re-ejecutable: «drop constraint if exists» y luego «add constraint»)
+-- ─────────────────────────────────────────────
+
+alter table site_settings drop constraint if exists site_settings_office_check;
+alter table site_settings add constraint site_settings_office_check check (
+  key <> 'office'
+  or (
+    jsonb_typeof(value) = 'object'
+    and (not value ? 'phone' or (value ->> 'phone') ~ '^[0-9]{10}$')
+    and (not value ? 'postalCode' or (value ->> 'postalCode') ~ '^[0-9]{5}$')
+    -- Vacío (sin página de Facebook) o una dirección https.
+    and (not value ? 'facebook' or (value ->> 'facebook') ~ '^(https://[^[:space:]]{1,190})?$')
+    and (not value ? 'email' or ((value ->> 'email') ~ '^[^[:space:]@]+@[^[:space:]@]+\.[^[:space:]@]{2,}$' and length(value ->> 'email') <= 120))
+    and (not value ? 'addressShort' or length(value ->> 'addressShort') between 1 and 100)
+    and (not value ? 'streetAddress' or length(value ->> 'streetAddress') between 1 and 140)
+    and (not value ? 'days' or jsonb_typeof(value -> 'days') = 'array')
+    and (not value ? 'shifts' or jsonb_typeof(value -> 'shifts') = 'array')
+  )
+);
+
 -- ── Anotar como aplicadas (para llevar la cuenta con `npm run db:migrate`) ──
 create schema if not exists supabase_migrations;
 create table if not exists supabase_migrations.schema_migrations (version text primary key, statements text[], name text);
@@ -2651,8 +2679,9 @@ insert into supabase_migrations.schema_migrations (version, name) values
   ('0151', 'preferencias_de_avisos_por_usuario'),
   ('0152', 'operaciones_compartidas_con_otras_inmobiliarias'),
   ('0153', 'enlace_de_avance_de_obra_para_el_cliente'),
-  ('0154', 'rol_de_solo_lectura_en_las_tablas_y_funciones_nuevas')
+  ('0154', 'rol_de_solo_lectura_en_las_tablas_y_funciones_nuevas'),
+  ('0155', 'datos_del_negocio_editables_validados_en_la_base')
 on conflict (version) do nothing;
 
--- Comprobación: debe devolver 0154 (la última versión anotada).
+-- Comprobación: debe devolver 0155 (la última versión anotada).
 select max(version) as ultima_migracion_anotada from supabase_migrations.schema_migrations;

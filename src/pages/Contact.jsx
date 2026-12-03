@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { isOfficeOpen } from "../lib/officeHours";
+import OfficeHoursLines from "../components/OfficeHoursLines";
 import { useTranslation } from "react-i18next";
 import useBusinessJsonLd from "../lib/useBusinessJsonLd";
 import { mapsUrl } from "../lib/calendarEvent";
@@ -7,24 +8,23 @@ import Seo from "../components/Seo";
 import ContactForm from "../components/ContactForm";
 import WhatsAppIcon from "../components/icons/WhatsAppIcon";
 import "./Contact.css";
-import { OFFICE } from "../lib/office";
+import { OFFICE, getOfficeVersion, subscribeOffice } from "../lib/office";
 
 // Los datos de la oficina salen de lib/office.js (única fuente).
-const OFFICE_PHONE_DISPLAY = OFFICE.phoneDisplay;
-const OFFICE_PHONE_TEL = OFFICE.phoneTel;
-const OFFICE_WHATSAPP_HREF = OFFICE.whatsappUrl;
-const OFFICE_EMAIL = OFFICE.email;
 
 export default function Contact() {
   const { t } = useTranslation();
+  useSyncExternalStore(subscribeOffice, getOfficeVersion, getOfficeVersion); // 456: los datos y el horario de la oficina se cambian desde el panel
   const businessJsonLd = useBusinessJsonLd();
   // El mapa de Google no se descarga hasta que la persona lo pide: al cargarlo Google recibe su IP y pone cookies.
   const [showMap, setShowMap] = useState(false);
-  const [open, setOpen] = useState(() => isOfficeOpen());
+  const [, setTick] = useState(0);
+  const open = isOfficeOpen();
   useEffect(() => {
-    const timer = setInterval(() => setOpen(isOfficeOpen()), 60000);
+    const timer = setInterval(() => setTick((n) => n + 1), 60000);
     return () => clearInterval(timer);
   }, []);
+
 
   return (
     <>
@@ -43,22 +43,22 @@ export default function Contact() {
               <h3>{t("contact.directTitle")}</h3>
               {/* 300: llamar o escribir con un toque, en botones grandes. */}
               <div className="contact-page__actions">
-                <a className="btn btn-primary" href={`tel:${OFFICE_PHONE_TEL}`}>
+                <a className="btn btn-primary" href={`tel:${OFFICE.phoneTel}`}>
                   {t("contact.callCta")}
                 </a>
-                <a className="btn btn-outline" href={OFFICE_WHATSAPP_HREF} target="_blank" rel="noreferrer">
+                <a className="btn btn-outline" href={OFFICE.whatsappUrl} target="_blank" rel="noreferrer">
                   <WhatsAppIcon size={16} /> {t("contact.whatsappCta")}
                 </a>
               </div>
               <ul className="contact-page__info-list">
                 <li>
-                  <a href={`tel:${OFFICE_PHONE_TEL}`}>{OFFICE_PHONE_DISPLAY}</a>
+                  <a href={`tel:${OFFICE.phoneTel}`}>{OFFICE.phoneDisplay}</a>
                 </li>
                 <li>
-                  <a href={`mailto:${OFFICE_EMAIL}`}>{OFFICE_EMAIL}</a>
+                  <a href={`mailto:${OFFICE.email}`}>{OFFICE.email}</a>
                 </li>
                 <li>
-                  <a href={OFFICE_WHATSAPP_HREF} target="_blank" rel="noreferrer">
+                  <a href={OFFICE.whatsappUrl} target="_blank" rel="noreferrer">
                     <WhatsAppIcon size={14} /> WhatsApp
                   </a>
                 </li>
@@ -67,8 +67,7 @@ export default function Contact() {
                 {t("about.hoursTitle")}{" "}
                 <span className={`contact-page__open${open ? " contact-page__open--yes" : ""}`}>{open ? t("contact.openNow") : t("contact.closedNow")}</span>
               </p>
-              <p className="contact-page__hours">{t("about.hours1")}</p>
-              <p className="contact-page__hours">{t("about.hours2")}</p>
+              <OfficeHoursLines className="contact-page__hours" />
             </div>
             <div className="contact-page__map">
               {showMap ? (

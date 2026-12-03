@@ -2,17 +2,18 @@
 // preguntas frecuentes de una ficha. Funciones puras; Seo.jsx los pone en la página.
 import { OFFICE } from "./office.js";
 
+// Con getters: los datos de la oficina se pueden cambiar desde el panel (456) y esto siempre lee los vigentes.
 export const BUSINESS = {
-  name: OFFICE.name,
-  phone: `+52 ${OFFICE.phoneDisplay}`,
-  email: OFFICE.email,
-  streetAddress: OFFICE.streetAddress,
-  postalCode: OFFICE.postalCode,
-  city: OFFICE.city,
-  region: OFFICE.region,
-  country: OFFICE.country,
-  areaServed: OFFICE.areaServed,
-  sameAs: [OFFICE.facebook],
+  get name() { return OFFICE.name; },
+  get phone() { return `+52 ${OFFICE.phoneDisplay}`; },
+  get email() { return OFFICE.email; },
+  get streetAddress() { return OFFICE.streetAddress; },
+  get postalCode() { return OFFICE.postalCode; },
+  get city() { return OFFICE.city; },
+  get region() { return OFFICE.region; },
+  get country() { return OFFICE.country; },
+  get areaServed() { return OFFICE.areaServed; },
+  get sameAs() { return OFFICE.facebook ? [OFFICE.facebook] : []; },
 };
 
 // Inmobiliaria como negocio local. `siteUrl` sin «/» al final; `socials`: direcciones extra (LinkedIn, Instagram).
