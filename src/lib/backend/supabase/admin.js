@@ -2,6 +2,8 @@
 // un método puede llamar a los de otros módulos como siempre.
 import { supabase } from "../../supabaseClient";
 import { slugify } from "../../format";
+import { cleanMuted } from "../../notificationPrefs";
+import { isMissingTable } from "./shared.js";
 
 export const adminMethods = {
   mode: "supabase",
@@ -315,6 +317,27 @@ export const adminMethods = {
 
   async deletePushSubscription(endpoint) {
     const { error } = await supabase.from("push_subscriptions").delete().eq("endpoint", endpoint);
+    if (error) throw error;
+  },
+
+  // 464: los avisos que esta persona silenció (lista de ids). Sin fila o sin la migración 0149: ninguno, recibe todo.
+  async getNotificationPrefs() {
+    const { data: session } = await supabase.auth.getSession();
+    const email = String(session?.session?.user?.email || "").toLowerCase();
+    if (!email) return { muted: [] };
+    const { data, error } = await supabase.from("notification_preferences").select("muted").eq("email", email).maybeSingle();
+    if (error) {
+      if (isMissingTable(error)) return { muted: [], unavailable: true };
+      throw error;
+    }
+    return { muted: cleanMuted(data?.muted) };
+  },
+
+  async saveNotificationPrefs(muted) {
+    const { data: session } = await supabase.auth.getSession();
+    const email = String(session?.session?.user?.email || "").toLowerCase();
+    if (!email) throw new Error("Sin sesión");
+    const { error } = await supabase.from("notification_preferences").upsert({ email, muted: cleanMuted(muted), updated_at: new Date().toISOString() }, { onConflict: "email" });
     if (error) throw error;
   },
 };

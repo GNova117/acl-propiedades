@@ -18,14 +18,18 @@
 //    tiene el apartado pero NO tiene asesor vinculado (el mismo criterio de
 //    "ve todo" de my_advisor_id() is null en las políticas).
 //
+// Preferencias (464): quien silenció este tipo de aviso en «Mis avisos» no lo recibe. El tipo sale de `kind` o de la ruta del aviso
+// (ver _shared/notificationPrefs.js); un aviso de tipo desconocido se manda a todos como siempre.
+//
 // Si un endpoint ya no es válido (404/410 — el navegador se desinstaló, se
 // borraron los datos del sitio, etc.) se borra esa suscripción para no
 // reintentar en vano en el siguiente aviso.
 
 import webpush from "npm:web-push@3";
 import { isCronAuthorized } from "../_shared/cronAuth.js";
+import { pushKindOf, withoutMuted } from "../_shared/notificationPrefs.js";
 
-type PushSubscriptionRow = { id: string; endpoint: string; p256dh: string; auth: string };
+type PushSubscriptionRow = { id: string; email: string; endpoint: string; p256dh: string; auth: string };
 
 Deno.serve(async (req) => {
   if (!(await isCronAuthorized(req, "enviar-push"))) {
@@ -73,17 +77,26 @@ Deno.serve(async (req) => {
     if (emails.length === 0) return new Response(JSON.stringify({ sent: 0, note: officeOnly ? "nadie de la oficina tiene ese apartado" : "nadie tiene ese apartado" }), { headers: { "Content-Type": "application/json" } });
   }
 
-  let query = supabase.from("push_subscriptions").select("id, endpoint, p256dh, auth");
+  let query = supabase.from("push_subscriptions").select("id, email, endpoint, p256dh, auth");
   if (emails) query = query.in("email", emails);
   const { data: subs, error: subsError } = await query;
   if (subsError) return new Response(JSON.stringify({ error: subsError.message }), { status: 500 });
   if (!subs || subs.length === 0) return new Response(JSON.stringify({ sent: 0, total: 0 }), { headers: { "Content-Type": "application/json" } });
 
+  // Sin la migración 0149 la tabla no existe: el error se ignora y se manda a todos, como antes.
+  const kind = pushKindOf(payload);
+  let recipients = subs as PushSubscriptionRow[];
+  if (kind) {
+    const { data: prefs } = await supabase.from("notification_preferences").select("email, muted").contains("muted", [kind]);
+    recipients = withoutMuted(recipients, prefs || [], kind);
+    if (recipients.length === 0) return new Response(JSON.stringify({ sent: 0, total: subs.length, note: "todos silenciaron este aviso" }), { headers: { "Content-Type": "application/json" } });
+  }
+
   const payloadJson = JSON.stringify({ title, body, url });
   let sent = 0;
   const errors: Record<string, string> = {};
 
-  for (const sub of subs as PushSubscriptionRow[]) {
+  for (const sub of recipients) {
     try {
       await webpush.sendNotification({ endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } }, payloadJson);
       sent++;
@@ -96,5 +109,5 @@ Deno.serve(async (req) => {
     }
   }
 
-  return new Response(JSON.stringify({ sent, total: subs.length, errors }), { headers: { "Content-Type": "application/json" } });
+  return new Response(JSON.stringify({ sent, total: recipients.length, errors }), { headers: { "Content-Type": "application/json" } });
 });

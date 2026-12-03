@@ -3,6 +3,7 @@
 import { generateSecret, otpauthUri, verifyTotp } from "../../totp";
 import { DEMO_ADMIN, ADMIN_ROLES_SEED, ADMIN_ACCESS_SEED } from "../../seedData";
 import { slugify } from "../../format";
+import { cleanMuted } from "../../notificationPrefs";
 import { MFA_OK_KEY, KEYS, readStore, writeStore, uid, authListeners, getSession, notifyAuthListeners } from "./shared.js";
 
 export const adminMethods = {
@@ -274,6 +275,15 @@ export const adminMethods = {
 
   async deletePushSubscription() {
     throw new Error("Las notificaciones push no están disponibles en modo demo (requieren Supabase configurado).");
+  },
+
+  // 464: en modo demo las preferencias se guardan en este navegador (no hay quien mande avisos, pero la pantalla funciona igual).
+  async getNotificationPrefs() {
+    return { muted: cleanMuted(readStore(KEYS.notificationPrefs, [])) };
+  },
+
+  async saveNotificationPrefs(muted) {
+    writeStore(KEYS.notificationPrefs, cleanMuted(muted));
   },
 
   demoCredentials: DEMO_ADMIN,

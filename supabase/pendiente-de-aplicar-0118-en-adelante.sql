@@ -1,5 +1,5 @@
 -- ─────────────────────────────────────────────
--- SQL PENDIENTE DE APLICAR en Supabase — migraciones 0118 a 0148 (31 archivos), todo junto.
+-- SQL PENDIENTE DE APLICAR en Supabase — migraciones 0118 a 0149 (32 archivos), todo junto.
 -- Pégalo COMPLETO en el SQL Editor y ejecútalo UNA vez. Cada bloque es re-ejecutable y van en orden: lo que ya exista se respeta.
 -- Al final anota las migraciones como aplicadas y devuelve la cuenta. Se genera con `npm run sql:pendiente`; no lo edites a mano.
 -- ─────────────────────────────────────────────
@@ -2432,6 +2432,42 @@ create policy "Personal con propiedades maneja casas abiertas" on open_houses fo
 grant select on open_houses to anon, authenticated;
 grant insert, update, delete on open_houses to authenticated;
 
+-- ─────────────────────────────────────────────
+-- Preferencias de avisos por usuario del panel (2026-12-03)
+-- Auditoría 464. Cada persona del equipo elige qué avisos quiere recibir. Se guardan solo los que SILENCIA (`muted`): quien nunca
+-- entra a la pantalla sigue recibiendo todo, como hasta hoy. Las funciones de avisos (enviar-push y los dos resúmenes diarios
+-- de WhatsApp) leen esta tabla con la service role y se saltan a quien silenció ese aviso.
+-- (bloque re-ejecutable: puede copiarse y pegarse solo en el SQL Editor)
+-- ─────────────────────────────────────────────
+
+create table if not exists notification_preferences (
+  email text primary key,
+  muted text[] not null default '{}',
+  updated_at timestamptz not null default now(),
+  constraint notification_preferences_email_lower check (email = lower(email)),
+  constraint notification_preferences_muted_size check (cardinality(muted) <= 20)
+);
+
+alter table notification_preferences enable row level security;
+
+drop policy if exists "Cada quien ve sus preferencias de avisos" on notification_preferences;
+create policy "Cada quien ve sus preferencias de avisos" on notification_preferences for select
+  using (email = lower(auth.email()));
+
+drop policy if exists "Cada quien crea sus preferencias de avisos" on notification_preferences;
+create policy "Cada quien crea sus preferencias de avisos" on notification_preferences for insert
+  with check (email = lower(auth.email()));
+
+drop policy if exists "Cada quien actualiza sus preferencias de avisos" on notification_preferences;
+create policy "Cada quien actualiza sus preferencias de avisos" on notification_preferences for update
+  using (email = lower(auth.email())) with check (email = lower(auth.email()));
+
+drop policy if exists "Cada quien borra sus preferencias de avisos" on notification_preferences;
+create policy "Cada quien borra sus preferencias de avisos" on notification_preferences for delete
+  using (email = lower(auth.email()));
+
+grant select, insert, update, delete on notification_preferences to authenticated;
+
 -- ── Anotar como aplicadas (para llevar la cuenta con `npm run db:migrate`) ──
 create schema if not exists supabase_migrations;
 create table if not exists supabase_migrations.schema_migrations (version text primary key, statements text[], name text);
@@ -2466,8 +2502,9 @@ insert into supabase_migrations.schema_migrations (version, name) values
   ('0145', 'ciudades_del_sitio_editables'),
   ('0146', 'renombrar_una_zona_de_una_sola_vez'),
   ('0147', 'historial_de_precios_de_materiales'),
-  ('0148', 'casas_abiertas')
+  ('0148', 'casas_abiertas'),
+  ('0149', 'preferencias_de_avisos_por_usuario')
 on conflict (version) do nothing;
 
--- Comprobación: debe devolver 0148 (la última versión anotada).
+-- Comprobación: debe devolver 0149 (la última versión anotada).
 select max(version) as ultima_migracion_anotada from supabase_migrations.schema_migrations;

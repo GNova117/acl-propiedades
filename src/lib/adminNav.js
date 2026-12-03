@@ -84,5 +84,6 @@ export const NAV = [
   },
   { section: "roles", to: "/admin/roles", labelKey: "accessControl.sections.roles" },
   { section: null, to: "/admin/seguridad", labelKey: "security.navTitle" },
+  { section: null, to: "/admin/mis-avisos", labelKey: "notificationPrefs.navTitle" },
   { section: null, to: "/admin/ayuda", labelKey: "help.navTitle" },
 ];

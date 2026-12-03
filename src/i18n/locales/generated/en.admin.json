@@ -2498,6 +2498,43 @@
    "notes_long": "The note allows up to {{max}} characters."
   }
  },
+ "notificationPrefs": {
+  "navTitle": "My notifications",
+  "title": "My notifications",
+  "intro": "Choose which notifications you want to receive. It saves as you tick or untick. If you never come here, you get all of them.",
+  "unavailable": "Your choice can't be saved yet (the database update is missing). Until then you get every notification.",
+  "saved": "Preference saved",
+  "channels": {
+   "push": "Notifications on your device (push)",
+   "whatsapp": "WhatsApp summaries"
+  },
+  "channelHint": {
+   "push": "They reach the browser or phone where you turned notifications on (bell → “Turn on notifications”).",
+   "whatsapp": "Sent once a day to the WhatsApp of the advisor linked to your access."
+  },
+  "kinds": {
+   "push_messages": {
+    "title": "New site messages",
+    "hint": "When someone writes from “Contact”."
+   },
+   "push_prospects": {
+    "title": "Unattended prospects",
+    "hint": "A prospect that came in on their own and still has no contact."
+   },
+   "push_intake": {
+    "title": "Client registrations",
+    "hint": "When a client fills in their registration with the link you sent."
+   },
+   "digest_agenda": {
+    "title": "Today's appointments",
+    "hint": "Your agenda for today, every morning."
+   },
+   "digest_followups": {
+    "title": "Pending follow-ups",
+    "hint": "Prospects with an overdue or due-today follow-up."
+   }
+  }
+ },
  "negotiation": {
   "filter": "In negotiation (open offers)",
   "badge_one": "In negotiation · {{count}} offer",

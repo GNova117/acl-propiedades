@@ -1480,3 +1480,31 @@ a.admin-stat-card:focus-visible {
 .material-change {
   margin-left: 0.4rem;
 }
+.notification-prefs {
+  padding: 1rem 1.25rem;
+  margin-bottom: 1rem;
+}
+.notification-prefs h2 {
+  margin: 0 0 0.25rem;
+  font-size: 1.05rem;
+}
+.notification-prefs__list {
+  list-style: none;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+.notification-prefs__list label {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  cursor: pointer;
+}
+.notification-prefs__list label > span {
+  display: grid;
+  gap: 0.15rem;
+}
+.notification-prefs__list input {
+  margin-top: 0.25rem;
+}

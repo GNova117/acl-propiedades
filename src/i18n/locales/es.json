@@ -5996,6 +5996,43 @@
       "notes_long": "La nota admite hasta {{max}} caracteres."
     }
   },
+  "notificationPrefs": {
+    "navTitle": "Mis avisos",
+    "title": "Mis avisos",
+    "intro": "Elige qué avisos quieres recibir. Se guarda al marcar o desmarcar. Si nunca entras aquí, recibes todos.",
+    "unavailable": "Todavía no se puede guardar tu elección (falta aplicar la actualización de la base). Mientras tanto recibes todos los avisos.",
+    "saved": "Preferencia guardada",
+    "channels": {
+      "push": "Avisos en tu dispositivo (push)",
+      "whatsapp": "Resúmenes por WhatsApp"
+    },
+    "channelHint": {
+      "push": "Llegan al navegador o teléfono donde activaste las notificaciones (campana → «Activar notificaciones»).",
+      "whatsapp": "Se mandan al WhatsApp del asesor vinculado a tu acceso, una vez al día."
+    },
+    "kinds": {
+      "push_messages": {
+        "title": "Mensajes nuevos del sitio",
+        "hint": "Cuando alguien escribe desde «Contacto»."
+      },
+      "push_prospects": {
+        "title": "Prospectos sin atender",
+        "hint": "Un prospecto que llegó solo y sigue sin contacto."
+      },
+      "push_intake": {
+        "title": "Registros de clientes",
+        "hint": "Cuando un cliente llena su registro con el enlace que le mandaste."
+      },
+      "digest_agenda": {
+        "title": "Citas del día",
+        "hint": "Tu agenda de hoy, cada mañana."
+      },
+      "digest_followups": {
+        "title": "Seguimientos pendientes",
+        "hint": "Los prospectos con seguimiento vencido o para hoy."
+      }
+    }
+  },
   "negotiation": {
     "filter": "En negociación (con ofertas abiertas)",
     "badge_one": "En negociación · {{count}} oferta",

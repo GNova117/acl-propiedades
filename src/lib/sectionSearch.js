@@ -47,6 +47,7 @@ export const KEYWORDS = {
   "/admin/novedades": "noticias novedades avisos anuncios cambios del sistema news updates",
   "/admin/roles": "permisos accesos usuarios roles seguridad quien ve que permissions access",
   "/admin/respaldo": "respaldo copia de seguridad descargar zip datos fotos retencion backup",
+  "/admin/mis-avisos": "avisos notificaciones preferencias push whatsapp silenciar resumen diario alertas notifications preferences mute",
   "/admin/seguridad": "contrasena verificacion dos pasos mfa dispositivos sesion password security 2fa",
   "/admin/ayuda": "ayuda soporte guia tutorial como se usa recorrido preguntas help support guide faq",
 };

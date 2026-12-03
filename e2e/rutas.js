@@ -12,5 +12,5 @@ export const PANEL = [
   "/admin/testimonios", "/admin/blog", "/admin/visitas", "/admin/gastos", "/admin/valuacion", "/admin/solicitud-avaluo", "/admin/inspecciones",
   "/admin/credito-infonavit", "/admin/solicitud-credito", "/admin/documentos-legales", "/admin/plantillas-documentos", "/admin/firmas", "/admin/remodelaciones",
   "/admin/materiales", "/admin/agenda", "/admin/agenda/nueva", "/admin/secretaria", "/admin/reportes", "/admin/reporte-mensual", "/admin/comisiones",
-  "/admin/actividad", "/admin/errores", "/admin/respaldo", "/admin/arco", "/admin/sitio", "/admin/novedades", "/admin/roles", "/admin/ayuda", "/admin/seguridad",
+  "/admin/actividad", "/admin/errores", "/admin/respaldo", "/admin/arco", "/admin/sitio", "/admin/novedades", "/admin/roles", "/admin/ayuda", "/admin/seguridad", "/admin/mis-avisos",
 ];

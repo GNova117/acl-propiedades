@@ -19,6 +19,8 @@ test.describe("Grupo C · testimonios y zonas", () => {
     await form.locator("#testimonial-new-photo").setInputFiles({ name: "rosa.png", mimeType: "image/png", buffer: PNG });
     await press(form.locator("button[type=submit]"));
 
+    // El guardado es asíncrono (comprime la foto): se espera a que la tarjeta aparezca antes de leer lo guardado.
+    await expect(page.locator(".admin-zone-card", { hasText: "Rosa Compradora QA" })).toBeVisible();
     const guardado = await page.evaluate(() => JSON.parse(localStorage.getItem("acl_local_testimonials") || "[]").find((t) => t.name === "Rosa Compradora QA"));
     expect(guardado).toMatchObject({ source: "google", testimonial_date: "2026-03-10", video_url: "https://www.youtube.com/watch?v=abc123" });
     expect(guardado.property_id).toBeTruthy();

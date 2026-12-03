@@ -49,6 +49,7 @@ const ADMIN_ROUTES = [
   "/admin/comisiones",
   "/admin/ayuda",
   "/admin/seguridad",
+  "/admin/mis-avisos",
   "/admin/errores",
   "/admin/propiedades/prop-1/historial",
   "/admin/desarrollos",

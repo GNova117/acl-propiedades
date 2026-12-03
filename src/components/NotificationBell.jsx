@@ -116,6 +116,9 @@ export default function NotificationBell() {
                 {pushEnabled ? t("admin.pushDisable") : t("admin.pushEnable")}
               </button>
             )}
+            <Link to="/admin/mis-avisos" className="notification-bell__push-toggle" onClick={() => setOpen(false)}>
+              {t("notificationPrefs.navTitle")}
+            </Link>
             <Link to="/admin" className="notification-bell__viewall" onClick={() => setOpen(false)}>
               {t("admin.dashboard")}
             </Link>

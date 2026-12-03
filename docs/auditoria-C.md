@@ -520,3 +520,38 @@ Ejecutar la migración `0148_casas_abiertas.sql` (viene en `supabase/pendiente-d
 ### Pruebas
 
 - Unitarias: `openHouses`, `localBackendCasasAbiertas`. SQL: `38_casas_abiertas.sql`. e2e: `e2e/grupo-c-casas-abiertas.spec.js` (escritorio y móvil).
+
+## Tanda 19 · Preferencias de avisos por usuario (migración 0149)
+
+### Despliegue
+
+1. Ejecutar la migración `0149_preferencias_de_avisos_por_usuario.sql` (viene en `supabase/pendiente-de-aplicar-0118-en-adelante.sql`).
+2. **Volver a desplegar tres funciones**: `enviar-push`, `agenda-resumen-diario` y `seguimientos-resumen-diario` (las tres leen ahora las preferencias y comparten `_shared/notificationPrefs.js`).
+3. Publicar el sitio.
+
+Hasta que se haga el paso 1 la pantalla avisa que todavía no puede guardar y todos reciben todo (como hasta hoy); hasta que se hagan los redespliegues, las funciones viejas siguen mandando todo.
+
+### Hecho
+
+| # | Qué cambió |
+|---|---|
+| 464 | **«Mis avisos»** (`/admin/mis-avisos`, también desde la campana): cada persona del equipo marca o desmarca los avisos que quiere recibir, y se guarda al instante. **Push**: mensajes nuevos del sitio, prospectos sin atender, registros de clientes. **WhatsApp** (resúmenes diarios al asesor vinculado a su acceso): citas del día y seguimientos pendientes. Quien nunca entra sigue recibiendo todo. Las funciones de avisos se saltan a quien silenció ese aviso. |
+
+### Decisiones
+
+- **Se guarda lo que se silencia**, no lo que se activa: así un aviso nuevo que se agregue en el futuro llega a todos hasta que alguien lo apague, y quien no ha tocado nada no pierde nada.
+- El tipo de cada push se reconoce por la ruta a la que lleva (o por un `kind` explícito): **no hubo que tocar los triggers** que ya estaban en la base.
+- Un aviso de tipo desconocido no se puede silenciar y se manda como siempre (mejor un aviso de más que uno perdido).
+- Si la tabla no existe o falla la consulta, las funciones mandan a todos: una preferencia mal leída nunca debe apagar un aviso.
+- El correo se guarda en minúsculas y cada persona solo ve y escribe su propia fila (RLS).
+- «WhatsApp» aquí son los resúmenes diarios que ya existían; no se agregó un canal nuevo.
+
+### Pendiente
+
+- Un canal por correo (hoy los avisos del equipo son push y WhatsApp).
+- Horario de no molestar y avisos de otros tipos (ofertas, firmas, recordatorios de visitas) cuando existan como push.
+- Que la oficina pueda ver (no cambiar) qué silenció cada persona.
+
+### Pruebas
+
+- Unitarias: `notificationPrefs` (cliente y funciones, con una prueba que vigila que los ids coincidan), `localBackendMisAvisos`. SQL: `39_preferencias_de_avisos.sql`. e2e: `e2e/grupo-c-mis-avisos.spec.js` (escritorio y móvil).

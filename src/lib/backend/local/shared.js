@@ -23,6 +23,7 @@ export const KEYS = {
   materialsCatalog: "acl_local_materials_catalog",
   materialPriceHistory: "acl_local_material_price_history",
   openHouses: "acl_local_open_houses",
+  notificationPrefs: "acl_local_notification_prefs",
   laborCatalog: "acl_local_labor_catalog",
   perfilamientosVendedor: "acl_local_perfilamientos",
   perfilamientosComprador: "acl_local_perfilamientos_comprador",

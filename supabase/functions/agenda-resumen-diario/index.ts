@@ -6,6 +6,7 @@
 // necesita leer las citas de TODOS los asesores, no solo las de un login.
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import { isCronAuthorized } from "../_shared/cronAuth.js";
+import { mutedAdvisorIds } from "../_shared/notificationPrefs.js";
 
 const GRAPH_VERSION = "v25.0";
 
@@ -47,8 +48,14 @@ Deno.serve(async (req) => {
   }
 
   const results: Record<string, string> = {};
+  // «Mis avisos» (464): quien silenció este resumen no lo recibe.
+  const muted = await mutedAdvisorIds(supabase, "digest_agenda");
 
   for (const [advisorId, { name, whatsapp, citas: advisorCitas }] of byAdvisor) {
+    if (muted.has(advisorId)) {
+      results[advisorId] = "silenciado por el asesor, se omite";
+      continue;
+    }
     // Dedup: si ya se mandó el resumen de hoy a este asesor, no se repite
     // (protege contra un redisparo manual del cron durante pruebas). Se
     // revisa ANTES de enviar pero se marca como enviado solo DESPUÉS de un
