@@ -6,7 +6,7 @@
 // y otro. Usa la llave pública (anon) — RLS ya permite lectura pública de
 // properties, no hace falta la service role aquí.
 import { createClient } from "@supabase/supabase-js";
-import { colonyPath, slugify, ZONE_LANDING_CITIES } from "../src/lib/zoneLandingPages.js";
+import { CITIES_SETTING_KEY, colonyPath, DEFAULT_LANDING_CITIES, normalizeLandingCities, slugify } from "../src/lib/zoneLandingPages.js";
 import { propertyPath } from "../src/lib/propertyUrl.js";
 import { resolveSiteUrl } from "../server/siteUrl.js";
 import { buildSitemapXml, propertyInSitemap, sitemapImages } from "../server/sitemapXml.js";
@@ -15,19 +15,23 @@ import { buildSitemapXml, propertyInSitemap, sitemapImages } from "../server/sit
 const SITE_URL = resolveSiteUrl(process.env);
 // /naves-industriales no va aquí: solo se lista cuando hay al menos una nave publicada (si no, es la pantalla «Próximamente»).
 const STATIC_PATHS = [
-  "/", "/propiedades", "/terrenos", "/calculadora", "/simulador-credito", "/comparar-creditos", "/vende-tu-casa", "/guia-del-comprador",
+  "/", "/propiedades", "/rentas", "/terrenos", "/calculadora", "/simulador-credito", "/comparar-creditos", "/vende-tu-casa", "/guia-del-comprador",
   "/nosotros", "/contacto", "/blog", "/testimonios", "/aviso-de-privacidad", "/carta-de-derechos", "/terminos-y-condiciones",
 ];
-const ZONE_PATHS = ZONE_LANDING_CITIES.map((city) => `/propiedades/zona/${slugify(city)}`);
+const zonePaths = (cities) => cities.map((city) => `/propiedades/zona/${slugify(city)}`);
 
 export default async function handler(req, res) {
-  const urls = [...STATIC_PATHS, ...ZONE_PATHS].map((path) => ({ loc: `${SITE_URL}${path}` }));
+  const urls = STATIC_PATHS.map((path) => ({ loc: `${SITE_URL}${path}` }));
+  let cities = DEFAULT_LANDING_CITIES;
 
   const url = process.env.VITE_SUPABASE_URL;
   const key = process.env.VITE_SUPABASE_ANON_KEY;
   if (url && key) {
     try {
       const supabase = createClient(url, key);
+      // 506: las ciudades con página propia las define el panel (si la tabla aún no existe o no hay valor, las de arranque).
+      const { data: citySetting } = await supabase.from("site_settings").select("value").eq("key", CITIES_SETTING_KEY).maybeSingle();
+      cities = normalizeLandingCities(citySetting?.value);
       const { data } = await supabase.from("properties").select("id, code, title, updated_at, zone, status, type, main_image, images").eq("active", true);
       if ((data || []).some((row) => row.type === "nave_industrial" && row.status === "disponible")) urls.push({ loc: `${SITE_URL}/naves-industriales` });
       for (const row of data || []) {
@@ -38,7 +42,7 @@ export default async function handler(req, res) {
       // Una página por colonia con al menos una propiedad disponible (las vacías no se listan: serían páginas casi sin contenido).
       const colonyPaths = new Set();
       for (const row of data || []) {
-        const path = row.status === "disponible" ? colonyPath(row.zone) : null;
+        const path = row.status === "disponible" ? colonyPath(row.zone, cities) : null;
         if (path) colonyPaths.add(path);
       }
       for (const path of [...colonyPaths].sort()) urls.push({ loc: `${SITE_URL}${path}` });
@@ -57,6 +61,7 @@ export default async function handler(req, res) {
     }
   }
 
+  for (const path of zonePaths(cities)) urls.push({ loc: `${SITE_URL}${path}` });
   const xml = buildSitemapXml(urls);
 
   res.setHeader("Content-Type", "application/xml");

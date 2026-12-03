@@ -1,5 +1,6 @@
 {
  "nav": {
+  "rents": "Rentas",
   "developments": "Desarrollos",
   "buyerGuide": "Guía del comprador",
   "favorites": "Favoritos",
@@ -182,6 +183,8 @@
   "rentada": "Rentada"
  },
  "properties": {
+  "rentsTitle": "Propiedades en renta",
+  "rentsSubtitle": "Casas, departamentos, locales y naves en renta en La Comarca Lagunera. Filtra por amueblado, mascotas, depósito, plazo y fecha de disponibilidad.",
   "mapLegend": "Colores de los marcadores por tipo de propiedad",
   "showMap": "Ver en mapa",
   "hideMap": "Ocultar mapa",
@@ -2942,6 +2945,11 @@
   "between": "{{min}} – {{max}}"
  },
  "activeFilters": {
+  "furnished": "Amueblado",
+  "pets": "Acepta mascotas",
+  "deposit": "Depósito hasta {{max}}",
+  "lease": "Plazo mínimo hasta {{count}} meses",
+  "availableBy": "Disponible al {{date}}",
   "label": "Filtros activos",
   "remove": "Quitar filtro: {{filter}}",
   "clearAll": "Limpiar todo",
@@ -3654,5 +3662,15 @@
    "plano": "Plano",
    "otro": "Otro"
   }
+ },
+ "rentFilters": {
+  "title": "Datos de la renta",
+  "furnished": "Solo amuebladas",
+  "pets": "Aceptan mascotas",
+  "maxDeposit": "Depósito máximo",
+  "maxLease": "Plazo mínimo del contrato",
+  "leaseMonths_one": "Hasta {{count}} mes",
+  "leaseMonths_other": "Hasta {{count}} meses",
+  "availableBy": "Disponible a más tardar el"
  }
 }

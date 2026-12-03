@@ -5,7 +5,7 @@
 // PropertyCard manda la dirección de donde está en el estado del enlace
 // (`state.from`); aquí se decide si sirve como destino de «Volver».
 
-const LIST_PATH = /^\/(propiedades(\/zona\/[^/?#]+)?|terrenos|naves-industriales)\/?(\?[^#]*)?$/;
+const LIST_PATH = /^\/(propiedades(\/zona\/[^/?#]+)?|rentas|terrenos|naves-industriales)\/?(\?[^#]*)?$/;
 
 export function listingFrom(state) {
   const from = state && typeof state === "object" ? state.from : null;

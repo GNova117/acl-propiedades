@@ -17,7 +17,7 @@
 import { next } from "@vercel/functions";
 import { resolveSiteUrl } from "./server/siteUrl.js";
 import { parsePropertyRef, propertyPath } from "./src/lib/propertyUrl.js";
-import { findCityBySlug } from "./src/lib/zoneLandingPages.js";
+import { CITIES_SETTING_KEY, findCityBySlug, normalizeLandingCities } from "./src/lib/zoneLandingPages.js";
 import { HOME_DESCRIPTION, HOME_TITLE } from "./src/lib/siteCopy.js";
 
 export const config = {
@@ -27,6 +27,7 @@ export const config = {
     "/propiedades/:id",
     "/propiedades/zona/:path*",
     "/terrenos",
+    "/rentas",
     "/naves-industriales",
     "/nosotros",
     "/contacto",
@@ -71,6 +72,10 @@ const GENERIC_PAGES = {
   "/propiedades": {
     title: "Propiedades disponibles | ACL Propiedades",
     description: "Filtra por tipo, zona, precio y superficie para encontrar tu propiedad ideal.",
+  },
+  "/rentas": {
+    title: "Propiedades en renta | ACL Propiedades",
+    description: "Casas, departamentos, locales y naves en renta en La Comarca Lagunera. Filtra por amueblado, mascotas, depósito, plazo y fecha de disponibilidad.",
   },
   "/terrenos": {
     title: "Terrenos disponibles | ACL Propiedades",
@@ -250,9 +255,11 @@ async function developmentPreview(slug, url) {
 }
 
 // /propiedades/zona/<ciudad>[/<colonia>]: páginas de aterrizaje por ciudad y colonia.
-function zonePreview(pathname, url) {
+async function zonePreview(pathname, url) {
   const [, , , citySlug, colonySlug] = pathname.replace(/\/$/, "").split("/");
-  const city = findCityBySlug(citySlug);
+  // 506: las ciudades con página propia las define el panel (sin valor o sin la tabla: las de arranque).
+  const setting = await fetchRow(`site_settings?key=eq.${CITIES_SETTING_KEY}&select=value`).catch(() => null);
+  const city = findCityBySlug(citySlug, normalizeLandingCities(setting?.value));
   if (!city) return null;
   const place = colonySlug ? `${titleCase(colonySlug)}, ${city}` : city;
   return renderPreviewHtml({
@@ -282,7 +289,7 @@ export default async function middleware(request) {
     let dynamic = null;
     if (blogMatch) dynamic = await blogPreview(blogMatch[1], previewUrl);
     else if (developmentMatch) dynamic = await developmentPreview(developmentMatch[1], previewUrl);
-    else if (/^\/propiedades\/zona\//.test(pathname)) dynamic = zonePreview(pathname, previewUrl);
+    else if (/^\/propiedades\/zona\//.test(pathname)) dynamic = await zonePreview(pathname, previewUrl);
     if (dynamic) return new Response(dynamic, { headers: PREVIEW_HEADERS });
     if (blogMatch || developmentMatch || pathname.startsWith("/propiedades/zona/")) return next();
 

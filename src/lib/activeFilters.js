@@ -2,10 +2,11 @@
 // filtro puesto, con su ✕ para quitarlo solo. Función pura: recibe los textos
 // ya traducidos y devuelve qué mostrar y qué cambiar al tocar el ✕.
 import { formatCompactMXN } from "./priceRanges";
+import { isRentMode } from "./rentFilters";
 
 // `labels`: { t, typeLabel(key), zoneLabel?, amenityLabel(key) } — lo que
 // depende del idioma o de catálogos vivos lo pone quien llama.
-export function buildActiveFilterChips(filters, { t, typeLabel, amenityLabel, fixedType } = {}) {
+export function buildActiveFilterChips(filters, { t, typeLabel, amenityLabel, fixedType, rentOnly = false } = {}) {
   const chips = [];
   const add = (key, label, patch) => chips.push({ key, label, patch });
 
@@ -33,6 +34,14 @@ export function buildActiveFilterChips(filters, { t, typeLabel, amenityLabel, fi
 
   if (filters.gated) add("gated", t("activeFilters.gated"), { gated: false });
   if (filters.dropped) add("dropped", t("activeFilters.dropped"), { dropped: false });
+  // 338: filtros de renta (solo si se está viendo renta).
+  if (isRentMode(filters, rentOnly)) {
+    if (filters.furnished) add("furnished", t("activeFilters.furnished"), { furnished: false });
+    if (filters.petsAllowed) add("petsAllowed", t("activeFilters.pets"), { petsAllowed: false });
+    if (Number(filters.maxDeposit) > 0) add("maxDeposit", t("activeFilters.deposit", { max: formatCompactMXN(Number(filters.maxDeposit)) }), { maxDeposit: "" });
+    if (Number(filters.maxLease) > 0) add("maxLease", t("activeFilters.lease", { count: Number(filters.maxLease) }), { maxLease: "" });
+    if (filters.availableBy) add("availableBy", t("activeFilters.availableBy", { date: filters.availableBy }), { availableBy: "" });
+  }
   if (filters.credit) add("credit", t("activeFilters.credit", { credit: t(`propertyExtras.credit.${filters.credit}`) }), { credit: "" });
 
   for (const key of filters.amenities || []) {

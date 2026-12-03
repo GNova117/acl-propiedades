@@ -20,6 +20,7 @@ import "./Header.css";
 const NAV_ITEMS = [
   { to: "/", key: "nav.home", end: true },
   { to: "/propiedades", key: "nav.properties" },
+  { to: "/rentas", key: "nav.rents" }, // 338
   { to: "/naves-industriales", key: "nav.industrial", typeKey: "nave_industrial" },
   { to: "/terrenos", key: "nav.land", typeKey: "terreno" },
   // «Desarrollos» solo aparece si hay al menos uno publicado (si no, llevaría a una página vacía).

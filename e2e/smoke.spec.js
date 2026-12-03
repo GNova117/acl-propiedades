@@ -8,6 +8,7 @@ import { test, expectHealthyPage } from "./fixtures.js";
 const PUBLIC_ROUTES = [
   "/",
   "/propiedades",
+  "/rentas",
   "/propiedades/prop-1",
   "/propiedades/zona/torreon",
   "/desarrollos/torre-aurora",

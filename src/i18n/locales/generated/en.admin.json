@@ -2425,6 +2425,22 @@
   "hint": "Banks, notaries and Infonavit ask for recent proofs (3 months at most). Ask again from the portal link."
  },
  "siteSettings": {
+  "cities": {
+   "title": "Site cities",
+   "hint": "The cities that get their own page (Properties in Torreón…), appear in the site footer and group the zones in forms. The order here is the order shown.",
+   "zones": "{{count}} zones in the catalog",
+   "noZones": "No zones yet: add \"{{city}} - Neighborhood\" in Zones",
+   "up": "Move {{city}} up",
+   "remove": "Remove {{city}}",
+   "addLabel": "Add a city",
+   "placeholder": "E.g. Matamoros",
+   "add": "Add",
+   "rejected": "Not added: it is already listed, longer than 40 characters or contains \" - \".",
+   "tooMany": "At most {{max}} cities.",
+   "minOne": "At least one city must remain.",
+   "zonesHint": "A city's zones are added in Zones named \"City - Neighborhood\". Removing a city does not delete its properties: it just stops having its own page.",
+   "saved": "Cities saved"
+  },
   "navTitle": "Site settings",
   "title": "Site settings",
   "subtitle": "What you change here shows on the public site without waiting for a deploy.",

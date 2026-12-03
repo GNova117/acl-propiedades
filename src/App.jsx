@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useState } from "react";
 import { useFormErrorLinks } from "./lib/formErrorLinks";
 import { useTranslation } from "react-i18next";
 import { Routes, Route, useLocation } from "react-router-dom";
+import { useLandingCities } from "./lib/useLandingCities";
 import Header from "./components/Header";
 import Footer from "./components/Footer";
 import PublicTabBar from "./components/PublicTabBar";
@@ -202,6 +203,7 @@ function PublicLayout({ children }) {
 
 export default function App() {
   const { pathname } = useLocation();
+  useLandingCities(); // 506: ciudades con página propia (pie, zonas, formularios); se piden una vez por visita
 
   // Qué app instalable se ofrece según la zona (pública o panel): ver lib/manifest.js.
   useEffect(() => applyManifest(pathname), [pathname]);
@@ -225,6 +227,14 @@ export default function App() {
       <Route path="/desarrollos" element={<PublicLayout><Developments /></PublicLayout>} />
       <Route path="/desarrollos/:slug" element={<PublicLayout><Development /></PublicLayout>} />
       <Route path="/testimonios" element={<PublicLayout><Testimonials /></PublicLayout>} />
+      <Route
+        path="/rentas"
+        element={
+          <PublicLayout>
+            <Properties rentOnly titleKey="properties.rentsTitle" subtitleKey="properties.rentsSubtitle" />
+          </PublicLayout>
+        }
+      />
       <Route
         path="/naves-industriales"
         element={

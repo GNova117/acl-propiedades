@@ -8,6 +8,8 @@ import ZoneFaq, { buildZoneFaq } from "../components/ZoneFaq";
 import { faqJsonLd } from "../lib/structuredData";
 import { formatMXN } from "../lib/format";
 import { db } from "../lib/dataStore";
+import LoadingState from "../components/LoadingState";
+import { useLandingCities } from "../lib/useLandingCities";
 import { coloniesWithListings, findCityBySlug, findColonyZone, splitColonyZone } from "../lib/zoneLandingPages";
 import { cityMarketSummary, colonyMarketSummary } from "../lib/zoneContext";
 import "./ZoneLanding.css";
@@ -18,7 +20,8 @@ import "./ZoneLanding.css";
 export default function ZoneLanding() {
   const { t } = useTranslation();
   const { zoneSlug, colonySlug } = useParams();
-  const city = findCityBySlug(zoneSlug);
+  const { cities, ready } = useLandingCities(); // 506: las ciudades las define el panel
+  const city = findCityBySlug(zoneSlug, cities);
   const [list, setList] = useState(null);
   const [zoneNames, setZoneNames] = useState(null);
 
@@ -51,7 +54,7 @@ export default function ZoneLanding() {
   const faqPairs = useMemo(() => (place ? buildZoneFaq(t, { place, summary: faqSummary, formatPrice: formatMXN }) : []), [t, place, faqSummary]);
   const faqLd = useMemo(() => (faqPairs.length ? faqJsonLd(faqPairs) : undefined), [faqPairs]);
 
-  if (!city) return <NotFound />;
+  if (!city) return ready ? <NotFound /> : <LoadingState />;
 
   if (colonySlug) {
     if (zoneNames === null) return null;

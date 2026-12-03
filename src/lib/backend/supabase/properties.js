@@ -56,6 +56,12 @@ export const propertiesMethods = {
       // 340: «rebajadas» = bajaron de precio en los últimos PRICE_DROP_DAYS días (previous_price solo se guarda al bajar).
       if (filters.dropped) query = query.not("previous_price", "is", null).gte("price_changed_at", new Date(Date.now() - PRICE_DROP_DAYS * 86400000).toISOString());
       if (filters.credit) query = query.contains("credit_types", [filters.credit]);
+      // 338: filtros de renta (mismas reglas que matchesFilters en el modo demo).
+      if (filters.furnished) query = query.eq("furnished", true);
+      if (filters.petsAllowed) query = query.eq("pets_allowed", true);
+      if (filters.maxDeposit != null) query = query.lte("rent_deposit", filters.maxDeposit);
+      if (filters.maxLeaseMonths != null) query = query.lte("min_lease_months", filters.maxLeaseMonths);
+      if (/^\d{4}-\d{2}-\d{2}$/.test(filters.availableBy || "")) query = query.or(`available_from.is.null,available_from.lte.${filters.availableBy}`);
       // Búsqueda de texto: un `or` por palabra (se combinan con Y). Ver propertySearch.js.
       for (const clause of supabaseSearchFilters(filters.q)) query = query.or(clause);
       // "Buscar en esta zona" del mapa.

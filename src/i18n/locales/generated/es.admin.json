@@ -2425,6 +2425,22 @@
   "hint": "Bancos, notarías y el Infonavit piden comprobantes recientes (máximo 3 meses). Pídelo de nuevo desde el enlace del portal."
  },
  "siteSettings": {
+  "cities": {
+   "title": "Ciudades del sitio",
+   "hint": "Las ciudades que tienen página propia (Propiedades en Torreón…), salen en el pie del sitio y agrupan las zonas en los formularios. El orden de aquí es el que se ve.",
+   "zones": "{{count}} zonas en el catálogo",
+   "noZones": "Aún sin zonas: da de alta «{{city}} - Colonia» en Zonas",
+   "up": "Subir {{city}}",
+   "remove": "Quitar {{city}}",
+   "addLabel": "Agregar una ciudad",
+   "placeholder": "Ej. Matamoros",
+   "add": "Agregar",
+   "rejected": "No se agregó: ya está en la lista, pasa de 40 letras o lleva « - ».",
+   "tooMany": "Máximo {{max}} ciudades.",
+   "minOne": "Debe quedar al menos una ciudad.",
+   "zonesHint": "Las zonas de la ciudad se dan de alta en Zonas con el nombre «Ciudad - Colonia». Quitar una ciudad no borra sus propiedades: solo deja de tener página propia.",
+   "saved": "Ciudades guardadas"
+  },
   "navTitle": "Ajustes del sitio",
   "title": "Ajustes del sitio",
   "subtitle": "Lo que cambia aquí se ve en el sitio público sin esperar un despliegue.",

@@ -377,3 +377,33 @@ Todo es opcional: lo que se deja vacío no se muestra. Las propiedades existente
 ### Pruebas
 
 - SQL: `33_ajustes_del_sitio_y_temporada.sql`, `34_avisame_si_se_libera.sql`. Unitarias: `seasons` (con el ajuste del panel), `priceAlertMute` (la función de alertas, también el caso `available`). e2e: `e2e/grupo-c-sitio.spec.js`.
+
+## Tanda 14 · Sección de Rentas con filtros propios y ciudades del sitio editables (migración 0145)
+
+### Despliegue
+
+1. Pegar `supabase/pendiente-de-aplicar-0118-en-adelante.sql` en el SQL Editor (o solo la `0145`; es re-ejecutable). La `0145` agrega a `site_settings` la regla de la clave `cities` (de 1 a 12 nombres de texto de hasta 40 caracteres). Las columnas de renta (amueblado, mascotas, depósito, plazo, disponibilidad) ya existen desde la `0131`.
+2. Publicar el sitio. Si se publica **antes** que el SQL: `/rentas` funciona completa; todo funciona igual (la lista se guarda en `site_settings`, que existe desde la `0143`); la `0145` solo agrega la validación de forma en la base. Sin la `0143` el sitio sigue con Torreón, Gómez Palacio y Lerdo.
+
+### Hecho
+
+| # | Qué cambió |
+|---|---|
+| 338 | **Sección `/rentas`** (con «Rentas» en el menú, el sitemap y la vista previa de enlaces): lista solo rentas (casas, departamentos, locales y naves) con filtros propios: **solo amuebladas**, **aceptan mascotas**, **depósito máximo**, **plazo mínimo del contrato** (hasta 1, 3, 6 o 12 meses) y **disponible a más tardar el** (fecha). Los mismos filtros aparecen en `/propiedades` al elegir *Operación = Renta*, se ven como chips de «filtros activos», viajan en la dirección (`amueblado`, `mascotas`, `deposito`, `plazo`, `disponible`) y las alertas de búsqueda creadas ahí quedan como renta. Al cambiar a venta dejan de aplicarse. Los rangos de precio sugeridos son los de renta. |
+| 506 | **Ciudades del sitio editables** (Oficina → Ajustes del sitio → «Ciudades del sitio»): agregar, quitar y reordenar. De esa lista salen el pie del sitio, las páginas `/propiedades/zona/<ciudad>[/<colonia>]` (también para la vista previa de WhatsApp y el sitemap) y los grupos de zonas de los formularios (propiedad, prospecto, valuación, calculadora y Zonas). El panel avisa cuántas zonas del catálogo tiene cada ciudad y si aún no hay ninguna («Ciudad - Colonia»). Mientras llega la lista, el sitio usa la última recordada en el navegador; una dirección de una ciudad nueva espera (máx. 1.5 s) antes de decir «no existe». |
+
+### Decisiones
+
+- En los topes (depósito y plazo) una propiedad **sin ese dato capturado no cumple**: no se promete lo que no se sabe. «Disponible a más tardar el» sí deja pasar las que no tienen fecha (se entiende que están libres ya).
+- `/rentas` no excluye naves ni terrenos: muchas naves se rentan. La sección general `/propiedades` sigue igual.
+- Quitar una ciudad no borra propiedades ni zonas: solo deja de tener página propia (y sus zonas pasan al grupo «sin ciudad» en los formularios). Siempre queda al menos una.
+- Las funciones puras de ciudades reciben la lista como parámetro (el servidor la pasa explícito); sin ella usan la vigente de la visita.
+
+### Pendiente
+
+- 504: renombrar una zona de forma transaccional con sus propiedades y alertas.
+- Un mensaje propio de «sin rentas por ahora» con aviso (hoy sale el vacío general con «avísame»).
+
+### Pruebas
+
+- SQL: `35_ciudades_del_sitio.sql`. Unitarias: `rentFilters` (incluye las reglas de `matchesFilters`), `landingCities`. e2e: `e2e/grupo-c-rentas.spec.js` (escritorio y móvil) y `/rentas` en `e2e/smoke.spec.js`.

@@ -212,6 +212,13 @@ export function matchesFilters(property, filters = {}) {
   if (filters.gated && !property.gated_community) return false;
   if (filters.dropped && !getPriceDrop(property)) return false;
   if (filters.credit && !(property.credit_types || []).includes(filters.credit)) return false;
+  // 338: filtros de renta. Un dato sin capturar no cumple un tope (depósito, plazo): no se promete lo que no se sabe. Sin fecha de
+  // disponibilidad = disponible ya.
+  if (filters.furnished && property.furnished !== true) return false;
+  if (filters.petsAllowed && property.pets_allowed !== true) return false;
+  if (filters.maxDeposit != null && !(property.rent_deposit != null && property.rent_deposit <= filters.maxDeposit)) return false;
+  if (filters.maxLeaseMonths != null && !(property.min_lease_months != null && property.min_lease_months <= filters.maxLeaseMonths)) return false;
+  if (filters.availableBy && property.available_from && property.available_from > filters.availableBy) return false;
   if (filters.amenities?.length && !filters.amenities.every((a) => (property.amenities || []).includes(a))) return false;
   if (filters.q && !matchesSearch(property, filters.q)) return false;
   if (filters.bounds && !matchesBounds(property, filters.bounds)) return false;

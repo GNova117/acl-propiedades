@@ -8,8 +8,7 @@
 import { describeCriteria, isAvailable, matchesCriteria } from "./alertMatch";
 import { formatMXN, propertyTypeLabel } from "./format";
 import { OPEN_STAGES, isOpenStage } from "./prospects";
-import { propertyMatchesCity } from "./zoneLandingPages";
-import { LAGUNA_CITIES } from "./zones";
+import { getLandingCities, propertyMatchesCity } from "./zoneLandingPages";
 
 // «Tiene criterios»: algo en «qué busca» o varias zonas de interés. (El crédito, el monto y la urgencia no cuentan: sin criterios, un prospecto
 // no coincidiría con propiedad alguna en vez de con todas.)
@@ -21,7 +20,7 @@ export const hasCriteria = (prospect) => Object.keys(prospect?.search_criteria |
 // intacto porque la función de envío de alertas tiene su propia copia.
 function matchesZone(property, criteria, zone) {
   const { zone: _ignored, ...rest } = criteria;
-  if (zone && LAGUNA_CITIES.includes(zone)) return propertyMatchesCity(property, zone) && matchesCriteria(property, rest);
+  if (zone && getLandingCities().includes(zone)) return propertyMatchesCity(property, zone) && matchesCriteria(property, rest);
   return matchesCriteria(property, { ...rest, ...(zone ? { zone } : {}) });
 }
 

@@ -1,5 +1,6 @@
 {
   "nav": {
+    "rents": "Rentals",
     "developments": "Developments",
     "favorites": "Favorites",
     "call": "Call {{phone}}",
@@ -173,6 +174,8 @@
     "rentada": "Rented"
   },
   "properties": {
+    "rentsTitle": "Properties for rent",
+    "rentsSubtitle": "Houses, apartments, shops and warehouses for rent in La Comarca Lagunera. Filter by furnished, pets, deposit, lease length and move-in date.",
     "mapLegend": "Marker colors by property type",
     "showMap": "Show on map",
     "hideMap": "Hide map",
@@ -4482,6 +4485,11 @@
     "between": "{{min}} – {{max}}"
   },
   "activeFilters": {
+    "furnished": "Furnished",
+    "pets": "Pets allowed",
+    "deposit": "Deposit up to {{max}}",
+    "lease": "Minimum lease up to {{count}} months",
+    "availableBy": "Available by {{date}}",
     "label": "Active filters",
     "remove": "Remove filter: {{filter}}",
     "clearAll": "Clear all",
@@ -5896,6 +5904,22 @@
     "hint": "Banks, notaries and Infonavit ask for recent proofs (3 months at most). Ask again from the portal link."
   },
   "siteSettings": {
+    "cities": {
+      "title": "Site cities",
+      "hint": "The cities that get their own page (Properties in Torreón…), appear in the site footer and group the zones in forms. The order here is the order shown.",
+      "zones": "{{count}} zones in the catalog",
+      "noZones": "No zones yet: add \"{{city}} - Neighborhood\" in Zones",
+      "up": "Move {{city}} up",
+      "remove": "Remove {{city}}",
+      "addLabel": "Add a city",
+      "placeholder": "E.g. Matamoros",
+      "add": "Add",
+      "rejected": "Not added: it is already listed, longer than 40 characters or contains \" - \".",
+      "tooMany": "At most {{max}} cities.",
+      "minOne": "At least one city must remain.",
+      "zonesHint": "A city's zones are added in Zones named \"City - Neighborhood\". Removing a city does not delete its properties: it just stops having its own page.",
+      "saved": "Cities saved"
+    },
     "navTitle": "Site settings",
     "title": "Site settings",
     "subtitle": "What you change here shows on the public site without waiting for a deploy.",
@@ -5922,5 +5946,15 @@
       "dia-de-muertos": "Day of the Dead",
       "navidad": "Christmas"
     }
+  },
+  "rentFilters": {
+    "title": "Rental details",
+    "furnished": "Furnished only",
+    "pets": "Pets allowed",
+    "maxDeposit": "Maximum deposit",
+    "maxLease": "Minimum lease length",
+    "leaseMonths_one": "Up to {{count}} month",
+    "leaseMonths_other": "Up to {{count}} months",
+    "availableBy": "Available no later than"
   }
 }

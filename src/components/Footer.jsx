@@ -2,7 +2,8 @@ import { NavLink } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import Logo from "./Logo";
 import WhatsAppIcon from "./icons/WhatsAppIcon";
-import { slugify, ZONE_LANDING_CITIES } from "../lib/zoneLandingPages";
+import { slugify } from "../lib/zoneLandingPages";
+import { useLandingCities } from "../lib/useLandingCities";
 import { analyticsAvailable } from "../lib/analytics";
 import { openConsentPreferences } from "../lib/consent";
 import "./Footer.css";
@@ -48,6 +49,7 @@ function LinkedInIcon() {
 
 export default function Footer() {
   const { t } = useTranslation();
+  const { cities } = useLandingCities(); // 506
   const year = new Date().getFullYear();
 
   return (
@@ -80,7 +82,7 @@ export default function Footer() {
         <div>
           <h2 className="site-footer__title">{t("footer.zones")}</h2>
           <ul className="site-footer__links">
-            {ZONE_LANDING_CITIES.map((city) => (
+            {cities.map((city) => (
               <li key={city}>
                 <NavLink to={`/propiedades/zona/${slugify(city)}`}>{city}</NavLink>
               </li>

@@ -1425,3 +1425,29 @@ a.admin-stat-card:focus-visible {
 .site-settings__option input[type="radio"] {
   margin-top: 0.3rem;
 }
+.site-settings__cities {
+  list-style: none;
+  margin: 0 0 1rem;
+  padding: 0;
+}
+.site-settings__cities li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  align-items: center;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--border, rgba(0, 0, 0, 0.1));
+}
+.site-settings__city-actions {
+  display: flex;
+  gap: 0.35rem;
+  margin-left: auto;
+}
+.site-settings__add {
+  display: flex;
+  gap: 0.5rem;
+}
+.site-settings__add input {
+  flex: 1;
+  min-width: 0;
+}

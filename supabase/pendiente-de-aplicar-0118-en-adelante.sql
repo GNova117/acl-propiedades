@@ -1,5 +1,5 @@
 -- ─────────────────────────────────────────────
--- SQL PENDIENTE DE APLICAR en Supabase — migraciones 0118 a 0144 (27 archivos), todo junto.
+-- SQL PENDIENTE DE APLICAR en Supabase — migraciones 0118 a 0145 (28 archivos), todo junto.
 -- Pégalo COMPLETO en el SQL Editor y ejecútalo UNA vez. Cada bloque es re-ejecutable y van en orden: lo que ya exista se respeta.
 -- Al final anota las migraciones como aplicadas y devuelve la cuenta. Se genera con `npm run sql:pendiente`; no lo edites a mano.
 -- ─────────────────────────────────────────────
@@ -2241,6 +2241,28 @@ $$;
 revoke execute on function alert_subscribe(text, text, text, jsonb, uuid, text, text) from public;
 grant execute on function alert_subscribe(text, text, text, jsonb, uuid, text, text) to anon, authenticated;
 
+
+-- ─────────────────────────────────────────────
+-- Ciudades del sitio editables desde el panel (2026-12-02)
+-- Auditoría 506: las ciudades del pie, de las páginas por zona y de los grupos de zonas estaban fijas en código; una ciudad nueva
+-- (p. ej. Matamoros o Francisco I. Madero) pedía programador.
+-- · Se guardan en `site_settings` con la clave `cities`: { "list": ["Torreón", "Gómez Palacio", "Lerdo"] } (en /admin/sitio).
+-- · La base solo cuida la forma: de 1 a 12 nombres de texto de hasta 40 caracteres. El sitio normaliza el resto (repetidos, « - »).
+-- Sin correr esto el sitio sigue con las tres de siempre (Torreón, Gómez Palacio y Lerdo).
+-- (bloque re-ejecutable: puede copiarse y pegarse solo en el SQL Editor)
+-- ─────────────────────────────────────────────
+
+alter table site_settings drop constraint if exists site_settings_cities_check;
+alter table site_settings add constraint site_settings_cities_check
+  check (
+    key <> 'cities'
+    or (
+      jsonb_typeof(value -> 'list') = 'array'
+      and jsonb_array_length(value -> 'list') between 1 and 12
+      and not jsonb_path_exists(value, '$.list[*] ? (@.type() != "string" || !(@ like_regex "^.{1,40}$"))')
+    )
+  );
+
 -- ── Anotar como aplicadas (para llevar la cuenta con `npm run db:migrate`) ──
 create schema if not exists supabase_migrations;
 create table if not exists supabase_migrations.schema_migrations (version text primary key, statements text[], name text);
@@ -2271,8 +2293,9 @@ insert into supabase_migrations.schema_migrations (version, name) values
   ('0141', 'firmas_con_visto_abierto_y_recordatorios'),
   ('0142', 'citas_en_serie_y_no_avisar_la_baja_de_precio'),
   ('0143', 'ajustes_del_sitio_con_interruptor_de_temporada'),
-  ('0144', 'avisame_si_se_libera_una_propiedad_apartada')
+  ('0144', 'avisame_si_se_libera_una_propiedad_apartada'),
+  ('0145', 'ciudades_del_sitio_editables')
 on conflict (version) do nothing;
 
--- Comprobación: debe devolver 0144 (la última versión anotada).
+-- Comprobación: debe devolver 0145 (la última versión anotada).
 select max(version) as ultima_migracion_anotada from supabase_migrations.schema_migrations;

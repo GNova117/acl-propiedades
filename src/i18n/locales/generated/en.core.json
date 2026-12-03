@@ -1,5 +1,6 @@
 {
  "nav": {
+  "rents": "Rentals",
   "developments": "Developments",
   "favorites": "Favorites",
   "call": "Call {{phone}}",
@@ -182,6 +183,8 @@
   "rentada": "Rented"
  },
  "properties": {
+  "rentsTitle": "Properties for rent",
+  "rentsSubtitle": "Houses, apartments, shops and warehouses for rent in La Comarca Lagunera. Filter by furnished, pets, deposit, lease length and move-in date.",
   "mapLegend": "Marker colors by property type",
   "showMap": "Show on map",
   "hideMap": "Hide map",
@@ -2942,6 +2945,11 @@
   "between": "{{min}} – {{max}}"
  },
  "activeFilters": {
+  "furnished": "Furnished",
+  "pets": "Pets allowed",
+  "deposit": "Deposit up to {{max}}",
+  "lease": "Minimum lease up to {{count}} months",
+  "availableBy": "Available by {{date}}",
   "label": "Active filters",
   "remove": "Remove filter: {{filter}}",
   "clearAll": "Clear all",
@@ -3654,5 +3662,15 @@
    "plano": "Floor plan",
    "otro": "Other"
   }
+ },
+ "rentFilters": {
+  "title": "Rental details",
+  "furnished": "Furnished only",
+  "pets": "Pets allowed",
+  "maxDeposit": "Maximum deposit",
+  "maxLease": "Minimum lease length",
+  "leaseMonths_one": "Up to {{count}} month",
+  "leaseMonths_other": "Up to {{count}} months",
+  "availableBy": "Available no later than"
  }
 }

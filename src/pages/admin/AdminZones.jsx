@@ -6,7 +6,8 @@ import { formatMXN, propertyTypeLabel } from "../../lib/format";
 import { applyPropertyTypeLabels } from "../../lib/propertyTypeLabels";
 import InlineRename from "../../components/InlineRename";
 import EnglishLabelField from "../../components/EnglishLabelField";
-import { LAGUNA_CITIES, cityOfZone } from "../../lib/zones";
+import { cityOfZone } from "../../lib/zones";
+import { useLandingCities } from "../../lib/useLandingCities";
 import "./admin.css";
 import { confirmDialog, notify } from "../../lib/toast";
 import { notifyLoadError } from "../../lib/loadError";
@@ -31,6 +32,7 @@ function SuggestionHint({ zoneName, kind, properties, current, onUse }) {
 
 export default function AdminZones() {
   const { t, i18n } = useTranslation();
+  const { cities } = useLandingCities(); // 506
   const [zones, setZones] = useState([]);
   const [properties, setProperties] = useState([]);
   const [propertyTypes, setPropertyTypes] = useState([]);
@@ -71,7 +73,7 @@ export default function AdminZones() {
 
   useEffect(load, []);
 
-  const availableCities = LAGUNA_CITIES.filter((city) => zones.some((z) => cityOfZone(z.name) === city));
+  const availableCities = cities.filter((city) => zones.some((z) => cityOfZone(z.name) === city));
   const staleCount = zones.filter((z) => isPriceStale(z.updated_at)).length; // 444: precios con más de 6 meses sin tocar
   const visibleZones = zones.filter((z) => {
     if (cityFilter && cityOfZone(z.name) !== cityFilter) return false;
