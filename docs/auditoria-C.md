@@ -407,3 +407,32 @@ Todo es opcional: lo que se deja vacío no se muestra. Las propiedades existente
 ### Pruebas
 
 - SQL: `35_ciudades_del_sitio.sql`. Unitarias: `rentFilters` (incluye las reglas de `matchesFilters`), `landingCities`. e2e: `e2e/grupo-c-rentas.spec.js` (escritorio y móvil) y `/rentas` en `e2e/smoke.spec.js`.
+
+## Tanda 15 · Renombrar una zona de una sola vez (migración 0146)
+
+### Despliegue
+
+1. Pegar `supabase/pendiente-de-aplicar-0118-en-adelante.sql` en el SQL Editor (o solo la `0146`; es re-ejecutable). Crea la función `rename_zone`, que solo ejecuta quien tiene el apartado `zonas`.
+2. Publicar el sitio. Si se publica **antes** que el SQL, el panel sigue renombrando como antes (en dos pasos y solo propiedades) y no muestra el conteo de alertas y prospectos.
+
+### Hecho
+
+| # | Qué cambió |
+|---|---|
+| 504 | **Renombrar una zona (Zonas → Editar) ya es una sola operación**: el nombre de la zona, sus propiedades, sus desarrollos, las **alertas de búsqueda de clientes** y los **prospectos** (zona de «qué busca» y zonas de interés) cambian juntos o no cambia nada. Antes eran dos peticiones sueltas (si la segunda fallaba quedaba a medias) y las alertas y prospectos dejaban de coincidir con las propiedades. Si ya existe otra zona con ese nombre, no se mueve nada. Al terminar el panel dice cuántas alertas y prospectos se actualizaron. El modo demo hace lo mismo. |
+
+### Decisiones
+
+- Lo histórico **no** se toca: las valuaciones guardadas y las fotos del mercado conservan el nombre que tenían ese día.
+- No se pasó la zona a un id (el cambio de fondo que sugería la auditoría): habría que migrar propiedades, alertas, prospectos, la función de alertas y los formularios. Con la función atómica se cierra el daño real (datos a medias y alertas que dejan de coincidir) sin ese riesgo.
+- Renombrar una **ciudad** («Torreón») no renombra sus colonias («Torreón - Las Villas»): cada una es otra zona; se renombran una por una.
+
+### Pendiente
+
+- Renombrar una ciudad y sus colonias juntas.
+- 425 («en negociación») y 452 (compras de materiales), que piden cambios más amplios.
+
+### Pruebas
+
+- SQL: `36_renombrar_zona.sql` (permisos, nombre repetido sin efecto, nombre vacío o inexistente, y que todo se mueva y nada más). Unitaria: `localBackendRenombrarZona`. e2e: `e2e/grupo-c-renombrar-zona.spec.js` (escritorio y móvil).
+

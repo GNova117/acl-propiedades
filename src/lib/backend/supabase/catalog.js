@@ -129,13 +129,24 @@ export const catalogMethods = {
   },
 
   // `properties.zone` guarda el NOMBRE de la zona como texto libre (no es FK),
-  // así que renombrar tiene que arrastrar a las propiedades que la usan o
-  // quedarían con una zona que ya no existe en filtros ni selectores. Son dos
-  // peticiones (no hay transacción desde el cliente): primero la zona —si el
-  // nombre ya existe, falla ahí y no se tocó nada— y luego las propiedades; si
-  // esas fallan, se regresa el nombre anterior.
+  // así que renombrar tiene que arrastrar a lo que la nombra o quedaría con una
+  // zona que ya no existe en filtros ni selectores.
+  // 504 (migración 0146): `rename_zone` lo hace TODO en una transacción — propiedades, desarrollos, alertas de búsqueda y prospectos —
+  // y devuelve cuántos registros movió (`moved`). Sin esa función (SQL sin correr) se usa el método de antes: dos peticiones,
+  // solo propiedades, y si la segunda falla se regresa el nombre anterior.
   async renameZone(id, name) {
     const newName = name.trim();
+    const rpc = await supabase.rpc("rename_zone", { p_id: id, p_name: newName });
+    if (!rpc.error) {
+      const { properties = 0, developments = 0, alerts = 0, prospects = 0 } = rpc.data || {};
+      return { id, name: rpc.data?.name ?? newName, moved: { properties, developments, alerts, prospects } };
+    }
+    if (rpc.error.code === "23505") throw new Error("Ya existe una zona con ese nombre");
+    if (rpc.error.code !== "42883" && rpc.error.code !== "PGRST202") throw rpc.error;
+    return this._renameZoneInTwoSteps(id, newName);
+  },
+
+  async _renameZoneInTwoSteps(id, newName) {
     const { data: current, error: findError } = await supabase.from("zones").select("name").eq("id", id).single();
     if (findError) throw findError;
     if (current.name === newName) return current;
@@ -154,7 +165,7 @@ export const catalogMethods = {
       await supabase.from("zones").update({ name: current.name }).eq("id", id);
       throw propertiesError;
     }
-    return renamed;
+    return { ...renamed, moved: null }; // sin conteo: así se movía antes de la 0146
   },
 
   async getPropertyTypes() {

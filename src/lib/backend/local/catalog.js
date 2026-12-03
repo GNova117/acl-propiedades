@@ -91,10 +91,39 @@ export const catalogMethods = {
     }
     const oldName = zones[idx].name;
     zones[idx] = { ...zones[idx], name: newName };
-    const properties = readStore(KEYS.properties, PROPERTIES).map((p) => (p.zone === oldName ? { ...p, zone: newName } : p));
+    // 504: igual que rename_zone en la base — propiedades, desarrollos, alertas de búsqueda y prospectos.
+    const moved = { properties: 0, developments: 0, alerts: 0, prospects: 0 };
+    const rename = (key, count, map) => {
+      const rows = readStore(KEYS[key], []);
+      let changed = 0;
+      const next = rows.map((row) => {
+        const updated = map(row);
+        if (updated !== row) changed += 1;
+        return updated;
+      });
+      if (changed) writeStore(KEYS[key], next);
+      moved[count] = changed;
+    };
+    const properties = readStore(KEYS.properties, PROPERTIES).map((p) => {
+      if (p.zone !== oldName) return p;
+      moved.properties += 1;
+      return { ...p, zone: newName };
+    });
     writeStore(KEYS.zones, zones);
     writeStore(KEYS.properties, properties);
-    return zones[idx];
+    rename("developments", "developments", (d) => (d.zone === oldName ? { ...d, zone: newName } : d));
+    rename("alerts", "alerts", (a) => (a.criteria?.zone === oldName ? { ...a, criteria: { ...a.criteria, zone: newName } } : a));
+    rename("prospects", "prospects", (p) => {
+      const inCriteria = p.search_criteria?.zone === oldName;
+      const inInterest = (p.interest_zones || []).includes(oldName);
+      if (!inCriteria && !inInterest) return p;
+      return {
+        ...p,
+        ...(inCriteria ? { search_criteria: { ...p.search_criteria, zone: newName } } : {}),
+        ...(inInterest ? { interest_zones: p.interest_zones.map((z) => (z === oldName ? newName : z)) } : {}),
+      };
+    });
+    return { ...zones[idx], moved };
   },
 
   // `land_price_per_m2` es opcional: undefined = no tocar (ver supabaseBackend).
