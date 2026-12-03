@@ -8822,8 +8822,9 @@ begin
     assert def is not null, 'no existe la función ' || fn;
 
     if def !~ 'is_read_only_admin' then
-      -- Primer «begin» al inicio de línea después del «as $function$» (las declaraciones quedan antes).
-      def := regexp_replace(def, E'\nbegin\n', E'\n' || guard || E'\n', '');
+      -- Primer «begin» al inicio de línea después del «as $function$» (las declaraciones quedan antes). Tolera sangría,
+      -- espacios al final y saltos de línea de Windows (\r\n), que quedan en el cuerpo si la función se pegó desde allí.
+      def := regexp_replace(def, E'\n[ \t]*begin[ \t]*\r?\n', E'\n' || guard || E'\n', 'i');
       assert def ~ 'is_read_only_admin', 'no se pudo poner el candado de solo lectura en ' || fn;
       execute def;
     end if;
