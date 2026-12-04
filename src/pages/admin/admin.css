@@ -1290,8 +1290,9 @@
   color: var(--color-text-muted);
 }
 
-.advisor-totals li.is-zero {
-  opacity: 0.6;
+.advisor-totals li.is-zero strong {
+  color: var(--color-text-muted);
+  font-weight: 500;
 }
 
 .admin-table--advisors .cell-name {
