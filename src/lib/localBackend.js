@@ -13,6 +13,9 @@ import { operationsMethods } from "./backend/local/operations.js";
 import { construccionMethods } from "./backend/local/construccion.js";
 import { openHousesMethods } from "./backend/local/openHouses.js";
 import { sharedOperationsMethods } from "./backend/local/sharedOperations.js";
+import { migrateOperationNames } from "./backend/local/shared.js";
+
+migrateOperationNames();
 
 export const localBackend = {
   ...adminMethods,

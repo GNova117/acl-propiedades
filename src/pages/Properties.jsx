@@ -23,6 +23,7 @@ import { CREDIT_TYPES } from "../lib/propertyExtras";
 import { amenityLabel as amenityLabelFor } from "../lib/amenityLabel";
 import LoadingState from "../components/LoadingState";
 import EmptyState from "../components/EmptyState";
+import { normalizeOperation } from "../lib/operationType";
 import { OFFICE_WHATSAPP } from "../lib/office";
 
 // Leaflet (react-leaflet + leaflet, ~150KB) pesa bastante para algo que
@@ -191,7 +192,8 @@ export default function Properties({
     q: searchParams.get("q") || "",
     bounds: boundsFromParam(searchParams.get("area")),
     type: searchParams.get("tipo") || "",
-    operationType: searchParams.get("operacion") || "",
+    // Direcciones compartidas antes del cambio traen `?operacion=compra` (481): se leen como venta.
+    operationType: normalizeOperation(searchParams.get("operacion")) || "",
     status: ["disponible", "todas"].includes(searchParams.get("estatus")) ? searchParams.get("estatus") : "",
     tipoNave: searchParams.get("navetipo") || "",
     zone: searchParams.get("zona") || "",

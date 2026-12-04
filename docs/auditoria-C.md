@@ -646,3 +646,64 @@ Ejecutar la migración `0155_datos_del_negocio_editables_validados_en_la_base.sq
 ### Pruebas
 
 - Unitarias: `officeSettings` (teléfono, Facebook, turnos, validación, aplicar y restaurar, «abierto ahora» con el horario nuevo, texto del horario en español e inglés). SQL: `42_datos_del_negocio.sql`. e2e: `e2e/grupo-c-datos-del-negocio.spec.js` (escritorio y móvil).
+
+## Tanda 23 · La operación de venta se llama «venta» (migración 0156)
+
+### Despliegue
+
+**Orden importante**: primero ejecutar la migración `0156_la_operacion_de_venta_se_llama_venta_y_no_compra.sql` (viene en `supabase/pendiente-de-aplicar-0120-en-adelante.sql`) y **después** publicar el sitio. El sitio nuevo manda `venta`, que la restricción vieja de la base no aceptaría. Después, volver a desplegar la función `alertas-propiedades` (ya entiende los dos nombres).
+
+Si el sitio se publica antes que la migración, guardar una propiedad nueva falla hasta que se ejecute. Si la migración va primero, el sitio viejo sigue funcionando: la base deja una **compatibilidad temporal** (un disparador) que guarda como `venta` lo que se escriba como `compra`.
+
+### Hecho
+
+| # | Qué cambió |
+|---|---|
+| 481 | El valor interno de la operación de venta pasa de `compra` a `venta`. La migración renombra las propiedades, la restricción (`venta` o `renta`), el valor de fábrica y los criterios guardados en las alertas del sitio y en el «qué busca» de los prospectos. En el sitio: formularios y filtros, semillas del modo demo, validación de precios, contexto de zonas, chatbot y alertas usan `venta`. Nadie ve diferencia: las etiquetas siguen diciendo «Venta» / «Sale». |
+
+### Decisiones
+
+- **Un solo lugar para el nombre**: `src/lib/operationType.js` (`normalizeOperation`, `isSaleProperty`, `operationLabel`). Todo lo que lee una operación guardada o recibida de fuera pasa por ahí.
+- **Se tolera el nombre viejo al leer**, no solo al escribir: direcciones compartidas con `?operacion=compra`, alertas escritas por una pestaña vieja, el modelo del chatbot que todavía diga «compra», y la coincidencia de alertas (sitio y función) comparan los dos nombres como iguales.
+- **Modo demo**: lo que ya estaba guardado en el navegador (propiedades, alertas, prospectos) se renombra una sola vez al abrir el sitio; no inventa datos ni llaves.
+- **`updated_at` no se mueve** con el renombrado (si no, todas las propiedades aparecerían «modificadas hoy» y se alteraría el orden y «sin movimiento»).
+
+### Pendiente
+
+- Quitar la compatibilidad temporal cuando ya no queden pestañas viejas (unos días después de publicar): `drop trigger trg_properties_a_operation_venta on properties; drop function properties_operation_venta_compat();`. Si se queda, no estorba.
+- Las pruebas y el código que aceptan `compra` solo como valor viejo (`operationType.js`, alertas, chatbot, demo) pueden simplificarse en esa misma limpieza.
+
+### Pruebas
+
+- Unitarias: `operationType`, coincidencia de alertas con el nombre viejo, chatbot («compra» se toma como venta), migración única del modo demo. SQL: `43_la_operacion_de_venta_se_llama_venta.sql` (valor de fábrica, restricción, compatibilidad, `updated_at` intacto). Las pruebas e2e y de SQL existentes ahora usan `venta`.
+
+## Tanda 24 · Textos del sitio editables (0157), un solo contacto, visor 360° ligero y Secretaría en inglés
+
+### Despliegue
+
+Ejecutar la migración `0157_textos_del_sitio_editables_validados_en_la_base.sql` (viene en `supabase/pendiente-de-aplicar-0120-en-adelante.sql`) y publicar el sitio. **No hay tabla nueva**: los textos viven en `site_settings` (clave `texts`); la 0157 solo agrega la revisión en la base (lista cerrada, límites, sin `{{…}}`). Lo demás (un solo contacto, visor 360°, Secretaría) no necesita SQL.
+
+### Hecho
+
+| # | Qué cambió |
+|---|---|
+| 457 | En **Sitio** (`/admin/sitio`) hay una tarjeta **«Textos del sitio»** con los textos principales del **inicio** (título y texto del encabezado, bloque de vender, herramientas, título y descripción para Google) y de **Nosotros** (presentación, misión, visión, valores, formas de pago), cada uno en español e inglés. Lo vacío usa el texto original, que se ve como sugerencia dentro del cuadro; muestra el conteo de caracteres, no deja guardar textos demasiado largos ni con llaves de i18next, y **«Volver a los originales»** borra lo guardado. El sitio recuerda lo último en el navegador, así el inicio no parpadea con el texto viejo. |
+| 474 | **Un solo contacto con etapas, sin romper nada**: en **Clientes** aparece la tarjeta «N prospectos todavía no son clientes» (con etapa, teléfono, correo, *Ver prospecto* y *Convertir en cliente*; se abre sola si aún no hay clientes), el contador de Clientes del **panel** suma «+ N prospectos sin convertir» (antes decía 0 aunque hubiera prospectos), y al **capturar un cliente nuevo** se avisa si esa persona ya existe (como prospecto o cliente, por teléfono o correo, aunque el formato cambie) y, al guardar, se ofrece ligar al prospecto con el cliente nuevo para no tenerla dos veces. |
+| 235 | El visor del recorrido 360° ya **no usa three.js ni drei**: es un sombreador de WebGL propio (arrastrar, rueda, pellizco, flechas del teclado, `+`/`−`, foto grande reducida a 4096 px, aviso si la foto no carga o el navegador no tiene WebGL). El sitio público deja de bajar ~910 kB al abrir un recorrido. |
+| 179 | La pantalla de **Secretaría** completa (controles de llaves y documentos, formularios, tabla, avisos, confirmaciones, fechas y encabezados de los CSV) está en español e inglés. Lo que se captura en la bitácora queda como lo escribió quien lo registró. |
+
+### Decisiones
+
+- **474 no fusiona las tablas** `clients` y `prospectos`: los expedientes, documentos, ventas y firmas cuelgan de `clients` y el embudo de `prospectos`, y fusionarlas habría exigido migrar datos y reescribir ambas pantallas con riesgo de perder información. Se resolvió lo que dolía: que la persona no se pierda entre las dos listas ni se capture dos veces. Una persona cuenta como «sin convertir» si su prospecto está abierto (nuevo a negociación), no está ligado a un cliente y no coincide por teléfono o correo con uno existente. Un asesor ve solo sus prospectos, como en Prospectos.
+- **Textos editables en lista cerrada** (`src/lib/siteTexts.js`, la misma lista y límites que la 0157; una prueba compara ambas): nada fuera de ella se puede cambiar desde el panel. Se aplican con `i18n.addResource` encima de los de fábrica, así que vaciarlos regresa el original. El título y la descripción para Google del inicio salen del navegador; la página que Google recibe antes de ejecutar JavaScript conserva el texto de fábrica.
+- **three.js sigue en el proyecto** porque el plano 3D y el recorrido de **Construcción** (herramienta interna, panel) lo usan; solo salió del visor público.
+
+### Pendiente
+
+- Textos del resto del sitio (otras páginas, pie, avisos) siguen en los archivos de traducción.
+- 474: una vista de contacto única (una sola ficha con la línea de tiempo de prospecto y cliente) y unificar los dos formularios.
+- Construcción sigue en español por decisión documentada.
+
+### Pruebas
+
+- Unitarias: `siteTexts` (lista, límites, normalizar y validar, aplicar y restaurar, misma lista que el SQL), `contacts` (prospectos sin convertir), `panoramaView` (la vista del visor: sin espejo, límites, arrastre y zoom). SQL: `44_textos_del_sitio.sql`. e2e: `grupo-c-textos-del-sitio`, `grupo-c-contactos-unificados` y `grupo-c-visor-360` (la foto de prueba es un degradado: comprueba que mirar a la derecha muestra el lado derecho de la foto y que la rueda no mueve la página), escritorio y teléfono.

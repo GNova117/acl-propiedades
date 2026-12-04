@@ -2,6 +2,7 @@
 // el formulario, el panel de pendientes y la búsqueda global.
 
 import { filtersToCriteria } from "./alertMatch";
+import { normalizeOperation } from "./operationType";
 import { emptyProfileForm, profileFields, profileToForm } from "./prospectProfile";
 
 export const PROSPECT_STAGES = ["nuevo", "contactado", "interesado", "negociacion", "cerrado", "perdido"];
@@ -191,7 +192,7 @@ export function criteriaToForm(criteria) {
   const text = (v) => (v == null ? "" : String(v));
   return {
     want_type: text(c.type),
-    want_operation: text(c.operation_type),
+    want_operation: text(normalizeOperation(c.operation_type)),
     want_zone: text(c.zone),
     want_min_price: text(c.min_price),
     want_max_price: text(c.max_price),

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { MIN_SAMPLE, suggestPricePerM2 } from "./zonePriceSuggestion";
 
-const sold = (price, area, extra = {}) => ({ zone: "Centro", status: "vendida", type: "casa", operation_type: "compra", price, area_m2: area, ...extra });
+const sold = (price, area, extra = {}) => ({ zone: "Centro", status: "vendida", type: "casa", operation_type: "venta", price, area_m2: area, ...extra });
 
 describe("suggestPricePerM2", () => {
   it("mediana del precio por m² de lo vendido en la zona", () => {

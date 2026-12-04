@@ -12,6 +12,7 @@ import { loadPropertiesInOrder } from "../lib/propertiesByIds";
 import { estimateMonthlyPayment } from "../lib/monthlyEstimate";
 import { siteOrigin } from "../lib/site";
 import { copyFallback } from "../lib/toast";
+import { operationLabel } from "../lib/operationType";
 
 // Precio por m² de una propiedad (null si no hay superficie).
 const pricePerM2 = (p) => (Number(p.area_m2) > 0 && Number(p.price) > 0 ? Math.round(Number(p.price) / Number(p.area_m2)) : null);
@@ -48,7 +49,7 @@ export default function Compare() {
   const rows = [
     { label: t("compare.price"), render: (p) => formatMXN(p.price) },
     { label: t("properties.type"), render: (p) => propertyTypeLabel(t, p.type) },
-    { label: t("properties.operationType"), render: (p) => (p.operation_type ? t(`propertyOperation.${p.operation_type}`) : "—") },
+    { label: t("properties.operationType"), render: (p) => (p.operation_type ? operationLabel(t, p.operation_type) : "—") },
     { label: t("properties.zone"), render: (p) => p.zone || "—" },
     { label: t("properties.area"), render: (p) => formatArea(p.area_m2) },
     // Lo que de verdad permite comparar: precio por m² y pago mensual estimado (en ventas); resaltado el más bajo.

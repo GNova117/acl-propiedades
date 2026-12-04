@@ -56,6 +56,9 @@ export type Property = {
 
 export type Delivery = { alert_id: string; property_id: string; kind: string; price: number | null };
 
+// «compra» era el nombre de la venta (auditoría 481): las alertas guardadas antes del cambio todavía pueden traerlo.
+const normalizeOperation = (v: unknown): unknown => (v === "compra" ? "venta" : v);
+
 const num = (v: unknown): number | null => {
   if (v === "" || v == null) return null;
   const n = Number(v);
@@ -68,7 +71,7 @@ export const isAvailable = (p: Property): boolean => p.active !== false && (p.st
 export function matchesCriteria(p: Property, raw: Record<string, unknown> | null): boolean {
   const c = raw || {};
   const eq = (want: unknown, have: unknown) => !want || String(want) === String(have ?? "");
-  if (!eq(c.type, p.type) || !eq(c.operation_type, p.operation_type) || !eq(c.tipo_nave, p.tipo_nave) || !eq(c.zone, p.zone)) return false;
+  if (!eq(c.type, p.type) || !eq(normalizeOperation(c.operation_type), normalizeOperation(p.operation_type)) || !eq(c.tipo_nave, p.tipo_nave) || !eq(c.zone, p.zone)) return false;
   const price = Number(p.price) || 0;
   const minPrice = num(c.min_price);
   const maxPrice = num(c.max_price);

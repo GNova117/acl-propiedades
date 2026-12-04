@@ -189,9 +189,9 @@ describe("'qué busca' estructurado", () => {
   });
 
   it("arma los criterios solo con lo capturado, con números como números", () => {
-    const form = { ...filled, want_type: "casa", want_operation: "compra", want_zone: " Lerdo ", want_max_price: "1800000", want_min_bedrooms: "3" };
-    expect(criteriaFromForm(form)).toEqual({ type: "casa", operation_type: "compra", zone: "Lerdo", max_price: 1800000, min_bedrooms: 3 });
-    expect(toProspectFields(form).search_criteria).toEqual({ type: "casa", operation_type: "compra", zone: "Lerdo", max_price: 1800000, min_bedrooms: 3 });
+    const form = { ...filled, want_type: "casa", want_operation: "venta", want_zone: " Lerdo ", want_max_price: "1800000", want_min_bedrooms: "3" };
+    expect(criteriaFromForm(form)).toEqual({ type: "casa", operation_type: "venta", zone: "Lerdo", max_price: 1800000, min_bedrooms: 3 });
+    expect(toProspectFields(form).search_criteria).toEqual({ type: "casa", operation_type: "venta", zone: "Lerdo", max_price: 1800000, min_bedrooms: 3 });
   });
 
   it("ida y vuelta: lo guardado vuelve igual al formulario", () => {

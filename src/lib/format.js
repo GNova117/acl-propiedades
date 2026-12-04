@@ -3,6 +3,7 @@
 // propiedades (bedrooms, altura_libre, mantenimiento_pct, etc.), que llegan
 // del formulario como string vacío cuando no se capturan.
 import { keySlug } from "./slug.js";
+import { operationLabel } from "./operationType.js";
 // 276: clase de la etiqueta de estatus. Disponible = verde, apartada = ámbar, vendida o rentada = rojo; cualquier estatus que no se
 // conozca (uno nuevo) sale neutro, no con el rojo de «vendida».
 export function statusBadgeClass(status) {
@@ -123,7 +124,7 @@ export function publicPlace(property) {
 
 export function propertyShareLines(property, t) {
   const lines = [
-    `📍 ${t(`propertyOperation.${property.operation_type}`)} | ${propertyTypeLabel(t, property.type)} en ${publicPlace(property)}`,
+    `📍 ${operationLabel(t, property.operation_type)} | ${propertyTypeLabel(t, property.type)} en ${publicPlace(property)}`,
     "",
     `💰 ${formatMXN(property.price)} MXN`,
     `📐 ${formatArea(property.area_m2)}`,

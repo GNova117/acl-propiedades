@@ -5,8 +5,8 @@ insert into zones (id, name, price_per_m2) values
   ('00000000-0000-0000-0000-0000000000c1', 'Zona Vieja', 10000),
   ('00000000-0000-0000-0000-0000000000c2', 'Zona Otra', 12000);
 insert into properties (id, title, type, operation_type, price, status, active, description, zone, address, area_m2, code, lat, lng) values
-  ('00000000-0000-0000-0000-0000000000d1', 'En vieja', 'casa', 'compra', 1500000, 'disponible', true, 'x', 'Zona Vieja', 'Calle 1', 200, 'ACL-9701', 25.5, -103.4),
-  ('00000000-0000-0000-0000-0000000000d2', 'En otra', 'casa', 'compra', 1500000, 'disponible', true, 'x', 'Zona Otra', 'Calle 2', 200, 'ACL-9702', 25.5, -103.4);
+  ('00000000-0000-0000-0000-0000000000d1', 'En vieja', 'casa', 'venta', 1500000, 'disponible', true, 'x', 'Zona Vieja', 'Calle 1', 200, 'ACL-9701', 25.5, -103.4),
+  ('00000000-0000-0000-0000-0000000000d2', 'En otra', 'casa', 'venta', 1500000, 'disponible', true, 'x', 'Zona Otra', 'Calle 2', 200, 'ACL-9702', 25.5, -103.4);
 insert into developments (slug, name, zone, address, developer_name) values ('torre-vieja', 'Torre', 'Zona Vieja', 'Av 1', 'Constructora');
 insert into property_alerts (kind, name, phone, criteria) values
   ('search', 'Con zona vieja', '8711110001', '{"zone":"Zona Vieja","max_price":2000000}'),

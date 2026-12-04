@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { criteriaSummary, hasCriteria, matchingProperties, matchingProspects } from "./prospectMatch";
 
-const house = (over = {}) => ({ id: "h1", type: "casa", operation_type: "compra", zone: "Lerdo", price: 1500000, bedrooms: 3, status: "disponible", active: true, created_at: "2026-10-01", ...over });
+const house = (over = {}) => ({ id: "h1", type: "casa", operation_type: "venta", zone: "Lerdo", price: 1500000, bedrooms: 3, status: "disponible", active: true, created_at: "2026-10-01", ...over });
 const prospect = (over = {}) => ({ id: "p1", name: "Ana", stage: "interesado", search_criteria: { type: "casa", zone: "Lerdo", max_price: 1800000 }, ...over });
 
 describe("hasCriteria", () => {
@@ -66,7 +66,7 @@ describe("matchingProperties", () => {
     const p = prospect({ search_criteria: { operation_type: "renta", min_bedrooms: 3, min_price: 5000, max_price: 12000 } });
     const list = [
       house({ id: "ok", operation_type: "renta", price: 9000, bedrooms: 3 }),
-      house({ id: "compra", operation_type: "compra", price: 9000 }),
+      house({ id: "venta", operation_type: "venta", price: 9000 }),
       house({ id: "chica", operation_type: "renta", price: 9000, bedrooms: 2 }),
       house({ id: "cara", operation_type: "renta", price: 15000 }),
       house({ id: "barata", operation_type: "renta", price: 3000 }),

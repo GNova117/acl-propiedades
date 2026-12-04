@@ -4,9 +4,9 @@ begin;
 insert into properties (id, title, type, operation_type, price, status, active, description, zone, address, area_m2, code, lat, lng)
 values
   ('00000000-0000-0000-0000-0000000000e1', 'Casa en renta ocupada', 'casa', 'renta', 9000, 'rentada', true, 'x', 'Centro', 'Calle 1', 100, 'ACL-9001', 25.5, -103.4),
-  ('00000000-0000-0000-0000-0000000000e2', 'Casa disponible', 'casa', 'compra', 900000, 'disponible', true, 'x', 'Centro', 'Calle 2', 100, 'ACL-9002', 25.5, -103.4),
-  ('00000000-0000-0000-0000-0000000000e3', 'Casa apartada', 'casa', 'compra', 900000, 'apartada', true, 'x', 'Centro', 'Calle 3', 100, 'ACL-9003', 25.5, -103.4),
-  ('00000000-0000-0000-0000-0000000000e4', 'Casa vendida', 'casa', 'compra', 900000, 'vendida', true, 'x', 'Centro', 'Calle 4', 100, 'ACL-9004', 25.5, -103.4);
+  ('00000000-0000-0000-0000-0000000000e2', 'Casa disponible', 'casa', 'venta', 900000, 'disponible', true, 'x', 'Centro', 'Calle 2', 100, 'ACL-9002', 25.5, -103.4),
+  ('00000000-0000-0000-0000-0000000000e3', 'Casa apartada', 'casa', 'venta', 900000, 'apartada', true, 'x', 'Centro', 'Calle 3', 100, 'ACL-9003', 25.5, -103.4),
+  ('00000000-0000-0000-0000-0000000000e4', 'Casa vendida', 'casa', 'venta', 900000, 'vendida', true, 'x', 'Centro', 'Calle 4', 100, 'ACL-9004', 25.5, -103.4);
 
 do $$
 begin

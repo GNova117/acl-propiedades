@@ -2,9 +2,9 @@
 begin;
 
 insert into properties (id, title, type, operation_type, price, status, active, description, zone, address, area_m2, code, lat, lng) values
-  ('00000000-0000-0000-0000-0000000000b1', 'Casa Libre', 'casa', 'compra', 1500000, 'disponible', true, 'x', 'Lerdo', 'Calle 1', 200, 'ACL-9701', 25.5, -103.4),
-  ('00000000-0000-0000-0000-0000000000b2', 'Casa Apartada', 'casa', 'compra', 1500000, 'apartada', true, 'x', 'Lerdo', 'Calle 2', 200, 'ACL-9702', 25.5, -103.4),
-  ('00000000-0000-0000-0000-0000000000b3', 'Casa Borrador', 'casa', 'compra', 1500000, 'disponible', false, 'x', 'Lerdo', 'Calle 3', 200, 'ACL-9703', 25.5, -103.4);
+  ('00000000-0000-0000-0000-0000000000b1', 'Casa Libre', 'casa', 'venta', 1500000, 'disponible', true, 'x', 'Lerdo', 'Calle 1', 200, 'ACL-9701', 25.5, -103.4),
+  ('00000000-0000-0000-0000-0000000000b2', 'Casa Apartada', 'casa', 'venta', 1500000, 'apartada', true, 'x', 'Lerdo', 'Calle 2', 200, 'ACL-9702', 25.5, -103.4),
+  ('00000000-0000-0000-0000-0000000000b3', 'Casa Borrador', 'casa', 'venta', 1500000, 'disponible', false, 'x', 'Lerdo', 'Calle 3', 200, 'ACL-9703', 25.5, -103.4);
 
 insert into open_houses (id, property_id, starts_at, ends_at, notes) values
   ('00000000-0000-0000-0000-0000000000c1', '00000000-0000-0000-0000-0000000000b1', now() + interval '2 days', now() + interval '2 days 3 hours', 'Entrada por el portón azul'),

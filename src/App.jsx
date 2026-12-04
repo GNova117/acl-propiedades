@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Routes, Route, useLocation } from "react-router-dom";
 import { useLandingCities } from "./lib/useLandingCities";
 import { useOfficeSettings } from "./lib/useOfficeSettings";
+import { useSiteTexts } from "./lib/useSiteTexts";
 import Header from "./components/Header";
 import Footer from "./components/Footer";
 import PublicTabBar from "./components/PublicTabBar";
@@ -209,6 +210,7 @@ function PublicLayout({ children }) {
 export default function App() {
   const { pathname } = useLocation();
   useOfficeSettings(); // 456: teléfono, correo, dirección y horario de la oficina vienen del panel (se piden una vez por visita)
+  useSiteTexts(); // 457: textos del inicio y de Nosotros editables desde el panel (se piden una vez por visita)
   useLandingCities(); // 506: ciudades con página propia (pie, zonas, formularios); se piden una vez por visita
 
   // Qué app instalable se ofrece según la zona (pública o panel): ver lib/manifest.js.

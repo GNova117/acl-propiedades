@@ -36,6 +36,7 @@ import { useQuery } from "../../lib/useQuery";
 import "./admin.css";
 import LoadingState from "../../components/LoadingState";
 import { confirmDialog, notify } from "../../lib/toast";
+import { normalizeOperation, operationLabel } from "../../lib/operationType";
 
 // updateProperty espera el registro casi completo (no hace un merge parcial
 // en el servidor) y, en particular, pisa fotos/videos/360° a [] si no se le
@@ -185,7 +186,7 @@ export default function AdminProperties({
       if (stallDays && !stalled.get(p.id)?.stalled) return false;
       if (term && !p.title?.toLowerCase().includes(term) && !p.code?.toLowerCase().includes(term) && !p.address?.toLowerCase().includes(term)) return false;
       if (zoneFilter && p.zone !== zoneFilter) return false;
-      if (operationFilter && p.operation_type !== operationFilter) return false;
+      if (operationFilter && normalizeOperation(p.operation_type) !== operationFilter) return false;
       if (statusFilter === "negociacion" ? !inNegotiation(p, negotiation) : statusFilter && p.status !== statusFilter) return false;
       if (minPrice && Number(p.price) < Number(minPrice)) return false;
       if (maxPrice && Number(p.price) > Number(maxPrice)) return false;
@@ -327,7 +328,7 @@ export default function AdminProperties({
       { label: t("detail.code"), key: "code" },
       { label: "Título", key: "title" },
       { label: t("properties.type"), value: (p) => propertyTypeLabel(t, p.type) },
-      { label: t("properties.operationType"), value: (p) => t(`propertyOperation.${p.operation_type}`) },
+      { label: t("properties.operationType"), value: (p) => operationLabel(t, p.operation_type) },
       { label: t("common.status"), value: (p) => t(`propertyStatus.${p.status}`) },
       { label: t("properties.zone"), key: "zone" },
       { label: "Dirección", key: "address" },
@@ -427,7 +428,7 @@ export default function AdminProperties({
           <label htmlFor="ap-operation">{t("properties.operationType")}</label>
           <select id="ap-operation" value={operationFilter} onChange={(e) => setOperationFilter(e.target.value)}>
             <option value="">{t("hero.allOperations")}</option>
-            <option value="compra">{t("propertyOperation.compra")}</option>
+            <option value="venta">{t("propertyOperation.venta")}</option>
             <option value="renta">{t("propertyOperation.renta")}</option>
           </select>
         </div>

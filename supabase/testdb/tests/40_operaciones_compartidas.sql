@@ -2,7 +2,7 @@
 begin;
 
 insert into properties (id, title, type, operation_type, price, status, active, description, zone, address, area_m2, code, lat, lng) values
-  ('00000000-0000-0000-0000-0000000000d1', 'Casa Compartida', 'casa', 'compra', 1500000, 'disponible', true, 'x', 'Lerdo', 'Calle 1', 200, 'ACL-9801', 25.5, -103.4);
+  ('00000000-0000-0000-0000-0000000000d1', 'Casa Compartida', 'casa', 'venta', 1500000, 'disponible', true, 'x', 'Lerdo', 'Calle 1', 200, 'ACL-9801', 25.5, -103.4);
 
 insert into shared_operations (id, property_id, partner_name, role, partner_pct) values
   ('00000000-0000-0000-0000-0000000000e1', '00000000-0000-0000-0000-0000000000d1', 'Inmobiliaria Norte', 'traen_comprador', 50);

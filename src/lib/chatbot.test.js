@@ -40,8 +40,12 @@ describe("normalizePropertySearchArgs", () => {
   });
 
   it("acepta valores válidos y limpia la zona", () => {
-    const result = normalizePropertySearchArgs({ tipo: "casa", operacion: "compra", zona: "  Las Fuentes  " });
-    expect(result).toMatchObject({ type: "casa", operation: "compra", zone: "Las Fuentes" });
+    const result = normalizePropertySearchArgs({ tipo: "casa", operacion: "venta", zona: "  Las Fuentes  " });
+    expect(result).toMatchObject({ type: "casa", operation: "venta", zone: "Las Fuentes" });
+  });
+
+  it("toma «compra» (el nombre anterior de la venta) como venta", () => {
+    expect(normalizePropertySearchArgs({ operacion: "compra" }).operation).toBe("venta");
   });
 
   it("ignora precios fuera de rango o no numéricos", () => {

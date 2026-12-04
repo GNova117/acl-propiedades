@@ -2,7 +2,7 @@
 begin;
 
 insert into properties (id, title, type, operation_type, price, status, active, description, zone, address, area_m2, code, lat, lng, updated_at)
-values ('00000000-0000-0000-0000-0000000000e1', 'Casa', 'casa', 'compra', 900000, 'disponible', true, 'x', 'Centro', 'Calle 1', 100, 'ACL-9201', 25.5, -103.4, now() - interval '30 days');
+values ('00000000-0000-0000-0000-0000000000e1', 'Casa', 'casa', 'venta', 900000, 'disponible', true, 'x', 'Centro', 'Calle 1', 100, 'ACL-9201', 25.5, -103.4, now() - interval '30 days');
 
 do $$
 declare before_ts timestamptz;

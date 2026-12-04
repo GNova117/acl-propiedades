@@ -3,12 +3,12 @@ begin;
 
 insert into properties (id, title, type, operation_type, price, status, active, description, zone, address, area_m2, code, lat, lng)
 values
-  ('00000000-0000-0000-0000-0000000000b1', 'A', 'casa', 'compra', 1, 'disponible', true, 'x', 'Zona Prueba Uno', 'c1', 100, 'ACL-9501', 25.5, -103.4),
-  ('00000000-0000-0000-0000-0000000000b2', 'B', 'casa', 'compra', 1, 'apartada', true, 'x', 'Zona Prueba Uno', 'c2', 100, 'ACL-9502', 25.5, -103.4),
-  ('00000000-0000-0000-0000-0000000000b3', 'C', 'casa', 'compra', 1, 'vendida', true, 'x', 'Zona Prueba Uno', 'c3', 100, 'ACL-9503', 25.5, -103.4),
-  ('00000000-0000-0000-0000-0000000000b4', 'D', 'casa', 'compra', 1, 'disponible', false, 'x', 'Zona Prueba Uno', 'c4', 100, 'ACL-9504', 25.5, -103.4),
-  ('00000000-0000-0000-0000-0000000000b5', 'E', 'casa', 'compra', 1, 'disponible', true, 'x', 'Zona Prueba Dos', 'c5', 100, 'ACL-9505', 25.5, -103.4),
-  ('00000000-0000-0000-0000-0000000000b6', 'F', 'nave_industrial', 'compra', 1, 'disponible', true, 'x', 'Zona Prueba Dos', 'c6', 100, 'ACL-9506', 25.5, -103.4);
+  ('00000000-0000-0000-0000-0000000000b1', 'A', 'casa', 'venta', 1, 'disponible', true, 'x', 'Zona Prueba Uno', 'c1', 100, 'ACL-9501', 25.5, -103.4),
+  ('00000000-0000-0000-0000-0000000000b2', 'B', 'casa', 'venta', 1, 'apartada', true, 'x', 'Zona Prueba Uno', 'c2', 100, 'ACL-9502', 25.5, -103.4),
+  ('00000000-0000-0000-0000-0000000000b3', 'C', 'casa', 'venta', 1, 'vendida', true, 'x', 'Zona Prueba Uno', 'c3', 100, 'ACL-9503', 25.5, -103.4),
+  ('00000000-0000-0000-0000-0000000000b4', 'D', 'casa', 'venta', 1, 'disponible', false, 'x', 'Zona Prueba Uno', 'c4', 100, 'ACL-9504', 25.5, -103.4),
+  ('00000000-0000-0000-0000-0000000000b5', 'E', 'casa', 'venta', 1, 'disponible', true, 'x', 'Zona Prueba Dos', 'c5', 100, 'ACL-9505', 25.5, -103.4),
+  ('00000000-0000-0000-0000-0000000000b6', 'F', 'nave_industrial', 'venta', 1, 'disponible', true, 'x', 'Zona Prueba Dos', 'c6', 100, 'ACL-9506', 25.5, -103.4);
 
 do $$
 declare counts jsonb;

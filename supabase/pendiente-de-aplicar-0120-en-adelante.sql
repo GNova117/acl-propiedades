@@ -1,5 +1,5 @@
 -- ─────────────────────────────────────────────
--- SQL PENDIENTE DE APLICAR en Supabase — migraciones 0120 a 0155 (36 archivos), todo junto.
+-- SQL PENDIENTE DE APLICAR en Supabase — migraciones 0120 a 0157 (38 archivos), todo junto.
 -- Pégalo COMPLETO en el SQL Editor y ejecútalo UNA vez. Cada bloque es re-ejecutable y van en orden: lo que ya exista se respeta.
 -- Al final anota las migraciones como aplicadas y devuelve la cuenta. Se genera con `npm run sql:pendiente`; no lo edites a mano.
 -- ─────────────────────────────────────────────
@@ -2641,6 +2641,102 @@ alter table site_settings add constraint site_settings_office_check check (
   )
 );
 
+-- ─────────────────────────────────────────────
+-- La operación de venta se llama «venta» y no «compra» (2026-12-03)
+--
+-- Auditoría 481: `properties.operation_type` guardaba `compra` para las ventas (la 0012 lo había pasado de «venta» a «compra» y la 0013
+-- lo dejó así). Desde el punto de vista del cliente que ve la ficha eso es una venta; el nombre viejo confundía al leer la base y los
+-- reportes. Esta migración renombra el valor en las tres partes donde vive y deja una compatibilidad TEMPORAL para el momento de la
+-- publicación del sitio:
+--
+--   1. properties.operation_type: 'compra' → 'venta' (restricción nueva y valor de fábrica 'venta').
+--   2. property_alerts.criteria y prospectos.search_criteria (jsonb): operation_type 'compra' → 'venta'.
+--   3. Disparador de compatibilidad: mientras haya una versión vieja del sitio abierta o sin actualizar, lo que escriba `compra` en una
+--      propiedad se guarda como `venta` en lugar de fallar contra la restricción. Se puede quitar con `drop trigger` +
+--      `drop function` cuando ya no queden pestañas viejas (basta con unos días).
+--
+-- ORDEN AL PUBLICAR: primero esta migración, después el sitio (el sitio nuevo ya manda `venta`, que la restricción vieja NO aceptaría)
+-- y se vuelve a desplegar la función alertas-propiedades. La coincidencia de alertas del sitio y de la función acepta los dos nombres.
+-- (re-ejecutable: ya no habrá filas con 'compra' la segunda vez)
+-- ─────────────────────────────────────────────
+
+-- 1. Propiedades. El cambio de `operation_type` no cuenta como «se modificó la propiedad» (no mueve `updated_at`, que alimenta
+--    «sin movimiento» y el orden del panel), así que se apaga un momento el disparador que lo estampa.
+alter table properties drop constraint if exists properties_operation_type_check;
+alter table properties disable trigger trg_properties_touch_updated_at;
+update properties set operation_type = 'venta' where operation_type = 'compra';
+alter table properties enable trigger trg_properties_touch_updated_at;
+alter table properties add constraint properties_operation_type_check check (operation_type in ('venta', 'renta'));
+alter table properties alter column operation_type set default 'venta';
+
+-- 2. Criterios guardados (alertas del sitio y «qué busca» del prospecto).
+update property_alerts set criteria = jsonb_set(criteria, '{operation_type}', '"venta"') where criteria ->> 'operation_type' = 'compra';
+update prospectos set search_criteria = jsonb_set(search_criteria, '{operation_type}', '"venta"') where search_criteria ->> 'operation_type' = 'compra';
+
+-- 3. Compatibilidad temporal con el sitio anterior (ver arriba). Corre antes de la revisión de la restricción.
+create or replace function properties_operation_venta_compat()
+returns trigger
+language plpgsql
+as $$
+begin
+  if new.operation_type = 'compra' then
+    new.operation_type := 'venta';
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists trg_properties_a_operation_venta on properties;
+create trigger trg_properties_a_operation_venta
+  before insert or update of operation_type on properties
+  for each row execute function properties_operation_venta_compat();
+
+-- ─────────────────────────────────────────────
+-- Textos del sitio editables, validados en la base (2026-12-03)
+--
+-- Auditoría 457: el encabezado del inicio, el bloque de vender, las herramientas, el título y la descripción para Google y la página
+-- «Nosotros» se editan en /admin/sitio, en español y en inglés, y se guardan en `site_settings` con la clave `texts`
+-- ({ "es": { "hero.title": "…" }, "en": { … } }). No hace falta tabla nueva (la 0145 ya sirve y su escritura ya exige el apartado
+-- `sitio`); esto agrega la misma revisión que hace la pantalla para que una escritura directa a la API tampoco guarde un texto que no
+-- está en la lista, demasiado largo, que no es texto o que lleve las llaves de i18next (`{{…}}`, `$t(`) con las que se pueden armar
+-- textos raros. La lista y los límites son los de src/lib/siteTexts.js.
+-- (re-ejecutable: «create or replace» y «drop constraint if exists»)
+-- ─────────────────────────────────────────────
+
+create or replace function site_texts_valid(p_value jsonb)
+returns boolean
+language plpgsql
+immutable
+set search_path = public
+as $$
+declare
+  limits constant jsonb := jsonb_build_object(
+    'hero.title', 120, 'hero.subtitle', 300,
+    'home.tools.eyebrow', 60, 'home.tools.title', 120,
+    'home.sell.eyebrow', 60, 'home.sell.title', 120, 'home.sell.text', 400, 'home.sell.cta', 60, 'home.sell.ctaSecondary', 60,
+    'home.seoTitle', 70, 'home.seoDescription', 200,
+    'about.title', 80, 'about.intro', 800, 'about.mission', 600, 'about.vision', 600, 'about.values', 300, 'about.paymentMethodsBody', 500
+  );
+  lang record;
+  item record;
+begin
+  if jsonb_typeof(p_value) <> 'object' then return false; end if;
+  for lang in select key, value from jsonb_each(p_value) loop
+    if lang.key not in ('es', 'en') or jsonb_typeof(lang.value) <> 'object' then return false; end if;
+    for item in select key, value from jsonb_each(lang.value) loop
+      if not limits ? item.key then return false; end if;
+      if jsonb_typeof(item.value) <> 'string' then return false; end if;
+      if length(item.value #>> '{}') > (limits ->> item.key)::int then return false; end if;
+      if (item.value #>> '{}') ~ '(\{\{|\}\}|\$t\()' then return false; end if;
+    end loop;
+  end loop;
+  return true;
+end;
+$$;
+
+alter table site_settings drop constraint if exists site_settings_texts_check;
+alter table site_settings add constraint site_settings_texts_check check (key <> 'texts' or site_texts_valid(value));
+
 -- ── Anotar como aplicadas (para llevar la cuenta con `npm run db:migrate`) ──
 create schema if not exists supabase_migrations;
 create table if not exists supabase_migrations.schema_migrations (version text primary key, statements text[], name text);
@@ -2680,8 +2776,10 @@ insert into supabase_migrations.schema_migrations (version, name) values
   ('0152', 'operaciones_compartidas_con_otras_inmobiliarias'),
   ('0153', 'enlace_de_avance_de_obra_para_el_cliente'),
   ('0154', 'rol_de_solo_lectura_en_las_tablas_y_funciones_nuevas'),
-  ('0155', 'datos_del_negocio_editables_validados_en_la_base')
+  ('0155', 'datos_del_negocio_editables_validados_en_la_base'),
+  ('0156', 'la_operacion_de_venta_se_llama_venta_y_no_compra'),
+  ('0157', 'textos_del_sitio_editables_validados_en_la_base')
 on conflict (version) do nothing;
 
--- Comprobación: debe devolver 0155 (la última versión anotada).
+-- Comprobación: debe devolver 0157 (la última versión anotada).
 select max(version) as ultima_migracion_anotada from supabase_migrations.schema_migrations;

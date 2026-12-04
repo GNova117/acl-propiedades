@@ -2662,5 +2662,44 @@
   "offers_other": "{{count}} ofertas abiertas",
   "active": "Al día",
   "openList": "Ver en Propiedades"
+ },
+ "siteTexts": {
+  "title": "Textos del sitio",
+  "hint": "Los textos principales del inicio y de «Nosotros», en español y en inglés. Lo que dejes vacío usa el texto original (se ve de sugerencia dentro del cuadro). Se escriben sin formato: solo texto y saltos de línea.",
+  "groups": {
+   "home": "Página de inicio",
+   "about": "Nosotros"
+  },
+  "lang": {
+   "es": "Español",
+   "en": "Inglés"
+  },
+  "fields": {
+   "hero_title": "Título principal",
+   "hero_subtitle": "Texto bajo el título",
+   "home_tools_eyebrow": "Herramientas: antetítulo",
+   "home_tools_title": "Herramientas: título",
+   "home_sell_eyebrow": "Vender: antetítulo",
+   "home_sell_title": "Vender: título",
+   "home_sell_text": "Vender: texto",
+   "home_sell_cta": "Vender: botón principal",
+   "home_sell_ctaSecondary": "Vender: botón secundario",
+   "home_seoTitle": "Título para Google (inicio)",
+   "home_seoDescription": "Descripción para Google (inicio)",
+   "about_title": "Título de Nosotros",
+   "about_intro": "Presentación",
+   "about_mission": "Misión",
+   "about_vision": "Visión",
+   "about_values": "Valores",
+   "about_paymentMethodsBody": "Formas de pago"
+  },
+  "errors": {
+   "tooLong": "Es más largo de lo permitido.",
+   "forbidden": "No uses llaves dobles ni «$t(» en el texto."
+  },
+  "saved": "Textos del sitio guardados",
+  "restored": "Se volvió a los textos originales",
+  "restore": "Volver a los originales",
+  "restoreConfirm": "¿Volver a los textos originales del inicio y de Nosotros? Se borra lo guardado aquí."
  }
 }

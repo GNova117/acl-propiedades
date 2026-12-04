@@ -11,7 +11,7 @@ const propiedad = (extra = {}) => ({
   code: "ACL-R1",
   title: "Casa Descripción QA",
   type: "casa",
-  operation_type: "compra",
+  operation_type: "venta",
   status: "disponible",
   active: true,
   price: 1800000,

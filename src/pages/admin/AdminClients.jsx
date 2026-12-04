@@ -2,6 +2,8 @@ import { useMemo, useState } from "react";
 import { expedienteStatus } from "../../lib/clientExpedienteStatus";
 import { Link, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { useAuth } from "../../context/useAuth.js";
+import ProspectsAsContacts from "../../components/ProspectsAsContacts";
 import { db } from "../../lib/dataStore";
 import { exportToCsv } from "../../lib/csvExport";
 import ClientPdfModal from "../../components/ClientPdfModal";
@@ -36,6 +38,7 @@ const SORT_BY = { name: (c) => c.name, type: (c) => c.type, financiamiento: (c) 
 
 export default function AdminClients() {
   const { t } = useTranslation();
+  const { hasSection } = useAuth();
   const [search, setSearch] = useState("");
   const [sort, setSort] = useState(null);
   const [hiddenCols, setHiddenCols] = useState(() => loadHiddenColumns("clientes", HIDEABLE));
@@ -261,6 +264,8 @@ export default function AdminClients() {
       </BulkActionsBar>
 
       {/* En el teléfono cada fila es una tarjeta (ver admin-table--cards en admin.css). */}
+      {hasSection("prospectos") && !loading && <ProspectsAsContacts clients={clients} search={search} onConverted={load} />}
+
       <div className="card admin-table-wrapper admin-table-wrapper--cards">
         <table className="admin-table admin-table--cards admin-table--clients">
           <thead>

@@ -4,7 +4,7 @@ begin;
 insert into advisors (id, name, phone, email, whatsapp, bio, active, show_in_team)
 values ('00000000-0000-0000-0000-0000000000e1', 'Asesor Serie', '8711111111', 'serie@acl.mx', '528711111111', 'x', true, true);
 insert into properties (id, title, type, operation_type, price, status, active, description, zone, address, area_m2, code, lat, lng)
-values ('00000000-0000-0000-0000-0000000000e2', 'Casa Alerta', 'casa', 'compra', 1000000, 'disponible', true, 'x', 'Lerdo', 'Calle 1', 200, 'ACL-9501', 25.5, -103.4);
+values ('00000000-0000-0000-0000-0000000000e2', 'Casa Alerta', 'casa', 'venta', 1000000, 'disponible', true, 'x', 'Lerdo', 'Calle 1', 200, 'ACL-9501', 25.5, -103.4);
 
 do $$
 declare pid constant uuid := '00000000-0000-0000-0000-0000000000e2'; sid constant uuid := '00000000-0000-0000-0000-0000000000e3';

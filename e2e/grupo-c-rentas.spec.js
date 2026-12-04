@@ -68,7 +68,7 @@ test.describe("Grupo C · rentas", () => {
     await expect(page).toHaveURL(/operacion=renta/);
     await expect(page).toHaveURL(/mascotas=1/);
     // Al cambiar a venta los filtros de renta dejan de aplicarse y de verse.
-    await page.locator("#filter-operation").selectOption("compra");
+    await page.locator("#filter-operation").selectOption("venta");
     await expect(page.getByTestId("rent-filters")).toHaveCount(0);
     await expect(page).not.toHaveURL(/mascotas=1/);
   });

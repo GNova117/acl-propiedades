@@ -1575,3 +1575,62 @@ a.admin-stat-card:focus-visible {
   flex-wrap: wrap;
   gap: 0.5rem;
 }
+
+/* 457: textos del sitio editables (español e inglés lado a lado). */
+.site-texts__group h3 {
+  margin: 1.25rem 0 0.25rem;
+  font-size: 1rem;
+}
+
+.site-texts__label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 0.25rem;
+}
+
+.site-texts__langs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.site-texts__lang label {
+  display: block;
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+  margin-bottom: 0.15rem;
+}
+
+.site-texts__lang input,
+.site-texts__lang textarea {
+  width: 100%;
+}
+
+@media (max-width: 720px) {
+  .site-texts__langs {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* 474: prospectos que todavía no son cliente, en la lista de Clientes y en el panel. */
+.prospects-as-contacts {
+  margin-bottom: 1rem;
+}
+
+.prospects-as-contacts__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+
+.prospects-as-contacts__head h2 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.admin-stat-card__note {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+}

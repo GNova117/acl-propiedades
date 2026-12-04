@@ -259,7 +259,7 @@ export default function AdminProspectForm() {
             <label htmlFor="pr-want-operation">{t("properties.operationType")}</label>
             <select id="pr-want-operation" value={form.want_operation} onChange={setField("want_operation")}>
               <option value="">{t("prospects.form.any")}</option>
-              <option value="compra">{t("propertyOperation.compra")}</option>
+              <option value="venta">{t("propertyOperation.venta")}</option>
               <option value="renta">{t("propertyOperation.renta")}</option>
             </select>
           </div>

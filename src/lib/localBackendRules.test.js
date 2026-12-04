@@ -98,3 +98,26 @@ describe("modo demo: reglas compartidas", () => {
     expect(cleared).toMatchObject({ tags: [], purchase_date: null });
   });
 });
+
+describe("modo demo: la venta pasa de «compra» a «venta» (481)", () => {
+  it("una sola vez, lo guardado antes del cambio se renombra (propiedades, alertas y prospectos)", async () => {
+    const { migrateOperationNames } = await import("./backend/local/shared");
+    store.set("acl_local_properties", JSON.stringify([{ id: "a", operation_type: "compra" }, { id: "b", operation_type: "renta" }]));
+    store.set("acl_local_property_alerts", JSON.stringify([{ id: "x", criteria: { operation_type: "compra", zone: "Centro" } }]));
+    store.set("acl_local_prospectos", JSON.stringify([{ id: "y", search_criteria: { operation_type: "compra" } }, { id: "z", search_criteria: null }]));
+    migrateOperationNames();
+    expect(JSON.parse(store.get("acl_local_properties")).map((p) => p.operation_type)).toEqual(["venta", "renta"]);
+    expect(JSON.parse(store.get("acl_local_property_alerts"))[0].criteria).toEqual({ operation_type: "venta", zone: "Centro" });
+    expect(JSON.parse(store.get("acl_local_prospectos"))[0].search_criteria.operation_type).toBe("venta");
+    // No vuelve a tocar nada: lo que se guarde después con «compra» ya no se reescribe aquí (la lectura lo tolera).
+    store.set("acl_local_properties", JSON.stringify([{ id: "c", operation_type: "compra" }]));
+    migrateOperationNames();
+    expect(JSON.parse(store.get("acl_local_properties"))[0].operation_type).toBe("compra");
+  });
+
+  it("no inventa llaves que no existían", async () => {
+    const { migrateOperationNames } = await import("./backend/local/shared");
+    migrateOperationNames();
+    expect(store.has("acl_local_properties")).toBe(false);
+  });
+});

@@ -2,7 +2,7 @@
 begin;
 
 insert into properties (id, title, type, operation_type, price, status, active, description, zone, address, area_m2, code, lat, lng)
-values ('00000000-0000-0000-0000-0000000000f9', 'Casa vendida', 'casa', 'compra', 1, 'vendida', true, 'x', 'Centro', 'c1', 100, 'ACL-9701', 25.5, -103.4);
+values ('00000000-0000-0000-0000-0000000000f9', 'Casa vendida', 'casa', 'venta', 1, 'vendida', true, 'x', 'Centro', 'c1', 100, 'ACL-9701', 25.5, -103.4);
 
 insert into testimonials (id, name, quote, rating, active, source, testimonial_date, property_id, video_url)
 values

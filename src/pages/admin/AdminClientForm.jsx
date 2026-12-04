@@ -11,6 +11,7 @@ import LoadingState from "../../components/LoadingState";
 import { confirmDialog, notify } from "../../lib/toast";
 import { notifyLoadError } from "../../lib/loadError";
 import { useUnsavedChanges } from "../../lib/useUnsavedChanges";
+import DuplicateWarning from "../../components/DuplicateWarning";
 import { tagCounts } from "../../lib/clientFollowup";
 
 // Mismos tipos que soporta el perfilamiento (ver FieldInput en
@@ -88,6 +89,26 @@ export default function AdminClientForm() {
   const [loading, setLoading] = useState(isEdit);
   // Cerrar la pestaña con cambios sin guardar pide confirmar.
   useUnsavedChanges(form, { ready: !loading, enabled: !saving });
+
+  // 474: al capturar un cliente nuevo se avisa si esa persona ya existe (como prospecto o como cliente) por teléfono o correo, para no
+  // capturarla dos veces. No bloquea; al guardar se ofrece ligar al prospecto con el cliente nuevo.
+  const [duplicates, setDuplicates] = useState([]);
+  useEffect(() => {
+    if (isEdit || (!form.phone && !form.email)) {
+      setDuplicates([]);
+      return undefined;
+    }
+    let active = true;
+    const timer = setTimeout(() => {
+      Promise.resolve(db.findContactDuplicates({ phone: form.phone, email: form.email }))
+        .then((found) => active && setDuplicates(Array.isArray(found) ? found : []))
+        .catch(() => active && setDuplicates([]));
+    }, 400);
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, [isEdit, form.phone, form.email]);
   const [downloadingPdf, setDownloadingPdf] = useState(false);
 
   // Vínculo con otro cliente (expediente conjunto) — ej. una pareja que
@@ -191,6 +212,15 @@ export default function AdminClientForm() {
         // ya se eligió con quién, sin necesidad de guardar y volver a
         // entrar a editarlo.
         if (linkTargetId) await db.linkClients(created.id, linkTargetId, linkLabel);
+        // Si esa persona ya era un prospecto (suyo), se liga: el prospecto queda como «ya es cliente» y no se vuelve a contar aparte.
+        const prospect = duplicates.find((d) => d.kind === "prospect" && d.id && d.mine);
+        if (prospect && (await confirmDialog(t("contacts.linkProspectConfirm", { name: prospect.name, stage: t(`prospects.stages.${prospect.stage}`) })))) {
+          try {
+            await db.updateProspect(prospect.id, { client_id: created.id });
+          } catch {
+            /* el cliente ya se guardó; el ligado se puede hacer desde el prospecto */
+          }
+        }
       }
       navigate("/admin/clientes");
     } catch (err) {
@@ -288,6 +318,7 @@ export default function AdminClientForm() {
 
       <form className="card admin-form" onSubmit={handleSubmit} noValidate>
         <p className="form-hint mt-0">{t("clients.requiredHint")}</p>
+        {!isEdit && <DuplicateWarning duplicates={duplicates} />}
         <div className="form-row">
           <div className="form-field">
             {labelOf("name", t("clients.name"))}

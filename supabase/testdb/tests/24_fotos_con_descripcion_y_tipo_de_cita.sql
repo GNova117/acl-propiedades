@@ -2,7 +2,7 @@
 begin;
 
 insert into properties (id, title, type, operation_type, price, status, active, description, zone, address, area_m2, code, lat, lng)
-values ('00000000-0000-0000-0000-0000000000d1', 'Casa', 'casa', 'compra', 1, 'disponible', true, 'x', 'Centro', 'c1', 100, 'ACL-9601', 25.5, -103.4);
+values ('00000000-0000-0000-0000-0000000000d1', 'Casa', 'casa', 'venta', 1, 'disponible', true, 'x', 'Centro', 'c1', 100, 'ACL-9601', 25.5, -103.4);
 
 insert into advisors (id, name) values ('00000000-0000-0000-0000-0000000000d2', 'Asesor Prueba') on conflict (id) do nothing;
 

@@ -2,6 +2,7 @@
 // Aquí vive UNA versión de cada una: los dos backends solo hacen el acceso a datos (guardar, leer, subir archivos).
 // Todo son funciones puras: convierten lo que manda el formulario en lo que se guarda, o deciden un cambio de estatus.
 import { numOrNull } from "./format";
+import { normalizeOperation } from "./operationType";
 import { extraFields } from "./propertyExtras";
 import { buildImageMeta } from "./photoMeta";
 import { testimonialExtras } from "./testimonialMedia";
@@ -34,7 +35,7 @@ export function propertyFields(data, media, { isNew = false } = {}) {
     lng: Number(data.lng),
     location_approximate: data.location_approximate === true,
     status: isNew ? data.status || "disponible" : data.status,
-    operation_type: data.operation_type || "compra",
+    operation_type: normalizeOperation(data.operation_type) || "venta",
     active: isNew ? data.active !== false : data.active,
     images,
     main_image: images[data.mainImageIndex ?? 0] || images[0] || "",

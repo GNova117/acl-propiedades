@@ -3,9 +3,9 @@ begin;
 
 insert into properties (id, title, type, operation_type, price, status, active, description, zone, address, area_m2, code, lat, lng)
 values
-  ('00000000-0000-0000-0000-0000000000a1', 'Vendida vieja', 'casa', 'compra', 900000, 'vendida', true, 'x', 'Centro', 'Calle 1', 100, 'ACL-9401', 25.5, -103.4),
-  ('00000000-0000-0000-0000-0000000000a2', 'Vendida reciente', 'casa', 'compra', 900000, 'vendida', true, 'x', 'Centro', 'Calle 2', 100, 'ACL-9402', 25.5, -103.4),
-  ('00000000-0000-0000-0000-0000000000a3', 'Disponible', 'casa', 'compra', 900000, 'disponible', true, 'x', 'Centro', 'Calle 3', 100, 'ACL-9403', 25.5, -103.4);
+  ('00000000-0000-0000-0000-0000000000a1', 'Vendida vieja', 'casa', 'venta', 900000, 'vendida', true, 'x', 'Centro', 'Calle 1', 100, 'ACL-9401', 25.5, -103.4),
+  ('00000000-0000-0000-0000-0000000000a2', 'Vendida reciente', 'casa', 'venta', 900000, 'vendida', true, 'x', 'Centro', 'Calle 2', 100, 'ACL-9402', 25.5, -103.4),
+  ('00000000-0000-0000-0000-0000000000a3', 'Disponible', 'casa', 'venta', 900000, 'disponible', true, 'x', 'Centro', 'Calle 3', 100, 'ACL-9403', 25.5, -103.4);
 
 insert into ventas (property_id, fecha_venta) values
   ('00000000-0000-0000-0000-0000000000a1', current_date - 400),

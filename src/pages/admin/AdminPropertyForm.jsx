@@ -31,6 +31,7 @@ import { useAuth } from "../../context/useAuth.js";
 import { EXTRA_FORM_DEFAULTS, extraToForm } from "../../lib/propertyExtras";
 import PropertyExtrasFields from "../../components/PropertyExtrasFields";
 import PropertyFaqsEditor from "../../components/PropertyFaqsEditor";
+import { normalizeOperation } from "../../lib/operationType";
 
 const EMPTY = {
   title: "",
@@ -47,7 +48,7 @@ const EMPTY = {
   lng: "",
   location_approximate: false,
   status: "disponible",
-  operation_type: "compra",
+  operation_type: "venta",
   active: true,
   advisor_ids: [],
   colindancias: "",
@@ -89,7 +90,7 @@ function propertyToForm(property) {
     lng: property.lng,
     location_approximate: property.location_approximate === true,
     status: property.status,
-    operation_type: property.operation_type || "compra",
+    operation_type: normalizeOperation(property.operation_type) || "venta",
     active: property.active,
     advisor_ids: property.advisor_ids || [],
     colindancias: property.colindancias || "",
@@ -550,7 +551,7 @@ export default function AdminPropertyForm({
           <div className="form-field">
             <label htmlFor="p-operation">{t("properties.operationType")}</label>
             <select id="p-operation" value={form.operation_type} onChange={handleChange("operation_type")}>
-              <option value="compra">{t("propertyOperation.compra")}</option>
+              <option value="venta">{t("propertyOperation.venta")}</option>
               <option value="renta">{t("propertyOperation.renta")}</option>
             </select>
           </div>

@@ -5,6 +5,7 @@
 // server/chatbot.js, que importa estas mismas piezas.
 import { OFFICE, OFFICE_WHATSAPP } from "./office.js";
 import { formatMXN } from "./format.js";
+import { normalizeOperation } from "./operationType.js";
 import { addDays, bookingFieldErrors, hhmm, mexicoParts, weekdayOf } from "./visitSlots.js";
 
 export const CHAT_MODEL_DEFAULT = "claude-haiku-5-5";
@@ -19,7 +20,7 @@ export const OFFICE_INFO = {
 };
 
 export const PROPERTY_SEARCH_TYPES = ["casa", "departamento", "terreno", "nave_industrial"];
-export const PROPERTY_SEARCH_OPERATIONS = ["compra", "renta"];
+export const PROPERTY_SEARCH_OPERATIONS = ["venta", "renta"];
 const TYPE_LABELS = { casa: "casas", departamento: "departamentos", terreno: "terrenos", nave_industrial: "naves industriales" };
 
 // Topes defensivos contra un payload armado a mano para gastar de más en una
@@ -78,7 +79,7 @@ export const CHAT_TOOLS = [
     input_schema: {
       type: "object",
       properties: {
-        operacion: { type: "string", enum: PROPERTY_SEARCH_OPERATIONS, description: "compra o renta" },
+        operacion: { type: "string", enum: PROPERTY_SEARCH_OPERATIONS, description: "venta o renta" },
         tipo: { type: "string", enum: PROPERTY_SEARCH_TYPES },
         zona: { type: "string", description: "Zona o colonia, texto libre (ej. 'Gómez Palacio', 'Las Fuentes')" },
         precio_min: { type: "number" },
@@ -156,7 +157,9 @@ const clampNumber = (value, { min = 0, max = Infinity } = {}) => {
 // Limpia lo que llega de la herramienta buscar_propiedades antes de tocar la
 // base de datos — mismo criterio que validateParams() en los demás api/*.js.
 export function normalizePropertySearchArgs(args) {
-  const operation = PROPERTY_SEARCH_OPERATIONS.includes(args?.operacion) ? args.operacion : undefined;
+  // El modelo todavía puede decir «compra» (así se llamaba la venta): se toma como venta.
+  const wanted = normalizeOperation(args?.operacion);
+  const operation = PROPERTY_SEARCH_OPERATIONS.includes(wanted) ? wanted : undefined;
   const type = PROPERTY_SEARCH_TYPES.includes(args?.tipo) ? args.tipo : undefined;
   const zone = String(args?.zona ?? "").replace(/[%_\r\n]+/g, " ").trim().slice(0, 80) || undefined;
   return {

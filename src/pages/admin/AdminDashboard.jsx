@@ -6,6 +6,7 @@ import { formatMXN, propertyTypeLabel } from "../../lib/format";
 import { useAuth } from "../../context/useAuth.js";
 import { isBackupStale } from "../../lib/backup";
 import { OPEN_STAGES } from "../../lib/prospects";
+import { unconvertedProspects } from "../../lib/contacts";
 import { activeCitas } from "../../lib/agendaCitas";
 import PendingToday from "../../components/PendingToday";
 import DashboardCharts from "../../components/DashboardCharts";
@@ -87,6 +88,20 @@ export default function AdminDashboard() {
       .catch(() => setMyProspects([]));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [advisorId, sectionsKey]);
+
+  // 474: los prospectos que todavía no son cliente también cuentan junto al contador de Clientes (antes decía «0» aunque hubiera prospectos).
+  const [allProspects, setAllProspects] = useState([]);
+  useEffect(() => {
+    if (!hasSection("prospectos") || !hasSection("clientes")) {
+      setAllProspects([]);
+      return;
+    }
+    db.getProspects()
+      .then(setAllProspects)
+      .catch(() => setAllProspects([]));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sectionsKey]);
+  const pendingContacts = useMemo(() => unconvertedProspects(allProspects, clients).length, [allProspects, clients]);
 
   const myPipelineByStage = useMemo(
     () => OPEN_STAGES.map((stage) => ({ stage, count: myProspects.filter((p) => p.stage === stage).length })),
@@ -185,6 +200,7 @@ export default function AdminDashboard() {
           <Link to="/admin/clientes" className="card admin-stat-card">
             <span className="admin-stat-card__value">{clients.length}</span>
             <span className="admin-stat-card__label">{t("clients.title")}</span>
+            {pendingContacts > 0 && <span className="admin-stat-card__note" data-testid="pending-contacts">{t("contacts.dashboardNote", { count: pendingContacts })}</span>}
             <MonthTrend items={clients} />
           </Link>
         )}

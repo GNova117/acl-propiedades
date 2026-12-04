@@ -2,7 +2,7 @@
 begin;
 
 insert into properties (id, title, type, operation_type, price, status, active, description, zone, address, area_m2, code, lat, lng)
-values ('00000000-0000-0000-0000-0000000000d1', 'Casa Fuente', 'casa', 'compra', 1500000, 'disponible', true, 'x', 'Lerdo', 'Calle 1', 200, 'ACL-9401', 25.5, -103.4);
+values ('00000000-0000-0000-0000-0000000000d1', 'Casa Fuente', 'casa', 'venta', 1500000, 'disponible', true, 'x', 'Lerdo', 'Calle 1', 200, 'ACL-9401', 25.5, -103.4);
 
 do $$
 declare ok boolean; pid constant uuid := '00000000-0000-0000-0000-0000000000d1';

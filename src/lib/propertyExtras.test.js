@@ -57,7 +57,7 @@ describe("pricePerM2", () => {
   });
   it("en renta no se muestra", () => {
     expect(showsPricePerM2({ type: "casa", operation_type: "renta", price: 9000, area_m2: 90 })).toBe(false);
-    expect(showsPricePerM2({ type: "casa", operation_type: "compra", price: 900000, area_m2: 90 })).toBe(true);
+    expect(showsPricePerM2({ type: "casa", operation_type: "venta", price: 900000, area_m2: 90 })).toBe(true);
   });
   it("ordena de menor a mayor y las sin superficie al final", () => {
     const list = [{ price: 3, area_m2: 1 }, { price: 1, area_m2: 0 }, { price: 1, area_m2: 1 }];

@@ -7,7 +7,7 @@ Numeración = la de `docs/auditoria-areas-de-oportunidad.md` (101–506).
 ## Cómo se maneja el SQL
 
 - Todo el SQL nuevo se escribe como migración (`npm run migration:new -- "Qué hace"`), con su prueba en `supabase/testdb/tests/`.
-- **Todo junto, para pegarlo una sola vez:** `supabase/pendiente-de-aplicar-0120-en-adelante.sql` (se regenera con `npm run sql:pendiente`; una prueba vigila que esté al día). Hoy trae las migraciones **0120 a 0155**. Al final de cada tanda con SQL nuevo se regenera y ese mismo archivo crece.
+- **Todo junto, para pegarlo una sola vez:** `supabase/pendiente-de-aplicar-0120-en-adelante.sql` (se regenera con `npm run sql:pendiente`; una prueba vigila que esté al día). Hoy trae las migraciones **0120 a 0157**. Al final de cada tanda con SQL nuevo se regenera y ese mismo archivo crece.
 - **Numeración:** `0118` y `0119` son del rol de visita de solo lectura (ya en `main`, no están en este archivo). Las de esta rama empezaban en 0118 y se renumeraron a partir de la **0120** al juntar con `main`; la **0154** da a las tablas y funciones creadas después de la 0119 la misma protección de solo lectura. Si ya habías pegado las 0118 y 0119 de `main`, pega este archivo completo igual: cada bloque es re-ejecutable.
 - Las funciones que dependen de SQL **se programan al final** (junto con su migración), no antes: así el sitio nunca queda esperando algo que la base todavía no tiene.
 
@@ -31,11 +31,11 @@ Ya hechos en `docs/auditoria-A-y-B.md`: 351, 357, 360, 368, 376 (pies²), 378, 3
 
 ## C. Necesitan Supabase / SQL (se hacen al final, con todo el SQL junto)
 
-**Propiedad y catálogo**: 375 página pública por asesor (**no se hace**: contradice que la ficha no muestre al asesor; ver `docs/auditoria-C.md`) · 346 (ya hecho en el cliente). Hechos en la tanda 1 (`docs/auditoria-C.md`): 339, 341, 342, 343, 344 (etiquetas), 377, 385, 386, 338 (datos). Tanda 2: 311, 412, 426, 454, 455. Tanda 3: 340, 344 (filtro), 401, 424, 172 (amenidades; los tipos propios quedan). Tanda 4: 256, 468, 432, 433. Tanda 5 (blog): 200, 418. Tanda 6: 374, 419, 444. Tanda 7: 435, 436 · Tanda 8: 413 · Tanda 9: 428, 429, 471, 473 · Tanda 10: 441 y precio de cierre · Tanda 11: 438, 439 · Tanda 12: 434 y «no avisar» la baja de precio · Tanda 13: 453, 387 · Tanda 14: 338 (sección `/rentas`), 506 (ciudades editables) · Tanda 15: 504 (renombrar una zona con alertas y prospectos) · Tanda 16: 425 (en negociación) · Tanda 17: 452 (alzas de precio de materiales) · Tanda 18: 371 (casas abiertas) · Tanda 19: 464 (preferencias de avisos) · Tanda 20: 466 (operaciones compartidas) · Tanda 21: 451 (avance de obra por enlace) · Tanda 22: 456 (datos del negocio editables).
+**Propiedad y catálogo**: 375 página pública por asesor (**no se hace**: contradice que la ficha no muestre al asesor; ver `docs/auditoria-C.md`) · 346 (ya hecho en el cliente). Hechos en la tanda 1 (`docs/auditoria-C.md`): 339, 341, 342, 343, 344 (etiquetas), 377, 385, 386, 338 (datos). Tanda 2: 311, 412, 426, 454, 455. Tanda 3: 340, 344 (filtro), 401, 424, 172 (amenidades; los tipos propios quedan). Tanda 4: 256, 468, 432, 433. Tanda 5 (blog): 200, 418. Tanda 6: 374, 419, 444. Tanda 7: 435, 436 · Tanda 8: 413 · Tanda 9: 428, 429, 471, 473 · Tanda 10: 441 y precio de cierre · Tanda 11: 438, 439 · Tanda 12: 434 y «no avisar» la baja de precio · Tanda 13: 453, 387 · Tanda 14: 338 (sección `/rentas`), 506 (ciudades editables) · Tanda 15: 504 (renombrar una zona con alertas y prospectos) · Tanda 16: 425 (en negociación) · Tanda 17: 452 (alzas de precio de materiales) · Tanda 18: 371 (casas abiertas) · Tanda 19: 464 (preferencias de avisos) · Tanda 20: 466 (operaciones compartidas) · Tanda 21: 451 (avance de obra por enlace) · Tanda 22: 456 (datos del negocio editables) · Tanda 23: 481 (la venta se llama `venta`; publicar la migración 0156 ANTES que el sitio y volver a desplegar `alertas-propiedades`) · Tanda 24: 457 (textos del sitio editables, migración 0157), 474 (un solo contacto: Clientes y panel cuentan a los prospectos sin convertir), 235 (visor 360° sin three.js) y 179 (Secretaría traducida).
 
 **Contenido y marketing**: 372 referidos · 373 boletín.
 
-**Panel y operación**: 414 permisos de solo lectura por sección · 457 textos del sitio editables (el 456, datos del negocio, ya está) · 474 unificar Clientes y Prospectos · 481 renombrar `compra` → `venta`.
+**Panel y operación**: 414 permisos de solo lectura por sección (hecho) · 457 textos del sitio editables (hecho: lista cerrada de textos del inicio y de Nosotros; los demás siguen en los archivos de traducción) · 474 un solo contacto (hecho en lo que se ve y se captura; las dos tablas siguen separadas, ver `docs/auditoria-C.md` Tanda 24).
 
 ## D. Necesitan datos o cuentas tuyas
 
@@ -43,4 +43,4 @@ Ya hechos en `docs/auditoria-A-y-B.md`: 351, 357, 360, 368, 376 (pies²), 378, 3
 
 ## E. Rendimiento y estructura (se hacen antes del final, pero con revisión)
 
-Hechos (ver `docs/auditoria-A-y-B.md`): 221, 226, 229, 234, 483–485 (CI), 492, 495 y la parte de 179 que se pudo. 203 se mantiene como decisión (no se hace). Quedan: 235 three.js del recorrido 360° (cambiar el visor por uno ligero) · 179 (resto) traducir toda la pantalla de Secretaría (~100 cadenas); Construcción se queda en español por decisión documentada.
+Hechos (ver `docs/auditoria-A-y-B.md` y `docs/auditoria-C.md`): 221, 226, 229, 234, 235 (visor 360° propio), 179 (Secretaría traducida), 483–485 (CI), 492 y 495. 203 se mantiene como decisión (no se hace). Construcción se queda en español por decisión documentada.

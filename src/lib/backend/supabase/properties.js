@@ -4,6 +4,7 @@ import { propertyMediaPaths } from "../../propertyMediaCleanup.js";
 import { FEATURED_POOL, VIDEO_POOL, buildHomeData } from "../../homeData";
 import { supabase } from "../../supabaseClient";
 import { propertyFields } from "../../backendRules";
+import { normalizeOperation } from "../../operationType";
 import { getOrCreateVisitorId } from "../../visitorId";
 import { isValidBounds, supabaseSearchFilters } from "../../propertySearch";
 import { saveWithExtrasFallback } from "../../propertyExtras";
@@ -36,7 +37,7 @@ export const propertiesMethods = {
       if (filters.activeOnly) query = query.eq("active", true);
       if (filters.type) query = query.eq("type", filters.type);
       else if (filters.types) query = query.in("type", filters.types);
-      if (filters.operation_type) query = query.eq("operation_type", filters.operation_type);
+      if (filters.operation_type) query = query.eq("operation_type", normalizeOperation(filters.operation_type));
       if (filters.statuses?.length) query = query.in("status", filters.statuses);
       if (filters.tipo_nave) query = query.eq("tipo_nave", filters.tipo_nave);
       if (filters.zone) {

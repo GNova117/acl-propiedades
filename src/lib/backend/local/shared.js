@@ -2,6 +2,7 @@
 import { matchesBounds, matchesSearch } from "../../propertySearch";
 import { comparePricePerM2 } from "../../propertyExtras";
 import { getPriceDrop } from "../../propertyBadges";
+import { LEGACY_SALE_OPERATION, normalizeOperation } from "../../operationType";
 
 export { clientExpedientePayload } from "../../backendRules";
 
@@ -119,6 +120,37 @@ export const BLOG_POSTS_SEED = [
   },
 ];
 
+// 481: la venta se llamaba `compra`. Una sola vez por navegador, lo que ya estaba guardado en el modo demo (propiedades, criterios de
+// alertas y «qué busca» de los prospectos) pasa a `venta`; igual que hace la migración 0156 en la base. No crea ninguna llave que no exista.
+const OPERATION_MIGRATION_FLAG = "acl_local_operation_venta";
+
+export function migrateOperationNames() {
+  try {
+    if (window.localStorage.getItem(OPERATION_MIGRATION_FLAG)) return;
+    const rewrite = (key, field) => {
+      const raw = window.localStorage.getItem(key);
+      if (!raw) return;
+      const rows = JSON.parse(raw);
+      if (!Array.isArray(rows)) return;
+      let changed = false;
+      for (const row of rows) {
+        const holder = field ? row?.[field] : row;
+        if (holder && typeof holder === "object" && holder.operation_type === LEGACY_SALE_OPERATION) {
+          holder.operation_type = "venta";
+          changed = true;
+        }
+      }
+      if (changed) window.localStorage.setItem(key, JSON.stringify(rows));
+    };
+    rewrite(KEYS.properties);
+    rewrite(KEYS.alerts, "criteria");
+    rewrite(KEYS.prospects, "search_criteria");
+    window.localStorage.setItem(OPERATION_MIGRATION_FLAG, "1");
+  } catch {
+    // Sin almacenamiento (modo privado): no hay nada que migrar.
+  }
+}
+
 export function readStore(key, fallback) {
   try {
     const raw = window.localStorage.getItem(key);
@@ -200,7 +232,7 @@ export function matchesFilters(property, filters = {}) {
   if (filters.trashed ? !property.deleted_at : property.deleted_at) return false;
   if (filters.type && property.type !== filters.type) return false;
   else if (!filters.type && filters.types && !filters.types.includes(property.type)) return false;
-  if (filters.operation_type && property.operation_type !== filters.operation_type) return false;
+  if (filters.operation_type && normalizeOperation(property.operation_type) !== normalizeOperation(filters.operation_type)) return false;
   if (filters.statuses?.length && !filters.statuses.includes(property.status ?? "disponible")) return false;
   if (filters.tipo_nave && property.tipo_nave !== filters.tipo_nave) return false;
   if (filters.zone) {

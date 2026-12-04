@@ -3,9 +3,9 @@ begin;
 
 insert into properties (id, title, type, operation_type, price, status, active, description, zone, address, area_m2, code, lat, lng)
 values
-  ('00000000-0000-0000-0000-0000000000f1', 'Casa', 'casa', 'compra', 2000000, 'disponible', true, 'x', 'Centro', 'Calle 1', 200, 'ACL-9301', 25.5, -103.4),
-  ('00000000-0000-0000-0000-0000000000f2', 'Terreno', 'terreno', 'compra', 1500000, 'disponible', true, 'x', 'Centro', 'Calle 2', 300, 'ACL-9302', 25.5, -103.4),
-  ('00000000-0000-0000-0000-0000000000f3', 'Sin superficie útil', 'casa', 'compra', 1000000, 'disponible', true, 'x', 'Centro', 'Calle 3', 0, 'ACL-9303', 25.5, -103.4);
+  ('00000000-0000-0000-0000-0000000000f1', 'Casa', 'casa', 'venta', 2000000, 'disponible', true, 'x', 'Centro', 'Calle 1', 200, 'ACL-9301', 25.5, -103.4),
+  ('00000000-0000-0000-0000-0000000000f2', 'Terreno', 'terreno', 'venta', 1500000, 'disponible', true, 'x', 'Centro', 'Calle 2', 300, 'ACL-9302', 25.5, -103.4),
+  ('00000000-0000-0000-0000-0000000000f3', 'Sin superficie útil', 'casa', 'venta', 1000000, 'disponible', true, 'x', 'Centro', 'Calle 3', 0, 'ACL-9303', 25.5, -103.4);
 
 do $$
 declare v numeric; ok boolean;

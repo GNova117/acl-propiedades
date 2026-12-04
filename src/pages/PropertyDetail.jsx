@@ -48,6 +48,7 @@ import PropertyExtrasDetail from "../components/PropertyExtrasDetail";
 import PropertyOpenHouses from "../components/PropertyOpenHouses";
 import { amenityLabel } from "../lib/amenityLabel";
 import { photoAlt } from "../lib/photoMeta";
+import { operationLabel } from "../lib/operationType";
 import { mergeFaqs } from "../lib/propertyFaqs";
 import { pricePerM2 as extraPricePerM2, showsPricePerM2 } from "../lib/propertyExtras";
 
@@ -56,7 +57,7 @@ import { pricePerM2 as extraPricePerM2, showsPricePerM2 } from "../lib/propertyE
 // opcional como en /propiedades), pero separarlo en su propio chunk
 // evita que cargue para cualquiera que solo visite el inicio o la lista.
 const PropertyMap = lazy(() => import("../components/PropertyMap"));
-// three.js (~150KB) solo se carga si alguien de verdad abre el recorrido
+// El visor 360° (WebGL propio, pocos kB) solo se carga si alguien de verdad abre el recorrido
 // 360°, no para cualquiera que entre a la ficha de la propiedad.
 const Panorama360 = lazy(() => import("../components/Panorama360"));
 
@@ -143,7 +144,7 @@ function buildFichaTecnica(property, t) {
     {
       titleKey: "detail.fichaTecnica.priceDetail",
       rows: [
-        [t("detail.fichaTecnica.operationType"), t(`propertyOperation.${property.operation_type}`)],
+        [t("detail.fichaTecnica.operationType"), operationLabel(t, property.operation_type)],
         [t("detail.fichaTecnica.totalPrice"), formatMXN(property.price)],
         [t("detail.fichaTecnica.pricePerM2"), pricePerM2 != null ? formatMXN(pricePerM2) : null],
         [t("detail.mantenimiento"), property.mantenimiento_pct != null ? `${property.mantenimiento_pct}%` : null],
@@ -272,7 +273,7 @@ export default function PropertyDetail() {
     if (!property) return "";
     // Vendida o rentada: el título ya no dice «en Venta — $precio» (decía lo contrario de la verdad).
     if (isClosedStatus(property.status)) return t(property.status === "rentada" ? "detail.seoTitleRented" : "detail.seoTitleSold", { type: propertyTypeLabel(t, property.type), zone: property.zone });
-    return t("detail.seoTitle", { type: propertyTypeLabel(t, property.type), operation: t(`propertyOperation.${property.operation_type}`), zone: property.zone, price: formatMXN(property.price) });
+    return t("detail.seoTitle", { type: propertyTypeLabel(t, property.type), operation: operationLabel(t, property.operation_type), zone: property.zone, price: formatMXN(property.price) });
   }, [property, t]);
 
   const seoDescription = useMemo(() => {

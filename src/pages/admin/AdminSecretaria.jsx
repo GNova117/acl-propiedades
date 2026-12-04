@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { db } from "../../lib/dataStore";
 import { exportToCsv } from "../../lib/csvExport";
 import "./admin.css";
@@ -8,8 +9,8 @@ import { confirmDialog, notify } from "../../lib/toast";
 
 // Bitácoras de Secretaría: (1) control de llaves y (2) entradas/salidas de
 // documentos. Es un registro interno: solo se agregan filas y, en llaves, se
-// registra la devolución. Texto en español fijo (herramienta interna, como
-// Construcción).
+// registra la devolución. Los textos fijos están en es/en (auditoría 179);
+// lo que se captura en la bitácora queda tal cual lo escribió quien lo registra.
 
 const pad = (n) => String(n).padStart(2, "0");
 const todayStr = () => {
@@ -21,14 +22,18 @@ const nowTimeStr = () => {
   return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
 };
 const toIso = (date, time) => new Date(`${date}T${time || "00:00"}`).toISOString();
-const fmtDate = (iso) => (iso ? new Date(iso).toLocaleDateString("es-MX", { day: "2-digit", month: "2-digit", year: "2-digit" }) : "—");
-const fmtTime = (iso) => (iso ? new Date(iso).toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit", hour12: false }) : "—");
+const fmtDate = (iso, locale) => (iso ? new Date(iso).toLocaleDateString(locale, { day: "2-digit", month: "2-digit", year: "2-digit" }) : "—");
+const fmtTime = (iso, locale) => (iso ? new Date(iso).toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit", hour12: false }) : "—");
 const sameDay = (iso, ymd) => Boolean(iso) && new Date(iso).toDateString() === new Date(`${ymd}T00:00`).toDateString();
 
 const emptyKey = () => ({ date: todayStr(), time: nowTimeStr(), address: "", key_label: "", receiver_name: "", receiver_phone: "", signed_delivery: false, notes: "" });
 const emptyDoc = () => ({ date: todayStr(), time: nowTimeStr(), doc_type: "", property_client: "", movement: "entrada", person_name: "", person_id: "", signed: false, secretary_name: "" });
 
 export default function AdminSecretaria() {
+  const { t, i18n } = useTranslation();
+  const locale = i18n.language?.startsWith("en") ? "en-US" : "es-MX";
+  const yes = t("secretaria.yes");
+  const no = t("secretaria.no");
   const [tab, setTab] = useState("keys");
   const [keys, setKeys] = useState([]);
   const [docs, setDocs] = useState([]);
@@ -48,7 +53,7 @@ export default function AdminSecretaria() {
         setDocs(d);
         setError("");
       })
-      .catch((err) => setError(err.message || "Error"))
+      .catch((err) => setError(err.message || "—"))
       .finally(() => setLoading(false));
   };
   useEffect(load, []);
@@ -67,7 +72,7 @@ export default function AdminSecretaria() {
       await fn();
       load();
     } catch (err) {
-      notify(err.message || "No se pudo guardar");
+      notify(err.message || t("secretaria.saveError"));
     } finally {
       setSaving(false);
     }
@@ -111,12 +116,12 @@ export default function AdminSecretaria() {
   };
 
   const registerReturn = async (row) => {
-    const signed = await confirmDialog(`Llave ${row.key_label}: ¿quien la devuelve firmó la recepción?`, { confirmLabel: "Sí firmó", cancelLabel: "No firmó" });
+    const signed = await confirmDialog(t("secretaria.returnConfirm", { key: row.key_label }), { confirmLabel: t("secretaria.signedYes"), cancelLabel: t("secretaria.signedNo") });
     run(() => db.updateSecretariaLog("keys", row.id, { returned_at: new Date().toISOString(), signed_reception: signed }));
   };
 
   const remove = async (kind, id) => {
-    if (!await confirmDialog("¿Borrar este registro? No se puede deshacer.")) return;
+    if (!await confirmDialog(t("secretaria.deleteConfirm"))) return;
     run(() => db.deleteSecretariaLog(kind, id));
   };
 
@@ -126,30 +131,30 @@ export default function AdminSecretaria() {
   }, [keys]);
 
   const exportKeys = () =>
-    exportToCsv("control-de-llaves.csv", visibleKeys, [
-      { label: "Fecha", value: (r) => fmtDate(r.logged_at) },
-      { label: "Hora", value: (r) => fmtTime(r.logged_at) },
-      { label: "Dirección / Casa", key: "address" },
-      { label: "ID / Nombre de llave", key: "key_label" },
-      { label: "Nombre de quien recibe", key: "receiver_name" },
-      { label: "Teléfono / Contacto", key: "receiver_phone" },
-      { label: "Firmó entrega", value: (r) => (r.signed_delivery ? "Sí" : "No") },
-      { label: "Hora devolución", value: (r) => fmtTime(r.returned_at) },
-      { label: "Firmó recepción", value: (r) => (r.returned_at ? (r.signed_reception ? "Sí" : "No") : "") },
-      { label: "Observaciones", key: "notes" },
+    exportToCsv(t("secretaria.keysCsvFile"), visibleKeys, [
+      { label: t("secretaria.col.date"), value: (r) => fmtDate(r.logged_at, locale) },
+      { label: t("secretaria.col.time"), value: (r) => fmtTime(r.logged_at, locale) },
+      { label: t("secretaria.field.address"), key: "address" },
+      { label: t("secretaria.field.keyLabel"), key: "key_label" },
+      { label: t("secretaria.field.receiverName"), key: "receiver_name" },
+      { label: t("secretaria.field.receiverPhone"), key: "receiver_phone" },
+      { label: t("secretaria.col.signedDelivery"), value: (r) => (r.signed_delivery ? yes : no) },
+      { label: t("secretaria.col.returnTime"), value: (r) => fmtTime(r.returned_at, locale) },
+      { label: t("secretaria.col.signedReception"), value: (r) => (r.returned_at ? (r.signed_reception ? yes : no) : "") },
+      { label: t("secretaria.field.notes"), key: "notes" },
     ]);
 
   const exportDocs = () =>
-    exportToCsv("entradas-salidas-documentos.csv", visibleDocs, [
-      { label: "Fecha", value: (r) => fmtDate(r.logged_at) },
-      { label: "Hora", value: (r) => fmtTime(r.logged_at) },
-      { label: "Tipo de documento", key: "doc_type" },
-      { label: "Propiedad / Cliente", key: "property_client" },
-      { label: "Movimiento", value: (r) => (r.movement === "entrada" ? "Entrada" : "Salida") },
-      { label: "Persona que entrega / recoge", key: "person_name" },
-      { label: "Identificación / Contacto", key: "person_id" },
-      { label: "Firma de conformidad", value: (r) => (r.signed ? "Sí" : "No") },
-      { label: "Responsable en Secretaría", key: "secretary_name" },
+    exportToCsv(t("secretaria.docsCsvFile"), visibleDocs, [
+      { label: t("secretaria.col.date"), value: (r) => fmtDate(r.logged_at, locale) },
+      { label: t("secretaria.col.time"), value: (r) => fmtTime(r.logged_at, locale) },
+      { label: t("secretaria.field.docType"), key: "doc_type" },
+      { label: t("secretaria.field.propertyClient"), key: "property_client" },
+      { label: t("secretaria.field.movement"), value: (r) => t(`secretaria.movement.${r.movement === "entrada" ? "in" : "out"}`) },
+      { label: t("secretaria.field.personName"), key: "person_name" },
+      { label: t("secretaria.field.personId"), key: "person_id" },
+      { label: t("secretaria.col.docSigned"), value: (r) => (r.signed ? yes : no) },
+      { label: t("secretaria.field.secretaryName"), key: "secretary_name" },
     ]);
 
   const setK = (k) => (e) => setKeyForm({ ...keyForm, [k]: e.target.type === "checkbox" ? e.target.checked : e.target.value });
@@ -158,93 +163,93 @@ export default function AdminSecretaria() {
   return (
     <div>
       <div className="admin-header">
-        <h1>Secretaría</h1>
+        <h1>{t("secretaria.title")}</h1>
       </div>
 
-      {error && <p className="form-error" role="alert">No se pudieron cargar las bitácoras: {error}</p>}
+      {error && <p className="form-error" role="alert">{t("secretaria.loadError", { error })}</p>}
 
       <div className="sec-tabs" role="tablist">
         <button type="button" role="tab" aria-selected={tab === "keys"} className={tab === "keys" ? "is-active" : ""} onClick={() => setTab("keys")}>
-          Control de llaves {pending.length > 0 && <span className="sec-badge">{pending.length}</span>}
+          {t("secretaria.tabKeys")} {pending.length > 0 && <span className="sec-badge">{pending.length}</span>}
         </button>
         <button type="button" role="tab" aria-selected={tab === "docs"} className={tab === "docs" ? "is-active" : ""} onClick={() => setTab("docs")}>
-          Entradas y salidas de documentos
+          {t("secretaria.tabDocs")}
         </button>
       </div>
 
       <div className="card sec-tips">
-        <strong>Recomendaciones de uso</strong>
+        <strong>{t("secretaria.tipsTitle")}</strong>
         <ul>
-          <li><b>Control físico:</b> asigna una clave única a cada juego de llaves (ej. C-01 para Casa 1) y etiquétalo físicamente para que coincida con la bitácora.</li>
-          <li><b>Verificación de identidad:</b> pide una identificación oficial (INE) o registra el teléfono antes de entregar cualquier llave o documento original.</li>
-          <li><b>Cierre diario:</b> al terminar el día revisa ambos registros y confirma que todas las llaves prestadas hayan regresado a resguardo.</li>
+          <li><b>{t("secretaria.tip1Title")}</b> {t("secretaria.tip1")}</li>
+          <li><b>{t("secretaria.tip2Title")}</b> {t("secretaria.tip2")}</li>
+          <li><b>{t("secretaria.tip3Title")}</b> {t("secretaria.tip3")}</li>
         </ul>
       </div>
 
       <div className="form-field sec-search">
-        <label htmlFor="sec-search">Buscar</label>
-        <input id="sec-search" type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Casa, llave, persona, teléfono…" />
+        <label htmlFor="sec-search">{t("secretaria.search")}</label>
+        <input id="sec-search" type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t("secretaria.searchPlaceholder")} />
       </div>
 
       {tab === "keys" ? (
         <>
           <div className={`card sec-closing ${pending.length ? "sec-closing--warn" : "sec-closing--ok"}`}>
-            <strong>Cierre diario:</strong>{" "}
+            <strong>{t("secretaria.closingTitle")}</strong>{" "}
             {pending.length === 0
-              ? "todas las llaves están en resguardo."
-              : `${pending.length} ${pending.length === 1 ? "llave sigue prestada" : "llaves siguen prestadas"}: ${pending.map((k) => `${k.key_label} (${k.receiver_name})`).join(", ")}.`}
-            <span className="sec-closing__today">Hoy: {closingToday.out} entregadas · {closingToday.back} devueltas.</span>
+              ? t("secretaria.allKeysIn")
+              : t("secretaria.keysOut", { count: pending.length, list: pending.map((k) => `${k.key_label} (${k.receiver_name})`).join(", ") })}
+            <span className="sec-closing__today">{t("secretaria.today", { out: closingToday.out, back: closingToday.back })}</span>
           </div>
 
           <form className="card sec-form" onSubmit={submitKey}>
-            <h2>Registrar entrega de llave</h2>
+            <h2>{t("secretaria.keyFormTitle")}</h2>
             <div className="sec-grid">
-              <div className="form-field"><label htmlFor="sec-key-date">Fecha</label><input id="sec-key-date" type="date" required value={keyForm.date} onChange={setK("date")} /></div>
-              <div className="form-field"><label htmlFor="sec-key-time">Hora</label><input id="sec-key-time" type="time" required value={keyForm.time} onChange={setK("time")} /></div>
-              <div className="form-field"><label>Dirección / Casa</label><input required value={keyForm.address} onChange={setK("address")} placeholder="Ej. Av. Hidalgo #123" /></div>
-              <div className="form-field"><label>ID / Nombre de llave</label><input required value={keyForm.key_label} onChange={setK("key_label")} placeholder="Ej. P-01 (Principal)" /></div>
-              <div className="form-field"><label>Nombre de quien recibe</label><input required value={keyForm.receiver_name} onChange={setK("receiver_name")} placeholder="Ej. Juan Pérez" /></div>
-              <div className="form-field"><label>Teléfono / Contacto</label><input required value={keyForm.receiver_phone} onChange={setK("receiver_phone")} placeholder="871-XXX-XXXX" /></div>
-              <div className="form-field sec-grid__wide"><label>Observaciones</label><input value={keyForm.notes} onChange={setK("notes")} placeholder="Sin novedades" /></div>
-              <label className="sec-check"><input type="checkbox" checked={keyForm.signed_delivery} onChange={setK("signed_delivery")} /> Firmó la entrega</label>
+              <div className="form-field"><label htmlFor="sec-key-date">{t("secretaria.col.date")}</label><input id="sec-key-date" type="date" required value={keyForm.date} onChange={setK("date")} /></div>
+              <div className="form-field"><label htmlFor="sec-key-time">{t("secretaria.col.time")}</label><input id="sec-key-time" type="time" required value={keyForm.time} onChange={setK("time")} /></div>
+              <div className="form-field"><label htmlFor="sec-key-address">{t("secretaria.field.address")}</label><input id="sec-key-address" required value={keyForm.address} onChange={setK("address")} placeholder={t("secretaria.ph.address")} /></div>
+              <div className="form-field"><label htmlFor="sec-key-label">{t("secretaria.field.keyLabel")}</label><input id="sec-key-label" required value={keyForm.key_label} onChange={setK("key_label")} placeholder={t("secretaria.ph.keyLabel")} /></div>
+              <div className="form-field"><label htmlFor="sec-key-receiver">{t("secretaria.field.receiverName")}</label><input id="sec-key-receiver" required value={keyForm.receiver_name} onChange={setK("receiver_name")} placeholder={t("secretaria.ph.receiverName")} /></div>
+              <div className="form-field"><label htmlFor="sec-key-phone">{t("secretaria.field.receiverPhone")}</label><input id="sec-key-phone" required value={keyForm.receiver_phone} onChange={setK("receiver_phone")} placeholder="871-XXX-XXXX" /></div>
+              <div className="form-field sec-grid__wide"><label htmlFor="sec-key-notes">{t("secretaria.field.notes")}</label><input id="sec-key-notes" value={keyForm.notes} onChange={setK("notes")} placeholder={t("secretaria.ph.notes")} /></div>
+              <label className="sec-check"><input type="checkbox" checked={keyForm.signed_delivery} onChange={setK("signed_delivery")} /> {t("secretaria.signedDeliveryCheck")}</label>
             </div>
-            <button type="submit" className="btn btn-primary" disabled={saving}>Guardar entrega</button>
+            <button type="submit" className="btn btn-primary" disabled={saving}>{t("secretaria.saveKey")}</button>
           </form>
 
           <div className="sec-toolbar">
-            <label className="sec-check"><input type="checkbox" checked={onlyPending} onChange={(e) => setOnlyPending(e.target.checked)} /> Solo llaves pendientes de devolver</label>
-            <button type="button" className="btn btn-outline" onClick={exportKeys} disabled={visibleKeys.length === 0}>Exportar CSV</button>
+            <label className="sec-check"><input type="checkbox" checked={onlyPending} onChange={(e) => setOnlyPending(e.target.checked)} /> {t("secretaria.onlyPending")}</label>
+            <button type="button" className="btn btn-outline" onClick={exportKeys} disabled={visibleKeys.length === 0}>{t("secretaria.exportCsv")}</button>
           </div>
 
           <div className="card admin-table-wrapper">
             <table className="admin-table">
               <thead>
                 <tr>
-                  <th>Fecha</th><th>Hora</th><th>Dirección / Casa</th><th>Llave</th><th>Recibe</th><th>Teléfono</th>
-                  <th>Firmó entrega</th><th>Devolución</th><th>Firmó recepción</th><th>Observaciones</th><th>Acciones</th>
+                  <th>{t("secretaria.col.date")}</th><th>{t("secretaria.col.time")}</th><th>{t("secretaria.field.address")}</th><th>{t("secretaria.col.key")}</th><th>{t("secretaria.col.receiver")}</th><th>{t("secretaria.col.phone")}</th>
+                  <th>{t("secretaria.col.signedDelivery")}</th><th>{t("secretaria.col.return")}</th><th>{t("secretaria.col.signedReception")}</th><th>{t("secretaria.field.notes")}</th><th>{t("secretaria.col.actions")}</th>
                 </tr>
               </thead>
               <tbody>
                 {loading ? (
                   <tr><td colSpan={11}><LoadingState variant="rows" /></td></tr>
                 ) : visibleKeys.length === 0 ? (
-                  <tr><td colSpan={11}>{keys.length === 0 ? "Aún no hay llaves registradas." : "Sin resultados."}</td></tr>
+                  <tr><td colSpan={11}>{keys.length === 0 ? t("secretaria.noKeys") : t("secretaria.noResults")}</td></tr>
                 ) : (
                   visibleKeys.map((r) => (
                     <tr key={r.id} className={r.returned_at ? "" : "sec-row--pending"}>
-                      <td>{fmtDate(r.logged_at)}</td>
-                      <td>{fmtTime(r.logged_at)}</td>
+                      <td>{fmtDate(r.logged_at, locale)}</td>
+                      <td>{fmtTime(r.logged_at, locale)}</td>
                       <td>{r.address}</td>
                       <td>{r.key_label}</td>
                       <td>{r.receiver_name}</td>
                       <td>{r.receiver_phone || "—"}</td>
-                      <td>{r.signed_delivery ? "Sí" : "No"}</td>
-                      <td>{r.returned_at ? `${fmtDate(r.returned_at)} ${fmtTime(r.returned_at)}` : <span className="sec-pill">Prestada</span>}</td>
-                      <td>{r.returned_at ? (r.signed_reception ? "Sí" : "No") : "—"}</td>
+                      <td>{r.signed_delivery ? yes : no}</td>
+                      <td>{r.returned_at ? `${fmtDate(r.returned_at, locale)} ${fmtTime(r.returned_at, locale)}` : <span className="sec-pill">{t("secretaria.lent")}</span>}</td>
+                      <td>{r.returned_at ? (r.signed_reception ? yes : no) : "—"}</td>
                       <td>{r.notes || "—"}</td>
                       <td className="admin-table__actions">
-                        {!r.returned_at && <button type="button" className="btn btn-primary btn-sm" onClick={() => registerReturn(r)} disabled={saving}>Registrar devolución</button>}
-                        <button type="button" className="btn btn-danger btn-sm" onClick={() => remove("keys", r.id)} disabled={saving}>Borrar</button>
+                        {!r.returned_at && <button type="button" className="btn btn-primary btn-sm" onClick={() => registerReturn(r)} disabled={saving}>{t("secretaria.registerReturn")}</button>}
+                        <button type="button" className="btn btn-danger btn-sm" onClick={() => remove("keys", r.id)} disabled={saving}>{t("secretaria.delete")}</button>
                       </td>
                     </tr>
                   ))
@@ -256,59 +261,59 @@ export default function AdminSecretaria() {
       ) : (
         <>
           <form className="card sec-form" onSubmit={submitDoc}>
-            <h2>Registrar movimiento de documento</h2>
+            <h2>{t("secretaria.docFormTitle")}</h2>
             <div className="sec-grid">
-              <div className="form-field"><label htmlFor="sec-doc-date">Fecha</label><input id="sec-doc-date" type="date" required value={docForm.date} onChange={setD("date")} /></div>
-              <div className="form-field"><label htmlFor="sec-doc-time">Hora</label><input id="sec-doc-time" type="time" required value={docForm.time} onChange={setD("time")} /></div>
-              <div className="form-field"><label>Tipo de documento</label><input required value={docForm.doc_type} onChange={setD("doc_type")} placeholder="Escrituras / Contrato" /></div>
-              <div className="form-field"><label>Propiedad / Cliente</label><input required value={docForm.property_client} onChange={setD("property_client")} placeholder="Casa #45 - Col. Centro" /></div>
+              <div className="form-field"><label htmlFor="sec-doc-date">{t("secretaria.col.date")}</label><input id="sec-doc-date" type="date" required value={docForm.date} onChange={setD("date")} /></div>
+              <div className="form-field"><label htmlFor="sec-doc-time">{t("secretaria.col.time")}</label><input id="sec-doc-time" type="time" required value={docForm.time} onChange={setD("time")} /></div>
+              <div className="form-field"><label htmlFor="sec-doc-type">{t("secretaria.field.docType")}</label><input id="sec-doc-type" required value={docForm.doc_type} onChange={setD("doc_type")} placeholder={t("secretaria.ph.docType")} /></div>
+              <div className="form-field"><label htmlFor="sec-doc-property">{t("secretaria.field.propertyClient")}</label><input id="sec-doc-property" required value={docForm.property_client} onChange={setD("property_client")} placeholder={t("secretaria.ph.propertyClient")} /></div>
               <div className="form-field">
-                <label>Movimiento</label>
-                <select value={docForm.movement} onChange={setD("movement")}>
-                  <option value="entrada">Entrada</option>
-                  <option value="salida">Salida</option>
+                <label htmlFor="sec-doc-movement">{t("secretaria.field.movement")}</label>
+                <select id="sec-doc-movement" value={docForm.movement} onChange={setD("movement")}>
+                  <option value="entrada">{t("secretaria.movement.in")}</option>
+                  <option value="salida">{t("secretaria.movement.out")}</option>
                 </select>
               </div>
-              <div className="form-field"><label>Persona que entrega / recoge</label><input required value={docForm.person_name} onChange={setD("person_name")} placeholder="María López" /></div>
-              <div className="form-field"><label>Identificación / Contacto</label><input required value={docForm.person_id} onChange={setD("person_id")} placeholder="INE: XXXX" /></div>
-              <div className="form-field"><label>Responsable en Secretaría</label><input required value={docForm.secretary_name} onChange={setD("secretary_name")} placeholder="Nombre" /></div>
-              <label className="sec-check"><input type="checkbox" checked={docForm.signed} onChange={setD("signed")} /> Firmó de conformidad</label>
+              <div className="form-field"><label htmlFor="sec-doc-person">{t("secretaria.field.personName")}</label><input id="sec-doc-person" required value={docForm.person_name} onChange={setD("person_name")} placeholder={t("secretaria.ph.personName")} /></div>
+              <div className="form-field"><label htmlFor="sec-doc-personid">{t("secretaria.field.personId")}</label><input id="sec-doc-personid" required value={docForm.person_id} onChange={setD("person_id")} placeholder={t("secretaria.ph.personId")} /></div>
+              <div className="form-field"><label htmlFor="sec-doc-secretary">{t("secretaria.field.secretaryName")}</label><input id="sec-doc-secretary" required value={docForm.secretary_name} onChange={setD("secretary_name")} placeholder={t("secretaria.ph.secretaryName")} /></div>
+              <label className="sec-check"><input type="checkbox" checked={docForm.signed} onChange={setD("signed")} /> {t("secretaria.signedDocCheck")}</label>
             </div>
-            <button type="submit" className="btn btn-primary" disabled={saving}>Guardar movimiento</button>
+            <button type="submit" className="btn btn-primary" disabled={saving}>{t("secretaria.saveDoc")}</button>
           </form>
 
           <div className="sec-toolbar">
             <span />
-            <button type="button" className="btn btn-outline" onClick={exportDocs} disabled={visibleDocs.length === 0}>Exportar CSV</button>
+            <button type="button" className="btn btn-outline" onClick={exportDocs} disabled={visibleDocs.length === 0}>{t("secretaria.exportCsv")}</button>
           </div>
 
           <div className="card admin-table-wrapper">
             <table className="admin-table">
               <thead>
                 <tr>
-                  <th>Fecha</th><th>Hora</th><th>Tipo de documento</th><th>Propiedad / Cliente</th><th>Movimiento</th>
-                  <th>Entrega / Recoge</th><th>Identificación</th><th>Firma</th><th>Responsable</th><th>Acciones</th>
+                  <th>{t("secretaria.col.date")}</th><th>{t("secretaria.col.time")}</th><th>{t("secretaria.field.docType")}</th><th>{t("secretaria.field.propertyClient")}</th><th>{t("secretaria.field.movement")}</th>
+                  <th>{t("secretaria.col.person")}</th><th>{t("secretaria.col.idShort")}</th><th>{t("secretaria.col.signature")}</th><th>{t("secretaria.col.responsible")}</th><th>{t("secretaria.col.actions")}</th>
                 </tr>
               </thead>
               <tbody>
                 {loading ? (
                   <tr><td colSpan={10}><LoadingState variant="rows" /></td></tr>
                 ) : visibleDocs.length === 0 ? (
-                  <tr><td colSpan={10}>{docs.length === 0 ? "Aún no hay movimientos registrados." : "Sin resultados."}</td></tr>
+                  <tr><td colSpan={10}>{docs.length === 0 ? t("secretaria.noDocs") : t("secretaria.noResults")}</td></tr>
                 ) : (
                   visibleDocs.map((r) => (
                     <tr key={r.id}>
-                      <td>{fmtDate(r.logged_at)}</td>
-                      <td>{fmtTime(r.logged_at)}</td>
+                      <td>{fmtDate(r.logged_at, locale)}</td>
+                      <td>{fmtTime(r.logged_at, locale)}</td>
                       <td>{r.doc_type}</td>
                       <td>{r.property_client}</td>
-                      <td><span className={`sec-pill sec-pill--${r.movement}`}>{r.movement === "entrada" ? "Entrada" : "Salida"}</span></td>
+                      <td><span className={`sec-pill sec-pill--${r.movement}`}>{t(`secretaria.movement.${r.movement === "entrada" ? "in" : "out"}`)}</span></td>
                       <td>{r.person_name}</td>
                       <td>{r.person_id || "—"}</td>
-                      <td>{r.signed ? "Sí" : "No"}</td>
+                      <td>{r.signed ? yes : no}</td>
                       <td>{r.secretary_name || "—"}</td>
                       <td className="admin-table__actions">
-                        <button type="button" className="btn btn-danger btn-sm" onClick={() => remove("docs", r.id)} disabled={saving}>Borrar</button>
+                        <button type="button" className="btn btn-danger btn-sm" onClick={() => remove("docs", r.id)} disabled={saving}>{t("secretaria.delete")}</button>
                       </td>
                     </tr>
                   ))

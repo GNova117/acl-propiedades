@@ -155,7 +155,7 @@ export default function PropertyFilters({ filters, zones, typeOptions = [], coun
           <label htmlFor="filter-operation">{t("properties.operationType")}</label>
           <select id="filter-operation" value={filters.operationType} onChange={handle("operationType")}>
             <option value="">{t("hero.allOperations")}</option>
-            <option value="compra">{t("propertyOperation.compra")}</option>
+            <option value="venta">{t("propertyOperation.venta")}</option>
             <option value="renta">{t("propertyOperation.renta")}</option>
           </select>
         </div>

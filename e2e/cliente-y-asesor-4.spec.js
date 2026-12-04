@@ -33,7 +33,7 @@ const propiedad = (id, title, extra = {}) => ({
   code: `ACL-${id}`,
   title,
   type: "casa",
-  operation_type: "compra",
+  operation_type: "venta",
   status: "disponible",
   active: true,
   price: 1500000,

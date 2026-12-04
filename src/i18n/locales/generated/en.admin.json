@@ -2662,5 +2662,44 @@
   "offers_other": "{{count}} open offers",
   "active": "Up to date",
   "openList": "View in Properties"
+ },
+ "siteTexts": {
+  "title": "Site texts",
+  "hint": "The main texts of the home page and the About page, in Spanish and English. Anything left empty uses the original text (shown as a suggestion inside the box). Plain text only: no formatting, just line breaks.",
+  "groups": {
+   "home": "Home page",
+   "about": "About us"
+  },
+  "lang": {
+   "es": "Spanish",
+   "en": "English"
+  },
+  "fields": {
+   "hero_title": "Main headline",
+   "hero_subtitle": "Text under the headline",
+   "home_tools_eyebrow": "Tools: eyebrow",
+   "home_tools_title": "Tools: title",
+   "home_sell_eyebrow": "Sell: eyebrow",
+   "home_sell_title": "Sell: title",
+   "home_sell_text": "Sell: text",
+   "home_sell_cta": "Sell: main button",
+   "home_sell_ctaSecondary": "Sell: secondary button",
+   "home_seoTitle": "Google title (home)",
+   "home_seoDescription": "Google description (home)",
+   "about_title": "About page title",
+   "about_intro": "Introduction",
+   "about_mission": "Mission",
+   "about_vision": "Vision",
+   "about_values": "Values",
+   "about_paymentMethodsBody": "Payment methods"
+  },
+  "errors": {
+   "tooLong": "It is longer than allowed.",
+   "forbidden": "Do not use double curly braces or “$t(” in the text."
+  },
+  "saved": "Site texts saved",
+  "restored": "Original texts restored",
+  "restore": "Restore originals",
+  "restoreConfirm": "Go back to the original home and About texts? What was saved here will be deleted."
  }
 }
