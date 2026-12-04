@@ -22,18 +22,18 @@ describe("formato de precios", () => {
 
 describe("rangos de precio", () => {
   it("venta y renta tienen escalas distintas", () => {
-    expect(priceRangesFor("compra").at(-1).min).toBe(5_000_000);
+    expect(priceRangesFor("venta").at(-1).min).toBe(5_000_000);
     expect(priceRangesFor("").at(-1).min).toBe(5_000_000);
     expect(priceRangesFor("renta").at(-1).min).toBe(20_000);
   });
   it("detecta el rango exacto que está puesto", () => {
-    const ranges = priceRangesFor("compra");
+    const ranges = priceRangesFor("venta");
     expect(activeRangeKey(ranges, "", "1000000")).toBe("s1");
     expect(activeRangeKey(ranges, "1000000", "2000000")).toBe("s2");
     expect(activeRangeKey(ranges, "5000000", "")).toBe("s5");
   });
   it("si lo capturado no coincide con un rango, ninguno queda activo", () => {
-    const ranges = priceRangesFor("compra");
+    const ranges = priceRangesFor("venta");
     expect(activeRangeKey(ranges, "1200000", "2000000")).toBeNull();
     expect(activeRangeKey(ranges, "", "")).toBeNull();
   });

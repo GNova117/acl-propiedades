@@ -115,7 +115,7 @@ test.describe("Avisos y «Deshacer»", () => {
   test("los avisos son discretos (no bloquean la página) y se pueden cerrar", async ({ page, go, press }) => {
     await go("/admin/propiedades");
     await poner(page, "acl_local_properties", [
-      { id: "t1", code: "ACL-T1", title: "Toast QA", type: "casa", operation_type: "compra", status: "disponible", active: true, price: 1000000, area_m2: 100, zone: "Torreón", images: [], created_at: ahora(), updated_at: ahora() },
+      { id: "t1", code: "ACL-T1", title: "Toast QA", type: "casa", operation_type: "venta", status: "disponible", active: true, price: 1000000, area_m2: 100, zone: "Torreón", images: [], created_at: ahora(), updated_at: ahora() },
     ]);
     await go("/admin/propiedades");
     await press(page.locator(".admin-table tbody tr.admin-row").first().getByLabel("Seleccionar fila"));

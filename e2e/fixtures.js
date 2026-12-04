@@ -61,6 +61,17 @@ export const test = base.extend({
     await use((locator) => (hasTouch ? locator.tap() : locator.click()));
   },
 
+  // En teléfono el tema y el idioma viven dentro del menú del sitio (burger): lo abre si hace falta; en pantalla grande no hace nada.
+  abrirMenuSitio: async ({ page, hasTouch }, use) => {
+    await use(async () => {
+      const burger = page.locator(".site-header__burger");
+      if (!(await burger.isVisible())) return;
+      if ((await burger.getAttribute("aria-expanded")) === "true") return;
+      await (hasTouch ? burger.tap() : burger.click());
+      await page.locator(".site-nav--open").waitFor({ state: "visible" });
+    });
+  },
+
   // Entrar al panel por el formulario de login (modo demo).
   loginAdmin: async ({ page, go, press }, use) => {
     await use(async () => {
@@ -120,6 +131,10 @@ export async function expectHealthyPage(page) {
 // lo menos frecuente —y lo destructivo, como Eliminar— va ahí dentro.
 export async function abrirMas(contenedor, press) {
   const mas = contenedor.locator("details.prospect-more, details.row-more");
-  if (!(await mas.evaluate((el) => el.open))) await press(mas.locator("summary"));
+  if (!(await mas.evaluate((el) => el.open))) {
+    // Centrado en pantalla: pegado al borde de abajo, un aviso flotante o la barra de pestañas del teléfono pueden quedar encima y recibir el toque.
+    await mas.locator("summary").evaluate((el) => el.scrollIntoView({ block: "center" }));
+    await press(mas.locator("summary"));
+  }
   await expect(mas).toHaveJSProperty("open", true);
 }

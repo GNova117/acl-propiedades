@@ -1,14 +1,12 @@
 import AxeBuilder from "@axe-core/playwright";
 import { test, expect } from "./fixtures.js";
+import { PANEL, PUBLICAS } from "./rutas.js";
 
 // Revisión automática de accesibilidad (axe-core, reglas WCAG 2 A y AA) de las pantallas principales, en modo claro y
 // oscuro, en PC y teléfono. Falla ante CUALQUIER violación «serious» o «critical» que no esté en EXCEPCIONES. Cada
 // excepción lleva su motivo: es una deuda conocida, no algo que se ignora; al corregirla se quita de la lista (y si la
 // regla ya no falla, la prueba lo avisa para que no se quede una excepción de más). Ver también src/lib/contrast.test.js,
 // que revisa el contraste de las variables de color sin abrir el navegador.
-
-const PUBLICAS = ["/", "/propiedades", "/propiedades/prop-1", "/propiedades/zona/torreon", "/contacto", "/nosotros", "/favoritos", "/ruta-que-no-existe"];
-const PANEL = ["/admin/mi-dia", "/admin/propiedades", "/admin/propiedades/nueva", "/admin/prospectos", "/admin/agenda", "/admin/ayuda", "/admin/seguridad", "/admin/errores"];
 
 // ruta → { regla: motivo }. Vacío = la pantalla pasa limpia.
 const EXCEPCIONES = {};

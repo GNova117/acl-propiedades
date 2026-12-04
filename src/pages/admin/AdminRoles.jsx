@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router-dom";
 import { db } from "../../lib/dataStore";
-import BackupCard from "../../components/BackupCard";
 import { SECTION_KEYS, ADMIN_ROLE_SLUG } from "../../lib/accessControl";
 import "./admin.css";
 import "./AdminLogin.css";
 import { confirmDialog, notify } from "../../lib/toast";
+import { notifyLoadError } from "../../lib/loadError";
 
 export default function AdminRoles() {
   const { t } = useTranslation();
@@ -14,11 +15,13 @@ export default function AdminRoles() {
   const [advisors, setAdvisors] = useState([]);
   const [newRoleName, setNewRoleName] = useState("");
   const [newRoleSections, setNewRoleSections] = useState([]);
+  const [newRoleReadOnly, setNewRoleReadOnly] = useState(false);
   const [addingRole, setAddingRole] = useState(false);
   const [deletingRoleId, setDeletingRoleId] = useState(null);
   const [editingRoleId, setEditingRoleId] = useState(null);
   const [editName, setEditName] = useState("");
   const [editSections, setEditSections] = useState([]);
+  const [editReadOnly, setEditReadOnly] = useState(false);
   const [savingRole, setSavingRole] = useState(false);
   const [newAccessEmail, setNewAccessEmail] = useState("");
   const [newAccessRoleId, setNewAccessRoleId] = useState("");
@@ -35,7 +38,7 @@ export default function AdminRoles() {
       setRoles(roleData);
       setAccess(accessData);
       setAdvisors(advisorData);
-    });
+    }).catch(notifyLoadError);
   };
 
   useEffect(load, []);
@@ -49,9 +52,10 @@ export default function AdminRoles() {
     if (!newRoleName.trim()) return;
     setAddingRole(true);
     try {
-      await db.addRole({ name: newRoleName, sections: newRoleSections });
+      await db.addRole({ name: newRoleName, sections: newRoleSections, read_only: newRoleReadOnly });
       setNewRoleName("");
       setNewRoleSections([]);
+      setNewRoleReadOnly(false);
       load();
     } catch (err) {
       notify(err.message || "Error al crear el rol");
@@ -64,6 +68,7 @@ export default function AdminRoles() {
     setEditingRoleId(role.id);
     setEditName(role.name);
     setEditSections(role.sections || []);
+    setEditReadOnly(Boolean(role.read_only));
   };
 
   const toggleEditSection = (key) => {
@@ -75,7 +80,7 @@ export default function AdminRoles() {
     if (!editName.trim()) return;
     setSavingRole(true);
     try {
-      await db.updateRole(editingRoleId, { name: editName, sections: editSections });
+      await db.updateRole(editingRoleId, { name: editName, sections: editSections, read_only: editReadOnly });
       setEditingRoleId(null);
       load();
     } catch (err) {
@@ -173,7 +178,9 @@ export default function AdminRoles() {
         <h1>{t("accessControl.rolesTitle")}</h1>
       </div>
 
-      <BackupCard />
+      <p className="form-hint">
+        {t("backup.movedHint")} <Link to="/admin/respaldo">{t("backup.navTitle")}</Link>
+      </p>
 
       <form className="card admin-form" onSubmit={handleAddRole} style={{ maxWidth: 560, marginBottom: "1.5rem" }}>
         <h2 className="profiling-section-title">{t("accessControl.newRole")}</h2>
@@ -181,6 +188,11 @@ export default function AdminRoles() {
           <label htmlFor="role-new-name">{t("accessControl.roleName")}</label>
           <input id="role-new-name" value={newRoleName} onChange={(e) => setNewRoleName(e.target.value)} placeholder="Ventas" />
         </div>
+        <label className="access-control__checkbox">
+          <input type="checkbox" checked={newRoleReadOnly} onChange={(e) => setNewRoleReadOnly(e.target.checked)} />
+          {t("accessControl.readOnlyLabel")}
+        </label>
+        <p className="form-hint">{t("accessControl.readOnlyHint")}</p>
         <div className="form-field">
           <label>{t("accessControl.roleSections")}</label>
           <div className="access-control__checkbox-grid">
@@ -212,6 +224,13 @@ export default function AdminRoles() {
                   <input id={`role-edit-name-${role.id}`} value={editName} onChange={(e) => setEditName(e.target.value)} autoFocus />
                 </div>
                 <div className="form-field">
+                  <label className="access-control__checkbox">
+                    <input type="checkbox" checked={editReadOnly} onChange={(e) => setEditReadOnly(e.target.checked)} />
+                    {t("accessControl.readOnlyLabel")}
+                  </label>
+                  <p className="form-hint">{t("accessControl.readOnlyHint")}</p>
+                </div>
+                <div className="form-field">
                   <label>{t("accessControl.roleSections")}</label>
                   <div className="access-control__checkbox-grid">
                     {SECTION_KEYS.map((key) => (
@@ -237,7 +256,10 @@ export default function AdminRoles() {
           }
           return (
             <div key={role.id} className="card admin-zone-card">
-              <h3>{role.name}</h3>
+              <h3>
+                {role.name}
+                {role.read_only && <span className="badge badge-sold" style={{ marginLeft: "0.5rem" }}>{t("accessControl.readOnlyBadge")}</span>}
+              </h3>
               <p className="form-hint">
                 {role.sections.length > 0 ? role.sections.map((key) => t(`accessControl.sections.${key}`)).join(", ") : "—"}
               </p>
@@ -331,7 +353,7 @@ export default function AdminRoles() {
               <th>{t("accessControl.accessEmail")}</th>
               <th>{t("accessControl.accessRole")}</th>
               <th>{t("accessControl.accessAdvisor")}</th>
-              <th></th>
+              <th><span className="visually-hidden-cell">{t("common.actions")}</span></th>
             </tr>
           </thead>
           <tbody>
@@ -339,7 +361,7 @@ export default function AdminRoles() {
               <tr key={row.id}>
                 <td>{row.email}</td>
                 <td>
-                  <select value={row.role_id} onChange={(e) => handleChangeAccessRole(row, e.target.value)} disabled={changingAccessId === row.id}>
+                  <select aria-label={`${t("accessControl.accessRole")}: ${row.email}`} value={row.role_id} onChange={(e) => handleChangeAccessRole(row, e.target.value)} disabled={changingAccessId === row.id}>
                     {roles.map((role) => (
                       <option key={role.id} value={role.id}>
                         {role.name}
@@ -349,6 +371,7 @@ export default function AdminRoles() {
                 </td>
                 <td>
                   <select
+                    aria-label={`${t("accessControl.accessAdvisor")}: ${row.email}`}
                     value={row.advisor_id || ""}
                     onChange={(e) => handleChangeAccessAdvisor(row, e.target.value)}
                     disabled={changingAccessId === row.id}

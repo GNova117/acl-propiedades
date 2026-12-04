@@ -1,12 +1,13 @@
-import { createContext, useContext, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { AuthContext } from "./useAuth.js";
 import { db } from "../lib/dataStore";
 import { clearDataCache } from "../lib/dataCache";
 import { resolveAccess, resolveSession } from "../lib/authStartup";
 import { forgetAccess } from "../lib/offlineAccess";
 import { isSupabaseConfigured } from "../lib/supabaseClient";
 import { SECTION_KEYS, ADMIN_ROLE_SLUG } from "../lib/accessControl";
+import { setReadOnlyMode } from "../lib/readOnlyMode";
 
-const AuthContext = createContext(null);
 
 // En modo demo no hay tabla real de accesos — se trata como administrador
 // para poder explorar cualquier apartado en el sandbox local. La
@@ -29,6 +30,12 @@ export function AuthProvider({ children }) {
   const offlineSession = useRef(false);
   const savedAccess = useRef(false);
 
+  // El rol de solo lectura se avisa también a la capa de datos (lib/readOnlyMode.js) en el mismo momento, antes de dibujar.
+  const applyRole = (nextRole) => {
+    setReadOnlyMode(Boolean(nextRole?.read_only));
+    setRole(nextRole);
+  };
+
   const loadRole = async (newSession) => {
     const email = newSession?.user?.email;
     if (cacheOwner.current !== email) {
@@ -36,20 +43,21 @@ export function AuthProvider({ children }) {
       cacheOwner.current = email;
     }
     if (!email) {
-      setRole(null);
+      applyRole(null);
       setAdvisorId(null);
       return;
     }
     if (!isSupabaseConfigured) {
-      // Modo demo: siempre "ve todas las agendas" (sin asesor vinculado),
-      // igual que el resto de secciones se tratan como administrador aquí.
-      setRole(DEMO_ROLE);
+      // Modo demo: "ve todas las agendas" (sin asesor vinculado) y se trata como administrador, salvo la cuenta demo de
+      // Visita (solo lectura), que usa su rol sembrado.
+      const access = await db.getMyAccess(email);
+      applyRole(access?.role?.read_only ? access.role : DEMO_ROLE);
       setAdvisorId(null);
       return;
     }
     const access = await resolveAccess(db, email);
     savedAccess.current = access.saved;
-    setRole(access.role);
+    applyRole(access.role);
     setAdvisorId(access.advisorId);
   };
 
@@ -114,7 +122,7 @@ export function AuthProvider({ children }) {
           offlineSession.current = false;
           forgetAccess();
           setSession(null);
-          setRole(null);
+          applyRole(null);
           setAdvisorId(null);
           setMfaPending(null);
           return;
@@ -150,7 +158,7 @@ export function AuthProvider({ children }) {
     offlineSession.current = false;
     await db.signOut();
     setSession(null);
-    setRole(null);
+    applyRole(null);
     setAdvisorId(null);
     setMfaPending(null);
   };
@@ -167,6 +175,8 @@ export function AuthProvider({ children }) {
     sections,
     hasSection: (key) => sections.includes(key),
     isAdmin: role?.slug === ADMIN_ROLE_SLUG,
+    // Rol de visita: mira lo que se le dio, no modifica nada (ver lib/readOnlyMode.js y la migración 0118).
+    readOnly: Boolean(role?.read_only),
     advisorId,
     loading,
     login,
@@ -177,8 +187,3 @@ export function AuthProvider({ children }) {
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
-export function useAuth() {
-  const ctx = useContext(AuthContext);
-  if (!ctx) throw new Error("useAuth must be used within AuthProvider");
-  return ctx;
-}

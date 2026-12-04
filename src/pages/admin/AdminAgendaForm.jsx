@@ -2,18 +2,24 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { db } from "../../lib/dataStore";
-import { citaContact, citaStatus, isOpenRequest, visitLink, visitLinkTextKey } from "../../lib/agendaCitas";
+import { CITA_KINDS, citaKind } from "../../lib/citaKinds";
+import { travelConflicts } from "../../lib/agendaTravel";
+import { MAX_OCCURRENCES, RECURRENCE_FREQS, recurrenceDates } from "../../lib/agendaRecurrence";
+import { citaContact, citaStatus, findOverlappingCitas, isOpenRequest, visitLink, visitLinkTextKey } from "../../lib/agendaCitas";
 import VisitLinkPanel from "../../components/VisitLinkPanel";
 import { QUICK_TIMES, quickDates } from "../../lib/quickSchedule";
 import { queries } from "../../lib/queries";
 import { useQuery } from "../../lib/useQuery";
-import { useAuth } from "../../context/AuthContext";
+import { useAuth } from "../../context/useAuth.js";
 import { enqueueCita, isOfflineError, isOnline, newId, withTimeout } from "../../lib/offlineQueue";
 import "./admin.css";
 import LoadingState from "../../components/LoadingState";
-import { notify } from "../../lib/toast";
+import { confirmDialog, notify } from "../../lib/toast";
+import { notifyLoadError } from "../../lib/loadError";
+import { siteOrigin } from "../../lib/site";
+import { useUnsavedChanges } from "../../lib/useUnsavedChanges";
 
-const EMPTY = { advisor_id: "", client_id: "", property_id: "", prospecto_id: "", titulo: "", fecha: "", hora: "", actividades: "", lugar: "", contact_name: "", contact_phone: "", contact_email: "" };
+const EMPTY = { advisor_id: "", client_id: "", property_id: "", prospecto_id: "", kind: "visita", titulo: "", fecha: "", hora: "", actividades: "", lugar: "", contact_name: "", contact_phone: "", contact_email: "" };
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const NONE = [];
 
@@ -48,10 +54,14 @@ export default function AdminAgendaForm() {
   const clients = useQuery(queries.clients()).data ?? NONE;
   const properties = useQuery(queries.properties).data ?? NONE;
   const [errors, setErrors] = useState({});
+  // 434: «Repetir» solo al crear (cada semana / 2 semanas / mes, 2 a 12 veces contando la primera).
+  const [repeat, setRepeat] = useState({ freq: "", count: "4" });
   const [saving, setSaving] = useState(false);
   const [savedOffline, setSavedOffline] = useState(null); // { label } cuando se guardó en la cola sin señal
   // Solo al editar hay algo que esperar: la cita guardada.
   const [loading, setLoading] = useState(isEdit);
+  // Cerrar la pestaña con cambios sin guardar pide confirmar.
+  useUnsavedChanges(form, { ready: !loading, enabled: !saving });
   // Solicitud de visita sin asesor: no se edita hasta que alguien la toma (desde la Agenda o Mi día).
   const [openRequest, setOpenRequest] = useState(false);
   const [citaRow, setCitaRow] = useState(null); // la cita guardada (para su enlace)
@@ -60,6 +70,8 @@ export default function AdminAgendaForm() {
   const hadLugar = useRef(false);
   // Igual con la propiedad: solo se manda vacía para quitarla si ya tenía una.
   const hadProperty = useRef(false);
+  // 433: el tipo con el que se abrió la cita; al editar solo se manda si cambió.
+  const loadedKind = useRef(null);
   const backTo = location.state?.from || "/admin/agenda";
 
   useEffect(() => {
@@ -72,7 +84,9 @@ export default function AdminAgendaForm() {
         setCitaRow(cita);
         hadLugar.current = Boolean(cita.lugar);
         hadProperty.current = Boolean(cita.property_id);
+        loadedKind.current = citaKind(cita);
         setForm({
+          kind: citaKind(cita),
           advisor_id: cita.advisor_id,
           client_id: cita.client_id || "",
           property_id: cita.property_id || "",
@@ -88,7 +102,7 @@ export default function AdminAgendaForm() {
         });
       }
       setLoading(false);
-    });
+    }).catch((err) => { notifyLoadError(err); setLoading(false); });
     return () => {
       cancelled = true;
     };
@@ -135,6 +149,30 @@ export default function AdminAgendaForm() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!validate()) return;
+    const dates = !isEdit && repeat.freq ? recurrenceDates(form.fecha, repeat.freq, repeat.count) : [form.fecha];
+    if (dates.length > 1 && !isOnline()) {
+      notify(t("agenda.repeat.needsConnection"));
+      return;
+    }
+    // Aviso de empalmes: otra cita del mismo asesor a esa hora (la reserva en línea ya los evita; a mano no).
+    if (isOnline()) {
+      try {
+        const existing = await db.getAgendaCitas();
+        // Con «Repetir» se revisan los empalmes de todas las fechas de la serie, no solo de la primera.
+        const checkDates = !isEdit && dates.length > 1 ? dates : [form.fecha];
+        const overlaps = checkDates.flatMap((fecha) => findOverlappingCitas({ ...form, fecha, id: isEdit ? id : undefined }, existing));
+        if (overlaps.length > 0 && !(await confirmDialog(t("agenda.overlapWarning", { title: overlaps[0].titulo || "—", count: overlaps.length })))) return;
+        // 432: aviso (no bloqueo) si la cita de antes o de después queda en otra zona sin tiempo para llegar.
+        const zoneOf = (cita) => properties.find((p) => p.id === cita.property_id)?.zone || null;
+        const tight = travelConflicts({ ...form, id: isEdit ? id : undefined }, await db.getAgendaCitas(), zoneOf);
+        if (tight.length > 0) {
+          const first = tight[0];
+          if (!(await confirmDialog(t(`agenda.travelWarning.${first.position}`, { title: first.other.titulo || "—", gap: Math.max(first.gapMin, 0), need: first.needMin })))) return;
+        }
+      } catch {
+        /* sin poder revisar: se deja guardar */
+      }
+    }
     setSaving(true);
     try {
       const { lugar, property_id, prospecto_id, ...rest } = form;
@@ -144,7 +182,7 @@ export default function AdminAgendaForm() {
         ...(lugar.trim() || hadLugar.current ? { lugar } : {}),
         ...(property_id || hadProperty.current ? { property_id } : {}),
       };
-      const payload = { ...rest, ...contact, ...optional };
+      const payload = { ...rest, ...contact, ...optional, kind: isEdit ? (form.kind !== loadedKind.current ? form.kind : undefined) : form.kind };
       if (isEdit) {
         // El prospecto ligado no se edita aquí: no se manda y se conserva.
         await db.updateAgendaCita(id, payload);
@@ -162,7 +200,21 @@ export default function AdminAgendaForm() {
         }
         try {
           // Al crear se abre la cita ya guardada, con su enlace arriba para mandárselo al cliente.
-          const created = await withTimeout(db.addAgendaCita(record));
+          // Con «Repetir» se crean todas, una por una, ligadas por el mismo serie_id (cada una con su propio enlace).
+          const serie_id = dates.length > 1 ? newId() : undefined;
+          const created = await withTimeout(db.addAgendaCita(serie_id ? { ...record, serie_id } : record));
+          let made = 1;
+          if (serie_id) {
+            try {
+              for (const fecha of dates.slice(1)) {
+                await withTimeout(db.addAgendaCita({ ...record, id: newId(), fecha, serie_id }));
+                made += 1;
+              }
+            } catch (err) {
+              notify(t("agenda.repeat.partial", { made, total: dates.length, message: err.message || "" }));
+            }
+            if (made === dates.length) notify(t("agenda.repeat.created", { count: made }));
+          }
           navigate(`/admin/agenda/${created.id}`, { state: { saved: true, from: location.state?.from } });
         } catch (err) {
           if (!isOfflineError(err)) throw err;
@@ -170,7 +222,7 @@ export default function AdminAgendaForm() {
         }
       }
     } catch (err) {
-      notify(err.message || "Error al guardar");
+      notify(err.message || t("common.saveError"));
     } finally {
       setSaving(false);
     }
@@ -178,7 +230,7 @@ export default function AdminAgendaForm() {
 
   // Enlace de una cita ya guardada y el mensaje de WhatsApp para mandárselo (con el cliente ligado o los datos de contacto).
   const linkInfo = (cita) => {
-    const link = cita.status === undefined || citaStatus(cita) === "confirmada" ? visitLink(cita, window.location.origin) : "";
+    const link = cita.status === undefined || citaStatus(cita) === "confirmada" ? visitLink(cita, siteOrigin()) : "";
     if (!link) return null;
     const contact = citaContact(cita, clients.find((c) => c.id === cita.client_id) || null);
     const date = new Date(`${cita.fecha}T00:00:00`).toLocaleDateString("es-MX", { weekday: "long", day: "numeric", month: "long" });
@@ -266,6 +318,15 @@ export default function AdminAgendaForm() {
           {errors.titulo && <span className="form-error">{errors.titulo}</span>}
         </div>
 
+        <div className="form-field">
+          <label htmlFor="cita-kind">{t("agenda.kind.label")}</label>
+          <select id="cita-kind" value={form.kind} onChange={handleChange("kind")}>
+            {CITA_KINDS.map((kind) => (
+              <option key={kind} value={kind}>{t(`agenda.kind.${kind}`)}</option>
+            ))}
+          </select>
+        </div>
+
         <div className="form-row">
           <div className="form-field">
             <label htmlFor="cita-fecha">{t("agenda.date")}</label>
@@ -277,6 +338,41 @@ export default function AdminAgendaForm() {
             <input id="cita-hora" type="time" value={form.hora} onChange={handleChange("hora")} />
           </div>
         </div>
+
+        {!isEdit && (
+          <fieldset className="form-field agenda-repeat">
+            <legend>{t("agenda.repeat.label")}</legend>
+            <div className="form-row">
+              <div className="form-field">
+                <label htmlFor="cita-repeat">{t("agenda.repeat.frequency")}</label>
+                <select id="cita-repeat" value={repeat.freq} onChange={(e) => setRepeat((prev) => ({ ...prev, freq: e.target.value }))}>
+                  <option value="">{t("agenda.repeat.none")}</option>
+                  {RECURRENCE_FREQS.map((freq) => (
+                    <option key={freq} value={freq}>{t(`agenda.repeat.${freq}`)}</option>
+                  ))}
+                </select>
+              </div>
+              {repeat.freq && (
+                <div className="form-field">
+                  <label htmlFor="cita-repeat-count">{t("agenda.repeat.count")}</label>
+                  <input
+                    id="cita-repeat-count"
+                    type="number"
+                    min="2"
+                    max={MAX_OCCURRENCES}
+                    value={repeat.count}
+                    onChange={(e) => setRepeat((prev) => ({ ...prev, count: e.target.value }))}
+                  />
+                </div>
+              )}
+            </div>
+            {repeat.freq && form.fecha && (
+              <span className="form-hint" data-testid="repeat-preview">
+                {t("agenda.repeat.preview", { count: recurrenceDates(form.fecha, repeat.freq, repeat.count).length, last: recurrenceDates(form.fecha, repeat.freq, repeat.count).at(-1) })}
+              </span>
+            )}
+          </fieldset>
+        )}
 
         <div className="quick-chips" role="group" aria-label={t("agenda.quick.label")}>
           <div className="quick-chips__row">

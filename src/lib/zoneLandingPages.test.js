@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { findCityBySlug, propertyMatchesCity, slugify, ZONE_LANDING_CITIES } from "./zoneLandingPages";
+import { findCityBySlug, propertyMatchesCity, slugify, DEFAULT_LANDING_CITIES } from "./zoneLandingPages";
 
 describe("slugify", () => {
   it("quita acentos y pasa a minúsculas", () => {
@@ -28,7 +28,7 @@ describe("findCityBySlug", () => {
   });
 
   it("solo contiene las ciudades esperadas", () => {
-    expect(ZONE_LANDING_CITIES).toEqual(["Torreón", "Gómez Palacio", "Lerdo"]);
+    expect(DEFAULT_LANDING_CITIES).toEqual(["Torreón", "Gómez Palacio", "Lerdo"]);
   });
 });
 

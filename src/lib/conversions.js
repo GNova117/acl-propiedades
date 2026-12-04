@@ -43,7 +43,7 @@ export function pageGroup(pathname) {
   if (path === "/") return "home";
   if (/^\/propiedades\/zona\//.test(path)) return "zone_landing";
   if (/^\/propiedades\/[^/]+$/.test(path)) return "property_detail";
-  if (path === "/propiedades" || /^\/(naves-industriales|terrenos)/.test(path)) return "listing";
+  if (path === "/propiedades" || /^\/(rentas|naves-industriales|terrenos)/.test(path)) return "listing";
   if (/^\/desarrollos/.test(path)) return "development";
   return path.split("/")[1] || "home";
 }

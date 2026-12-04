@@ -1,10 +1,11 @@
 // Backend con Supabase: métodos de «agenda» (36). Se juntan en supabaseBackend.js; `this` es el objeto completo, así que
 // un método puede llamar a los de otros módulos como siempre.
 import { supabase } from "../../supabaseClient";
-import { generateReportToken, REPORT_TOKEN_PATTERN } from "../../visitReport";
+import { generateReportToken, REPORT_TOKEN_PATTERN, reportLinkExpiry } from "../../visitReport";
 import { CITA_STATUSES } from "../../agendaCitas";
 import { BOOKING_TOKEN_PATTERN, DEFAULT_VISIT_SETTINGS, hhmm, normalizeVisitSchedule } from "../../visitSlots";
-import { isMissingTable, sanitizeFileName } from "./shared.js";
+import { fetchAll, isMissingColumn, isMissingTable, sanitizeFileName } from "./shared.js";
+import { cleanKind } from "../../citaKinds";
 
 export const agendaMethods = {
   // Crea o REGENERA la URL secreta del calendario suscribible de quien llama (la anterior deja de servir).
@@ -30,11 +31,11 @@ export const agendaMethods = {
   // ve y edita solo las suyas; un correo con el apartado 'visitas' pero sin
   // asesor vinculado ve todas — mismo patrón que agenda_citas.
   async getVisits({ propertyId } = {}) {
-    let query = supabase.from("property_visits").select("*").order("visited_at", { ascending: false });
-    if (propertyId) query = query.eq("property_id", propertyId);
-    const { data, error } = await query;
-    if (error) throw error;
-    return data || [];
+    return fetchAll(() => {
+      let query = supabase.from("property_visits").select("*").order("visited_at", { ascending: false }).order("id");
+      if (propertyId) query = query.eq("property_id", propertyId);
+      return query;
+    });
   },
 
   async getVisitById(id) {
@@ -103,6 +104,7 @@ export const agendaMethods = {
       token: generateReportToken(),
       created_by: sessionData?.session?.user?.email || null,
       created_at: new Date().toISOString(),
+      expires_at: reportLinkExpiry(),
     };
     const { data, error } = await supabase.from("property_report_links").upsert(row, { onConflict: "property_id" }).select().single();
     if (error) throw error;
@@ -126,19 +128,20 @@ export const agendaMethods = {
   },
 
   async getAgendaCitas() {
-    const { data, error } = await supabase
-      .from("agenda_citas")
-      .select("*")
-      .order("fecha", { ascending: true })
-      .order("hora", { ascending: true, nullsFirst: false });
-    if (error) throw error;
-    return data || [];
+    return fetchAll(() =>
+      supabase
+        .from("agenda_citas")
+        .select("*")
+        .order("fecha", { ascending: true })
+        .order("hora", { ascending: true, nullsFirst: false })
+        .order("id"),
+    );
   },
 
   // `contact_*`: datos de quien no es un cliente registrado (para mandarle el enlace de la cita). Como `lugar`,
   // solo se mandan si se capturaron. La cita trae su `booking_token` por omisión (ver "fase 8" en schema.sql).
   // `id` (opcional): lo pone quien guarda sin señal (cola de offlineQueue.js) para que un reenvío no duplique la cita.
-  async addAgendaCita({ id, advisor_id, client_id, titulo, fecha, hora, actividades, lugar, contact_name, contact_phone, contact_email, property_id, prospecto_id }) {
+  async addAgendaCita({ id, advisor_id, client_id, titulo, fecha, hora, actividades, lugar, contact_name, contact_phone, contact_email, property_id, prospecto_id, kind, serie_id }) {
     const payload = {
       ...(id ? { id } : {}),
       advisor_id,
@@ -156,10 +159,17 @@ export const agendaMethods = {
       // La propiedad que se enseña y el prospecto del que sale la cita (opcionales).
       ...(property_id ? { property_id } : {}),
       ...(prospecto_id ? { prospecto_id } : {}),
+      // 433: el tipo solo se manda si no es el de siempre («visita» es el valor por omisión de la columna): crear una visita no depende
+      // de que la columna `kind` ya exista.
+      ...(cleanKind(kind) && cleanKind(kind) !== "visita" ? { kind: cleanKind(kind) } : {}),
     };
-    const { data, error } = await supabase.from("agenda_citas").insert(payload).select().single();
-    if (error) throw error;
-    return data;
+    // 434: las citas de una serie («Repetir») comparten serie_id. Si la base aún no tiene la columna (migración 0144), la cita se
+    // guarda igual, solo que suelta.
+    const withSerie = serie_id ? { ...payload, serie_id } : payload;
+    let res = await supabase.from("agenda_citas").insert(withSerie).select().single();
+    if (res.error && serie_id && isMissingColumn(res.error)) res = await supabase.from("agenda_citas").insert(payload).select().single();
+    if (res.error) throw res.error;
+    return res.data;
   },
 
   async getAgendaCitaById(id) {
@@ -169,7 +179,7 @@ export const agendaMethods = {
   },
 
   // `lugar`: undefined = no tocarlo; texto vacío = borrarlo.
-  async updateAgendaCita(id, { advisor_id, client_id, titulo, fecha, hora, actividades, lugar, contact_name, contact_phone, contact_email, property_id }) {
+  async updateAgendaCita(id, { advisor_id, client_id, titulo, fecha, hora, actividades, lugar, contact_name, contact_phone, contact_email, property_id, kind }) {
     const payload = {
       advisor_id,
       client_id: client_id || null,
@@ -184,6 +194,8 @@ export const agendaMethods = {
       ...(contact_email !== undefined ? { contact_email: contact_email?.trim() || null } : {}),
       // undefined = no tocarla; vacío = quitarla.
       ...(property_id !== undefined ? { property_id: property_id || null } : {}),
+      // 433: solo si cambió (undefined = no tocarlo).
+      ...(cleanKind(kind) ? { kind: cleanKind(kind) } : {}),
       updated_at: new Date().toISOString(),
     };
     const { data, error } = await supabase.from("agenda_citas").update(payload).eq("id", id).select().single();

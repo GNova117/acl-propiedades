@@ -38,3 +38,23 @@ describe("getActiveSeason (sin window, como en el servidor/pruebas)", () => {
     expect(getActiveSeason(new Date(2026, 1, 10))?.id).toBe("san-valentin");
   });
 });
+
+describe("getActiveSeason con el ajuste del panel (453)", () => {
+  it("«auto» o sin ajuste sigue la fecha", () => {
+    expect(getActiveSeason(new Date(2026, 1, 10), "auto")?.id).toBe("san-valentin");
+    expect(getActiveSeason(new Date(2026, 1, 10))?.id).toBe("san-valentin");
+  });
+
+  it("«off» apaga las decoraciones aunque la fecha las pida", () => {
+    expect(getActiveSeason(new Date(2026, 1, 10), "off")).toBeNull();
+    expect(getActiveSeason(new Date(2026, 11, 20), "off")).toBeNull();
+  });
+
+  it("el id de una temporada la deja puesta en cualquier fecha", () => {
+    expect(getActiveSeason(new Date(2026, 3, 15), "navidad")?.id).toBe("navidad");
+  });
+
+  it("un id que ya no existe cae a la fecha", () => {
+    expect(getActiveSeason(new Date(2026, 1, 10), "ya-no-existe")?.id).toBe("san-valentin");
+  });
+});

@@ -4,9 +4,11 @@ import { propertyTypeLabel } from "../lib/format";
 import { propertyPath } from "../lib/propertyUrl.js";
 import { OFFICE } from "../lib/office";
 import { trackConversion } from "../lib/conversions";
+import { siteOrigin } from "../lib/site";
 
-// Datos de la oficina que lleva la ficha en PDF (en lugar de los del asesor, que no se publican).
-const OFFICE_CONTACT = { phone: OFFICE.phoneDisplay, email: OFFICE.email };
+// Datos de la oficina que lleva la ficha en PDF (en lugar de los del asesor, que no se publican). Se leen al descargar: se pueden
+// cambiar desde el panel (456).
+const officeContact = () => ({ phone: OFFICE.phoneDisplay, email: OFFICE.email });
 
 // «Descargar ficha en PDF» de la ficha pública: la misma hoja membretada que arma el panel, sin
 // los datos de los asesores. pdf-lib y la plantilla se cargan hasta que alguien lo pide.
@@ -24,7 +26,7 @@ export default function DownloadFichaButton({ property }) {
         typeLabel: propertyTypeLabel(t, property.type),
         statusLabel: t(`propertyStatus.${property.status}`),
         publicVersion: true,
-        office: { ...OFFICE_CONTACT, url: `${window.location.origin}${propertyPath(property)}` },
+        office: { ...officeContact(), url: `${siteOrigin()}${propertyPath(property)}` },
       });
       trackConversion("pdf_download", { property_id: property.id, property_type: property.type });
     } catch {

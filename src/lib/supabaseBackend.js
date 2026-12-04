@@ -11,6 +11,8 @@ import { agendaMethods } from "./backend/supabase/agenda.js";
 import { salesMethods } from "./backend/supabase/sales.js";
 import { operationsMethods } from "./backend/supabase/operations.js";
 import { construccionMethods } from "./backend/supabase/construccion.js";
+import { openHousesMethods } from "./backend/supabase/openHouses.js";
+import { sharedOperationsMethods } from "./backend/supabase/sharedOperations.js";
 
 export const supabaseBackend = {
   ...adminMethods,
@@ -24,4 +26,6 @@ export const supabaseBackend = {
   ...salesMethods,
   ...operationsMethods,
   ...construccionMethods,
+  ...openHousesMethods,
+  ...sharedOperationsMethods,
 };

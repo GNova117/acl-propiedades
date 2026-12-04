@@ -5,6 +5,9 @@ import { db } from "../../lib/dataStore";
 import "./admin.css";
 import LoadingState from "../../components/LoadingState";
 import { confirmDialog, notify } from "../../lib/toast";
+import { notifyLoadError } from "../../lib/loadError";
+import { useAuth } from "../../context/useAuth.js";
+import { announceNewsSeen, unreadUpdates } from "../../lib/siteUpdatesUnread";
 
 const formatDate = (iso, locale) =>
   new Date(iso).toLocaleString(locale === "en" ? "en-US" : "es-MX", { dateStyle: "long", timeStyle: "short" });
@@ -20,13 +23,19 @@ export default function AdminNovedades() {
   const [updates, setUpdates] = useState([]);
   const [loading, setLoading] = useState(true);
   const [deletingId, setDeletingId] = useState(null);
+  const { session } = useAuth();
+  // 471: las que llegaron desde la última vez que se abrió esta pantalla salen marcadas como «Nueva».
+  const [freshIds, setFreshIds] = useState(() => new Set());
 
   const load = () => {
     setLoading(true);
-    db.getSiteUpdates().then((data) => {
+    Promise.all([db.getSiteUpdates(), db.getSiteUpdatesSeen().catch(() => null)]).then(([data, seenAt]) => {
+      setFreshIds(new Set(unreadUpdates(data, seenAt, session?.user?.email).map((u) => u.id)));
       setUpdates(data);
       setLoading(false);
-    });
+      // Ya se vieron: el aviso del menú se apaga (la marca «Nueva» de esta visita se queda hasta salir).
+      db.markSiteUpdatesSeen().then(announceNewsSeen).catch(() => {});
+    }).catch((err) => { notifyLoadError(err); setLoading(false); });
   };
 
   useEffect(load, []);
@@ -65,7 +74,10 @@ export default function AdminNovedades() {
           {updates.map((update) => (
             <div key={update.id} className="card">
               <div className="admin-header mb-2">
-                <h3 className="m-0">{update.title}</h3>
+                <h3 className="m-0">
+                  {update.title}
+                  {freshIds.has(update.id) && <span className="badge badge-reserved" style={{ marginLeft: "0.5rem", fontSize: "0.7rem" }} data-testid="update-new">{t("novedades.admin.unreadBadge")}</span>}
+                </h3>
                 <div className="admin-header__actions">
                   <Link to={`/admin/novedades/${update.id}`} className="btn btn-outline btn-sm">
                     {t("common.edit")}

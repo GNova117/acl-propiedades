@@ -2,9 +2,50 @@
 // un método puede llamar a los de otros módulos como siempre.
 import { supabase } from "../../supabaseClient";
 import { slugify } from "../../format";
+import { cleanMuted } from "../../notificationPrefs";
+import { isMissingTable } from "./shared.js";
 
 export const adminMethods = {
   mode: "supabase",
+
+  // Papelería de clientes que ya cumplió el plazo de 3 años y qué pasó en la última depuración (migración 0125). Solo el apartado
+  // 'roles'. null si la migración aún no está aplicada: la tarjeta de Roles simplemente no se muestra.
+  async getRetentionSummary() {
+    const { data, error } = await supabase.rpc("papeleria_resumen");
+    if (error) return null;
+    return data;
+  },
+
+  // Derechos ARCO (migración 0127). Solo el apartado 'arco'. La persona se identifica por teléfono o correo completo.
+  async arcoSearch(query, { record = false } = {}) {
+    const { data, error } = await supabase.rpc("arco_buscar", { p_query: query, p_registrar: record });
+    if (error) throw error;
+    return data || {};
+  },
+
+  async arcoCancel(query) {
+    const { data, error } = await supabase.rpc("arco_cancelar", { p_query: query, p_confirmar: true });
+    if (error) throw error;
+    return data || {};
+  },
+
+  async getArcoRequests(limit = 20) {
+    const { data, error } = await supabase.from("arco_requests").select("id, created_at, kind, performed_by, result").order("created_at", { ascending: false }).limit(limit);
+    if (error) throw error;
+    return data || [];
+  },
+
+  // Depuración de chats, mensajes, prospectos y contratos (migración 0129). Solo el apartado 'roles'. null si aún no está aplicada.
+  async getDataRetention() {
+    const { data, error } = await supabase.rpc("datos_resumen");
+    if (error) return null;
+    return data;
+  },
+
+  async setDataRetention(kind, enabled) {
+    const { error } = await supabase.rpc("datos_activar", { p_kind: kind, p_enabled: enabled });
+    if (error) throw error;
+  },
 
   // Registro de actividad (quién creó/editó/borró qué). Solo lo ve el rol con el
   // apartado 'roles'; lo escriben triggers de la base (ver schema.sql).
@@ -25,19 +66,19 @@ export const adminMethods = {
     return data || [];
   },
 
-  async addRole({ name, sections }) {
+  async addRole({ name, sections, read_only }) {
     const trimmed = name.trim();
-    const payload = { slug: slugify(trimmed), name: trimmed, sections: sections || [] };
+    const payload = { slug: slugify(trimmed), name: trimmed, sections: sections || [], read_only: Boolean(read_only) };
     const { data, error } = await supabase.from("admin_roles").insert(payload).select().single();
     if (error) throw error;
     return data;
   },
 
-  async updateRole(id, { name, sections }) {
+  async updateRole(id, { name, sections, read_only }) {
     // El slug se recalcula con el nombre: si quedara el viejo, crear después un
     // rol con el nombre original chocaría con el slug único de este.
     const trimmed = name.trim();
-    const payload = { slug: slugify(trimmed), name: trimmed, sections: sections || [] };
+    const payload = { slug: slugify(trimmed), name: trimmed, sections: sections || [], read_only: Boolean(read_only) };
     const { data, error } = await supabase.from("admin_roles").update(payload).eq("id", id).select().single();
     if (error) {
       if (error.code === "23505") throw new Error("Ya existe un rol con ese nombre");
@@ -276,6 +317,27 @@ export const adminMethods = {
 
   async deletePushSubscription(endpoint) {
     const { error } = await supabase.from("push_subscriptions").delete().eq("endpoint", endpoint);
+    if (error) throw error;
+  },
+
+  // 464: los avisos que esta persona silenció (lista de ids). Sin fila o sin la migración 0151: ninguno, recibe todo.
+  async getNotificationPrefs() {
+    const { data: session } = await supabase.auth.getSession();
+    const email = String(session?.session?.user?.email || "").toLowerCase();
+    if (!email) return { muted: [] };
+    const { data, error } = await supabase.from("notification_preferences").select("muted").eq("email", email).maybeSingle();
+    if (error) {
+      if (isMissingTable(error)) return { muted: [], unavailable: true };
+      throw error;
+    }
+    return { muted: cleanMuted(data?.muted) };
+  },
+
+  async saveNotificationPrefs(muted) {
+    const { data: session } = await supabase.auth.getSession();
+    const email = String(session?.session?.user?.email || "").toLowerCase();
+    if (!email) throw new Error("Sin sesión");
+    const { error } = await supabase.from("notification_preferences").upsert({ email, muted: cleanMuted(muted), updated_at: new Date().toISOString() }, { onConflict: "email" });
     if (error) throw error;
   },
 };

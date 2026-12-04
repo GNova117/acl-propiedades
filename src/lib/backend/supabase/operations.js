@@ -1,8 +1,10 @@
 // Backend con Supabase: métodos de «operations» (50). Se juntan en supabaseBackend.js; `this` es el objeto completo, así que
 // un método puede llamar a los de otros módulos como siempre.
 import { supabase } from "../../supabaseClient";
+import { isRemodelToken, newRemodelToken, remodelShareExpiry } from "../../remodelShare";
 import { compressImageFile } from "../../imageCompression";
-import { sanitizeFileName, discardUploads, SECRETARIA_TABLES, signInspectionChecklist, uploadInspectionChecklistPhotos } from "./shared.js";
+import { sanitizeFileName, discardUploads, isMissingTable, SECRETARIA_TABLES, signInspectionChecklist, uploadInspectionChecklistPhotos } from "./shared.js";
+import { materialFields, laborFields } from "../../backendRules";
 
 export const operationsMethods = {
   async getRemodelProjects(filters = {}) {
@@ -92,6 +94,39 @@ export const operationsMethods = {
     return data;
   },
 
+  // 451: enlaces de avance de obra para el cliente (migración 0153). Sin la migración, ninguno.
+  async getRemodelShareLinks(remodelProjectId) {
+    const { data, error } = await supabase.from("remodel_share_links").select("*").eq("remodel_project_id", remodelProjectId).order("created_at", { ascending: false });
+    if (error) {
+      if (isMissingTable(error)) return [];
+      throw error;
+    }
+    return data;
+  },
+
+  async createRemodelShareLink(remodelProjectId, days) {
+    const row = { token: newRemodelToken(), remodel_project_id: remodelProjectId, expires_at: remodelShareExpiry(days) };
+    const { data, error } = await supabase.from("remodel_share_links").insert(row).select().single();
+    if (error) throw error;
+    return data;
+  },
+
+  async revokeRemodelShareLink(token) {
+    const { error } = await supabase.from("remodel_share_links").update({ revoked_at: new Date().toISOString() }).eq("token", token);
+    if (error) throw error;
+  },
+
+  // Lo que ve el cliente (función edge `avance-obra`: valida el enlace y firma las fotos). null = enlace inexistente, vencido o revocado.
+  async getPublicRemodelProgress(token) {
+    if (!isRemodelToken(token)) return null;
+    const { data, error } = await supabase.functions.invoke("avance-obra", { body: { token } });
+    if (error) {
+      if (error.context?.status === 404) return null;
+      throw error;
+    }
+    return data || null;
+  },
+
   async deleteRemodelProgress(id) {
     const { data: entry } = await supabase.from("remodel_progress_entries").select("file_path").eq("id", id).maybeSingle();
     if (entry?.file_path) {
@@ -116,36 +151,28 @@ export const operationsMethods = {
   },
 
   async addMaterialCatalogItem(data) {
-    const payload = {
-      name: data.name,
-      category: data.category || null,
-      unit: data.unit || null,
-      unit_price_internal: data.unit_price_internal === "" ? null : Number(data.unit_price_internal),
-      unit_price_external: data.unit_price_external === "" ? null : Number(data.unit_price_external),
-      consumption_rate: data.consumption_rate === "" || data.consumption_rate == null ? null : Number(data.consumption_rate),
-      consumption_basis: data.consumption_basis || null,
-      active: data.active !== false,
-    };
+    const payload = materialFields(data);
     const { data: inserted, error } = await supabase.from("materials_catalog").insert(payload).select().single();
     if (error) throw error;
     return inserted;
   },
 
   async updateMaterialCatalogItem(id, data) {
-    const payload = {
-      name: data.name,
-      category: data.category || null,
-      unit: data.unit || null,
-      unit_price_internal: data.unit_price_internal === "" ? null : Number(data.unit_price_internal),
-      unit_price_external: data.unit_price_external === "" ? null : Number(data.unit_price_external),
-      consumption_rate: data.consumption_rate === "" || data.consumption_rate == null ? null : Number(data.consumption_rate),
-      consumption_basis: data.consumption_basis || null,
-      active: data.active !== false,
-      updated_at: new Date().toISOString(),
-    };
+    const payload = { ...materialFields(data), updated_at: new Date().toISOString() };
     const { data: updated, error } = await supabase.from("materials_catalog").update(payload).eq("id", id).select().single();
     if (error) throw error;
     return updated;
+  },
+
+  // 452 (migración 0149): cambios de precio de los materiales, los más recientes primero (los registra un disparador de la base).
+  // Sin la tabla (SQL sin correr), vacío: el catálogo funciona igual, sin avisos de alzas.
+  async getMaterialPriceHistory() {
+    const { data, error } = await supabase.from("material_price_history").select("*").order("changed_at", { ascending: false }).limit(1000);
+    if (error) {
+      if (isMissingTable(error)) return [];
+      throw error;
+    }
+    return data || [];
   },
 
   async deleteMaterialCatalogItem(id) {
@@ -160,11 +187,7 @@ export const operationsMethods = {
   },
 
   async addLaborCatalogItem(data) {
-    const payload = {
-      concepto: data.concepto.trim(),
-      unidad: data.unidad?.trim() || null,
-      precio_unitario: data.precio_unitario === "" ? null : Number(data.precio_unitario),
-    };
+    const payload = laborFields(data);
     const { data: inserted, error } = await supabase.from("labor_catalog").insert(payload).select().single();
     if (error) throw error;
     return inserted;
@@ -486,7 +509,7 @@ export const operationsMethods = {
   // Textos de anuncio con Claude (api/ad-copy). Solo se manda el id de la
   // propiedad: la función lee los datos de la base. Errores con `code`
   // (limit, no_table, no_function…) para que la pantalla explique qué pasó.
-  async requestAdCopy({ propertyId, channel, tone, extra }) {
+  async requestAdCopy({ propertyId, channel, tone, extra, language }) {
     const { data: sessionData } = await supabase.auth.getSession();
     const token = sessionData?.session?.access_token;
     if (!token) {
@@ -497,7 +520,7 @@ export const operationsMethods = {
     const res = await fetch("/api/ad-copy", {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-      body: JSON.stringify({ propertyId, channel, tone, extra }),
+      body: JSON.stringify({ propertyId, channel, tone, extra, language }),
     });
     const body = await res.json().catch(() => ({}));
     if (!res.ok) {

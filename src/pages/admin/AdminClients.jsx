@@ -1,6 +1,9 @@
 import { useMemo, useState } from "react";
+import { expedienteStatus } from "../../lib/clientExpedienteStatus";
 import { Link, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { useAuth } from "../../context/useAuth.js";
+import ProspectsAsContacts from "../../components/ProspectsAsContacts";
 import { db } from "../../lib/dataStore";
 import { exportToCsv } from "../../lib/csvExport";
 import ClientPdfModal from "../../components/ClientPdfModal";
@@ -18,6 +21,7 @@ import SortableTh from "../../components/SortableTh";
 import ColumnPicker from "../../components/ColumnPicker";
 import { loadHiddenColumns, nextSort, saveHiddenColumns, sortRows, toggleColumn } from "../../lib/tableTools";
 import { confirmDialog, notify } from "../../lib/toast";
+import { tagCounts } from "../../lib/clientFollowup";
 
 function clientTypeLabel(t, type) {
   return t(`clients.${type === "comprador" ? "buyer" : type === "vendedor" ? "seller" : "both"}`);
@@ -34,6 +38,7 @@ const SORT_BY = { name: (c) => c.name, type: (c) => c.type, financiamiento: (c) 
 
 export default function AdminClients() {
   const { t } = useTranslation();
+  const { hasSection } = useAuth();
   const [search, setSearch] = useState("");
   const [sort, setSort] = useState(null);
   const [hiddenCols, setHiddenCols] = useState(() => loadHiddenColumns("clientes", HIDEABLE));
@@ -44,6 +49,7 @@ export default function AdminClients() {
   };
   const [typeFilter, setTypeFilter] = useState("");
   const [financiamientoFilter, setFinanciamientoFilter] = useState("");
+  const [tagFilter, setTagFilter] = useState(""); // 435
   const [monthFilter, setMonthFilter] = useState("");
   const [yearFilter, setYearFilter] = useState("");
   const [showPdfModal, setShowPdfModal] = useState(false);
@@ -70,7 +76,8 @@ export default function AdminClients() {
   const filteredClients = useMemo(() => {
     const term = search.trim().toLowerCase();
     const matching = clients.filter((c) => {
-      if (term && !c.name?.toLowerCase().includes(term) && !c.phone?.includes(term)) return false;
+      if (term && !c.name?.toLowerCase().includes(term) && !c.phone?.includes(term) && !(c.tags || []).some((tag) => tag.includes(term))) return false;
+      if (tagFilter && !(c.tags || []).includes(tagFilter)) return false;
       if (financiamientoFilter && c.financiamiento !== financiamientoFilter) return false;
       if (!c.created_at && (monthFilter || yearFilter)) return false;
       if (monthFilter || yearFilter) {
@@ -81,7 +88,8 @@ export default function AdminClients() {
       return true;
     });
     return sortRows(matching, sort, SORT_BY);
-  }, [clients, search, financiamientoFilter, monthFilter, yearFilter, sort]);
+  }, [clients, search, tagFilter, financiamientoFilter, monthFilter, yearFilter, sort]);
+  const tags = useMemo(() => tagCounts(clients), [clients]);
 
   const handleDelete = async (id) => {
     if (!await confirmDialog(t("common.confirmDelete"))) return;
@@ -132,8 +140,8 @@ export default function AdminClients() {
     }
   };
 
-  const handleExport = () => {
-    exportToCsv("clientes.csv", filteredClients, [
+  const handleExport = (ext = "csv") => {
+    exportToCsv(`clientes.${ext}`, filteredClients, [
       { label: t("clients.name"), key: "name" },
       { label: t("clients.type"), value: (c) => clientTypeLabel(t, c.type) },
       { label: t("clients.financiamiento"), value: (c) => financiamientoLabel(t, c.financiamiento) },
@@ -144,7 +152,7 @@ export default function AdminClients() {
     ]);
   };
 
-  const activeFilters = [typeFilter, financiamientoFilter, monthFilter, yearFilter].filter(Boolean).length;
+  const activeFilters = [typeFilter, financiamientoFilter, tagFilter, monthFilter, yearFilter].filter(Boolean).length;
 
   return (
     <div>
@@ -163,8 +171,11 @@ export default function AdminClients() {
           <button type="button" className="btn btn-outline" onClick={() => setShowIntake((v) => !v)} aria-expanded={showIntake}>
             {t("clientIntake.button")}
           </button>
-          <button type="button" className="btn btn-outline" onClick={handleExport} disabled={filteredClients.length === 0}>
+          <button type="button" className="btn btn-outline" onClick={() => handleExport("csv")} disabled={filteredClients.length === 0}>
             {t("common.exportCsv")}
+          </button>
+          <button type="button" className="btn btn-outline" onClick={() => handleExport("xlsx")} disabled={filteredClients.length === 0}>
+            {t("common.exportXlsx")}
           </button>
           <button type="button" className="btn btn-outline" onClick={() => setShowPdfModal(true)}>
             {t("clients.downloadPdf")}
@@ -200,6 +211,17 @@ export default function AdminClients() {
             <option value="ambos">{t("clients.both")}</option>
           </select>
         </div>
+        {tags.length > 0 && (
+          <div className="form-field">
+            <label htmlFor="client-tag-filter">{t("clients.tag")}</label>
+            <select id="client-tag-filter" value={tagFilter} onChange={(e) => setTagFilter(e.target.value)}>
+              <option value="">—</option>
+              {tags.map(({ tag, count }) => (
+                <option key={tag} value={tag}>{tag} ({count})</option>
+              ))}
+            </select>
+          </div>
+        )}
         <div className="form-field">
           <label htmlFor="client-financiamiento-filter">{t("clients.financiamiento")}</label>
           <select
@@ -242,6 +264,8 @@ export default function AdminClients() {
       </BulkActionsBar>
 
       {/* En el teléfono cada fila es una tarjeta (ver admin-table--cards en admin.css). */}
+      {hasSection("prospectos") && !loading && <ProspectsAsContacts clients={clients} search={search} onConverted={load} />}
+
       <div className="card admin-table-wrapper admin-table-wrapper--cards">
         <table className="admin-table admin-table--cards admin-table--clients">
           <thead>
@@ -295,7 +319,30 @@ export default function AdminClients() {
                         aria-label={t("bulkActions.selectRow")}
                       />
                     </td>
-                    <td className="cell-name">{client.name}</td>
+                    <td className="cell-name">
+                      <span className="cell-name__text">{client.name}</span>
+                      {(client.tags || []).length > 0 && (
+                        <span className="client-tags" data-testid="client-tags">
+                          {client.tags.map((tag) => (
+                            <button key={tag} type="button" className="client-tag" onClick={() => setTagFilter(tag)} title={t("clients.filterByTag", { tag })}>
+                              {tag}
+                            </button>
+                          ))}
+                        </span>
+                      )}
+                      {(() => {
+                        const status = expedienteStatus(client);
+                        const missing = status.missing.map((m) => m.label).join(", ");
+                        return (
+                          <div className={`property-completeness property-completeness--${status.level}`} title={missing ? t("clients.expediente.missing", { items: missing }) : t("clients.expediente.complete")}>
+                            <span className="property-completeness__bar" aria-hidden="true">
+                              <span style={{ width: `${status.total ? Math.round((status.filled / status.total) * 100) : 0}%` }} />
+                            </span>
+                            <span>{status.level === "ok" ? t("clients.expediente.complete") : t("clients.expediente.pending", { count: status.missing.length })}</span>
+                          </div>
+                        );
+                      })()}
+                    </td>
                     <td className="cell-type" {...col("type")}>{clientTypeLabel(t, client.type)}</td>
                     <td className={`cell-fin${client.financiamiento ? "" : " cell-empty"}`} data-label={t("clients.financiamiento")} {...col("financiamiento")}>
                       {financiamientoLabel(t, client.financiamiento)}

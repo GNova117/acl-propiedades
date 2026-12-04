@@ -6,11 +6,10 @@
 import qrcode from "qrcode-generator";
 import { ACL_LOGO_ACCENT_COLOR, ACL_LOGO_ACCENT_PATH, ACL_LOGO_BASE_COLOR, ACL_LOGO_BASE_PATH, ACL_LOGO_VIEWBOX } from "./aclLogoPaths";
 import { formatMXN } from "./format";
-import { OFFICE_WHATSAPP } from "./office";
+import { OFFICE } from "./office";
 import { fileSafe, sanitize, wrapText } from "./propertyFichaPdf";
 import { propertyUrl } from "./socialPost";
-
-const TEMPLATE_URL = "/plantilla_acl.pdf";
+import { loadLetterhead } from "./letterhead";
 
 // Corrección de errores "Q" (25 %): aguanta un letrero sucio, rayado o con sol
 // mejor que la "M" de costumbre, a cambio de unos módulos más.
@@ -115,8 +114,6 @@ export function signHeading(property) {
   return STATUS_HEADING[property.status] || (property.operation_type === "renta" ? "SE RENTA" : "SE VENDE");
 }
 
-const OFFICE_PHONE_TEXT = `${OFFICE_WHATSAPP.slice(2, 5)} ${OFFICE_WHATSAPP.slice(5, 8)} ${OFFICE_WHATSAPP.slice(8)}`;
-
 // Letrero listo para imprimir (carta) sobre la hoja membretada de ACL: "SE
 // VENDE", el nombre, la zona y el precio, y el QR grande al centro. El
 // encabezado azul de la plantilla llega hasta y≈653 y su pie desde y≈115.
@@ -125,10 +122,7 @@ export async function buildQrSignPdf(property, { origin, template, logo = true }
   const { PDFDocument, StandardFonts, rgb } = await import("pdf-lib");
   const templateBytes =
     template ??
-    (await fetch(TEMPLATE_URL).then((res) => {
-      if (!res.ok) throw new Error("No se pudo cargar la plantilla membretada");
-      return res.arrayBuffer();
-    }));
+    (await loadLetterhead());
   const doc = await PDFDocument.load(templateBytes);
   const page = doc.getPages()[0];
   const { width: pageWidth } = page.getSize();
@@ -183,7 +177,7 @@ export async function buildQrSignPdf(property, { origin, template, logo = true }
 
   const below = boxTop - box - 22;
   centered("Escanea para ver fotos, precio y agendar tu visita", below, 14, bold);
-  centered([property.code, `WhatsApp ${OFFICE_PHONE_TEXT}`].filter(Boolean).join("   |   "), below - 20, 11, regular);
+  centered([property.code, `WhatsApp ${OFFICE.phoneDisplay}`].filter(Boolean).join("   |   "), below - 20, 11, regular);
 
   return doc.save();
 }

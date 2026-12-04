@@ -26,5 +26,62 @@ export const OFFICE = {
   facebook: "https://www.facebook.com/Aclpropiedadess/",
 };
 
+// Estos son los valores de fábrica. Desde el panel (/admin/sitio → «Datos del negocio», auditoría 456) se pueden cambiar el teléfono,
+// el correo, la dirección y el Facebook: lo guardado se aplica ENCIMA de estos valores, sobre el mismo objeto `OFFICE` (así quien ya lo
+// importa lo ve cambiar sin tocar nada). `OFFICE_WHATSAPP` es un `export let`: su valor cambia con el resto (los módulos que lo importan
+// ven el nuevo). Quien guarde un dato derivado en una constante de módulo se queda con el viejo: léelo al usarlo.
+export const OFFICE_DEFAULTS = Object.freeze({ ...OFFICE, areaServed: Object.freeze([...OFFICE.areaServed]) });
+
 // Compatibilidad con quien ya importaba esta constante (botón flotante y WhatsApp de cada propiedad).
-export const OFFICE_WHATSAPP = OFFICE.whatsapp;
+export let OFFICE_WHATSAPP = OFFICE.whatsapp;
+
+// 871 324 3271 (lada de 3 y número de 7 en 3-4, como se ha mostrado siempre).
+/** @param {string} digits */
+export const formatPhoneDisplay = (digits) => `${digits.slice(0, 3)} ${digits.slice(3, 6)} ${digits.slice(6)}`;
+
+let version = 0;
+/** @type {Set<() => void>} */
+const listeners = new Set();
+/** @param {() => void} listener */
+export const subscribeOffice = (listener) => {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+};
+// Cambia cada vez que se aplican datos nuevos (para que React vuelva a pintar lo que muestra la oficina).
+export const getOfficeVersion = () => version;
+
+// Aplica los datos cambiados (parciales: lo que falte se queda con el valor de fábrica). Un teléfono se da en 10 dígitos.
+// `{}` o `null` devuelve todo a los valores de fábrica.
+/** @param {Record<string, any> | null | undefined} overrides */
+export function setOfficeOverrides(overrides) {
+  const o = overrides && typeof overrides === "object" ? overrides : {};
+  const phone = typeof o.phone === "string" && /^\d{10}$/.test(o.phone) ? o.phone : null;
+  /** @param {"email" | "addressShort" | "streetAddress" | "postalCode"} key */
+  const text = (key) => (typeof o[key] === "string" && o[key].trim() ? o[key].trim() : OFFICE_DEFAULTS[key]);
+  Object.assign(OFFICE, {
+    email: text("email"),
+    addressShort: text("addressShort"),
+    streetAddress: text("streetAddress"),
+    postalCode: text("postalCode"),
+    // El Facebook se puede dejar vacío a propósito (no hay página): vacío = no se muestra el enlace.
+    facebook: typeof o.facebook === "string" ? o.facebook.trim() : OFFICE_DEFAULTS.facebook,
+  });
+  if (phone) {
+    Object.assign(OFFICE, {
+      phoneDisplay: formatPhoneDisplay(phone),
+      phoneTel: `+52${phone}`,
+      whatsapp: `52${phone}`,
+      whatsappUrl: `https://wa.me/52${phone}`,
+    });
+  } else {
+    Object.assign(OFFICE, {
+      phoneDisplay: OFFICE_DEFAULTS.phoneDisplay,
+      phoneTel: OFFICE_DEFAULTS.phoneTel,
+      whatsapp: OFFICE_DEFAULTS.whatsapp,
+      whatsappUrl: OFFICE_DEFAULTS.whatsappUrl,
+    });
+  }
+  OFFICE_WHATSAPP = OFFICE.whatsapp;
+  version += 1;
+  listeners.forEach((listener) => listener());
+}

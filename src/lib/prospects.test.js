@@ -10,6 +10,7 @@ import {
   emptyProspectForm,
   firstStageWithProspects,
   followUpState,
+  stageChangeFollowup,
   messageToProspectFields,
   prospectToForm,
   todayISO,
@@ -188,9 +189,9 @@ describe("'qué busca' estructurado", () => {
   });
 
   it("arma los criterios solo con lo capturado, con números como números", () => {
-    const form = { ...filled, want_type: "casa", want_operation: "compra", want_zone: " Lerdo ", want_max_price: "1800000", want_min_bedrooms: "3" };
-    expect(criteriaFromForm(form)).toEqual({ type: "casa", operation_type: "compra", zone: "Lerdo", max_price: 1800000, min_bedrooms: 3 });
-    expect(toProspectFields(form).search_criteria).toEqual({ type: "casa", operation_type: "compra", zone: "Lerdo", max_price: 1800000, min_bedrooms: 3 });
+    const form = { ...filled, want_type: "casa", want_operation: "venta", want_zone: " Lerdo ", want_max_price: "1800000", want_min_bedrooms: "3" };
+    expect(criteriaFromForm(form)).toEqual({ type: "casa", operation_type: "venta", zone: "Lerdo", max_price: 1800000, min_bedrooms: 3 });
+    expect(toProspectFields(form).search_criteria).toEqual({ type: "casa", operation_type: "venta", zone: "Lerdo", max_price: 1800000, min_bedrooms: 3 });
   });
 
   it("ida y vuelta: lo guardado vuelve igual al formulario", () => {
@@ -282,5 +283,24 @@ describe("firstStageWithProspects", () => {
 
   it("sin prospectos, la primera etapa", () => {
     expect(firstStageWithProspects([])).toBe("nuevo");
+  });
+});
+
+describe("stageChangeFollowup", () => {
+  const now = new Date(2026, 10, 27, 10, 0, 0); // 27-nov-2026
+  it("sin seguimiento fija uno según la etapa", () => {
+    expect(stageChangeFollowup({ stage: "nuevo", next_followup_at: null }, "interesado", now)).toBe("2026-11-30");
+    expect(stageChangeFollowup({ stage: "nuevo" }, "negociacion", now)).toBe("2026-11-29");
+  });
+  it("con seguimiento vencido también fija uno nuevo", () => {
+    expect(stageChangeFollowup({ stage: "contactado", next_followup_at: "2026-11-01" }, "interesado", now)).toBe("2026-11-30");
+  });
+  it("con seguimiento vigente (hoy o futuro) no lo toca", () => {
+    expect(stageChangeFollowup({ stage: "contactado", next_followup_at: "2026-11-27" }, "interesado", now)).toBeNull();
+    expect(stageChangeFollowup({ stage: "contactado", next_followup_at: "2026-12-05" }, "interesado", now)).toBeNull();
+  });
+  it("etapas cerradas no llevan seguimiento", () => {
+    expect(stageChangeFollowup({ stage: "negociacion" }, "cerrado", now)).toBeNull();
+    expect(stageChangeFollowup({ stage: "negociacion" }, "perdido", now)).toBeNull();
   });
 });

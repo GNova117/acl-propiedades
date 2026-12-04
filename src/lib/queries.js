@@ -9,6 +9,8 @@ export const queries = {
   advisors: { key: "advisors", fetch: () => db.getAdvisors() },
   properties: { key: "properties", fetch: () => db.getProperties({}) },
   prospects: { key: "prospects", fetch: () => db.getProspects() },
+  // 473: textos editados de las plantillas de respuesta a mensajes (vacío si la migración 0141 aún no se aplica).
+  messageTemplates: { key: "message-templates", fetch: orEmpty(() => db.getMessageTemplates()) },
   // Cuántos contactos lleva cada prospecto (para la secuencia de seguimiento sugerida).
   contactLog: { key: "prospect-contact-log", fetch: orEmpty(() => db.getProspectContactLog()) },
   stageHistory: { key: "prospect-stage-history", fetch: orEmpty(() => db.getProspectStageHistory()) },
@@ -20,8 +22,10 @@ export const queries = {
   citas: { key: "agenda-citas", fetch: () => db.getAgendaCitas() },
   // Contratos de intermediación con su vencimiento y comisiones por asesor (RLS decide qué ve cada quien).
   propertyContracts: { key: "property-contracts", fetch: orEmpty(() => db.getPropertyContracts()) },
+  openOffers: { key: "open-offers", fetch: orEmpty(() => db.getOpenOffers()) }, // 425: ofertas abiertas = «en negociación»
   teamLeaderboard: { key: "team-leaderboard", fetch: orEmpty(() => db.getTeamLeaderboard()) },
   commissions: { key: "commissions", fetch: orEmpty(() => db.getCommissions()) },
+  sharedOperations: { key: "shared-operations", fetch: orEmpty(() => db.getSharedOperations()) }, // 466
   zones: { key: "zones", fetch: orEmpty(() => db.getZones()) },
   propertyTypes: { key: "property-types", fetch: orEmpty(() => db.getPropertyTypes()) },
   remodelProjects: { key: "remodel-projects", fetch: () => db.getRemodelProjects({}) },
