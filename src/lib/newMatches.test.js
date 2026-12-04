@@ -3,7 +3,7 @@ import { dismissKey, isRecent, loadDismissed, newMatches, saveDismissed } from "
 
 const now = new Date("2026-11-17T12:00:00Z");
 const daysAgo = (n) => new Date(now.getTime() - n * 86400000).toISOString();
-const property = (id, extra = {}) => ({ id, title: id, type: "casa", operation_type: "compra", status: "disponible", active: true, price: 1000000, zone: "Torreón - Centro", created_at: daysAgo(2), ...extra });
+const property = (id, extra = {}) => ({ id, title: id, type: "casa", operation_type: "venta", status: "disponible", active: true, price: 1000000, zone: "Torreón - Centro", created_at: daysAgo(2), ...extra });
 const prospect = (id, extra = {}) => ({ id, name: id, stage: "contactado", search_criteria: { type: "casa" }, ...extra });
 
 describe("newMatches", () => {

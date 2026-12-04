@@ -46,6 +46,7 @@ async function rellenarVisibles(form, marca) {
     const id = (await campo.getAttribute("id")) || (await campo.getAttribute("name")) || "";
     if (["file", "checkbox", "radio", "hidden", "submit", "button", "range", "color"].includes(tipo)) continue;
     if (/empresa/i.test(id) || (await campo.getAttribute("tabindex")) === "-1") continue; // campo trampa anti-spam
+    if (id.startsWith("cita-repeat")) continue; // «Repetir» (434) es opcional: el alta de una cita normal no se repite
 
     if (tag === "select") {
       const valores = await campo.locator("option").evaluateAll((os) => os.map((o) => o.value));

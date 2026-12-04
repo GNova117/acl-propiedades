@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { cityMarketSummary, comparePricePerM2, pricePerM2, zonePriceStats } from "./zoneContext";
 
 let n = 0;
-const prop = (zone, price, area, extra = {}) => ({ id: `p${++n}`, zone, price, area_m2: area, type: "casa", status: "disponible", active: true, operation_type: "compra", ...extra });
+const prop = (zone, price, area, extra = {}) => ({ id: `p${++n}`, zone, price, area_m2: area, type: "casa", status: "disponible", active: true, operation_type: "venta", ...extra });
 
 describe("pricePerM2", () => {
   it("divide precio entre superficie y rechaza datos vacíos", () => {

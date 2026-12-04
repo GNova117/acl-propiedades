@@ -4,6 +4,7 @@
 // /admin/zonas (es una herramienta interna del asesor), solo lo que ya es
 // público en el sitio.
 import { propertyMatchesCity, propertyMatchesZone } from "./zoneLandingPages";
+import { DEFAULT_OPERATION, isSaleProperty, normalizeOperation } from "./operationType";
 
 // Con menos propiedades que esto la "mediana" es casi una sola casa.
 export const MIN_ZONE_COMPARABLES = 2;
@@ -33,7 +34,7 @@ function comparables(properties, { type, excludeId, operation }) {
       p.type === type &&
       p.status === "disponible" &&
       p.active !== false &&
-      (p.operation_type || "compra") === operation &&
+      normalizeOperation(p.operation_type || DEFAULT_OPERATION) === operation &&
       pricePerM2(p) != null,
   );
 }
@@ -46,7 +47,7 @@ export function zonePriceStats(property, properties) {
   const pool = comparables(properties, {
     type: property.type,
     excludeId: property.id,
-    operation: property.operation_type || "compra",
+    operation: normalizeOperation(property.operation_type || DEFAULT_OPERATION),
   });
 
   const inZone = pool.filter((p) => (p.zone || "").trim().toLowerCase() === property.zone.trim().toLowerCase());
@@ -78,11 +79,11 @@ function marketSummary(properties, belongs) {
   if (available.length === 0) return null;
 
   const perType = (type) => {
-    const sale = available.filter((p) => p.type === type && (p.operation_type || "compra") === "compra" && pricePerM2(p) != null);
+    const sale = available.filter((p) => p.type === type && isSaleProperty(p) && pricePerM2(p) != null);
     return sale.length >= MIN_ZONE_COMPARABLES ? Math.round(median(sale.map(pricePerM2))) : null;
   };
 
-  const salePrices = available.filter((p) => (p.operation_type || "compra") === "compra").map((p) => Number(p.price)).filter((n) => n > 0);
+  const salePrices = available.filter(isSaleProperty).map((p) => Number(p.price)).filter((n) => n > 0);
   return {
     available: available.length,
     medianPrice: salePrices.length ? Math.round(median(salePrices)) : null,

@@ -5,12 +5,19 @@ import Stars from "../../components/Stars";
 import "./admin.css";
 import LoadingState from "../../components/LoadingState";
 import { confirmDialog, notify } from "../../lib/toast";
+import { notifyLoadError } from "../../lib/loadError";
+import TestimonialFields from "../../components/TestimonialFields";
+import { queries } from "../../lib/queries";
+import { useQuery } from "../../lib/useQuery";
+import { monthYear, videoLink } from "../../lib/testimonialMedia";
 
-const EMPTY_FORM = { name: "", role: "", quote: "", rating: 5 };
+const EMPTY_FORM = { name: "", role: "", quote: "", rating: 5, source: "directo", testimonial_date: "", property_id: "", video_url: "", photo_url: "", photoFile: null, removePhoto: false };
+const NONE = [];
 
 export default function AdminTestimonials() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [testimonials, setTestimonials] = useState([]);
+  const properties = useQuery(queries.properties).data ?? NONE;
   const [loading, setLoading] = useState(true);
   const [newForm, setNewForm] = useState(EMPTY_FORM);
   const [adding, setAdding] = useState(false);
@@ -25,7 +32,7 @@ export default function AdminTestimonials() {
     db.getTestimonials().then((data) => {
       setTestimonials(data);
       setLoading(false);
-    });
+    }).catch((err) => { notifyLoadError(err); setLoading(false); });
   };
 
   useEffect(load, []);
@@ -33,6 +40,7 @@ export default function AdminTestimonials() {
   const handleAdd = async (e) => {
     e.preventDefault();
     if (!newForm.name.trim() || !newForm.quote.trim()) return;
+    if (newForm.video_url.trim() && !videoLink(newForm.video_url)) return notify(t("testimonials.videoInvalid"));
     setAdding(true);
     try {
       await db.addTestimonial(newForm);
@@ -47,11 +55,16 @@ export default function AdminTestimonials() {
 
   const startEdit = (testimonial) => {
     setEditingId(testimonial.id);
-    setEditForm({ name: testimonial.name, role: testimonial.role || "", quote: testimonial.quote, rating: testimonial.rating });
+    setEditForm({
+      name: testimonial.name, role: testimonial.role || "", quote: testimonial.quote, rating: testimonial.rating,
+      source: testimonial.source || "directo", testimonial_date: testimonial.testimonial_date || "", property_id: testimonial.property_id || "",
+      video_url: testimonial.video_url || "", photo_url: testimonial.photo_url || "", photoFile: null, removePhoto: false,
+    });
   };
 
   const handleSaveEdit = async (id) => {
     if (!editForm.name.trim() || !editForm.quote.trim()) return;
+    if (editForm.video_url.trim() && !videoLink(editForm.video_url)) return notify(t("testimonials.videoInvalid"));
     setSavingId(id);
     try {
       await db.updateTestimonial(id, editForm);
@@ -96,30 +109,9 @@ export default function AdminTestimonials() {
       </div>
       <p className="form-hint mt-n3 mb-5">{t("testimonials.subtitle")}</p>
 
-      <form data-write-only className="card admin-form" onSubmit={handleAdd} style={{ maxWidth: 560, marginBottom: "1.5rem" }}>
+      <form data-write-only className="card admin-form" onSubmit={handleAdd} style={{ maxWidth: 640, marginBottom: "1.5rem" }}>
         <h2 className="profiling-section-title">{t("testimonials.new")}</h2>
-        <div className="form-row">
-          <div className="form-field">
-            <label htmlFor="testimonial-new-name">{t("testimonials.name")}</label>
-            <input id="testimonial-new-name" value={newForm.name} onChange={(e) => setNewForm((p) => ({ ...p, name: e.target.value }))} placeholder="Laura Martínez" />
-          </div>
-          <div className="form-field">
-            <label htmlFor="testimonial-new-role">{t("testimonials.role")}</label>
-            <input id="testimonial-new-role" value={newForm.role} onChange={(e) => setNewForm((p) => ({ ...p, role: e.target.value }))} placeholder="Compradora en Torreón" />
-          </div>
-        </div>
-        <div className="form-field">
-          <label htmlFor="testimonial-new-rating">{t("testimonials.rating")}</label>
-          <select id="testimonial-new-rating" value={newForm.rating} onChange={(e) => setNewForm((p) => ({ ...p, rating: Number(e.target.value) }))}>
-            {[5, 4, 3, 2, 1].map((n) => (
-              <option key={n} value={n}>{n} / 5</option>
-            ))}
-          </select>
-        </div>
-        <div className="form-field">
-          <label htmlFor="testimonial-new-quote">{t("testimonials.quote")}</label>
-          <textarea id="testimonial-new-quote" rows={3} value={newForm.quote} onChange={(e) => setNewForm((p) => ({ ...p, quote: e.target.value }))} />
-        </div>
+        <TestimonialFields form={newForm} setForm={setNewForm} idPrefix="testimonial-new" properties={properties} />
         <div className="admin-form__actions">
           <button type="submit" className="btn btn-primary" disabled={adding || !newForm.name.trim() || !newForm.quote.trim()}>
             {adding ? <span className="spinner" /> : null}
@@ -140,26 +132,7 @@ export default function AdminTestimonials() {
               <div key={testimonial.id} className="card admin-zone-card">
                 {isEditing ? (
                   <>
-                    <div className="form-field">
-                      <label>{t("testimonials.name")}</label>
-                      <input value={editForm.name} onChange={(e) => setEditForm((p) => ({ ...p, name: e.target.value }))} />
-                    </div>
-                    <div className="form-field">
-                      <label>{t("testimonials.role")}</label>
-                      <input value={editForm.role} onChange={(e) => setEditForm((p) => ({ ...p, role: e.target.value }))} />
-                    </div>
-                    <div className="form-field">
-                      <label>{t("testimonials.rating")}</label>
-                      <select value={editForm.rating} onChange={(e) => setEditForm((p) => ({ ...p, rating: Number(e.target.value) }))}>
-                        {[5, 4, 3, 2, 1].map((n) => (
-                          <option key={n} value={n}>{n} / 5</option>
-                        ))}
-                      </select>
-                    </div>
-                    <div className="form-field">
-                      <label>{t("testimonials.quote")}</label>
-                      <textarea rows={3} value={editForm.quote} onChange={(e) => setEditForm((p) => ({ ...p, quote: e.target.value }))} />
-                    </div>
+                    <TestimonialFields form={editForm} setForm={setEditForm} idPrefix={`testimonial-${testimonial.id}`} properties={properties} />
                     <div className="admin-zone-card__row">
                       <button type="button" className="btn btn-primary btn-sm" onClick={() => handleSaveEdit(testimonial.id)} disabled={savingId === testimonial.id}>
                         {t("common.save")}
@@ -171,8 +144,17 @@ export default function AdminTestimonials() {
                   </>
                 ) : (
                   <>
+                    {testimonial.photo_url && <img src={testimonial.photo_url} alt="" style={{ width: 48, height: 48, borderRadius: "50%", objectFit: "cover" }} />}
                     <h3>{testimonial.name}</h3>
                     {testimonial.role && <p className="form-hint mt-n2">{testimonial.role}</p>}
+                    <p className="form-hint" data-testid="testimonial-meta">
+                      {[
+                        t(`testimonials.sources.${testimonial.source || "directo"}`),
+                        monthYear(testimonial.testimonial_date, i18n.language === "en" ? "en-US" : "es-MX"),
+                        videoLink(testimonial.video_url) ? t("testimonials.hasVideo") : "",
+                        properties.find((p) => p.id === testimonial.property_id)?.title || "",
+                      ].filter(Boolean).join(" · ")}
+                    </p>
                     <Stars rating={testimonial.rating} />
                     <p style={{ margin: "0.75rem 0" }}>&ldquo;{testimonial.quote}&rdquo;</p>
                     <div className="admin-zone-card__row">

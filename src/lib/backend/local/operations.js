@@ -4,6 +4,9 @@ import { DEMO_ADMIN } from "../../seedData";
 import { compressImageFile } from "../../imageCompression";
 import { buildDemoSnapshot } from "../../marketDemo";
 import { KEYS, readStore, writeStore, FILE_QUOTA_MESSAGE, writeStoreOrThrowFriendly, uid, fileToDataUrl, filesToDataUrls } from "./shared.js";
+import { materialFields, laborFields } from "../../backendRules";
+import { materialPriceRecord } from "../../materialPrices";
+import { isRemodelToken, newRemodelToken, remodelShareExpiry, shareLinkStatus } from "../../remodelShare";
 
 export const operationsMethods = {
   async getRemodelProjects(filters = {}) {
@@ -67,6 +70,8 @@ export const operationsMethods = {
   async deleteRemodelProject(id) {
     const projects = readStore(KEYS.remodelProjects, []);
     writeStore(KEYS.remodelProjects, projects.filter((p) => p.id !== id));
+    // Igual que el ON DELETE CASCADE de Supabase: sus enlaces de avance se van con él.
+    writeStore(KEYS.remodelShareLinks, readStore(KEYS.remodelShareLinks, []).filter((l) => l.remodel_project_id !== id));
   },
 
   async getRemodelProgress(remodelProjectId) {
@@ -75,6 +80,36 @@ export const operationsMethods = {
       .filter((e) => e.remodel_project_id === remodelProjectId)
       .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
       .map((e) => ({ ...e, signed_url: e.file_path }));
+  },
+
+  // 451: enlaces de avance de obra para el cliente. En modo demo no hay función edge: aquí se hace lo mismo con los datos locales.
+  async getRemodelShareLinks(remodelProjectId) {
+    return readStore(KEYS.remodelShareLinks, [])
+      .filter((l) => l.remodel_project_id === remodelProjectId)
+      .sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
+  },
+
+  async createRemodelShareLink(remodelProjectId, days) {
+    const record = { token: newRemodelToken(), remodel_project_id: remodelProjectId, expires_at: remodelShareExpiry(days), revoked_at: null, created_at: new Date().toISOString() };
+    writeStore(KEYS.remodelShareLinks, [record, ...readStore(KEYS.remodelShareLinks, [])]);
+    return record;
+  },
+
+  async revokeRemodelShareLink(token) {
+    writeStore(KEYS.remodelShareLinks, readStore(KEYS.remodelShareLinks, []).map((l) => (l.token === token ? { ...l, revoked_at: new Date().toISOString() } : l)));
+  },
+
+  async getPublicRemodelProgress(token) {
+    if (!isRemodelToken(token)) return null;
+    const link = readStore(KEYS.remodelShareLinks, []).find((l) => l.token === token);
+    if (!link || shareLinkStatus(link) !== "activo") return null;
+    const project = readStore(KEYS.remodelProjects, []).find((p) => p.id === link.remodel_project_id);
+    if (!project) return null;
+    const entries = readStore(KEYS.remodelProgress, [])
+      .filter((e) => e.remodel_project_id === link.remodel_project_id && e.entry_type === "avance")
+      .sort((a, b) => String(a.created_at).localeCompare(String(b.created_at)))
+      .map((e) => ({ id: e.id, created_at: e.created_at, note: e.note || null, url: e.file_path }));
+    return { project: { name: project.name }, expires_at: link.expires_at, entries };
   },
 
   async addRemodelProgress({ remodel_project_id, entry_type, blob, note }) {
@@ -114,20 +149,25 @@ export const operationsMethods = {
     const items = readStore(KEYS.materialsCatalog, []);
     const record = {
       id: uid("material"),
-      name: data.name,
-      category: data.category || null,
-      unit: data.unit || null,
-      unit_price_internal: data.unit_price_internal === "" ? null : Number(data.unit_price_internal),
-      unit_price_external: data.unit_price_external === "" ? null : Number(data.unit_price_external),
-      consumption_rate: data.consumption_rate === "" || data.consumption_rate == null ? null : Number(data.consumption_rate),
-      consumption_basis: data.consumption_basis || null,
-      active: data.active !== false,
+      ...materialFields(data),
       created_at: new Date().toISOString(),
       updated_at: new Date().toISOString(),
     };
     items.push(record);
     writeStore(KEYS.materialsCatalog, items);
+    this._logMaterialPrice(null, record);
     return record;
+  },
+
+  // 452: lo que hace el disparador de la base (migración 0149).
+  _logMaterialPrice(before, after) {
+    const row = materialPriceRecord(before, after);
+    if (!row) return;
+    writeStore(KEYS.materialPriceHistory, [{ id: uid("mph"), ...row }, ...readStore(KEYS.materialPriceHistory, [])].slice(0, 1000));
+  },
+
+  async getMaterialPriceHistory() {
+    return readStore(KEYS.materialPriceHistory, []).sort((a, b) => String(b.changed_at).localeCompare(String(a.changed_at)));
   },
 
   async updateMaterialCatalogItem(id, data) {
@@ -136,24 +176,20 @@ export const operationsMethods = {
     if (idx === -1) throw new Error("Material no encontrado");
     const updated = {
       ...items[idx],
-      name: data.name,
-      category: data.category || null,
-      unit: data.unit || null,
-      unit_price_internal: data.unit_price_internal === "" ? null : Number(data.unit_price_internal),
-      unit_price_external: data.unit_price_external === "" ? null : Number(data.unit_price_external),
-      consumption_rate: data.consumption_rate === "" || data.consumption_rate == null ? null : Number(data.consumption_rate),
-      consumption_basis: data.consumption_basis || null,
-      active: data.active !== false,
+      ...materialFields(data),
       updated_at: new Date().toISOString(),
     };
+    const before = items[idx];
     items[idx] = updated;
     writeStore(KEYS.materialsCatalog, items);
+    this._logMaterialPrice(before, updated);
     return updated;
   },
 
   async deleteMaterialCatalogItem(id) {
     const items = readStore(KEYS.materialsCatalog, []);
     writeStore(KEYS.materialsCatalog, items.filter((m) => m.id !== id));
+    writeStore(KEYS.materialPriceHistory, readStore(KEYS.materialPriceHistory, []).filter((h) => h.material_id !== id));
   },
 
   async getLaborCatalog() {
@@ -165,9 +201,7 @@ export const operationsMethods = {
     const items = readStore(KEYS.laborCatalog, []);
     const record = {
       id: uid("labor"),
-      concepto: data.concepto.trim(),
-      unidad: data.unidad?.trim() || null,
-      precio_unitario: data.precio_unitario === "" ? null : Number(data.precio_unitario),
+      ...laborFields(data),
     };
     items.push(record);
     writeStore(KEYS.laborCatalog, items);

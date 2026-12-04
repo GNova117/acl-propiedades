@@ -50,7 +50,11 @@ export function buildSaleRows({ ventas, properties, advisors, liquidaciones = []
     const property = propertyById.get(venta.property_id);
     if (!property) continue;
     const { year, month } = dateParts(venta.fecha_venta);
-    const price = Number(property.price) || 0;
+    const listPrice = Number(property.price) || 0;
+    // 441: si se capturó el precio de cierre, ese es el monto de la venta en los reportes (volumen, ticket); la liquidación sigue
+    // calculándose con el precio de lista de la propiedad, como antes.
+    const finalPrice = venta.final_price == null ? null : Number(venta.final_price);
+    const price = finalPrice ?? listPrice;
 
     let diasCierre = null;
     if (property.created_at) {
@@ -66,7 +70,7 @@ export function buildSaleRows({ ventas, properties, advisors, liquidaciones = []
       const remodel = remodelByProperty.get(venta.property_id);
       const b = computeLiquidacion({
         ...liq,
-        precio_propiedad: price,
+        precio_propiedad: listPrice,
         inversion_remodelacion: computeMaterialsTotals(remodel?.materials).grandTotalInternal,
         gastos_bitacora: expensesByProperty.get(venta.property_id) || 0,
       });
@@ -93,6 +97,9 @@ export function buildSaleRows({ ventas, properties, advisors, liquidaciones = []
       advisorId: venta.advisor_id || null,
       advisorName: venta.advisor_id ? advisorById.get(venta.advisor_id)?.name || "—" : null,
       fecha: venta.fecha_venta,
+      source: venta.source || null,
+      finalPrice,
+      listPrice,
       year,
       month,
       price,
@@ -108,6 +115,30 @@ export function filterRows(rows, { year, month = null, type = "" }) {
   return rows.filter(
     (r) => r.year === year && (month == null || r.month === month) && (!type || r.property.type === type)
   );
+}
+
+// 472: el mismo periodo un año antes (mes → mismo mes del año anterior; solo año → el año anterior) y qué tanto cambió.
+export function previousPeriod({ year, month = null }) {
+  return { year: year - 1, month };
+}
+
+const pct = (current, previous) => (previous > 0 ? Math.round(((current - previous) / previous) * 100) : null);
+
+export function comparePeriods(rows, { year, month = null, type = "" }) {
+  const sum = (set) => ({ count: set.length, volume: set.reduce((total, r) => total + r.price, 0) });
+  const current = sum(filterRows(rows, { year, month, type }));
+  const before = previousPeriod({ year, month });
+  const previous = sum(filterRows(rows, { ...before, type }));
+  return {
+    previous: before,
+    current,
+    prior: previous,
+    countDelta: current.count - previous.count,
+    volumeDelta: current.volume - previous.volume,
+    // null cuando el periodo anterior no tiene ventas: no hay base para un porcentaje.
+    countPercent: pct(current.count, previous.count),
+    volumePercent: pct(current.volume, previous.volume),
+  };
 }
 
 // Asesores que cuentan como parte del equipo de ventas: activos y visibles en
@@ -197,6 +228,30 @@ export function profitSummary(periodRows) {
     utilidadNeta: withProfit.reduce((sum, r) => sum + r.profit.utilidadNeta, 0),
     comisiones: withProfit.reduce((sum, r) => sum + r.profit.totalComisiones, 0),
   };
+}
+
+// 465: utilidad por mes de un año (12 renglones): cuántas ventas, volumen, utilidad de la oficina y margen (utilidad de la oficina
+// entre el volumen de lo ya liquidado). Solo cuentan para utilidad las ventas con liquidación; las demás se señalan como pendientes.
+export function monthlyProfit(rows, { year, type = "" }) {
+  const scoped = filterRows(rows, { year, type });
+  return Array.from({ length: 12 }, (_, month) => {
+    const sales = scoped.filter((r) => r.month === month);
+    const liquidated = sales.filter((r) => r.profit);
+    const volume = sales.reduce((sum, r) => sum + r.price, 0);
+    const liquidatedVolume = liquidated.reduce((sum, r) => sum + r.price, 0);
+    const utilidadOficina = liquidated.reduce((sum, r) => sum + r.profit.utilidadOficina, 0);
+    const utilidadNeta = liquidated.reduce((sum, r) => sum + r.profit.utilidadNeta, 0);
+    return {
+      month,
+      sold: sales.length,
+      liquidated: liquidated.length,
+      pending: sales.length - liquidated.length,
+      volume,
+      utilidadOficina,
+      utilidadNeta,
+      marginPct: liquidatedVolume > 0 ? Math.round((utilidadOficina / liquidatedVolume) * 1000) / 10 : null,
+    };
+  });
 }
 
 // Altas (propiedades subidas al sistema) vs. ventas por mes de un año.

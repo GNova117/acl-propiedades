@@ -5,6 +5,8 @@ import { db } from "../../lib/dataStore";
 import "./admin.css";
 import LoadingState from "../../components/LoadingState";
 import { confirmDialog, notify } from "../../lib/toast";
+import { notifyLoadError } from "../../lib/loadError";
+import RemodelShareLinks from "../../components/RemodelShareLinks";
 
 const ENTRY_TYPES = [
   { key: "avance", labelKey: "remodelProgress.avanceTab" },
@@ -13,8 +15,9 @@ const ENTRY_TYPES = [
 
 export default function AdminRemodelProgress() {
   const { id } = useParams();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [project, setProject] = useState(null);
+  const [clientPhone, setClientPhone] = useState("");
   const [entries, setEntries] = useState([]);
   const [loading, setLoading] = useState(true);
   const [addingType, setAddingType] = useState(null);
@@ -29,7 +32,9 @@ export default function AdminRemodelProgress() {
       setProject(projectData);
       setEntries(entryData);
       setLoading(false);
-    });
+      // El teléfono del cliente (si el proyecto lo tiene) arma el botón de WhatsApp del enlace de avance.
+      if (projectData?.client_id) Promise.resolve(db.getClientById(projectData.client_id)).then((c) => setClientPhone(c?.phone || "")).catch(() => {});
+    }).catch((err) => { notifyLoadError(err); setLoading(false); });
   };
 
   useEffect(load, [id]);
@@ -61,7 +66,7 @@ export default function AdminRemodelProgress() {
       resetPending();
       load();
     } catch (err) {
-      notify(err.message || "Error al guardar");
+      notify(err.message || t("common.saveError"));
     } finally {
       setSaving(false);
     }
@@ -87,6 +92,8 @@ export default function AdminRemodelProgress() {
         </Link>
       </div>
 
+      <RemodelShareLinks projectId={id} projectName={project?.name} entries={entries} clientPhone={clientPhone} />
+
       <div className="admin-doc-grid">
         {ENTRY_TYPES.map(({ key, labelKey }) => {
           const entriesOfType = entries.filter((e) => e.entry_type === key);
@@ -103,7 +110,7 @@ export default function AdminRemodelProgress() {
                       <img src={entry.signed_url} alt="" />
                       {entry.note && <p className="m-0">{entry.note}</p>}
                       <span className="form-hint">
-                        {t("remodelProgress.addedAt")} {new Date(entry.created_at).toLocaleString()}
+                        {t("remodelProgress.addedAt")} {new Date(entry.created_at).toLocaleString(i18n.language)}
                       </span>
                       <button type="button" className="btn btn-danger btn-sm" onClick={() => handleDelete(entry.id)}>
                         {t("common.delete")}

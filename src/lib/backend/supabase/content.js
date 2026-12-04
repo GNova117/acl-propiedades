@@ -1,9 +1,11 @@
 // Backend con Supabase: métodos de «content» (30). Se juntan en supabaseBackend.js; `this` es el objeto completo, así que
 // un método puede llamar a los de otros módulos como siempre.
 import { supabase } from "../../supabaseClient";
-import { slugify } from "../../format";
 import { developmentSlug, resolveDevelopmentMedia, buildDevelopmentPayload } from "../../developments";
-import { isMissingTable, uploadFiles, discardUploads } from "./shared.js";
+import { fetchAll, isMissingColumn, isMissingTable, uploadFiles, discardUploads } from "./shared.js";
+import { testimonialFields, siteUpdateFields } from "../../backendRules";
+import { saveTestimonialWithFallback } from "../../testimonialMedia";
+import { blogFields, blogSlug, isLive, resolvePublication, saveBlogWithFallback } from "../../blogPosts";
 
 export const contentMethods = {
   async getTestimonials() {
@@ -13,25 +15,18 @@ export const contentMethods = {
   },
 
   async addTestimonial(data) {
-    const payload = {
-      name: data.name.trim(),
-      role: data.role?.trim() || null,
-      quote: data.quote.trim(),
-      rating: Number(data.rating) || 5,
-    };
-    const { data: inserted, error } = await supabase.from("testimonials").insert(payload).select().single();
+    const payload = testimonialFields(data);
+    if (data.photoFile) [payload.photo_url] = await uploadFiles("testimonial-photos", [data.photoFile], []);
+    const { data: inserted, error } = await saveTestimonialWithFallback(payload, (row) => supabase.from("testimonials").insert(row).select().single(), isMissingColumn);
     if (error) throw error;
     return inserted;
   },
 
   async updateTestimonial(id, data) {
-    const payload = {
-      name: data.name.trim(),
-      role: data.role?.trim() || null,
-      quote: data.quote.trim(),
-      rating: Number(data.rating) || 5,
-    };
-    const { data: updated, error } = await supabase.from("testimonials").update(payload).eq("id", id).select().single();
+    const payload = testimonialFields(data);
+    if (data.photoFile) [payload.photo_url] = await uploadFiles("testimonial-photos", [data.photoFile], []);
+    else if (data.removePhoto) payload.photo_url = null;
+    const { data: updated, error } = await saveTestimonialWithFallback(payload, (row) => supabase.from("testimonials").update(row).eq("id", id).select().single(), isMissingColumn);
     if (error) throw error;
     return updated;
   },
@@ -82,32 +77,31 @@ export const contentMethods = {
     query = publishedOnly ? query.eq("published", true).order("published_at", { ascending: false }) : query.order("created_at", { ascending: false });
     const { data, error } = await query;
     if (error) throw error;
-    return data || [];
+    // La base ya oculta lo programado (política de lectura, migración 0137); el filtro cubre también una base sin ese SQL.
+    return publishedOnly ? (data || []).filter((p) => isLive(p)) : data || [];
   },
 
   async getBlogPostBySlug(slug) {
     const { data, error } = await supabase.from("blog_posts").select("*").eq("slug", slug).eq("published", true).maybeSingle();
     if (error) throw error;
-    return data || null;
+    return data && isLive(data) ? data : null;
   },
 
   async addBlogPost(data) {
     const payload = {
-      title: data.title.trim(),
-      slug: slugify(data.title),
-      excerpt: data.excerpt?.trim() || null,
-      body: data.body.trim(),
-      published: Boolean(data.published),
-      published_at: data.published ? new Date().toISOString() : null,
+      ...blogFields(data),
+      slug: blogSlug(data.slug, data.title),
+      ...resolvePublication({ published: data.published, publishAt: data.publishAt }),
     };
     if (data.coverFile) {
       const [url] = await uploadFiles("blog-images", [data.coverFile], []);
       payload.cover_image = url;
     }
-    let { data: inserted, error } = await supabase.from("blog_posts").insert(payload).select().single();
+    const insert = (row) => supabase.from("blog_posts").insert(row).select().single();
+    let { data: inserted, error } = await saveBlogWithFallback(payload, insert, isMissingColumn);
     if (error?.code === "23505") {
       payload.slug = `${payload.slug}-${Math.random().toString(36).slice(2, 6)}`;
-      ({ data: inserted, error } = await supabase.from("blog_posts").insert(payload).select().single());
+      ({ data: inserted, error } = await saveBlogWithFallback(payload, insert, isMissingColumn));
     }
     if (error) throw error;
     return inserted;
@@ -115,21 +109,22 @@ export const contentMethods = {
 
   async updateBlogPost(id, data, existing) {
     const payload = {
-      title: data.title.trim(),
-      excerpt: data.excerpt?.trim() || null,
-      body: data.body.trim(),
-      published: Boolean(data.published),
+      ...blogFields(data),
       updated_at: new Date().toISOString(),
     };
-    if (data.published && !existing?.published_at) payload.published_at = new Date().toISOString();
+    // La dirección se puede editar; si ya es de otro artículo la base lo rechaza (23505).
+    if (data.slug !== undefined) payload.slug = blogSlug(data.slug, data.title);
+    const publication = resolvePublication({ published: data.published, publishAt: data.publishAt, currentPublishedAt: existing?.published_at });
+    payload.published = publication.published;
+    if (publication.published) payload.published_at = publication.published_at;
     if (data.coverFile) {
       const [url] = await uploadFiles("blog-images", [data.coverFile], []);
       payload.cover_image = url;
     } else if (data.removeCover) {
       payload.cover_image = null;
     }
-    const { data: updated, error } = await supabase.from("blog_posts").update(payload).eq("id", id).select().single();
-    if (error) throw error;
+    const { data: updated, error } = await saveBlogWithFallback(payload, (row) => supabase.from("blog_posts").update(row).eq("id", id).select().single(), isMissingColumn);
+    if (error) throw error.code === "23505" ? new Error("blog:slug_taken") : error;
     return updated;
   },
 
@@ -216,8 +211,7 @@ export const contentMethods = {
   async addSiteUpdate(data) {
     const { data: sessionData } = await supabase.auth.getSession();
     const payload = {
-      title: data.title.trim(),
-      body: data.body.trim(),
+      ...siteUpdateFields(data),
       created_by: sessionData?.session?.user?.email || null,
     };
     const { data: inserted, error } = await supabase.from("site_updates").insert(payload).select().single();
@@ -226,11 +220,7 @@ export const contentMethods = {
   },
 
   async updateSiteUpdate(id, data) {
-    const payload = {
-      title: data.title.trim(),
-      body: data.body.trim(),
-      updated_at: new Date().toISOString(),
-    };
+    const payload = { ...siteUpdateFields(data), updated_at: new Date().toISOString() };
     const { data: updated, error } = await supabase.from("site_updates").update(payload).eq("id", id).select().single();
     if (error) throw error;
     return updated;
@@ -260,6 +250,81 @@ export const contentMethods = {
     return true;
   },
 
+  // 428: correos y teléfonos bloqueados. Un mensaje nuevo de uno de ellos entra como «spam» (lo decide la base, migración 0141).
+  async getBlockedContacts() {
+    const { data, error } = await supabase.from("blocked_contacts").select("*").order("created_at", { ascending: false });
+    if (error) throw error;
+    return data || [];
+  },
+
+  async blockContact({ kind, value, reason = null }) {
+    const { data: sessionData } = await supabase.auth.getSession();
+    const row = { kind, value, reason: reason || null, created_by: sessionData?.session?.user?.email || null };
+    const { data, error } = await supabase.from("blocked_contacts").upsert(row, { onConflict: "kind,value", ignoreDuplicates: true }).select().maybeSingle();
+    if (error) throw error;
+    return data;
+  },
+
+  async unblockContact(id) {
+    const { error } = await supabase.from("blocked_contacts").delete().eq("id", id);
+    if (error) throw error;
+  },
+
+  // 473: textos editados de las plantillas de respuesta (los que no estén aquí siguen con el texto de siempre).
+  async getMessageTemplates() {
+    const { data, error } = await supabase.from("message_templates").select("*");
+    if (error) throw error;
+    return data || [];
+  },
+
+  async saveMessageTemplate(key, body) {
+    const { data: sessionData } = await supabase.auth.getSession();
+    const row = { key, body: String(body).trim(), updated_by: sessionData?.session?.user?.email || null, updated_at: new Date().toISOString() };
+    const { data, error } = await supabase.from("message_templates").upsert(row, { onConflict: "key" }).select().single();
+    if (error) throw error;
+    return data;
+  },
+
+  async deleteMessageTemplate(key) {
+    const { error } = await supabase.from("message_templates").delete().eq("key", key);
+    if (error) throw error;
+  },
+
+  // 453: ajustes públicos del sitio (site_settings). Lectura abierta; sin la tabla (migración 0145) o sin red devuelve null y el
+  // sitio se queda con sus valores de siempre.
+  async getSiteSetting(key) {
+    const { data, error } = await supabase.from("site_settings").select("value").eq("key", key).maybeSingle();
+    if (error) return null;
+    return data?.value ?? null;
+  },
+
+  async saveSiteSetting(key, value) {
+    const { data: sessionData } = await supabase.auth.getSession();
+    const updated_by = sessionData?.session?.user?.email || null;
+    const { error } = await supabase.from("site_settings").upsert({ key, value, updated_at: new Date().toISOString(), updated_by }, { onConflict: "key" });
+    if (error) throw error;
+  },
+
+  // 471: hasta cuándo leyó esta persona las Novedades (null si nunca).
+  async getSiteUpdatesSeen() {
+    const { data: sessionData } = await supabase.auth.getSession();
+    const email = sessionData?.session?.user?.email;
+    if (!email) return null;
+    const { data, error } = await supabase.from("site_updates_seen").select("seen_at").eq("email", email).maybeSingle();
+    if (error) throw error;
+    return data?.seen_at ?? null;
+  },
+
+  async markSiteUpdatesSeen() {
+    const { data: sessionData } = await supabase.auth.getSession();
+    const email = sessionData?.session?.user?.email;
+    if (!email) return null;
+    const seen_at = new Date().toISOString();
+    const { error } = await supabase.from("site_updates_seen").upsert({ email, seen_at }, { onConflict: "email" });
+    if (error) throw error;
+    return seen_at;
+  },
+
   // Solo el número (sin bajar los mensajes): lo usa el contador del menú.
   async countNewContactMessages() {
     const { count, error } = await supabase.from("contact_messages").select("id", { count: "exact", head: true }).eq("status", "nuevo");
@@ -280,9 +345,7 @@ export const contentMethods = {
   },
 
   async getContactMessages() {
-    const { data, error } = await supabase.from("contact_messages").select("*").order("created_at", { ascending: false });
-    if (error) throw error;
-    return data || [];
+    return fetchAll(() => supabase.from("contact_messages").select("*").order("created_at", { ascending: false }).order("id"));
   },
 
   async updateContactMessageStatus(id, status) {

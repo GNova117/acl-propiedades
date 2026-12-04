@@ -2,12 +2,16 @@
 // un método puede llamar a los de otros módulos como siempre.
 import { buildHomeData } from "../../homeData";
 import { ADVISORS, PROPERTIES, VENTAS_SEED, VISITS_SEED } from "../../seedData";
-import { numOrNull } from "../../format";
+import { propertyFields } from "../../backendRules";
 import { compressImageFile, compressImageFiles } from "../../imageCompression";
 import { getOrCreateVisitorId } from "../../visitorId";
 import { applyPriceChange } from "../../propertyBadges";
+import { archivePatch, restorePatch, trashPatch } from "../../propertyTrash";
+import { soldToArchive } from "../../soldArchive";
+import { countByZone } from "../../zoneCounts";
 import { computeSalesStats } from "../../trustStats";
 import { KEYS, readStore, writeStore, writeStoreOrThrowFriendly, uid, nextPropertyCode, filesToDataUrls, withAdvisors, matchesFilters, SORTERS } from "./shared.js";
+import { normalizePropertyCode } from "../../propertyUrl.js";
 
 export const propertiesMethods = {
   // Mismo contrato opcional de paginación que supabaseBackend: sin
@@ -26,8 +30,23 @@ export const propertiesMethods = {
     return buildHomeData(await this.getProperties({ activeOnly: true })).counts;
   },
 
+  // 401: cuántas propiedades ofrecidas hay por zona (mismo contrato que `public_zone_counts`).
+  async getZoneCounts() {
+    return countByZone(readStore(KEYS.properties, PROPERTIES));
+  },
+
   async getHomeData() {
     return buildHomeData(await this.getProperties({ activeOnly: true }));
+  },
+
+  async getMarketRows() {
+    const all = await this.getProperties({ activeOnly: true });
+    return all.map((p) => ({ id: p.id, zone: p.zone, type: p.type, status: p.status, active: p.active, operation_type: p.operation_type, price: p.price, area_m2: p.area_m2 }));
+  },
+
+  async getPropertyRefs() {
+    const all = await this.getProperties({});
+    return all.map((p) => ({ id: p.id, code: p.code, title: p.title, price: p.price, advisors: (p.advisors || []).map((a) => ({ id: a.id, name: a.name })) }));
   },
 
   async getPropertiesByIds(ids) {
@@ -72,7 +91,7 @@ export const propertiesMethods = {
   async getPropertyByCode(code) {
     const properties = readStore(KEYS.properties, PROPERTIES);
     const advisors = readStore(KEYS.advisors, ADVISORS);
-    const normalized = code.trim().toUpperCase();
+    const normalized = normalizePropertyCode(code);
     const found = properties.find((p) => p.code === normalized);
     return found ? withAdvisors(found, advisors) : null;
   },
@@ -88,45 +107,8 @@ export const propertiesMethods = {
     const record = {
       id: uid("prop"),
       code: nextPropertyCode(),
-      title: data.title,
-      type: data.type,
-      description: data.description,
-      price: Number(data.price),
-      area_m2: Number(data.area_m2),
-      bedrooms: data.bedrooms === "" ? null : Number(data.bedrooms),
-      bathrooms: data.bathrooms === "" ? null : Number(data.bathrooms),
-      parking: data.parking === "" ? null : Number(data.parking),
-      zone: data.zone,
-      address: data.address,
-      lat: Number(data.lat),
-      lng: Number(data.lng),
-      status: data.status || "disponible",
-      operation_type: data.operation_type || "compra",
-      active: data.active !== false,
-      images,
-      main_image: images[data.mainImageIndex ?? 0] || images[0] || "",
-      videos,
-      tour_360_images,
+      ...propertyFields(data, { images, videos, tour_360_images }, { isNew: true }),
       advisor_ids: data.advisor_ids || [],
-      colindancias: data.colindancias || null,
-      servicios: data.servicios || null,
-      acabados: data.acabados || null,
-      sistema_constructivo: data.sistema_constructivo || null,
-      techumbre: data.techumbre || null,
-      condicion_propiedad: data.condicion_propiedad || null,
-      estatus_construccion: data.estatus_construccion || null,
-      altura_libre: numOrNull(data.altura_libre),
-      anio_construccion: numOrNull(data.anio_construccion),
-      area_minima_divisible: numOrNull(data.area_minima_divisible),
-      area_oficina: numOrNull(data.area_oficina),
-      luz_natural_pct: numOrNull(data.luz_natural_pct),
-      sistema_contra_incendios: data.sistema_contra_incendios || null,
-      tipo_seguridad: data.tipo_seguridad || null,
-      andenes_carga: numOrNull(data.andenes_carga),
-      rampas_vehiculares: numOrNull(data.rampas_vehiculares),
-      mantenimiento_pct: numOrNull(data.mantenimiento_pct),
-      tipo_nave: data.tipo_nave || null,
-      amenities: data.amenities || [],
       created_at: new Date().toISOString(),
     };
     properties.push(record);
@@ -157,47 +139,10 @@ export const propertiesMethods = {
     const tour_360_images = [...(data.existingTour360Images || []), ...newTour360];
     const updated = {
       ...properties[idx],
-      title: data.title,
-      type: data.type,
-      description: data.description,
-      price: Number(data.price),
+      ...propertyFields(data, { images, videos, tour_360_images }),
       // Espejo del trigger set_price_drop de schema.sql.
       ...applyPriceChange(properties[idx], data.price),
-      area_m2: Number(data.area_m2),
-      bedrooms: data.bedrooms === "" ? null : Number(data.bedrooms),
-      bathrooms: data.bathrooms === "" ? null : Number(data.bathrooms),
-      parking: data.parking === "" ? null : Number(data.parking),
-      zone: data.zone,
-      address: data.address,
-      lat: Number(data.lat),
-      lng: Number(data.lng),
-      status: data.status,
-      operation_type: data.operation_type || "compra",
-      active: data.active,
-      images,
-      main_image: images[data.mainImageIndex ?? 0] || images[0] || "",
-      videos,
-      tour_360_images,
       advisor_ids: data.advisor_ids || [],
-      colindancias: data.colindancias || null,
-      servicios: data.servicios || null,
-      acabados: data.acabados || null,
-      sistema_constructivo: data.sistema_constructivo || null,
-      techumbre: data.techumbre || null,
-      condicion_propiedad: data.condicion_propiedad || null,
-      estatus_construccion: data.estatus_construccion || null,
-      altura_libre: numOrNull(data.altura_libre),
-      anio_construccion: numOrNull(data.anio_construccion),
-      area_minima_divisible: numOrNull(data.area_minima_divisible),
-      area_oficina: numOrNull(data.area_oficina),
-      luz_natural_pct: numOrNull(data.luz_natural_pct),
-      sistema_contra_incendios: data.sistema_contra_incendios || null,
-      tipo_seguridad: data.tipo_seguridad || null,
-      andenes_carga: numOrNull(data.andenes_carga),
-      rampas_vehiculares: numOrNull(data.rampas_vehiculares),
-      mantenimiento_pct: numOrNull(data.mantenimiento_pct),
-      tipo_nave: data.tipo_nave || null,
-      amenities: data.amenities || [],
       updated_at: new Date().toISOString(),
     };
     // Modo demo del "Historial" del admin: en Supabase esto lo hace un
@@ -265,6 +210,70 @@ export const propertiesMethods = {
     writeStore(KEYS.propertyBudgets, readStore(KEYS.propertyBudgets, []).filter((b) => b.property_id !== id));
     writeStore(KEYS.visits, readStore(KEYS.visits, VISITS_SEED).filter((v) => v.property_id !== id));
     writeStore(KEYS.reportLinks, readStore(KEYS.reportLinks, []).filter((l) => l.property_id !== id));
+    writeStore(KEYS.propertyOwners, readStore(KEYS.propertyOwners, []).filter((o) => o.property_id !== id));
+    writeStore(KEYS.openHouses, readStore(KEYS.openHouses, []).filter((o) => o.property_id !== id));
+  },
+
+  // ── 454 papelera · 412 archivo · 455 destacar a mano (mismas reglas que en Supabase) ──
+  async trashProperty(id) {
+    return this._patchProperty(id, trashPatch());
+  },
+  async restoreProperty(id) {
+    return this._patchProperty(id, restorePatch());
+  },
+  async archiveProperty(id) {
+    return this._patchProperty(id, archivePatch());
+  },
+  async setPropertyFeatured(id, featured) {
+    return this._patchProperty(id, { featured_at: featured ? new Date().toISOString() : null });
+  },
+  // «No avisar» esta baja de precio a quienes pidieron alerta: solo se les avisará si el precio baja más (migración 0144).
+  // Sin el SQL el error se muestra: la baja ya está guardada, solo no se pudo silenciar.
+  async mutePriceAlerts(id, price) {
+    return this._patchProperty(id, { price_alert_muted_price: Number(price) });
+  },
+  async _patchProperty(id, patch) {
+    const properties = readStore(KEYS.properties, PROPERTIES);
+    const idx = properties.findIndex((p) => p.id === id);
+    if (idx === -1) throw new Error("Propiedad no encontrada");
+    properties[idx] = { ...properties[idx], ...patch, updated_at: new Date().toISOString() };
+    writeStore(KEYS.properties, properties);
+    return properties[idx];
+  },
+
+  // 426: el cliente vendedor ligado a la propiedad (o null).
+  async getPropertyOwner(propertyId) {
+    const link = readStore(KEYS.propertyOwners, []).find((o) => o.property_id === propertyId);
+    if (!link) return null;
+    const client = readStore(KEYS.clients, []).find((c) => c.id === link.client_id);
+    return client ? { id: client.id, name: client.name, phone: client.phone || null, email: client.email || null } : null;
+  },
+  async setPropertyOwner(propertyId, clientId) {
+    const rest = readStore(KEYS.propertyOwners, []).filter((o) => o.property_id !== propertyId);
+    writeStore(KEYS.propertyOwners, clientId ? [...rest, { property_id: propertyId, client_id: clientId, updated_at: new Date().toISOString() }] : rest);
+    return clientId || null;
+  },
+
+  // 412: regla de archivo automático de vendidas (apagada por omisión). En el modo demo no hay corrida diaria: se aplica al abrir el panel.
+  async getArchiveRule() {
+    return readStore(KEYS.archiveRule, { enabled: false, days: 180 });
+  },
+  async saveArchiveRule({ enabled, days }) {
+    writeStore(KEYS.archiveRule, { enabled: Boolean(enabled), days: Number(days) });
+  },
+  // Lo que en Supabase hace la corrida diaria (pg_cron): archiva las vendidas vencidas si la regla está encendida.
+  async archiveDueProperties() {
+    const rule = readStore(KEYS.archiveRule, { enabled: false, days: 180 });
+    if (!rule.enabled) return 0;
+    const properties = readStore(KEYS.properties, PROPERTIES);
+    const due = new Set(soldToArchive(properties, readStore(KEYS.ventas, VENTAS_SEED), rule.days).map((p) => p.id));
+    if (due.size === 0) return 0;
+    const patch = archivePatch();
+    writeStore(KEYS.properties, properties.map((p) => (due.has(p.id) ? { ...p, ...patch } : p)));
+    return due.size;
+  },
+  async countSoldToArchive(days) {
+    return soldToArchive(readStore(KEYS.properties, PROPERTIES), readStore(KEYS.ventas, VENTAS_SEED), Number(days)).length;
   },
 
   async _prepareLocalChecklist(checklist) {

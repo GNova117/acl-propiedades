@@ -13,6 +13,7 @@
 // "hoy hay N propiedades que coinciden"); las pruebas comparan ambas.
 
 import { escapeHtml, renderEmail } from "../_shared/emailLayout.js";
+import { isCronAuthorized } from "../_shared/cronAuth.js";
 
 const GRAPH_VERSION = "v25.0";
 const DEFAULT_SITE_URL = "https://acl-propiedades.com";
@@ -21,7 +22,7 @@ const MAX_ALERTS_PER_RUN = 200;
 
 export type Alert = {
   id: string;
-  kind: "search" | "price";
+  kind: "search" | "price" | "available";
   name: string;
   phone: string | null;
   email: string | null;
@@ -42,6 +43,7 @@ export type Property = {
   operation_type?: string | null;
   tipo_nave?: string | null;
   price: number;
+  price_alert_muted_price?: number | null; // «no avisar» esta baja: solo se avisa si baja de aquí
   area_m2?: number | null;
   bedrooms?: number | null;
   bathrooms?: number | null;
@@ -53,6 +55,9 @@ export type Property = {
 };
 
 export type Delivery = { alert_id: string; property_id: string; kind: string; price: number | null };
+
+// «compra» era el nombre de la venta (auditoría 481): las alertas guardadas antes del cambio todavía pueden traerlo.
+const normalizeOperation = (v: unknown): unknown => (v === "compra" ? "venta" : v);
 
 const num = (v: unknown): number | null => {
   if (v === "" || v == null) return null;
@@ -66,7 +71,7 @@ export const isAvailable = (p: Property): boolean => p.active !== false && (p.st
 export function matchesCriteria(p: Property, raw: Record<string, unknown> | null): boolean {
   const c = raw || {};
   const eq = (want: unknown, have: unknown) => !want || String(want) === String(have ?? "");
-  if (!eq(c.type, p.type) || !eq(c.operation_type, p.operation_type) || !eq(c.tipo_nave, p.tipo_nave) || !eq(c.zone, p.zone)) return false;
+  if (!eq(c.type, p.type) || !eq(normalizeOperation(c.operation_type), normalizeOperation(p.operation_type)) || !eq(c.tipo_nave, p.tipo_nave) || !eq(c.zone, p.zone)) return false;
   const price = Number(p.price) || 0;
   const minPrice = num(c.min_price);
   const maxPrice = num(c.max_price);
@@ -104,7 +109,7 @@ const oneLine = (s: string) => s.replace(/\s+/g, " ").trim();
 
 export type Notification = {
   alert: Alert;
-  kind: "search" | "price";
+  kind: "search" | "price" | "available";
   propertyIds: string[]; // todo lo que se marca como avisado
   prices: Record<string, number>; // precio avisado por propiedad (para 'price')
   aviso: string;
@@ -139,12 +144,30 @@ export function planNotifications({
       const baseline = Math.min(Number(alert.price_at_subscribe ?? Infinity), ...previous);
       const price = Number(p.price);
       if (!(price < baseline)) continue;
+      // El asesor marcó «no avisar» al bajar el precio: solo se avisa una baja posterior a esa.
+      if (p.price_alert_muted_price != null && price >= Number(p.price_alert_muted_price)) continue;
       out.push({
         alert,
         kind: "price",
         propertyIds: [p.id],
         prices: { [p.id]: price },
         aviso: oneLine(`la propiedad ${p.title} bajó de precio: ahora ${money(price)} (antes ${money(baseline)}).`),
+        link: `${siteUrl}/propiedades/${p.id}`,
+      });
+      continue;
+    }
+
+    // «Avísame si se libera» (387): la propiedad que estaba apartada vuelve a estar disponible (la lista solo trae disponibles). Un
+    // solo aviso por alerta.
+    if (alert.kind === "available") {
+      const p = alert.property_id ? byId.get(alert.property_id) : undefined;
+      if (!p || !isAvailable(p) || sent.has(`${alert.id}|${p.id}|available`)) continue;
+      out.push({
+        alert,
+        kind: "available",
+        propertyIds: [p.id],
+        prices: {},
+        aviso: oneLine(`la propiedad ${p.title} ya está disponible otra vez (${money(Number(p.price))}).`),
         link: `${siteUrl}/propiedades/${p.id}`,
       });
       continue;
@@ -201,7 +224,8 @@ export function buildPayload(n: Notification, siteUrl = DEFAULT_SITE_URL) {
 export function buildEmailContent(n: Notification, siteUrl = DEFAULT_SITE_URL): { subject: string; html: string } {
   const first = n.alert.name.trim().split(/\s+/)[0] || n.alert.name;
   const unsubUrl = `${siteUrl}/alertas/baja/${n.alert.unsubscribe_token}`;
-  const subject = n.kind === "price" ? "Bajó de precio una propiedad que te interesó" : "Hay novedades en tu búsqueda de propiedades";
+  const subject =
+    n.kind === "price" ? "Bajó de precio una propiedad que te interesó" : n.kind === "available" ? "Se liberó una propiedad que te interesó" : "Hay novedades en tu búsqueda de propiedades";
   const html = renderEmail({
     preheader: subject,
     heading: subject,
@@ -228,8 +252,7 @@ async function sendEmail(to: string, subject: string, html: string) {
 }
 
 async function handler(req: Request): Promise<Response> {
-  const cronSecret = Deno.env.get("CRON_SECRET");
-  if (!cronSecret || req.headers.get("x-cron-secret") !== cronSecret) {
+  if (!(await isCronAuthorized(req, "alertas-propiedades"))) {
     return new Response("unauthorized", { status: 401 });
   }
   if (isQuietHour()) {

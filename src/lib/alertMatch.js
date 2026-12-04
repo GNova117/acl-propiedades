@@ -5,6 +5,8 @@
 // módulo porque corre aparte, en Deno —; hay una prueba que comprueba que ambas
 // dan el mismo resultado.
 
+import { normalizeOperation } from "./operationType";
+
 const num = (v) => {
   if (v === "" || v == null) return null;
   const n = Number(v);
@@ -17,7 +19,7 @@ export function filtersToCriteria(filters, { fixedType } = {}) {
   const c = {};
   const type = fixedType || filters.type;
   if (type) c.type = type;
-  if (filters.operationType) c.operation_type = filters.operationType;
+  if (filters.operationType) c.operation_type = normalizeOperation(filters.operationType);
   if (filters.tipoNave) c.tipo_nave = filters.tipoNave;
   if (filters.zone) c.zone = filters.zone;
   for (const [key, field] of [
@@ -48,7 +50,7 @@ export function buildSimilarCriteria(property) {
   const c = {};
   if (!property) return c;
   if (property.type) c.type = property.type;
-  if (property.operation_type) c.operation_type = property.operation_type;
+  if (property.operation_type) c.operation_type = normalizeOperation(property.operation_type);
   if (property.zone) c.zone = property.zone;
   const price = Number(property.price) || 0;
   if (price > 0) {
@@ -63,7 +65,7 @@ export function buildSimilarCriteria(property) {
 export function matchesCriteria(p, raw) {
   const c = raw || {};
   const eq = (want, have) => !want || String(want) === String(have ?? "");
-  if (!eq(c.type, p.type) || !eq(c.operation_type, p.operation_type) || !eq(c.tipo_nave, p.tipo_nave) || !eq(c.zone, p.zone)) return false;
+  if (!eq(c.type, p.type) || !eq(normalizeOperation(c.operation_type), normalizeOperation(p.operation_type)) || !eq(c.tipo_nave, p.tipo_nave) || !eq(c.zone, p.zone)) return false;
   const price = Number(p.price) || 0;
   const minPrice = num(c.min_price);
   const maxPrice = num(c.max_price);
@@ -92,7 +94,7 @@ export function describeCriteria(criteria, { money }) {
   const c = criteria || {};
   const parts = [];
   if (c.type) parts.push({ key: "type", value: c.type });
-  if (c.operation_type) parts.push({ key: "operation", value: c.operation_type });
+  if (c.operation_type) parts.push({ key: "operation", value: normalizeOperation(c.operation_type) });
   if (c.tipo_nave) parts.push({ key: "tipoNave", value: c.tipo_nave });
   if (c.zone) parts.push({ key: "zone", value: c.zone });
   if (c.min_price || c.max_price) {

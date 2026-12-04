@@ -59,7 +59,7 @@ test.describe("Mi día: propiedades nuevas, ruta de hoy y apartados", () => {
         code: "ACL-9001",
         title: "Casa Nueva QA",
         type: "casa",
-        operation_type: "compra",
+        operation_type: "venta",
         status: "disponible",
         active: true,
         price: 1500000,
@@ -240,7 +240,7 @@ test.describe("Propiedades: ofertas, apartado, duplicar, lote y ficha completa",
 
     // Una propiedad vacía sale incompleta y dice qué le falta.
     await poner(page, "acl_local_properties", [
-      { id: "vacia", code: "ACL-0", title: "Ficha Vacía QA", type: "casa", operation_type: "compra", status: "disponible", active: true, price: 1000000, area_m2: 100, zone: "Torreón", images: [], created_at: ahora() },
+      { id: "vacia", code: "ACL-0", title: "Ficha Vacía QA", type: "casa", operation_type: "venta", status: "disponible", active: true, price: 1000000, area_m2: 100, zone: "Torreón", images: [], created_at: ahora() },
     ]);
     await go("/admin/propiedades");
     const fila = filaProp(page, "Ficha Vacía QA");

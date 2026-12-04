@@ -1,0 +1,43 @@
+.price-history {
+  margin-bottom: 1.25rem;
+  padding: 1rem 1.25rem;
+}
+
+.price-history h2 {
+  margin: 0 0 0.35rem;
+  font-size: 1.1rem;
+}
+
+.price-history__summary {
+  margin: 0 0 0.75rem;
+  color: var(--color-text-muted);
+}
+
+.price-history__chart {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 260px;
+}
+
+.price-history__grid {
+  stroke: var(--color-border);
+  stroke-width: 1;
+}
+
+.price-history__axis {
+  fill: var(--color-text-muted);
+  font-size: 11px;
+}
+
+.price-history__line {
+  stroke: var(--color-primary);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+
+.price-history__dot {
+  fill: var(--color-bg);
+  stroke: var(--color-primary);
+  stroke-width: 2;
+}

@@ -12,9 +12,11 @@ import AdminPortalLinkPanel from "../../components/portal/AdminPortalLinkPanel";
 import AdminPortalDocumentReview from "../../components/portal/AdminPortalDocumentReview";
 import AdminPortalTramitePanel from "../../components/portal/AdminPortalTramitePanel";
 import { requestedDocsFor } from "../../lib/clientPortal";
+import { documentAgeDays, documentFreshness, documentsToRenew } from "../../lib/documentFreshness";
 import "./admin.css";
 import LoadingState from "../../components/LoadingState";
 import { confirmDialog } from "../../lib/toast";
+import { notifyLoadError } from "../../lib/loadError";
 
 // Tope de Supabase Storage para el bucket client-documents: arriba de esto
 // el servidor rechaza la subida, así que se avisa antes de intentarla (un
@@ -23,7 +25,7 @@ const MAX_PDF_MB = 50;
 
 export default function AdminClientDocuments() {
   const { id } = useParams();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [client, setClient] = useState(null);
   const [documents, setDocuments] = useState([]);
   const [linkedClient, setLinkedClient] = useState(null);
@@ -47,7 +49,7 @@ export default function AdminClientDocuments() {
       setClient(clientData);
       setDocuments(docs);
       setLoading(false);
-    });
+    }).catch((err) => { notifyLoadError(err); setLoading(false); });
   };
 
   useEffect(load, [id]);
@@ -59,7 +61,7 @@ export default function AdminClientDocuments() {
   // El cliente vinculado (expediente conjunto) solo se usa para
   // preseleccionarlo al armar el expediente para avalúos.
   useEffect(() => {
-    db.getClientLink(id).then((link) => setLinkedClient(link?.other_client || null));
+    db.getClientLink(id).then((link) => setLinkedClient(link?.other_client || null)).catch(notifyLoadError);
   }, [id]);
 
   const handleAccept = async ({ blob, qualityMetrics }) => {
@@ -143,6 +145,9 @@ export default function AdminClientDocuments() {
   const baseDocTypes = docTypesForClientType(client?.type);
   const gridDocTypes = [...baseDocTypes, ...[...new Set(documents.map((d) => d.doc_type))].filter((d) => !baseDocTypes.includes(d))];
 
+  // 438: comprobantes y constancias con más de 3 meses (o a punto) que conviene volver a pedir.
+  const toRenew = documentsToRenew(documents);
+
   if (loading) return <LoadingState />;
 
   return (
@@ -164,6 +169,20 @@ export default function AdminClientDocuments() {
 
       <AdminPortalLinkPanel clientId={id} requestedDocs={client ? requestedDocsFor(tramite, client.type) : []} />
       {client && <AdminPortalTramitePanel key={client.id} client={client} documents={documents} onSaved={setTramite} />}
+
+      {toRenew.length > 0 && (
+        <div className="card docs-renew" role="status" data-testid="docs-renew">
+          <strong>{t("documentFreshness.title", { count: toRenew.length })}</strong>
+          <ul className="docs-renew__list">
+            {toRenew.map((x) => (
+              <li key={x.docType} className={`doc-fresh doc-fresh--${x.state}`}>
+                {t(`documentCapture.docTypes.${x.docType}`)} — {t(`documentFreshness.${x.state}`, { days: x.ageDays })}
+              </li>
+            ))}
+          </ul>
+          <p className="form-hint mb-0">{t("documentFreshness.hint")}</p>
+        </div>
+      )}
 
       <div className="form-row" style={{ maxWidth: 480, marginBottom: "1.25rem" }}>
         <div className="form-field">
@@ -211,13 +230,18 @@ export default function AdminClientDocuments() {
                         </button>
                       )}
                       <span className="form-hint">
-                        {t("documentCapture.capturedAt")} {new Date(doc.captured_at).toLocaleString()}
+                        {t("documentCapture.capturedAt")} {new Date(doc.captured_at).toLocaleString(i18n.language)}
                       </span>
+                      {(documentFreshness(doc) === "stale" || documentFreshness(doc) === "soon") && !docsOfType.some((o) => o !== doc && new Date(o.captured_at) > new Date(doc.captured_at)) && (
+                        <span className={`doc-fresh doc-fresh--${documentFreshness(doc)}`} data-testid="doc-fresh">
+                          {t(`documentFreshness.${documentFreshness(doc)}`, { days: documentAgeDays(doc) })}
+                        </span>
+                      )}
                       {doc.source === "client_portal" && (
                         <AdminPortalDocumentReview doc={doc} clientId={id} onChanged={load} />
                       )}
                       {downloadErrorId === doc.id && (
-                        <p className="form-error">
+                        <p className="form-error" role="alert">
                           {t("documentCapture.downloadError")} ({downloadErrorDetail})
                         </p>
                       )}
@@ -240,7 +264,7 @@ export default function AdminClientDocuments() {
                 </div>
               )}
 
-              {uploadErrorType === docType && <p className="form-error">{uploadErrorDetail}</p>}
+              {uploadErrorType === docType && <p className="form-error" role="alert">{uploadErrorDetail}</p>}
 
               <div className="admin-doc-card__actions">
                 <button type="button" className="btn btn-primary btn-sm" onClick={() => setCapturingType(docType)}>

@@ -1,17 +1,38 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { suggestPricePerM2 } from "../../lib/zonePriceSuggestion";
 import { useTranslation } from "react-i18next";
 import { db } from "../../lib/dataStore";
 import { formatMXN, propertyTypeLabel } from "../../lib/format";
 import { applyPropertyTypeLabels } from "../../lib/propertyTypeLabels";
 import InlineRename from "../../components/InlineRename";
-import { LAGUNA_CITIES, cityOfZone } from "../../lib/zones";
+import EnglishLabelField from "../../components/EnglishLabelField";
+import { cityOfZone } from "../../lib/zones";
+import { useLandingCities } from "../../lib/useLandingCities";
 import "./admin.css";
 import { confirmDialog, notify } from "../../lib/toast";
+import { notifyLoadError } from "../../lib/loadError";
+import { STALE_PRICE_MONTHS, isPriceStale, priceAgeMonths } from "../../lib/testimonialMedia";
 
 const normalize = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
-export default function AdminZones() {
+// 443: «Según N ventas en esta zona: $X/m²» con botón para usarlo (no se guarda hasta pulsar Guardar).
+function SuggestionHint({ zoneName, kind, properties, current, onUse }) {
   const { t } = useTranslation();
+  const suggestion = useMemo(() => suggestPricePerM2(properties, zoneName, kind), [properties, zoneName, kind]);
+  if (!suggestion || Number(current) === suggestion.value) return null;
+  return (
+    <span className="form-hint">
+      {t("zones.suggestion", { count: suggestion.count, value: formatMXN(suggestion.value) })}{" "}
+      <button type="button" className="btn btn-link btn-sm" onClick={() => onUse(suggestion.value)}>
+        {t("zones.useSuggestion")}
+      </button>
+    </span>
+  );
+}
+
+export default function AdminZones() {
+  const { t, i18n } = useTranslation();
+  const { cities } = useLandingCities(); // 506
   const [zones, setZones] = useState([]);
   const [properties, setProperties] = useState([]);
   const [propertyTypes, setPropertyTypes] = useState([]);
@@ -47,12 +68,13 @@ export default function AdminZones() {
           Object.fromEntries(zoneData.map((z) => [z.id, { built: z.price_per_m2, land: z.land_price_per_m2 ?? 0 }]))
         );
       }
-    );
+    ).catch(notifyLoadError);
   };
 
   useEffect(load, []);
 
-  const availableCities = LAGUNA_CITIES.filter((city) => zones.some((z) => cityOfZone(z.name) === city));
+  const availableCities = cities.filter((city) => zones.some((z) => cityOfZone(z.name) === city));
+  const staleCount = zones.filter((z) => isPriceStale(z.updated_at)).length; // 444: precios con más de 6 meses sin tocar
   const visibleZones = zones.filter((z) => {
     if (cityFilter && cityOfZone(z.name) !== cityFilter) return false;
     if (zoneSearch.trim() && !normalize(z.name).includes(normalize(zoneSearch.trim()))) return false;
@@ -86,12 +108,22 @@ export default function AdminZones() {
   const handleRenameZone = async (zone, name) => {
     const inUse = propertyCountByZone(zone.name);
     if (inUse > 0 && !await confirmDialog(t("zones.renameConfirm", { count: inUse, name }))) return;
-    await db.renameZone(zone.id, name);
+    const result = await db.renameZone(zone.id, name);
+    const moved = result?.moved;
+    // 504: se dice cuántas alertas y prospectos acompañaron el cambio (sin conteo si la base aún no tiene la 0148).
+    if (moved && (moved.alerts > 0 || moved.prospects > 0)) notify(t("zones.renamedMoved", { alerts: moved.alerts, prospects: moved.prospects }));
     load();
   };
 
   const handleRenameType = async (type, label) => {
     await db.renamePropertyType(type.id, label);
+    load();
+  };
+
+  // 172: nombre en inglés de la amenidad (para el sitio en inglés).
+  const handleAmenityLabelEn = async (amenity, labelEn) => {
+    await db.setAmenityLabelEn(amenity.id, labelEn);
+    notify(t("englishLabel.saved"));
     load();
   };
 
@@ -217,6 +249,11 @@ export default function AdminZones() {
         <h1>{t("admin.zones")}</h1>
       </div>
       <p className="form-hint mt-n2 mb-5">{t("zones.pricesDisclaimer")}</p>
+      {staleCount > 0 && (
+        <p className="zone-stale-notice" role="status" data-testid="zone-stale-notice">
+          {t(staleCount === 1 ? "zones.staleNotice_one" : "zones.staleNotice_other", { count: staleCount, months: STALE_PRICE_MONTHS })}
+        </p>
+      )}
 
       <form data-write-only className="card admin-form" onSubmit={handleAdd} style={{ maxWidth: 480, marginBottom: "1.5rem" }}>
         <h2 className="profiling-section-title">{t("admin.newZone")}</h2>
@@ -293,6 +330,12 @@ export default function AdminZones() {
               <InlineRename value={zone.name} label={t("zones.name")} onSave={(name) => handleRenameZone(zone, name)} />
               <p className="form-hint">{t("zones.builtPricePerM2")}: {formatMXN(zone.price_per_m2)}</p>
               <p className="form-hint">{t("zones.landPricePerM2")}: {formatMXN(zone.land_price_per_m2 ?? 0)}</p>
+              {zone.updated_at && (
+                <p className={`form-hint${isPriceStale(zone.updated_at) ? " zone-price-stale" : ""}`} data-testid="zone-price-date">
+                  {t("zones.priceUpdated", { date: new Date(zone.updated_at).toLocaleDateString(i18n.language === "en" ? "en-US" : "es-MX", { day: "numeric", month: "short", year: "numeric" }) })}
+                  {isPriceStale(zone.updated_at) && ` · ${t("zones.priceStale", { months: priceAgeMonths(zone.updated_at) })}`}
+                </p>
+              )}
               <p className="form-hint">{t(inUse === 1 ? "zones.inUse_one" : "zones.inUse_other", { count: inUse })}</p>
               <div className="form-field">
                 <label htmlFor={`zone-built-${zone.id}`}>{t("zones.builtPricePerM2")}</label>
@@ -303,6 +346,7 @@ export default function AdminZones() {
                   value={drafts[zone.id]?.built ?? ""}
                   onChange={(e) => setDrafts((prev) => ({ ...prev, [zone.id]: { ...prev[zone.id], built: e.target.value } }))}
                 />
+                <SuggestionHint zoneName={zone.name} kind="built" properties={properties} current={drafts[zone.id]?.built} onUse={(value) => setDrafts((prev) => ({ ...prev, [zone.id]: { ...prev[zone.id], built: value } }))} />
               </div>
               <div className="form-field">
                 <label htmlFor={`zone-land-${zone.id}`}>{t("zones.landPricePerM2")}</label>
@@ -313,6 +357,7 @@ export default function AdminZones() {
                   value={drafts[zone.id]?.land ?? ""}
                   onChange={(e) => setDrafts((prev) => ({ ...prev, [zone.id]: { ...prev[zone.id], land: e.target.value } }))}
                 />
+                <SuggestionHint zoneName={zone.name} kind="land" properties={properties} current={drafts[zone.id]?.land} onUse={(value) => setDrafts((prev) => ({ ...prev, [zone.id]: { ...prev[zone.id], land: value } }))} />
               </div>
               <div className="admin-zone-card__row">
                 <button type="button" className="btn btn-primary btn-sm" onClick={() => handleSave(zone)} disabled={savingId === zone.id}>
@@ -426,6 +471,7 @@ export default function AdminZones() {
           return (
             <div key={amenity.id} className="card admin-zone-card">
               <InlineRename value={amenity.label} label={t("properties.amenities")} onSave={(label) => handleRenameAmenity(amenity, label)} />
+              <EnglishLabelField value={amenity.label_en} onSave={(labelEn) => handleAmenityLabelEn(amenity, labelEn)} />
               <p className="form-hint">{t(inUse === 1 ? "propertyTypesModule.inUse_one" : "propertyTypesModule.inUse_other", { count: inUse })}</p>
               <button
                 type="button"

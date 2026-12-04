@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { criteriaSummary, hasCriteria, matchingProperties, matchingProspects } from "./prospectMatch";
 
-const house = (over = {}) => ({ id: "h1", type: "casa", operation_type: "compra", zone: "Lerdo", price: 1500000, bedrooms: 3, status: "disponible", active: true, created_at: "2026-10-01", ...over });
+const house = (over = {}) => ({ id: "h1", type: "casa", operation_type: "venta", zone: "Lerdo", price: 1500000, bedrooms: 3, status: "disponible", active: true, created_at: "2026-10-01", ...over });
 const prospect = (over = {}) => ({ id: "p1", name: "Ana", stage: "interesado", search_criteria: { type: "casa", zone: "Lerdo", max_price: 1800000 }, ...over });
 
 describe("hasCriteria", () => {
@@ -12,6 +12,27 @@ describe("hasCriteria", () => {
   });
   it("es verdadero con al menos un criterio", () => {
     expect(hasCriteria(prospect())).toBe(true);
+  });
+});
+
+describe("varias zonas de interés (413)", () => {
+  it("hasCriteria cuenta las zonas de interés, aunque no haya «qué busca»", () => {
+    expect(hasCriteria(prospect({ search_criteria: null, interest_zones: ["Lerdo"] }))).toBe(true);
+    expect(hasCriteria(prospect({ search_criteria: null, interest_zones: [] }))).toBe(false);
+  });
+  it("una propiedad coincide si está en la zona de «qué busca» o en cualquiera de las otras", () => {
+    const list = [house({ id: "lerdo" }), house({ id: "gp", zone: "Gómez Palacio" }), house({ id: "torreon", zone: "Torreón" })];
+    const p = prospect({ interest_zones: ["Gómez Palacio"] });
+    expect(matchingProperties(p, list).map((x) => x.id).sort()).toEqual(["gp", "lerdo"]);
+  });
+  it("las otras zonas siguen respetando tipo y presupuesto", () => {
+    const list = [house({ id: "gp-caro", zone: "Gómez Palacio", price: 3000000 }), house({ id: "gp-ok", zone: "Gómez Palacio" })];
+    expect(matchingProperties(prospect({ interest_zones: ["Gómez Palacio"] }), list).map((x) => x.id)).toEqual(["gp-ok"]);
+  });
+  it("matchingProspects incluye al prospecto cuya zona extra es la de la propiedad", () => {
+    const withExtra = prospect({ id: "x", interest_zones: ["Gómez Palacio"] });
+    const without = prospect({ id: "y" });
+    expect(matchingProspects(house({ zone: "Gómez Palacio" }), [withExtra, without]).map((p) => p.id)).toEqual(["x"]);
   });
 });
 
@@ -45,7 +66,7 @@ describe("matchingProperties", () => {
     const p = prospect({ search_criteria: { operation_type: "renta", min_bedrooms: 3, min_price: 5000, max_price: 12000 } });
     const list = [
       house({ id: "ok", operation_type: "renta", price: 9000, bedrooms: 3 }),
-      house({ id: "compra", operation_type: "compra", price: 9000 }),
+      house({ id: "venta", operation_type: "venta", price: 9000 }),
       house({ id: "chica", operation_type: "renta", price: 9000, bedrooms: 2 }),
       house({ id: "cara", operation_type: "renta", price: 15000 }),
       house({ id: "barata", operation_type: "renta", price: 3000 }),

@@ -1,7 +1,7 @@
 .panorama-modal {
   position: fixed;
   inset: 0;
-  z-index: 2000;
+  z-index: var(--z-dialog);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -45,6 +45,7 @@
 }
 
 .panorama-modal__canvas {
+  position: relative;
   width: 100%;
   height: min(60vh, 520px);
   border-radius: 8px;
@@ -85,4 +86,48 @@
 
 .panorama-modal__thumb--active {
   border-color: var(--color-primary);
+}
+
+.panorama-modal__gl {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none; /* el arrastre y el pellizco son del visor, no de la página */
+  outline-offset: -3px;
+}
+
+.panorama-modal__status {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 1rem;
+  text-align: center;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+}
+
+.panorama-modal__fallback {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  overflow: auto;
+  color: #fff;
+  background: #000;
+  cursor: auto;
+}
+
+.panorama-modal__fallback p {
+  margin: 0;
+}
+
+.panorama-modal__fallback img {
+  width: 100%;
+  height: auto;
 }
