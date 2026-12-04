@@ -465,6 +465,7 @@
   "subtitle": "Todo lo que llega al sitio: formulario de contacto, solicitudes de visita, WhatsApp, alertas, estimaciones y comparador. Filtra por canal para separarlo.",
   "channels": {
    "contacto": "Formulario de contacto",
+   "asesor": "Página de un asesor",
    "visita": "Visita agendada",
    "visita_solicitud": "Solicitud de visita",
    "visita_cambio": "Cambio de visita",
@@ -476,6 +477,7 @@
    "guia": "Guía del comprador"
   },
   "via_alerta": "Pidió avisos por WhatsApp",
+  "via_asesor": "Página de un asesor",
   "via_comparador": "Desde el comparador de créditos",
   "via_whatsapp": "Desde WhatsApp",
   "via_simulador": "Desde el simulador de crédito",
@@ -1044,6 +1046,7 @@
   "analyticsPageViews": "Vistas de página",
   "analyticsNotConfigured": "Google Analytics todavía no está conectado con el panel.",
   "myVentasTitle": "Mis ventas",
+  "myVentasMore": "Ver mis ventas y comisiones",
   "myVentasCount": "Vendidas en {{year}}",
   "myVentasVolume": "Volumen vendido",
   "myVentasEmpty": "Aún no tienes ventas registradas.",
@@ -1623,6 +1626,14 @@
   "monthlyPayment": "Cuota / retención mensual estimada"
  },
  "prospects": {
+  "split": {
+   "on": "Vista dividida",
+   "off": "Ver tablero",
+   "list": "Lista de prospectos",
+   "noResults": "No hay prospectos con estos filtros.",
+   "empty": "Elige un prospecto de la lista para ver su ficha.",
+   "openFull": "Abrir la ficha completa para editarla"
+  },
   "followupSet": "Se programó el siguiente seguimiento para el {{date}}.",
   "bulk": {
    "label": "Acciones en lote",
@@ -3468,6 +3479,50 @@
  "live": {
   "newMessage": "Llegó un mensaje nuevo {{name}}",
   "newProspect": "Nuevo prospecto {{name}}"
+ },
+ "advisorPage": {
+  "defaultRole": "Asesor inmobiliario",
+  "seoDescription": "Conoce a {{name}}, asesor de ACL Propiedades: sus propiedades disponibles y cómo contactarle.",
+  "viewProfile": "Ver perfil",
+  "whatsapp": "WhatsApp",
+  "call": "Llamar",
+  "email": "Correo",
+  "saveContact": "Guardar contacto",
+  "share": "Compartir",
+  "copied": "Enlace copiado",
+  "copyManual": "Copia el enlace:",
+  "propertiesTitle": "Propiedades de {{name}}",
+  "noProperties": "Por ahora no hay propiedades publicadas a su nombre. Escríbele y te ayuda a encontrar la ideal.",
+  "viewAll": "Ver todas las propiedades",
+  "seeTeam": "Ver al equipo",
+  "notFoundTitle": "No encontramos esta página",
+  "notFoundBody": "El enlace puede estar mal escrito o la persona ya no está en el equipo.",
+  "errorTitle": "No pudimos cargar la página",
+  "errorBody": "Intenta de nuevo en un momento.",
+  "form": {
+   "title": "Escríbele a {{name}}",
+   "name": "Tu nombre",
+   "phone": "Tu teléfono",
+   "message": "¿En qué te ayuda?",
+   "messagePlaceholder": "Busco una casa en Torreón de hasta $1,800,000…",
+   "send": "Enviar mensaje",
+   "sending": "Enviando…",
+   "required": "Este campo es obligatorio.",
+   "invalidPhone": "Escribe un teléfono de 10 dígitos.",
+   "success": "¡Listo! {{name}} recibió tu mensaje y te contactará pronto.",
+   "another": "Enviar otro mensaje",
+   "rateLimited": "Ya enviaste un mensaje hace un momento. Espera un minuto para mandar otro.",
+   "error": "No se pudo enviar el mensaje. Intenta de nuevo."
+  }
+ },
+ "absences": {
+  "errors": {
+   "required": "Pon la fecha de inicio y la de fin.",
+   "order": "El fin no puede ser antes del inicio.",
+   "past": "Esa ausencia ya terminó.",
+   "save": "No se pudo guardar la ausencia.",
+   "load": "No se pudieron cargar las ausencias."
+  }
  },
  "loadError": {
   "title": "No pudimos cargar esta página",

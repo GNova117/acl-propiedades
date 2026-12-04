@@ -2,18 +2,26 @@
 // un método puede llamar a los de otros módulos como siempre.
 import { ZONES, ADVISORS, PROPERTIES, PROPERTY_TYPES_SEED, AMENITIES_SEED } from "../../seedData";
 import { slugify } from "../../format";
+import { assignSlugs, SLUG_PATTERN } from "../../advisorPage";
 import { compressImageFile, compressImageFiles } from "../../imageCompression";
 import { KEYS, readStore, writeStore, uid, fileToDataUrl, filesToDataUrls } from "./shared.js";
 import { zoneFields, zonePriceFields } from "../../backendRules";
 
 export const catalogMethods = {
+  // El demo calcula el slug al leer (con la misma regla que el trigger de la base): no se guarda.
   async getAdvisors() {
-    return readStore(KEYS.advisors, ADVISORS);
+    return assignSlugs(readStore(KEYS.advisors, ADVISORS));
   },
 
   async getAdvisorById(id) {
-    const advisors = readStore(KEYS.advisors, ADVISORS);
+    const advisors = assignSlugs(readStore(KEYS.advisors, ADVISORS));
     return advisors.find((a) => a.id === id) || null;
+  },
+
+  async getAdvisorBySlug(slug) {
+    if (!SLUG_PATTERN.test(String(slug || ""))) return null;
+    const advisors = assignSlugs(readStore(KEYS.advisors, ADVISORS));
+    return advisors.find((a) => a.slug === slug) || null;
   },
 
   async addAdvisor(data) {

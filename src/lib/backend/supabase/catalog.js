@@ -4,6 +4,7 @@ import { supabase } from "../../supabaseClient";
 import { slugify } from "../../format";
 import { uploadFiles, discardUploads, hasStaffSession, PUBLIC_ADVISOR_COLUMNS, shareBriefly, forgetShared } from "./shared.js";
 import { zoneFields, zonePriceFields } from "../../backendRules";
+import { SLUG_PATTERN } from "../../advisorPage";
 
 export const catalogMethods = {
   async _syncAdvisors(propertyId, advisorIds) {
@@ -33,6 +34,15 @@ export const catalogMethods = {
     const { data, error } = await supabase.from("advisors").select(columns).eq("id", id).maybeSingle();
     if (error) throw error;
     return data;
+  },
+
+  // La tarjeta pública /asesor/<slug>: el contacto sale por la función advisor_by_slug (el público ya no lee teléfono ni correo de
+  // advisors directo; ver la migración 0120). Solo de quien está activo y visible en el equipo; nulo si no existe.
+  async getAdvisorBySlug(slug) {
+    if (!SLUG_PATTERN.test(String(slug || ""))) return null;
+    const { data, error } = await supabase.rpc("advisor_by_slug", { p_slug: slug });
+    if (error) throw error;
+    return data || null;
   },
 
   // Asesor que mandó la selección, con el teléfono y WhatsApp que se le muestran a quien tiene el enlace (la función solo

@@ -26,6 +26,7 @@ export const config = {
     "/propiedades",
     "/propiedades/:id",
     "/propiedades/zona/:path*",
+    "/asesor/:slug",
     "/terrenos",
     "/rentas",
     "/naves-industriales",
@@ -242,6 +243,19 @@ async function blogPreview(slug, url) {
   return renderPreviewHtml({ title: `${post.title} | ACL Propiedades`, description: cleanText(post.excerpt) || GENERIC_PAGES["/blog"].description, url, image: post.cover_image || DEFAULT_IMAGE });
 }
 
+// /asesor/<slug> (tarjeta digital del asesor): su nombre, su descripción y su foto. Solo de quien está activo y se muestra en el
+// equipo (las columnas que lee el público; el contacto no sale en la vista previa).
+async function advisorPreview(slug, url) {
+  const advisor = await fetchRow(`advisors?slug=eq.${encodeURIComponent(slug)}&active=eq.true&show_in_team=eq.true&select=name,bio,photo_url`);
+  if (!advisor) return null;
+  return renderPreviewHtml({
+    title: `${advisor.name} — Asesor en ACL Propiedades`,
+    description: cleanText(advisor.bio) || "Mis propiedades disponibles y cómo contactarme.",
+    url,
+    image: advisor.photo_url || DEFAULT_IMAGE,
+  });
+}
+
 // /desarrollos/<slug>: nombre, lema y foto del desarrollo publicado.
 async function developmentPreview(slug, url) {
   const development = await fetchRow(`developments?slug=eq.${encodeURIComponent(slug)}&published=eq.true&select=name,tagline,description,hero_image`);
@@ -285,13 +299,15 @@ export default async function middleware(request) {
 
     const blogMatch = pathname.match(/^\/blog\/([^/]+)\/?$/);
     const developmentMatch = pathname.match(/^\/desarrollos\/([^/]+)\/?$/);
+    const advisorMatch = pathname.match(/^\/asesor\/([a-z0-9]+(?:-[a-z0-9]+)*)\/?$/);
     const previewUrl = `${SITE_URL}${pathname}`;
     let dynamic = null;
     if (blogMatch) dynamic = await blogPreview(blogMatch[1], previewUrl);
     else if (developmentMatch) dynamic = await developmentPreview(developmentMatch[1], previewUrl);
+    else if (advisorMatch) dynamic = await advisorPreview(advisorMatch[1], previewUrl);
     else if (/^\/propiedades\/zona\//.test(pathname)) dynamic = await zonePreview(pathname, previewUrl);
     if (dynamic) return new Response(dynamic, { headers: PREVIEW_HEADERS });
-    if (blogMatch || developmentMatch || pathname.startsWith("/propiedades/zona/")) return next();
+    if (blogMatch || developmentMatch || advisorMatch || pathname.startsWith("/propiedades/zona/")) return next();
 
     if (/^\/seleccion\/[0-9a-f]{32}\/?$/.test(pathname)) {
       const html = renderPreviewHtml({ ...SELECTION_PAGE, url: `${SITE_URL}${pathname}`, image: DEFAULT_IMAGE, noindex: true });

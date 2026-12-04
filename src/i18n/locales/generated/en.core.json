@@ -465,6 +465,7 @@
   "subtitle": "Everything that reaches the site: contact form, visit requests, WhatsApp, alerts, estimates and the loan comparison. Filter by channel to separate it.",
   "channels": {
    "contacto": "Contact form",
+   "asesor": "Advisor page",
    "visita": "Booked visit",
    "visita_solicitud": "Visit request",
    "visita_cambio": "Visit change",
@@ -476,6 +477,7 @@
    "guia": "Buyer guide"
   },
   "via_alerta": "Asked for WhatsApp alerts",
+  "via_asesor": "Advisor page",
   "via_comparador": "From the credit comparison",
   "via_whatsapp": "From WhatsApp",
   "via_simulador": "From the credit simulator",
@@ -1044,6 +1046,7 @@
   "analyticsPageViews": "Page views",
   "analyticsNotConfigured": "Google Analytics isn't connected to the admin panel yet.",
   "myVentasTitle": "My sales",
+  "myVentasMore": "See my sales and commissions",
   "myVentasCount": "Sold in {{year}}",
   "myVentasVolume": "Volume sold",
   "myVentasEmpty": "You don't have any sales registered yet.",
@@ -1623,6 +1626,14 @@
   "monthlyPayment": "Estimated monthly payroll deduction"
  },
  "prospects": {
+  "split": {
+   "on": "Split view",
+   "off": "Show board",
+   "list": "Prospect list",
+   "noResults": "No prospects match these filters.",
+   "empty": "Pick a prospect from the list to see their profile.",
+   "openFull": "Open the full profile to edit it"
+  },
   "followupSet": "The next follow-up was scheduled for {{date}}.",
   "bulk": {
    "label": "Bulk actions",
@@ -3468,6 +3479,50 @@
  "live": {
   "newMessage": "A new message arrived {{name}}",
   "newProspect": "New lead {{name}}"
+ },
+ "advisorPage": {
+  "defaultRole": "Real estate advisor",
+  "seoDescription": "Meet {{name}}, an ACL Propiedades advisor: available properties and how to get in touch.",
+  "viewProfile": "View profile",
+  "whatsapp": "WhatsApp",
+  "call": "Call",
+  "email": "Email",
+  "saveContact": "Save contact",
+  "share": "Share",
+  "copied": "Link copied",
+  "copyManual": "Copy the link:",
+  "propertiesTitle": "{{name}}'s properties",
+  "noProperties": "There are no properties listed under this name right now. Send a message and they'll help you find the right one.",
+  "viewAll": "See all properties",
+  "seeTeam": "See the team",
+  "notFoundTitle": "We couldn't find this page",
+  "notFoundBody": "The link may be misspelled or the person is no longer on the team.",
+  "errorTitle": "We couldn't load the page",
+  "errorBody": "Try again in a moment.",
+  "form": {
+   "title": "Message {{name}}",
+   "name": "Your name",
+   "phone": "Your phone",
+   "message": "How can they help?",
+   "messagePlaceholder": "I'm looking for a house in Torreón up to $1,800,000…",
+   "send": "Send message",
+   "sending": "Sending…",
+   "required": "This field is required.",
+   "invalidPhone": "Enter a 10-digit phone number.",
+   "success": "Done! {{name}} received your message and will contact you soon.",
+   "another": "Send another message",
+   "rateLimited": "You just sent a message. Wait a minute before sending another.",
+   "error": "The message couldn't be sent. Try again."
+  }
+ },
+ "absences": {
+  "errors": {
+   "required": "Enter the start and end dates.",
+   "order": "The end can't be before the start.",
+   "past": "That time off has already ended.",
+   "save": "The time off couldn't be saved.",
+   "load": "The time off couldn't be loaded."
+  }
  },
  "loadError": {
   "title": "We couldn't load this page",

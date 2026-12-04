@@ -1406,6 +1406,7 @@
   "finish": "Listo"
  },
  "team": {
+  "reassignAway": "Reasignar sus prospectos…",
   "navTitle": "Equipo hoy",
   "title": "Equipo hoy",
   "subtitle": "lo que cada asesor tiene pendiente (mismas reglas que su «Mi día»)",
@@ -1534,6 +1535,7 @@
   "homeToggle": "Abrir el panel en Mi día (en este dispositivo)"
  },
  "visitSchedule": {
+  "absencesNote": "Tus ausencias y vacaciones se capturan en la tarjeta «Ausencias y vacaciones», más arriba: aquí se respetan al ofrecer horarios.",
   "title": "Horario para recibir visitas",
   "intro": "Define cuándo puedes atender. Los clientes que quieran visitar una de tus propiedades verán solo los horarios libres de este calendario y su visita caerá directo en tu Agenda.",
   "enable": "Permitir que los clientes agenden visitas en línea",
@@ -1824,6 +1826,10 @@
   "privacy": "Usa el reconocimiento de voz de tu navegador: según el navegador, el audio lo transcribe un servicio de su proveedor. Solo escucha mientras está activo."
  },
  "dayRoute": {
+  "leg": "{{km}} km · ≈ {{minutes}} min en auto",
+  "late": "No alcanzas: hay {{gap}} min entre las dos visitas y el trayecto es de ≈ {{minutes}} min.",
+  "tight": "Va justo: {{gap}} min entre las dos visitas para un trayecto de ≈ {{minutes}} min.",
+  "estimate": "Distancias y tiempos aproximados (en línea recta, ajustados a la calle). Google Maps calcula el recorrido real.",
   "print": "Imprimir hoja del día",
   "sheetTitle": "Visitas del día — {{date}}",
   "sheet": {
@@ -2275,6 +2281,89 @@
    "rateLimited": "Ya mandaste varios reportes seguidos. Inténtalo de nuevo en un rato.",
    "generic": "No se pudo enviar el reporte. Inténtalo de nuevo."
   }
+ },
+ "advisorShare": {
+  "title": "Tu tarjeta digital",
+  "intro": "Tu página pública con tu foto, tus datos y tus propiedades. Quien entre puede escribirte, llamarte o guardar tu contacto, y lo que te escriba llega a ti. Mándala por WhatsApp o pon el QR en tu tarjeta o firma.",
+  "unavailable": "Tu enlace estará disponible en cuanto se active la página del asesor en la base de datos.",
+  "link": "Tu enlace",
+  "copy": "Copiar enlace",
+  "copied": "Copiado",
+  "copyManual": "Copia el enlace:",
+  "whatsapp": "Mandar por WhatsApp",
+  "share": "Compartir…",
+  "view": "Ver mi página",
+  "noWhatsapp": "Agrega tu WhatsApp o teléfono en tu perfil para que el botón de WhatsApp de tu página funcione.",
+  "downloadQr": "Descargar QR",
+  "qrLabel": "Código QR de tu tarjeta digital",
+  "qrError": "No se pudo generar la imagen del QR."
+ },
+ "absences": {
+  "title": "Ausencias y vacaciones",
+  "intro": "Avisa cuándo no estás. Esos días no se te ofrecen horarios de visita, los prospectos nuevos de tus propiedades se asignan a otro asesor y la oficina lo ve en «Equipo hoy».",
+  "empty": "No hay ausencias programadas.",
+  "from": "Desde",
+  "to": "Hasta",
+  "reason": "Motivo (opcional)",
+  "reasonPlaceholder": "Vacaciones, trámite, viaje…",
+  "add": "Agregar ausencia",
+  "range": "{{from}} – {{to}}",
+  "now": "Ausente ahora",
+  "removeShort": "Quitar",
+  "remove": "Quitar la ausencia del {{from}} al {{to}}",
+  "banner": "Estás marcado como ausente hasta el {{date}}: no se te ofrecen horarios de visita ni se te asignan prospectos nuevos.",
+  "bannerChange": "Cambiar",
+  "awayUntil": "Ausente hasta el {{date}}"
+ },
+ "advisorList": {
+  "short": {
+   "openProspects": "Abiertos",
+   "unattended": "Sin atender",
+   "overdue": "Vencidos",
+   "properties": "Propiedades",
+   "visitsMonth": "Visitas mes",
+   "agendaToday": "Citas hoy"
+  },
+  "totals": "Totales del equipo",
+  "note": "Prospectos, citas y visitas los ve la oficina según su rol. Las metas mensuales no salen aquí: cada asesor ve solo la suya.",
+  "cols": {
+   "openProspects": "Prospectos abiertos",
+   "unattended": "Sin atender",
+   "overdue": "Seguimientos vencidos",
+   "properties": "Propiedades disponibles",
+   "visitsMonth": "Visitas del mes",
+   "agendaToday": "Citas que le quedan hoy"
+  }
+ },
+ "mySales": {
+  "navTitle": "Mis ventas",
+  "title": "Mis ventas y comisiones",
+  "hint": "Lo que has vendido y la comisión de cada casa, con lo que ya te pagaron y lo que falta.",
+  "year": "Año",
+  "kpi": {
+   "count": "Ventas cerradas",
+   "volume": "Volumen vendido",
+   "pending": "Por cobrar",
+   "paid": "Cobrado"
+  },
+  "unregisteredNote_one": "{{count}} de tus ventas de {{year}} aún no tiene comisión registrada. La oficina la registra cuando liquida la casa.",
+  "unregisteredNote_other": "{{count}} de tus ventas de {{year}} aún no tienen comisión registrada. La oficina la registra cuando liquida la casa.",
+  "byMonth": "Por mes",
+  "monthChart": "Ventas y comisión por mes",
+  "monthLinePending": "{{count}} venta(s) · sin comisión registrada",
+  "monthLine": "{{count}} venta(s) · {{commission}}",
+  "table": {
+   "commission": "Comisión"
+  },
+  "sold": "Vendiste",
+  "captured": "Captaste",
+  "unregistered": "Por registrar",
+  "paid": "Pagada",
+  "toCollect": "Por cobrar",
+  "partlyPaid": "Faltan {{amount}}",
+  "empty": "Todavía no hay ventas ni comisiones en {{year}}.",
+  "loadError": "No se pudieron cargar tus ventas.",
+  "disclaimer": "La comisión es la que tu oficina registró al liquidar la casa. Si algo no cuadra, pregúntalo en la oficina."
  },
  "dataRetention": {
   "title": "Depuración de datos personales",

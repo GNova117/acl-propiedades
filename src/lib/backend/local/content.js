@@ -1,6 +1,7 @@
 // Backend de modo demo (localStorage): métodos de «content» (30). Se juntan en localBackend.js; `this` es el objeto completo, así que
 // un método puede llamar a los de otros módulos como siempre.
 import { DEMO_ADMIN } from "../../seedData";
+import { messageToProspectFields } from "../../prospects";
 import { compressImageFiles } from "../../imageCompression";
 import { DEVELOPMENTS_SEED } from "../../developmentsSeed";
 import { developmentSlug, resolveDevelopmentMedia, buildDevelopmentPayload } from "../../developments";
@@ -255,8 +256,13 @@ export const contentMethods = {
       const targets = blockTargets(data);
       writeStore(KEYS.blockedContacts, blocked.map((b) => (targets.some((t) => t.kind === b.kind && t.value === b.value) ? { ...b, hits: (b.hits || 0) + 1, last_hit_at: new Date().toISOString() } : b)));
     }
-    messages.push({ id: uid("msg"), ...data, status: spam ? "spam" : "nuevo", created_at: new Date().toISOString() });
+    const message = { id: uid("msg"), ...data, status: spam ? "spam" : "nuevo", created_at: new Date().toISOString() };
+    messages.push(message);
     writeStore(KEYS.messages, messages);
+    // Igual que el trigger de la base: lo que escriben en la tarjeta de un asesor le llega ya como prospecto suyo.
+    if (!spam && message.channel === "asesor" && message.advisor_id) {
+      await this.addProspect(messageToProspectFields(message, null));
+    }
     return true;
   },
 

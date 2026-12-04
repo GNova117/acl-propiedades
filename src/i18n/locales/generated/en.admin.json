@@ -1406,6 +1406,7 @@
   "finish": "Done"
  },
  "team": {
+  "reassignAway": "Reassign their prospects…",
   "navTitle": "Team today",
   "title": "Team today",
   "subtitle": "what each advisor has pending (same rules as their “My day”)",
@@ -1534,6 +1535,7 @@
   "homeToggle": "Open the panel on My day (on this device)"
  },
  "visitSchedule": {
+  "absencesNote": "Your time off is entered in the \"Time off and vacations\" card above: it is respected here when offering times.",
   "title": "Hours for receiving visits",
   "intro": "Set when you are available. Clients who want to visit one of your properties will only see the free times from this calendar, and their visit goes straight into your Agenda.",
   "enable": "Let clients book visits online",
@@ -1824,6 +1826,10 @@
   "privacy": "Uses your browser's speech recognition: depending on the browser, the audio is transcribed by its provider's service. It only listens while active."
  },
  "dayRoute": {
+  "leg": "{{km}} km · ≈ {{minutes}} min by car",
+  "late": "You won't make it: there are {{gap}} min between the two visits and the drive is ≈ {{minutes}} min.",
+  "tight": "It's tight: {{gap}} min between the two visits for a ≈ {{minutes}} min drive.",
+  "estimate": "Distances and times are approximate (straight line, adjusted for streets). Google Maps calculates the real route.",
   "print": "Print day sheet",
   "sheetTitle": "Today's visits — {{date}}",
   "sheet": {
@@ -2275,6 +2281,89 @@
    "rateLimited": "You sent several reports in a row. Please try again in a while.",
    "generic": "The report could not be sent. Please try again."
   }
+ },
+ "advisorShare": {
+  "title": "Your digital card",
+  "intro": "Your public page with your photo, details and properties. Visitors can message you, call you or save your contact, and what they write reaches you. Send it on WhatsApp or put the QR on your business card or signature.",
+  "unavailable": "Your link will be available once the advisor page is enabled in the database.",
+  "link": "Your link",
+  "copy": "Copy link",
+  "copied": "Copied",
+  "copyManual": "Copy the link:",
+  "whatsapp": "Send on WhatsApp",
+  "share": "Share…",
+  "view": "View my page",
+  "noWhatsapp": "Add your WhatsApp or phone in your profile so the WhatsApp button on your page works.",
+  "downloadQr": "Download QR",
+  "qrLabel": "QR code of your digital card",
+  "qrError": "The QR image couldn't be generated."
+ },
+ "absences": {
+  "title": "Time off and vacations",
+  "intro": "Let the team know when you're away. Those days you aren't offered visit times, new prospects for your properties go to another advisor, and the office sees it in \"Team today\".",
+  "empty": "No time off scheduled.",
+  "from": "From",
+  "to": "To",
+  "reason": "Reason (optional)",
+  "reasonPlaceholder": "Vacation, errand, trip…",
+  "add": "Add time off",
+  "range": "{{from}} – {{to}}",
+  "now": "Away now",
+  "removeShort": "Remove",
+  "remove": "Remove the time off from {{from}} to {{to}}",
+  "banner": "You're marked as away until {{date}}: you aren't offered visit times and new prospects aren't assigned to you.",
+  "bannerChange": "Change",
+  "awayUntil": "Away until {{date}}"
+ },
+ "advisorList": {
+  "short": {
+   "openProspects": "Open",
+   "unattended": "Unattended",
+   "overdue": "Overdue",
+   "properties": "Properties",
+   "visitsMonth": "Visits/mo.",
+   "agendaToday": "Appts today"
+  },
+  "totals": "Team totals",
+  "note": "Prospects, appointments and visits are shown to the office according to its role. Monthly goals aren't shown here: each advisor sees only their own.",
+  "cols": {
+   "openProspects": "Open prospects",
+   "unattended": "Unattended",
+   "overdue": "Overdue follow-ups",
+   "properties": "Available properties",
+   "visitsMonth": "Visits this month",
+   "agendaToday": "Appointments left today"
+  }
+ },
+ "mySales": {
+  "navTitle": "My sales",
+  "title": "My sales and commissions",
+  "hint": "What you've sold and the commission on each property, with what you've been paid and what's left.",
+  "year": "Year",
+  "kpi": {
+   "count": "Closed sales",
+   "volume": "Sales volume",
+   "pending": "To collect",
+   "paid": "Collected"
+  },
+  "unregisteredNote_one": "{{count}} of your {{year}} sales has no commission recorded yet. The office records it when the property is settled.",
+  "unregisteredNote_other": "{{count}} of your {{year}} sales have no commission recorded yet. The office records it when the property is settled.",
+  "byMonth": "By month",
+  "monthChart": "Sales and commission by month",
+  "monthLinePending": "{{count}} sale(s) · no commission recorded",
+  "monthLine": "{{count}} sale(s) · {{commission}}",
+  "table": {
+   "commission": "Commission"
+  },
+  "sold": "You sold",
+  "captured": "You listed",
+  "unregistered": "To be recorded",
+  "paid": "Paid",
+  "toCollect": "To collect",
+  "partlyPaid": "{{amount}} left",
+  "empty": "No sales or commissions in {{year}} yet.",
+  "loadError": "Your sales could not be loaded.",
+  "disclaimer": "The commission is the one your office recorded when the property was settled. If something doesn't add up, ask the office."
  },
  "dataRetention": {
   "title": "Personal data cleanup",

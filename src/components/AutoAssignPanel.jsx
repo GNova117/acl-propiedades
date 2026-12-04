@@ -2,19 +2,20 @@ import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { db } from "../lib/dataStore";
 import { groupPlan, planAssignments } from "../lib/assignAdvisor";
+import { absentAdvisorIds, todayISO } from "../lib/absences";
 import { applyBulk } from "../lib/prospectBulk";
 import "./AutoAssignPanel.css";
 
 const MAX_SHOWN = 30;
 
 // «Asignar automáticamente» (Equipo hoy, solo la oficina): propone un asesor para cada prospecto abierto que no tiene
-// dueño, con las reglas de lib/assignAdvisor.js (la propiedad que le interesa y, si no, quien menos carga tiene), y
+// dueño, con las reglas de lib/assignAdvisor.js (la propiedad que le interesa y, si no, quien menos carga tiene; sin los ausentes hoy), y
 // NO guarda nada hasta que se confirma. `onApplied(registros)`: los prospectos ya actualizados.
-export default function AutoAssignPanel({ prospects, advisors, properties, onApplied, onClose }) {
+export default function AutoAssignPanel({ prospects, advisors, properties, timeOff = [], onApplied, onClose }) {
   const { t } = useTranslation();
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
-  const plan = useMemo(() => planAssignments(prospects, { advisors, properties }), [prospects, advisors, properties]);
+  const plan = useMemo(() => planAssignments(prospects, { advisors, properties, absentIds: absentAdvisorIds(timeOff, todayISO()) }), [prospects, advisors, properties, timeOff]);
 
   const apply = async () => {
     setBusy(true);

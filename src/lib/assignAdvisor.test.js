@@ -83,6 +83,27 @@ describe("planAssignments", () => {
   });
 });
 
+describe("planAssignments: asesores ausentes", () => {
+  it("salta a quien está ausente mientras haya con quién repartir", () => {
+    const plan = planAssignments([prospect("n1", { created_at: day(3) }), prospect("n2", { created_at: day(2) })], { advisors, absentIds: new Set(["a2"]), now: NOW });
+    expect(plan.map((e) => e.advisor.id)).not.toContain("a2");
+  });
+
+  it("de una propiedad, solo entre sus asesores presentes; si todos están ausentes, se reparte entre los demás", () => {
+    const properties = [{ id: "prop-1", advisor_ids: ["a1"] }];
+    const list = [prospect("p1", { property_id: "prop-1" })];
+    expect(planAssignments(list, { advisors, properties, absentIds: new Set(), now: NOW })[0]).toMatchObject({ reason: "property" });
+    const away = planAssignments(list, { advisors, properties, absentIds: new Set(["a1"]), now: NOW })[0];
+    expect(away.advisor.id).not.toBe("a1");
+    expect(away.reason).toBe("load");
+  });
+
+  it("si todos están ausentes igual se asigna (nadie se queda sin dueño)", () => {
+    const everyone = new Set(advisors.map((a) => a.id));
+    expect(planAssignments([prospect("n1")], { advisors, absentIds: everyone, now: NOW })).toHaveLength(1);
+  });
+});
+
 describe("groupPlan", () => {
   it("agrupa por asesor para aplicar en lote", () => {
     const plan = planAssignments([prospect("n1", { created_at: day(3) }), prospect("n2", { created_at: day(2) }), prospect("n3", { created_at: day(1) })], { advisors, now: NOW });
