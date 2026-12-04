@@ -1,14 +1,17 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { useAuth } from "../../context/useAuth.js";
 import { db } from "../../lib/dataStore";
 import { developmentStats } from "../../lib/developments";
 import { formatMXN } from "../../lib/format";
 import "./admin.css";
 import LoadingState from "../../components/LoadingState";
 import { confirmDialog, notify } from "../../lib/toast";
+import { notifyLoadError } from "../../lib/loadError";
 
 export default function AdminDevelopments() {
+  const { readOnly } = useAuth();
   const { t } = useTranslation();
   const [developments, setDevelopments] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -18,7 +21,7 @@ export default function AdminDevelopments() {
     setLoading(true);
     db.getDevelopments()
       .then(setDevelopments)
-      .finally(() => setLoading(false));
+      .catch(notifyLoadError).finally(() => setLoading(false));
   };
 
   useEffect(load, []);
@@ -41,7 +44,7 @@ export default function AdminDevelopments() {
       <div className="admin-header">
         <h1>{t("developments.admin.title")}</h1>
         <div className="admin-header__actions">
-          <Link to="/admin/desarrollos/nuevo" className="btn btn-primary">
+          <Link to="/admin/desarrollos/nuevo" className="btn btn-primary" data-write-only>
             {t("developments.admin.new")}
           </Link>
         </div>
@@ -73,7 +76,7 @@ export default function AdminDevelopments() {
                 </p>
                 <div className="admin-zone-card__row">
                   <Link to={`/admin/desarrollos/${development.id}`} className="btn btn-outline btn-sm">
-                    {t("common.edit")}
+                    {readOnly ? t("readOnly.view") : t("common.edit")}
                   </Link>
                   {development.published && (
                     <Link to={`/desarrollos/${development.slug}`} className="btn btn-outline btn-sm" target="_blank">

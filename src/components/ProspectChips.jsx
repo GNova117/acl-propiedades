@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next";
 import { followUpState, unattendedAge, unattendedState } from "../lib/prospects";
 import { agoText, openedSelection } from "../lib/selections";
 import { sequenceMessage } from "../lib/prospectSequence";
+import { buysSoon } from "../lib/prospectProfile";
 
 // Prospecto que llegó solo y nadie ha contactado: amarillo desde la primera
 // hora, rojo desde las 4.
@@ -36,6 +37,25 @@ export function SelectionChip({ prospect, selections }) {
   const selection = openedSelection(prospect, selections || []);
   if (!selection) return null;
   return <span className="prospect-chip prospect-chip--today">{t("selection.chip.opened", { ago: agoText(selection.last_opened_at, i18n.language) })}</span>;
+}
+
+// Perfil de compra (413): cómo piensa pagar, cuánto le autorizaron y qué tan pronto quiere comprar. Lo que no se capturó no se muestra.
+export function ProfileChips({ prospect }) {
+  const { t } = useTranslation();
+  const amount = prospect.preapproved_amount;
+  return (
+    <>
+      {prospect.credit_type && <span className="prospect-chip">{t(`prospects.profile.credits.${prospect.credit_type}`)}</span>}
+      {amount != null && amount !== "" && (
+        <span className="prospect-chip" title={t("prospects.profile.preapproved")}>
+          {t("prospects.profile.upTo", { amount: new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN", maximumFractionDigits: 0 }).format(Number(amount)) })}
+        </span>
+      )}
+      {prospect.purchase_urgency && (
+        <span className={`prospect-chip${buysSoon(prospect) ? " prospect-chip--today" : ""}`}>{t(`prospects.profile.urgencies.${prospect.purchase_urgency}`)}</span>
+      )}
+    </>
+  );
 }
 
 // Calificación automática (lib/prospectScore.js): caliente, tibio o frío; al pasar el cursor (o con el dedo mantenido) explica por qué.

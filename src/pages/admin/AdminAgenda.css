@@ -457,3 +457,67 @@
 .agenda-feedback__off {
   color: var(--color-border);
 }
+
+/* 433: color por tipo de cita (el tipo siempre va también escrito: el color solo no basta). Cada tipo usa un color del tema que ya cumple
+   contraste en claro y en oscuro. */
+.agenda-kind-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.6rem;
+  margin: 0 0 0.75rem;
+  padding: 0;
+  list-style: none;
+}
+
+.agenda-kind {
+  --kind-color: var(--color-text-muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--color-text);
+  border-color: var(--kind-color);
+  background: transparent;
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 0.1rem 0.55rem;
+  border: 1px solid var(--kind-color);
+  border-radius: 999px;
+}
+
+.agenda-kind::before {
+  content: "";
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  background: var(--kind-color);
+}
+
+.agenda-kind--visita,
+.agenda-calendar__chip--visita { --kind-color: var(--color-primary); }
+.agenda-kind--firma,
+.agenda-calendar__chip--firma { --kind-color: var(--color-success); }
+.agenda-kind--avaluo,
+.agenda-calendar__chip--avaluo { --kind-color: var(--color-warning); }
+.agenda-kind--entrega,
+.agenda-calendar__chip--entrega { --kind-color: var(--color-favorite); }
+.agenda-kind--otro,
+.agenda-calendar__chip--otro { --kind-color: var(--color-muted-soft); }
+
+.agenda-calendar__chip[class*="agenda-calendar__chip--"] {
+  border-left: 3px solid var(--kind-color);
+}
+
+/* 434: la cita forma parte de una serie («Cita 3 de 8»). */
+.agenda-chip--series {
+  background: var(--color-surface-2, #eef1f4);
+  color: var(--color-text);
+}
+.agenda-repeat {
+  border: 0;
+  padding: 0;
+  margin: 0 0 1rem;
+}
+.agenda-repeat legend {
+  font-weight: 600;
+  margin-bottom: 0.35rem;
+}

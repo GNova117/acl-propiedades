@@ -1,12 +1,14 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from "../context/useAuth.js";
 import { db } from "./dataStore";
 import { activeCitas } from "./agendaCitas";
 import { daysSince, followUpState, todayISO, unattendedAge, unattendedState } from "./prospects";
-import { effectiveStatus, signingAgeDays } from "./signing";
+import { signingAgeDays, signingNeedsReminder } from "./signing";
 import { postsaleDue } from "./postsale";
 import { useLiveRefresh } from "./liveUpdates";
+import { unattendedMessages } from "./messageFollowup";
+import { unreadUpdates } from "./siteUpdatesUnread";
 import { isReportSent, monthLabel, previousMonthValue, reportableProperties } from "./visitMonthly";
 
 const KEY_LATE_DAYS = 2; // una llave con 2 días o más fuera se marca como atrasada
@@ -19,11 +21,11 @@ const MAX_LINES = 3;
 // arriesgar que se desincronicen los criterios de cada aviso.
 export function usePendingToday() {
   const { t, i18n } = useTranslation();
-  const { hasSection, advisorId } = useAuth();
+  const { hasSection, advisorId, session } = useAuth();
   const [items, setItems] = useState(null);
   // Llega un mensaje o prospecto nuevo → se vuelve a calcular (con un retardo para juntar ráfagas).
   const liveTick = useLiveRefresh(["contact_messages", "prospectos", "client_intake_links"], { delayMs: 1500 });
-  const sectionsKey = ["mensajes", "agenda", "visitas", "secretaria", "prospectos", "propiedades", "documentos_legales", "clientes"].map((s) => hasSection(s)).join();
+  const sectionsKey = ["mensajes", "agenda", "visitas", "secretaria", "prospectos", "propiedades", "documentos_legales", "clientes", "novedades"].map((s) => hasSection(s)).join();
 
   useEffect(() => {
     let cancelled = false;
@@ -40,13 +42,32 @@ export function usePendingToday() {
       settle("documentos_legales", () => db.getSigningRequests()),
       settle("prospectos", () => db.getProspectStageHistory()),
       settle("clientes", () => db.getClientIntakeLinks()),
-    ]).then(([messages, citas, visits, keys, prospects, properties, signings, stageHistory, intakes]) => {
+      settle("novedades", () => Promise.all([db.getSiteUpdates(), db.getSiteUpdatesSeen()])),
+    ]).then(([messages, citas, visits, keys, prospects, properties, signings, stageHistory, intakes, news]) => {
       if (cancelled) return;
       const list = [];
 
       if (messages) {
         const fresh = messages.filter((m) => (m.status || "nuevo") === "nuevo");
-        if (fresh.length) list.push({ key: "messages", count: fresh.length, to: "/admin/mensajes", lines: fresh.slice(0, MAX_LINES).map((m) => m.name || m.email) });
+        // 429: los que llevan 2 h o más sin atender ponen el aviso en rojo, y los más viejos van primero.
+        const late = unattendedMessages(fresh);
+        const ordered = late.length ? [...late, ...fresh.filter((m) => !late.includes(m))] : fresh;
+        if (fresh.length) {
+          list.push({
+            key: "messages",
+            count: fresh.length,
+            to: "/admin/mensajes",
+            tone: late.length ? "warn" : undefined,
+            note: late.length ? t("pending.messagesLate", { count: late.length }) : null,
+            lines: ordered.slice(0, MAX_LINES).map((m) => m.name || m.email),
+          });
+        }
+      }
+
+      // 471: Novedades del sitio que esta persona aún no ha leído.
+      if (news) {
+        const unread = unreadUpdates(news[0], news[1], session?.user?.email);
+        if (unread.length) list.push({ key: "news", count: unread.length, to: "/admin/novedades", tone: "info", lines: unread.slice(0, MAX_LINES).map((u) => u.title) });
       }
 
       // Clientes que ya llenaron su enlace de registro y nadie ha abierto todavía. Un asesor ve los de sus propios enlaces; la oficina
@@ -83,8 +104,9 @@ export function usePendingToday() {
       }
 
       if (signings) {
-        // Contratos enviados a firmar que llevan 3 días o más sin firmarse.
-        const waiting = signings.filter((s) => effectiveStatus(s) === "pendiente" && signingAgeDays(s) >= 3).sort((a, b) => signingAgeDays(b) - signingAgeDays(a));
+        // Contratos que llevan 3 días o más sin firmarse y a los que hoy toca recordarles
+        // (si ya se les recordó hace menos de 2 días, no se vuelve a listar).
+        const waiting = signings.filter((s) => signingNeedsReminder(s)).sort((a, b) => signingAgeDays(b) - signingAgeDays(a));
         if (waiting.length) {
           list.push({
             key: "signatures",

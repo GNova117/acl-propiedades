@@ -155,3 +155,14 @@
 .property-filters__money input {
   padding-left: 1.5rem;
 }
+
+.english-label-field__row {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.english-label-field__row input {
+  flex: 1;
+  min-width: 0;
+}

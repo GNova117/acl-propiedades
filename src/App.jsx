@@ -1,6 +1,10 @@
-import { lazy, Suspense, useEffect } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
+import { useFormErrorLinks } from "./lib/formErrorLinks";
 import { useTranslation } from "react-i18next";
 import { Routes, Route, useLocation } from "react-router-dom";
+import { useLandingCities } from "./lib/useLandingCities";
+import { useOfficeSettings } from "./lib/useOfficeSettings";
+import { useSiteTexts } from "./lib/useSiteTexts";
 import Header from "./components/Header";
 import Footer from "./components/Footer";
 import PublicTabBar from "./components/PublicTabBar";
@@ -11,12 +15,16 @@ import Toaster from "./components/Toaster";
 import { db } from "./lib/dataStore";
 import { applyPropertyTypeLabels } from "./lib/propertyTypeLabels";
 import RequireSection from "./components/RequireSection";
+import ReadOnlyScope, { HideFromReadOnly, RequireWrite } from "./components/ReadOnlyScope";
 import ProtectedRoute from "./components/ProtectedRoute";
 import ErrorBoundary from "./components/ErrorBoundary";
 import SeasonalGarland from "./components/SeasonalGarland";
 import SeasonalParticles from "./components/SeasonalParticles";
+import { showsSeasonalParticles } from "./lib/seasonalRoutes";
 import { SPECIAL_SECTION_TYPES } from "./lib/format";
-import { initAnalytics, trackPageview } from "./lib/analytics";
+import CookieBanner from "./components/CookieBanner";
+import { initAnalytics, setAnalyticsConsent, trackPageview } from "./lib/analytics";
+import { getConsent, subscribeConsent } from "./lib/consent";
 
 // Cada página pública en su propio chunk: quien entra a /calculadora no
 // descarga el código de /blog, etc. Home se queda eager porque es la
@@ -30,7 +38,10 @@ const Properties = lazy(() => import("./pages/Properties"));
 const PropertyDetail = lazy(() => import("./pages/PropertyDetail"));
 const ZoneLanding = lazy(() => import("./pages/ZoneLanding"));
 const Development = lazy(() => import("./pages/Development"));
+const Developments = lazy(() => import("./pages/Developments"));
+const Testimonials = lazy(() => import("./pages/Testimonials"));
 const Calculator = lazy(() => import("./pages/Calculator"));
+const AuthShell = lazy(() => import("./context/AuthShell"));
 const SellYourHome = lazy(() => import("./pages/SellYourHome"));
 const CreditCompare = lazy(() => import("./pages/CreditCompare"));
 const CreditSimulator = lazy(() => import("./pages/CreditSimulator"));
@@ -43,6 +54,7 @@ const MySpace = lazy(() => import("./pages/MySpace"));
 const Compare = lazy(() => import("./pages/Compare"));
 const Privacy = lazy(() => import("./pages/Privacy"));
 const Rights = lazy(() => import("./pages/Rights"));
+const Terms = lazy(() => import("./pages/Terms"));
 const Blog = lazy(() => import("./pages/Blog"));
 const BlogPost = lazy(() => import("./pages/BlogPost"));
 const NotFound = lazy(() => import("./pages/NotFound"));
@@ -56,12 +68,16 @@ const AdminLogin = lazy(() => import("./pages/admin/AdminLogin"));
 const AdminCommissions = lazy(() => import("./pages/admin/AdminCommissions"));
 const AdminHelp = lazy(() => import("./pages/admin/AdminHelp"));
 const AdminSecurity = lazy(() => import("./pages/admin/AdminSecurity"));
+const AdminNotificationPrefs = lazy(() => import("./pages/admin/AdminNotificationPrefs"));
+const AdminSharedOperations = lazy(() => import("./pages/admin/AdminSharedOperations"));
+const AdminBackup = lazy(() => import("./pages/admin/AdminBackup"));
 const AdminErrors = lazy(() => import("./pages/admin/AdminErrors"));
 const AdminPasswordReset = lazy(() => import("./pages/admin/AdminPasswordReset"));
 const AdminLayout = lazy(() => import("./pages/admin/AdminLayout"));
 const AdminDashboard = lazy(() => import("./pages/admin/AdminDashboard"));
 const AdminHome = lazy(() => import("./pages/admin/AdminHome"));
 const AdminProperties = lazy(() => import("./pages/admin/AdminProperties"));
+const AdminPropertyTrash = lazy(() => import("./pages/admin/AdminPropertyTrash"));
 const AdminPropertyForm = lazy(() => import("./pages/admin/AdminPropertyForm"));
 const AdminDevelopments = lazy(() => import("./pages/admin/AdminDevelopments"));
 const AdminDevelopmentForm = lazy(() => import("./pages/admin/AdminDevelopmentForm"));
@@ -91,6 +107,7 @@ const AdminSolicitudAvaluo = lazy(() => import("./pages/admin/AdminSolicitudAval
 const AdminSolicitudCredito = lazy(() => import("./pages/admin/AdminSolicitudCredito"));
 const AdminInspections = lazy(() => import("./pages/admin/AdminInspections"));
 const AdminInspectionForm = lazy(() => import("./pages/admin/AdminInspectionForm"));
+const AdminInspectionCompare = lazy(() => import("./pages/admin/AdminInspectionCompare"));
 const AdminRoles = lazy(() => import("./pages/admin/AdminRoles"));
 const AdminLegalDocs = lazy(() => import("./pages/admin/AdminLegalDocs"));
 const AdminDocumentTemplates = lazy(() => import("./pages/admin/AdminDocumentTemplates"));
@@ -99,6 +116,8 @@ const AdminAgenda = lazy(() => import("./pages/admin/AdminAgenda"));
 const AdminAgendaForm = lazy(() => import("./pages/admin/AdminAgendaForm"));
 const AdminAgendaExpedientes = lazy(() => import("./pages/admin/AdminAgendaExpedientes"));
 const AdminMessages = lazy(() => import("./pages/admin/AdminMessages"));
+const AdminMessageTemplates = lazy(() => import("./pages/admin/AdminMessageTemplates"));
+const AdminSiteSettings = lazy(() => import("./pages/admin/AdminSiteSettings"));
 const AdminTestimonials = lazy(() => import("./pages/admin/AdminTestimonials"));
 const AdminSalesReports = lazy(() => import("./pages/admin/AdminSalesReports"));
 const AdminPropertyBitacora = lazy(() => import("./pages/admin/AdminPropertyBitacora"));
@@ -106,6 +125,8 @@ const AdminSecretaria = lazy(() => import("./pages/admin/AdminSecretaria"));
 const AdminProspects = lazy(() => import("./pages/admin/AdminProspects"));
 const AdminTeamDay = lazy(() => import("./pages/admin/AdminTeamDay"));
 const AdminActivity = lazy(() => import("./pages/admin/AdminActivity"));
+const AdminNotFound = lazy(() => import("./pages/admin/AdminNotFound"));
+const AdminArco = lazy(() => import("./pages/admin/AdminArco"));
 const AdminClientHistory = lazy(() => import("./pages/admin/AdminClientHistory"));
 const AdminProspectForm = lazy(() => import("./pages/admin/AdminProspectForm"));
 const AdminExpenses = lazy(() => import("./pages/admin/AdminExpenses"));
@@ -117,6 +138,7 @@ const AdminPropertyVisits = lazy(() => import("./pages/admin/AdminPropertyVisits
 // Informe que recibe el vendedor por enlace privado. Es público (sin login) pero
 // no es una página del sitio: ver la ruta /informe/:token más abajo.
 const PublicVisitReport = lazy(() => import("./pages/PublicVisitReport"));
+const PublicRemodelProgress = lazy(() => import("./pages/PublicRemodelProgress"));
 const PublicSign = lazy(() => import("./pages/PublicSign"));
 // Portal de documentos del cliente (Constancia de Situación Fiscal + Acta de
 // nacimiento). Público (sin login) pero no es una página del sitio: ver la
@@ -143,8 +165,17 @@ function PublicLayout({ children }) {
   // contenido de entrada, pero cambiar solo un filtro (?tipo=casa) en la
   // misma página no — eso ya lo maneja cada página por su cuenta.
   const { pathname } = useLocation();
+  // Google Analytics solo corre si la persona lo aceptó en el aviso de cookies (CookieBanner).
+  const [consent, setConsentState] = useState(getConsent);
+  useFormErrorLinks(); // 261: errores ligados a su campo y foco al primer error tras enviar
+
+  useEffect(() => subscribeConsent(setConsentState), []);
 
   useEffect(() => {
+    if (consent !== "granted") {
+      if (consent === "denied") setAnalyticsConsent(false);
+      return;
+    }
     // initAnalytics() se llama aquí (no en main.jsx) y no en AdminLayout —
     // así el script de GA nunca se carga si alguien entra directo a
     // /admin sin pasar por una página pública en la misma visita. Es
@@ -152,7 +183,7 @@ function PublicLayout({ children }) {
     // cada cambio de ruta no reinicia nada.
     initAnalytics();
     trackPageview(pathname);
-  }, [pathname]);
+  }, [pathname, consent]);
 
   // Toques a WhatsApp o al teléfono de la oficina, en cualquier parte del sitio público (lib/conversions.js).
   useEffect(() => installConversionClicks(), []);
@@ -160,21 +191,27 @@ function PublicLayout({ children }) {
   return (
     <>
       <a href="#main-content" className="skip-link">{t("a11y.skipToContent")}</a>
-      <Header />
-      <SeasonalGarland />
+      {/* Cada pieza fuera del contenido va en su propio ErrorBoundary: si una falla se quita ella sola y la página sigue (antes un
+          error en el encabezado, el pie o el chat dejaba todo en blanco). */}
+      <ErrorBoundary fallback={null}><Header /></ErrorBoundary>
+      <ErrorBoundary fallback={null}><SeasonalGarland /></ErrorBoundary>
       <main id="main-content" key={pathname} className="page-transition" style={{ flex: 1 }}>
         <ErrorBoundary>{children}</ErrorBoundary>
       </main>
-      <PublicInstallBanner />
-      <Footer />
-      <PublicTabBar />
-      <ChatWidget />
+      <ErrorBoundary fallback={null}><PublicInstallBanner /></ErrorBoundary>
+      <ErrorBoundary fallback={null}><Footer /></ErrorBoundary>
+      <ErrorBoundary fallback={null}><PublicTabBar /></ErrorBoundary>
+      <ErrorBoundary fallback={null}><ChatWidget /></ErrorBoundary>
+      <ErrorBoundary fallback={null}><CookieBanner /></ErrorBoundary>
     </>
   );
 }
 
 export default function App() {
   const { pathname } = useLocation();
+  useOfficeSettings(); // 456: teléfono, correo, dirección y horario de la oficina vienen del panel (se piden una vez por visita)
+  useSiteTexts(); // 457: textos del inicio y de Nosotros editables desde el panel (se piden una vez por visita)
+  useLandingCities(); // 506: ciudades con página propia (pie, zonas, formularios); se piden una vez por visita
 
   // Qué app instalable se ofrece según la zona (pública o panel): ver lib/manifest.js.
   useEffect(() => applyManifest(pathname), [pathname]);
@@ -188,14 +225,24 @@ export default function App() {
   return (
     <>
     <Suspense fallback={<LoadingState />}>
-    {!pathname.startsWith("/admin") && !pathname.startsWith("/informe/") && <SeasonalParticles />}
+    {showsSeasonalParticles(pathname) && <SeasonalParticles />}
     <Routes>
       <Route path="/" element={<PublicLayout><Home /></PublicLayout>} />
       <Route path="/propiedades" element={<PublicLayout><Properties excludeTypes={SPECIAL_SECTION_KEYS} /></PublicLayout>} />
       <Route path="/propiedades/zona/:zoneSlug" element={<PublicLayout><ZoneLanding /></PublicLayout>} />
       <Route path="/propiedades/zona/:zoneSlug/:colonySlug" element={<PublicLayout><ZoneLanding /></PublicLayout>} />
       <Route path="/propiedades/:id" element={<PublicLayout><PropertyDetail /></PublicLayout>} />
+      <Route path="/desarrollos" element={<PublicLayout><Developments /></PublicLayout>} />
       <Route path="/desarrollos/:slug" element={<PublicLayout><Development /></PublicLayout>} />
+      <Route path="/testimonios" element={<PublicLayout><Testimonials /></PublicLayout>} />
+      <Route
+        path="/rentas"
+        element={
+          <PublicLayout>
+            <Properties rentOnly titleKey="properties.rentsTitle" subtitleKey="properties.rentsSubtitle" />
+          </PublicLayout>
+        }
+      />
       <Route
         path="/naves-industriales"
         element={
@@ -225,12 +272,15 @@ export default function App() {
       <Route path="/comparar" element={<PublicLayout><Compare /></PublicLayout>} />
       <Route path="/aviso-de-privacidad" element={<PublicLayout><Privacy /></PublicLayout>} />
       <Route path="/carta-de-derechos" element={<PublicLayout><Rights /></PublicLayout>} />
+      <Route path="/terminos-y-condiciones" element={<PublicLayout><Terms /></PublicLayout>} />
       <Route path="/blog" element={<PublicLayout><Blog /></PublicLayout>} />
       <Route path="/blog/:slug" element={<PublicLayout><BlogPost /></PublicLayout>} />
       {/* Sin PublicLayout a propósito: ese layout manda cada ruta a Google
           Analytics y el token del enlace (que es lo que da acceso) no debe
           llegar ahí; tampoco necesita el menú ni las decoraciones del sitio. */}
       <Route path="/informe/:token" element={<ErrorBoundary><PublicVisitReport /></ErrorBoundary>} />
+      {/* 451: avance de obra para el cliente; fuera de PublicLayout por lo mismo que /informe (el token no va a analítica). */}
+      <Route path="/avance/:token" element={<ErrorBoundary><PublicRemodelProgress /></ErrorBoundary>} />
       <Route path="/firmar/:token" element={<ErrorBoundary><PublicSign /></ErrorBoundary>} />
       <Route path="/documentos/:token" element={<ErrorBoundary><PortalDocuments /></ErrorBoundary>} />
       <Route path="/visita/:token" element={<ErrorBoundary><PublicVisit /></ErrorBoundary>} />
@@ -238,172 +288,188 @@ export default function App() {
       <Route path="/seleccion/:token" element={<ErrorBoundary><PublicSelection /></ErrorBoundary>} />
       <Route path="/registro/:token" element={<ErrorBoundary><PublicClientIntake /></ErrorBoundary>} />
 
-      <Route path="/admin/login" element={<AdminLogin />} />
-      <Route path="/admin/restablecer" element={<AdminPasswordReset />} />
-      <Route
-        path="/admin"
-        element={
-          <ProtectedRoute>
-            <AdminLayout />
-          </ProtectedRoute>
-        }
-      >
-        <Route index element={<AdminHome />} />
-        <Route path="panel" element={<AdminDashboard />} />
+      {/* 226: la sesión (AuthProvider) se inicializa solo dentro del panel; el sitio público no la necesita. */}
+      <Route element={<AuthShell />}>
+        <Route path="/admin/login" element={<AdminLogin />} />
+        <Route path="/admin/restablecer" element={<AdminPasswordReset />} />
         <Route
-          path="propiedades"
+          path="/admin"
           element={
-            <RequireSection section="propiedades">
-              <AdminProperties excludeTypes={["nave_industrial"]} />
-            </RequireSection>
+            <ProtectedRoute>
+              <AdminLayout />
+            </ProtectedRoute>
           }
-        />
-        <Route path="propiedades/nueva" element={<RequireSection section="propiedades"><AdminPropertyForm /></RequireSection>} />
-        <Route path="desarrollos" element={<RequireSection section="propiedades"><AdminDevelopments /></RequireSection>} />
-        <Route path="desarrollos/nuevo" element={<RequireSection section="propiedades"><AdminDevelopmentForm /></RequireSection>} />
-        <Route path="desarrollos/:id" element={<RequireSection section="propiedades"><AdminDevelopmentForm /></RequireSection>} />
-        <Route path="propiedades/:id" element={<RequireSection section="propiedades"><AdminPropertyForm /></RequireSection>} />
-        <Route path="propiedades/:id/bitacora" element={<RequireSection section="bitacora"><AdminPropertyBitacora /></RequireSection>} />
-        <Route
-          path="naves-industriales/:id/bitacora"
-          element={
-            <RequireSection section="bitacora">
-              <AdminPropertyBitacora listPath="/admin/naves-industriales" />
-            </RequireSection>
-          }
-        />
-        <Route
-          path="comisiones"
-          element={
-            <RequireSection section="liquidaciones">
-              <AdminCommissions />
-            </RequireSection>
-          }
-        />
-        <Route
-          path="propiedades/:id/liquidacion"
-          element={
-            <RequireSection section="liquidaciones">
-              <AdminPropertyLiquidacion />
-            </RequireSection>
-          }
-        />
-        <Route
-          path="naves-industriales"
-          element={
-            <RequireSection section="naves_industriales">
-              <AdminProperties
-                fixedType="nave_industrial"
-                titleKey="admin.industrialWarehouses"
-                newLabelKey="admin.newIndustrialWarehouse"
-                basePath="/admin/naves-industriales"
-              />
-            </RequireSection>
-          }
-        />
-        <Route
-          path="naves-industriales/nueva"
-          element={
-            <RequireSection section="naves_industriales">
-              <AdminPropertyForm
-                fixedType="nave_industrial"
-                listPath="/admin/naves-industriales"
-                newTitleKey="admin.newIndustrialWarehouse"
-                editTitleKey="admin.editIndustrialWarehouse"
-              />
-            </RequireSection>
-          }
-        />
-        <Route
-          path="naves-industriales/:id"
-          element={
-            <RequireSection section="naves_industriales">
-              <AdminPropertyForm
-                fixedType="nave_industrial"
-                listPath="/admin/naves-industriales"
-                newTitleKey="admin.newIndustrialWarehouse"
-                editTitleKey="admin.editIndustrialWarehouse"
-              />
-            </RequireSection>
-          }
-        />
-        <Route path="propiedades/:id/historial" element={<RequireSection section="propiedades"><AdminPropertyHistory /></RequireSection>} />
-        <Route
-          path="naves-industriales/:id/historial"
-          element={
-            <RequireSection section="naves_industriales">
-              <AdminPropertyHistory listPath="/admin/naves-industriales" />
-            </RequireSection>
-          }
-        />
-        <Route path="asesores" element={<RequireSection section="asesores"><AdminAdvisors /></RequireSection>} />
-        <Route path="asesores/nuevo" element={<RequireSection section="asesores"><AdminAdvisorForm /></RequireSection>} />
-        <Route path="asesores/:id" element={<RequireSection section="asesores"><AdminAdvisorForm /></RequireSection>} />
-        <Route path="mi-perfil" element={<AdminMyProfile />} />
-        <Route path="mi-dia" element={<AdminMyDay />} />
-        <Route path="ayuda" element={<AdminHelp />} />
-        <Route path="seguridad" element={<AdminSecurity />} />
-        <Route path="errores" element={<RequireSection section="roles"><AdminErrors /></RequireSection>} />
-        <Route path="zonas" element={<RequireSection section="zonas"><AdminZones /></RequireSection>} />
-        <Route path="clientes" element={<RequireSection section="clientes"><AdminClients /></RequireSection>} />
-        <Route path="clientes/nuevo" element={<RequireSection section="clientes"><AdminClientForm /></RequireSection>} />
-        <Route path="clientes/:id" element={<RequireSection section="clientes"><AdminClientForm /></RequireSection>} />
-        <Route path="clientes/:id/documentos" element={<RequireSection section="clientes"><AdminClientDocuments /></RequireSection>} />
-        <Route path="clientes/:id/historial" element={<RequireSection section="clientes"><AdminClientHistory /></RequireSection>} />
-        <Route path="clientes/:id/perfilamiento" element={<RequireSection section="clientes"><AdminClientProfiling /></RequireSection>} />
-        <Route path="clientes/:id/conjunto" element={<RequireSection section="clientes"><AdminClientJoint /></RequireSection>} />
-        <Route path="remodelaciones" element={<RequireSection section="remodelaciones"><AdminRemodelProjects /></RequireSection>} />
-        <Route path="remodelaciones/nuevo" element={<RequireSection section="remodelaciones"><AdminRemodelProjectForm /></RequireSection>} />
-        <Route path="remodelaciones/:id" element={<RequireSection section="remodelaciones"><AdminRemodelProjectForm /></RequireSection>} />
-        <Route path="remodelaciones/:id/progreso" element={<RequireSection section="remodelaciones"><AdminRemodelProgress /></RequireSection>} />
-        <Route path="materiales" element={<RequireSection section="materiales"><AdminMaterialsCatalog /></RequireSection>} />
-        <Route path="materiales/nuevo" element={<RequireSection section="materiales"><AdminMaterialCatalogForm /></RequireSection>} />
-        <Route path="materiales/:id" element={<RequireSection section="materiales"><AdminMaterialCatalogForm /></RequireSection>} />
-        <Route path="construccion" element={<RequireSection section="construccion"><AdminConstruccionProjects /></RequireSection>} />
-        <Route path="construccion/nuevo" element={<RequireSection section="construccion"><AdminConstruccionForm /></RequireSection>} />
-        <Route path="construccion/:id" element={<RequireSection section="construccion"><AdminConstruccionProject /></RequireSection>} />
-        <Route path="credito-infonavit" element={<RequireSection section="credito_infonavit"><AdminInfonavitSimulator /></RequireSection>} />
-        <Route path="valuacion" element={<RequireSection section="valuacion"><AdminValuation /></RequireSection>} />
-        <Route path="solicitud-avaluo" element={<RequireSection section="valuacion"><AdminSolicitudAvaluo /></RequireSection>} />
-        <Route path="solicitud-credito" element={<RequireSection section="credito_infonavit"><AdminSolicitudCredito /></RequireSection>} />
-        <Route path="inspecciones" element={<RequireSection section="inspecciones"><AdminInspections /></RequireSection>} />
-        <Route path="inspecciones/nueva" element={<RequireSection section="inspecciones"><AdminInspectionForm /></RequireSection>} />
-        <Route path="inspecciones/:id" element={<RequireSection section="inspecciones"><AdminInspectionForm /></RequireSection>} />
-        <Route path="firmas" element={<RequireSection section="documentos_legales"><AdminSignatures /></RequireSection>} />
-        <Route path="documentos-legales" element={<RequireSection section="documentos_legales"><AdminLegalDocs /></RequireSection>} />
-        <Route path="plantillas-documentos" element={<RequireSection section="documentos_legales"><AdminDocumentTemplates /></RequireSection>} />
-        <Route path="plantillas-documentos/nueva" element={<RequireSection section="documentos_legales"><AdminDocumentTemplateForm /></RequireSection>} />
-        <Route path="plantillas-documentos/:id" element={<RequireSection section="documentos_legales"><AdminDocumentTemplateForm /></RequireSection>} />
-        <Route path="actividad" element={<RequireSection section="roles"><AdminActivity /></RequireSection>} />
-        <Route path="novedades" element={<RequireSection section="novedades"><AdminNovedades /></RequireSection>} />
-        <Route path="novedades/nueva" element={<RequireSection section="novedades"><AdminNovedadesForm /></RequireSection>} />
-        <Route path="novedades/:id" element={<RequireSection section="novedades"><AdminNovedadesForm /></RequireSection>} />
-        <Route path="roles" element={<RequireSection section="roles"><AdminRoles /></RequireSection>} />
-        <Route path="agenda" element={<RequireSection section="agenda"><AdminAgenda /></RequireSection>} />
-        <Route path="agenda/nueva" element={<RequireSection section="agenda"><AdminAgendaForm /></RequireSection>} />
-        <Route path="agenda/:id" element={<RequireSection section="agenda"><AdminAgendaForm /></RequireSection>} />
-        <Route path="agenda/:id/expedientes" element={<RequireSection section="agenda"><AdminAgendaExpedientes /></RequireSection>} />
-        <Route path="mensajes" element={<RequireSection section="mensajes"><AdminMessages /></RequireSection>} />
-        <Route path="testimonios" element={<RequireSection section="testimonios"><AdminTestimonials /></RequireSection>} />
-        <Route path="reporte-mensual" element={<RequireSection section="reportes"><AdminMonthlyReport /></RequireSection>} />
-        <Route path="reportes" element={<RequireSection section="reportes"><AdminSalesReports /></RequireSection>} />
-        <Route path="secretaria" element={<RequireSection section="secretaria"><AdminSecretaria /></RequireSection>} />
-        <Route path="estadisticas" element={<RequireSection section="prospectos"><AdminFunnel /></RequireSection>} />
-        <Route path="alertas" element={<RequireSection section="prospectos"><AdminAlerts /></RequireSection>} />
-        <Route path="blog" element={<RequireSection section="blog"><AdminBlog /></RequireSection>} />
-        <Route path="blog/nuevo" element={<RequireSection section="blog"><AdminBlogForm /></RequireSection>} />
-        <Route path="blog/:id" element={<RequireSection section="blog"><AdminBlogForm /></RequireSection>} />
-        <Route path="prospectos" element={<RequireSection section="prospectos"><AdminProspects /></RequireSection>} />
-        <Route path="equipo" element={<RequireSection section="prospectos"><AdminTeamDay /></RequireSection>} />
-        <Route path="prospectos/nuevo" element={<RequireSection section="prospectos"><AdminProspectForm /></RequireSection>} />
-        <Route path="prospectos/:id" element={<RequireSection section="prospectos"><AdminProspectForm /></RequireSection>} />
-        <Route path="gastos" element={<RequireSection section="gastos"><AdminExpenses /></RequireSection>} />
-        <Route path="gastos/historial" element={<RequireSection section="gastos"><AdminExpenseHistory /></RequireSection>} />
-        <Route path="visitas" element={<RequireSection section="visitas"><AdminVisits /></RequireSection>} />
-        <Route path="visitas/informes" element={<RequireSection section="visitas"><AdminVisitReports /></RequireSection>} />
-        <Route path="visitas/nueva" element={<RequireSection section="visitas"><AdminVisitForm /></RequireSection>} />
-        <Route path="visitas/propiedad/:propertyId" element={<RequireSection section="visitas"><AdminPropertyVisits /></RequireSection>} />
-        <Route path="visitas/:id" element={<RequireSection section="visitas"><AdminVisitForm /></RequireSection>} />
+        >
+          <Route index element={<AdminHome />} />
+          <Route path="panel" element={<AdminDashboard />} />
+          <Route
+            path="propiedades"
+            element={
+              <RequireSection section="propiedades">
+                <AdminProperties excludeTypes={["nave_industrial"]} />
+              </RequireSection>
+            }
+          />
+          <Route path="propiedades/papelera" element={<RequireSection section="propiedades"><AdminPropertyTrash /></RequireSection>} />
+          <Route path="propiedades/nueva" element={<RequireSection section="propiedades"><RequireWrite to="/admin/propiedades"><AdminPropertyForm /></RequireWrite></RequireSection>} />
+          <Route path="desarrollos" element={<RequireSection section="propiedades"><AdminDevelopments /></RequireSection>} />
+          <Route path="desarrollos/nuevo" element={<RequireSection section="propiedades"><RequireWrite to="/admin/desarrollos"><AdminDevelopmentForm /></RequireWrite></RequireSection>} />
+          <Route path="desarrollos/:id" element={<RequireSection section="propiedades"><ReadOnlyScope><AdminDevelopmentForm /></ReadOnlyScope></RequireSection>} />
+          <Route path="propiedades/:id" element={<RequireSection section="propiedades"><AdminPropertyForm /></RequireSection>} />
+          <Route path="propiedades/:id/bitacora" element={<RequireSection section="bitacora"><AdminPropertyBitacora /></RequireSection>} />
+          <Route
+            path="naves-industriales/:id/bitacora"
+            element={
+              <RequireSection section="bitacora">
+                <AdminPropertyBitacora listPath="/admin/naves-industriales" />
+              </RequireSection>
+            }
+          />
+          <Route
+            path="comisiones"
+            element={
+              <RequireSection section="liquidaciones">
+                <AdminCommissions />
+              </RequireSection>
+            }
+          />
+          <Route
+            path="propiedades/:id/liquidacion"
+            element={
+              <RequireSection section="liquidaciones">
+                <AdminPropertyLiquidacion />
+              </RequireSection>
+            }
+          />
+          <Route
+            path="naves-industriales"
+            element={
+              <RequireSection section="naves_industriales">
+                <AdminProperties
+                  fixedType="nave_industrial"
+                  titleKey="admin.industrialWarehouses"
+                  newLabelKey="admin.newIndustrialWarehouse"
+                  basePath="/admin/naves-industriales"
+                />
+              </RequireSection>
+            }
+          />
+          <Route
+            path="naves-industriales/nueva"
+            element={
+              <RequireSection section="naves_industriales">
+                <RequireWrite to="/admin/naves-industriales">
+                  <AdminPropertyForm
+                    fixedType="nave_industrial"
+                    listPath="/admin/naves-industriales"
+                    newTitleKey="admin.newIndustrialWarehouse"
+                    editTitleKey="admin.editIndustrialWarehouse"
+                  />
+                </RequireWrite>
+              </RequireSection>
+            }
+          />
+          <Route
+            path="naves-industriales/:id"
+            element={
+              <RequireSection section="naves_industriales">
+                <AdminPropertyForm
+                  fixedType="nave_industrial"
+                  listPath="/admin/naves-industriales"
+                  newTitleKey="admin.newIndustrialWarehouse"
+                  editTitleKey="admin.editIndustrialWarehouse"
+                />
+              </RequireSection>
+            }
+          />
+          <Route path="propiedades/:id/historial" element={<RequireSection section="propiedades"><HideFromReadOnly><AdminPropertyHistory /></HideFromReadOnly></RequireSection>} />
+          <Route
+            path="naves-industriales/:id/historial"
+            element={
+              <RequireSection section="naves_industriales">
+                <HideFromReadOnly>
+                  <AdminPropertyHistory listPath="/admin/naves-industriales" />
+                </HideFromReadOnly>
+              </RequireSection>
+            }
+          />
+          <Route path="asesores" element={<RequireSection section="asesores"><AdminAdvisors /></RequireSection>} />
+          <Route path="asesores/nuevo" element={<RequireSection section="asesores"><RequireWrite to="/admin/asesores"><AdminAdvisorForm /></RequireWrite></RequireSection>} />
+          <Route path="asesores/:id" element={<RequireSection section="asesores"><ReadOnlyScope><AdminAdvisorForm /></ReadOnlyScope></RequireSection>} />
+          <Route path="mi-perfil" element={<AdminMyProfile />} />
+          <Route path="mi-dia" element={<AdminMyDay />} />
+          <Route path="ayuda" element={<AdminHelp />} />
+          <Route path="seguridad" element={<AdminSecurity />} />
+          <Route path="mis-avisos" element={<AdminNotificationPrefs />} />
+          <Route path="operaciones-compartidas" element={<RequireSection section="reportes"><AdminSharedOperations /></RequireSection>} />
+          <Route path="respaldo" element={<RequireSection section="roles"><AdminBackup /></RequireSection>} />
+          <Route path="errores" element={<RequireSection section="roles"><AdminErrors /></RequireSection>} />
+          <Route path="zonas" element={<RequireSection section="zonas"><ReadOnlyScope><AdminZones /></ReadOnlyScope></RequireSection>} />
+          <Route path="clientes" element={<RequireSection section="clientes"><AdminClients /></RequireSection>} />
+          <Route path="clientes/nuevo" element={<RequireSection section="clientes"><RequireWrite to="/admin/clientes"><AdminClientForm /></RequireWrite></RequireSection>} />
+          <Route path="clientes/:id" element={<RequireSection section="clientes"><ReadOnlyScope><AdminClientForm /></ReadOnlyScope></RequireSection>} />
+          <Route path="clientes/:id/documentos" element={<RequireSection section="clientes"><AdminClientDocuments /></RequireSection>} />
+          <Route path="clientes/:id/historial" element={<RequireSection section="clientes"><AdminClientHistory /></RequireSection>} />
+          <Route path="clientes/:id/perfilamiento" element={<RequireSection section="clientes"><AdminClientProfiling /></RequireSection>} />
+          <Route path="clientes/:id/conjunto" element={<RequireSection section="clientes"><AdminClientJoint /></RequireSection>} />
+          <Route path="remodelaciones" element={<RequireSection section="remodelaciones"><AdminRemodelProjects /></RequireSection>} />
+          <Route path="remodelaciones/nuevo" element={<RequireSection section="remodelaciones"><RequireWrite to="/admin/remodelaciones"><AdminRemodelProjectForm /></RequireWrite></RequireSection>} />
+          <Route path="remodelaciones/:id" element={<RequireSection section="remodelaciones"><ReadOnlyScope><AdminRemodelProjectForm /></ReadOnlyScope></RequireSection>} />
+          <Route path="remodelaciones/:id/progreso" element={<RequireSection section="remodelaciones"><AdminRemodelProgress /></RequireSection>} />
+          <Route path="materiales" element={<RequireSection section="materiales"><AdminMaterialsCatalog /></RequireSection>} />
+          <Route path="materiales/nuevo" element={<RequireSection section="materiales"><RequireWrite to="/admin/materiales"><AdminMaterialCatalogForm /></RequireWrite></RequireSection>} />
+          <Route path="materiales/:id" element={<RequireSection section="materiales"><ReadOnlyScope><AdminMaterialCatalogForm /></ReadOnlyScope></RequireSection>} />
+          <Route path="construccion" element={<RequireSection section="construccion"><AdminConstruccionProjects /></RequireSection>} />
+          <Route path="construccion/nuevo" element={<RequireSection section="construccion"><RequireWrite to="/admin/construccion"><AdminConstruccionForm /></RequireWrite></RequireSection>} />
+          <Route path="construccion/:id" element={<RequireSection section="construccion"><AdminConstruccionProject /></RequireSection>} />
+          <Route path="credito-infonavit" element={<RequireSection section="credito_infonavit"><AdminInfonavitSimulator /></RequireSection>} />
+          <Route path="valuacion" element={<RequireSection section="valuacion"><AdminValuation /></RequireSection>} />
+          <Route path="solicitud-avaluo" element={<RequireSection section="valuacion"><AdminSolicitudAvaluo /></RequireSection>} />
+          <Route path="solicitud-credito" element={<RequireSection section="credito_infonavit"><AdminSolicitudCredito /></RequireSection>} />
+          <Route path="inspecciones" element={<RequireSection section="inspecciones"><AdminInspections /></RequireSection>} />
+          <Route path="inspecciones/comparar" element={<RequireSection section="inspecciones"><AdminInspectionCompare /></RequireSection>} />
+          <Route path="inspecciones/nueva" element={<RequireSection section="inspecciones"><RequireWrite to="/admin/inspecciones"><AdminInspectionForm /></RequireWrite></RequireSection>} />
+          <Route path="inspecciones/:id" element={<RequireSection section="inspecciones"><ReadOnlyScope><AdminInspectionForm /></ReadOnlyScope></RequireSection>} />
+          <Route path="firmas" element={<RequireSection section="documentos_legales"><AdminSignatures /></RequireSection>} />
+          <Route path="documentos-legales" element={<RequireSection section="documentos_legales"><AdminLegalDocs /></RequireSection>} />
+          <Route path="plantillas-documentos" element={<RequireSection section="documentos_legales"><AdminDocumentTemplates /></RequireSection>} />
+          <Route path="plantillas-documentos/nueva" element={<RequireSection section="documentos_legales"><RequireWrite to="/admin/plantillas-documentos"><AdminDocumentTemplateForm /></RequireWrite></RequireSection>} />
+          <Route path="plantillas-documentos/:id" element={<RequireSection section="documentos_legales"><ReadOnlyScope><AdminDocumentTemplateForm /></ReadOnlyScope></RequireSection>} />
+          <Route path="actividad" element={<RequireSection section="roles"><AdminActivity /></RequireSection>} />
+          <Route path="arco" element={<RequireSection section="arco"><AdminArco /></RequireSection>} />
+          <Route path="sitio" element={<RequireSection section="sitio"><ReadOnlyScope><AdminSiteSettings /></ReadOnlyScope></RequireSection>} />
+          <Route path="novedades" element={<RequireSection section="novedades"><AdminNovedades /></RequireSection>} />
+          <Route path="novedades/nueva" element={<RequireSection section="novedades"><RequireWrite to="/admin/novedades"><AdminNovedadesForm /></RequireWrite></RequireSection>} />
+          <Route path="novedades/:id" element={<RequireSection section="novedades"><ReadOnlyScope><AdminNovedadesForm /></ReadOnlyScope></RequireSection>} />
+          <Route path="roles" element={<RequireSection section="roles"><AdminRoles /></RequireSection>} />
+          <Route path="agenda" element={<RequireSection section="agenda"><AdminAgenda /></RequireSection>} />
+          <Route path="agenda/nueva" element={<RequireSection section="agenda"><RequireWrite to="/admin/agenda"><AdminAgendaForm /></RequireWrite></RequireSection>} />
+          <Route path="agenda/:id" element={<RequireSection section="agenda"><ReadOnlyScope><AdminAgendaForm /></ReadOnlyScope></RequireSection>} />
+          <Route path="agenda/:id/expedientes" element={<RequireSection section="agenda"><AdminAgendaExpedientes /></RequireSection>} />
+          <Route path="mensajes" element={<RequireSection section="mensajes"><AdminMessages /></RequireSection>} />
+          <Route path="mensajes/plantillas" element={<RequireSection section="mensajes"><AdminMessageTemplates /></RequireSection>} />
+          <Route path="testimonios" element={<RequireSection section="testimonios"><ReadOnlyScope><AdminTestimonials /></ReadOnlyScope></RequireSection>} />
+          <Route path="reporte-mensual" element={<RequireSection section="reportes"><AdminMonthlyReport /></RequireSection>} />
+          <Route path="reportes" element={<RequireSection section="reportes"><AdminSalesReports /></RequireSection>} />
+          <Route path="secretaria" element={<RequireSection section="secretaria"><AdminSecretaria /></RequireSection>} />
+          <Route path="estadisticas" element={<RequireSection section="prospectos"><AdminFunnel /></RequireSection>} />
+          <Route path="alertas" element={<RequireSection section="prospectos"><AdminAlerts /></RequireSection>} />
+          <Route path="blog" element={<RequireSection section="blog"><AdminBlog /></RequireSection>} />
+          <Route path="blog/nuevo" element={<RequireSection section="blog"><RequireWrite to="/admin/blog"><AdminBlogForm /></RequireWrite></RequireSection>} />
+          <Route path="blog/:id" element={<RequireSection section="blog"><ReadOnlyScope><AdminBlogForm /></ReadOnlyScope></RequireSection>} />
+          <Route path="prospectos" element={<RequireSection section="prospectos"><AdminProspects /></RequireSection>} />
+          <Route path="equipo" element={<RequireSection section="prospectos"><AdminTeamDay /></RequireSection>} />
+          <Route path="prospectos/nuevo" element={<RequireSection section="prospectos"><RequireWrite to="/admin/prospectos"><AdminProspectForm /></RequireWrite></RequireSection>} />
+          <Route path="prospectos/:id" element={<RequireSection section="prospectos"><ReadOnlyScope><AdminProspectForm /></ReadOnlyScope></RequireSection>} />
+          <Route path="gastos" element={<RequireSection section="gastos"><AdminExpenses /></RequireSection>} />
+          <Route path="gastos/historial" element={<RequireSection section="gastos"><AdminExpenseHistory /></RequireSection>} />
+          <Route path="visitas" element={<RequireSection section="visitas"><AdminVisits /></RequireSection>} />
+          <Route path="visitas/informes" element={<RequireSection section="visitas"><AdminVisitReports /></RequireSection>} />
+          <Route path="visitas/nueva" element={<RequireSection section="visitas"><RequireWrite to="/admin/visitas"><AdminVisitForm /></RequireWrite></RequireSection>} />
+          <Route path="visitas/propiedad/:propertyId" element={<RequireSection section="visitas"><AdminPropertyVisits /></RequireSection>} />
+          <Route path="visitas/:id" element={<RequireSection section="visitas"><ReadOnlyScope><AdminVisitForm /></ReadOnlyScope></RequireSection>} />
+          <Route path="*" element={<AdminNotFound />} />
+        </Route>
       </Route>
 
       <Route path="*" element={<PublicLayout><NotFound /></PublicLayout>} />

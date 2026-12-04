@@ -2,9 +2,10 @@ import { useMemo, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { db } from "../../lib/dataStore";
-import { useAuth } from "../../context/AuthContext";
+import { useAuth } from "../../context/useAuth.js";
 import { whatsappDigits } from "../../lib/format";
 import { citaToIcs, downloadIcs, mapsUrl } from "../../lib/calendarEvent";
+import { cancellableFromHere, seriesPosition } from "../../lib/agendaRecurrence";
 import { canRegisterVisit, citaContact, citaStatus, citaToVisitPrefill, isFromSite, isOpenRequest, isPending, statusActions, visitLink, visitLinkTextKey } from "../../lib/agendaCitas";
 import { formatIsoDate } from "../../lib/propertyLog";
 import CopyVisitLinkButton from "../../components/CopyVisitLinkButton";
@@ -16,7 +17,9 @@ import { useQuery } from "../../lib/useQuery";
 import "./admin.css";
 import "./AdminAgenda.css";
 import LoadingState from "../../components/LoadingState";
-import { confirmDialog, notify } from "../../lib/toast";
+import { confirmDialog, notify, promptDialog } from "../../lib/toast";
+import { siteOrigin } from "../../lib/site";
+import { CITA_KINDS, citaKind } from "../../lib/citaKinds";
 
 const pad2 = (n) => String(n).padStart(2, "0");
 const isoOf = (date) => `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}`;
@@ -158,12 +161,28 @@ export default function AdminAgenda() {
     openWhatsApp(contact.phone, t("agenda.requestText", { name: contact.name.split(/\s+/)[0], title: cita.titulo, when: whenLabel(cita) }));
   };
 
+  // 434: cancelar de un jalón esta cita y las siguientes de su serie que siguen confirmadas (cada una queda cancelada por separado).
+  const cancelSeries = async (cita) => {
+    const targets = cancellableFromHere(cita, citas);
+    const reason = await promptDialog(t("agenda.repeat.cancelPrompt", { count: targets.length }));
+    if (reason === null) return;
+    setBusyId(cita.id);
+    try {
+      for (const target of targets) await db.setAgendaCitaStatus(target.id, "cancelada", { reason });
+      notify(t("agenda.repeat.cancelled", { count: targets.length }));
+    } catch (err) {
+      notify(err.message || t("agenda.statusError"));
+    }
+    setBusyId(null);
+    load();
+  };
+
   // Cerrar una cita (realizada / no asistió), cancelarla o reactivarla. Al cancelar
   // se pide el motivo (opcional) y se ofrece avisarle al cliente por WhatsApp.
   const changeStatus = async (cita, status) => {
     let reason = "";
     if (status === "cancelada") {
-      reason = window.prompt(t("agenda.cancelReasonPrompt"));
+      reason = await promptDialog(t("agenda.cancelReasonPrompt"));
       if (reason === null) return;
     }
     setBusyId(cita.id);
@@ -286,6 +305,12 @@ export default function AdminAgenda() {
         </div>
       </div>
 
+      <ul className="agenda-kind-legend" aria-label={t("agenda.kind.legend")}>
+        {CITA_KINDS.map((kind) => (
+          <li key={kind} className={`agenda-kind agenda-kind--${kind}`}>{t(`agenda.kind.${kind}`)}</li>
+        ))}
+      </ul>
+
       <div className="agenda-filters">
         {seesAll && (
           <div className="form-field">
@@ -338,17 +363,18 @@ export default function AdminAgenda() {
                   const status = citaStatus(cita);
                   const contact = contactOf(cita);
                   const property = propertyOf(cita.property_id);
-                  const link = status === "confirmada" ? visitLink(cita, window.location.origin) : "";
+                  const link = status === "confirmada" ? visitLink(cita, siteOrigin()) : "";
                   const open = isOpenRequest(cita);
                   return (
                   <tr key={cita.id} className={status === "cancelada" ? "agenda-row--cancelled" : open ? "agenda-row--request" : undefined}>
                     <td>
-                      {new Date(`${cita.fecha}T00:00:00`).toLocaleDateString()}
+                      {new Date(`${cita.fecha}T00:00:00`).toLocaleDateString(i18n.language)}
                       {cita.hora ? ` · ${cita.hora.slice(0, 5)}` : ""}
                     </td>
                     <td className="agenda-cell--wrap">
                       <span className="agenda-row__title">{cita.titulo}</span>
                       <div className="agenda-chips">
+                        <span className={`agenda-chip agenda-kind agenda-kind--${citaKind(cita)}`}>{t(`agenda.kind.${citaKind(cita)}`)}</span>
                         {status !== "confirmada" && <span className={`agenda-chip agenda-chip--${status}`}>{t(`agenda.status.${status}`)}</span>}
                         {isFromSite(cita) && <span className="agenda-chip agenda-chip--site">{t("agenda.fromSite")}</span>}
                         {isFromSite(cita) && isPending(cita) && (
@@ -357,6 +383,11 @@ export default function AdminAgenda() {
                           </span>
                         )}
                         {cita.reschedule_count > 0 && <span className="agenda-chip">{t("agenda.rescheduled", { count: cita.reschedule_count })}</span>}
+                        {seriesPosition(cita, citas) && (
+                          <span className="agenda-chip agenda-chip--series" data-testid="series-chip">
+                            {t("agenda.repeat.position", seriesPosition(cita, citas))}
+                          </span>
+                        )}
                       </div>
                       {open && <div className="form-hint">{t("agenda.requestHint")}</div>}
                       {status === "cancelada" && cita.cancelled_by && (
@@ -472,6 +503,11 @@ export default function AdminAgenda() {
                           {t(`agenda.statusActions.${next}`)}
                         </button>
                       ))}
+                      {cancellableFromHere(cita, citas).length > 1 && (
+                        <button type="button" className="btn btn-outline btn-sm agenda-action--cancel" disabled={busyId === cita.id} onClick={() => cancelSeries(cita)}>
+                          {t("agenda.repeat.cancelFromHere", { count: cancellableFromHere(cita, citas).length })}
+                        </button>
+                      )}
                       <button type="button" className="btn btn-danger btn-sm" onClick={() => handleDelete(cita.id)}>
                         {t("common.delete")}
                       </button>
@@ -565,7 +601,7 @@ export default function AdminAgenda() {
                       </button>
                       <div className="agenda-calendar__chips">
                         {shown.map((cita) => (
-                          <Link key={cita.id} to={`/admin/agenda/${cita.id}`} className="agenda-calendar__chip" title={cita.titulo}>
+                          <Link key={cita.id} to={`/admin/agenda/${cita.id}`} className={`agenda-calendar__chip agenda-calendar__chip--${citaKind(cita)}`} title={`${t(`agenda.kind.${citaKind(cita)}`)}: ${cita.titulo}`}>
                             {cita.hora ? `${cita.hora.slice(0, 5)} · ` : ""}
                             {cita.titulo}
                           </Link>

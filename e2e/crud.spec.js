@@ -48,6 +48,7 @@ async function rellenarVisibles(form, marca) {
     // Campo trampa anti-spam (name="empresa", fuera del tabulador). Ojo: no se descarta por «empresa» en el id, porque hay
     // campos legítimos como el teléfono de la empresa del cliente (c-tel_empresa).
     if ((await campo.getAttribute("name")) === "empresa" || (await campo.getAttribute("tabindex")) === "-1") continue;
+    if (id.startsWith("cita-repeat")) continue; // «Repetir» (434) es opcional: el alta de una cita normal no se repite
 
     if (tag === "select") {
       const valores = await campo.locator("option").evaluateAll((os) => os.map((o) => o.value));

@@ -1,9 +1,10 @@
+import RowMore from "../../components/RowMore";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { db } from "../../lib/dataStore";
-import { useAuth } from "../../context/AuthContext";
+import { useAuth } from "../../context/useAuth.js";
 import SigningCredentials from "../../components/SigningCredentials";
-import { SIGNING_MAX_PDF_BYTES, effectiveStatus, fileToBase64, imageFileToFingerprintPng, signingAgeDays, signingLink, signingReminderText } from "../../lib/signing";
+import { SIGNING_MAX_PDF_BYTES, effectiveStatus, fileToBase64, imageFileToFingerprintPng, signingAgeDays, signingLink, signingNeedsReminder, signingProgress, signingReminderAgeDays, signingReminderFields, signingReminderText } from "../../lib/signing";
 import { whatsappDigits } from "../../lib/format";
 import { buildSignedPdf, downloadSignedPdf } from "../../lib/signedPdf";
 import "./admin.css";
@@ -134,11 +135,16 @@ export default function AdminSignatures() {
     }, t("signing.admin.actionError"));
   };
 
-  // Recordatorio por WhatsApp al cliente (solo el enlace, nunca el código).
+  // Recordatorio por WhatsApp al cliente (solo el enlace, nunca el código). Se anota
+  // cuándo y cuántas veces para no insistirle a ciegas (439); si la base aún no tiene
+  // esas columnas (migración 0143) el recordatorio sale igual y simplemente no se anota.
   const remind = (r) => {
     let digits = whatsappDigits(clientById[r.client_id]?.phone);
     if (digits.length === 10) digits = `52${digits}`;
     window.open(`https://wa.me/${digits}?text=${encodeURIComponent(signingReminderText(r))}`, "_blank", "noopener,noreferrer");
+    const fields = signingReminderFields(r);
+    setRequests((prev) => prev.map((x) => (x.id === r.id ? { ...x, ...fields } : x)));
+    db.updateSigningRequest(r.id, fields).catch(() => {});
   };
 
   const download = (r) =>
@@ -301,7 +307,7 @@ export default function AdminSignatures() {
         </div>
       )}
 
-      {error && <p className="form-error">{error}</p>}
+      {error && <p className="form-error" role="alert">{error}</p>}
 
       <div className="card admin-table-wrapper">
         <table className="admin-table">
@@ -326,6 +332,7 @@ export default function AdminSignatures() {
             ) : (
               requests.map((r) => {
                 const status = effectiveStatus(r);
+                const progress = signingProgress(r);
                 return (
                   <tr key={r.id}>
                     <td style={{ whiteSpace: "normal", maxWidth: 260 }}>
@@ -340,6 +347,16 @@ export default function AdminSignatures() {
                       {status === "pendiente" && signingAgeDays(r) >= 3 && (
                         <span className="form-error" style={{ display: "block", margin: 0, fontSize: "0.78rem" }}>
                           {t("signing.admin.waiting", { count: signingAgeDays(r) })}
+                        </span>
+                      )}
+                      {progress && (
+                        <span className={`signing-progress signing-progress--${progress}`} data-testid={`signing-progress-${progress}`}>
+                          {t(`signing.progress.${progress}`)}
+                        </span>
+                      )}
+                      {status === "pendiente" && r.last_reminder_at && (
+                        <span className="form-hint d-block m-0" data-testid="signing-reminded">
+                          {t("signing.admin.reminded", { count: r.reminder_count || 1, when: t(`signing.admin.remindedAgo`, { count: signingReminderAgeDays(r) ?? 0 }) })}
                         </span>
                       )}
                       {r.fingerprint_at && <span className="form-hint d-block m-0">{t("signing.admin.withFingerprint")}</span>}
@@ -365,14 +382,6 @@ export default function AdminSignatures() {
                           <button type="button" className="btn btn-primary btn-sm" onClick={() => download(r)} disabled={busyId === r.id}>
                             {t("signing.admin.downloadSigned")}
                           </button>
-                          <button type="button" className="btn btn-outline btn-sm" onClick={() => startFingerprint(r)}>
-                            {r.fingerprint_at ? t("signing.admin.replaceFingerprint") : t("signing.admin.addFingerprint")}
-                          </button>
-                          {r.client_id && (
-                            <button type="button" className="btn btn-outline btn-sm" onClick={() => saveToFile(r)} disabled={busyId === r.id}>
-                              {r.sealed_at ? t("signing.admin.savedAgain") : t("signing.admin.saveToFile")}
-                            </button>
-                          )}
                         </>
                       )}
                       {(status === "pendiente" || status === "bloqueado" || status === "expirado") && (
@@ -383,21 +392,40 @@ export default function AdminSignatures() {
                             </button>
                           )}
                           {status === "pendiente" && (
-                            <button type="button" className={`btn btn-sm ${signingAgeDays(r) >= 3 ? "btn-primary" : "btn-outline"}`} onClick={() => remind(r)}>
+                            <button type="button" className={`btn btn-sm ${signingNeedsReminder(r) ? "btn-primary" : "btn-outline"}`} onClick={() => remind(r)}>
                               {t("signing.admin.remind")}
                             </button>
                           )}
-                          <button type="button" className="btn btn-outline btn-sm" onClick={() => regenerate(r)} disabled={busyId === r.id}>
-                            {t("signing.admin.newCode")}
-                          </button>
-                          <button type="button" className="btn btn-outline btn-sm" onClick={() => cancel(r)} disabled={busyId === r.id}>
-                            {t("signing.admin.cancel")}
-                          </button>
                         </>
                       )}
-                      <button type="button" className="btn btn-danger btn-sm" onClick={() => remove(r)} disabled={busyId === r.id}>
-                        {t("common.delete")}
-                      </button>
+                      {/* 337: lo de menor uso y lo destructivo, tras «Más». */}
+                      <RowMore>
+                        {status === "firmado" && (
+                          <>
+                            <button type="button" className="btn btn-outline btn-sm" onClick={() => startFingerprint(r)}>
+                              {r.fingerprint_at ? t("signing.admin.replaceFingerprint") : t("signing.admin.addFingerprint")}
+                            </button>
+                            {r.client_id && (
+                              <button type="button" className="btn btn-outline btn-sm" onClick={() => saveToFile(r)} disabled={busyId === r.id}>
+                                {r.sealed_at ? t("signing.admin.savedAgain") : t("signing.admin.saveToFile")}
+                              </button>
+                            )}
+                          </>
+                        )}
+                        {(status === "pendiente" || status === "bloqueado" || status === "expirado") && (
+                          <>
+                            <button type="button" className="btn btn-outline btn-sm" onClick={() => regenerate(r)} disabled={busyId === r.id}>
+                              {t("signing.admin.newCode")}
+                            </button>
+                            <button type="button" className="btn btn-outline btn-sm" onClick={() => cancel(r)} disabled={busyId === r.id}>
+                              {t("signing.admin.cancel")}
+                            </button>
+                          </>
+                        )}
+                        <button type="button" className="btn btn-danger btn-sm" onClick={() => remove(r)} disabled={busyId === r.id}>
+                          {t("common.delete")}
+                        </button>
+                      </RowMore>
                     </td>
                   </tr>
                 );

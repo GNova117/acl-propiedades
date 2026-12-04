@@ -1,10 +1,15 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import Properties from "./Properties";
 import NotFound from "./NotFound";
 import ZoneStats from "../components/ZoneStats";
+import ZoneFaq, { buildZoneFaq } from "../components/ZoneFaq";
+import { faqJsonLd } from "../lib/structuredData";
+import { formatMXN } from "../lib/format";
 import { db } from "../lib/dataStore";
+import LoadingState from "../components/LoadingState";
+import { useLandingCities } from "../lib/useLandingCities";
 import { coloniesWithListings, findCityBySlug, findColonyZone, splitColonyZone } from "../lib/zoneLandingPages";
 import { cityMarketSummary, colonyMarketSummary } from "../lib/zoneContext";
 import "./ZoneLanding.css";
@@ -15,14 +20,15 @@ import "./ZoneLanding.css";
 export default function ZoneLanding() {
   const { t } = useTranslation();
   const { zoneSlug, colonySlug } = useParams();
-  const city = findCityBySlug(zoneSlug);
+  const { cities, ready } = useLandingCities(); // 506: las ciudades las define el panel
+  const city = findCityBySlug(zoneSlug, cities);
   const [list, setList] = useState(null);
   const [zoneNames, setZoneNames] = useState(null);
 
   useEffect(() => {
     if (!city) return undefined;
     let active = true;
-    db.getProperties({ activeOnly: true })
+    db.getMarketRows()
       .then((rows) => active && setList(rows))
       .catch(() => active && setList([]));
     return () => {
@@ -41,7 +47,14 @@ export default function ZoneLanding() {
     };
   }, [colonySlug]);
 
-  if (!city) return <NotFound />;
+  // Ciudad o colonia que se está viendo y sus preguntas frecuentes (con su JSON-LD para Google).
+  const colonyZoneName = colonySlug && zoneNames ? findColonyZone(zoneNames, zoneSlug, colonySlug) : null;
+  const place = colonyZoneName ? splitColonyZone(colonyZoneName)?.colony : city;
+  const faqSummary = list && city ? (colonyZoneName ? colonyMarketSummary(list, colonyZoneName) : cityMarketSummary(list, city)) : null;
+  const faqPairs = useMemo(() => (place ? buildZoneFaq(t, { place, summary: faqSummary, formatPrice: formatMXN }) : []), [t, place, faqSummary]);
+  const faqLd = useMemo(() => (faqPairs.length ? faqJsonLd(faqPairs) : undefined), [faqPairs]);
+
+  if (!city) return ready ? <NotFound /> : <LoadingState />;
 
   if (colonySlug) {
     if (zoneNames === null) return null;
@@ -54,6 +67,8 @@ export default function ZoneLanding() {
         zoneFilter={zoneName}
         // Una colonia sin propiedades disponibles no se indexa: sería una página casi vacía.
         noindex={list !== null && !summary}
+        jsonLd={faqLd}
+        footerExtra={<ZoneFaq place={colony} pairs={faqPairs} />}
         title={t("properties.colonyTitle", { colony, city })}
         subtitle={t("properties.colonySubtitle", { colony, city })}
         headerExtra={
@@ -73,6 +88,8 @@ export default function ZoneLanding() {
   return (
     <Properties
       cityFilter={city}
+      jsonLd={faqLd}
+      footerExtra={<ZoneFaq place={city} pairs={faqPairs} />}
       title={t("properties.zoneTitle", { city })}
       subtitle={t("properties.zoneSubtitle", { city })}
       headerExtra={

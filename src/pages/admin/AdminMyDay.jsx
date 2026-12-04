@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { db } from "../../lib/dataStore";
-import { useAuth } from "../../context/AuthContext";
+import { useAuth } from "../../context/useAuth.js";
 import { whatsappDigits } from "../../lib/format";
 import { mapsUrl } from "../../lib/calendarEvent";
 import { buildDayPlan } from "../../lib/dayPlan";
@@ -20,7 +20,9 @@ import MonthGoals from "../../components/MonthGoals";
 import DayRouteCard from "../../components/DayRouteCard";
 import NewMatchesPanel from "../../components/NewMatchesPanel";
 import HoldsDuePanel from "../../components/HoldsDuePanel";
+import NegotiationPanel from "../../components/NegotiationPanel";
 import ContractsDuePanel from "../../components/ContractsDuePanel";
+import ClientFollowupsPanel from "../../components/ClientFollowupsPanel";
 import MyCommissionsPanel from "../../components/MyCommissionsPanel";
 import TeamLeaderboard from "../../components/TeamLeaderboard";
 import { HOME_MY_DAY, HOME_PANEL } from "../../lib/adminHome";
@@ -30,6 +32,7 @@ import "./AdminProspects.css";
 import "./AdminMyDay.css";
 import LoadingState from "../../components/LoadingState";
 import { confirmDialog } from "../../lib/toast";
+import { siteOrigin } from "../../lib/site";
 
 const hm = (hora) => String(hora).slice(0, 5);
 const NONE = [];
@@ -94,7 +97,7 @@ export default function AdminMyDay() {
   const showAdvisor = advisorId == null;
 
   const templatesFor = (p) =>
-    quickTemplates(p, { propertyTitle: propertyTitle(p.property_id), advisorName: advisorName(p.advisor_id), origin: window.location.origin, t });
+    quickTemplates(p, { propertyTitle: propertyTitle(p.property_id), advisorName: advisorName(p.advisor_id), origin: siteOrigin(), t });
 
   const dateTitle = now.toLocaleDateString(i18n.language?.startsWith("en") ? "en-US" : "es-MX", { weekday: "long", day: "numeric", month: "long" });
 
@@ -202,7 +205,7 @@ export default function AdminMyDay() {
     const digits = whatsappDigits(contact.phone);
     const waPhone = digits.length === 10 ? `52${digits}` : digits;
     const when = `${dayLabel(cita.fecha)} ${t("myDay.confirm.at")} ${hm(cita.hora)}`;
-    const link = visitLink(cita, window.location.origin);
+    const link = visitLink(cita, siteOrigin());
     const textParams = { name: contact.name.split(/\s+/)[0], title: cita.titulo, when, advisor: advisorName(cita.advisor_id) };
     // Con el enlace de la visita el cliente confirma con un toque, sin depender del correo.
     const text = link ? t("visitLink.whatsappText", { ...textParams, link }) : t("myDay.confirm.whatsappText", textParams);
@@ -415,8 +418,10 @@ export default function AdminMyDay() {
         </p>
       )}
       {canProspects && <NewMatchesPanel prospects={prospects} properties={properties} scope={advisorId} />}
+      {hasSection("propiedades") && <NegotiationPanel advisorId={advisorId} />}
       {hasSection("propiedades") && <HoldsDuePanel advisorId={advisorId} propertyTitle={propertyTitle} />}
       {hasSection("propiedades") && <ContractsDuePanel propertyTitle={propertyTitle} />}
+      {hasSection("clientes") && <ClientFollowupsPanel />}
       {canProspects && section("urgent", plan.urgent, (e) => renderProspect(e, unattendedChip(e)))}
       {canProspects &&
         section("overdue", plan.overdue, (e) =>

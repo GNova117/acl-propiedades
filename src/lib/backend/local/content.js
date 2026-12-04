@@ -1,11 +1,13 @@
 // Backend de modo demo (localStorage): métodos de «content» (30). Se juntan en localBackend.js; `this` es el objeto completo, así que
 // un método puede llamar a los de otros módulos como siempre.
 import { DEMO_ADMIN } from "../../seedData";
-import { slugify } from "../../format";
 import { compressImageFiles } from "../../imageCompression";
 import { DEVELOPMENTS_SEED } from "../../developmentsSeed";
 import { developmentSlug, resolveDevelopmentMedia, buildDevelopmentPayload } from "../../developments";
 import { KEYS, BLOG_POSTS_SEED, readStore, writeStore, FILE_QUOTA_MESSAGE, writeStoreOrThrowFriendly, uid, fileToDataUrl, filesToDataUrls, getSession } from "./shared.js";
+import { testimonialFields, siteUpdateFields } from "../../backendRules";
+import { isBlockedContact, blockTargets } from "../../contactBlocking";
+import { blogFields, blogSlug, isLive, resolvePublication } from "../../blogPosts";
 
 export const contentMethods = {
   async getTestimonials() {
@@ -17,10 +19,8 @@ export const contentMethods = {
     const testimonials = readStore(KEYS.testimonials, []);
     const record = {
       id: uid("testimonial"),
-      name: data.name.trim(),
-      role: data.role?.trim() || null,
-      quote: data.quote.trim(),
-      rating: Number(data.rating) || 5,
+      ...testimonialFields(data),
+      photo_url: data.photoFile ? await fileToDataUrl(data.photoFile) : null,
       active: true,
       created_at: new Date().toISOString(),
     };
@@ -35,10 +35,8 @@ export const contentMethods = {
     if (idx === -1) throw new Error("Testimonio no encontrado");
     testimonials[idx] = {
       ...testimonials[idx],
-      name: data.name.trim(),
-      role: data.role?.trim() || null,
-      quote: data.quote.trim(),
-      rating: Number(data.rating) || 5,
+      ...testimonialFields(data),
+      photo_url: data.photoFile ? await fileToDataUrl(data.photoFile) : data.removePhoto ? null : testimonials[idx].photo_url ?? null,
     };
     writeStore(KEYS.testimonials, testimonials);
     return testimonials[idx];
@@ -88,7 +86,8 @@ export const contentMethods = {
 
   async getBlogPosts({ publishedOnly = false } = {}) {
     const posts = readStore(KEYS.blogPosts, BLOG_POSTS_SEED);
-    const filtered = publishedOnly ? posts.filter((p) => p.published) : posts;
+    // En el sitio solo se ve lo publicado cuya fecha ya llegó (418: publicación programada).
+    const filtered = publishedOnly ? posts.filter((p) => isLive(p)) : posts;
     return filtered.slice().sort((a, b) => {
       const da = publishedOnly ? a.published_at : a.created_at;
       const db_ = publishedOnly ? b.published_at : b.created_at;
@@ -98,23 +97,20 @@ export const contentMethods = {
 
   async getBlogPostBySlug(slug) {
     const posts = readStore(KEYS.blogPosts, BLOG_POSTS_SEED);
-    return posts.find((p) => p.slug === slug && p.published) || null;
+    return posts.find((p) => p.slug === slug && isLive(p)) || null;
   },
 
   async addBlogPost(data) {
     const posts = readStore(KEYS.blogPosts, BLOG_POSTS_SEED);
-    let slug = slugify(data.title);
+    let slug = blogSlug(data.slug, data.title);
     if (posts.some((p) => p.slug === slug)) slug = `${slug}-${Math.random().toString(36).slice(2, 6)}`;
     const now = new Date().toISOString();
     const record = {
       id: uid("blog"),
-      title: data.title.trim(),
+      ...blogFields(data),
       slug,
-      excerpt: data.excerpt?.trim() || null,
-      body: data.body.trim(),
       cover_image: data.coverFile ? await fileToDataUrl(data.coverFile) : null,
-      published: Boolean(data.published),
-      published_at: data.published ? now : null,
+      ...resolvePublication({ published: data.published, publishAt: data.publishAt }),
       created_at: now,
       updated_at: now,
     };
@@ -128,13 +124,14 @@ export const contentMethods = {
     const idx = posts.findIndex((p) => p.id === id);
     if (idx === -1) throw new Error("Artículo no encontrado");
     const current = posts[idx];
+    // La dirección se puede editar; no puede ser la de otro artículo.
+    const slug = data.slug !== undefined ? blogSlug(data.slug, data.title) : current.slug;
+    if (posts.some((p) => p.id !== id && p.slug === slug)) throw new Error("blog:slug_taken");
     posts[idx] = {
       ...current,
-      title: data.title.trim(),
-      excerpt: data.excerpt?.trim() || null,
-      body: data.body.trim(),
-      published: Boolean(data.published),
-      published_at: data.published ? current.published_at || (existing?.published_at ?? new Date().toISOString()) : current.published_at,
+      ...blogFields(data),
+      slug,
+      ...resolvePublication({ published: data.published, publishAt: data.publishAt, currentPublishedAt: current.published_at ?? existing?.published_at }),
       cover_image: data.coverFile ? await fileToDataUrl(data.coverFile) : data.removeCover ? null : current.cover_image,
       updated_at: new Date().toISOString(),
     };
@@ -213,8 +210,7 @@ export const contentMethods = {
     const now = new Date().toISOString();
     const record = {
       id: uid("update"),
-      title: data.title.trim(),
-      body: data.body.trim(),
+      ...siteUpdateFields(data),
       created_by: DEMO_ADMIN.email,
       created_at: now,
       updated_at: now,
@@ -230,8 +226,7 @@ export const contentMethods = {
     if (idx === -1) throw new Error("Entrada no encontrada");
     updates[idx] = {
       ...updates[idx],
-      title: data.title.trim(),
-      body: data.body.trim(),
+      ...siteUpdateFields(data),
       updated_at: new Date().toISOString(),
     };
     writeStore(KEYS.siteUpdates, updates);
@@ -253,9 +248,70 @@ export const contentMethods = {
 
   async submitContactMessage(data) {
     const messages = readStore(KEYS.messages, []);
-    messages.push({ id: uid("msg"), ...data, status: "nuevo", created_at: new Date().toISOString() });
+    // 428: un mensaje de un contacto bloqueado entra como spam y se cuenta el intento (igual que el trigger de la base).
+    const blocked = readStore(KEYS.blockedContacts, []);
+    const spam = isBlockedContact(data, blocked);
+    if (spam) {
+      const targets = blockTargets(data);
+      writeStore(KEYS.blockedContacts, blocked.map((b) => (targets.some((t) => t.kind === b.kind && t.value === b.value) ? { ...b, hits: (b.hits || 0) + 1, last_hit_at: new Date().toISOString() } : b)));
+    }
+    messages.push({ id: uid("msg"), ...data, status: spam ? "spam" : "nuevo", created_at: new Date().toISOString() });
     writeStore(KEYS.messages, messages);
     return true;
+  },
+
+  async getBlockedContacts() {
+    return readStore(KEYS.blockedContacts, []).slice().sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
+  },
+
+  // Bloquea un correo o teléfono ya normalizado (ver lib/contactBlocking.js). Bloquear dos veces lo mismo no repite la fila.
+  async blockContact({ kind, value, reason = null }) {
+    const items = readStore(KEYS.blockedContacts, []);
+    const existing = items.find((b) => b.kind === kind && b.value === value);
+    if (existing) return existing;
+    const record = { id: uid("blocked"), kind, value, reason: reason || null, hits: 0, last_hit_at: null, created_by: DEMO_ADMIN.email, created_at: new Date().toISOString() };
+    writeStore(KEYS.blockedContacts, [record, ...items]);
+    return record;
+  },
+
+  async unblockContact(id) {
+    writeStore(KEYS.blockedContacts, readStore(KEYS.blockedContacts, []).filter((b) => b.id !== id));
+  },
+
+  // 473: textos editados de las plantillas de respuesta (los que no estén aquí siguen con el texto de siempre).
+  async getMessageTemplates() {
+    return readStore(KEYS.messageTemplates, []);
+  },
+
+  async saveMessageTemplate(key, body) {
+    const items = readStore(KEYS.messageTemplates, []).filter((r) => r.key !== key);
+    const record = { key, body: String(body).trim(), updated_by: DEMO_ADMIN.email, updated_at: new Date().toISOString() };
+    writeStore(KEYS.messageTemplates, [...items, record]);
+    return record;
+  },
+
+  async deleteMessageTemplate(key) {
+    writeStore(KEYS.messageTemplates, readStore(KEYS.messageTemplates, []).filter((r) => r.key !== key));
+  },
+
+  // 453: ajustes públicos del sitio (en el modo demo, localStorage).
+  async getSiteSetting(key) {
+    return readStore(KEYS.siteSettings, {})[key] ?? null;
+  },
+
+  async saveSiteSetting(key, value) {
+    writeStore(KEYS.siteSettings, { ...readStore(KEYS.siteSettings, {}), [key]: value });
+  },
+
+  // 471: hasta cuándo leyó esta persona las Novedades (null si nunca).
+  async getSiteUpdatesSeen() {
+    return readStore(KEYS.siteUpdatesSeen, null)?.seen_at ?? null;
+  },
+
+  async markSiteUpdatesSeen() {
+    const seen_at = new Date().toISOString();
+    writeStore(KEYS.siteUpdatesSeen, { seen_at });
+    return seen_at;
   },
 
   async countNewContactMessages() {

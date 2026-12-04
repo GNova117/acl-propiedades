@@ -1,12 +1,37 @@
 // Backend de modo demo (localStorage): métodos de «admin» (32). Se juntan en localBackend.js; `this` es el objeto completo, así que
 // un método puede llamar a los de otros módulos como siempre.
 import { generateSecret, otpauthUri, verifyTotp } from "../../totp";
-import { DEMO_ADMIN, ADMIN_ROLES_SEED, ADMIN_ACCESS_SEED } from "../../seedData";
+import { DEMO_ADMIN, DEMO_VISITOR, ADMIN_ROLES_SEED, ADMIN_ACCESS_SEED } from "../../seedData";
 import { slugify } from "../../format";
+import { cleanMuted } from "../../notificationPrefs";
 import { MFA_OK_KEY, KEYS, readStore, writeStore, uid, authListeners, getSession, notifyAuthListeners } from "./shared.js";
 
 export const adminMethods = {
   mode: "local",
+
+  // La depuración de papelería vive en la base (migración 0125): el modo demostración no la tiene.
+  async getRetentionSummary() {
+    return null;
+  },
+
+  // Derechos ARCO viven en la base (migración 0127): el modo demostración no los tiene.
+  async arcoSearch() {
+    throw new Error("Los derechos ARCO requieren la base de datos (no están en el modo demostración).");
+  },
+  async arcoCancel() {
+    throw new Error("Los derechos ARCO requieren la base de datos (no están en el modo demostración).");
+  },
+  async getArcoRequests() {
+    return [];
+  },
+
+  // La depuración de datos vive en la base (migración 0129): el modo demostración no la tiene.
+  async getDataRetention() {
+    return null;
+  },
+  async setDataRetention() {
+    throw new Error("La depuración de datos requiere la base de datos (no está en el modo demostración).");
+  },
 
   // Registro de actividad: en modo demo no hay base ni triggers, así que no hay registro.
   async getAuditLog() {
@@ -17,27 +42,27 @@ export const adminMethods = {
     return readStore(KEYS.adminRoles, ADMIN_ROLES_SEED);
   },
 
-  async addRole({ name, sections }) {
+  async addRole({ name, sections, read_only }) {
     const roles = readStore(KEYS.adminRoles, ADMIN_ROLES_SEED);
     const trimmed = name.trim();
     const slug = slugify(trimmed);
     if (roles.some((r) => r.slug === slug)) {
       throw new Error("Ya existe un rol con ese nombre");
     }
-    const record = { id: uid("role"), slug, name: trimmed, sections: sections || [] };
+    const record = { id: uid("role"), slug, name: trimmed, sections: sections || [], read_only: Boolean(read_only) };
     roles.push(record);
     writeStore(KEYS.adminRoles, roles);
     return record;
   },
 
-  async updateRole(id, { name, sections }) {
+  async updateRole(id, { name, sections, read_only }) {
     const roles = readStore(KEYS.adminRoles, ADMIN_ROLES_SEED);
     const idx = roles.findIndex((r) => r.id === id);
     if (idx === -1) throw new Error("Rol no encontrado");
     const trimmed = name.trim();
     const slug = slugify(trimmed);
     if (roles.some((r) => r.id !== id && r.slug === slug)) throw new Error("Ya existe un rol con ese nombre");
-    roles[idx] = { ...roles[idx], slug, name: trimmed, sections: sections || [] };
+    roles[idx] = { ...roles[idx], slug, name: trimmed, sections: sections || [], read_only: Boolean(read_only) };
     writeStore(KEYS.adminRoles, roles);
     return roles[idx];
   },
@@ -101,7 +126,7 @@ export const adminMethods = {
   },
 
   async signIn(email, password) {
-    if (email === DEMO_ADMIN.email && password === DEMO_ADMIN.password) {
+    if ((email === DEMO_ADMIN.email && password === DEMO_ADMIN.password) || (email === DEMO_VISITOR.email && password === DEMO_VISITOR.password)) {
       const session = { user: { email } };
       writeStore(KEYS.session, session);
       try {
@@ -250,6 +275,15 @@ export const adminMethods = {
 
   async deletePushSubscription() {
     throw new Error("Las notificaciones push no están disponibles en modo demo (requieren Supabase configurado).");
+  },
+
+  // 464: en modo demo las preferencias se guardan en este navegador (no hay quien mande avisos, pero la pantalla funciona igual).
+  async getNotificationPrefs() {
+    return { muted: cleanMuted(readStore(KEYS.notificationPrefs, [])) };
+  },
+
+  async saveNotificationPrefs(muted) {
+    writeStore(KEYS.notificationPrefs, cleanMuted(muted));
   },
 
   demoCredentials: DEMO_ADMIN,

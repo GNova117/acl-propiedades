@@ -5,13 +5,11 @@
 // publicar desde una página web sin una integración con su API).
 
 import { formatArea, formatMXN } from "./format";
-import { OFFICE_WHATSAPP } from "./office";
+import { OFFICE } from "./office";
 import { propertyPath } from "./propertyUrl.js";
 
 export const POST_WIDTH = 1080;
 export const POST_HEIGHT = 1350;
-
-const OFFICE_PHONE_TEXT = `${OFFICE_WHATSAPP.slice(2, 5)} ${OFFICE_WHATSAPP.slice(5, 8)} ${OFFICE_WHATSAPP.slice(8)}`;
 
 const isRent = (property) => property.operation_type === "renta";
 
@@ -57,7 +55,7 @@ export function buildCaption(property, { origin }) {
     specsLine(property) || null,
     short ? `\n${short}` : null,
     `\n📲 Más fotos y datos: ${propertyUrl(property, origin)}`,
-    `💬 WhatsApp: ${OFFICE_PHONE_TEXT}`,
+    `💬 WhatsApp: ${OFFICE.phoneDisplay}`,
     `\n${tags.join(" ")}`,
   ]
     .filter((line) => line !== null)
@@ -138,7 +136,7 @@ export async function renderPostCanvas(property, imageUrl) {
   ctx.fillText("ACL PROPIEDADES", left, y);
   ctx.font = `500 32px ${font}`;
   ctx.fillStyle = "#c9d3e2";
-  const phone = OFFICE_PHONE_TEXT;
+  const phone = OFFICE.phoneDisplay;
   ctx.fillText(phone, POST_WIDTH - left - ctx.measureText(phone).width, y);
   y -= 40;
   ctx.fillStyle = "rgba(255,255,255,0.25)";

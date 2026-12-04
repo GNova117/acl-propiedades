@@ -92,8 +92,8 @@ describe("describeCriteria", () => {
 
 describe("buildSimilarCriteria", () => {
   it("toma tipo, operación, zona y una banda de precio alrededor del precio de la propiedad", () => {
-    const c = buildSimilarCriteria({ type: "casa", operation_type: "compra", zone: "Centro", price: 2000000, bedrooms: 3 });
-    expect(c).toEqual({ type: "casa", operation_type: "compra", zone: "Centro", min_price: 1700000, max_price: 2300000, min_bedrooms: 3 });
+    const c = buildSimilarCriteria({ type: "casa", operation_type: "venta", zone: "Centro", price: 2000000, bedrooms: 3 });
+    expect(c).toEqual({ type: "casa", operation_type: "venta", zone: "Centro", min_price: 1700000, max_price: 2300000, min_bedrooms: 3 });
   });
 
   it("no incluye min_bedrooms si la propiedad no tiene recámaras (p. ej. un terreno)", () => {
@@ -108,5 +108,21 @@ describe("buildSimilarCriteria", () => {
 
   it("devuelve un objeto vacío sin propiedad", () => {
     expect(buildSimilarCriteria(null)).toEqual({});
+  });
+});
+
+describe("compatibilidad con el nombre viejo de la venta (481)", () => {
+  const house = { type: "casa", operation_type: "venta", price: 1500000, zone: "Centro", status: "disponible", active: true };
+
+  it("una alerta guardada con «compra» sigue coincidiendo con una propiedad de venta (y al revés)", () => {
+    expect(matchesCriteria(house, { operation_type: "compra" })).toBe(true);
+    expect(matchesCriteria({ ...house, operation_type: "compra" }, { operation_type: "venta" })).toBe(true);
+    expect(matchesCriteria({ ...house, operation_type: "renta" }, { operation_type: "compra" })).toBe(false);
+  });
+
+  it("lo que se guarda y se describe ya sale como «venta»", () => {
+    expect(filtersToCriteria({ operationType: "compra" }).operation_type).toBe("venta");
+    expect(buildSimilarCriteria({ ...house, operation_type: "compra" }).operation_type).toBe("venta");
+    expect(describeCriteria({ operation_type: "compra" }, { money: String })).toEqual([{ key: "operation", value: "venta" }]);
   });
 });

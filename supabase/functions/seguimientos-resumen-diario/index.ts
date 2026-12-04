@@ -9,6 +9,9 @@
 // La lógica de armar el resumen está en funciones puras y exportadas para
 // poder probarlas fuera de Deno; el servidor solo arranca dentro de Deno.
 
+import { isCronAuthorized } from "../_shared/cronAuth.js";
+import { mutedAdvisorIds } from "../_shared/notificationPrefs.js";
+
 const GRAPH_VERSION = "v25.0";
 const OPEN_STAGES = ["nuevo", "contactado", "interesado", "negociacion"];
 const MAX_NAMES = 8;
@@ -80,8 +83,7 @@ export function buildPayload(digest: AdvisorDigest) {
 }
 
 async function handler(req: Request): Promise<Response> {
-  const cronSecret = Deno.env.get("CRON_SECRET");
-  if (!cronSecret || req.headers.get("x-cron-secret") !== cronSecret) {
+  if (!(await isCronAuthorized(req, "seguimientos-resumen-diario"))) {
     return new Response("unauthorized", { status: 401 });
   }
 
@@ -105,8 +107,14 @@ async function handler(req: Request): Promise<Response> {
   }
 
   const results: Record<string, string> = {};
+  // «Mis avisos» (464): quien silenció este resumen no lo recibe.
+  const muted = await mutedAdvisorIds(supabase, "digest_followups");
 
   for (const digest of groupFollowUps((rows || []) as FollowUpRow[], fecha)) {
+    if (muted.has(digest.advisorId)) {
+      results[digest.advisorId] = "silenciado por el asesor, se omite";
+      continue;
+    }
     // Dedup: si ya se mandó el resumen de hoy a este asesor no se repite (protege
     // contra un redisparo manual del cron). Se revisa ANTES de enviar y se marca
     // como enviado solo DESPUÉS de un envío exitoso: un error real de la API no

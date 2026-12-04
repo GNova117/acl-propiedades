@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { compareCredits } from "./creditCompare";
 import { canEstimateMonthly, estimateMonthlyPayment, mortgageBreakdown } from "./monthlyEstimate";
 
-const house = { type: "casa", status: "disponible", operation_type: "compra", price: 2450000 };
+const house = { type: "casa", status: "disponible", operation_type: "venta", price: 2450000 };
 
 describe("estimateMonthlyPayment", () => {
   it("coincide (redondeado hacia arriba a la centena) con la opción de banco del comparador", () => {

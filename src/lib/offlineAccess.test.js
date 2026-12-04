@@ -21,6 +21,11 @@ beforeEach(() => {
 });
 
 describe("rememberAccess / recallAccess", () => {
+  it("recuerda que el rol es de solo lectura (para que sin señal no se dibuje como editable)", () => {
+    rememberAccess("abogado@acl.mx", { ...ACCESS, role: { ...ACCESS.role, read_only: true } });
+    expect(recallAccess("abogado@acl.mx").role.read_only).toBe(true);
+  });
+
   it("recuerda rol (solo lo necesario) y asesor de esa cuenta, sin importar mayúsculas del correo", () => {
     rememberAccess("Ana@ACL.mx", ACCESS);
     expect(recallAccess("ana@acl.mx")).toEqual({ role: { id: "r1", slug: "asesor", name: "Asesor", sections: ["prospectos", "agenda"] }, advisor_id: "adv-7" });

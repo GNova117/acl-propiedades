@@ -1,6 +1,7 @@
 // Invita por correo a alguien que ya tiene acceso en Roles (ver handler.js). Se llama desde el panel con la sesión de
 // quien invita: la función comprueba con ESA sesión que tenga el apartado Roles y solo entonces usa la service role key
 // (inyectada por Supabase) para mandar la invitación. Se despliega con la verificación de JWT activada (la de siempre).
+// Un rol de solo lectura no puede invitar (ver migración 0119).
 // Variables: SITE_URL (opcional; ver el valor por omisión en handler.js). El correo lo manda Supabase Auth, así que en
 // Authentication → URL Configuration hay que permitir como Redirect URL: https://<tu-sitio>/admin/restablecer.
 
@@ -26,7 +27,12 @@ async function handler(req: Request): Promise<Response> {
     const result = await handleInvite(payload, {
       authorize: async () => {
         const { data, error } = await asCaller.rpc("has_admin_section", { section: "roles" });
-        return !error && data === true;
+        if (error || data !== true) return false;
+        // Un rol de solo lectura (aunque tenga «Roles») no invita: esta función usa la service role key y se salta RLS.
+        // Si la base aún no tiene is_read_only_admin (migración 0118), no hay roles de solo lectura que bloquear.
+        const ro = await asCaller.rpc("is_read_only_admin");
+        if (ro.error) return ro.error.code === "42883" || ro.error.code === "PGRST202";
+        return ro.data !== true;
       },
       hasAccess: async (email: string) => {
         const { data, error } = await admin.from("admin_access").select("id").eq("email", email).maybeSingle();
