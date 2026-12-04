@@ -1,6 +1,6 @@
 import { Navigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from "../context/useAuth.js";
 import LoadingState from "./LoadingState";
 
 // Rol de visita (solo lectura, ver supabase/migrations/0118): la pantalla se muestra completa para consultarla, pero todos

@@ -33,7 +33,7 @@ const propiedad = (id, title, extra = {}) => ({
   code: `ACL-${id}`,
   title,
   type: "casa",
-  operation_type: "compra",
+  operation_type: "venta",
   status: "disponible",
   active: true,
   price: 1500000,
@@ -331,15 +331,15 @@ test.describe("Avisos y confirmaciones propias", () => {
     const fila = page.locator(".admin-table tbody tr.admin-row").first();
     const total = await page.locator(".admin-table tbody tr.admin-row").count();
     await abrirMas(fila, press);
-    await press(fila.getByRole("button", { name: "Eliminar" }));
+    await press(fila.getByRole("button", { name: "Mover a la papelera" }));
     const modal = page.getByRole("alertdialog");
     await expect(modal).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(modal).toHaveCount(0);
-    await expect(page.locator(".admin-table tbody tr.admin-row")).toHaveCount(total); // cancelar no borra nada
+    await expect(page.locator(".admin-table tbody tr.admin-row")).toHaveCount(total); // cancelar no la mueve a la papelera
 
     await abrirMas(fila, press);
-    await press(fila.getByRole("button", { name: "Eliminar" }));
+    await press(fila.getByRole("button", { name: "Mover a la papelera" }));
     await press(page.getByRole("alertdialog").getByRole("button", { name: "Aceptar" }));
     await expect(page.locator(".admin-table tbody tr.admin-row")).toHaveCount(total - 1);
   });

@@ -4,9 +4,9 @@ import { describe, expect, it } from "vitest";
 // Migración «Aviso push cuando una propiedad le encaja a un prospecto». Estas pruebas vigilan que el SQL no pierda piezas; la lógica de
 // qué avisar se prueba en supabase/functions/_shared/prospectMatchPush.test.js.
 const dir = new URL("./migrations/", import.meta.url);
-const file = readFileSync(new URL("0121_aviso_push_cuando_una_propiedad_le_encaja_a_un_prospecto.sql", dir), "utf8");
+const file = readFileSync(new URL("0159_aviso_push_cuando_una_propiedad_le_encaja_a_un_prospecto.sql", dir), "utf8");
 
-describe("migración 0121: aviso push de «le encaja»", () => {
+describe("migración 0159: aviso push de «le encaja»", () => {
   it("recuerda qué novedad ya se avisó (una por propiedad, tipo e instante) y nadie más que la función la lee", () => {
     expect(file).toContain("create table if not exists property_match_pushes");
     expect(file).toContain("primary key (property_id, kind, event_at)");
@@ -22,6 +22,8 @@ describe("migración 0121: aviso push de «le encaja»", () => {
     expect(file).toContain("'15 * * * *'");
     expect(file).toContain("/functions/v1/prospecto-coincidencias");
     expect(file).toContain("'x-cron-secret'");
-    expect(file).toContain("name = 'agenda_cron_secret'");
+    // Un secreto por función (migración 0124): nunca el maestro tal cual.
+    expect(file).toContain("cron_secret_for('prospecto-coincidencias')");
+    expect(file).not.toContain("name = 'agenda_cron_secret'");
   });
 });

@@ -3,6 +3,8 @@
 
 import { filtersToCriteria } from "./alertMatch";
 import { firstPresentAdvisor } from "./absences";
+import { normalizeOperation } from "./operationType";
+import { emptyProfileForm, profileFields, profileToForm } from "./prospectProfile";
 
 export const PROSPECT_STAGES = ["nuevo", "contactado", "interesado", "negociacion", "cerrado", "perdido"];
 export const OPEN_STAGES = ["nuevo", "contactado", "interesado", "negociacion"];
@@ -60,6 +62,16 @@ export const FOLLOWUP_OPTIONS = [
   { key: "week1", days: 7 },
   { key: "week2", days: 14 },
 ];
+
+// 430: al avanzar de etapa un prospecto abierto no debe quedar sin siguiente paso. Si no tiene un seguimiento vigente
+// (sin fecha o ya vencido), se le fija uno según la etapa a la que pasa. null = no hace falta tocar nada.
+export const STAGE_FOLLOWUP_DAYS = { nuevo: 1, contactado: 2, interesado: 3, negociacion: 2 };
+export function stageChangeFollowup(prospect, newStage, now = new Date()) {
+  if (!isOpenStage(newStage)) return null;
+  const current = prospect.next_followup_at;
+  if (current && current >= todayISO(now)) return null;
+  return addDaysISO(STAGE_FOLLOWUP_DAYS[newStage] ?? 2, now);
+}
 
 // Campos que se guardan al registrar un contacto. `nextFollowup`: una fecha
 // (YYYY-MM-DD) para programar el siguiente seguimiento, null para dejarlo sin
@@ -175,12 +187,14 @@ export const emptyWantForm = () => ({
   want_extra: {},
 });
 
+export { emptyProfileForm };
+
 export function criteriaToForm(criteria) {
   const c = criteria && typeof criteria === "object" ? criteria : {};
   const text = (v) => (v == null ? "" : String(v));
   return {
     want_type: text(c.type),
-    want_operation: text(c.operation_type),
+    want_operation: text(normalizeOperation(c.operation_type)),
     want_zone: text(c.zone),
     want_min_price: text(c.min_price),
     want_max_price: text(c.max_price),
@@ -216,6 +230,7 @@ export const emptyProspectForm = (overrides = {}) => ({
   next_followup_at: "",
   lost_reason: "",
   ...emptyWantForm(),
+  ...emptyProfileForm(),
   ...overrides,
 });
 
@@ -232,6 +247,7 @@ export const prospectToForm = (p) => ({
   next_followup_at: p.next_followup_at || "",
   lost_reason: p.lost_reason || "",
   ...criteriaToForm(p.search_criteria),
+  ...profileToForm(p),
 });
 
 const blank = (v) => {
@@ -243,11 +259,12 @@ const blank = (v) => {
 // manda search_criteria vacío (null) para borrarlo; si nunca tuvo y sigue sin
 // nada, el campo ni se envía, así guardar un prospecto no depende de que la
 // columna exista en bases que aún no tienen la migración.
-export function toProspectFields(form, { hadCriteria = false } = {}) {
+export function toProspectFields(form, { hadCriteria = false, hadProfile = false } = {}) {
   const criteria = criteriaFromForm(form);
   const hasCriteria = Object.keys(criteria).length > 0;
   return {
     ...(hasCriteria ? { search_criteria: criteria } : hadCriteria ? { search_criteria: null } : {}),
+    ...profileFields(form, { had: hadProfile }), // 413: crédito, monto preaprobado, urgencia y otras zonas
     name: form.name.trim(),
     phone: blank(form.phone),
     email: blank(form.email),

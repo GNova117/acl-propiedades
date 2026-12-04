@@ -1,13 +1,13 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
-// Migración «Página y tarjeta digital del asesor». Se probó contra un Postgres 16 real (supabase/testdb/tests/10_pagina_del_asesor.sql):
+// Migración «Página y tarjeta digital del asesor». Se probó contra un Postgres 16 real (supabase/testdb/tests/45_pagina_del_asesor.sql):
 // slug único y estable, el asesor no lo cambia pero la oficina sí, y lo que escriben en la página llega a ese asesor. Estas pruebas
 // vigilan que el SQL no pierda piezas.
 const dir = new URL("./migrations/", import.meta.url);
-const file = readFileSync(new URL("0120_pagina_y_tarjeta_digital_del_asesor.sql", dir), "utf8");
+const file = readFileSync(new URL("0158_pagina_y_tarjeta_digital_del_asesor.sql", dir), "utf8");
 
-describe("migración 0120: página y tarjeta digital del asesor", () => {
+describe("migración 0158: página y tarjeta digital del asesor", () => {
   it("agrega el slug único y se rellena a los asesores que ya existían", () => {
     expect(file).toContain("add column if not exists slug text");
     expect(file).toContain("create unique index if not exists advisors_slug_key on advisors (slug)");
@@ -38,5 +38,19 @@ describe("migración 0120: página y tarjeta digital del asesor", () => {
   it("conserva lo que ya hacía el aviso de WhatsApp (asesores de la propiedad y de la cita)", () => {
     expect(file).toContain("from property_advisors pa");
     expect(file).toContain("new.details ->> 'advisor_id'");
+  });
+  it("el público lee la tarjeta por función (ya no lee teléfono ni correo de advisors directo) y solo de quien está visible", () => {
+    expect(file).toContain("grant select (slug) on advisors to anon");
+    expect(file).toContain("create function team_advisors()");
+    expect(file).toContain("create or replace function advisor_by_slug(p_slug text)");
+    expect(file).toContain("a.active = true");
+    expect(file).toContain("a.show_in_team = true");
+    expect(file).toContain("grant execute on function advisor_by_slug(text) to anon, authenticated");
+  });
+
+  it("los avisos usan el secreto de su función, nunca el maestro", () => {
+    expect(file).toContain("cron_secret_for('mensaje-contacto-whatsapp')");
+    expect(file).toContain("cron_secret_for('enviar-push')");
+    expect(file).not.toContain("name = 'agenda_cron_secret'");
   });
 });

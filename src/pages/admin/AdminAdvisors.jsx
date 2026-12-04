@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { useAuth } from "../../context/AuthContext";
+import { useAuth } from "../../context/useAuth.js";
 import { db } from "../../lib/dataStore";
 import { useQuery } from "../../lib/useQuery";
 import { queries } from "../../lib/queries";
@@ -9,6 +9,7 @@ import { buildAdvisorStats } from "../../lib/advisorStats";
 import "./admin.css";
 import LoadingState from "../../components/LoadingState";
 import { confirmDialog } from "../../lib/toast";
+import { notifyLoadError } from "../../lib/loadError";
 
 const NONE = [];
 
@@ -36,7 +37,7 @@ export default function AdminAdvisors() {
     db.getAdvisors().then((data) => {
       setAdvisors(data);
       setLoading(false);
-    });
+    }).catch((err) => { notifyLoadError(err); setLoading(false); });
   };
 
   useEffect(load, []);
@@ -107,8 +108,8 @@ export default function AdminAdvisors() {
         <table className="admin-table admin-table--cards admin-table--advisors">
           <thead>
             <tr>
-              <th></th>
-              <th>Nombre</th>
+              <th><span className="visually-hidden-cell">{t("common.photo")}</span></th>
+              <th>{t("advisorsUi.colName")}</th>
               <th className="cell-stat" title={t("advisorList.cols.openProspects")}>{t("advisorList.short.openProspects")}</th>
               <th className="cell-stat" title={t("advisorList.cols.unattended")}>{t("advisorList.short.unattended")}</th>
               <th className="cell-stat" title={t("advisorList.cols.overdue")}>{t("advisorList.short.overdue")}</th>

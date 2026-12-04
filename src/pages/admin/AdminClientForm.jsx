@@ -9,6 +9,10 @@ import InternalNotes from "../../components/InternalNotes";
 import "./admin.css";
 import LoadingState from "../../components/LoadingState";
 import { confirmDialog, notify } from "../../lib/toast";
+import { notifyLoadError } from "../../lib/loadError";
+import { useUnsavedChanges } from "../../lib/useUnsavedChanges";
+import DuplicateWarning from "../../components/DuplicateWarning";
+import { tagCounts } from "../../lib/clientFollowup";
 
 // Mismos tipos que soporta el perfilamiento (ver FieldInput en
 // PerfilamientoManager.jsx). Un campo sensible (la contraseña del portal de
@@ -63,6 +67,8 @@ const EMPTY = {
   notes: "",
   active: true,
   financiamiento: "",
+  tags: "", // 435: etiquetas separadas por coma
+  purchase_date: "", // 436: para el aniversario de compra
   ...Object.fromEntries(CLIENT_EXPEDIENTE_KEYS.map((key) => [key, ""])),
 };
 
@@ -81,6 +87,28 @@ export default function AdminClientForm() {
   const [errors, setErrors] = useState({});
   const [saving, setSaving] = useState(false);
   const [loading, setLoading] = useState(isEdit);
+  // Cerrar la pestaña con cambios sin guardar pide confirmar.
+  useUnsavedChanges(form, { ready: !loading, enabled: !saving });
+
+  // 474: al capturar un cliente nuevo se avisa si esa persona ya existe (como prospecto o como cliente) por teléfono o correo, para no
+  // capturarla dos veces. No bloquea; al guardar se ofrece ligar al prospecto con el cliente nuevo.
+  const [duplicates, setDuplicates] = useState([]);
+  useEffect(() => {
+    if (isEdit || (!form.phone && !form.email)) {
+      setDuplicates([]);
+      return undefined;
+    }
+    let active = true;
+    const timer = setTimeout(() => {
+      Promise.resolve(db.findContactDuplicates({ phone: form.phone, email: form.email }))
+        .then((found) => active && setDuplicates(Array.isArray(found) ? found : []))
+        .catch(() => active && setDuplicates([]));
+    }, 400);
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, [isEdit, form.phone, form.email]);
   const [downloadingPdf, setDownloadingPdf] = useState(false);
 
   // Vínculo con otro cliente (expediente conjunto) — ej. una pareja que
@@ -107,15 +135,17 @@ export default function AdminClientForm() {
         notes: client.notes || "",
         active: client.active !== false,
         financiamiento: client.financiamiento || "",
+        tags: (client.tags || []).join(", "),
+        purchase_date: client.purchase_date || "",
         ...Object.fromEntries(CLIENT_EXPEDIENTE_KEYS.map((key) => [key, client[key] || ""])),
       });
       setLoading(false);
-    });
-    db.getClientLink(id).then(setLink);
+    }).catch((err) => { notifyLoadError(err); setLoading(false); });
+    db.getClientLink(id).then(setLink).catch(notifyLoadError);
   }, [id, isEdit]);
 
   useEffect(() => {
-    db.getClients().then((data) => setOtherClients(data.filter((c) => c.id !== id)));
+    db.getClients().then((data) => setOtherClients(data.filter((c) => c.id !== id))).catch(notifyLoadError);
   }, [id]);
 
   const handleChange = (field) => (e) => {
@@ -182,10 +212,19 @@ export default function AdminClientForm() {
         // ya se eligió con quién, sin necesidad de guardar y volver a
         // entrar a editarlo.
         if (linkTargetId) await db.linkClients(created.id, linkTargetId, linkLabel);
+        // Si esa persona ya era un prospecto (suyo), se liga: el prospecto queda como «ya es cliente» y no se vuelve a contar aparte.
+        const prospect = duplicates.find((d) => d.kind === "prospect" && d.id && d.mine);
+        if (prospect && (await confirmDialog(t("contacts.linkProspectConfirm", { name: prospect.name, stage: t(`prospects.stages.${prospect.stage}`) })))) {
+          try {
+            await db.updateProspect(prospect.id, { client_id: created.id });
+          } catch {
+            /* el cliente ya se guardó; el ligado se puede hacer desde el prospecto */
+          }
+        }
       }
       navigate("/admin/clientes");
     } catch (err) {
-      notify(err.message || "Error al guardar");
+      notify(err.message || t("common.saveError"));
     } finally {
       setSaving(false);
     }
@@ -279,6 +318,7 @@ export default function AdminClientForm() {
 
       <form className="card admin-form" onSubmit={handleSubmit} noValidate>
         <p className="form-hint mt-0">{t("clients.requiredHint")}</p>
+        {!isEdit && <DuplicateWarning duplicates={duplicates} />}
         <div className="form-row">
           <div className="form-field">
             {labelOf("name", t("clients.name"))}
@@ -322,6 +362,24 @@ export default function AdminClientForm() {
               ))}
             </select>
             <span className="form-hint">{t("clients.financiamientoHint")}</span>
+          </div>
+        </div>
+
+        <div className="form-row">
+          <div className="form-field">
+            <label htmlFor="c-tags">{t("clients.tags")}</label>
+            <input id="c-tags" list="c-tags-list" value={form.tags} onChange={handleChange("tags")} placeholder={t("clients.tagsPlaceholder")} />
+            <datalist id="c-tags-list">
+              {tagCounts(otherClients).map(({ tag }) => (
+                <option key={tag} value={tag} />
+              ))}
+            </datalist>
+            <span className="form-hint">{t("clients.tagsHint")}</span>
+          </div>
+          <div className="form-field">
+            <label htmlFor="c-purchase-date">{t("clients.purchaseDate")}</label>
+            <input id="c-purchase-date" type="date" value={form.purchase_date} onChange={handleChange("purchase_date")} />
+            <span className="form-hint">{t("clients.purchaseDateHint")}</span>
           </div>
         </div>
 

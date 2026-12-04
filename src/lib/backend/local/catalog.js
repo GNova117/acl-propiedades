@@ -5,6 +5,7 @@ import { slugify } from "../../format";
 import { assignSlugs, SLUG_PATTERN } from "../../advisorPage";
 import { compressImageFile, compressImageFiles } from "../../imageCompression";
 import { KEYS, readStore, writeStore, uid, fileToDataUrl, filesToDataUrls } from "./shared.js";
+import { zoneFields, zonePriceFields } from "../../backendRules";
 
 export const catalogMethods = {
   // El demo calcula el slug al leer (con la misma regla que el trigger de la base): no se guarda.
@@ -75,12 +76,7 @@ export const catalogMethods = {
     if (zones.some((z) => z.name.toLowerCase() === name.toLowerCase())) {
       throw new Error("Ya existe una zona con ese nombre");
     }
-    const record = {
-      id: uid("zone"),
-      name,
-      price_per_m2: Number(data.price_per_m2) || 0,
-      land_price_per_m2: Number(data.land_price_per_m2) || 0,
-    };
+    const record = { id: uid("zone"), ...zoneFields({ ...data, name }), updated_at: new Date().toISOString() };
     zones.push(record);
     writeStore(KEYS.zones, zones);
     return record;
@@ -103,10 +99,39 @@ export const catalogMethods = {
     }
     const oldName = zones[idx].name;
     zones[idx] = { ...zones[idx], name: newName };
-    const properties = readStore(KEYS.properties, PROPERTIES).map((p) => (p.zone === oldName ? { ...p, zone: newName } : p));
+    // 504: igual que rename_zone en la base — propiedades, desarrollos, alertas de búsqueda y prospectos.
+    const moved = { properties: 0, developments: 0, alerts: 0, prospects: 0 };
+    const rename = (key, count, map) => {
+      const rows = readStore(KEYS[key], []);
+      let changed = 0;
+      const next = rows.map((row) => {
+        const updated = map(row);
+        if (updated !== row) changed += 1;
+        return updated;
+      });
+      if (changed) writeStore(KEYS[key], next);
+      moved[count] = changed;
+    };
+    const properties = readStore(KEYS.properties, PROPERTIES).map((p) => {
+      if (p.zone !== oldName) return p;
+      moved.properties += 1;
+      return { ...p, zone: newName };
+    });
     writeStore(KEYS.zones, zones);
     writeStore(KEYS.properties, properties);
-    return zones[idx];
+    rename("developments", "developments", (d) => (d.zone === oldName ? { ...d, zone: newName } : d));
+    rename("alerts", "alerts", (a) => (a.criteria?.zone === oldName ? { ...a, criteria: { ...a.criteria, zone: newName } } : a));
+    rename("prospects", "prospects", (p) => {
+      const inCriteria = p.search_criteria?.zone === oldName;
+      const inInterest = (p.interest_zones || []).includes(oldName);
+      if (!inCriteria && !inInterest) return p;
+      return {
+        ...p,
+        ...(inCriteria ? { search_criteria: { ...p.search_criteria, zone: newName } } : {}),
+        ...(inInterest ? { interest_zones: p.interest_zones.map((z) => (z === oldName ? newName : z)) } : {}),
+      };
+    });
+    return { ...zones[idx], moved };
   },
 
   // `land_price_per_m2` es opcional: undefined = no tocar (ver supabaseBackend).
@@ -114,8 +139,8 @@ export const catalogMethods = {
     const zones = readStore(KEYS.zones, ZONES);
     const idx = zones.findIndex((z) => z.id === id);
     if (idx === -1) throw new Error("Zona no encontrada");
-    zones[idx] = { ...zones[idx], price_per_m2: Number(price_per_m2) };
-    if (land_price_per_m2 !== undefined) zones[idx].land_price_per_m2 = Number(land_price_per_m2) || 0;
+    // 444: la fecha de la última vez que se tocó el precio (en Supabase la pone el guardado).
+    zones[idx] = { ...zones[idx], ...zonePriceFields(price_per_m2, land_price_per_m2), updated_at: new Date().toISOString() };
     writeStore(KEYS.zones, zones);
     return zones[idx];
   },
@@ -173,6 +198,15 @@ export const catalogMethods = {
     const idx = amenities.findIndex((a) => a.id === id);
     if (idx === -1) throw new Error("Amenidad no encontrada");
     amenities[idx] = { ...amenities[idx], label: label.trim() };
+    writeStore(KEYS.amenities, amenities);
+    return amenities[idx];
+  },
+
+  async setAmenityLabelEn(id, labelEn) {
+    const amenities = readStore(KEYS.amenities, AMENITIES_SEED);
+    const idx = amenities.findIndex((a) => a.id === id);
+    if (idx === -1) throw new Error("Amenidad no encontrada");
+    amenities[idx] = { ...amenities[idx], label_en: String(labelEn ?? "").trim() || null };
     writeStore(KEYS.amenities, amenities);
     return amenities[idx];
   },

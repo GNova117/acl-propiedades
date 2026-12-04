@@ -1,3 +1,4 @@
+import RowMore from "../../components/RowMore";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -6,12 +7,17 @@ import { useLiveRefresh } from "../../lib/liveUpdates";
 import { whatsappDigits } from "../../lib/format";
 import { messageToProspectFields } from "../../lib/prospects";
 import { absentAdvisorIds, todayISO } from "../../lib/absences";
-import { quickReplyTemplates } from "../../lib/messageTemplates";
-import { useAuth } from "../../context/AuthContext";
+import { quickReplyTemplates, overridesMap } from "../../lib/messageTemplates";
+import { blockTargets, isSpam, newBlockTargets } from "../../lib/contactBlocking";
+import { UNATTENDED_HOURS, isMessageUnattended, unattendedAge } from "../../lib/messageFollowup";
+import { queries } from "../../lib/queries";
+import { useQuery } from "../../lib/useQuery";
+import { useAuth } from "../../context/useAuth.js";
 import QuickReplyButton from "../../components/QuickReplyButton";
 import "./admin.css";
 import LoadingState from "../../components/LoadingState";
 import { confirmDialog, notify } from "../../lib/toast";
+import { notifyLoadError } from "../../lib/loadError";
 
 const PREVIEW_LENGTH = 80;
 
@@ -51,12 +57,22 @@ export default function AdminMessages() {
   const [loading, setLoading] = useState(true);
   const [statusFilter, setStatusFilter] = useState("");
   const [advisorFilter, setAdvisorFilter] = useState("");
+  const [channelFilter, setChannelFilter] = useState("");
+  // 416: las alertas de búsqueda llenan la bandeja; con la casilla se esconden (y se dice cuántas hay).
+  const [hideAlerts, setHideAlerts] = useState(false);
+  const [search, setSearch] = useState("");
   const [expandedId, setExpandedId] = useState(null);
   const [updatingId, setUpdatingId] = useState(null);
   const [deletingId, setDeletingId] = useState(null);
-  const [allAdvisors, setAllAdvisors] = useState([]);
-  const [prospects, setProspects] = useState([]);
+  // 429: solo los mensajes sin atender hace 2 h o más.
+  const [unattendedOnly, setUnattendedOnly] = useState(false);
+  // 428: contactos bloqueados (para no pedir bloquear lo que ya lo está y para la lista de abajo).
+  const [blocked, setBlocked] = useState([]);
+  const templateRows = useQuery(queries.messageTemplates).data;
+  const templateOverrides = useMemo(() => overridesMap(templateRows), [templateRows]);
+  const [promotedList, setPromotedList] = useState([]); // ids de mensajes que ya son prospecto (sin bajar los prospectos completos)
   const [promotingId, setPromotingId] = useState(null);
+  const [allAdvisors, setAllAdvisors] = useState([]);
 
   const load = ({ silent = false } = {}) => {
     if (!silent) setLoading(true);
@@ -67,12 +83,13 @@ export default function AdminMessages() {
     // mensajes viejos apuntan al asesor que la lleva hoy, que es a quien
     // hay que buscar para darles seguimiento.
     // Los mensajes escritos en la tarjeta de un asesor (channel «asesor») traen su advisor_id: de ahí sale a quién le tocan.
-    Promise.all([db.getContactMessages(), db.getProperties({}), db.getAdvisors().catch(() => [])]).then(([messageData, propertyData, advisorData]) => {
+    Promise.all([db.getContactMessages(), db.getPropertyRefs(), db.getBlockedContacts().catch(() => []), db.getAdvisors().catch(() => [])]).then(([messageData, propertyData, blockedData, advisorData]) => {
       setMessages(messageData);
       setProperties(propertyData);
+      setBlocked(blockedData);
       setAllAdvisors(advisorData);
       setLoading(false);
-    });
+    }).catch((err) => { notifyLoadError(err); setLoading(false); });
   };
 
   useEffect(() => {
@@ -87,10 +104,10 @@ export default function AdminMessages() {
 
   // Mensajes que ya son prospecto (para no ofrecer el botón dos veces).
   useEffect(() => {
-    if (hasSection("prospectos")) db.getProspects().then(setProspects).catch(() => setProspects([]));
+    if (hasSection("prospectos")) db.getPromotedMessageIds().then(setPromotedList).catch(() => setPromotedList([]));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  const promotedIds = useMemo(() => new Set(prospects.map((p) => p.message_id).filter(Boolean)), [prospects]);
+  const promotedIds = useMemo(() => new Set(promotedList), [promotedList]);
 
   const handleMakeProspect = async (message) => {
     setPromotingId(message.id);
@@ -98,7 +115,7 @@ export default function AdminMessages() {
       // Los asesores ausentes hoy se saltan al asignar (lib/absences.js); sin el dato, se asigna como siempre.
       const timeOff = await db.getAllAdvisorTimeOff().catch(() => []);
       const created = await db.addProspect(messageToProspectFields(message, propertyById.get(message.property_id), { absentIds: absentAdvisorIds(timeOff, todayISO()) }));
-      setProspects((prev) => [created, ...prev]);
+      setPromotedList((prev) => [created.message_id ?? message.id, ...prev]);
     } catch (err) {
       notify(err.message || t("messages.makeProspectError"));
     } finally {
@@ -117,17 +134,29 @@ export default function AdminMessages() {
   }, [properties, messages, advisorById]);
 
   // A quién le tocan: el asesor de la tarjeta donde escribieron o, si no, los de la propiedad.
-  const advisorsOf = (message) => {
+  const messageAdvisors = (message) => {
     const own = message.advisor_id ? advisorById.get(message.advisor_id) : null;
     return own ? [own] : propertyById.get(message.property_id)?.advisors || [];
   };
-  const messageAdvisors = advisorsOf;
+
+  // Se refresca al cargar la lista (no cada segundo): «sin atender» no necesita más precisión que eso.
+  const now = useMemo(() => Date.now(), [messages]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const filtered = useMemo(() => {
     return messages.filter((m) => {
-      if (statusFilter && (m.status || "nuevo") !== statusFilter) return false;
+      // El spam no se ve a menos que se pida (filtro «Spam»).
+      if (isSpam(m) ? statusFilter !== "spam" : statusFilter === "spam") return false;
+      if (statusFilter && statusFilter !== "spam" && (m.status || "nuevo") !== statusFilter) return false;
+      if (unattendedOnly && !isMessageUnattended(m, now)) return false;
+      // Por canal: el formulario de contacto, la solicitud de visita, WhatsApp, alertas, estimaciones, comparador…
+      if (channelFilter && (m.channel || "contacto") !== channelFilter) return false;
+      if (hideAlerts && !channelFilter && m.channel === "alerta") return false;
+      if (search.trim()) {
+        const needle = search.trim().toLowerCase();
+        if (![m.name, m.email, m.phone, m.message].some((value) => String(value || "").toLowerCase().includes(needle))) return false;
+      }
       if (advisorFilter) {
-        const advisors = advisorsOf(m);
+        const advisors = messageAdvisors(m);
         // "Sin asesor": mensajes del formulario de Contacto (sin propiedad)
         // y propiedades que todavía no tienen a nadie asignado — son los
         // que nadie está viendo como propios, así que conviene poder
@@ -137,8 +166,13 @@ export default function AdminMessages() {
       }
       return true;
     });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [messages, statusFilter, advisorFilter, propertyById, advisorById]);
+  }, [messages, statusFilter, advisorFilter, channelFilter, hideAlerts, unattendedOnly, now, search, propertyById, advisorById]); // eslint-disable-line react-hooks/exhaustive-deps
+  const spamCount = useMemo(() => messages.filter(isSpam).length, [messages]);
+  const unattendedCount = useMemo(() => messages.filter((m) => isMessageUnattended(m, now)).length, [messages, now]);
+  const alertCount = useMemo(() => messages.filter((m) => m.channel === "alerta").length, [messages]);
+
+  // Los canales que de verdad hay en la bandeja (para el filtro).
+  const channelOptions = useMemo(() => [...new Set(messages.map((m) => m.channel || "contacto"))].sort(), [messages]);
 
   const handleToggleStatus = async (message) => {
     const next = (message.status || "nuevo") === "nuevo" ? "atendido" : "nuevo";
@@ -150,6 +184,49 @@ export default function AdminMessages() {
       notify(err.message || "Error al actualizar el mensaje");
     } finally {
       setUpdatingId(null);
+    }
+  };
+
+  // 428: marca el mensaje como spam y bloquea su correo y teléfono (los que tenga) para que los próximos lleguen ya como spam.
+  const handleSpam = async (message) => {
+    const targets = blockTargets(message);
+    const label = targets.map((target) => target.value).join(" · ");
+    const question = targets.length ? t("messages.confirmSpam", { targets: label }) : t("messages.confirmSpamNoTargets");
+    if (!await confirmDialog(question)) return;
+    setUpdatingId(message.id);
+    try {
+      await db.updateContactMessageStatus(message.id, "spam");
+      for (const target of newBlockTargets(message, blocked)) await db.blockContact({ ...target, reason: message.message.slice(0, 120) });
+      load();
+    } catch (err) {
+      notify(err.message || t("messages.spamError"));
+    } finally {
+      setUpdatingId(null);
+    }
+  };
+
+  // «No es spam»: vuelve a «nuevo» y deja de bloquear su correo y teléfono (si no, el siguiente mensaje volvería a caer en spam).
+  const handleNotSpam = async (message) => {
+    setUpdatingId(message.id);
+    try {
+      await db.updateContactMessageStatus(message.id, "nuevo");
+      const targets = blockTargets(message);
+      for (const entry of blocked.filter((b) => targets.some((target) => target.kind === b.kind && target.value === b.value))) await db.unblockContact(entry.id);
+      load();
+    } catch (err) {
+      notify(err.message || t("messages.spamError"));
+    } finally {
+      setUpdatingId(null);
+    }
+  };
+
+  const handleUnblock = async (entry) => {
+    if (!await confirmDialog(t("messages.blockedList.confirmUnblock", { value: entry.value }))) return;
+    try {
+      await db.unblockContact(entry.id);
+      load({ silent: true });
+    } catch (err) {
+      notify(err.message || t("messages.spamError"));
     }
   };
 
@@ -172,15 +249,47 @@ export default function AdminMessages() {
         <h1>{t("messages.title")}</h1>
       </div>
       <p className="form-hint mt-n3 mb-5">{t("messages.subtitle")}</p>
+      <p className="form-hint mb-5">
+        <Link to="/admin/mensajes/plantillas">{t("messages.templatesLink")}</Link>
+        {spamCount > 0 && statusFilter !== "spam" && <> · {t("messages.hiddenSpam", { count: spamCount })}</>}
+      </p>
 
-      <div className="form-row" style={{ maxWidth: 560, marginBottom: "1.25rem" }}>
+      <div className="form-row" style={{ flexWrap: "wrap", marginBottom: "1.25rem" }}>
         <div className="form-field">
           <label htmlFor="message-status-filter">{t("common.status")}</label>
           <select id="message-status-filter" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
             <option value="">{t("messages.filterAll")}</option>
             <option value="nuevo">{t("messages.statusNew")}</option>
             <option value="atendido">{t("messages.statusHandled")}</option>
+            <option value="spam">{t("messages.statusSpam")}{spamCount > 0 ? ` (${spamCount})` : ""}</option>
           </select>
+        </div>
+        {unattendedCount > 0 && (
+          <label className="form-field form-field--check" htmlFor="message-unattended-only">
+            <span>
+              <input id="message-unattended-only" type="checkbox" checked={unattendedOnly} onChange={(e) => setUnattendedOnly(e.target.checked)} /> {t("messages.unattendedOnly", { hours: UNATTENDED_HOURS, count: unattendedCount })}
+            </span>
+          </label>
+        )}
+        <div className="form-field">
+          <label htmlFor="message-channel-filter">{t("messages.channel")}</label>
+          <select id="message-channel-filter" value={channelFilter} onChange={(e) => setChannelFilter(e.target.value)}>
+            <option value="">{t("messages.filterAll")}</option>
+            {channelOptions.map((channel) => (
+              <option key={channel} value={channel}>{t(`messages.channels.${channel}`, { defaultValue: channel })}</option>
+            ))}
+          </select>
+        </div>
+        {alertCount > 0 && (
+          <label className="form-field form-field--check" htmlFor="message-hide-alerts">
+            <span>
+              <input id="message-hide-alerts" type="checkbox" checked={hideAlerts} onChange={(e) => setHideAlerts(e.target.checked)} /> {t("messages.hideAlerts", { count: alertCount })}
+            </span>
+          </label>
+        )}
+        <div className="form-field">
+          <label htmlFor="message-search">{t("messages.search")}</label>
+          <input id="message-search" type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t("messages.searchPlaceholder")} />
         </div>
         <div className="form-field">
           <label htmlFor="message-advisor-filter">{t("messages.advisor")}</label>
@@ -216,6 +325,9 @@ export default function AdminMessages() {
             ) : (
               filtered.map((message) => {
                 const isNew = (message.status || "nuevo") === "nuevo";
+                const spam = isSpam(message);
+                const late = isMessageUnattended(message, now);
+                const age = late ? unattendedAge(message, now) : null;
                 const expanded = expandedId === message.id;
                 const digits = whatsappDigits(message.phone);
                 const isLong = (message.message || "").length > PREVIEW_LENGTH;
@@ -268,14 +380,19 @@ export default function AdminMessages() {
                       })()}
                     </td>
                     <td>
-                      <button
-                        type="button"
-                        className={`badge ${isNew ? "badge-reserved" : "badge-available"}`}
-                        onClick={() => handleToggleStatus(message)}
-                        disabled={updatingId === message.id}
-                      >
-                        {isNew ? t("messages.statusNew") : t("messages.statusHandled")}
-                      </button>
+                      {spam ? (
+                        <span className="badge badge-sold">{t("messages.statusSpam")}</span>
+                      ) : (
+                        <button
+                          type="button"
+                          className={`badge ${isNew ? "badge-reserved" : "badge-available"}`}
+                          onClick={() => handleToggleStatus(message)}
+                          disabled={updatingId === message.id}
+                        >
+                          {isNew ? t("messages.statusNew") : t("messages.statusHandled")}
+                        </button>
+                      )}
+                      {late && <span className="form-hint d-block m-0 message-late" data-testid="message-unattended">{t(`messages.unattended.${age.unit}`, { count: age.count })}</span>}
                     </td>
                     <td className="admin-table__actions">
                       {digits && (
@@ -289,7 +406,7 @@ export default function AdminMessages() {
                         </a>
                       )}
                       <QuickReplyButton
-                        templates={quickReplyTemplates(t, message, propertyById.get(message.property_id))}
+                        templates={quickReplyTemplates(t, message, propertyById.get(message.property_id), templateOverrides)}
                         phone={message.phone}
                         email={message.email}
                         emailSubject={t("messages.templates.emailSubject")}
@@ -299,35 +416,46 @@ export default function AdminMessages() {
                           {t("messages.estimate")}
                         </Link>
                       )}
-                      {hasSection("prospectos") &&
-                        !isVisitChange &&
-                        (promotedIds.has(message.id) ? (
-                          <Link to="/admin/prospectos" className="btn btn-outline btn-sm">
-                            {t("messages.isProspect")}
+                      <RowMore>
+                        {hasSection("prospectos") &&
+                          !isVisitChange &&
+                          (promotedIds.has(message.id) ? (
+                            <Link to="/admin/prospectos" className="btn btn-outline btn-sm">
+                              {t("messages.isProspect")}
+                            </Link>
+                          ) : (
+                            <button type="button" className="btn btn-outline btn-sm" onClick={() => handleMakeProspect(message)} disabled={promotingId === message.id}>
+                              {t("messages.makeProspect")}
+                            </button>
+                          ))}
+                        {hasSection("clientes") && (
+                          <Link to="/admin/clientes/nuevo" state={{ prefill: clientPrefill(message) }} className="btn btn-outline btn-sm">
+                            {t("messages.createClient")}
                           </Link>
-                        ) : (
-                          <button type="button" className="btn btn-outline btn-sm" onClick={() => handleMakeProspect(message)} disabled={promotingId === message.id}>
-                            {t("messages.makeProspect")}
+                        )}
+                        {hasSection("agenda") && !isVisitBooking && !isVisitChange && (
+                          <Link to="/admin/agenda/nueva" state={{ prefill: visitPrefill(message) }} className="btn btn-outline btn-sm">
+                            {t("messages.scheduleAppointment")}
+                          </Link>
+                        )}
+                        {spam ? (
+                          <button type="button" className="btn btn-outline btn-sm" onClick={() => handleNotSpam(message)} disabled={updatingId === message.id}>
+                            {t("messages.notSpam")}
                           </button>
-                        ))}
-                      {hasSection("clientes") && (
-                        <Link to="/admin/clientes/nuevo" state={{ prefill: clientPrefill(message) }} className="btn btn-outline btn-sm">
-                          {t("messages.createClient")}
-                        </Link>
-                      )}
-                      {hasSection("agenda") && !isVisitBooking && !isVisitChange && (
-                        <Link to="/admin/agenda/nueva" state={{ prefill: visitPrefill(message) }} className="btn btn-outline btn-sm">
-                          {t("messages.scheduleAppointment")}
-                        </Link>
-                      )}
-                      <button
-                        type="button"
-                        className="btn btn-danger btn-sm"
-                        onClick={() => handleDelete(message.id)}
-                        disabled={deletingId === message.id}
-                      >
-                        {t("common.delete")}
-                      </button>
+                        ) : (
+                          <button type="button" className="btn btn-outline btn-sm" onClick={() => handleSpam(message)} disabled={updatingId === message.id}>
+                            {t("messages.spamAndBlock")}
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          className="btn btn-danger btn-sm"
+                          onClick={() => handleDelete(message.id)}
+                          disabled={deletingId === message.id}
+                        >
+                          {t("common.delete")}
+                        </button>
+                      </RowMore>
                     </td>
                   </tr>
                 );
@@ -336,6 +464,27 @@ export default function AdminMessages() {
           </tbody>
         </table>
       </div>
+
+      <details className="card mt-5" data-testid="blocked-contacts">
+        <summary>{t("messages.blockedList.title", { count: blocked.length })}</summary>
+        <p className="form-hint">{t("messages.blockedList.hint")}</p>
+        {blocked.length === 0 ? (
+          <p className="form-hint">{t("messages.blockedList.empty")}</p>
+        ) : (
+          <ul className="blocked-list">
+            {blocked.map((entry) => (
+              <li key={entry.id}>
+                <span>
+                  <strong>{entry.value}</strong> <span className="form-hint">{t(`messages.blockedList.kind_${entry.kind}`)} · {t("messages.blockedList.hits", { count: entry.hits || 0 })}</span>
+                </span>
+                <button type="button" className="btn btn-outline btn-sm" onClick={() => handleUnblock(entry)}>
+                  {t("messages.blockedList.unblock")}
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </details>
     </div>
   );
 }

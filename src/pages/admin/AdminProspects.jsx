@@ -3,8 +3,8 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { db } from "../../lib/dataStore";
 import { exportToCsv } from "../../lib/csvExport";
-import { useAuth } from "../../context/AuthContext";
-import { FOLLOWUP_OPTIONS, PROSPECT_STAGES, firstStageWithProspects, followUpState, isForgotten, unattendedState, visitToProspectFields } from "../../lib/prospects";
+import { useAuth } from "../../context/useAuth.js";
+import { FOLLOWUP_OPTIONS, PROSPECT_STAGES, firstStageWithProspects, followUpState, isForgotten, stageChangeFollowup, unattendedState, visitToProspectFields } from "../../lib/prospects";
 import { applyBulk, followupDate } from "../../lib/prospectBulk";
 import { convertProspectToClient } from "../../lib/prospectActions";
 import { matchingProperties } from "../../lib/prospectMatch";
@@ -20,12 +20,14 @@ import ProspectProfile from "../../components/ProspectProfile";
 import ProspectTimeline from "../../components/ProspectTimeline";
 import { FollowChip, UnattendedChip } from "../../components/ProspectChips";
 import { resolveSelected, splitOrder } from "../../lib/prospectBoard";
-import { useMediaQuery } from "../../lib/useMediaQuery";
 import ProspectImportModal from "../../components/ProspectImportModal";
+import RowMore from "../../components/RowMore";
+import { useMediaQuery } from "../../lib/useMediaQuery";
 import "./admin.css";
 import SavedViews from "../../components/SavedViews";
 import "./AdminProspects.css";
 import { confirmDialog, notify, undoableDelete } from "../../lib/toast";
+import { buysSoon } from "../../lib/prospectProfile";
 
 // Embudo de prospectos por etapas. RLS recorta del lado de Supabase: un asesor
 // con login vinculado ve solo los suyos; un correo sin asesor vinculado ve todos
@@ -35,7 +37,7 @@ import { confirmDialog, notify, undoableDelete } from "../../lib/toast";
 // funciona igual con el dedo en el celular).
 
 // Lo que guarda una vista de Prospectos (lib/savedViews.js).
-const PROSPECT_VIEW_SCHEMA = { query: "string", advisorFilter: "string", overdueOnly: "boolean", unattendedOnly: "boolean", forgottenOnly: "boolean", hotOnly: "boolean", sequenceOnly: "boolean", sortBy: "string" };
+const PROSPECT_VIEW_SCHEMA = { query: "string", advisorFilter: "string", overdueOnly: "boolean", unattendedOnly: "boolean", forgottenOnly: "boolean", hotOnly: "boolean", soonOnly: "boolean", sequenceOnly: "boolean", sortBy: "string" };
 const NONE = [];
 
 const normalize = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
@@ -88,6 +90,7 @@ export default function AdminProspects() {
   const [forgottenOnly, setForgottenOnly] = useState(filtro === "olvidados");
   // Calificación (caliente/tibio/frío) y secuencia de seguimiento sugerida: ver lib/prospectScore.js y lib/prospectSequence.js.
   const [hotOnly, setHotOnly] = useState(filtro === "calientes");
+  const [soonOnly, setSoonOnly] = useState(false); // 413: compra inmediata o en 1–3 meses
   const [sequenceOnly, setSequenceOnly] = useState(filtro === "secuencia");
   const [sortBy, setSortBy] = useState("recent"); // recent | temperature
   // Arrastrar una tarjeta a otra columna cambia su etapa.
@@ -174,12 +177,13 @@ export default function AdminProspects() {
       if (unattendedOnly && !unattendedState(p)) return false;
       if (forgottenOnly && !isForgotten(p)) return false;
       if (hotOnly && scores.get(p.id)?.level !== "hot") return false;
+      if (soonOnly && !buysSoon(p)) return false;
       if (sequenceOnly && sequences.get(p.id)?.state !== "due") return false;
       if (!q) return true;
       return [p.name, p.phone, p.email, p.looking_for, propertyTitle(p.property_id)].some((v) => normalize(v).includes(q));
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [prospects, query, advisorFilter, overdueOnly, unattendedOnly, forgottenOnly, hotOnly, sequenceOnly, scores, sequences, activeAdvisorIds, properties]);
+  }, [prospects, query, advisorFilter, overdueOnly, unattendedOnly, forgottenOnly, hotOnly, soonOnly, sequenceOnly, scores, sequences, activeAdvisorIds, properties]);
 
   // Si se llegó con filtros en la dirección (Equipo hoy), en el teléfono el tablero abre en la primera etapa que tenga algo de lo filtrado.
   const filtersFromUrl = useRef(Boolean(params.get("asesor") || params.get("filtro")));
@@ -190,8 +194,8 @@ export default function AdminProspects() {
     }
   }, [prospectsQ.data, filtered]);
 
-  const handleExport = () => {
-    exportToCsv("prospectos.csv", filtered, [
+  const handleExport = (ext = "csv") => {
+    exportToCsv(`prospectos.${ext}`, filtered, [
       { label: t("prospects.form.name"), key: "name" },
       { label: t("prospects.form.phone"), key: "phone" },
       { label: t("clients.email"), key: "email" },
@@ -221,7 +225,9 @@ export default function AdminProspects() {
   // En el teléfono la tarjeta se va a la pestaña de su nueva etapa: se sigue viendo.
   const changeStage = (prospect, stage) => {
     setActiveStage(stage);
-    return patch(prospect, { stage, ...(stage === "perdido" ? {} : { lost_reason: null }) });
+    const followup = stage === prospect.stage ? null : stageChangeFollowup(prospect, stage);
+    if (followup) notify(t("prospects.followupSet", { date: followup }));
+    return patch(prospect, { stage, ...(stage === "perdido" ? {} : { lost_reason: null }), ...(followup ? { next_followup_at: followup } : {}) });
   };
 
   // Soltar una tarjeta en una columna: cambia su etapa (si es otra) igual que el selector de la tarjeta.
@@ -328,6 +334,28 @@ export default function AdminProspects() {
     }
   };
 
+  // 325: en teléfono, lo de menor uso (pegar/importar y exportar) va tras un «⋯» para que la lista quede a la vista.
+  const narrow = useMediaQuery("(max-width: 640px)");
+  const secondary = (
+    <>
+    <button type="button" className="btn btn-outline" onClick={() => setPasteOpen(true)}>
+      {t("prospectImport.open")}
+    </button>
+    {canImport && importable.length > 0 && (
+      <button type="button" className="btn btn-outline" onClick={handleImport} disabled={importing}>
+        {importing ? <span className="spinner" /> : null}
+        {t("prospects.import", { count: importable.length })}
+      </button>
+    )}
+    <button type="button" className="btn btn-outline" onClick={() => handleExport("csv")} disabled={filtered.length === 0} title={filtered.length === 0 ? t("common.exportCsvEmpty") : undefined}>
+      {t("common.exportCsv")}
+    </button>
+    <button type="button" className="btn btn-outline" onClick={() => handleExport("xlsx")} disabled={filtered.length === 0} title={filtered.length === 0 ? t("common.exportCsvEmpty") : undefined}>
+      {t("common.exportXlsx")}
+    </button>
+    </>
+  );
+
   return (
     <div>
       <div className="admin-header">
@@ -347,18 +375,7 @@ export default function AdminProspects() {
           <button type="button" className={`btn btn-outline${selecting ? " is-active" : ""}`} onClick={toggleSelecting} aria-pressed={selecting} disabled={splitActive}>
             {selecting ? t("prospects.bulk.exit") : t("prospects.bulk.select")}
           </button>
-          <button type="button" className="btn btn-outline" onClick={() => setPasteOpen(true)}>
-            {t("prospectImport.open")}
-          </button>
-          {canImport && importable.length > 0 && (
-            <button type="button" className="btn btn-outline" onClick={handleImport} disabled={importing}>
-              {importing ? <span className="spinner" /> : null}
-              {t("prospects.import", { count: importable.length })}
-            </button>
-          )}
-          <button type="button" className="btn btn-outline" onClick={handleExport} disabled={filtered.length === 0}>
-            {t("common.exportCsv")}
-          </button>
+          {narrow ? <RowMore label={`⋯ ${t("common.more")}`}>{secondary}</RowMore> : secondary}
         </div>
       </div>
 
@@ -366,7 +383,7 @@ export default function AdminProspects() {
         list="prospectos"
         schema={PROSPECT_VIEW_SCHEMA}
         defaults={{ sortBy: "recent" }}
-        current={{ query, advisorFilter, overdueOnly, unattendedOnly, forgottenOnly, hotOnly, sequenceOnly, sortBy }}
+        current={{ query, advisorFilter, overdueOnly, unattendedOnly, forgottenOnly, hotOnly, soonOnly, sequenceOnly, sortBy }}
         onApply={(f) => {
           setQuery(f.query ?? "");
           setAdvisorFilter(seesAll ? f.advisorFilter ?? "" : "");
@@ -374,6 +391,7 @@ export default function AdminProspects() {
           setUnattendedOnly(Boolean(f.unattendedOnly));
           setForgottenOnly(Boolean(f.forgottenOnly));
           setHotOnly(Boolean(f.hotOnly));
+          setSoonOnly(Boolean(f.soonOnly));
           setSequenceOnly(Boolean(f.sequenceOnly));
           setSortBy(f.sortBy === "temperature" ? "temperature" : "recent");
         }}
@@ -415,6 +433,10 @@ export default function AdminProspects() {
           {t("prospectScore.hotOnly")}
         </label>
         <label className="prospect-filters__check">
+          <input type="checkbox" checked={soonOnly} onChange={(e) => setSoonOnly(e.target.checked)} />
+          {t("prospects.profile.soonOnly")}
+        </label>
+        <label className="prospect-filters__check">
           <input type="checkbox" checked={sequenceOnly} onChange={(e) => setSequenceOnly(e.target.checked)} />
           {t("sequence.dueOnly")}
         </label>
@@ -425,7 +447,7 @@ export default function AdminProspects() {
       </div>
       {!splitActive && <p className="form-hint prospect-board-hint">{t("prospects.dragHint")}</p>}
 
-      {loadError && <p className="form-error">{loadError}</p>}
+      {loadError && <p className="form-error" role="alert">{loadError}</p>}
       {loading ? (
         <p className="form-hint">…</p>
       ) : (

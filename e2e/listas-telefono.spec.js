@@ -39,9 +39,9 @@ test.describe("Listas del panel: Propiedades y Clientes", () => {
       await expect(fila.getByRole("button", { name: /QR/ })).toBeHidden();
     });
 
-    await test.step("«Más» trae el resto, Eliminar incluido, y se cierra al elegir una acción", async () => {
+    await test.step("«Más» trae el resto, «Mover a la papelera» incluido, y se cierra al elegir una acción", async () => {
       await abrirMas(fila, press);
-      for (const nombre of [/Historial/, /QR/, /Publicar en redes/, /Ficha técnica/, /Eliminar/]) await expect(fila.locator("button, a", { hasText: nombre }).first()).toBeVisible();
+      for (const nombre of [/Historial/, /QR/, /Publicar en redes/, /Ficha técnica/, /Mover a la papelera/]) await expect(fila.locator("button, a", { hasText: nombre }).first()).toBeVisible();
       await press(fila.getByRole("button", { name: /QR/ }));
       await expect(page.locator("[role=dialog]").first()).toBeVisible();
       await page.keyboard.press("Escape");

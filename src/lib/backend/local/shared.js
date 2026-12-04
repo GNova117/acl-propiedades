@@ -1,10 +1,10 @@
 // Piezas compartidas por los módulos de Backend de modo demo (localStorage) (ver localBackend.js): constantes y ayudantes de este lado.
-import { CLIENT_EXPEDIENTE_KEYS } from "../../clientExpedienteFields";
 import { matchesBounds, matchesSearch } from "../../propertySearch";
+import { comparePricePerM2 } from "../../propertyExtras";
+import { getPriceDrop } from "../../propertyBadges";
+import { LEGACY_SALE_OPERATION, normalizeOperation } from "../../operationType";
 
-export function clientExpedientePayload(data) {
-  return Object.fromEntries(CLIENT_EXPEDIENTE_KEYS.map((key) => [key, data[key] || null]));
-}
+export { clientExpedientePayload } from "../../backendRules";
 
 // Marca (solo de esta pestaña/sesión del navegador) de que ya se confirmó el código de dos pasos en modo demo.
 export const MFA_OK_KEY = "acl_local_mfa_ok";
@@ -22,11 +22,18 @@ export const KEYS = {
   remodelProjects: "acl_local_remodel_projects",
   remodelProgress: "acl_local_remodel_progress",
   materialsCatalog: "acl_local_materials_catalog",
+  materialPriceHistory: "acl_local_material_price_history",
+  openHouses: "acl_local_open_houses",
+  notificationPrefs: "acl_local_notification_prefs",
+  sharedOperations: "acl_local_shared_operations",
+  remodelShareLinks: "acl_local_remodel_share_links",
   laborCatalog: "acl_local_labor_catalog",
   perfilamientosVendedor: "acl_local_perfilamientos",
   perfilamientosComprador: "acl_local_perfilamientos_comprador",
   liquidaciones: "acl_local_liquidaciones",
   ventas: "acl_local_ventas",
+  propertyOwners: "acl_local_property_owners",
+  archiveRule: "acl_local_archive_rule",
   propertyLog: "acl_local_property_log",
   propertyBudgets: "acl_local_property_budgets",
   visits: "acl_local_visits",
@@ -59,6 +66,10 @@ export const KEYS = {
   testimonials: "acl_local_testimonials",
   propertyChanges: "acl_local_property_changes",
   siteUpdates: "acl_local_site_updates",
+  blockedContacts: "acl_local_blocked_contacts",
+  messageTemplates: "acl_local_message_templates",
+  siteUpdatesSeen: "acl_local_site_updates_seen",
+  siteSettings: "acl_local_site_settings",
   blogPosts: "acl_local_blog_posts",
   clientPortalTokens: "acl_local_client_portal_tokens",
   clientIntakeLinks: "acl_local_client_intake_links",
@@ -108,6 +119,37 @@ export const BLOG_POSTS_SEED = [
     updated_at: "2026-09-22T12:00:00.000Z",
   },
 ];
+
+// 481: la venta se llamaba `compra`. Una sola vez por navegador, lo que ya estaba guardado en el modo demo (propiedades, criterios de
+// alertas y «qué busca» de los prospectos) pasa a `venta`; igual que hace la migración 0156 en la base. No crea ninguna llave que no exista.
+const OPERATION_MIGRATION_FLAG = "acl_local_operation_venta";
+
+export function migrateOperationNames() {
+  try {
+    if (window.localStorage.getItem(OPERATION_MIGRATION_FLAG)) return;
+    const rewrite = (key, field) => {
+      const raw = window.localStorage.getItem(key);
+      if (!raw) return;
+      const rows = JSON.parse(raw);
+      if (!Array.isArray(rows)) return;
+      let changed = false;
+      for (const row of rows) {
+        const holder = field ? row?.[field] : row;
+        if (holder && typeof holder === "object" && holder.operation_type === LEGACY_SALE_OPERATION) {
+          holder.operation_type = "venta";
+          changed = true;
+        }
+      }
+      if (changed) window.localStorage.setItem(key, JSON.stringify(rows));
+    };
+    rewrite(KEYS.properties);
+    rewrite(KEYS.alerts, "criteria");
+    rewrite(KEYS.prospects, "search_criteria");
+    window.localStorage.setItem(OPERATION_MIGRATION_FLAG, "1");
+  } catch {
+    // Sin almacenamiento (modo privado): no hay nada que migrar.
+  }
+}
 
 export function readStore(key, fallback) {
   try {
@@ -186,11 +228,17 @@ export function withAdvisors(property, advisors) {
 
 export function matchesFilters(property, filters = {}) {
   if (filters.activeOnly && !property.active) return false;
+  // 454: la papelera solo sale al pedirla (`trashed`); el resto de las pantallas no la ven.
+  if (filters.trashed ? !property.deleted_at : property.deleted_at) return false;
   if (filters.type && property.type !== filters.type) return false;
   else if (!filters.type && filters.types && !filters.types.includes(property.type)) return false;
-  if (filters.operation_type && property.operation_type !== filters.operation_type) return false;
+  if (filters.operation_type && normalizeOperation(property.operation_type) !== normalizeOperation(filters.operation_type)) return false;
+  if (filters.statuses?.length && !filters.statuses.includes(property.status ?? "disponible")) return false;
   if (filters.tipo_nave && property.tipo_nave !== filters.tipo_nave) return false;
-  if (filters.zone && property.zone !== filters.zone) return false;
+  if (filters.zone) {
+    const fold = (text) => String(text ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+    if (filters.zoneExact ? property.zone !== filters.zone : !fold(property.zone).includes(fold(filters.zone))) return false;
+  }
   if (filters.minPrice != null && property.price < filters.minPrice) return false;
   if (filters.maxPrice != null && property.price > filters.maxPrice) return false;
   if (filters.minArea != null && property.area_m2 < filters.minArea) return false;
@@ -198,6 +246,16 @@ export function matchesFilters(property, filters = {}) {
   if (filters.minBedrooms != null && (property.bedrooms ?? -Infinity) < filters.minBedrooms) return false;
   if (filters.minBathrooms != null && (property.bathrooms ?? -Infinity) < filters.minBathrooms) return false;
   if (filters.minParking != null && (property.parking ?? -Infinity) < filters.minParking) return false;
+  if (filters.gated && !property.gated_community) return false;
+  if (filters.dropped && !getPriceDrop(property)) return false;
+  if (filters.credit && !(property.credit_types || []).includes(filters.credit)) return false;
+  // 338: filtros de renta. Un dato sin capturar no cumple un tope (depósito, plazo): no se promete lo que no se sabe. Sin fecha de
+  // disponibilidad = disponible ya.
+  if (filters.furnished && property.furnished !== true) return false;
+  if (filters.petsAllowed && property.pets_allowed !== true) return false;
+  if (filters.maxDeposit != null && !(property.rent_deposit != null && property.rent_deposit <= filters.maxDeposit)) return false;
+  if (filters.maxLeaseMonths != null && !(property.min_lease_months != null && property.min_lease_months <= filters.maxLeaseMonths)) return false;
+  if (filters.availableBy && property.available_from && property.available_from > filters.availableBy) return false;
   if (filters.amenities?.length && !filters.amenities.every((a) => (property.amenities || []).includes(a))) return false;
   if (filters.q && !matchesSearch(property, filters.q)) return false;
   if (filters.bounds && !matchesBounds(property, filters.bounds)) return false;
@@ -212,6 +270,7 @@ export const SORTERS = {
   price_asc: (list) => list.slice().sort((a, b) => a.price - b.price),
   price_desc: (list) => list.slice().sort((a, b) => b.price - a.price),
   area_desc: (list) => list.slice().sort((a, b) => b.area_m2 - a.area_m2),
+  price_per_m2: (list) => list.slice().sort(comparePricePerM2),
 };
 
 export const authListeners = new Set();

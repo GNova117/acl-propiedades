@@ -1,0 +1,3086 @@
+-- ─────────────────────────────────────────────
+-- SQL PENDIENTE DE APLICAR en Supabase — migraciones 0120 a 0159 (40 archivos), todo junto.
+-- Pégalo COMPLETO en el SQL Editor y ejecútalo UNA vez. Cada bloque es re-ejecutable y van en orden: lo que ya exista se respeta.
+-- Al final anota las migraciones como aplicadas y devuelve la cuenta. Se genera con `npm run sql:pendiente`; no lo edites a mano.
+-- ─────────────────────────────────────────────
+
+
+-- ─────────────────────────────────────────────
+-- Seguridad: lectura pública mínima, correo del staff y límites por IP
+-- (auditoría, puntos 101–104 y 112; bloque re-ejecutable)
+-- ─────────────────────────────────────────────
+-- ORDEN DE DESPLIEGUE: primero publicar el sitio (ya pide solo columnas públicas de asesores y lee el
+-- contacto del equipo / de una selección por función) y después correr este bloque. Al revés, el sitio
+-- viejo pide `advisors(*)` y la base le negaría las columnas privadas.
+
+-- 102: la API pública ya no devuelve propiedades desactivadas (borradores). El personal con sesión sigue
+-- viéndolas todas, igual que antes: su vista previa de un borrador y las pantallas del panel no cambian.
+drop policy if exists "Public can read active properties" on properties;
+create policy "Public can read active properties" on properties for select
+  using (active = true or auth.role() = 'authenticated');
+
+drop policy if exists "Public can read property_advisors" on property_advisors;
+create policy "Public can read property_advisors" on property_advisors for select
+  using (
+    auth.role() = 'authenticated'
+    or exists (select 1 from properties p where p.id = property_advisors.property_id and p.active = true)
+  );
+
+-- 103: de los asesores, el público solo lee los activos y solo nombre, foto y puesto. Teléfono, correo y
+-- WhatsApp salen únicamente por las funciones de abajo: los del equipo publicado en /nosotros
+-- (show_in_team) y el del asesor que mandó una selección, a quien tenga el enlace.
+drop policy if exists "Public can read active advisors" on advisors;
+create policy "Public can read active advisors" on advisors for select
+  using (active = true or auth.role() = 'authenticated');
+
+revoke select on advisors from anon;
+grant select (id, name, photo_url, bio, active, show_in_team, created_at) on advisors to anon;
+
+create or replace function team_advisors()
+returns table (id uuid, name text, photo_url text, bio text, phone text, email text, whatsapp text)
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select a.id, a.name, a.photo_url, a.bio, a.phone, a.email, a.whatsapp
+  from advisors a
+  where a.active = true and a.show_in_team = true
+  order by a.name;
+$$;
+
+revoke all on function team_advisors() from public;
+grant execute on function team_advisors() to anon, authenticated;
+
+-- Responde también con la selección vencida o retirada: la página pública le muestra al cliente a quién escribirle
+-- para pedir otra (igual que antes, cuando leía la fila del asesor directo). Lo único que da acceso es el token.
+create or replace function selection_advisor(p_token text)
+returns jsonb
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select to_jsonb(x)
+  from (
+    select a.id, a.name, a.photo_url, a.phone, a.whatsapp
+    from property_selections s
+    join advisors a on a.id = s.advisor_id
+    where p_token ~ '^[0-9a-f]{32}$'
+      and s.token = p_token
+      and a.active = true
+  ) x;
+$$;
+
+revoke all on function selection_advisor(text) from public;
+grant execute on function selection_advisor(text) to anon, authenticated;
+
+-- 104: el tope del chat también por IP (guardada como huella, no en claro), para que rotar el id de sesión
+-- del navegador no baste para agotar el cupo diario de todos.
+alter table chat_rate_limits add column if not exists ip_hash text;
+create index if not exists idx_chat_rate_limits_ip on chat_rate_limits(ip_hash, created_at desc);
+
+-- 101: registro de correos mandados desde el panel (Edge Function enviar-correo), para limitar por hora y
+-- poder auditar. Sin políticas: solo la service role (la función) la lee y escribe.
+create table if not exists email_send_log (
+  id uuid primary key default gen_random_uuid(),
+  user_email text not null,
+  to_email text not null,
+  created_at timestamptz not null default now()
+);
+
+create index if not exists idx_email_send_log_user on email_send_log(user_email, created_at desc);
+alter table email_send_log enable row level security;
+
+-- 112: las cubetas públicas aceptan solo imágenes y con tope de tamaño (las privadas ya lo tenían). Solo
+-- aplica a subidas nuevas; lo ya guardado no se toca.
+update storage.buckets
+set file_size_limit = 15728640,
+    allowed_mime_types = array['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/avif']
+where id in ('property-images', 'advisor-photos', 'blog-images');
+
+update storage.buckets
+set file_size_limit = 31457280,
+    allowed_mime_types = array['image/jpeg', 'image/png', 'image/webp']
+where id = 'property-360';
+
+
+-- ─────────────────────────────────────────────
+-- Plantilla membretada solo para roles con acceso (2026-11-25)
+-- La hoja membretada (logotipo, marca de agua y pie) con la que se arman los PDF deja de ser un archivo público: ahora la entrega
+-- /api/plantilla únicamente a quien tenga sesión y el apartado `membrete` en su rol. No hay tabla nueva: solo se agrega el apartado.
+-- Se le da al rol Administrador; para los asesores se activa desde Roles y accesos (casilla «Plantilla membretada»). Quien no la
+-- tenga sigue generando sus PDF, pero sobre una hoja en blanco.
+-- (bloque re-ejecutable: puede copiarse y pegarse solo en el SQL Editor)
+-- ─────────────────────────────────────────────
+
+update admin_roles
+set sections = array_append(sections, 'membrete')
+where slug = 'admin' and not ('membrete' = any(sections));
+
+
+-- ─────────────────────────────────────────────
+-- Ubicación aproximada por propiedad (2026-11-25)
+-- Para una casa vacía o de un vendedor que no quiere que su dirección exacta circule, el mapa público muestra solo una zona
+-- (círculo de 500 m) en vez del punto. Ocultarlo en la pantalla no bastaría: la API pública devolvería las coordenadas exactas.
+-- Por eso, con `location_approximate`:
+-- · `properties.lat/lng` (lo único que lee el público) guardan una coordenada DIFUMINADA, desplazada hasta ~350 m de forma estable
+--   (depende del id de la propiedad, así que guardar de nuevo no cambia el punto y no se puede promediar volviendo a pedirla);
+-- · las coordenadas EXACTAS viven en `property_exact_location`, que solo leen y escriben los roles con Propiedades o Naves.
+-- El formulario del panel sigue mostrando y guardando las exactas: un disparador las separa. Una propiedad sin la casilla se
+-- queda igual que siempre. El texto de «Dirección» sí se publica tal cual: en estas propiedades conviene capturar solo la colonia.
+-- (bloque re-ejecutable: puede copiarse y pegarse solo en el SQL Editor)
+-- ─────────────────────────────────────────────
+
+alter table properties add column if not exists location_approximate boolean not null default false;
+
+create table if not exists property_exact_location (
+  property_id uuid primary key references properties(id) on delete cascade deferrable initially deferred,
+  lat double precision not null,
+  lng double precision not null,
+  updated_at timestamptz not null default now()
+);
+
+alter table property_exact_location enable row level security;
+
+drop policy if exists "Rol con apartado propiedades o naves_industriales maneja property_exact_location" on property_exact_location;
+create policy "Rol con apartado propiedades o naves_industriales maneja property_exact_location" on property_exact_location for all
+  using (has_admin_section('propiedades') or has_admin_section('naves_industriales'))
+  with check (has_admin_section('propiedades') or has_admin_section('naves_industriales'));
+
+-- Coordenada difuminada, estable por propiedad: hasta ±250 m en latitud y en longitud (≈ 350 m en diagonal).
+create or replace function blur_coordinates(p_id uuid, p_lat double precision, p_lng double precision)
+returns double precision[]
+language sql
+immutable
+set search_path = public
+as $$
+  select array[
+    p_lat + ((('x' || substr(md5(p_id::text || 'lat'), 1, 8))::bit(32)::bigint)::double precision / 4294967295.0 - 0.5) * 2 * 0.00225,
+    p_lng + ((('x' || substr(md5(p_id::text || 'lng'), 1, 8))::bit(32)::bigint)::double precision / 4294967295.0 - 0.5) * 2 * 0.00225
+      / greatest(cos(radians(p_lat)), 0.2)
+  ];
+$$;
+
+create or replace function properties_split_location()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  coords_changed boolean;
+  was_approximate boolean := tg_op = 'UPDATE' and old.location_approximate;
+  blurred double precision[];
+  exact_row property_exact_location%rowtype;
+begin
+  coords_changed := tg_op = 'INSERT' or new.lat is distinct from old.lat or new.lng is distinct from old.lng;
+
+  if new.location_approximate then
+    -- Se parte de las coordenadas exactas cuando son nuevas (alta, cambio en el formulario) o cuando recién se activa la casilla.
+    -- Si ya era aproximada y las coordenadas no cambiaron, lo guardado es el punto difuminado: no se toca nada.
+    if coords_changed or not was_approximate then
+      insert into property_exact_location (property_id, lat, lng) values (new.id, new.lat, new.lng)
+      on conflict (property_id) do update set lat = excluded.lat, lng = excluded.lng, updated_at = now();
+      blurred := blur_coordinates(new.id, new.lat, new.lng);
+      new.lat := blurred[1];
+      new.lng := blurred[2];
+    end if;
+  elsif was_approximate then
+    -- Se apaga la casilla: si no mandaron coordenadas nuevas, se recuperan las exactas guardadas.
+    if not coords_changed then
+      select * into exact_row from property_exact_location where property_id = new.id;
+      if found then
+        new.lat := exact_row.lat;
+        new.lng := exact_row.lng;
+      end if;
+    end if;
+    delete from property_exact_location where property_id = new.id;
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists trg_properties_split_location on properties;
+create trigger trg_properties_split_location
+before insert or update of lat, lng, location_approximate on properties
+for each row execute function properties_split_location();
+
+
+-- ─────────────────────────────────────────────
+-- Enlaces con token: vigencia visible para el cliente y enlace del informe con vencimiento (2026-11-25)
+-- Los enlaces que se mandan por WhatsApp (selección, firma, documentos, registro, informe del vendedor) dan acceso a algo de una
+-- persona. Que cada quien sepa hasta cuándo sirve su enlace, y que ninguno viva para siempre:
+-- · signing_info, portal_token_status y client_intake_status ahora también regresan `expires_at` (el resto de lo que devolvían
+--   queda igual), para que la página pública diga «Este enlace vence el …». La selección ya lo mostraba. client_intake_status
+--   además trae `advisor` (nombre, foto y teléfono/WhatsApp del asesor que mandó el enlace): la página de registro lo leía directo
+--   de la tabla de asesores, que desde la migración 0120 ya no entrega esas columnas al público.
+-- · El enlace del informe de visitas (/informe/<token>) no vencía nunca y solo se podía regenerar o desactivar a mano. Ahora
+--   `property_report_links.expires_at` (180 días desde que se crea o se regenera; los que ya existen cuentan desde hoy) y
+--   visit_report_by_token no responde con uno vencido. El informe además trae `link_expires_at` para mostrarlo.
+-- Revocar desde el panel ya existía en las selecciones, las firmas (cancelar), el portal de documentos, el enlace de registro y el
+-- informe (desactivar/regenerar): no cambia.
+-- (bloque re-ejecutable: puede copiarse y pegarse solo en el SQL Editor)
+-- ─────────────────────────────────────────────
+
+alter table property_report_links add column if not exists expires_at timestamptz not null default (now() + interval '180 days');
+
+create or replace function visit_report_by_token(p_token text)
+returns jsonb
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select _visit_report_payload(l.property_id) || jsonb_build_object('link_expires_at', l.expires_at)
+  from property_report_links l
+  where l.token = p_token
+    and l.expires_at > now();
+$$;
+
+revoke all on function visit_report_by_token(text) from public;
+grant execute on function visit_report_by_token(text) to anon, authenticated;
+
+create or replace function signing_info(p_token text)
+returns jsonb
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select jsonb_build_object(
+    'title', title,
+    'expires_at', expires_at,
+    'status', case
+      when status = 'pendiente' and now() > expires_at then 'expirado'
+      when status = 'pendiente' and failed_attempts >= 5 then 'bloqueado'
+      else status end)
+  from signing_requests where token = p_token;
+$$;
+
+create or replace function portal_token_status(p_token text)
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path = public
+as $$
+declare
+  t client_portal_tokens;
+  c clients;
+  tr client_tramites;
+  docs jsonb;
+  office_docs jsonb;
+begin
+  select * into t from client_portal_tokens where token = p_token;
+  if not found then
+    return jsonb_build_object('status', 'invalido');
+  end if;
+  if not t.active then
+    return jsonb_build_object('status', 'desactivado');
+  end if;
+  if now() > t.expires_at then
+    return jsonb_build_object('status', 'expirado');
+  end if;
+
+  select * into c from clients where id = t.client_id;
+  select * into tr from client_tramites where client_id = t.client_id;
+
+  select coalesce(jsonb_agg(jsonb_build_object(
+    'id', d.id,
+    'doc_type', d.doc_type,
+    'file_kind', d.file_kind,
+    'review_status', d.review_status,
+    'review_notes', d.review_notes,
+    'extracted_data', d.extracted_data,
+    'qr_validated', d.qr_validated,
+    'client_confirmed', d.client_confirmed,
+    'captured_at', d.captured_at
+  ) order by d.captured_at desc), '[]'::jsonb)
+  into docs
+  from client_documents d
+  where d.client_id = t.client_id and d.source = 'client_portal';
+
+  select coalesce(jsonb_agg(jsonb_build_object('doc_type', d.doc_type, 'captured_at', d.captured_at) order by d.captured_at desc), '[]'::jsonb)
+  into office_docs
+  from client_documents d
+  where d.client_id = t.client_id and d.source = 'admin_capture';
+
+  return jsonb_build_object(
+    'status', 'activo',
+    'expires_at', t.expires_at,
+    'client_name', split_part(c.name, ' ', 1),
+    'client_type', c.type,
+    'financiamiento', c.financiamiento,
+    'tramite', case when tr.client_id is null then null else jsonb_build_object(
+      'stage', tr.stage,
+      'note', tr.note,
+      'requested_docs', to_jsonb(tr.requested_docs),
+      'updated_at', tr.updated_at
+    ) end,
+    'documents', docs,
+    'office_documents', office_docs
+  );
+end;
+$$;
+
+create or replace function client_intake_status(p_token text)
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path = public
+as $$
+declare
+  l client_intake_links;
+begin
+  select * into l from client_intake_links where token = p_token;
+  if not found then return jsonb_build_object('status', 'invalido'); end if;
+  if l.revoked_at is not null then return jsonb_build_object('status', 'revocado'); end if;
+  if l.submitted_at is not null then return jsonb_build_object('status', 'usado'); end if;
+  if now() > l.expires_at then return jsonb_build_object('status', 'expirado'); end if;
+  return jsonb_build_object(
+    'status', 'activo', 'type', l.type, 'advisor_id', l.advisor_id, 'expires_at', l.expires_at,
+    -- El contacto del asesor que mandó el enlace (para «avísale por WhatsApp» al terminar): quien tiene el enlace lo recibe aquí,
+    -- porque el público ya no puede leer el teléfono directo de la tabla de asesores (migración 0120).
+    'advisor', (select to_jsonb(x) from (select a.id, a.name, a.photo_url, a.phone, a.whatsapp from advisors a where a.id = l.advisor_id and a.active = true) x));
+end;
+$$;
+
+revoke all on function portal_token_status(text) from public;
+grant execute on function portal_token_status(text) to anon, authenticated;
+revoke all on function client_intake_status(text) from public;
+grant execute on function client_intake_status(text) to anon, authenticated;
+
+
+-- ─────────────────────────────────────────────
+-- Un secreto distinto por función programada (2026-11-25)
+-- Las 12 funciones de Edge que dispara la base (pg_cron y los triggers vía pg_net) compartían UN secreto en el encabezado
+-- `x-cron-secret`: si se filtraba el de una llamada, servía para disparar cualquiera. Ahora cada función recibe el suyo, derivado del
+-- secreto maestro (Vault `agenda_cron_secret`, que sigue siendo el mismo CRON_SECRET de las funciones):
+--     secreto de la función = HMAC-SHA256(llave = secreto maestro, mensaje = nombre de la función), en hexadecimal.
+-- El maestro ya no viaja en ninguna llamada y el de una función no sirve para otra. No hay secretos nuevos que sembrar.
+-- · cron_secret_for('<función>') calcula ese valor (solo lo ejecutan los roles internos de la base, nunca el público).
+-- · Los trabajos de pg_cron y las funciones de trigger que mandaban el secreto maestro se reescriben para mandar el de su función. Se
+--   toma el nombre de la función de la propia URL (`/functions/v1/<nombre>`); lo que no tenga exactamente una, no se toca.
+-- · Las funciones de Edge aceptan los dos secretos mientras CRON_ACCEPT_SHARED_SECRET no valga «false» (ver
+--   supabase/functions/_shared/cronAuth.js): desplegar primero las funciones, aplicar esta migración y, cuando todo funcione, apagar
+--   la transición con `supabase secrets set CRON_ACCEPT_SHARED_SECRET=false`.
+-- (bloque re-ejecutable: puede copiarse y pegarse solo en el SQL Editor)
+-- ─────────────────────────────────────────────
+
+create or replace function cron_secret_for(p_function text)
+returns text
+language sql
+stable
+security definer
+set search_path = public, extensions
+as $$
+  select encode(extensions.hmac(convert_to(p_function, 'UTF8'), convert_to(s.decrypted_secret, 'UTF8'), 'sha256'), 'hex')
+  from vault.decrypted_secrets s
+  where s.name = 'agenda_cron_secret';
+$$;
+
+revoke all on function cron_secret_for(text) from public, anon, authenticated;
+
+do $$
+declare
+  shared constant text := '(select decrypted_secret from vault.decrypted_secrets where name = ''agenda_cron_secret'')';
+  f record;
+  j record;
+  fns text[];
+begin
+  -- Funciones de trigger (aviso de mensajes, de prospectos sin atender, de visitas, del portal, del registro…).
+  for f in
+    select p.oid, pg_get_functiondef(p.oid) as def
+    from pg_proc p
+    join pg_namespace n on n.oid = p.pronamespace
+    where n.nspname = 'public' and p.prokind = 'f' and p.prosrc like '%agenda_cron_secret%'
+  loop
+    select array_agg(distinct m[1]) into fns from regexp_matches(f.def, '/functions/v1/([a-z0-9-]+)', 'g') as m;
+    if fns is not null and cardinality(fns) = 1 and position(shared in f.def) > 0 then
+      execute replace(f.def, shared, format('cron_secret_for(%L)', fns[1]));
+    end if;
+  end loop;
+
+  -- Trabajos programados de pg_cron.
+  for j in select jobname, schedule, command from cron.job where jobname is not null and command like '%agenda_cron_secret%' loop
+    select array_agg(distinct m[1]) into fns from regexp_matches(j.command, '/functions/v1/([a-z0-9-]+)', 'g') as m;
+    if fns is not null and cardinality(fns) = 1 and position(shared in j.command) > 0 then
+      perform cron.schedule(j.jobname, j.schedule, replace(j.command, shared, format('cron_secret_for(%L)', fns[1])));
+    end if;
+  end loop;
+end $$;
+
+
+-- ─────────────────────────────────────────────
+-- La papelería de los clientes dura 3 años (2026-11-25)
+-- Regla del negocio: los documentos de un cliente (INE, CURP, comprobantes, constancia fiscal, acta, expedientes de avalúo) se
+-- conservan 3 años y después se depuran. Los 3 años se cuentan desde la ÚLTIMA ACTIVIDAD con ese cliente: lo más reciente entre
+-- que se dio de alta o se editó, el último documento capturado, el último movimiento de su trámite y su última cita en la Agenda.
+-- Mientras haya actividad la papelería no vence; un cliente que lleva 3 años sin movimiento sí.
+-- · papeleria_retention(): el plazo (3 años) en un solo lugar.
+-- · papeleria_vencida(): los documentos que ya cumplieron el plazo (solo la service role y quien tiene el apartado Roles).
+-- · papeleria_resumen(): cuántos hay y qué pasó en la última corrida (para la tarjeta de Roles y accesos).
+-- · retention_purge_log: bitácora de cada corrida de la depuración.
+-- · La función de Edge `depurar-papeleria` corre el día 1 de cada mes (pg_cron). POR OMISIÓN ES UN SIMULACRO: solo cuenta y registra lo
+--   que borraría. Borra de verdad únicamente con `supabase secrets set RETENTION_PURGE_ENABLED=true`.
+-- No se borra nada más que archivos y filas de documentos; el cliente, sus ventas y su historial no se tocan.
+-- (bloque re-ejecutable: puede copiarse y pegarse solo en el SQL Editor)
+-- ─────────────────────────────────────────────
+
+create or replace function papeleria_retention()
+returns interval
+language sql
+immutable
+as $$ select interval '3 years' $$;
+
+create table if not exists retention_purge_log (
+  id uuid primary key default gen_random_uuid(),
+  ran_at timestamptz not null default now(),
+  dry_run boolean not null,
+  documents_due integer not null default 0,
+  documents_deleted integer not null default 0,
+  files_failed integer not null default 0,
+  detail jsonb
+);
+
+alter table retention_purge_log enable row level security;
+
+drop policy if exists "Rol con apartado roles lee retention_purge_log" on retention_purge_log;
+create policy "Rol con apartado roles lee retention_purge_log" on retention_purge_log for select
+  using (has_admin_section('roles'));
+
+-- Última actividad con un cliente.
+create or replace function _client_last_activity(p_client_id uuid)
+returns timestamptz
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select greatest(
+    c.created_at,
+    c.updated_at,
+    (select max(d.captured_at) from client_documents d where d.client_id = c.id),
+    (select t.updated_at from client_tramites t where t.client_id = c.id),
+    (select max(a.fecha)::timestamptz from agenda_citas a where a.client_id = c.id)
+  )
+  from clients c
+  where c.id = p_client_id;
+$$;
+
+revoke all on function _client_last_activity(uuid) from public, anon, authenticated;
+
+create or replace function papeleria_vencida()
+returns table (kind text, id uuid, client_id uuid, bucket text, file_path text, last_activity timestamptz)
+language plpgsql
+stable
+security definer
+set search_path = public
+as $$
+begin
+  if coalesce(auth.role(), current_user) not in ('service_role', 'postgres') and not has_admin_section('roles') then
+    raise exception 'Sin acceso' using errcode = '42501';
+  end if;
+
+  return query
+  select 'documento'::text, d.id, d.client_id, 'client-documents'::text, d.file_path, _client_last_activity(d.client_id)
+  from client_documents d
+  where _client_last_activity(d.client_id) < now() - papeleria_retention()
+  union all
+  -- Expedientes de avalúo de la Agenda: con cliente, cuenta su actividad; sin cliente, la fecha de la cita (o de la subida).
+  select 'expediente'::text, e.id, a.client_id, 'agenda-expedientes'::text, e.file_path,
+         case when a.client_id is not null then greatest(_client_last_activity(a.client_id), a.fecha::timestamptz) else greatest(e.created_at, a.fecha::timestamptz) end
+  from agenda_expedientes e
+  join agenda_citas a on a.id = e.cita_id
+  where case when a.client_id is not null then greatest(_client_last_activity(a.client_id), a.fecha::timestamptz) else greatest(e.created_at, a.fecha::timestamptz) end
+        < now() - papeleria_retention();
+end;
+$$;
+
+revoke all on function papeleria_vencida() from public, anon;
+grant execute on function papeleria_vencida() to authenticated, service_role;
+
+create or replace function papeleria_resumen()
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path = public
+as $$
+declare
+  due record;
+  last_run retention_purge_log;
+begin
+  if not has_admin_section('roles') then
+    raise exception 'Sin acceso' using errcode = '42501';
+  end if;
+  select count(*) as documents, count(distinct v.client_id) as clients, min(v.last_activity) as oldest into due from papeleria_vencida() v;
+  select * into last_run from retention_purge_log order by ran_at desc limit 1;
+  return jsonb_build_object(
+    'retention_years', 3,
+    'documents', due.documents,
+    'clients', due.clients,
+    'oldest_activity', due.oldest,
+    'last_run', case when last_run.id is null then null else jsonb_build_object(
+      'ran_at', last_run.ran_at, 'dry_run', last_run.dry_run, 'documents_due', last_run.documents_due,
+      'documents_deleted', last_run.documents_deleted, 'files_failed', last_run.files_failed) end
+  );
+end;
+$$;
+
+revoke all on function papeleria_resumen() from public, anon;
+grant execute on function papeleria_resumen() to authenticated;
+
+-- Corrida mensual (día 1, 09:00 UTC). El secreto es el de SU función (migración 0124).
+select cron.schedule(
+  'depurar-papeleria',
+  '0 9 1 * *',
+  $$
+  select net.http_post(
+    url := (select decrypted_secret from vault.decrypted_secrets where name = 'project_url') || '/functions/v1/depurar-papeleria',
+    headers := jsonb_build_object(
+      'Content-Type', 'application/json',
+      'Authorization', 'Bearer ' || (select decrypted_secret from vault.decrypted_secrets where name = 'publishable_key'),
+      'x-cron-secret', cron_secret_for('depurar-papeleria')
+    ),
+    body := '{}'::jsonb
+  );
+  $$
+);
+
+
+-- ─────────────────────────────────────────────
+-- Vistas por IP, límites de tamaño en mensajes, novedades sin la llave maestra y conteos sin vendidas (2026-11-26)
+-- · record_property_view contaba cualquier visitor_id inventado: con un script se inflaba el «N personas la vieron» y las vistas del
+--   informe al vendedor. Ahora cada vista nueva guarda la huella de la IP (sin la IP) y una misma IP no puede sumar más de 40 vistas
+--   nuevas por hora. Lo que pase del tope simplemente no se anota (la ficha sigue funcionando y devuelve el conteo).
+-- · contact_messages aceptaba nombre, mensaje y `details` de cualquier tamaño y un `channel` cualquiera de quien llamara a la API: un bot
+--   podía guardar megabytes por envío. Límites: nombre 200, correo 254, teléfono 40, mensaje 5,000 caracteres, `details` 16 KB y channel
+--   en minúsculas/guion bajo de hasta 30. Es NOT VALID a propósito: vale para lo que se escriba de ahora en adelante, no revisa lo viejo.
+-- · El flujo de GitHub «Novedades» guardaba la llave service_role (acceso total a la base) solo para insertar una fila. Ahora llama a
+--   registrar_novedad(token, …), que solo inserta en site_updates y solo con el secreto `novedades_token` de Vault (ver
+--   .github/workflows/log-site-update.yml). Una filtración de ese token ya no abre la base: lo máximo es escribir una novedad.
+-- · public_type_counts (conteos del inicio y del menú) contaba también las propiedades vendidas como si estuvieran a la venta.
+-- (bloque re-ejecutable: puede copiarse y pegarse solo en el SQL Editor)
+-- ─────────────────────────────────────────────
+
+-- ── Vistas por IP ──
+alter table property_views add column if not exists ip_hash text;
+create index if not exists idx_property_views_ip on property_views(ip_hash, created_at desc);
+
+create or replace function record_property_view(p_property_id uuid, p_visitor_id uuid, p_days int default 3)
+returns integer
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_ip text := request_client_ip();
+  v_hash text := case when v_ip is null then null else md5('acl-views:' || v_ip) end;
+begin
+  if v_hash is null
+     or (select count(*) from property_views where ip_hash = v_hash and created_at > now() - interval '1 hour') < 40 then
+    insert into property_views (property_id, visitor_id, ip_hash)
+    values (p_property_id, p_visitor_id, v_hash)
+    on conflict (property_id, visitor_id, viewed_on) do nothing;
+  end if;
+
+  return (
+    select count(distinct visitor_id)
+    from property_views
+    where property_id = p_property_id
+      and viewed_on > current_date - p_days
+  );
+end;
+$$;
+
+revoke all on function record_property_view(uuid, uuid, int) from public;
+grant execute on function record_property_view(uuid, uuid, int) to anon, authenticated;
+
+-- ── Límites de tamaño en contact_messages ──
+alter table contact_messages drop constraint if exists contact_messages_limits;
+alter table contact_messages add constraint contact_messages_limits check (
+  char_length(name) <= 200
+  and char_length(email) <= 254
+  and char_length(coalesce(phone, '')) <= 40
+  and char_length(message) <= 5000
+  and (details is null or pg_column_size(details) <= 16384)
+  and channel ~ '^[a-z_]{1,30}$'
+) not valid;
+
+-- ── Novedades sin la llave maestra ──
+-- Para activarlo: guardar en Vault un secreto largo y aleatorio llamado `novedades_token` (select vault.create_secret('<token>', 'novedades_token');)
+-- y poner el mismo valor en el secreto NOVEDADES_TOKEN del repositorio de GitHub.
+create or replace function registrar_novedad(p_token text, p_title text, p_body text, p_author text default null)
+returns jsonb
+language plpgsql
+volatile
+security definer
+set search_path = public
+as $$
+declare
+  expected text;
+begin
+  select decrypted_secret into expected from vault.decrypted_secrets where name = 'novedades_token';
+  if expected is null or length(expected) < 20 or p_token is null or p_token <> expected then
+    return jsonb_build_object('error', 'unauthorized');
+  end if;
+  if nullif(trim(coalesce(p_title, '')), '') is null or nullif(trim(coalesce(p_body, '')), '') is null then
+    return jsonb_build_object('error', 'invalid');
+  end if;
+  insert into site_updates (title, body, created_by)
+  values (left(trim(p_title), 300), left(trim(p_body), 10000), left(nullif(trim(coalesce(p_author, '')), ''), 100));
+  return jsonb_build_object('ok', true);
+end;
+$$;
+
+revoke all on function registrar_novedad(text, text, text, text) from public;
+grant execute on function registrar_novedad(text, text, text, text) to anon, authenticated;
+
+-- ── Conteos del inicio y del menú sin las vendidas ──
+create or replace function public_type_counts()
+returns jsonb
+language sql
+stable
+as $$
+  select coalesce(jsonb_object_agg(type, n), '{}'::jsonb)
+  from (select type, count(*)::int as n from properties where active and status <> 'vendida' group by type) t;
+$$;
+
+revoke all on function public_type_counts() from public;
+grant execute on function public_type_counts() to anon, authenticated;
+
+-- ─────────────────────────────────────────────
+-- Derechos ARCO: consultar y borrar los datos de una persona (2026-11-25)
+-- La ley mexicana (LFPDPPP) da a cada persona el derecho de Acceso, Rectificación, Cancelación y Oposición sobre sus datos. Hasta
+-- hoy atender una solicitud era buscar a mano en 6 pantallas. Esta migración deja una herramienta para quien tenga el apartado `arco`
+-- (se le da al rol Administrador; a otros roles desde Roles y accesos). La persona se identifica por teléfono (10 dígitos) o por
+-- correo completo — nunca por nombre, para no mezclar a dos personas distintas.
+--
+-- · arco_buscar(consulta, registrar): ACCESO. Junta todo lo que hay de esa persona en mensajes de contacto, prospectos, alertas,
+--   apartados, citas, visitas y clientes. Con `registrar = true` deja constancia (sin guardar el dato en claro).
+-- · arco_cancelar(consulta, confirmar): CANCELACIÓN. Borra mensajes, prospectos (con sus etapas y contactos) y alertas; en citas,
+--   visitas y apartados deja el registro pero quita nombre, teléfono y correo. NO toca a los CLIENTES: sus documentos se conservan
+--   3 años por obligación (ver 0125) y se avisan como «retenidos». También quita el nombre del registro de actividad.
+-- · arco_requests: constancia de cada solicitud atendida (qué tipo, cuándo, quién y cuántos registros), con la identificación
+--   guardada solo como huella SHA-256. Rectificación y Oposición se atienden con las pantallas normales (editar / quitar la alerta).
+-- (bloque re-ejecutable: puede copiarse y pegarse solo en el SQL Editor)
+-- ─────────────────────────────────────────────
+
+update admin_roles
+set sections = array_append(sections, 'arco')
+where slug = 'admin' and not ('arco' = any(sections));
+
+create table if not exists arco_requests (
+  id uuid primary key default gen_random_uuid(),
+  created_at timestamptz not null default now(),
+  kind text not null check (kind in ('acceso', 'cancelacion')),
+  subject_hash text not null,
+  performed_by text,
+  result jsonb not null default '{}'::jsonb
+);
+
+alter table arco_requests enable row level security;
+revoke all on arco_requests from anon, authenticated;
+grant select on arco_requests to authenticated;
+drop policy if exists "Roles con apartado arco ven las solicitudes" on arco_requests;
+create policy "Roles con apartado arco ven las solicitudes" on arco_requests for select to authenticated
+  using (has_admin_section('arco'));
+
+-- Una sola identificación: correo completo o teléfono con al menos 10 dígitos (se comparan los últimos 10).
+create or replace function arco_parse(p_query text, out o_email text, out o_phone text)
+language plpgsql
+immutable
+as $$
+declare
+  q text := btrim(coalesce(p_query, ''));
+  digits text;
+begin
+  if q ~ '^[^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]+$' then
+    o_email := lower(q);
+  else
+    digits := regexp_replace(q, '\D', '', 'g');
+    if length(digits) >= 10 then
+      o_phone := right(digits, 10);
+    else
+      raise exception 'Escribe el correo completo o el teléfono a 10 dígitos de la persona' using errcode = '22023';
+    end if;
+  end if;
+end;
+$$;
+
+-- Condición SQL «esta fila es de esa persona» para una tabla con columnas de correo y/o teléfono.
+create or replace function arco_cond(p_ecol text, p_pcol text, p_email text, p_phone text)
+returns text
+language sql
+immutable
+as $$
+  select coalesce(nullif(concat_ws(' or ',
+    case when p_ecol is not null and p_email is not null then format('lower(btrim(%I)) = %L', p_ecol, p_email) end,
+    case when p_pcol is not null and p_phone is not null
+      then format('right(regexp_replace(coalesce(%I, ''''), ''\D'', '''', ''g''), 10) = %L', p_pcol, p_phone) end
+  ), ''), 'false')
+$$;
+
+-- Las fuentes de datos personales: tabla, columna de correo, de teléfono, qué hacer al cancelar y, si se anonimiza, qué columnas.
+create or replace function arco_sources()
+returns table (tbl text, ecol text, pcol text, act text, scrub text)
+language sql
+immutable
+as $$
+  select * from (values
+    ('agenda_citas',      'contact_email', 'contact_phone', 'scrub',    'contact_name = null, contact_phone = null, contact_email = null'),
+    ('property_visits',   null,            'prospect_phone', 'scrub',   'prospect_name = null, prospect_phone = null'),
+    ('property_holds',    null,            'buyer_phone',   'scrub',    'buyer_name = ''Anonimizado'', buyer_phone = null'),
+    ('contact_messages',  'email',         'phone',         'delete',   null),
+    ('prospectos',        'email',         'phone',         'delete',   null),
+    ('property_alerts',   'email',         'phone',         'delete',   null),
+    ('clients',           'email',         'phone',         'retain',   null)
+  ) as s(tbl, ecol, pcol, act, scrub)
+$$;
+
+create or replace function arco_guard()
+returns void
+language plpgsql
+stable
+security definer
+set search_path = public
+as $$
+begin
+  if coalesce(auth.role(), current_user) not in ('service_role', 'postgres') and not has_admin_section('arco') then
+    raise exception 'No tienes acceso a esta herramienta' using errcode = '42501';
+  end if;
+end;
+$$;
+
+create or replace function arco_actor()
+returns text
+language sql
+stable
+as $$ select coalesce(nullif(auth.jwt() ->> 'email', ''), current_user) $$;
+
+create or replace function arco_buscar(p_query text, p_registrar boolean default false)
+returns jsonb
+language plpgsql
+volatile
+security definer
+set search_path = public
+as $$
+declare
+  e text;
+  p text;
+  s record;
+  cond text;
+  rows_json jsonb;
+  result jsonb := '{}'::jsonb;
+  counts jsonb := '{}'::jsonb;
+begin
+  perform arco_guard();
+  select o_email, o_phone into e, p from arco_parse(p_query);
+
+  for s in select * from arco_sources() loop
+    cond := arco_cond(s.ecol, s.pcol, e, p);
+    if s.tbl = 'agenda_citas' then
+      cond := cond
+        || format(' or prospecto_id in (select id from prospectos where %s)', arco_cond('email', 'phone', e, p))
+        || format(' or message_id in (select id from contact_messages where %s)', arco_cond('email', 'phone', e, p));
+    end if;
+    -- A los clientes nunca se les exporta la contraseña del portal ni el NSS: son del cliente, no se reparten por esta vía.
+    execute format(
+      'select coalesce(jsonb_agg(to_jsonb(t) %s), ''[]''::jsonb) from %I t where %s',
+      case when s.tbl = 'clients' then '- ''contrasena_portal'' - ''nss''' else '' end, s.tbl, cond
+    ) into rows_json;
+    result := result || jsonb_build_object(s.tbl, jsonb_build_object('accion', s.act, 'filas', rows_json));
+    counts := counts || jsonb_build_object(s.tbl, jsonb_array_length(rows_json));
+  end loop;
+
+  if p_registrar then
+    insert into arco_requests (kind, subject_hash, performed_by, result)
+    values ('acceso', encode(sha256(convert_to(coalesce(e, p), 'utf8')), 'hex'), arco_actor(), counts);
+  end if;
+  return result;
+end;
+$$;
+
+create or replace function arco_cancelar(p_query text, p_confirmar boolean default false)
+returns jsonb
+language plpgsql
+volatile
+security definer
+set search_path = public
+as $$
+declare
+  e text;
+  p text;
+  s record;
+  cond text;
+  ids text[];
+  counts jsonb := '{}'::jsonb;
+begin
+  perform arco_guard();
+  if p_confirmar is not true then
+    raise exception 'Falta confirmar la cancelación' using errcode = '22023';
+  end if;
+  select o_email, o_phone into e, p from arco_parse(p_query);
+
+  -- Primero lo que cuelga de otras filas (citas), después las filas que se borran, para poder seguir el enlace a su dueño.
+  for s in select * from arco_sources() loop
+    cond := arco_cond(s.ecol, s.pcol, e, p);
+    if s.tbl = 'agenda_citas' then
+      cond := cond
+        || format(' or prospecto_id in (select id from prospectos where %s)', arco_cond('email', 'phone', e, p))
+        || format(' or message_id in (select id from contact_messages where %s)', arco_cond('email', 'phone', e, p));
+    end if;
+
+    if s.act = 'delete' then
+      execute format('with d as (delete from %I where %s returning id) select coalesce(array_agg(id::text), ''{}'') from d', s.tbl, cond) into ids;
+    elsif s.act = 'scrub' then
+      execute format('with u as (update %I set %s where %s returning id) select coalesce(array_agg(id::text), ''{}'') from u', s.tbl, s.scrub, cond) into ids;
+    else
+      execute format('select coalesce(array_agg(id::text), ''{}'') from %I where %s', s.tbl, cond) into ids;
+    end if;
+
+    counts := counts || jsonb_build_object(case when s.act = 'retain' then 'retenidos' else s.tbl end, coalesce(array_length(ids, 1), 0));
+    -- El registro de actividad guarda el nombre de la persona como etiqueta: se quita de las filas que acabamos de borrar o anonimizar.
+    if s.act <> 'retain' and coalesce(array_length(ids, 1), 0) > 0 then
+      update audit_log set label = null where table_name = s.tbl and row_id = any(ids);
+    end if;
+  end loop;
+
+  insert into arco_requests (kind, subject_hash, performed_by, result)
+  values ('cancelacion', encode(sha256(convert_to(coalesce(e, p), 'utf8')), 'hex'), arco_actor(), counts);
+  return counts;
+end;
+$$;
+
+revoke execute on function arco_parse(text), arco_cond(text, text, text, text), arco_sources(), arco_guard(), arco_actor() from public, anon, authenticated;
+revoke execute on function arco_buscar(text, boolean), arco_cancelar(text, boolean) from public, anon;
+grant execute on function arco_buscar(text, boolean), arco_cancelar(text, boolean) to authenticated;
+
+-- ─────────────────────────────────────────────
+-- Estatus «rentada» para las propiedades en renta (2026-11-26)
+-- Una propiedad rentada solo podía marcarse «vendida», y eso la metía en las cifras de ventas. Ahora hay un estatus propio:
+-- · `rentada` se agrega a los estatus permitidos. NO cuenta como venta (ventas y «vendidas en N días» siguen siendo solo `vendida`).
+-- · Como una vendida, ya no se ofrece en el listado por omisión, no cuenta como «disponible» en el inicio y el menú, y no se puede
+--   pedir ni agendar visita (book_visit, request_visit y get_visit_slots la rechazan igual que a una vendida).
+-- «En pausa» y «retirada» no necesitan estatus: se desactiva la propiedad (casilla «Activa») y deja de verse en el sitio.
+-- (bloque re-ejecutable: puede copiarse y pegarse solo en el SQL Editor)
+-- ─────────────────────────────────────────────
+
+alter table properties drop constraint if exists properties_status_check;
+alter table properties add constraint properties_status_check check (status in ('disponible', 'apartada', 'vendida', 'rentada'));
+
+create or replace function public_type_counts()
+returns jsonb
+language sql
+stable
+as $$
+  select coalesce(jsonb_object_agg(type, n), '{}'::jsonb)
+  from (select type, count(*)::int as n from properties where active and status in ('disponible', 'apartada') group by type) t;
+$$;
+
+CREATE OR REPLACE FUNCTION public.book_visit(p_property_id uuid, p_fecha date, p_hora time without time zone, p_name text, p_email text, p_phone text, p_note text DEFAULT NULL::text)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+declare
+  now_mx timestamp := (now() at time zone 'America/Mexico_City');
+  headers json;
+  client_ip text;
+  digits text := regexp_replace(coalesce(p_phone, ''), '\D', '', 'g');
+  prop properties;
+  candidate record;
+  chosen uuid;
+  chosen_adv advisors;
+  free boolean;
+  msg_id uuid;
+  prospect_id uuid;
+  cita agenda_citas;
+  label text;
+  fecha_txt text;
+begin
+  if coalesce(trim(p_name), '') = '' or length(trim(p_name)) > 120 then return jsonb_build_object('error', 'invalid_name'); end if;
+  if coalesce(trim(p_email), '') !~ '^[^\s@]+@[^\s@]+\.[^\s@]+$' then return jsonb_build_object('error', 'invalid_email'); end if;
+  if length(digits) < 10 or length(digits) > 15 then return jsonb_build_object('error', 'invalid_phone'); end if;
+  if length(coalesce(p_note, '')) > 500 then return jsonb_build_object('error', 'invalid_note'); end if;
+  if p_fecha is null or p_hora is null then return jsonb_build_object('error', 'invalid_slot'); end if;
+
+  select * into prop from properties where id = p_property_id;
+  if not found or not prop.active or prop.status in ('vendida', 'rentada') then
+    return jsonb_build_object('error', 'property_unavailable');
+  end if;
+
+  -- Límite de abuso: 5 intentos por teléfono y 10 por IP en la última hora, y
+  -- máximo 2 visitas futuras activas por teléfono (últimos 10 dígitos).
+  headers := nullif(current_setting('request.headers', true), '')::json;
+  client_ip := nullif(trim(split_part(coalesce(headers ->> 'x-forwarded-for', headers ->> 'cf-connecting-ip', ''), ',', 1)), '');
+
+  if (select count(*) from visit_booking_attempts where phone_digits = right(digits, 10) and created_at > now() - interval '1 hour') >= 5
+     or (client_ip is not null and (select count(*) from visit_booking_attempts a where a.ip = client_ip and a.created_at > now() - interval '1 hour') >= 10) then
+    return jsonb_build_object('error', 'rate_limited');
+  end if;
+  insert into visit_booking_attempts (phone_digits, ip) values (right(digits, 10), client_ip);
+
+  if (
+    select count(*) from agenda_citas c
+    where c.source = 'sitio' and c.status in ('confirmada', 'solicitada') and c.fecha >= now_mx::date
+      and right(regexp_replace(coalesce(c.contact_phone, ''), '\D', '', 'g'), 10) = right(digits, 10)
+  ) >= 2 then
+    return jsonb_build_object('error', 'too_many_active');
+  end if;
+
+  -- Candado por asesor y día, siempre en el mismo orden (sin interbloqueos):
+  -- dos reservas del mismo horario se forman en fila y la segunda ya ve la primera.
+  for candidate in
+    select a.id from property_advisors pa join advisors a on a.id = pa.advisor_id and a.active
+    where pa.property_id = p_property_id order by a.id
+  loop
+    perform pg_advisory_xact_lock(hashtextextended(candidate.id::text || p_fecha::text, 0));
+  end loop;
+
+  -- Entre los asesores libres a esa hora, el de menos citas ese día (empate: menor id).
+  for candidate in
+    select a.id from property_advisors pa join advisors a on a.id = pa.advisor_id and a.active
+    where pa.property_id = p_property_id order by a.id
+  loop
+    select exists (select 1 from visit_free_slots(candidate.id, p_fecha, p_fecha) f where f.hora = p_hora) into free;
+    if free then
+      if chosen is null or
+         (select count(*) from agenda_citas c where c.advisor_id = candidate.id and c.fecha = p_fecha and c.status <> 'cancelada')
+         < (select count(*) from agenda_citas c where c.advisor_id = chosen and c.fecha = p_fecha and c.status <> 'cancelada') then
+        chosen := candidate.id;
+      end if;
+    end if;
+  end loop;
+
+  if chosen is null then return jsonb_build_object('error', 'slot_unavailable'); end if;
+  select * into chosen_adv from advisors where id = chosen;
+
+  label := case when prop.code is not null then trim(prop.title) || ' (' || prop.code || ')' else trim(prop.title) end;
+  fecha_txt := to_char(p_fecha, 'DD/MM/YYYY');
+
+  insert into contact_messages (name, email, phone, message, property_id, channel, details)
+  values (
+    trim(p_name), trim(p_email), trim(p_phone),
+    'Visita agendada — ' || label || E'.\nFecha: ' || fecha_txt || ' a las ' || to_char(p_hora, 'HH24:MI')
+      || case when coalesce(trim(p_note), '') <> '' then E'\nNota: ' || trim(p_note) else '' end,
+    p_property_id, 'visita',
+    jsonb_build_object('fecha', p_fecha, 'hora', to_char(p_hora, 'HH24:MI'), 'advisor_id', chosen)
+  )
+  returning id into msg_id;
+
+  -- Fase 6: quien reserva ya es un prospecto (interesado, con seguimiento al día siguiente de la visita);
+  -- si ya hay uno abierto con ese teléfono o correo se actualiza en vez de duplicarlo.
+  prospect_id := visit_promote_prospect(p_property_id, chosen, trim(p_name), trim(p_phone), trim(p_email), p_fecha, p_hora, msg_id, p_note);
+
+  insert into agenda_citas (
+    advisor_id, property_id, titulo, fecha, hora, duracion_min, actividades, lugar,
+    status, source, booking_token, contact_name, contact_phone, contact_email, message_id, prospecto_id
+  )
+  values (
+    chosen, p_property_id, 'Visita: ' || label, p_fecha, p_hora,
+    (select slot_minutes from advisor_visit_settings where advisor_id = chosen),
+    nullif(trim(coalesce(p_note, '')), ''), prop.address,
+    'confirmada', 'sitio', replace(gen_random_uuid()::text, '-', ''),
+    trim(p_name), trim(p_phone), trim(p_email), msg_id, prospect_id
+  )
+  returning * into cita;
+
+  return jsonb_build_object(
+    'ok', true,
+    'token', cita.booking_token,
+    'fecha', cita.fecha,
+    'hora', to_char(cita.hora, 'HH24:MI'),
+    'duracion_min', cita.duracion_min,
+    'advisor', jsonb_build_object('id', chosen_adv.id, 'name', chosen_adv.name, 'phone', chosen_adv.phone, 'whatsapp', chosen_adv.whatsapp, 'photo_url', chosen_adv.photo_url),
+    'property', jsonb_build_object('id', prop.id, 'title', prop.title, 'code', prop.code, 'address', prop.address)
+  );
+end;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.get_visit_slots(p_property_id uuid, p_from date DEFAULT NULL::date, p_days integer DEFAULT 14)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+declare
+  prop properties;
+  today date := (now() at time zone 'America/Mexico_City')::date;
+  d_from date;
+  d_to date;
+  result jsonb;
+begin
+  select * into prop from properties where id = p_property_id;
+  if not found or not prop.active or prop.status in ('vendida', 'rentada') then
+    return jsonb_build_object('slots', '[]'::jsonb);
+  end if;
+
+  d_from := greatest(coalesce(p_from, today), today);
+  d_to := d_from + greatest(least(coalesce(p_days, 14), 60), 1);
+
+  select coalesce(jsonb_agg(jsonb_build_object('fecha', x.fecha, 'hora', to_char(x.hora, 'HH24:MI'), 'advisors', x.advisors) order by x.fecha, x.hora), '[]'::jsonb)
+  into result
+  from (
+    select f.fecha, f.hora,
+           jsonb_agg(jsonb_build_object('id', a.id, 'name', a.name, 'photo_url', a.photo_url) order by a.name, a.id) as advisors
+    from property_advisors pa
+    join advisors a on a.id = pa.advisor_id and a.active
+    cross join lateral visit_free_slots(a.id, d_from, d_to) f
+    where pa.property_id = p_property_id
+    group by f.fecha, f.hora
+  ) x;
+
+  return jsonb_build_object('slots', result);
+end;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.request_visit(p_property_id uuid, p_fecha date, p_hora time without time zone, p_name text, p_email text, p_phone text, p_note text DEFAULT NULL::text)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+declare
+  now_mx timestamp := (now() at time zone 'America/Mexico_City');
+  headers json;
+  client_ip text;
+  digits text := regexp_replace(coalesce(p_phone, ''), '\D', '', 'g');
+  prop properties;
+  msg_id uuid;
+  prospect_id uuid;
+  cita agenda_citas;
+  label text;
+begin
+  if coalesce(trim(p_name), '') = '' or length(trim(p_name)) > 120 then return jsonb_build_object('error', 'invalid_name'); end if;
+  if coalesce(trim(p_email), '') !~ '^[^\s@]+@[^\s@]+\.[^\s@]+$' then return jsonb_build_object('error', 'invalid_email'); end if;
+  if length(digits) < 10 or length(digits) > 15 then return jsonb_build_object('error', 'invalid_phone'); end if;
+  if length(coalesce(p_note, '')) > 500 then return jsonb_build_object('error', 'invalid_note'); end if;
+  if p_fecha is null or p_hora is null or (p_fecha + p_hora) < now_mx + interval '1 hour' or p_fecha > now_mx::date + 90 then
+    return jsonb_build_object('error', 'invalid_slot');
+  end if;
+
+  select * into prop from properties where id = p_property_id;
+  if not found or not prop.active or prop.status in ('vendida', 'rentada') then
+    return jsonb_build_object('error', 'property_unavailable');
+  end if;
+
+  -- Mismo límite de abuso que book_visit: 5 intentos por teléfono y 10 por IP por hora.
+  headers := nullif(current_setting('request.headers', true), '')::json;
+  client_ip := nullif(trim(split_part(coalesce(headers ->> 'x-forwarded-for', headers ->> 'cf-connecting-ip', ''), ',', 1)), '');
+
+  if (select count(*) from visit_booking_attempts where phone_digits = right(digits, 10) and created_at > now() - interval '1 hour') >= 5
+     or (client_ip is not null and (select count(*) from visit_booking_attempts a where a.ip = client_ip and a.created_at > now() - interval '1 hour') >= 10) then
+    return jsonb_build_object('error', 'rate_limited');
+  end if;
+  insert into visit_booking_attempts (phone_digits, ip) values (right(digits, 10), client_ip);
+
+  if (
+    select count(*) from agenda_citas c
+    where c.source = 'sitio' and c.status in ('confirmada', 'solicitada') and c.fecha >= now_mx::date
+      and right(regexp_replace(coalesce(c.contact_phone, ''), '\D', '', 'g'), 10) = right(digits, 10)
+  ) >= 2 then
+    return jsonb_build_object('error', 'too_many_active');
+  end if;
+
+  label := case when prop.code is not null then trim(prop.title) || ' (' || prop.code || ')' else trim(prop.title) end;
+
+  insert into contact_messages (name, email, phone, message, property_id, channel, details)
+  values (
+    trim(p_name), trim(p_email), trim(p_phone),
+    'Solicitud de visita sin asesor — ' || label || E'.\nFecha preferida: ' || to_char(p_fecha, 'DD/MM/YYYY') || ' a las ' || to_char(p_hora, 'HH24:MI')
+      || case when coalesce(trim(p_note), '') <> '' then E'\nNota: ' || trim(p_note) else '' end
+      || E'\nEstá en la Agenda de todos hasta que un asesor la tome.',
+    p_property_id, 'visita_solicitud',
+    jsonb_build_object('fecha', p_fecha, 'hora', to_char(p_hora, 'HH24:MI'), 'sin_asesor', true)
+  )
+  returning id into msg_id;
+
+  prospect_id := visit_promote_prospect(p_property_id, null, trim(p_name), trim(p_phone), trim(p_email), p_fecha, p_hora, msg_id, p_note, true);
+
+  insert into agenda_citas (
+    advisor_id, property_id, titulo, fecha, hora, actividades, lugar,
+    status, source, booking_token, contact_name, contact_phone, contact_email, message_id, prospecto_id
+  )
+  values (
+    null, p_property_id, 'Visita: ' || label, p_fecha, p_hora,
+    nullif(trim(coalesce(p_note, '')), ''), prop.address,
+    'solicitada', 'sitio', replace(gen_random_uuid()::text, '-', ''),
+    trim(p_name), trim(p_phone), trim(p_email), msg_id, prospect_id
+  )
+  returning * into cita;
+
+  return jsonb_build_object(
+    'ok', true,
+    'token', cita.booking_token,
+    'fecha', cita.fecha,
+    'hora', to_char(cita.hora, 'HH24:MI'),
+    'property', jsonb_build_object('id', prop.id, 'title', prop.title, 'code', prop.code, 'address', prop.address)
+  );
+end;
+$function$;
+
+-- ─────────────────────────────────────────────
+-- Depuración de datos personales: chats, mensajes, prospectos y contratos (2026-11-26)
+-- Reglas del negocio (decididas por el dueño):
+--   · chats        1 semana   — chat_rate_limits: lo único que el chat guarda (sesión y huella de la IP; el texto de la conversación no se guarda).
+--   · mensajes     1 semana   — contact_messages (los del formulario de contacto, atendidos o no).
+--   · prospectos   1 mes      — prospectos, contado desde su ÚLTIMA ACTIVIDAD (alta, edición, contacto, cambio de etapa). Un prospecto con un
+--                               seguimiento programado a futuro no vence mientras esa fecha no pase.
+--   · contratos    6 meses    — signing_requests (documento enviado a firma, su firma, IP y huella), contados desde lo más reciente entre
+--                               que se creó, se firmó o se selló.
+-- Cada día corre `depurar_datos()` (pg_cron). Los chats se borran de una vez (es solo bitácora de límites); las otras tres reglas
+-- ARRANCAN COMO SIMULACRO: cuentan y registran lo que borrarían, sin borrar. Se activan una por una desde la tarjeta «Depuración de
+-- datos» de Roles y accesos (o con datos_activar) cuando se revisó el simulacro.
+-- Al borrar se quita también el nombre del registro de actividad (audit_log). Las citas y visitas conservan su historial: para quitar
+-- los datos de una persona concreta está la herramienta de Derechos ARCO (0127).
+-- (bloque re-ejecutable: puede copiarse y pegarse solo en el SQL Editor)
+-- ─────────────────────────────────────────────
+
+create table if not exists retention_rules (
+  kind text primary key check (kind in ('chats', 'mensajes', 'prospectos', 'contratos')),
+  retention interval not null check (retention >= interval '1 day'),
+  enabled boolean not null default false,
+  updated_at timestamptz not null default now(),
+  updated_by text
+);
+
+insert into retention_rules (kind, retention, enabled) values
+  ('chats', interval '7 days', true),
+  ('mensajes', interval '7 days', false),
+  ('prospectos', interval '1 month', false),
+  ('contratos', interval '6 months', false)
+on conflict (kind) do nothing;
+
+create table if not exists datos_purge_log (
+  id uuid primary key default gen_random_uuid(),
+  ran_at timestamptz not null default now(),
+  kind text not null,
+  dry_run boolean not null,
+  due integer not null default 0,
+  deleted integer not null default 0
+);
+create index if not exists idx_datos_purge_log_ran on datos_purge_log(ran_at desc);
+
+alter table retention_rules enable row level security;
+alter table datos_purge_log enable row level security;
+revoke all on retention_rules, datos_purge_log from anon, authenticated;
+grant select on retention_rules, datos_purge_log to authenticated;
+drop policy if exists "Rol con apartado roles lee retention_rules" on retention_rules;
+create policy "Rol con apartado roles lee retention_rules" on retention_rules for select to authenticated using (has_admin_section('roles'));
+drop policy if exists "Rol con apartado roles lee datos_purge_log" on datos_purge_log;
+create policy "Rol con apartado roles lee datos_purge_log" on datos_purge_log for select to authenticated using (has_admin_section('roles'));
+
+-- Los ids (como texto) de lo que ya cumplió su plazo en cada regla.
+create or replace function datos_vencidos(p_kind text)
+returns table (id text)
+language plpgsql
+stable
+security definer
+set search_path = public
+as $$
+declare
+  r interval;
+begin
+  select retention into r from retention_rules where kind = p_kind;
+  if r is null then return; end if;
+
+  if p_kind = 'chats' then
+    return query select c.id::text from chat_rate_limits c where c.created_at < now() - r;
+  elsif p_kind = 'mensajes' then
+    return query select m.id::text from contact_messages m where m.created_at < now() - r;
+  elsif p_kind = 'prospectos' then
+    return query
+      select p.id::text
+      from prospectos p
+      where greatest(
+              p.created_at, p.updated_at, p.last_contact_at,
+              (select max(e.at) from prospecto_etapas e where e.prospecto_id = p.id),
+              (select max(k.at) from prospecto_contactos k where k.prospecto_id = p.id)
+            ) < now() - r
+        and (p.next_followup_at is null or p.next_followup_at < current_date);
+  elsif p_kind = 'contratos' then
+    return query
+      select s.id::text
+      from signing_requests s
+      where greatest(s.created_at, s.signed_at, s.sealed_at, s.fingerprint_at) < now() - r;
+  end if;
+end;
+$$;
+
+revoke all on function datos_vencidos(text) from public, anon, authenticated;
+
+create or replace function datos_borrar(p_kind text, p_ids text[])
+returns integer
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  n integer := 0;
+  tbl text;
+begin
+  if coalesce(array_length(p_ids, 1), 0) = 0 then return 0; end if;
+  if p_kind = 'chats' then
+    delete from chat_rate_limits where id::text = any(p_ids);
+    get diagnostics n = row_count;
+    return n;
+  elsif p_kind = 'mensajes' then
+    delete from contact_messages where id::text = any(p_ids);
+    tbl := 'contact_messages';
+  elsif p_kind = 'prospectos' then
+    delete from prospectos where id::text = any(p_ids);
+    tbl := 'prospectos';
+  elsif p_kind = 'contratos' then
+    delete from signing_requests where id::text = any(p_ids);
+    tbl := 'signing_requests';
+  else
+    return 0;
+  end if;
+  get diagnostics n = row_count;
+  -- El registro de actividad guarda el nombre como etiqueta: se quita de lo que se borró.
+  update audit_log set label = null where table_name = tbl and row_id = any(p_ids);
+  return n;
+end;
+$$;
+
+revoke all on function datos_borrar(text, text[]) from public, anon, authenticated;
+
+-- La corrida diaria. Solo la service role (o el dueño de la base, desde pg_cron).
+create or replace function depurar_datos()
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  rule retention_rules;
+  ids text[];
+  due integer;
+  deleted integer;
+  result jsonb := '{}'::jsonb;
+begin
+  if coalesce(auth.role(), current_user) not in ('service_role', 'postgres') then
+    raise exception 'Sin acceso' using errcode = '42501';
+  end if;
+
+  for rule in select * from retention_rules order by kind loop
+    select coalesce(array_agg(v.id), '{}') into ids from datos_vencidos(rule.kind) v;
+    due := coalesce(array_length(ids, 1), 0);
+    deleted := case when rule.enabled then datos_borrar(rule.kind, ids) else 0 end;
+    insert into datos_purge_log (kind, dry_run, due, deleted) values (rule.kind, not rule.enabled, due, deleted);
+    result := result || jsonb_build_object(rule.kind, jsonb_build_object('due', due, 'deleted', deleted, 'dry_run', not rule.enabled));
+  end loop;
+
+  -- La bitácora de corridas no crece sin fin: se queda un año.
+  delete from datos_purge_log where ran_at < now() - interval '1 year';
+  return result;
+end;
+$$;
+
+revoke all on function depurar_datos() from public, anon, authenticated;
+grant execute on function depurar_datos() to service_role;
+
+-- Resumen para la tarjeta de Roles y accesos.
+create or replace function datos_resumen()
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path = public
+as $$
+declare
+  rule retention_rules;
+  last_run datos_purge_log;
+  due integer;
+  result jsonb := '[]'::jsonb;
+begin
+  if not has_admin_section('roles') then
+    raise exception 'Sin acceso' using errcode = '42501';
+  end if;
+  for rule in select * from retention_rules order by kind loop
+    select count(*) into due from datos_vencidos(rule.kind);
+    select * into last_run from datos_purge_log where kind = rule.kind order by ran_at desc limit 1;
+    result := result || jsonb_build_object(
+      'kind', rule.kind,
+      'retention', rule.retention::text,
+      'enabled', rule.enabled,
+      'due', due,
+      'last_run', case when last_run.id is null then null else jsonb_build_object(
+        'ran_at', last_run.ran_at, 'dry_run', last_run.dry_run, 'due', last_run.due, 'deleted', last_run.deleted) end
+    );
+  end loop;
+  return result;
+end;
+$$;
+
+revoke all on function datos_resumen() from public, anon;
+grant execute on function datos_resumen() to authenticated;
+
+-- Activar o apagar el borrado de una regla (de simulacro a real y de regreso).
+create or replace function datos_activar(p_kind text, p_enabled boolean)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if not has_admin_section('roles') then
+    raise exception 'Sin acceso' using errcode = '42501';
+  end if;
+  update retention_rules set enabled = coalesce(p_enabled, false), updated_at = now(), updated_by = coalesce(nullif(auth.jwt() ->> 'email', ''), current_user)
+  where kind = p_kind;
+  if not found then
+    raise exception 'Regla desconocida' using errcode = '22023';
+  end if;
+end;
+$$;
+
+revoke all on function datos_activar(text, boolean) from public, anon;
+grant execute on function datos_activar(text, boolean) to authenticated;
+
+-- Corrida diaria (07:30 UTC). Llama directo a la función de la base: no pasa por la red ni necesita secretos.
+do $$
+begin
+  if exists (select 1 from cron.job where jobname = 'depurar-datos') then
+    perform cron.unschedule('depurar-datos');
+  end if;
+  perform cron.schedule('depurar-datos', '30 7 * * *', 'select depurar_datos()');
+end $$;
+
+-- ─────────────────────────────────────────────
+-- Las vistas de una ficha no cuentan al equipo ni a los robots (2026-11-26)
+-- «N personas la vieron» (y las vistas del informe al vendedor) contaban también a los asesores enseñando la ficha con su sesión
+-- iniciada y a los robots que ejecutan JavaScript (Googlebot, vistas previas de WhatsApp o Facebook, Lighthouse, navegadores sin
+-- cabeza). Ahora record_property_view no anota la vista si quien llama tiene sesión del panel (rol `authenticated`) o si su
+-- User-Agent es de un robot; igual devuelve el conteo, para que la ficha se vea igual.
+-- (bloque re-ejecutable: puede copiarse y pegarse solo en el SQL Editor)
+-- ─────────────────────────────────────────────
+
+create or replace function request_user_agent()
+returns text
+language plpgsql
+stable
+as $$
+declare
+  headers json;
+begin
+  begin
+    headers := nullif(current_setting('request.headers', true), '')::json;
+  exception when others then
+    return null;
+  end;
+  return headers ->> 'user-agent';
+end;
+$$;
+
+create or replace function record_property_view(p_property_id uuid, p_visitor_id uuid, p_days int default 3)
+returns integer
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_ip text := request_client_ip();
+  v_hash text := case when v_ip is null then null else md5('acl-views:' || v_ip) end;
+  v_ua text := coalesce(request_user_agent(), '');
+  v_counts boolean;
+begin
+  -- No cuenta: el equipo con sesión del panel y los robots (por su User-Agent).
+  v_counts := coalesce(auth.role(), 'anon') <> 'authenticated'
+              and v_ua !~* '(bot|crawl|spider|slurp|headless|lighthouse|facebookexternalhit|whatsapp|preview|python-requests|curl/|wget)';
+
+  if v_counts and (v_hash is null
+     or (select count(*) from property_views where ip_hash = v_hash and created_at > now() - interval '1 hour') < 40) then
+    insert into property_views (property_id, visitor_id, ip_hash)
+    values (p_property_id, p_visitor_id, v_hash)
+    on conflict (property_id, visitor_id, viewed_on) do nothing;
+  end if;
+
+  return (
+    select count(distinct visitor_id)
+    from property_views
+    where property_id = p_property_id
+      and viewed_on > current_date - p_days
+  );
+end;
+$$;
+
+revoke all on function request_user_agent() from public;
+grant execute on function record_property_view(uuid, uuid, int) to anon, authenticated;
+
+-- ─────────────────────────────────────────────
+-- Índices para lo que más se consulta (2026-11-26)
+-- · properties: el listado público filtra por activa + estatus y ordena por fecha o precio; el panel ordena por fecha.
+-- · contact_messages y prospectos: las listas del panel ordenan por fecha de creación (y las limpiezas diarias de 0129 las recorren).
+-- · prospectos(phone): detección de duplicados y búsqueda por teléfono.
+-- Son solo índices (no cambian datos); `if not exists` los hace re-ejecutables.
+-- (bloque re-ejecutable: puede copiarse y pegarse solo en el SQL Editor)
+-- ─────────────────────────────────────────────
+
+create index if not exists idx_properties_active_status on properties(active, status);
+create index if not exists idx_properties_price on properties(price);
+create index if not exists idx_properties_created_at on properties(created_at desc);
+create index if not exists idx_contact_messages_created_at on contact_messages(created_at desc);
+create index if not exists idx_prospectos_created_at on prospectos(created_at desc);
+create index if not exists idx_prospectos_phone on prospectos(phone);
+
+-- ─────────────────────────────────────────────
+-- `updated_at` de propiedades lo pone la base (2026-11-26)
+-- Antes lo llenaba el navegador del asesor: cambios hechos por otro camino (marcar vendida, edición en lote, una función) no lo
+-- actualizaban y «Actualizada el…», los informes y el orden por fecha quedaban viejos. Ahora un disparador lo fija a la hora de la base
+-- en cada UPDATE (solo si la fila cambió de verdad).
+-- (bloque re-ejecutable: puede copiarse y pegarse solo en el SQL Editor)
+-- ─────────────────────────────────────────────
+
+create or replace function properties_touch_updated_at()
+returns trigger
+language plpgsql
+as $$
+begin
+  if to_jsonb(new) - 'updated_at' is distinct from to_jsonb(old) - 'updated_at' then
+    new.updated_at := now();
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists trg_properties_touch_updated_at on properties;
+create trigger trg_properties_touch_updated_at
+  before update on properties
+  for each row execute function properties_touch_updated_at();
+
+
+-- ─────────────────────────────────────────────
+-- Más datos en la propiedad (2026-12-02)
+-- Auditoría 338, 339, 341–344, 377, 385 y 386. Todo es opcional (nulo = «no capturado»), así que ninguna propiedad existente cambia:
+-- · 341 terreno y construcción por separado (`area_m2` sigue siendo la superficie principal con la que se filtra y se ordena);
+-- · 342 cuota de mantenimiento mensual (MXN) y 385 «privada / fraccionamiento cerrado»;
+-- · 343 datos de terreno: frente, fondo, uso de suelo, topografía;
+-- · 344 créditos que acepta (infonavit, fovissste, bancario, contado);
+-- · 377 naves: potencia (kVA), distancia a carretera y a aduana, parque industrial;
+-- · 386 departamentos: piso, elevador, cajones asignados;
+-- · 338 rentas: depósito, mascotas, amueblado, plazo mínimo y fecha de disponibilidad;
+-- · 339 `price_per_m2`: precio por m² calculado por la base (construcción en casa y departamento, terreno en terreno, `area_m2`
+--   si falta), para poder ordenar «menor precio por m²» sin traer todo el catálogo.
+-- (bloque re-ejecutable: puede copiarse y pegarse solo en el SQL Editor)
+-- ─────────────────────────────────────────────
+
+alter table properties add column if not exists land_m2 numeric check (land_m2 is null or land_m2 > 0);
+alter table properties add column if not exists built_m2 numeric check (built_m2 is null or built_m2 > 0);
+alter table properties add column if not exists maintenance_fee numeric check (maintenance_fee is null or maintenance_fee >= 0);
+alter table properties add column if not exists gated_community boolean not null default false;
+alter table properties add column if not exists lot_front_m numeric check (lot_front_m is null or lot_front_m > 0);
+alter table properties add column if not exists lot_depth_m numeric check (lot_depth_m is null or lot_depth_m > 0);
+alter table properties add column if not exists zoning text;
+alter table properties add column if not exists topography text;
+alter table properties add column if not exists credit_types text[] not null default '{}';
+alter table properties add column if not exists power_kva numeric check (power_kva is null or power_kva > 0);
+alter table properties add column if not exists highway_distance_km numeric check (highway_distance_km is null or highway_distance_km >= 0);
+alter table properties add column if not exists customs_distance_km numeric check (customs_distance_km is null or customs_distance_km >= 0);
+alter table properties add column if not exists industrial_park text;
+alter table properties add column if not exists floor_number int check (floor_number is null or floor_number between -5 and 150);
+alter table properties add column if not exists has_elevator boolean;
+alter table properties add column if not exists parking_assignment text;
+alter table properties add column if not exists rent_deposit numeric check (rent_deposit is null or rent_deposit >= 0);
+alter table properties add column if not exists pets_allowed boolean;
+alter table properties add column if not exists furnished boolean;
+alter table properties add column if not exists min_lease_months int check (min_lease_months is null or min_lease_months between 1 and 120);
+alter table properties add column if not exists available_from date;
+
+-- Solo estos créditos (el filtro y las etiquetas de la ficha dependen de que no entre otra cosa).
+alter table properties drop constraint if exists properties_credit_types_check;
+alter table properties add constraint properties_credit_types_check
+  check (credit_types <@ array['infonavit', 'fovissste', 'bancario', 'contado']::text[]);
+
+-- Precio por m²: la base lo calcula y nadie lo escribe. La superficie es la de terreno en un terreno y la de construcción en lo demás;
+-- si falta, la superficie principal.
+alter table properties add column if not exists price_per_m2 numeric
+  generated always as (
+    case when coalesce(case when type = 'terreno' then land_m2 else built_m2 end, area_m2) > 0
+      then round(price / coalesce(case when type = 'terreno' then land_m2 else built_m2 end, area_m2), 2)
+    end
+  ) stored;
+
+create index if not exists idx_properties_price_per_m2 on properties (price_per_m2) where active;
+create index if not exists idx_properties_gated on properties (gated_community) where gated_community and active;
+
+-- Una columna calculada todavía no trae su valor nuevo dentro de un disparador BEFORE: sin esto, `properties_touch_updated_at` (0132)
+-- vería «cambió» en cada UPDATE aunque nada hubiera cambiado. `price_per_m2` sale de otras columnas, así que no cuenta como cambio propio.
+create or replace function properties_touch_updated_at()
+returns trigger
+language plpgsql
+as $$
+begin
+  if to_jsonb(new) - 'updated_at' - 'price_per_m2' is distinct from to_jsonb(old) - 'updated_at' - 'price_per_m2' then
+    new.updated_at := now();
+  end if;
+  return new;
+end;
+$$;
+
+
+-- ─────────────────────────────────────────────
+-- Propiedades: destacar a mano, papelera, archivar vendidas, propietario ligado y preguntas propias (2026-12-02)
+-- Auditoría 455, 454, 412, 426 y 311.
+-- · 455 `featured_at`: una propiedad «fijada» sale primero en las destacadas del inicio (las demás siguen eligiéndose solas).
+-- · 454 `deleted_at`: borrar manda a la papelera (queda inactiva, así que el público no la ve) y se puede restaurar; el borrado
+--   definitivo sigue existiendo, pero desde la papelera.
+-- · 412 `archived_at` y la regla `property_archive_rule`: las vendidas con más de N días se archivan solas (inactivas, con marca). Viene
+--   APAGADA: el equipo la activa cuando quiera. Un archivo no borra nada; se restaura desde el panel.
+-- · 426 `property_owners`: el cliente vendedor ligado a la propiedad. Tabla aparte, solo para el personal: la API pública lee
+--   `properties` completa y no debe saber quién es el dueño.
+-- · 311 `faqs`: preguntas y respuestas propias de la propiedad (hasta 10), que la ficha suma a las que arma sola.
+-- (bloque re-ejecutable: puede copiarse y pegarse solo en el SQL Editor)
+-- ─────────────────────────────────────────────
+
+alter table properties add column if not exists featured_at timestamptz;
+alter table properties add column if not exists deleted_at timestamptz;
+alter table properties add column if not exists archived_at timestamptz;
+alter table properties add column if not exists faqs jsonb not null default '[]'::jsonb;
+
+alter table properties drop constraint if exists properties_faqs_check;
+alter table properties add constraint properties_faqs_check
+  check (jsonb_typeof(faqs) = 'array' and jsonb_array_length(faqs) <= 10);
+
+create index if not exists idx_properties_featured on properties (featured_at desc) where featured_at is not null;
+create index if not exists idx_properties_deleted on properties (deleted_at) where deleted_at is not null;
+create index if not exists idx_properties_archived on properties (archived_at) where archived_at is not null;
+
+-- Propietario (cliente vendedor) de cada propiedad. Una propiedad, un propietario.
+create table if not exists property_owners (
+  property_id uuid primary key references properties(id) on delete cascade,
+  client_id uuid not null references clients(id) on delete cascade,
+  updated_at timestamptz not null default now()
+);
+create index if not exists idx_property_owners_client on property_owners (client_id);
+
+alter table property_owners enable row level security;
+revoke all on property_owners from anon;
+drop policy if exists "Rol con apartado propiedades o clientes maneja property_owners" on property_owners;
+create policy "Rol con apartado propiedades o clientes maneja property_owners" on property_owners for all to authenticated
+  using (has_admin_section('propiedades') or has_admin_section('clientes'))
+  with check (has_admin_section('propiedades') or has_admin_section('clientes'));
+
+-- Regla de archivo automático de vendidas (una sola fila).
+create table if not exists property_archive_rule (
+  id boolean primary key default true check (id),
+  enabled boolean not null default false,
+  days integer not null default 180 check (days between 30 and 3650),
+  updated_at timestamptz not null default now(),
+  updated_by text
+);
+insert into property_archive_rule (id) values (true) on conflict (id) do nothing;
+
+alter table property_archive_rule enable row level security;
+revoke all on property_archive_rule from anon;
+drop policy if exists "Rol con apartado propiedades maneja property_archive_rule" on property_archive_rule;
+create policy "Rol con apartado propiedades maneja property_archive_rule" on property_archive_rule for all to authenticated
+  using (has_admin_section('propiedades')) with check (has_admin_section('propiedades'));
+
+-- Qué propiedades vendidas ya cumplieron el plazo (para el aviso «se archivarían N» y para la corrida).
+-- La fecha es la de la venta registrada; sin venta registrada, la última vez que cambió la propiedad.
+create or replace function ventas_por_archivar(p_days integer)
+returns table (id uuid)
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select p.id
+  from properties p
+  left join ventas v on v.property_id = p.id
+  where p.status = 'vendida'
+    and p.active
+    and p.deleted_at is null
+    and coalesce(v.fecha_venta, p.updated_at::date) < (now() - make_interval(days => p_days))::date;
+$$;
+
+revoke all on function ventas_por_archivar(integer) from public, anon;
+grant execute on function ventas_por_archivar(integer) to authenticated, service_role;
+
+-- La corrida diaria: archiva (inactiva y marca) las vencidas, solo si la regla está encendida. Solo la service role o el dueño de la base.
+create or replace function archivar_vendidas()
+returns integer
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  rule property_archive_rule;
+  n integer := 0;
+begin
+  if coalesce(auth.role(), current_user) not in ('service_role', 'postgres') then
+    raise exception 'Sin acceso' using errcode = '42501';
+  end if;
+  select * into rule from property_archive_rule where id;
+  if not found or not rule.enabled then
+    return 0;
+  end if;
+  update properties set active = false, archived_at = now()
+  where id in (select v.id from ventas_por_archivar(rule.days) v);
+  get diagnostics n = row_count;
+  return n;
+end;
+$$;
+
+revoke all on function archivar_vendidas() from public, anon, authenticated;
+grant execute on function archivar_vendidas() to service_role;
+
+do $$
+begin
+  if exists (select 1 from cron.job where jobname = 'archivar-vendidas') then
+    perform cron.unschedule('archivar-vendidas');
+  end if;
+  perform cron.schedule('archivar-vendidas', '10 8 * * *', 'select archivar_vendidas()');
+end $$;
+
+
+-- ─────────────────────────────────────────────
+-- Conteo de propiedades por zona y nombres en inglés de amenidades y tipos (2026-12-02)
+-- Auditoría 401 y 172.
+-- · 401 `public_zone_counts()`: cuántas propiedades ofrecidas (activas, disponibles o apartadas) hay en cada zona y de cada tipo —
+--   { zona: { casa: 2, nave_industrial: 1 } }— para el filtro («Senderos (4)»). Por tipo porque cada sección del sitio (propiedades,
+--   naves, terrenos) lista solo los suyos y el número debe coincidir con lo que se ve. Es un conteo en la base: sin esto cada número
+--   pediría el catálogo completo. Solo devuelve nombres de zona, tipos y totales, nada de las propiedades.
+-- · 172 `label_en`: el nombre en inglés de cada amenidad y de cada tipo de propiedad que da de alta el equipo (los cuatro tipos de fábrica
+--   ya se traducen en el sitio). Vacío = se muestra el nombre en español en inglés también.
+-- (bloque re-ejecutable: puede copiarse y pegarse solo en el SQL Editor)
+-- ─────────────────────────────────────────────
+
+alter table amenities_catalog add column if not exists label_en text;
+alter table property_types add column if not exists label_en text;
+
+create or replace function public_zone_counts()
+returns jsonb
+language sql
+stable
+as $$
+  select coalesce(jsonb_object_agg(zone, by_type), '{}'::jsonb)
+  from (
+    select zone, jsonb_object_agg(type, n) as by_type
+    from (
+      select zone, type, count(*)::int as n
+      from properties
+      where active and status in ('disponible', 'apartada')
+      group by zone, type
+    ) per_type
+    group by zone
+  ) per_zone;
+$$;
+
+revoke all on function public_zone_counts() from public;
+grant execute on function public_zone_counts() to anon, authenticated;
+
+
+-- ─────────────────────────────────────────────
+-- Fotos con descripción y espacio, y tipo de cita en la agenda (2026-12-02)
+-- Auditoría 256, 468 y 433.
+-- · 256/468 `properties.image_meta`: { «clave de la foto»: { alt, space } } con la descripción (texto alternativo) y el espacio
+--   (fachada, cocina, recámara…) de cada foto. La clave es una huella corta de la dirección de la foto, no la dirección entera.
+-- · 433 `agenda_citas.kind`: visita, firma, avalúo, entrega u otro, para ponerle color a cada cita. Las que ya existen quedan como
+--   «visita» si traen propiedad y como «otro» si no; las nuevas que crean las funciones de visitas son «visita» (el valor por omisión)
+--   y las que captura el equipo eligen su tipo.
+-- (bloque re-ejecutable: puede copiarse y pegarse solo en el SQL Editor)
+-- ─────────────────────────────────────────────
+
+alter table properties add column if not exists image_meta jsonb not null default '{}'::jsonb;
+alter table properties drop constraint if exists properties_image_meta_check;
+alter table properties add constraint properties_image_meta_check check (jsonb_typeof(image_meta) = 'object');
+
+do $$
+begin
+  if not exists (select 1 from information_schema.columns where table_name = 'agenda_citas' and column_name = 'kind') then
+    alter table agenda_citas add column kind text not null default 'visita';
+    -- Lo que ya existía sin propiedad es de otro tipo (firma, reunión…): se marca «otro» una sola vez, al crear la columna.
+    update agenda_citas set kind = 'otro' where property_id is null;
+  end if;
+end $$;
+
+alter table agenda_citas drop constraint if exists agenda_citas_kind_check;
+alter table agenda_citas add constraint agenda_citas_kind_check check (kind in ('visita', 'firma', 'avaluo', 'entrega', 'otro'));
+
+
+-- ─────────────────────────────────────────────
+-- Blog: categoría, etiquetas, autor, SEO, versión en inglés y publicación programada (2026-12-02)
+-- Auditoría 200 y 418.
+-- · `category`, `tags` y `author_name`: para filtrar el blog, mostrar quién lo escribió y sugerir artículos parecidos.
+-- · `meta_title` y `meta_description`: el título y la descripción que ve Google (si están vacíos se usan el título y el extracto).
+-- · `title_en`, `excerpt_en` y `body_en`: la versión en inglés; sin ella el artículo se muestra en español.
+-- · Publicación programada: un artículo publicado con `published_at` en el futuro NO se ve en el sitio hasta esa fecha. La política de
+--   lectura pública ahora exige `published_at <= now()` además de `published`; el formulario del panel ya guarda la fecha elegida.
+-- (bloque re-ejecutable: puede copiarse y pegarse solo en el SQL Editor)
+-- ─────────────────────────────────────────────
+
+alter table blog_posts add column if not exists category text;
+alter table blog_posts add column if not exists tags text[] not null default '{}';
+alter table blog_posts add column if not exists author_name text;
+alter table blog_posts add column if not exists meta_title text;
+alter table blog_posts add column if not exists meta_description text;
+alter table blog_posts add column if not exists title_en text;
+alter table blog_posts add column if not exists excerpt_en text;
+alter table blog_posts add column if not exists body_en text;
+
+alter table blog_posts drop constraint if exists blog_posts_tags_check;
+alter table blog_posts add constraint blog_posts_tags_check check (coalesce(array_length(tags, 1), 0) <= 8);
+
+create index if not exists idx_blog_posts_category on blog_posts (category) where published;
+
+drop policy if exists "Public lee blog publicado" on blog_posts;
+create policy "Public lee blog publicado" on blog_posts for select
+  using (published = true and (published_at is null or published_at <= now()));
+
+
+-- ─────────────────────────────────────────────
+-- Testimonios con foto, video, fecha, origen y propiedad (2026-12-02)
+-- Auditoría 374 y 419.
+-- · `photo_url`: foto de quien da el testimonio (bucket público `testimonial-photos`; solo el equipo con el apartado «testimonios» sube y borra).
+-- · `video_url`: enlace al video (YouTube, Vimeo, Facebook… o un archivo de video). Es solo un enlace: el sitio no sube videos.
+-- · `source`: de dónde viene (directo, Google, WhatsApp, Facebook, Instagram).
+-- · `testimonial_date`: cuándo lo dijo; el sitio muestra mes y año.
+-- · `property_id`: la propiedad que compró o rentó. Si la propiedad se borra, el testimonio se queda sin ese dato.
+-- · Lectura pública: antes se podía leer TODO (también los desactivados, que el sitio ya ocultaba). Ahora solo los activos; el equipo con
+--   el apartado «testimonios» sigue viéndolos todos.
+-- (bloque re-ejecutable: puede copiarse y pegarse solo en el SQL Editor)
+-- ─────────────────────────────────────────────
+
+alter table testimonials add column if not exists photo_url text;
+alter table testimonials add column if not exists video_url text;
+alter table testimonials add column if not exists source text not null default 'directo';
+alter table testimonials add column if not exists testimonial_date date;
+alter table testimonials add column if not exists property_id uuid references properties(id) on delete set null;
+
+alter table testimonials drop constraint if exists testimonials_source_check;
+alter table testimonials add constraint testimonials_source_check check (source in ('directo', 'google', 'whatsapp', 'facebook', 'instagram'));
+
+alter table testimonials drop constraint if exists testimonials_video_url_check;
+alter table testimonials add constraint testimonials_video_url_check check (video_url is null or video_url ~* '^https://');
+
+create index if not exists idx_testimonials_property on testimonials (property_id) where property_id is not null;
+
+drop policy if exists "Public can read testimonials" on testimonials;
+create policy "Public can read testimonials" on testimonials for select using (active = true);
+
+insert into storage.buckets (id, name, public)
+values ('testimonial-photos', 'testimonial-photos', true)
+on conflict (id) do nothing;
+
+drop policy if exists "Public can view testimonial photos" on storage.objects;
+create policy "Public can view testimonial photos" on storage.objects
+  for select using (bucket_id = 'testimonial-photos');
+
+drop policy if exists "Rol con apartado testimonios sube fotos de testimonios" on storage.objects;
+create policy "Rol con apartado testimonios sube fotos de testimonios" on storage.objects
+  for insert with check (bucket_id = 'testimonial-photos' and has_admin_section('testimonios'));
+
+drop policy if exists "Rol con apartado testimonios borra fotos de testimonios" on storage.objects;
+create policy "Rol con apartado testimonios borra fotos de testimonios" on storage.objects
+  for delete using (bucket_id = 'testimonial-photos' and has_admin_section('testimonios'));
+
+
+-- ─────────────────────────────────────────────
+-- Clientes con etiquetas y fecha de compra (2026-12-02)
+-- Auditoría 435 y 436.
+-- · `tags`: etiquetas libres por cliente (inversionista, primera vivienda, reubicación…), hasta 8, para buscar y filtrar.
+-- · `purchase_date`: cuándo compró (o rentó) con nosotros; sirve para recordar el aniversario de compra y dar seguimiento posventa.
+--   El cumpleaños ya existía (`fecha_nacimiento`).
+-- (bloque re-ejecutable: puede copiarse y pegarse solo en el SQL Editor)
+-- ─────────────────────────────────────────────
+
+alter table clients add column if not exists tags text[] not null default '{}';
+alter table clients add column if not exists purchase_date date;
+
+alter table clients drop constraint if exists clients_tags_check;
+alter table clients add constraint clients_tags_check check (coalesce(array_length(tags, 1), 0) <= 8);
+
+create index if not exists idx_clients_tags on clients using gin (tags);
+
+
+-- ─────────────────────────────────────────────
+-- Prospectos con tipo de crédito, monto preaprobado, urgencia y varias zonas (2026-12-02)
+-- Auditoría 413. Cuatro datos nuevos y opcionales del prospecto:
+-- · `credit_type`: cómo piensa pagar (infonavit, fovissste, bancario, contado, mixto).
+-- · `preapproved_amount`: el monto que ya le autorizaron (MXN).
+-- · `purchase_urgency`: en cuánto tiempo quiere comprar (inmediata, 1 a 3 meses, 3 a 6 meses, sin prisa).
+-- · `interest_zones`: otras zonas que le interesan además de la principal de «qué busca» (hasta 6).
+-- Van como columnas aparte (no dentro de `search_criteria`) para que un prospecto con solo uno de estos datos no cuente como «con criterios
+-- de búsqueda» y empiece a coincidir con todas las propiedades.
+-- (bloque re-ejecutable: puede copiarse y pegarse solo en el SQL Editor)
+-- ─────────────────────────────────────────────
+
+alter table prospectos add column if not exists credit_type text;
+alter table prospectos add column if not exists preapproved_amount numeric;
+alter table prospectos add column if not exists purchase_urgency text;
+alter table prospectos add column if not exists interest_zones text[] not null default '{}';
+
+alter table prospectos drop constraint if exists prospectos_credit_type_check;
+alter table prospectos add constraint prospectos_credit_type_check
+  check (credit_type is null or credit_type in ('infonavit', 'fovissste', 'bancario', 'contado', 'mixto'));
+
+alter table prospectos drop constraint if exists prospectos_preapproved_amount_check;
+alter table prospectos add constraint prospectos_preapproved_amount_check check (preapproved_amount is null or preapproved_amount >= 0);
+
+alter table prospectos drop constraint if exists prospectos_purchase_urgency_check;
+alter table prospectos add constraint prospectos_purchase_urgency_check
+  check (purchase_urgency is null or purchase_urgency in ('inmediata', '1_3_meses', '3_6_meses', 'sin_prisa'));
+
+alter table prospectos drop constraint if exists prospectos_interest_zones_check;
+alter table prospectos add constraint prospectos_interest_zones_check check (coalesce(array_length(interest_zones, 1), 0) <= 6);
+
+create index if not exists idx_prospectos_urgency on prospectos (purchase_urgency) where purchase_urgency is not null;
+
+-- ─────────────────────────────────────────────
+-- Mensajes: spam y bloqueo, plantillas de respuesta editables y novedades sin leer (2026-12-02)
+-- Auditoría 428, 473 y 471.
+-- · 428: `blocked_contacts` guarda los correos y teléfonos bloqueados. Un mensaje nuevo de un contacto bloqueado entra con estado
+--   «spam» (no se borra, para poder revisarlo) y NO dispara el aviso por WhatsApp ni la notificación push. Los teléfonos se comparan
+--   por sus últimos 10 dígitos y los correos en minúsculas. La bandeja del panel esconde el spam y el contador del menú no lo cuenta.
+-- · 473: `message_templates` guarda el texto editado de cada plantilla de respuesta rápida (si no hay fila, vale el texto de siempre).
+-- · 471: `site_updates_seen` guarda hasta qué momento leyó cada persona las Novedades del sitio, para avisar de las que no ha visto.
+-- (bloque re-ejecutable: puede copiarse y pegarse solo en el SQL Editor)
+-- ─────────────────────────────────────────────
+
+-- ── 428: contactos bloqueados ──
+create table if not exists blocked_contacts (
+  id uuid primary key default gen_random_uuid(),
+  kind text not null check (kind in ('email', 'phone')),
+  value text not null check (char_length(value) between 1 and 254),
+  reason text check (reason is null or char_length(reason) <= 300),
+  hits integer not null default 0,
+  last_hit_at timestamptz,
+  created_by text,
+  created_at timestamptz not null default now(),
+  unique (kind, value)
+);
+
+alter table blocked_contacts enable row level security;
+
+drop policy if exists "Rol con apartado mensajes administra blocked_contacts" on blocked_contacts;
+create policy "Rol con apartado mensajes administra blocked_contacts" on blocked_contacts for all
+  using (has_admin_section('mensajes')) with check (has_admin_section('mensajes'));
+
+-- Cómo se comparan (las mismas reglas que src/lib/contactBlocking.js): correo en minúsculas; teléfono por sus últimos 10 dígitos
+-- (menos de 7 dígitos no cuenta como teléfono).
+create or replace function normalize_contact_email(p text) returns text
+language sql immutable
+as $$ select nullif(lower(btrim(coalesce(p, ''))), '') $$;
+
+create or replace function normalize_contact_phone(p text) returns text
+language sql immutable
+as $$
+  select case when length(regexp_replace(coalesce(p, ''), '\D', '', 'g')) >= 7 then right(regexp_replace(p, '\D', '', 'g'), 10) end
+$$;
+
+-- Antes de guardar un mensaje: si el correo o el teléfono están bloqueados, entra como «spam» y se cuenta el intento.
+create or replace function flag_blocked_contact() returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_email text := normalize_contact_email(new.email);
+  v_phone text := normalize_contact_phone(new.phone);
+  v_hits integer;
+begin
+  if v_email is null and v_phone is null then return new; end if;
+  update blocked_contacts
+  set hits = hits + 1, last_hit_at = now()
+  where (kind = 'email' and value = v_email) or (kind = 'phone' and value = v_phone);
+  get diagnostics v_hits = row_count;
+  if v_hits > 0 then new.status := 'spam'; end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists trg_flag_blocked_contact on contact_messages;
+create trigger trg_flag_blocked_contact
+before insert on contact_messages
+for each row execute function flag_blocked_contact();
+
+-- El spam no avisa a nadie: los dos avisos por evento (WhatsApp y push) solo corren si el mensaje no quedó como spam.
+drop trigger if exists trg_notify_new_contact_message on contact_messages;
+create trigger trg_notify_new_contact_message
+after insert on contact_messages
+for each row when (new.status is distinct from 'spam') execute function notify_new_contact_message();
+
+drop trigger if exists trg_notify_new_contact_message_push on contact_messages;
+create trigger trg_notify_new_contact_message_push
+after insert on contact_messages
+for each row when (new.status is distinct from 'spam') execute function notify_new_contact_message_push();
+
+-- ── 473: plantillas de respuesta editables ──
+create table if not exists message_templates (
+  key text primary key check (key ~ '^[a-z_]{1,40}$'),
+  body text not null check (char_length(btrim(body)) between 1 and 1500),
+  updated_by text,
+  updated_at timestamptz not null default now()
+);
+
+alter table message_templates enable row level security;
+
+drop policy if exists "Rol con apartado mensajes administra message_templates" on message_templates;
+create policy "Rol con apartado mensajes administra message_templates" on message_templates for all
+  using (has_admin_section('mensajes')) with check (has_admin_section('mensajes'));
+
+-- ── 471: novedades leídas por persona ──
+create table if not exists site_updates_seen (
+  email text primary key,
+  seen_at timestamptz not null default now()
+);
+
+alter table site_updates_seen enable row level security;
+
+drop policy if exists "Cada quien ve cuándo leyó las novedades" on site_updates_seen;
+create policy "Cada quien ve cuándo leyó las novedades" on site_updates_seen for select using (auth.email() = email);
+drop policy if exists "Cada quien registra que leyó las novedades" on site_updates_seen;
+create policy "Cada quien registra que leyó las novedades" on site_updates_seen for insert with check (auth.email() = email);
+drop policy if exists "Cada quien actualiza cuándo leyó las novedades" on site_updates_seen;
+create policy "Cada quien actualiza cuándo leyó las novedades" on site_updates_seen for update using (auth.email() = email) with check (auth.email() = email);
+
+-- ─────────────────────────────────────────────
+-- Ventas con fuente y precio de cierre (2026-12-02)
+-- Auditoría 441 y «precio final de cierre».
+-- · `source`: de dónde vino la venta (sitio, Facebook, portales, referido, letrero/QR u otro), para el reporte «Ventas por fuente».
+-- · `final_price`: en cuánto se cerró de verdad (puede ser menos que el precio de lista); el reporte usa este monto cuando existe.
+-- Las dos son opcionales: las ventas que ya estaban siguen sin fuente («sin dato») y con el precio de lista.
+-- (bloque re-ejecutable: puede copiarse y pegarse solo en el SQL Editor)
+-- ─────────────────────────────────────────────
+
+alter table ventas add column if not exists source text;
+alter table ventas add column if not exists final_price numeric;
+
+alter table ventas drop constraint if exists ventas_source_check;
+alter table ventas add constraint ventas_source_check check (source is null or source in ('sitio', 'facebook', 'portal', 'referido', 'letrero_qr', 'otro'));
+
+alter table ventas drop constraint if exists ventas_final_price_check;
+alter table ventas add constraint ventas_final_price_check check (final_price is null or final_price >= 0);
+
+-- ─────────────────────────────────────────────
+-- Firmas con «visto / abierto» y recordatorios registrados (2026-12-02)
+-- Auditoría 439.
+-- · `viewed_at`: la primera vez que el cliente abrió el enlace de firma (la página consulta signing_info).
+-- · `opened_at`: la primera vez que puso el código bueno y abrió el documento.
+-- · `last_reminder_at` / `reminder_count`: cuándo y cuántas veces el personal le recordó; las anota el personal.
+-- Así el panel distingue «no ha abierto el enlace» (probablemente no le llegó o no lo vio), «lo vio pero no abrió el documento»
+-- y «lo abrió pero no firma», y no se le recuerda a ciegas. Las solicitudes que ya existían quedan sin dato.
+-- (bloque re-ejecutable: puede copiarse y pegarse solo en el SQL Editor)
+-- ─────────────────────────────────────────────
+
+alter table signing_requests add column if not exists viewed_at timestamptz;
+alter table signing_requests add column if not exists opened_at timestamptz;
+alter table signing_requests add column if not exists last_reminder_at timestamptz;
+alter table signing_requests add column if not exists reminder_count int not null default 0;
+
+alter table signing_requests drop constraint if exists signing_requests_reminder_count_check;
+alter table signing_requests add constraint signing_requests_reminder_count_check check (reminder_count >= 0);
+
+-- El personal solo puede escribir el aviso de recordatorio (no el visto ni el abierto: son evidencia).
+grant update (last_reminder_at, reminder_count) on signing_requests to authenticated;
+
+-- Público (con token): estado de la solicitud, sin revelar nada más. Ahora anota la primera vez que se abre el enlace
+-- (solo si sigue pendiente y vigente: un enlace vencido o ya firmado no cuenta como «visto»).
+create or replace function signing_info(p_token text)
+returns jsonb
+language plpgsql
+volatile
+security definer
+set search_path = public
+as $$
+declare
+  r signing_requests;
+begin
+  select * into r from signing_requests where token = p_token;
+  if not found then return null; end if;
+  if r.status = 'pendiente' and now() <= r.expires_at and r.viewed_at is null then
+    update signing_requests set viewed_at = now() where id = r.id;
+  end if;
+  return jsonb_build_object(
+    'title', r.title,
+    'expires_at', r.expires_at,
+    'status', case
+      when r.status = 'pendiente' and now() > r.expires_at then 'expirado'
+      when r.status = 'pendiente' and r.failed_attempts >= 5 then 'bloqueado'
+      else r.status end);
+end;
+$$;
+
+-- Con el código bueno, el documento se abre: se anota (y también el enlace como visto, por si abrió sin pasar por signing_info).
+create or replace function signing_open(p_token text, p_code text)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  err text := _signing_check(p_token, p_code);
+  r signing_requests;
+begin
+  if err is not null then
+    return jsonb_build_object('error', err);
+  end if;
+  update signing_requests
+  set opened_at = coalesce(opened_at, now()), viewed_at = coalesce(viewed_at, now())
+  where token = p_token
+  returning * into r;
+  return jsonb_build_object('title', r.title, 'signer_name', r.signer_name, 'document_b64', r.document_b64, 'doc_sha256', r.doc_sha256);
+end;
+$$;
+
+revoke execute on function signing_info(text) from public;
+revoke execute on function signing_open(text, text) from public;
+grant execute on function signing_info(text) to anon, authenticated;
+grant execute on function signing_open(text, text) to anon, authenticated;
+
+-- ─────────────────────────────────────────────
+-- Citas en serie y «no avisar» una baja de precio (2026-12-02)
+-- Auditoría 434 y «no avisar al bajar el precio».
+-- · `agenda_citas.serie_id`: las citas creadas con «Repetir» (cada semana, cada 2 semanas, cada mes) comparten este id, para ver
+--   «cita 3 de 8» y cancelar esta y las siguientes de un jalón. Cada cita sigue siendo una cita normal e independiente (se mueve, se
+--   cierra o se borra sola). Las citas que ya existían quedan sin serie.
+-- · `properties.price_alert_muted_price`: al bajar el precio y marcar «no avisar», se guarda aquí el precio nuevo; la función de alertas
+--   no avisa mientras el precio no baje de ahí. Si el precio sube, se limpia solo (la siguiente baja sí se avisa).
+-- (bloque re-ejecutable: puede copiarse y pegarse solo en el SQL Editor)
+-- ─────────────────────────────────────────────
+
+alter table agenda_citas add column if not exists serie_id uuid;
+create index if not exists idx_agenda_citas_serie on agenda_citas(serie_id) where serie_id is not null;
+
+alter table properties add column if not exists price_alert_muted_price numeric;
+alter table properties drop constraint if exists properties_price_alert_muted_price_check;
+alter table properties add constraint properties_price_alert_muted_price_check check (price_alert_muted_price is null or price_alert_muted_price >= 0);
+
+-- Mismo trigger de la rebaja (0097) y, además, al subir el precio se borra el «no avisar».
+create or replace function set_price_drop() returns trigger
+language plpgsql
+as $$
+begin
+  if new.price is distinct from old.price then
+    if new.price < old.price then
+      new.previous_price := old.price;
+    else
+      new.previous_price := null;
+      new.price_alert_muted_price := null;
+    end if;
+    new.price_changed_at := now();
+  end if;
+  return new;
+end;
+$$;
+
+-- ─────────────────────────────────────────────
+-- Ajustes del sitio, con el interruptor de temporada (2026-12-02)
+-- Auditoría 453 (y base de 456–457).
+-- · `site_settings`: ajustes públicos del sitio en pares clave → valor. Hoy trae uno: `season` (decoraciones de temporada), con
+--   modo «auto» (por la fecha, como siempre), «off» (apagadas) o el id de una temporada para dejarla puesta.
+-- · Cualquiera puede leerlos (el sitio los necesita para pintarse); solo escribe quien tenga el apartado `sitio`
+--   (se le da al rol Administrador; a los demás se les activa en Roles y accesos).
+-- Sin correr esto el sitio sigue igual: las decoraciones salen por la fecha, y `?temporada=` en la URL sigue funcionando.
+-- (bloque re-ejecutable: puede copiarse y pegarse solo en el SQL Editor)
+-- ─────────────────────────────────────────────
+
+create table if not exists site_settings (
+  key text primary key check (key ~ '^[a-z_]{1,40}$'),
+  value jsonb not null default '{}'::jsonb,
+  updated_at timestamptz not null default now(),
+  updated_by text
+);
+
+-- La temporada, si se guarda, es «auto», «off» o un id con letras minúsculas, números y guiones.
+alter table site_settings drop constraint if exists site_settings_season_check;
+alter table site_settings add constraint site_settings_season_check
+  check (key <> 'season' or (value ->> 'mode') ~ '^(auto|off|[a-z0-9-]{1,40})$');
+
+alter table site_settings enable row level security;
+
+drop policy if exists "Todos ven los ajustes del sitio" on site_settings;
+create policy "Todos ven los ajustes del sitio" on site_settings for select using (true);
+
+drop policy if exists "Personal con sitio crea ajustes" on site_settings;
+create policy "Personal con sitio crea ajustes" on site_settings for insert with check (has_admin_section('sitio'));
+
+drop policy if exists "Personal con sitio edita ajustes" on site_settings;
+create policy "Personal con sitio edita ajustes" on site_settings for update
+  using (has_admin_section('sitio')) with check (has_admin_section('sitio'));
+
+drop policy if exists "Personal con sitio borra ajustes" on site_settings;
+create policy "Personal con sitio borra ajustes" on site_settings for delete using (has_admin_section('sitio'));
+
+grant select on site_settings to anon, authenticated;
+grant insert, update, delete on site_settings to authenticated;
+
+do $$
+begin
+  if to_regprocedure('public.audit_row_change()') is not null then
+    drop trigger if exists trg_audit_row_change on site_settings;
+    create trigger trg_audit_row_change after insert or update or delete on site_settings
+      for each row execute function audit_row_change();
+  end if;
+end;
+$$;
+
+update admin_roles
+set sections = array_append(sections, 'sitio')
+where slug = 'admin' and not ('sitio' = any(sections));
+
+-- ─────────────────────────────────────────────
+-- «Avísame si se libera» en una propiedad apartada (2026-12-02)
+-- Auditoría 387. Una propiedad apartada ya no ofrecía ninguna alerta (la de precio solo aplica a disponibles): ahora la ficha
+-- ofrece «Avísame si se libera» y, en cuanto la propiedad vuelve a estar disponible, la función de alertas manda un solo aviso.
+-- · property_alerts.kind acepta 'available' (necesita la propiedad; no lleva precio).
+-- · alert_subscribe acepta 'available' solo para propiedades apartadas y activas.
+-- (bloque re-ejecutable: puede copiarse y pegarse solo en el SQL Editor)
+-- ─────────────────────────────────────────────
+
+do $$
+declare con record;
+begin
+  for con in
+    select c.conname from pg_constraint c
+    where c.conrelid = 'public.property_alerts'::regclass and c.contype = 'c' and pg_get_constraintdef(c.oid) ilike '%kind%' and pg_get_constraintdef(c.oid) ilike '%search%'
+      and pg_get_constraintdef(c.oid) not ilike '%property_id%'
+  loop
+    execute format('alter table property_alerts drop constraint %I', con.conname);
+  end loop;
+end;
+$$;
+alter table property_alerts drop constraint if exists property_alerts_kind_check;
+alter table property_alerts add constraint property_alerts_kind_check check (kind in ('search', 'price', 'available'));
+alter table property_alerts drop constraint if exists property_alerts_available_needs_property;
+alter table property_alerts add constraint property_alerts_available_needs_property check (kind <> 'available' or property_id is not null);
+
+create or replace function alert_subscribe(
+  p_kind text, p_name text, p_phone text, p_criteria jsonb, p_property_id uuid,
+  p_contact_method text default 'whatsapp', p_email text default null
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  digits text := regexp_replace(coalesce(p_phone, ''), '\D', '', 'g');
+  v_phone text;
+  v_email text;
+  v_method text := coalesce(p_contact_method, 'whatsapp');
+  p properties;
+  crit jsonb := coalesce(p_criteria, '{}'::jsonb);
+  existing uuid;
+begin
+  if p_kind not in ('search', 'price', 'available') then
+    return jsonb_build_object('error', 'bad_kind');
+  end if;
+  if v_method not in ('whatsapp', 'email') then
+    return jsonb_build_object('error', 'bad_contact_method');
+  end if;
+  if coalesce(trim(p_name), '') = '' or length(p_name) > 80 then
+    return jsonb_build_object('error', 'name_required');
+  end if;
+
+  if v_method = 'whatsapp' then
+    if length(digits) = 10 then
+      v_phone := '52' || digits;
+    elsif length(digits) = 12 and left(digits, 2) = '52' then
+      v_phone := digits;
+    elsif length(digits) = 13 and left(digits, 3) = '521' then
+      v_phone := '52' || right(digits, 10);
+    else
+      return jsonb_build_object('error', 'bad_phone');
+    end if;
+  else
+    v_email := lower(trim(coalesce(p_email, '')));
+    if v_email !~ '^[^\s@]+@[^\s@]+\.[^\s@]+$' or length(v_email) > 180 then
+      return jsonb_build_object('error', 'bad_email');
+    end if;
+  end if;
+
+  if jsonb_typeof(crit) <> 'object' or length(crit::text) > 1500 then
+    return jsonb_build_object('error', 'bad_criteria');
+  end if;
+
+  if p_kind in ('price', 'available') then
+    -- 'price': solo de una propiedad disponible. 'available' («avísame si se libera», 387): solo de una apartada.
+    select * into p from properties
+      where id = p_property_id and active and status = (case when p_kind = 'price' then 'disponible' else 'apartada' end);
+    if not found then
+      return jsonb_build_object('error', 'property_unavailable');
+    end if;
+    crit := '{}'::jsonb;
+    select id into existing from property_alerts
+      where active and kind = p_kind and contact_method = v_method
+        and (case when v_method = 'whatsapp' then phone = v_phone else email = v_email end)
+        and property_id = p.id limit 1;
+  else
+    select id into existing from property_alerts
+      where active and kind = 'search' and contact_method = v_method
+        and (case when v_method = 'whatsapp' then phone = v_phone else email = v_email end)
+        and criteria = crit limit 1;
+  end if;
+
+  if existing is not null then
+    return jsonb_build_object('ok', true, 'duplicate', true);
+  end if;
+
+  if (
+    select count(*) from property_alerts
+    where active and contact_method = v_method
+      and (case when v_method = 'whatsapp' then phone = v_phone else email = v_email end)
+  ) >= 5 then
+    return jsonb_build_object('error', 'limit');
+  end if;
+
+  insert into property_alerts (kind, name, phone, email, contact_method, criteria, property_id, price_at_subscribe)
+  values (p_kind, trim(p_name), v_phone, v_email, v_method, crit, case when p_kind in ('price', 'available') then p.id end, case when p_kind = 'price' then p.price end);
+  return jsonb_build_object('ok', true);
+end;
+$$;
+
+revoke execute on function alert_subscribe(text, text, text, jsonb, uuid, text, text) from public;
+grant execute on function alert_subscribe(text, text, text, jsonb, uuid, text, text) to anon, authenticated;
+
+
+-- ─────────────────────────────────────────────
+-- Ciudades del sitio editables desde el panel (2026-12-02)
+-- Auditoría 506: las ciudades del pie, de las páginas por zona y de los grupos de zonas estaban fijas en código; una ciudad nueva
+-- (p. ej. Matamoros o Francisco I. Madero) pedía programador.
+-- · Se guardan en `site_settings` con la clave `cities`: { "list": ["Torreón", "Gómez Palacio", "Lerdo"] } (en /admin/sitio).
+-- · La base solo cuida la forma: de 1 a 12 nombres de texto de hasta 40 caracteres. El sitio normaliza el resto (repetidos, « - »).
+-- Sin correr esto el sitio sigue con las tres de siempre (Torreón, Gómez Palacio y Lerdo).
+-- (bloque re-ejecutable: puede copiarse y pegarse solo en el SQL Editor)
+-- ─────────────────────────────────────────────
+
+alter table site_settings drop constraint if exists site_settings_cities_check;
+alter table site_settings add constraint site_settings_cities_check
+  check (
+    key <> 'cities'
+    or (
+      jsonb_typeof(value -> 'list') = 'array'
+      and jsonb_array_length(value -> 'list') between 1 and 12
+      and not jsonb_path_exists(value, '$.list[*] ? (@.type() != "string" || !(@ like_regex "^.{1,40}$"))')
+    )
+  );
+
+
+-- ─────────────────────────────────────────────
+-- Renombrar una zona de una sola vez, con todo lo que la nombra (2026-12-03)
+-- Auditoría 504: la zona se guarda como texto en cada propiedad. Renombrarla desde el panel hacía dos peticiones sueltas (sin
+-- transacción: si la segunda fallaba, quedaba a medias) y no tocaba las alertas de los clientes ni las zonas de interés de los
+-- prospectos, que dejaban de coincidir con las propiedades.
+-- · `rename_zone(p_id, p_name)`: cambia el nombre de la zona y, en la MISMA transacción, el de sus propiedades, desarrollos, alertas
+--   de búsqueda (criterio «zona») y prospectos (criterio «zona» y zonas de interés). Devuelve cuántos registros movió.
+-- · Solo la ejecuta quien tiene el apartado `zonas`. Si ya existe otra zona con ese nombre, no cambia nada.
+-- · Lo histórico no se toca: las valuaciones guardadas y las fotos del mercado conservan el nombre que tenían ese día.
+-- Sin correr esto el panel sigue renombrando como antes (en dos pasos, sin alertas ni prospectos).
+-- (bloque re-ejecutable: puede copiarse y pegarse solo en el SQL Editor)
+-- ─────────────────────────────────────────────
+
+create or replace function rename_zone(p_id uuid, p_name text)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  old_name text;
+  new_name text := btrim(coalesce(p_name, ''));
+  n_properties int := 0;
+  n_developments int := 0;
+  n_alerts int := 0;
+  n_prospects int := 0;
+  n int;
+begin
+  if not has_admin_section('zonas') then
+    raise exception 'Sin permiso para renombrar zonas' using errcode = '42501';
+  end if;
+  if new_name = '' or char_length(new_name) > 120 then
+    raise exception 'El nombre de la zona no es válido' using errcode = '22023';
+  end if;
+
+  select name into old_name from zones where id = p_id for update;
+  if not found then
+    raise exception 'Zona no encontrada' using errcode = 'P0002';
+  end if;
+  if old_name = new_name then
+    return jsonb_build_object('name', new_name, 'properties', 0, 'developments', 0, 'alerts', 0, 'prospects', 0);
+  end if;
+
+  -- El índice único de nombre avisa (23505) si ya existe otra zona así; nada se ha movido todavía.
+  update zones set name = new_name, updated_at = now() where id = p_id;
+
+  update properties set zone = new_name where zone = old_name;
+  get diagnostics n_properties = row_count;
+  update developments set zone = new_name where zone = old_name;
+  get diagnostics n_developments = row_count;
+
+  update property_alerts set criteria = jsonb_set(criteria, '{zone}', to_jsonb(new_name)) where criteria ->> 'zone' = old_name;
+  get diagnostics n_alerts = row_count;
+
+  update prospectos
+  set search_criteria = case when search_criteria ->> 'zone' = old_name then jsonb_set(search_criteria, '{zone}', to_jsonb(new_name)) else search_criteria end,
+      interest_zones = array_replace(interest_zones, old_name, new_name)
+  where search_criteria ->> 'zone' = old_name or old_name = any(interest_zones);
+  get diagnostics n_prospects = row_count;
+
+  return jsonb_build_object('name', new_name, 'properties', n_properties, 'developments', n_developments, 'alerts', n_alerts, 'prospects', n_prospects);
+end;
+$$;
+
+revoke all on function rename_zone(uuid, text) from public, anon;
+grant execute on function rename_zone(uuid, text) to authenticated;
+
+
+-- ─────────────────────────────────────────────
+-- Historial de precios de materiales (2026-12-03)
+-- Auditoría 452: avisar cuando un material sube más de X % respecto a su precio anterior.
+-- El catálogo solo guardaba el precio vigente y cada cambio pisaba el anterior; no había con qué comparar.
+-- · `material_price_history`: una fila cada vez que cambia el precio interno o el externo de un material (con el precio de antes y el
+--   de ahora, quién y cuándo), más una fila al dar de alta el material. La llena un disparador del catálogo: no depende de la pantalla.
+-- · La ven y la manejan los usuarios con sesión (igual que el catálogo). Borrar un material borra su historial.
+-- No es un registro de compras (el sistema no captura compras): compara cada precio nuevo con el anterior del catálogo.
+-- (bloque re-ejecutable: puede copiarse y pegarse solo en el SQL Editor)
+-- ─────────────────────────────────────────────
+
+create table if not exists material_price_history (
+  id uuid primary key default gen_random_uuid(),
+  material_id uuid not null references materials_catalog(id) on delete cascade,
+  unit_price_internal numeric,
+  unit_price_external numeric,
+  previous_internal numeric,
+  previous_external numeric,
+  changed_at timestamptz not null default now(),
+  changed_by text default auth.email()
+);
+
+create index if not exists idx_material_price_history_material on material_price_history(material_id, changed_at desc);
+create index if not exists idx_material_price_history_recent on material_price_history(changed_at desc);
+
+alter table material_price_history enable row level security;
+
+drop policy if exists "Authenticated read material_price_history" on material_price_history;
+create policy "Authenticated read material_price_history" on material_price_history for select using (auth.role() = 'authenticated');
+
+grant select on material_price_history to authenticated;
+
+create or replace function log_material_price_change()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if tg_op = 'INSERT' then
+    if new.unit_price_internal is not null or new.unit_price_external is not null then
+      insert into material_price_history (material_id, unit_price_internal, unit_price_external)
+      values (new.id, new.unit_price_internal, new.unit_price_external);
+    end if;
+  elsif new.unit_price_internal is distinct from old.unit_price_internal
+     or new.unit_price_external is distinct from old.unit_price_external then
+    insert into material_price_history (material_id, unit_price_internal, unit_price_external, previous_internal, previous_external)
+    values (new.id, new.unit_price_internal, new.unit_price_external, old.unit_price_internal, old.unit_price_external);
+  end if;
+  return null;
+end;
+$$;
+
+drop trigger if exists trg_log_material_price_change on materials_catalog;
+create trigger trg_log_material_price_change after insert or update on materials_catalog
+  for each row execute function log_material_price_change();
+
+-- ─────────────────────────────────────────────
+-- Casas abiertas («open house») de una propiedad (2026-12-03)
+-- Auditoría 371. El equipo programa una o varias fechas con horario para una propiedad y el sitio las publica en su ficha
+-- y en el inicio mientras no hayan pasado. El público solo ve las próximas de propiedades activas y disponibles.
+-- (bloque re-ejecutable: puede copiarse y pegarse solo en el SQL Editor)
+-- ─────────────────────────────────────────────
+
+create table if not exists open_houses (
+  id uuid primary key default gen_random_uuid(),
+  property_id uuid not null references properties(id) on delete cascade,
+  starts_at timestamptz not null,
+  ends_at timestamptz not null,
+  notes text,
+  created_at timestamptz not null default now(),
+  created_by text default auth.email(),
+  constraint open_houses_ends_after_start check (ends_at > starts_at),
+  constraint open_houses_max_duration check (ends_at <= starts_at + interval '12 hours'),
+  constraint open_houses_notes_length check (notes is null or length(notes) <= 200)
+);
+
+create index if not exists open_houses_property_idx on open_houses (property_id, starts_at);
+create index if not exists open_houses_upcoming_idx on open_houses (ends_at);
+
+alter table open_houses enable row level security;
+
+drop policy if exists "Publico lee casas abiertas proximas" on open_houses;
+create policy "Publico lee casas abiertas proximas" on open_houses for select
+  using (
+    auth.role() = 'authenticated'
+    or (
+      ends_at >= now()
+      and exists (select 1 from properties p where p.id = open_houses.property_id and p.active = true and p.status = 'disponible')
+    )
+  );
+
+drop policy if exists "Personal con propiedades maneja casas abiertas" on open_houses;
+create policy "Personal con propiedades maneja casas abiertas" on open_houses for all
+  using (has_admin_section('propiedades') or has_admin_section('naves_industriales'))
+  with check (has_admin_section('propiedades') or has_admin_section('naves_industriales'));
+
+grant select on open_houses to anon, authenticated;
+grant insert, update, delete on open_houses to authenticated;
+
+-- ─────────────────────────────────────────────
+-- Preferencias de avisos por usuario del panel (2026-12-03)
+-- Auditoría 464. Cada persona del equipo elige qué avisos quiere recibir. Se guardan solo los que SILENCIA (`muted`): quien nunca
+-- entra a la pantalla sigue recibiendo todo, como hasta hoy. Las funciones de avisos (enviar-push y los dos resúmenes diarios
+-- de WhatsApp) leen esta tabla con la service role y se saltan a quien silenció ese aviso.
+-- (bloque re-ejecutable: puede copiarse y pegarse solo en el SQL Editor)
+-- ─────────────────────────────────────────────
+
+create table if not exists notification_preferences (
+  email text primary key,
+  muted text[] not null default '{}',
+  updated_at timestamptz not null default now(),
+  constraint notification_preferences_email_lower check (email = lower(email)),
+  constraint notification_preferences_muted_size check (cardinality(muted) <= 20)
+);
+
+alter table notification_preferences enable row level security;
+
+drop policy if exists "Cada quien ve sus preferencias de avisos" on notification_preferences;
+create policy "Cada quien ve sus preferencias de avisos" on notification_preferences for select
+  using (email = lower(auth.email()));
+
+drop policy if exists "Cada quien crea sus preferencias de avisos" on notification_preferences;
+create policy "Cada quien crea sus preferencias de avisos" on notification_preferences for insert
+  with check (email = lower(auth.email()));
+
+drop policy if exists "Cada quien actualiza sus preferencias de avisos" on notification_preferences;
+create policy "Cada quien actualiza sus preferencias de avisos" on notification_preferences for update
+  using (email = lower(auth.email())) with check (email = lower(auth.email()));
+
+drop policy if exists "Cada quien borra sus preferencias de avisos" on notification_preferences;
+create policy "Cada quien borra sus preferencias de avisos" on notification_preferences for delete
+  using (email = lower(auth.email()));
+
+grant select, insert, update, delete on notification_preferences to authenticated;
+
+-- ─────────────────────────────────────────────
+-- Operaciones compartidas con otras inmobiliarias o asesores externos (2026-12-03)
+-- Auditoría 466. Cuando una venta o renta se cierra a medias con alguien de fuera (ellos traen al comprador o ellos tienen la
+-- propiedad), queda registrado con quién, cómo se reparte la comisión, cuánto se le debe y si ya se le pagó. Lo ve y maneja el
+-- apartado Reportes (el mismo que las ventas).
+-- (bloque re-ejecutable: puede copiarse y pegarse solo en el SQL Editor)
+-- ─────────────────────────────────────────────
+
+create table if not exists shared_operations (
+  id uuid primary key default gen_random_uuid(),
+  property_id uuid references properties(id) on delete set null,
+  property_label text check (property_label is null or char_length(property_label) <= 160),
+  partner_name text not null check (char_length(btrim(partner_name)) between 1 and 120),
+  partner_contact text check (partner_contact is null or char_length(partner_contact) <= 160),
+  role text not null check (role in ('traen_comprador', 'traen_propiedad')),
+  partner_pct numeric not null check (partner_pct > 0 and partner_pct <= 100),
+  commission_amount numeric check (commission_amount is null or commission_amount >= 0),
+  status text not null default 'en_proceso' check (status in ('en_proceso', 'cerrada', 'pagada', 'cancelada')),
+  paid_on date,
+  note text check (note is null or char_length(note) <= 500),
+  created_by text default auth.email(),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  -- Una operación pagada lleva su fecha de pago; las demás no.
+  constraint shared_operations_paid_has_date check ((status = 'pagada') = (paid_on is not null)),
+  -- Pagar o cerrar exige el monto de la comisión: sin él no hay cuánto repartir.
+  constraint shared_operations_closed_has_amount check (status not in ('cerrada', 'pagada') or commission_amount is not null),
+  -- Debe decir de qué propiedad se trata: una de las nuestras o, si no, una descripción.
+  constraint shared_operations_has_property check (property_id is not null or property_label is not null)
+);
+
+create index if not exists shared_operations_status_idx on shared_operations (status, created_at desc);
+create index if not exists shared_operations_property_idx on shared_operations (property_id);
+
+alter table shared_operations enable row level security;
+
+drop policy if exists "Rol con apartado reportes maneja operaciones compartidas" on shared_operations;
+create policy "Rol con apartado reportes maneja operaciones compartidas" on shared_operations for all
+  using (has_admin_section('reportes'))
+  with check (has_admin_section('reportes'));
+
+grant select, insert, update, delete on shared_operations to authenticated;
+
+-- ─────────────────────────────────────────────
+-- Enlace de avance de obra para el cliente (2026-12-03)
+-- Auditoría 451. Desde el avance de una remodelación se genera un enlace privado y con vigencia para que el cliente vea las
+-- fotos de avance con sus notas, sin iniciar sesión (como el informe del vendedor). Las fotos viven en un bucket PRIVADO, así que
+-- el enlace no las toca directo: la función `avance-obra` (service role) valida el enlace y devuelve URLs firmadas de corta
+-- duración. Nunca se comparten los recibos, los materiales, los montos ni las notas internas del proyecto.
+-- Esta tabla solo la leen y manejan quienes tienen el apartado Remodelaciones; el público no tiene política de lectura.
+-- (bloque re-ejecutable: puede copiarse y pegarse solo en el SQL Editor)
+-- ─────────────────────────────────────────────
+
+create table if not exists remodel_share_links (
+  token text primary key check (token ~ '^[0-9a-f]{32}$'),
+  remodel_project_id uuid not null references remodel_projects(id) on delete cascade,
+  expires_at timestamptz not null,
+  revoked_at timestamptz,
+  created_by text default auth.email(),
+  created_at timestamptz not null default now(),
+  constraint remodel_share_links_expiry_after_creation check (expires_at > created_at)
+);
+
+create index if not exists remodel_share_links_project_idx on remodel_share_links (remodel_project_id, created_at desc);
+
+alter table remodel_share_links enable row level security;
+
+drop policy if exists "Rol con apartado remodelaciones maneja enlaces de avance" on remodel_share_links;
+create policy "Rol con apartado remodelaciones maneja enlaces de avance" on remodel_share_links for all
+  using (has_admin_section('remodelaciones'))
+  with check (has_admin_section('remodelaciones'));
+
+grant select, insert, update, delete on remodel_share_links to authenticated;
+
+-- ─────────────────────────────────────────────
+-- Rol de solo lectura en las tablas nuevas (2026-12-03)
+--
+-- Las migraciones 0118 y 0119 (rol de visita de solo lectura) pusieron una política restrictiva de insert/update/delete en
+-- TODAS las tablas que existían entonces. Las tablas que se crearon después (de la 0120 a la 0153) no la tienen, y la prueba
+-- 09 exige que ninguna se quede sin ella. Este bloque las suma: es el mismo ciclo de 0118, así que también cubre cualquier
+-- tabla que falte y no toca las que ya la tienen.
+--
+-- Igual con las funciones `security definer` que escriben (no pasan por RLS): las que se crearon después de la 0119 reciben el
+-- mismo candado «if is_read_only_admin() then raise exception…» como primera instrucción (ver 0119). `arco_buscar` solo lo
+-- aplica cuando va a registrar la consulta (la búsqueda sola es lectura).
+-- (bloque re-ejecutable: «drop policy if exists» y luego «create policy»)
+-- ─────────────────────────────────────────────
+
+do $$
+declare
+  t record;
+begin
+  for t in
+    select c.relname as name
+    from pg_class c
+    join pg_namespace n on n.oid = c.relnamespace
+    where n.nspname = 'public' and c.relkind in ('r', 'p') and not c.relispartition
+      and (
+        select count(*) from pg_policies p
+        where p.schemaname = 'public' and p.tablename = c.relname and p.permissive = 'RESTRICTIVE'
+          and p.policyname in ('Solo lectura: no inserta', 'Solo lectura: no modifica', 'Solo lectura: no borra')
+      ) <> 3
+  loop
+    execute format('drop policy if exists "Solo lectura: no inserta" on public.%I', t.name);
+    execute format('create policy "Solo lectura: no inserta" on public.%I as restrictive for insert to authenticated with check (not (select is_read_only_admin()))', t.name);
+
+    execute format('drop policy if exists "Solo lectura: no modifica" on public.%I', t.name);
+    execute format('create policy "Solo lectura: no modifica" on public.%I as restrictive for update to authenticated using (not (select is_read_only_admin())) with check (not (select is_read_only_admin()))', t.name);
+
+    execute format('drop policy if exists "Solo lectura: no borra" on public.%I', t.name);
+    execute format('create policy "Solo lectura: no borra" on public.%I as restrictive for delete to authenticated using (not (select is_read_only_admin()))', t.name);
+  end loop;
+end $$;
+
+do $$
+declare
+  fn record;
+  def text;
+begin
+  for fn in
+    select * from (values
+      ('arco_buscar', 'p_registrar'),
+      ('arco_cancelar', null),
+      ('datos_activar', null),
+      ('rename_zone', null)
+    ) as v(name, only_when)
+  loop
+    select pg_get_functiondef(p.oid) into def
+    from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+    where n.nspname = 'public' and p.proname = fn.name;
+    assert def is not null, 'no existe la función ' || fn.name;
+
+    if def !~ 'is_read_only_admin' then
+      def := regexp_replace(
+        def,
+        E'\n[ \t]*begin[ \t]*\r?\n',
+        E'\nbegin\n  if ' || coalesce(fn.only_when || ' and ', '') || E'is_read_only_admin() then raise exception \'Tu rol es de solo lectura\' using errcode = \'42501\'; end if;\n',
+        'i'
+      );
+      assert def ~ 'is_read_only_admin', 'no se pudo poner el candado de solo lectura en ' || fn.name;
+      execute def;
+    end if;
+  end loop;
+end $$;
+
+-- ─────────────────────────────────────────────
+-- Datos del negocio editables, validados en la base (2026-12-03)
+--
+-- Auditoría 456: el teléfono, el correo, la dirección, el Facebook y el horario de la oficina se editan en /admin/sitio y se guardan
+-- en `site_settings` con la clave `office`. No hace falta tabla nueva (la 0145 ya sirve y su escritura ya exige el apartado `sitio`);
+-- esto solo agrega la misma revisión que hace la pantalla, para que una escritura directa a la API tampoco meta un teléfono roto, un
+-- enlace «javascript:» en el icono de Facebook o un horario que no es una lista. Cada dato es opcional (lo que falta se queda con el
+-- valor de fábrica del sitio); si está, debe ser válido.
+-- (bloque re-ejecutable: «drop constraint if exists» y luego «add constraint»)
+-- ─────────────────────────────────────────────
+
+alter table site_settings drop constraint if exists site_settings_office_check;
+alter table site_settings add constraint site_settings_office_check check (
+  key <> 'office'
+  or (
+    jsonb_typeof(value) = 'object'
+    and (not value ? 'phone' or (value ->> 'phone') ~ '^[0-9]{10}$')
+    and (not value ? 'postalCode' or (value ->> 'postalCode') ~ '^[0-9]{5}$')
+    -- Vacío (sin página de Facebook) o una dirección https.
+    and (not value ? 'facebook' or (value ->> 'facebook') ~ '^(https://[^[:space:]]{1,190})?$')
+    and (not value ? 'email' or ((value ->> 'email') ~ '^[^[:space:]@]+@[^[:space:]@]+\.[^[:space:]@]{2,}$' and length(value ->> 'email') <= 120))
+    and (not value ? 'addressShort' or length(value ->> 'addressShort') between 1 and 100)
+    and (not value ? 'streetAddress' or length(value ->> 'streetAddress') between 1 and 140)
+    and (not value ? 'days' or jsonb_typeof(value -> 'days') = 'array')
+    and (not value ? 'shifts' or jsonb_typeof(value -> 'shifts') = 'array')
+  )
+);
+
+-- ─────────────────────────────────────────────
+-- La operación de venta se llama «venta» y no «compra» (2026-12-03)
+--
+-- Auditoría 481: `properties.operation_type` guardaba `compra` para las ventas (la 0012 lo había pasado de «venta» a «compra» y la 0013
+-- lo dejó así). Desde el punto de vista del cliente que ve la ficha eso es una venta; el nombre viejo confundía al leer la base y los
+-- reportes. Esta migración renombra el valor en las tres partes donde vive y deja una compatibilidad TEMPORAL para el momento de la
+-- publicación del sitio:
+--
+--   1. properties.operation_type: 'compra' → 'venta' (restricción nueva y valor de fábrica 'venta').
+--   2. property_alerts.criteria y prospectos.search_criteria (jsonb): operation_type 'compra' → 'venta'.
+--   3. Disparador de compatibilidad: mientras haya una versión vieja del sitio abierta o sin actualizar, lo que escriba `compra` en una
+--      propiedad se guarda como `venta` en lugar de fallar contra la restricción. Se puede quitar con `drop trigger` +
+--      `drop function` cuando ya no queden pestañas viejas (basta con unos días).
+--
+-- ORDEN AL PUBLICAR: primero esta migración, después el sitio (el sitio nuevo ya manda `venta`, que la restricción vieja NO aceptaría)
+-- y se vuelve a desplegar la función alertas-propiedades. La coincidencia de alertas del sitio y de la función acepta los dos nombres.
+-- (re-ejecutable: ya no habrá filas con 'compra' la segunda vez)
+-- ─────────────────────────────────────────────
+
+-- 1. Propiedades. El cambio de `operation_type` no cuenta como «se modificó la propiedad» (no mueve `updated_at`, que alimenta
+--    «sin movimiento» y el orden del panel), así que se apaga un momento el disparador que lo estampa.
+alter table properties drop constraint if exists properties_operation_type_check;
+alter table properties disable trigger trg_properties_touch_updated_at;
+update properties set operation_type = 'venta' where operation_type = 'compra';
+alter table properties enable trigger trg_properties_touch_updated_at;
+alter table properties add constraint properties_operation_type_check check (operation_type in ('venta', 'renta'));
+alter table properties alter column operation_type set default 'venta';
+
+-- 2. Criterios guardados (alertas del sitio y «qué busca» del prospecto).
+update property_alerts set criteria = jsonb_set(criteria, '{operation_type}', '"venta"') where criteria ->> 'operation_type' = 'compra';
+update prospectos set search_criteria = jsonb_set(search_criteria, '{operation_type}', '"venta"') where search_criteria ->> 'operation_type' = 'compra';
+
+-- 3. Compatibilidad temporal con el sitio anterior (ver arriba). Corre antes de la revisión de la restricción.
+create or replace function properties_operation_venta_compat()
+returns trigger
+language plpgsql
+as $$
+begin
+  if new.operation_type = 'compra' then
+    new.operation_type := 'venta';
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists trg_properties_a_operation_venta on properties;
+create trigger trg_properties_a_operation_venta
+  before insert or update of operation_type on properties
+  for each row execute function properties_operation_venta_compat();
+
+-- ─────────────────────────────────────────────
+-- Textos del sitio editables, validados en la base (2026-12-03)
+--
+-- Auditoría 457: el encabezado del inicio, el bloque de vender, las herramientas, el título y la descripción para Google y la página
+-- «Nosotros» se editan en /admin/sitio, en español y en inglés, y se guardan en `site_settings` con la clave `texts`
+-- ({ "es": { "hero.title": "…" }, "en": { … } }). No hace falta tabla nueva (la 0145 ya sirve y su escritura ya exige el apartado
+-- `sitio`); esto agrega la misma revisión que hace la pantalla para que una escritura directa a la API tampoco guarde un texto que no
+-- está en la lista, demasiado largo, que no es texto o que lleve las llaves de i18next (`{{…}}`, `$t(`) con las que se pueden armar
+-- textos raros. La lista y los límites son los de src/lib/siteTexts.js.
+-- (re-ejecutable: «create or replace» y «drop constraint if exists»)
+-- ─────────────────────────────────────────────
+
+create or replace function site_texts_valid(p_value jsonb)
+returns boolean
+language plpgsql
+immutable
+set search_path = public
+as $$
+declare
+  limits constant jsonb := jsonb_build_object(
+    'hero.title', 120, 'hero.subtitle', 300,
+    'home.tools.eyebrow', 60, 'home.tools.title', 120,
+    'home.sell.eyebrow', 60, 'home.sell.title', 120, 'home.sell.text', 400, 'home.sell.cta', 60, 'home.sell.ctaSecondary', 60,
+    'home.seoTitle', 70, 'home.seoDescription', 200,
+    'about.title', 80, 'about.intro', 800, 'about.mission', 600, 'about.vision', 600, 'about.values', 300, 'about.paymentMethodsBody', 500
+  );
+  lang record;
+  item record;
+begin
+  if jsonb_typeof(p_value) <> 'object' then return false; end if;
+  for lang in select key, value from jsonb_each(p_value) loop
+    if lang.key not in ('es', 'en') or jsonb_typeof(lang.value) <> 'object' then return false; end if;
+    for item in select key, value from jsonb_each(lang.value) loop
+      if not limits ? item.key then return false; end if;
+      if jsonb_typeof(item.value) <> 'string' then return false; end if;
+      if length(item.value #>> '{}') > (limits ->> item.key)::int then return false; end if;
+      if (item.value #>> '{}') ~ '(\{\{|\}\}|\$t\()' then return false; end if;
+    end loop;
+  end loop;
+  return true;
+end;
+$$;
+
+alter table site_settings drop constraint if exists site_settings_texts_check;
+alter table site_settings add constraint site_settings_texts_check check (key <> 'texts' or site_texts_valid(value));
+
+-- ─────────────────────────────────────────────
+-- Página y tarjeta digital del asesor (2026-12-01)
+-- /asesor/<slug> es la página pública de cada asesor (foto, WhatsApp, guardar contacto, sus propiedades y un formulario).
+-- · advisors.slug se genera UNA vez con el nombre (sin acentos, con guiones; -2, -3… si se repite) y ya no cambia, para que el QR
+--   impreso y los enlaces mandados sigan sirviendo. Solo la oficina (apartado 'asesores') puede cambiarlo a mano: el asesor edita su
+--   propio perfil (0083) pero no su enlace. La página solo muestra a quien está activo y visible en el equipo; la tabla advisors ya
+--   era de lectura pública (la usa Nosotros).
+-- · contact_messages.advisor_id: lo que escribe un visitante en la página llega a ESE asesor. Aviso por WhatsApp (se suma su número,
+--   igual que con el asesor de una cita), push directo a Prospectos y, de una vez, un prospecto «nuevo» asignado a él
+--   (advisor_message_to_prospect), para que no dependa de que alguien de la oficina convierta el mensaje. Los prospectos «nuevo»
+--   sin atender siguen el aviso de siempre (1 h al asesor, 3 h a la oficina).
+-- · Lectura pública (migración 0120 del lote de seguridad): el público ya solo lee unas columnas de advisors y el contacto sale por
+--   funciones. Por eso aquí: `slug` se suma a las columnas públicas, `team_advisors()` lo devuelve (para «Ver perfil» en Nosotros) y
+--   `advisor_by_slug()` entrega la tarjeta (con el contacto que el asesor muestra en Nosotros) solo de quien está activo y visible.
+-- · Los avisos usan el secreto por función (cron_secret_for, migración 0124), no el maestro.
+-- ⚠️ Requiere las migraciones 0120 (lectura pública mínima) y 0124 (cron_secret_for).
+-- (bloque re-ejecutable: puede copiarse y pegarse solo en el SQL Editor)
+-- ─────────────────────────────────────────────
+
+alter table advisors add column if not exists slug text;
+
+create or replace function advisors_set_slug() returns trigger
+language plpgsql
+as $$
+declare
+  base text;
+  candidate text;
+  n int := 1;
+begin
+  if new.slug is not null and btrim(new.slug) <> '' then
+    return new;
+  end if;
+  base := coalesce(nullif(trim(both '-' from regexp_replace(translate(lower(coalesce(new.name, '')), 'áéíóúüñ', 'aeiouun'), '[^a-z0-9]+', '-', 'g')), ''), 'asesor');
+  candidate := base;
+  while exists (select 1 from advisors a where a.slug = candidate and a.id is distinct from new.id) loop
+    n := n + 1;
+    candidate := base || '-' || n;
+  end loop;
+  new.slug := candidate;
+  return new;
+end;
+$$;
+
+-- El asesor edita su propio perfil, pero no su enlace ni si aparece en el equipo (eso lo decide la oficina). El orden de los
+-- triggers importa: este va antes (guard < set_slug) y deja el slug como estaba para que set_slug solo rellene si falta.
+create or replace function advisors_guard_self_edit() returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if not has_admin_section('asesores') then
+    new.active := old.active;
+    new.show_in_team := old.show_in_team;
+    new.slug := old.slug;
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists trg_advisors_set_slug on advisors;
+create trigger trg_advisors_set_slug
+before insert or update on advisors
+for each row execute function advisors_set_slug();
+
+-- A los asesores que ya existen se les pone su slug (un update sin cambios dispara el trigger).
+update advisors set name = name where slug is null;
+
+create unique index if not exists advisors_slug_key on advisors (slug);
+
+alter table contact_messages add column if not exists advisor_id uuid references advisors(id) on delete set null;
+create index if not exists idx_contact_messages_advisor on contact_messages(advisor_id);
+
+create or replace function notify_new_contact_message() returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  advisor_phones jsonb := '[]'::jsonb;
+  cita_advisor uuid;
+  cita_phone text;
+begin
+  if new.property_id is not null then
+    select coalesce(jsonb_agg(numero), '[]'::jsonb) into advisor_phones
+    from (
+      select coalesce(nullif(btrim(a.whatsapp), ''), nullif(btrim(a.phone), '')) as numero
+      from property_advisors pa
+      join advisors a on a.id = pa.advisor_id
+      where pa.property_id = new.property_id
+        and a.active
+    ) s
+    where numero is not null;
+  end if;
+
+  -- Mensajes ligados a una cita (reserva, cambio, solicitud): también va el asesor de la cita.
+  if coalesce(new.details ->> 'advisor_id', '') ~ '^[0-9a-f-]{36}$' then
+    cita_advisor := (new.details ->> 'advisor_id')::uuid;
+    select coalesce(nullif(btrim(a.whatsapp), ''), nullif(btrim(a.phone), '')) into cita_phone
+    from advisors a where a.id = cita_advisor and a.active;
+    if cita_phone is not null and not advisor_phones ? cita_phone then
+      advisor_phones := advisor_phones || to_jsonb(cita_phone);
+    end if;
+  end if;
+
+  -- Mensajes que llegaron por la página de un asesor (0158): también va ese asesor.
+  if new.advisor_id is not null then
+    cita_phone := null;
+    select coalesce(nullif(btrim(a.whatsapp), ''), nullif(btrim(a.phone), '')) into cita_phone
+    from advisors a where a.id = new.advisor_id and a.active;
+    if cita_phone is not null and not advisor_phones ? cita_phone then
+      advisor_phones := advisor_phones || to_jsonb(cita_phone);
+    end if;
+  end if;
+
+  perform net.http_post(
+    url := (select decrypted_secret from vault.decrypted_secrets where name = 'project_url') || '/functions/v1/mensaje-contacto-whatsapp',
+    headers := jsonb_build_object(
+      'Content-Type', 'application/json',
+      'Authorization', 'Bearer ' || (select decrypted_secret from vault.decrypted_secrets where name = 'publishable_key'),
+      'x-cron-secret', cron_secret_for('mensaje-contacto-whatsapp')
+    ),
+    body := jsonb_build_object(
+      'name', new.name,
+      'phone', new.phone,
+      'message', new.message,
+      'advisorPhones', advisor_phones
+    )
+  );
+  return new;
+end;
+$$;
+
+-- Aviso push: además de la oficina (apartado 'mensajes'), el asesor al que va dirigido el mensaje, directo a Prospectos.
+create or replace function notify_new_contact_message_push() returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  perform net.http_post(
+    url := (select decrypted_secret from vault.decrypted_secrets where name = 'project_url') || '/functions/v1/enviar-push',
+    headers := jsonb_build_object(
+      'Content-Type', 'application/json',
+      'Authorization', 'Bearer ' || (select decrypted_secret from vault.decrypted_secrets where name = 'publishable_key'),
+      'x-cron-secret', cron_secret_for('enviar-push')
+    ),
+    body := jsonb_build_object(
+      'section', 'mensajes',
+      'title', 'Nuevo mensaje: ' || new.name,
+      'body', left(coalesce(new.message, ''), 150),
+      'url', '/admin/mensajes'
+    )
+  );
+
+  if new.advisor_id is not null then
+    perform net.http_post(
+      url := (select decrypted_secret from vault.decrypted_secrets where name = 'project_url') || '/functions/v1/enviar-push',
+      headers := jsonb_build_object(
+        'Content-Type', 'application/json',
+        'Authorization', 'Bearer ' || (select decrypted_secret from vault.decrypted_secrets where name = 'publishable_key'),
+        'x-cron-secret', cron_secret_for('enviar-push')
+      ),
+      body := jsonb_build_object(
+        'advisorId', new.advisor_id,
+        'title', 'Escribieron en tu tarjeta: ' || new.name,
+        'body', left(coalesce(new.message, ''), 150),
+        'url', '/admin/prospectos'
+      )
+    );
+  end if;
+  return new;
+end;
+$$;
+
+-- Lo que escriben en la página de un asesor se vuelve, de una vez, un prospecto nuevo asignado a él.
+create or replace function advisor_message_to_prospect() returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if new.advisor_id is null or new.channel <> 'asesor' then
+    return new;
+  end if;
+  insert into prospectos (name, phone, email, source, stage, advisor_id, message_id, notes, created_by)
+  values (
+    coalesce(nullif(btrim(new.name), ''), 'Sin nombre'), new.phone, nullif(btrim(coalesce(new.email, '')), ''),
+    'sitio', 'nuevo', new.advisor_id, new.id, new.message, 'tarjeta del asesor'
+  )
+  on conflict (message_id) do nothing;
+  return new;
+end;
+$$;
+
+drop trigger if exists trg_advisor_message_to_prospect on contact_messages;
+create trigger trg_advisor_message_to_prospect
+after insert on contact_messages
+for each row execute function advisor_message_to_prospect();
+
+-- ── Lectura pública de la tarjeta (ver 0120: el público solo lee unas columnas de advisors) ──
+grant select (slug) on advisors to anon;
+
+-- Nosotros: el equipo publicado, ahora también con su slug (el enlace «Ver perfil»). Cambia el tipo de lo que devuelve, así que se
+-- vuelve a crear.
+drop function if exists team_advisors();
+create function team_advisors()
+returns table (id uuid, name text, photo_url text, bio text, phone text, email text, whatsapp text, slug text)
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select a.id, a.name, a.photo_url, a.bio, a.phone, a.email, a.whatsapp, a.slug
+  from advisors a
+  where a.active = true and a.show_in_team = true
+  order by a.name;
+$$;
+
+revoke all on function team_advisors() from public;
+grant execute on function team_advisors() to anon, authenticated;
+
+-- La tarjeta del asesor (/asesor/<slug>): el mismo contacto que ya muestra Nosotros, de quien está activo y visible en el equipo.
+-- Nulo si el enlace no existe o el asesor está oculto.
+create or replace function advisor_by_slug(p_slug text)
+returns jsonb
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select to_jsonb(x)
+  from (
+    select a.id, a.name, a.photo_url, a.bio, a.phone, a.email, a.whatsapp, a.slug, true as active, true as show_in_team
+    from advisors a
+    where p_slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'
+      and a.slug = p_slug
+      and a.active = true
+      and a.show_in_team = true
+  ) x;
+$$;
+
+revoke all on function advisor_by_slug(text) from public;
+grant execute on function advisor_by_slug(text) to anon, authenticated;
+
+-- ─────────────────────────────────────────────
+-- Aviso push cuando una propiedad le encaja a un prospecto (2026-12-01)
+--
+-- Mi día ya muestra «Propiedades nuevas para tus prospectos», pero hay que abrir el panel para verlo. La Edge Function
+-- `prospecto-coincidencias` corre cada hora (solo de 8 am a 8 pm, hora de México) y avisa por push al asesor cuando entra una
+-- propiedad nueva —o baja de precio— que le encaja a alguno de sus prospectos abiertos (los criterios de «qué busca» del prospecto;
+-- la misma coincidencia de la pantalla Prospectos). Los prospectos sin asesor van a la oficina. Un solo push por asesor con todo lo
+-- suyo. `property_match_pushes` recuerda qué novedad ya se avisó para no repetirla.
+--
+-- La pantalla funciona sin esto: el push solo es el aviso al teléfono; sin la función desplegada, o sin activar las notificaciones
+-- en el dispositivo, el asesor ve la lista dentro del panel.
+-- ⚠️ ORDEN: desplegar la función `prospecto-coincidencias` (sin verificar JWT, como las demás de cron) ANTES de correr este SQL, y
+-- tener ya desplegada la versión actual de `enviar-push` (la que entiende advisorId y office).
+-- ⚠️ Requiere la migración 0118 (rol de solo lectura: is_read_only_admin()) y la 0124 (cron_secret_for).
+-- (bloque re-ejecutable: cron.schedule con un nombre que ya existe actualiza ese job)
+-- ─────────────────────────────────────────────
+
+create table if not exists property_match_pushes (
+  property_id uuid not null references properties(id) on delete cascade,
+  kind text not null check (kind in ('new', 'priceDrop')),
+  event_at timestamptz not null,
+  created_at timestamptz not null default now(),
+  primary key (property_id, kind, event_at)
+);
+
+-- Solo la usa la función con la service role key (se salta RLS): con RLS activa y sin políticas, nadie más la lee ni la escribe.
+alter table property_match_pushes enable row level security;
+
+-- Cada hora en el minuto 15 (la función misma descarta lo que cae fuera de 8 am a 8 pm).
+select cron.schedule(
+  'prospecto-coincidencias',
+  '15 * * * *',
+  $$
+  select net.http_post(
+    url := (select decrypted_secret from vault.decrypted_secrets where name = 'project_url') || '/functions/v1/prospecto-coincidencias',
+    headers := jsonb_build_object(
+      'Content-Type', 'application/json',
+      'Authorization', 'Bearer ' || (select decrypted_secret from vault.decrypted_secrets where name = 'publishable_key'),
+      'x-cron-secret', cron_secret_for('prospecto-coincidencias')
+    ),
+    body := '{}'::jsonb
+  );
+  $$
+);
+
+-- Rol de «solo lectura» (migración 0118): toda tabla lleva sus tres políticas restrictivas, también esta (aunque solo la toque la
+-- función con la service role key, que no pasa por RLS).
+drop policy if exists "Solo lectura: no inserta" on property_match_pushes;
+create policy "Solo lectura: no inserta" on property_match_pushes as restrictive for insert to authenticated with check (not (select is_read_only_admin()));
+drop policy if exists "Solo lectura: no modifica" on property_match_pushes;
+create policy "Solo lectura: no modifica" on property_match_pushes as restrictive for update to authenticated using (not (select is_read_only_admin())) with check (not (select is_read_only_admin()));
+drop policy if exists "Solo lectura: no borra" on property_match_pushes;
+create policy "Solo lectura: no borra" on property_match_pushes as restrictive for delete to authenticated using (not (select is_read_only_admin()));
+
+-- ── Anotar como aplicadas (para llevar la cuenta con `npm run db:migrate`) ──
+create schema if not exists supabase_migrations;
+create table if not exists supabase_migrations.schema_migrations (version text primary key, statements text[], name text);
+insert into supabase_migrations.schema_migrations (version, name) values
+  ('0120', 'seguridad_lectura_publica_correo_del_staff_y_limites_por_ip'),
+  ('0121', 'plantilla_membretada_solo_para_roles_con_acceso'),
+  ('0122', 'ubicacion_aproximada_por_propiedad_coordenadas_exactas_solo_para_el_'),
+  ('0123', 'enlaces_con_token_vigencia_visible_y_el_informe_del_vendedor_'),
+  ('0124', 'un_secreto_distinto_por_funcion_programada_derivado_del_maestro'),
+  ('0125', 'papeleria_de_clientes_se_conserva_3_anos_y_despues_se_depura'),
+  ('0126', 'vistas_por_ip_limites_de_mensajes_novedades_sin_llave_maestra_y_conteo_sin_vendidas'),
+  ('0127', 'derechos_arco_consultar_y_borrar_los_datos_de_una_persona'),
+  ('0128', 'estatus_rentada_para_propiedades_en_renta'),
+  ('0129', 'depuracion_de_chats_mensajes_prospectos_y_contratos'),
+  ('0130', 'las_vistas_de_una_ficha_no_cuentan_al_equipo_ni_a_los_robots'),
+  ('0131', 'indices_para_lo_que_mas_se_consulta'),
+  ('0132', 'updated_at_de_propiedades_lo_pone_la_base'),
+  ('0133', 'mas_datos_en_la_propiedad_terreno_y_construccion_mantenimien'),
+  ('0134', 'propiedades_destacar_a_mano_papelera_archivar_vendidas_propi'),
+  ('0135', 'conteo_de_propiedades_por_zona_y_nombres_en_ingles_de_amenid'),
+  ('0136', 'fotos_con_descripcion_y_espacio_y_tipo_de_cita_en_la_agenda'),
+  ('0137', 'blog_categoria_etiquetas_autor_seo_version_en_ingles_y_publi'),
+  ('0138', 'testimonios_con_foto_video_fecha_origen_y_propiedad'),
+  ('0139', 'clientes_con_etiquetas_y_fecha_de_compra'),
+  ('0140', 'prospectos_con_tipo_de_credito_monto_preaprobado_urgencia_y'),
+  ('0141', 'mensajes_con_spam_y_bloqueo_plantillas_editables_y_novedades'),
+  ('0142', 'ventas_con_fuente_y_precio_de_cierre'),
+  ('0143', 'firmas_con_visto_abierto_y_recordatorios'),
+  ('0144', 'citas_en_serie_y_no_avisar_la_baja_de_precio'),
+  ('0145', 'ajustes_del_sitio_con_interruptor_de_temporada'),
+  ('0146', 'avisame_si_se_libera_una_propiedad_apartada'),
+  ('0147', 'ciudades_del_sitio_editables'),
+  ('0148', 'renombrar_una_zona_de_una_sola_vez'),
+  ('0149', 'historial_de_precios_de_materiales'),
+  ('0150', 'casas_abiertas'),
+  ('0151', 'preferencias_de_avisos_por_usuario'),
+  ('0152', 'operaciones_compartidas_con_otras_inmobiliarias'),
+  ('0153', 'enlace_de_avance_de_obra_para_el_cliente'),
+  ('0154', 'rol_de_solo_lectura_en_las_tablas_y_funciones_nuevas'),
+  ('0155', 'datos_del_negocio_editables_validados_en_la_base'),
+  ('0156', 'la_operacion_de_venta_se_llama_venta_y_no_compra'),
+  ('0157', 'textos_del_sitio_editables_validados_en_la_base'),
+  ('0158', 'pagina_y_tarjeta_digital_del_asesor'),
+  ('0159', 'aviso_push_cuando_una_propiedad_le_encaja_a_un_prospecto')
+on conflict (version) do nothing;
+
+-- Comprobación: debe devolver 0159 (la última versión anotada).
+select max(version) as ultima_migracion_anotada from supabase_migrations.schema_migrations;

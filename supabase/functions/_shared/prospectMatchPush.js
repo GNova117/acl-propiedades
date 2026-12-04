@@ -85,7 +85,9 @@ export function recentEvents(properties, now = Date.now()) {
     if (!isAvailable(property)) continue;
     const previous = Number(property.previous_price);
     const current = Number(property.price);
-    if (previous > current && current > 0 && ageHours(property.price_changed_at, now) <= EVENT_WINDOW_HOURS) {
+    // El asesor marcó «no avisar» al bajar el precio (properties.price_alert_muted_price): solo se avisa una baja posterior a esa.
+    const muted = property.price_alert_muted_price != null && current >= Number(property.price_alert_muted_price);
+    if (previous > current && current > 0 && !muted && ageHours(property.price_changed_at, now) <= EVENT_WINDOW_HOURS) {
       events.push({ kind: "priceDrop", property, at: property.price_changed_at, percent: Math.round(((previous - current) / previous) * 100) });
     } else if (ageHours(property.created_at, now) <= EVENT_WINDOW_HOURS) {
       events.push({ kind: "new", property, at: property.created_at });

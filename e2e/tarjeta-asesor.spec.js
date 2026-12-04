@@ -10,7 +10,7 @@ const leer = (page, clave) => page.evaluate((k) => JSON.parse(localStorage.getIt
 const asesor = (over = {}) => ({
   id: "advisor-qa",
   name: "Ana María Pérez QA",
-  photo_url: "",
+  photo_url: "/icon-192.png", // Nosotros solo lista a quien tiene foto
   phone: "871 324 3271",
   email: "ana.qa@aclpropiedades.com",
   whatsapp: "528713243271",

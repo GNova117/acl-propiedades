@@ -232,14 +232,14 @@ export default function VisitScheduleEditor({ advisorId }) {
         <p className="form-hint visit-schedule__absences-note">{t("visitSchedule.absencesNote")}</p>
       </div>
 
-      {settings.enabled && !hasWindows && <p className="form-error">{t("visitSchedule.enabledWithoutWindows")}</p>}
+      {settings.enabled && !hasWindows && <p className="form-error" role="alert">{t("visitSchedule.enabledWithoutWindows")}</p>}
       {previewCount != null && hasWindows && (
         <p className="visit-schedule__preview" role="status">
           {t("visitSchedule.preview", { count: previewCount, days: PREVIEW_DAYS })}
         </p>
       )}
 
-      {error && <p className="form-error">{error}</p>}
+      {error && <p className="form-error" role="alert">{error}</p>}
       <div className="admin-form__actions">
         <button type="button" className="btn btn-primary" onClick={handleSave} disabled={saving}>
           {saving ? <span className="spinner" /> : null}

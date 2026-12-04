@@ -1,4 +1,11 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import ZoneCombobox from "./ZoneCombobox";
+import { useZoneCounts } from "../lib/useZoneCounts";
+import { zoneTotals } from "../lib/zoneCounts";
+import { CREDIT_TYPES } from "../lib/propertyExtras";
+import { amenityLabel } from "../lib/amenityLabel";
+import { hasMoreFiltersApplied } from "../lib/moreFilters";
+import { isRentMode, rentActiveCount, RENT_LEASE_OPTIONS } from "../lib/rentFilters";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { propertyTypeLabel } from "../lib/format";
@@ -12,14 +19,17 @@ const MIN_OPTIONS = ["1", "2", "3", "4", "5"];
 // Cuántos campos de `filters` tienen algo capturado — se muestra junto al
 // botón "Filtros" en celular para que se sepa si hay algo activo sin tener
 // que abrir el panel.
-function countActiveFilters(filters, showHomeFilters) {
-  const fields = ["type", "operationType", "tipoNave", "zone", "minPrice", "maxPrice", "minArea", "maxArea"];
-  if (showHomeFilters) fields.push("minBedrooms", "minBathrooms", "minParking");
-  return fields.filter((field) => filters[field]).length + (showHomeFilters ? filters.amenities?.length || 0 : 0);
+function countActiveFilters(filters, showHomeFilters, rentOnly) {
+  const fields = ["type", "operationType", "status", "tipoNave", "zone", "minPrice", "maxPrice", "minArea", "maxArea"];
+  if (showHomeFilters) fields.push("minBedrooms", "minBathrooms", "minParking", "gated", "dropped", "credit");
+  return fields.filter((field) => filters[field]).length + (showHomeFilters ? filters.amenities?.length || 0 : 0) + rentActiveCount(filters, rentOnly);
 }
 
-export default function PropertyFilters({ filters, zones, typeOptions = [], showOperation = true, showNaveTipo = false, showHomeFilters = true, onChange, onClear }) {
-  const { t } = useTranslation();
+export default function PropertyFilters({ filters, zones, typeOptions = [], countTypes = null, showOperation = true, showNaveTipo = false, showHomeFilters = true, rentOnly = false, onChange, onClear }) {
+  const { t, i18n } = useTranslation();
+  const zoneCounts = useZoneCounts();
+  // El número de cada zona cuenta solo los tipos que esta sección lista (y el tipo elegido, si hay uno).
+  const zoneTotalsByType = useMemo(() => zoneTotals(zoneCounts, filters.type ? [filters.type] : countTypes), [zoneCounts, filters.type, countTypes]);
   const navigate = useNavigate();
   const [amenities, setAmenities] = useState([]);
   const [codeInput, setCodeInput] = useState("");
@@ -30,7 +40,7 @@ export default function PropertyFilters({ filters, zones, typeOptions = [], show
   // que se vea sean resultados, no un formulario largo — en escritorio esta
   // bandera no importa, la regla que la usa vive dentro de esa media query.
   const [mobileOpen, setMobileOpen] = useState(false);
-  const activeCount = countActiveFilters(filters, showHomeFilters);
+  const activeCount = countActiveFilters(filters, showHomeFilters, rentOnly);
 
   useEffect(() => {
     db.getAmenities().then(setAmenities).catch(() => setAmenities([]));
@@ -40,7 +50,8 @@ export default function PropertyFilters({ filters, zones, typeOptions = [], show
 
   // Precio: el campo muestra comas (1,500,000) pero guarda solo los dígitos.
   const handlePrice = (field) => (e) => onChange({ ...filters, [field]: digitsOnly(e.target.value) });
-  const ranges = priceRangesFor(filters.operationType);
+  const rentMode = isRentMode(filters, rentOnly);
+  const ranges = priceRangesFor(rentOnly ? "renta" : filters.operationType);
   const activeRange = activeRangeKey(ranges, filters.minPrice, filters.maxPrice);
   const rangeLabel = (range) => {
     if (range.min == null) return t("priceRanges.upTo", { max: formatCompactMXN(range.max) });
@@ -75,6 +86,10 @@ export default function PropertyFilters({ filters, zones, typeOptions = [], show
       } else {
         setCodeError(true);
       }
+    } catch (err) {
+      // Sin red el botón se quedaba en «buscando»: ahora avisa que no se pudo buscar.
+      console.error("getPropertyByCode", err);
+      setCodeError("network");
     } finally {
       setSearchingCode(false);
     }
@@ -85,7 +100,7 @@ export default function PropertyFilters({ filters, zones, typeOptions = [], show
       <div className="property-filters__header">
         <h3>{t("properties.filters")}</h3>
         <div className="property-filters__header-actions">
-          <button type="button" className="btn btn-outline btn-sm" onClick={onClear}>
+          <button type="button" className="btn btn-outline btn-sm" onClick={onClear} disabled={activeCount === 0}>
             {t("properties.clear")}
           </button>
           <button
@@ -118,7 +133,7 @@ export default function PropertyFilters({ filters, zones, typeOptions = [], show
             {t("properties.codeSearchButton")}
           </button>
         </div>
-        {codeError && <span className="form-error">{t("properties.codeNotFound")}</span>}
+        {codeError && <span className="form-error">{t(codeError === "network" ? "properties.codeSearchError" : "properties.codeNotFound")}</span>}
       </form>
 
       {typeOptions.length > 0 && (
@@ -140,11 +155,54 @@ export default function PropertyFilters({ filters, zones, typeOptions = [], show
           <label htmlFor="filter-operation">{t("properties.operationType")}</label>
           <select id="filter-operation" value={filters.operationType} onChange={handle("operationType")}>
             <option value="">{t("hero.allOperations")}</option>
-            <option value="compra">{t("propertyOperation.compra")}</option>
+            <option value="venta">{t("propertyOperation.venta")}</option>
             <option value="renta">{t("propertyOperation.renta")}</option>
           </select>
         </div>
       )}
+
+      {rentMode && (
+        <fieldset className="form-field property-filters__rent" data-testid="rent-filters">
+          <legend>{t("rentFilters.title")}</legend>
+          <label className="property-filters__amenity">
+            <input type="checkbox" id="filter-furnished" checked={Boolean(filters.furnished)} onChange={(e) => onChange({ ...filters, furnished: e.target.checked })} />
+            {t("rentFilters.furnished")}
+          </label>
+          <label className="property-filters__amenity">
+            <input type="checkbox" id="filter-pets" checked={Boolean(filters.petsAllowed)} onChange={(e) => onChange({ ...filters, petsAllowed: e.target.checked })} />
+            {t("rentFilters.pets")}
+          </label>
+          <div className="form-field">
+            <label htmlFor="filter-max-deposit">{t("rentFilters.maxDeposit")}</label>
+            <div className="property-filters__money">
+              <span aria-hidden="true">$</span>
+              <input id="filter-max-deposit" type="text" inputMode="numeric" autoComplete="off" placeholder="0" value={formatThousands(filters.maxDeposit)} onChange={handlePrice("maxDeposit")} />
+            </div>
+          </div>
+          <div className="form-field">
+            <label htmlFor="filter-max-lease">{t("rentFilters.maxLease")}</label>
+            <select id="filter-max-lease" value={filters.maxLease || ""} onChange={handle("maxLease")}>
+              <option value="">—</option>
+              {RENT_LEASE_OPTIONS.map((months) => (
+                <option key={months} value={String(months)}>{t("rentFilters.leaseMonths", { count: months })}</option>
+              ))}
+            </select>
+          </div>
+          <div className="form-field">
+            <label htmlFor="filter-available-by">{t("rentFilters.availableBy")}</label>
+            <input id="filter-available-by" type="date" value={filters.availableBy || ""} onChange={handle("availableBy")} />
+          </div>
+        </fieldset>
+      )}
+
+      <div className="form-field">
+        <label htmlFor="filter-status">{t("properties.statusFilter")}</label>
+        <select id="filter-status" value={filters.status || ""} onChange={handle("status")}>
+          <option value="">{t("properties.statusDefault")}</option>
+          <option value="disponible">{t("properties.statusOnlyAvailable")}</option>
+          <option value="todas">{t("properties.statusAll")}</option>
+        </select>
+      </div>
 
       {showNaveTipo && (
         <div className="form-field">
@@ -159,12 +217,7 @@ export default function PropertyFilters({ filters, zones, typeOptions = [], show
 
       <div className="form-field">
         <label htmlFor="filter-zone">{t("properties.zone")}</label>
-        <input id="filter-zone" list="property-filters-zones" value={filters.zone} onChange={handle("zone")} placeholder={t("hero.allZones")} />
-        <datalist id="property-filters-zones">
-          {zones.map((zone) => (
-            <option key={zone.id} value={zone.name} />
-          ))}
-        </datalist>
+        <ZoneCombobox id="filter-zone" name="zone" value={filters.zone} onChange={handle("zone")} zones={zones} counts={zoneTotalsByType} placeholder={t("hero.allZones")} />
       </div>
 
       <div className="form-field">
@@ -201,7 +254,8 @@ export default function PropertyFilters({ filters, zones, typeOptions = [], show
         </div>
       </div>
 
-      <details className="property-filters__more" open>
+      {/* 287: «Más filtros» arranca cerrado (antes `open`, que no ocultaba nada) y se abre solo si ya hay alguno de ellos aplicado. */}
+      <details className="property-filters__more" open={hasMoreFiltersApplied(filters) || undefined}>
         <summary>{t("properties.moreFilters")}</summary>
 
         <div className="form-row">
@@ -253,9 +307,34 @@ export default function PropertyFilters({ filters, zones, typeOptions = [], show
           </div>
         )}
 
-        {showHomeFilters && amenities.length > 0 && (
+        {showHomeFilters && (
           <div className="form-field">
-            <label>{t("properties.amenities")}</label>
+            <label className="property-filters__amenity">
+              <input type="checkbox" checked={Boolean(filters.gated)} onChange={(e) => onChange({ ...filters, gated: e.target.checked })} />
+              {t("properties.gatedOnly")}
+            </label>
+            <label className="property-filters__amenity">
+              <input type="checkbox" checked={Boolean(filters.dropped)} onChange={(e) => onChange({ ...filters, dropped: e.target.checked })} />
+              {t("properties.droppedOnly")}
+            </label>
+          </div>
+        )}
+
+        {showHomeFilters && (
+          <div className="form-field">
+            <label htmlFor="filter-credit">{t("properties.creditFilter")}</label>
+            <select id="filter-credit" value={filters.credit || ""} onChange={handle("credit")}>
+              <option value="">—</option>
+              {CREDIT_TYPES.map((credit) => (
+                <option key={credit} value={credit}>{t(`propertyExtras.credit.${credit}`)}</option>
+              ))}
+            </select>
+          </div>
+        )}
+
+        {showHomeFilters && amenities.length > 0 && (
+          <fieldset className="form-field">
+            <legend>{t("properties.amenities")}</legend>
             <div className="property-filters__amenities">
               {amenities.map((amenity) => (
                 <label key={amenity.id} className="property-filters__amenity">
@@ -264,11 +343,11 @@ export default function PropertyFilters({ filters, zones, typeOptions = [], show
                     checked={(filters.amenities || []).includes(amenity.key)}
                     onChange={() => toggleAmenity(amenity.key)}
                   />
-                  {amenity.label}
+                  {amenityLabel(t, i18n.language, amenity)}
                 </label>
               ))}
             </div>
-          </div>
+          </fieldset>
         )}
       </details>
 

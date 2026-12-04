@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useAuth } from "../../context/AuthContext";
+import { useAuth } from "../../context/useAuth.js";
 import { formatMXN } from "../../lib/format";
 import { buildMySales, rowsOfYear, salesYears, summarizeYear } from "../../lib/mySales";
 import { queries } from "../../lib/queries";

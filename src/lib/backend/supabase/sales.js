@@ -3,8 +3,10 @@
 import { supabase } from "../../supabaseClient";
 import { HOLD_STATUSES, OFFER_STATUSES, validateHold, validateOffer } from "../../offers";
 import { validateContract } from "../../contracts";
-import { COMMISSION_CONCEPTS, validatePayment } from "../../commissions";
-import { isMissingTable } from "./shared.js";
+import { validatePayment } from "../../commissions";
+import { commissionFields, propertyStatusAfterHoldAdded, propertyStatusAfterHoldChange } from "../../backendRules";
+import { isMissingColumn, isMissingTable } from "./shared.js";
+import { saveVentaWithFallback } from "../../saleSource";
 
 export const salesMethods = {
   // Confidencial: restringida por RLS a los dos socios (ver schema.sql). Un
@@ -70,6 +72,16 @@ export const salesMethods = {
     return data || [];
   },
 
+  // 425: todas las ofertas abiertas (de cualquier propiedad), para saber cuáles están «en negociación». Sin la tabla, ninguna.
+  async getOpenOffers() {
+    const { data, error } = await supabase.from("property_offers").select("*").eq("status", "abierta").order("created_at", { ascending: false });
+    if (error) {
+      if (isMissingTable(error)) return [];
+      throw error;
+    }
+    return data || [];
+  },
+
   async addPropertyOffer(propertyId, fields) {
     const checked = validateOffer(fields);
     if (checked.error) throw new Error(`offer:${checked.error}`);
@@ -112,7 +124,8 @@ export const salesMethods = {
       throw error;
     }
     const { data: property } = await supabase.from("properties").select("status").eq("id", propertyId).maybeSingle();
-    if (property?.status === "disponible") await this.setPropertyStatus(propertyId, "apartada");
+    const heldStatus = propertyStatusAfterHoldAdded(property?.status);
+    if (heldStatus) await this.setPropertyStatus(propertyId, heldStatus);
     return data;
   },
 
@@ -124,7 +137,8 @@ export const salesMethods = {
     if (error) throw error;
     if (status === "cancelado") {
       const { data: property } = await supabase.from("properties").select("status").eq("id", data.property_id).maybeSingle();
-      if (property?.status === "apartada") await this.setPropertyStatus(data.property_id, "disponible");
+      const freed = propertyStatusAfterHoldChange(status, property?.status);
+      if (freed) await this.setPropertyStatus(data.property_id, freed);
     }
     return data;
   },
@@ -171,11 +185,11 @@ export const salesMethods = {
 
   // Registra (o actualiza el monto de) la comisión de ese concepto. Una ya pagada no se toca.
   async saveCommission(propertyId, { advisor_id, concept, amount }) {
-    if (!COMMISSION_CONCEPTS.includes(concept) || !advisor_id || !(Number(amount) >= 0)) throw new Error("commission:invalid");
+    const fields = commissionFields({ advisor_id, concept, amount });
     const { data: existing, error: readError } = await supabase.from("commissions").select("id,status").eq("property_id", propertyId).eq("concept", concept).maybeSingle();
     if (readError) throw readError;
     if (existing?.status === "pagada") throw new Error("commission:paid");
-    const row = { property_id: propertyId, advisor_id, concept, amount: Math.round(Number(amount)), updated_at: new Date().toISOString() };
+    const row = { property_id: propertyId, ...fields, updated_at: new Date().toISOString() };
     const { data, error } = existing
       ? await supabase.from("commissions").update(row).eq("id", existing.id).select().single()
       : await supabase.from("commissions").insert(row).select().single();
@@ -211,15 +225,18 @@ export const salesMethods = {
     return data || [];
   },
 
-  async saveVenta(propertyId, { advisor_id, fecha_venta }) {
+  // `source` y `final_price` (441, migración 0142) son opcionales: si no vienen, no se tocan (un valor ya guardado se conserva).
+  async saveVenta(propertyId, { advisor_id, fecha_venta, source, final_price }) {
     const { data: sessionData } = await supabase.auth.getSession();
     const row = {
       property_id: propertyId,
       advisor_id: advisor_id || null,
       fecha_venta,
       usuario_registro: sessionData?.session?.user?.email || null,
+      ...(source !== undefined ? { source } : {}),
+      ...(final_price !== undefined ? { final_price } : {}),
     };
-    const { data, error } = await supabase.from("ventas").upsert(row, { onConflict: "property_id" }).select().single();
+    const { data, error } = await saveVentaWithFallback(row, (r) => supabase.from("ventas").upsert(r, { onConflict: "property_id" }).select().single(), isMissingColumn);
     if (error) throw error;
     await this.setPropertyStatus(propertyId, "vendida");
     return data;

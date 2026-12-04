@@ -45,6 +45,17 @@ describe("recentEvents", () => {
   });
 });
 
+describe("recentEvents: «no avisar» la baja", () => {
+  it("una rebaja marcada «no avisar» no se anuncia; una baja posterior a esa sí", () => {
+    const base = { price: 900000, previous_price: 1000000, price_changed_at: hoursAgo(3), created_at: hoursAgo(500) };
+    expect(recentEvents([house({ ...base, price_alert_muted_price: 900000 })], NOW)).toEqual([]);
+    // Se silenció la baja a 900,000; una baja posterior (a 800,000) sí se avisa.
+    const later = { ...base, price: 800000, previous_price: 900000, price_alert_muted_price: 900000 };
+    expect(recentEvents([house(later)], NOW).map((e) => e.kind)).toEqual(["priceDrop"]);
+    expect(recentEvents([house({ ...base })], NOW).map((e) => e.kind)).toEqual(["priceDrop"]);
+  });
+});
+
 describe("planMatchPushes", () => {
   const nueva = house({ id: "nueva", created_at: hoursAgo(2) });
 

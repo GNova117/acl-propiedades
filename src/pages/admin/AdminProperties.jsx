@@ -1,13 +1,17 @@
 import ResponsiveImg from "../../components/ResponsiveImg";
-import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { staleListingDays } from "../../lib/photoFreshness";
+import { advisorNames, advisorSummary } from "../../lib/propertyAdvisorLine";
+import { lazy, Suspense, useMemo, useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { db } from "../../lib/dataStore";
-import { formatMXN, formatArea, propertyTypeLabel } from "../../lib/format";
+import { formatMXN, formatArea, propertyTypeLabel, daysSince } from "../../lib/format";
+import { inNegotiation, negotiationByProperty } from "../../lib/negotiation";
 import { downloadFichaTecnicaPdf } from "../../lib/propertyFichaPdf";
 import { exportToCsv } from "../../lib/csvExport";
-import { useAuth } from "../../context/AuthContext";
+import { useAuth } from "../../context/useAuth.js";
 import SocialPostModal from "../../components/SocialPostModal";
+import OwnerMessageModal from "../../components/OwnerMessageModal";
 import PropertyProspectsModal from "../../components/PropertyProspectsModal";
 import PropertyOffersModal from "../../components/PropertyOffersModal";
 import PropertyContractModal from "../../components/PropertyContractModal";
@@ -32,12 +36,14 @@ import { useQuery } from "../../lib/useQuery";
 import "./admin.css";
 import LoadingState from "../../components/LoadingState";
 import { confirmDialog, notify } from "../../lib/toast";
+import { normalizeOperation, operationLabel } from "../../lib/operationType";
 
 // updateProperty espera el registro casi completo (no hace un merge parcial
 // en el servidor) y, en particular, pisa fotos/videos/360° a [] si no se le
 // pasan explícitos — así que un cambio en lote de un solo campo (estatus,
 // activo) tiene que ir con todo lo demás de la propiedad, incluyendo los
 // tres arreglos de medios ya existentes, para no perderlos.
+const PropertyMap = lazy(() => import("../../components/PropertyMap"));
 const NONE = [];
 
 function mediaPreservingPatch(property, patch) {
@@ -85,6 +91,7 @@ export default function AdminProperties({
   const { hasSection, advisorId, readOnly } = useAuth();
   const [busyFichaId, setBusyFichaId] = useState(null);
   const [socialProperty, setSocialProperty] = useState(null);
+  const [ownerProperty, setOwnerProperty] = useState(null); // 460: mensaje para avisar al dueño del estatus
   const [matchProperty, setMatchProperty] = useState(null);
   const [offersProperty, setOffersProperty] = useState(null);
   const [contractProperty, setContractProperty] = useState(null);
@@ -103,13 +110,17 @@ export default function AdminProperties({
   const [search, setSearch] = useState("");
   const [zoneFilter, setZoneFilter] = useState("");
   const [operationFilter, setOperationFilter] = useState("");
-  const [statusFilter, setStatusFilter] = useState("");
+  const [urlParams] = useSearchParams();
+  // 425: Mi día enlaza aquí con ?estatus=negociacion (o cualquier estatus válido).
+  const [statusFilter, setStatusFilter] = useState(() => (["disponible", "apartada", "vendida", "rentada", "negociacion"].includes(urlParams.get("estatus")) ? urlParams.get("estatus") : ""));
   const [minPrice, setMinPrice] = useState("");
   const [maxPrice, setMaxPrice] = useState("");
   const [selected, setSelected] = useState(() => new Set());
   const [bulkBusy, setBulkBusy] = useState(false);
   const [bulkStatus, setBulkStatus] = useState("disponible");
   const [onlyIncomplete, setOnlyIncomplete] = useState(false);
+  const [showMap, setShowMap] = useState(false); // 427: inventario en el mapa
+  const [onlyMine, setOnlyMine] = useState(false); // 461: solo las propiedades asignadas a quien tiene la sesión
   const [priceMode, setPriceMode] = useState("percentDown");
   const [priceAmount, setPriceAmount] = useState("");
   const [bulkAdvisor, setBulkAdvisor] = useState("");
@@ -123,6 +134,7 @@ export default function AdminProperties({
   const advisorsQ = useQuery(queries.advisors);
   const prospectsQ = useQuery(queries.prospects, { enabled: hasSection("prospectos") });
   const contractsQ = useQuery(queries.propertyContracts);
+  const openOffersQ = useQuery(queries.openOffers); // 425
   // «Sin movimiento» solo se calcula con TODOS los datos (la oficina con esos apartados): un asesor solo ve lo suyo y
   // una propiedad parecería estancada sin estarlo.
   const canJudgeStalled = advisorId == null && hasSection("prospectos") && hasSection("agenda") && hasSection("visitas");
@@ -139,7 +151,10 @@ export default function AdminProperties({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [propertiesQ.data, fixedType]);
   // Tras cambiar una propiedad se vuelve a pedir la lista de propiedades.
-  const load = () => propertiesQ.reload().catch(() => {});
+  const load = () => {
+    openOffersQ.reload().catch(() => {});
+    return propertiesQ.reload().catch(() => {});
+  };
 
   // A qué prospectos abiertos les encaja cada propiedad disponible.
   const prospectsByProperty = useMemo(() => new Map(properties.map((p) => [p.id, matchingProspects(p, prospects)])), [properties, prospects]);
@@ -151,6 +166,7 @@ export default function AdminProperties({
   );
 
   // Qué tan completa está cada ficha y qué le falta (lib/propertyCompleteness.js).
+  const negotiation = useMemo(() => negotiationByProperty(openOffersQ.data ?? NONE), [openOffersQ.data]); // 425
   const contracts = useMemo(() => new Map((contractsQ.data ?? NONE).map((c) => [c.property_id, c])), [contractsQ.data]);
   const activityIndex = useMemo(
     () => (canJudgeStalled ? buildActivityIndex({ visits: visitsQ.data ?? NONE, citas: citasQ.data ?? NONE, prospects }) : null),
@@ -166,22 +182,42 @@ export default function AdminProperties({
     const term = search.trim().toLowerCase();
     const matching = properties.filter((p) => {
       if (onlyIncomplete && completeness.get(p.id)?.complete) return false;
+      if (onlyMine && advisorId && !(p.advisor_ids || []).includes(advisorId)) return false;
       if (stallDays && !stalled.get(p.id)?.stalled) return false;
       if (term && !p.title?.toLowerCase().includes(term) && !p.code?.toLowerCase().includes(term) && !p.address?.toLowerCase().includes(term)) return false;
       if (zoneFilter && p.zone !== zoneFilter) return false;
-      if (operationFilter && p.operation_type !== operationFilter) return false;
-      if (statusFilter && p.status !== statusFilter) return false;
+      if (operationFilter && normalizeOperation(p.operation_type) !== operationFilter) return false;
+      if (statusFilter === "negociacion" ? !inNegotiation(p, negotiation) : statusFilter && p.status !== statusFilter) return false;
       if (minPrice && Number(p.price) < Number(minPrice)) return false;
       if (maxPrice && Number(p.price) > Number(maxPrice)) return false;
       return true;
     });
     return sortRows(matching, sort, SORT_BY);
-  }, [properties, completeness, onlyIncomplete, stallDays, stalled, search, zoneFilter, operationFilter, statusFilter, minPrice, maxPrice, sort]);
+  }, [properties, completeness, onlyIncomplete, onlyMine, advisorId, stallDays, stalled, search, zoneFilter, operationFilter, statusFilter, negotiation, minPrice, maxPrice, sort]);
 
+  // 454: «eliminar» manda a la papelera (se puede restaurar); el borrado para siempre vive en la papelera.
   const handleDelete = async (id) => {
-    if (!await confirmDialog(t("common.confirmDelete"))) return;
-    await db.deleteProperty(id);
+    if (!await confirmDialog(t("propertyTrash.toTrashConfirm"))) return;
+    await db.trashProperty(id);
     load();
+  };
+
+  // 455 y 412: fijar entre las destacadas del inicio, archivar o sacar del archivo.
+  const handleFeature = async (property) => {
+    try {
+      await db.setPropertyFeatured(property.id, !property.featured_at);
+      load();
+    } catch (error) {
+      notify(error.message || t("common.saveError"));
+    }
+  };
+  const handleArchive = async (property) => {
+    try {
+      await (property.archived_at ? db.restoreProperty(property.id) : db.archiveProperty(property.id));
+      load();
+    } catch (error) {
+      notify(error.message || t("common.saveError"));
+    }
   };
 
   const toggleActive = async (property) => {
@@ -238,13 +274,18 @@ export default function AdminProperties({
 
   const handleBulkDelete = async () => {
     if (selected.size === 0) return;
-    if (!await confirmDialog(t("bulkActions.deleteConfirm", { count: selected.size }))) return;
-    runBulk((property) => db.deleteProperty(property.id));
+    if (!await confirmDialog(t("propertyTrash.bulkToTrashConfirm", { count: selected.size }))) return;
+    runBulk((property) => db.trashProperty(property.id));
   };
 
   const handleBulkActive = (active) => runBulk((property) => db.updateProperty(property.id, mediaPreservingPatch(property, { active })));
 
-  const handleBulkStatus = () => runBulk((property) => db.updateProperty(property.id, mediaPreservingPatch(property, { status: bulkStatus })));
+  const handleBulkStatus = async () => {
+    const becameSold = bulkStatus === "vendida" ? selectedProperties.filter((p) => p.status !== "vendida").length : 0;
+    await runBulk((property) => db.updateProperty(property.id, mediaPreservingPatch(property, { status: bulkStatus })));
+    // 459: en lote no se piden los datos uno por uno; se avisa que quedaron pendientes de registrar en Reportes.
+    if (becameSold > 0 && hasSection("reportes")) notify(t("saleData.bulkPending", { count: becameSold }));
+  };
 
   // Cambio de precio en lote: se calcula el nuevo precio de cada una, se muestra un ejemplo y se pide confirmar.
   // Las que no se pueden calcular (sin precio, o el cambio no lo mueve) se omiten y se avisa.
@@ -282,12 +323,12 @@ export default function AdminProperties({
     runBulk((property) => db.updateProperty(property.id, mediaPreservingPatch(property, { advisor_ids: bulkAdvisorIds(mode, property.advisor_ids, advisor.id) })), targets);
   };
 
-  const handleExport = () => {
-    exportToCsv(`${basePath.split("/").pop()}.csv`, visibleProperties, [
+  const handleExport = (ext = "csv") => {
+    exportToCsv(`${basePath.split("/").pop()}.${ext}`, visibleProperties, [
       { label: t("detail.code"), key: "code" },
       { label: "Título", key: "title" },
       { label: t("properties.type"), value: (p) => propertyTypeLabel(t, p.type) },
-      { label: t("properties.operationType"), value: (p) => t(`propertyOperation.${p.operation_type}`) },
+      { label: t("properties.operationType"), value: (p) => operationLabel(t, p.operation_type) },
       { label: t("common.status"), value: (p) => t(`propertyStatus.${p.status}`) },
       { label: t("properties.zone"), key: "zone" },
       { label: "Dirección", key: "address" },
@@ -323,6 +364,9 @@ export default function AdminProperties({
           <Link to={`${basePath}/nueva`} className="btn btn-primary" data-write-only>
             {t(newLabelKey)}
           </Link>
+          <Link to="/admin/propiedades/papelera" className="btn btn-outline">
+            {t("propertyTrash.button")}
+          </Link>
           <button type="button" className="btn btn-outline" data-write-only onClick={() => setBuildingSelection(true)}>
             {t("selection.list.new")}
           </button>
@@ -332,8 +376,14 @@ export default function AdminProperties({
             onToggle={(key) => changeColumns(toggleColumn(hiddenCols, key, HIDEABLE))}
             onReset={() => changeColumns(new Set())}
           />
-          <button type="button" className="btn btn-outline" onClick={handleExport} disabled={visibleProperties.length === 0}>
+          <button type="button" className="btn btn-outline" onClick={() => handleExport("csv")} disabled={visibleProperties.length === 0}>
             {t("common.exportCsv")}
+          </button>
+          <button type="button" className="btn btn-outline" onClick={() => handleExport("xlsx")} disabled={visibleProperties.length === 0}>
+            {t("common.exportXlsx")}
+          </button>
+          <button type="button" className="btn btn-outline" onClick={() => setShowMap((v) => !v)} aria-pressed={showMap} disabled={visibleProperties.length === 0}>
+            {showMap ? t("properties.hideMap") : t("properties.showMap")}
           </button>
         </div>
       </div>
@@ -355,7 +405,7 @@ export default function AdminProperties({
         }}
       />
       <AdminFilters
-        activeCount={[zoneFilter, operationFilter, statusFilter, minPrice, maxPrice, onlyIncomplete, stallDays].filter(Boolean).length}
+        activeCount={[zoneFilter, operationFilter, statusFilter, minPrice, maxPrice, onlyIncomplete, onlyMine, stallDays].filter(Boolean).length}
         search={
           <div className="form-field">
             <label htmlFor="ap-search">{t("common.search")}</label>
@@ -378,7 +428,7 @@ export default function AdminProperties({
           <label htmlFor="ap-operation">{t("properties.operationType")}</label>
           <select id="ap-operation" value={operationFilter} onChange={(e) => setOperationFilter(e.target.value)}>
             <option value="">{t("hero.allOperations")}</option>
-            <option value="compra">{t("propertyOperation.compra")}</option>
+            <option value="venta">{t("propertyOperation.venta")}</option>
             <option value="renta">{t("propertyOperation.renta")}</option>
           </select>
         </div>
@@ -389,6 +439,8 @@ export default function AdminProperties({
             <option value="disponible">{t("propertyStatus.disponible")}</option>
             <option value="apartada">{t("propertyStatus.apartada")}</option>
             <option value="vendida">{t("propertyStatus.vendida")}</option>
+            <option value="rentada">{t("propertyStatus.rentada")}</option>
+            <option value="negociacion">{t("negotiation.filter")}</option>
           </select>
         </div>
         <div className="form-field">
@@ -416,6 +468,12 @@ export default function AdminProperties({
           <input type="checkbox" checked={onlyIncomplete} onChange={(e) => setOnlyIncomplete(e.target.checked)} />
           {t("completeness.onlyIncomplete")}
         </label>
+        {advisorId && (
+          <label className="prospect-filters__check">
+            <input type="checkbox" checked={onlyMine} onChange={(e) => setOnlyMine(e.target.checked)} />
+            {t("properties.onlyMine")}
+          </label>
+        )}
       </AdminFilters>
 
       <BulkActionsBar count={readOnly ? 0 : selected.size} onClear={() => setSelected(new Set())} busy={bulkBusy}>
@@ -423,6 +481,7 @@ export default function AdminProperties({
           <option value="disponible">{t("propertyStatus.disponible")}</option>
           <option value="apartada">{t("propertyStatus.apartada")}</option>
           <option value="vendida">{t("propertyStatus.vendida")}</option>
+          <option value="rentada">{t("propertyStatus.rentada")}</option>
         </select>
         <button type="button" className="btn btn-outline btn-sm" onClick={handleBulkStatus} disabled={bulkBusy}>
           {t("bulkActions.applyStatus")}
@@ -479,6 +538,14 @@ export default function AdminProperties({
         </button>
       </BulkActionsBar>
 
+      {showMap && (
+        <div className="card" style={{ padding: "0.75rem", marginBottom: "1rem" }}>
+          <Suspense fallback={<LoadingState variant="block" height={420} />}>
+            <PropertyMap properties={visibleProperties} height={420} />
+          </Suspense>
+        </div>
+      )}
+
       {/* En el teléfono cada fila es una tarjeta (ver admin-table--cards en admin.css). */}
       <div className="card admin-table-wrapper admin-table-wrapper--cards">
         <table className="admin-table admin-table--cards admin-table--properties">
@@ -487,7 +554,7 @@ export default function AdminProperties({
               <th className="cell-select" data-label={t("bulkActions.selectAll")} data-write-only>
                 <input type="checkbox" checked={allVisibleSelected} onChange={toggleAll} aria-label={t("bulkActions.selectAll")} />
               </th>
-              <th></th>
+              <th><span className="visually-hidden-cell">{t("common.photo")}</span></th>
               <SortableTh column="code" sort={sort} onSort={(c) => setSort((s) => nextSort(s, c))} colProps={col("code")}>
                 {t("detail.code")}
               </SortableTh>
@@ -539,6 +606,23 @@ export default function AdminProperties({
                     <td className="cell-code" {...col("code")}>{property.code || "—"}</td>
                     <td className="cell-title">
                       {property.title}
+                      {property.featured_at && <span className="badge badge-available property-featured-badge">{t("propertyTrash.pinned")}</span>}
+                      {property.archived_at && <span className="badge badge-sold property-archived-badge">{t("propertyTrash.archived")}</span>}
+                      {inNegotiation(property, negotiation) && (() => {
+                        const n = negotiation.get(property.id);
+                        return (
+                          <span className={`badge ${n.stale ? "badge-sold" : "badge-reserved"} property-negotiation-badge`} data-testid="negotiation-badge" title={n.best ? t("negotiation.best", { amount: formatMXN(n.best.amount), who: n.best.buyer_name }) : undefined}>
+                            {t("negotiation.badge", { count: n.count })}{n.stale ? ` · ${t("negotiation.stale", { count: n.daysIdle })}` : ""}
+                          </span>
+                        );
+                      })()}
+                      {(property.advisor_ids || []).length === 0 && <span className="badge badge-reserved property-no-advisor">{t("properties.noAdvisor")}</span>}
+                      {(() => {
+                        const who = advisorSummary(advisorNames(property.advisor_ids, advisors), (n) => t("properties.andMoreAdvisors", { count: n }));
+                        const days = daysSince(property.created_at);
+                        const line = [who, days != null ? t("detail.publishedAgo", { count: days }) : ""].filter(Boolean).join(" · ");
+                        return line ? <div className="form-hint property-meta-line">{line}</div> : null;
+                      })()}
                       {(() => {
                         const c = completeness.get(property.id);
                         if (!c) return null;
@@ -557,9 +641,11 @@ export default function AdminProperties({
                         const contract = contracts.get(property.id);
                         const idle = stalled.get(property.id);
                         const cs = contract ? contractState(contract) : null;
-                        if (!(cs && cs.state !== "vigente") && !idle?.stalled) return null;
+                        const stalePhotos = staleListingDays(property);
+                        if (!(cs && cs.state !== "vigente") && !idle?.stalled && stalePhotos == null) return null;
                         return (
                           <div className="property-flags">
+                            {stalePhotos != null && <span className="prospect-chip prospect-chip--today" title={t("photoFreshness.hint")}>{t("photoFreshness.chip", { count: Math.floor(stalePhotos / 30) })}</span>}
                             {cs && cs.state !== "vigente" && (
                               <span className={`prospect-chip prospect-chip--${cs.state === "vencido" ? "overdue" : "today"}`}>
                                 {t("contract.chip", { kind: t(`contract.kinds.${contract.kind}`), state: t(`contract.states.${cs.state}`, { count: Math.abs(cs.daysLeft) }) })}
@@ -580,7 +666,8 @@ export default function AdminProperties({
                       {readOnly ? (
                         <span className={`badge ${property.active ? "badge-available" : "badge-sold"}`}>{property.active ? t("common.active") : t("common.inactive")}</span>
                       ) : (
-                        <button type="button" className={`badge ${property.active ? "badge-available" : "badge-sold"}`} onClick={() => toggleActive(property)}>
+                        <button type="button" role="switch" aria-checked={Boolean(property.active)} className={`badge badge--switch ${property.active ? "badge-available" : "badge-sold"}`} title={t("common.toggleActiveHint")} onClick={() => toggleActive(property)}>
+                          <span className="badge--switch__track" aria-hidden="true" />
                           {property.active ? t("common.active") : t("common.inactive")}
                         </button>
                       )}
@@ -610,6 +697,9 @@ export default function AdminProperties({
                         </button>
                         <button type="button" className="btn btn-outline btn-sm" onClick={() => setQrProperty(property)}>
                           {t("propertyQr.button")}
+                        </button>
+                        <button type="button" className="btn btn-outline btn-sm" data-write-only onClick={() => setOwnerProperty(property)}>
+                          {t("ownerMessage.action")}
                         </button>
                         <button type="button" className="btn btn-outline btn-sm" data-write-only onClick={() => setSocialProperty(property)}>
                           {t("socialPost.button")}
@@ -655,8 +745,16 @@ export default function AdminProperties({
                             {t("salesReports.registerSale")}
                           </Link>
                         )}
+                        {property.status === "disponible" && property.active && (
+                          <button type="button" className="btn btn-outline btn-sm" onClick={() => handleFeature(property)}>
+                            {property.featured_at ? t("propertyTrash.unpin") : t("propertyTrash.pin")}
+                          </button>
+                        )}
+                        <button type="button" className="btn btn-outline btn-sm" onClick={() => handleArchive(property)}>
+                          {property.archived_at ? t("propertyTrash.restore") : t("propertyTrash.archive")}
+                        </button>
                         <button type="button" className="btn btn-danger btn-sm" onClick={() => handleDelete(property.id)}>
-                          {t("common.delete")}
+                          {t("propertyTrash.toTrash")}
                         </button>
                       </RowMore>
                     </td>
@@ -669,6 +767,7 @@ export default function AdminProperties({
       </div>
 
       {socialProperty && <SocialPostModal property={socialProperty} onClose={() => setSocialProperty(null)} />}
+      {ownerProperty && <OwnerMessageModal property={ownerProperty} onClose={() => setOwnerProperty(null)} />}
       {qrProperty && <PropertyQrModal property={qrProperty} onClose={() => setQrProperty(null)} />}
       {buildingSelection && <SelectionBuilder onClose={() => setBuildingSelection(false)} />}
       {sendProperty && (

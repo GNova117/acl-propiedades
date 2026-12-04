@@ -149,12 +149,19 @@ function readOverride() {
   }
 }
 
-export function getActiveSeason(date = new Date()) {
+// `setting`: lo que se eligió en el panel (Ajustes del sitio, 453): "auto" (por la fecha), "off" (apagadas) o el id de una
+// temporada para dejarla puesta. La URL (?temporada=) manda sobre el panel: es la vista previa de quien administra.
+export function getActiveSeason(date = new Date(), setting = "auto") {
   const override = readOverride();
   if (override === OVERRIDE_OFF) return null;
   if (override) {
     const forced = SEASONS.find((s) => s.id === override);
     if (forced) return forced;
+  }
+  if (setting === "off") return null;
+  if (setting && setting !== "auto") {
+    const pinned = SEASONS.find((s) => s.id === setting);
+    if (pinned) return pinned;
   }
   return SEASONS.find((s) => isSeasonActive(s, date)) || null;
 }

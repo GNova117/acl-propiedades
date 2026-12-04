@@ -1,11 +1,20 @@
 // Backend con Supabase: métodos de «properties» (13). Se juntan en supabaseBackend.js; `this` es el objeto completo, así que
 // un método puede llamar a los de otros módulos como siempre.
+import { propertyMediaPaths } from "../../propertyMediaCleanup.js";
 import { FEATURED_POOL, VIDEO_POOL, buildHomeData } from "../../homeData";
 import { supabase } from "../../supabaseClient";
-import { numOrNull } from "../../format";
+import { propertyFields } from "../../backendRules";
+import { normalizeOperation } from "../../operationType";
 import { getOrCreateVisitorId } from "../../visitorId";
 import { isValidBounds, supabaseSearchFilters } from "../../propertySearch";
-import { discardUploads, collectMedia, mapPropertyRow, PROPERTY_SELECT, PROPERTY_SORTERS } from "./shared.js";
+import { saveWithExtrasFallback } from "../../propertyExtras";
+import { countByZone } from "../../zoneCounts";
+import { PRICE_DROP_DAYS } from "../../propertyBadges";
+import { archivePatch, restorePatch, trashPatch } from "../../propertyTrash";
+import { discardUploads, collectMedia, isMissingColumn, isMissingTable, mapPropertyRow, propertySelect, hasStaffSession, PROPERTY_SELECT_STAFF, PROPERTY_SELECT_PUBLIC, PROPERTY_SORTERS } from "./shared.js";
+import { normalizePropertyCode } from "../../propertyUrl.js";
+
+const withExtrasFallback = (payload, run) => saveWithExtrasFallback(payload, run, isMissingColumn);
 
 export const propertiesMethods = {
   // `page`/`pageSize` son opcionales: sin ellos se comporta exactamente
@@ -18,39 +27,63 @@ export const propertiesMethods = {
   // (vía el header Content-Range), sin una segunda ida y vuelta.
   async getProperties(filters = {}) {
     const paginated = filters.pageSize != null;
-    let query = supabase.from("properties").select(PROPERTY_SELECT, paginated ? { count: "exact" } : undefined);
-    if (filters.activeOnly) query = query.eq("active", true);
-    if (filters.type) query = query.eq("type", filters.type);
-    else if (filters.types) query = query.in("type", filters.types);
-    if (filters.operation_type) query = query.eq("operation_type", filters.operation_type);
-    if (filters.tipo_nave) query = query.eq("tipo_nave", filters.tipo_nave);
-    if (filters.zone) query = query.eq("zone", filters.zone);
-    if (filters.minPrice != null) query = query.gte("price", filters.minPrice);
-    if (filters.maxPrice != null) query = query.lte("price", filters.maxPrice);
-    if (filters.minArea != null) query = query.gte("area_m2", filters.minArea);
-    if (filters.maxArea != null) query = query.lte("area_m2", filters.maxArea);
-    if (filters.minBedrooms != null) query = query.gte("bedrooms", filters.minBedrooms);
-    if (filters.minBathrooms != null) query = query.gte("bathrooms", filters.minBathrooms);
-    if (filters.minParking != null) query = query.gte("parking", filters.minParking);
-    if (filters.amenities?.length) query = query.contains("amenities", filters.amenities);
-    // Búsqueda de texto: un `or` por palabra (se combinan con Y). Ver propertySearch.js.
-    for (const clause of supabaseSearchFilters(filters.q)) query = query.or(clause);
-    // "Buscar en esta zona" del mapa.
-    if (isValidBounds(filters.bounds)) {
-      query = query
-        .gte("lat", filters.bounds.south)
-        .lte("lat", filters.bounds.north)
-        .gte("lng", filters.bounds.west)
-        .lte("lng", filters.bounds.east);
-    }
-    for (const [column, ascending] of PROPERTY_SORTERS[filters.sortBy] || PROPERTY_SORTERS.newest) {
-      query = query.order(column, { ascending });
-    }
-    if (paginated) {
-      const from = (filters.page || 0) * filters.pageSize;
-      query = query.range(from, from + filters.pageSize - 1);
-    }
-    const { data, error, count } = await query;
+    const select = await propertySelect();
+    // 454: lo que está en la papelera solo sale al pedirlo (`trashed`); las pantallas del panel (sin `activeOnly`) no lo ven. Si la base
+    // aún no tiene la columna `deleted_at` (SQL sin correr), se reintenta sin ese filtro.
+    const build = (withTrashFilter) => {
+      let query = supabase.from("properties").select(select, paginated ? { count: "exact" } : undefined);
+      if (filters.trashed) query = query.not("deleted_at", "is", null);
+      else if (withTrashFilter && !filters.activeOnly) query = query.is("deleted_at", null);
+      if (filters.activeOnly) query = query.eq("active", true);
+      if (filters.type) query = query.eq("type", filters.type);
+      else if (filters.types) query = query.in("type", filters.types);
+      if (filters.operation_type) query = query.eq("operation_type", normalizeOperation(filters.operation_type));
+      if (filters.statuses?.length) query = query.in("status", filters.statuses);
+      if (filters.tipo_nave) query = query.eq("tipo_nave", filters.tipo_nave);
+      if (filters.zone) {
+        // Colonia exacta (páginas de aterrizaje) o parte del nombre, sin importar mayúsculas (lo que se escribe en el filtro).
+        if (filters.zoneExact) query = query.eq("zone", filters.zone);
+        else query = query.ilike("zone", `%${String(filters.zone).replace(/[\\%_]/g, (c) => `\\${c}`)}%`);
+      }
+      if (filters.minPrice != null) query = query.gte("price", filters.minPrice);
+      if (filters.maxPrice != null) query = query.lte("price", filters.maxPrice);
+      if (filters.minArea != null) query = query.gte("area_m2", filters.minArea);
+      if (filters.maxArea != null) query = query.lte("area_m2", filters.maxArea);
+      if (filters.minBedrooms != null) query = query.gte("bedrooms", filters.minBedrooms);
+      if (filters.minBathrooms != null) query = query.gte("bathrooms", filters.minBathrooms);
+      if (filters.minParking != null) query = query.gte("parking", filters.minParking);
+      if (filters.amenities?.length) query = query.contains("amenities", filters.amenities);
+      if (filters.gated) query = query.eq("gated_community", true);
+      // 340: «rebajadas» = bajaron de precio en los últimos PRICE_DROP_DAYS días (previous_price solo se guarda al bajar).
+      if (filters.dropped) query = query.not("previous_price", "is", null).gte("price_changed_at", new Date(Date.now() - PRICE_DROP_DAYS * 86400000).toISOString());
+      if (filters.credit) query = query.contains("credit_types", [filters.credit]);
+      // 338: filtros de renta (mismas reglas que matchesFilters en el modo demo).
+      if (filters.furnished) query = query.eq("furnished", true);
+      if (filters.petsAllowed) query = query.eq("pets_allowed", true);
+      if (filters.maxDeposit != null) query = query.lte("rent_deposit", filters.maxDeposit);
+      if (filters.maxLeaseMonths != null) query = query.lte("min_lease_months", filters.maxLeaseMonths);
+      if (/^\d{4}-\d{2}-\d{2}$/.test(filters.availableBy || "")) query = query.or(`available_from.is.null,available_from.lte.${filters.availableBy}`);
+      // Búsqueda de texto: un `or` por palabra (se combinan con Y). Ver propertySearch.js.
+      for (const clause of supabaseSearchFilters(filters.q)) query = query.or(clause);
+      // "Buscar en esta zona" del mapa.
+      if (isValidBounds(filters.bounds)) {
+        query = query
+          .gte("lat", filters.bounds.south)
+          .lte("lat", filters.bounds.north)
+          .gte("lng", filters.bounds.west)
+          .lte("lng", filters.bounds.east);
+      }
+      for (const [column, ascending] of PROPERTY_SORTERS[filters.sortBy] || PROPERTY_SORTERS.newest) {
+        query = query.order(column, { ascending });
+      }
+      if (paginated) {
+        const from = (filters.page || 0) * filters.pageSize;
+        query = query.range(from, from + filters.pageSize - 1);
+      }
+      return query;
+    };
+    let { data, error, count } = await build(true);
+    if (error && isMissingColumn(error) && !filters.trashed) ({ data, error, count } = await build(false));
     if (error) throw error;
     const mapped = (data || []).map(mapPropertyRow);
     return paginated ? { data: mapped, total: count ?? mapped.length } : mapped;
@@ -64,6 +97,14 @@ export const propertiesMethods = {
     return buildHomeData(await this.getProperties({ activeOnly: true })).counts;
   },
 
+  // 401: cuántas propiedades ofrecidas hay por zona, { zona: n }. Un conteo en el servidor (public_zone_counts); si esa función aún
+  // no existe (no se ha corrido el SQL), se cuenta con las filas mínimas del resumen de mercado.
+  async getZoneCounts() {
+    const { data, error } = await supabase.rpc("public_zone_counts");
+    if (!error && data && typeof data === "object") return data;
+    return countByZone(await this.getMarketRows());
+  },
+
   // Lo del inicio sin bajar el catálogo: conteos por tipo, cuántas están disponibles y solo los candidatos a «destacadas» y
   // «recorridos en video» (ver lib/homeData.js, que garantiza la misma selección que con todo el catálogo).
   async getHomeData() {
@@ -72,16 +113,20 @@ export const propertiesMethods = {
       return buildHomeData(await this.getProperties({ activeOnly: true })); // respaldo: aún sin el SQL
     }
     const since = new Date(Date.now() - 30 * 86400000).toISOString();
-    const base = () => supabase.from("properties").select(PROPERTY_SELECT).eq("active", true).eq("status", "disponible");
-    const [available, newest, dropped, videos] = await Promise.all([
+    const select = await propertySelect();
+    const base = () => supabase.from("properties").select(select).eq("active", true).eq("status", "disponible");
+    const [available, newest, dropped, videos, pinned] = await Promise.all([
       supabase.from("properties").select("id", { count: "exact", head: true }).eq("active", true).eq("status", "disponible"),
       base().not("main_image", "is", null).order("created_at", { ascending: false }).limit(FEATURED_POOL),
       base().not("main_image", "is", null).not("previous_price", "is", null).gte("price_changed_at", since).order("created_at", { ascending: false }).limit(FEATURED_POOL),
       base().neq("videos", "{}").order("created_at", { ascending: false }).limit(VIDEO_POOL),
+      // 455: las fijadas a mano (si la base aún no tiene `featured_at`, esta consulta falla y simplemente no hay fijadas).
+      base().not("main_image", "is", null).not("featured_at", "is", null).order("featured_at", { ascending: false }).limit(FEATURED_POOL),
     ]);
     const failed = [available, newest, dropped, videos].find((r) => r.error);
     if (failed) throw failed.error;
-    const pool = new Map([...(dropped.data || []), ...(newest.data || [])].map((row) => [row.id, mapPropertyRow(row)]));
+    if (pinned.error && !isMissingColumn(pinned.error)) throw pinned.error;
+    const pool = new Map([...(pinned.data || []), ...(dropped.data || []), ...(newest.data || [])].map((row) => [row.id, mapPropertyRow(row)]));
     return {
       counts: counts.data,
       availableCount: available.count || 0,
@@ -90,24 +135,57 @@ export const propertiesMethods = {
     };
   },
 
+  // 221: lo mínimo para el resumen de mercado de una ciudad o colonia (zona, tipo, precio, superficie, operación y estatus) de las
+  // propiedades activas: sin fotos, videos ni descripciones. La página ya pedía el catálogo completo dos veces (resumen + listado).
+  async getMarketRows() {
+    return fetchAll(() =>
+      supabase.from("properties").select("id, zone, type, status, active, operation_type, price, area_m2").eq("active", true).order("id"),
+    );
+  },
+
+  // Referencias mínimas de TODAS las propiedades (para pantallas que solo muestran código, título, precio y asesores, como Mensajes):
+  // evita bajar fotos, videos y descripciones de todo el catálogo.
+  async getPropertyRefs() {
+    const rows = await fetchAll(() =>
+      supabase.from("properties").select("id, code, title, price, property_advisors(advisor_id, advisors(id, name))").order("created_at", { ascending: false }).order("id"),
+    );
+    return rows.map((row) => ({
+      id: row.id,
+      code: row.code,
+      title: row.title,
+      price: row.price,
+      advisors: (row.property_advisors || []).map((pa) => pa.advisors).filter(Boolean),
+    }));
+  },
+
   // Solo propiedades publicadas (activas), por sus ids: el sitio público las pide así (p. ej. las vendidas del bloque de confianza).
   async getPropertiesByIds(ids) {
     const list = (ids || []).filter(Boolean);
     if (list.length === 0) return [];
-    const { data, error } = await supabase.from("properties").select(PROPERTY_SELECT).eq("active", true).in("id", list);
+    const { data, error } = await supabase.from("properties").select(await propertySelect()).eq("active", true).in("id", list);
     if (error) throw error;
     return (data || []).map(mapPropertyRow);
   },
 
   async getPropertyById(id) {
-    const { data, error } = await supabase.from("properties").select(PROPERTY_SELECT).eq("id", id).maybeSingle();
+    const staff = await hasStaffSession();
+    const { data, error } = await supabase.from("properties").select(staff ? PROPERTY_SELECT_STAFF : PROPERTY_SELECT_PUBLIC).eq("id", id).maybeSingle();
     if (error) throw error;
-    return data ? mapPropertyRow(data) : null;
+    if (!data) return null;
+    const property = mapPropertyRow(data);
+    // Con la ubicación aproximada, `lat`/`lng` de la fila son el punto difuminado. El personal con Propiedades recibe las exactas
+    // (la tabla las protege con RLS: para los demás la consulta vuelve vacía y se queda el punto difuminado), para que el formulario
+    // las muestre y vuelva a guardar las exactas, no las difuminadas.
+    if (staff && property.location_approximate) {
+      const { data: exact } = await supabase.from("property_exact_location").select("lat, lng").eq("property_id", id).maybeSingle();
+      if (exact) return { ...property, lat: exact.lat, lng: exact.lng };
+    }
+    return property;
   },
 
   async getPropertyByCode(code) {
-    const normalized = code.trim().toUpperCase();
-    const { data, error } = await supabase.from("properties").select(PROPERTY_SELECT).eq("code", normalized).maybeSingle();
+    const normalized = normalizePropertyCode(code);
+    const { data, error } = await supabase.from("properties").select(await propertySelect()).eq("code", normalized).maybeSingle();
     if (error) throw error;
     return data ? mapPropertyRow(data) : null;
   },
@@ -138,47 +216,8 @@ export const propertiesMethods = {
   async addProperty(data) {
     const uploaded = [];
     const { images, videos, tour_360_images } = await collectMedia(data, uploaded);
-    const payload = {
-      title: data.title,
-      type: data.type,
-      description: data.description,
-      price: Number(data.price),
-      area_m2: Number(data.area_m2),
-      bedrooms: data.bedrooms === "" ? null : Number(data.bedrooms),
-      bathrooms: data.bathrooms === "" ? null : Number(data.bathrooms),
-      parking: data.parking === "" ? null : Number(data.parking),
-      zone: data.zone,
-      address: data.address,
-      lat: Number(data.lat),
-      lng: Number(data.lng),
-      status: data.status || "disponible",
-      operation_type: data.operation_type || "compra",
-      active: data.active !== false,
-      images,
-      main_image: images[data.mainImageIndex ?? 0] || images[0] || "",
-      videos,
-      tour_360_images,
-      colindancias: data.colindancias || null,
-      servicios: data.servicios || null,
-      acabados: data.acabados || null,
-      sistema_constructivo: data.sistema_constructivo || null,
-      techumbre: data.techumbre || null,
-      condicion_propiedad: data.condicion_propiedad || null,
-      estatus_construccion: data.estatus_construccion || null,
-      altura_libre: numOrNull(data.altura_libre),
-      anio_construccion: numOrNull(data.anio_construccion),
-      area_minima_divisible: numOrNull(data.area_minima_divisible),
-      area_oficina: numOrNull(data.area_oficina),
-      luz_natural_pct: numOrNull(data.luz_natural_pct),
-      sistema_contra_incendios: data.sistema_contra_incendios || null,
-      tipo_seguridad: data.tipo_seguridad || null,
-      andenes_carga: numOrNull(data.andenes_carga),
-      rampas_vehiculares: numOrNull(data.rampas_vehiculares),
-      mantenimiento_pct: numOrNull(data.mantenimiento_pct),
-      tipo_nave: data.tipo_nave || null,
-      amenities: data.amenities || [],
-    };
-    const { data: inserted, error } = await supabase.from("properties").insert(payload).select().single();
+    const payload = propertyFields(data, { images, videos, tour_360_images }, { isNew: true });
+    const { data: inserted, error } = await withExtrasFallback(payload, (row) => supabase.from("properties").insert(row).select().single());
     if (error) {
       await discardUploads(uploaded);
       throw error;
@@ -201,48 +240,8 @@ export const propertiesMethods = {
   async updateProperty(id, data) {
     const uploaded = [];
     const { images, videos, tour_360_images } = await collectMedia(data, uploaded);
-    const payload = {
-      title: data.title,
-      type: data.type,
-      description: data.description,
-      price: Number(data.price),
-      area_m2: Number(data.area_m2),
-      bedrooms: data.bedrooms === "" ? null : Number(data.bedrooms),
-      bathrooms: data.bathrooms === "" ? null : Number(data.bathrooms),
-      parking: data.parking === "" ? null : Number(data.parking),
-      zone: data.zone,
-      address: data.address,
-      lat: Number(data.lat),
-      lng: Number(data.lng),
-      status: data.status,
-      operation_type: data.operation_type || "compra",
-      active: data.active,
-      images,
-      main_image: images[data.mainImageIndex ?? 0] || images[0] || "",
-      videos,
-      tour_360_images,
-      colindancias: data.colindancias || null,
-      servicios: data.servicios || null,
-      acabados: data.acabados || null,
-      sistema_constructivo: data.sistema_constructivo || null,
-      techumbre: data.techumbre || null,
-      condicion_propiedad: data.condicion_propiedad || null,
-      estatus_construccion: data.estatus_construccion || null,
-      altura_libre: numOrNull(data.altura_libre),
-      anio_construccion: numOrNull(data.anio_construccion),
-      area_minima_divisible: numOrNull(data.area_minima_divisible),
-      area_oficina: numOrNull(data.area_oficina),
-      luz_natural_pct: numOrNull(data.luz_natural_pct),
-      sistema_contra_incendios: data.sistema_contra_incendios || null,
-      tipo_seguridad: data.tipo_seguridad || null,
-      andenes_carga: numOrNull(data.andenes_carga),
-      rampas_vehiculares: numOrNull(data.rampas_vehiculares),
-      mantenimiento_pct: numOrNull(data.mantenimiento_pct),
-      tipo_nave: data.tipo_nave || null,
-      amenities: data.amenities || [],
-      updated_at: new Date().toISOString(),
-    };
-    const { data: updated, error } = await supabase.from("properties").update(payload).eq("id", id).select().single();
+    const payload = { ...propertyFields(data, { images, videos, tour_360_images }), updated_at: new Date().toISOString() };
+    const { data: updated, error } = await withExtrasFallback(payload, (row) => supabase.from("properties").update(row).eq("id", id).select().single());
     if (error) {
       await discardUploads(uploaded);
       throw error;
@@ -287,9 +286,90 @@ export const propertiesMethods = {
     // 0 filas; si la tabla aún no existe, `data` llega vacío): nada de eso
     // debe impedir borrar la propiedad.
     const { data: logFiles } = await supabase.from("property_log").select("file_path").eq("property_id", id).not("file_path", "is", null);
+    // 501: las fotos, videos, 360° y plano de la propiedad también se limpian (se leen antes de borrar la fila).
+    const { data: media } = await supabase.from("properties").select("images, videos, tour_360_images, floor_plan_url").eq("id", id).maybeSingle();
     const { error } = await supabase.from("properties").delete().eq("id", id);
     if (error) throw error;
     if (logFiles?.length) await supabase.storage.from("property-log-files").remove(logFiles.map((f) => f.file_path));
+    for (const [bucket, paths] of Object.entries(propertyMediaPaths(media))) {
+      const { error: removeError } = await supabase.storage.from(bucket).remove(paths);
+      if (removeError) console.error("deleteProperty: no se pudieron borrar archivos de", bucket, removeError);
+    }
+  },
+
+  // ── 454 papelera · 412 archivo · 455 destacar a mano (migración 0134) ──
+  // Mandar a la papelera, archivar o restaurar no borra nada: la propiedad queda inactiva (el público no la ve) con su marca.
+  async trashProperty(id) {
+    return this._patchProperty(id, trashPatch());
+  },
+  async restoreProperty(id) {
+    return this._patchProperty(id, restorePatch());
+  },
+  async archiveProperty(id) {
+    return this._patchProperty(id, archivePatch());
+  },
+  // Fijar (o quitar) la propiedad entre las destacadas del inicio. Las fijadas salen primero, la más reciente arriba.
+  async setPropertyFeatured(id, featured) {
+    return this._patchProperty(id, { featured_at: featured ? new Date().toISOString() : null });
+  },
+  // «No avisar» esta baja de precio a quienes pidieron alerta: solo se les avisará si el precio baja más (migración 0144).
+  // Sin el SQL el error se muestra: la baja ya está guardada, solo no se pudo silenciar.
+  async mutePriceAlerts(id, price) {
+    return this._patchProperty(id, { price_alert_muted_price: Number(price) });
+  },
+  async _patchProperty(id, patch) {
+    const { data, error } = await supabase.from("properties").update(patch).eq("id", id).select().single();
+    if (error) throw error;
+    return data;
+  },
+
+  // 426: el cliente vendedor ligado a la propiedad (o null). Tabla aparte solo para el personal.
+  async getPropertyOwner(propertyId) {
+    const { data, error } = await supabase.from("property_owners").select("client_id, clients(id, name, phone, email)").eq("property_id", propertyId).maybeSingle();
+    if (error) {
+      if (isMissingTable(error)) return null; // aún sin el SQL
+      throw error;
+    }
+    return data?.clients || null;
+  },
+  async setPropertyOwner(propertyId, clientId) {
+    if (!clientId) {
+      const { error } = await supabase.from("property_owners").delete().eq("property_id", propertyId);
+      if (error && !isMissingTable(error)) throw error;
+      return null;
+    }
+    const { error } = await supabase.from("property_owners").upsert({ property_id: propertyId, client_id: clientId, updated_at: new Date().toISOString() }, { onConflict: "property_id" });
+    if (error) throw error;
+    return clientId;
+  },
+
+  // 412: regla de archivo automático de vendidas (una fila; apagada por omisión) y cuántas archivaría hoy.
+  async getArchiveRule() {
+    const { data, error } = await supabase.from("property_archive_rule").select("enabled, days").eq("id", true).maybeSingle();
+    if (error) {
+      if (isMissingTable(error)) return null;
+      throw error;
+    }
+    return data || null;
+  },
+  async saveArchiveRule({ enabled, days }) {
+    const { error } = await supabase
+      .from("property_archive_rule")
+      .update({ enabled: Boolean(enabled), days: Number(days), updated_at: new Date().toISOString() })
+      .eq("id", true);
+    if (error) throw error;
+  },
+  // La corrida diaria la hace la base (pg_cron `archivar-vendidas`): aquí no hay nada que hacer.
+  async archiveDueProperties() {
+    return 0;
+  },
+  async countSoldToArchive(days) {
+    const { data, error } = await supabase.rpc("ventas_por_archivar", { p_days: Number(days) });
+    if (error) {
+      if (isMissingTable(error) || error.code === "42883" || error.code === "PGRST202") return null;
+      throw error;
+    }
+    return (data || []).length;
   },
 
   async getPropertyChanges(propertyId) {

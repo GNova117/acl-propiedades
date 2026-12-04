@@ -125,7 +125,9 @@ test.describe("Ausencias en la oficina", () => {
     await poner(page, "acl_local_visit_schedules", { "advisor-1": { settings: { enabled: false, slot_minutes: 60, min_notice_hours: 2, horizon_days: 14 }, weekly: [], timeOff: [{ id: "off-1", fecha_inicio: dia(0), fecha_fin: dia(2), motivo: null }] } });
     await go("/admin/mensajes");
 
-    await press(page.locator("tr", { hasText: "Cliente Mensaje QA" }).getByRole("button", { name: /prospecto/i }).first());
+    const fila = page.locator("tr", { hasText: "Cliente Mensaje QA" });
+    await press(fila.getByText("Más", { exact: true }).first()); // «Pasar a prospecto» vive tras «Más»
+    await press(fila.getByRole("button", { name: /prospecto/i }).first());
     await expect.poll(async () => (await leer(page, "acl_local_prospectos")) ?.length ?? 0).toBe(1);
     const [creado] = await leer(page, "acl_local_prospectos");
     expect(creado).toMatchObject({ name: "Cliente Mensaje QA", advisor_id: "advisor-2", message_id: "msg-1" });

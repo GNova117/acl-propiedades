@@ -1,8 +1,8 @@
-// Se ejecuta cada hora (pg_cron, ver la migración 0121) y
+// Se ejecuta cada hora (pg_cron, ver la migración 0159) y
 // avisa por push a cada asesor cuando entró una propiedad nueva —o bajó de precio— que le encaja a alguno de sus prospectos
 // abiertos (los criterios de «qué busca» del prospecto). Lo que no tiene asesor va a la oficina. Solo de 8 am a 8 pm hora de México.
 //
-// Valida con su propio x-cron-secret (se despliega con la verificación de JWT desactivada, igual que las demás funciones de cron) y
+// Valida con su propio x-cron-secret por función (se despliega con la verificación de JWT desactivada, igual que las demás funciones de cron) y
 // corre con la service role key porque lee prospectos y propiedades de todos. Para mandar el push llama a `enviar-push`, que ya
 // sabe llegar a los dispositivos de un asesor (`advisorId`) o de la oficina (`section` + `office`).
 //
@@ -12,14 +12,17 @@
 // para reintentar en la siguiente hora. Si la función se cae a medio camino, el peor caso es un aviso que no salió, nunca uno repetido.
 
 import { EVENT_WINDOW_HOURS, OPEN_STAGES, eventKey, isQuietHour, planMatchPushes } from "../_shared/prospectMatchPush.js";
+import { deriveCronSecret, isCronAuthorized } from "../_shared/cronAuth.js";
 
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
 
 async function handler(req: Request): Promise<Response> {
-  const cronSecret = Deno.env.get("CRON_SECRET");
-  if (!cronSecret || req.headers.get("x-cron-secret") !== cronSecret) {
+  // Un secreto por función (ver _shared/cronAuth.js): este es el de `prospecto-coincidencias`; para llamar a `enviar-push` se deriva el suyo.
+  if (!(await isCronAuthorized(req, "prospecto-coincidencias"))) {
     return new Response("unauthorized", { status: 401 });
   }
+  const cronSecret = Deno.env.get("CRON_SECRET")!;
+  const pushSecret = await deriveCronSecret(cronSecret, "enviar-push");
   if (isQuietHour()) return json({ skipped: "fuera de horario (8 am a 8 pm, hora de México)" });
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
@@ -66,7 +69,7 @@ async function handler(req: Request): Promise<Response> {
     try {
       const res = await fetch(`${supabaseUrl}/functions/v1/enviar-push`, {
         method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${serviceKey}`, "x-cron-secret": cronSecret },
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${serviceKey}`, "x-cron-secret": pushSecret },
         body: JSON.stringify(
           push.advisorId
             ? { advisorId: push.advisorId, title: push.title, body: push.body, url: push.url }

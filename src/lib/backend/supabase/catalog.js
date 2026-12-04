@@ -2,8 +2,9 @@
 // un método puede llamar a los de otros módulos como siempre.
 import { supabase } from "../../supabaseClient";
 import { slugify } from "../../format";
+import { uploadFiles, discardUploads, hasStaffSession, PUBLIC_ADVISOR_COLUMNS, shareBriefly, forgetShared } from "./shared.js";
+import { zoneFields, zonePriceFields } from "../../backendRules";
 import { SLUG_PATTERN } from "../../advisorPage";
-import { uploadFiles, discardUploads } from "./shared.js";
 
 export const catalogMethods = {
   async _syncAdvisors(propertyId, advisorIds) {
@@ -15,23 +16,42 @@ export const catalogMethods = {
     }
   },
 
+  // Con sesión del personal: todos los asesores con todos sus datos. Sin sesión (/nosotros): solo el equipo publicado
+  // (activo y con show_in_team), con el contacto que cada quien decidió mostrar ahí.
   async getAdvisors() {
-    const { data, error } = await supabase.from("advisors").select("*").order("name");
+    if (await hasStaffSession()) {
+      const { data, error } = await supabase.from("advisors").select("*").order("name");
+      if (error) throw error;
+      return data || [];
+    }
+    const { data, error } = await supabase.rpc("team_advisors");
     if (error) throw error;
-    return data || [];
+    return (data || []).map((advisor) => ({ ...advisor, active: true, show_in_team: true }));
   },
 
   async getAdvisorById(id) {
-    const { data, error } = await supabase.from("advisors").select("*").eq("id", id).maybeSingle();
+    const columns = (await hasStaffSession()) ? "*" : PUBLIC_ADVISOR_COLUMNS;
+    const { data, error } = await supabase.from("advisors").select(columns).eq("id", id).maybeSingle();
     if (error) throw error;
     return data;
   },
 
+  // La tarjeta pública /asesor/<slug>: el contacto sale por la función advisor_by_slug (el público ya no lee teléfono ni correo de
+  // advisors directo; ver la migración 0120). Solo de quien está activo y visible en el equipo; nulo si no existe.
   async getAdvisorBySlug(slug) {
     if (!SLUG_PATTERN.test(String(slug || ""))) return null;
-    const { data, error } = await supabase.from("advisors").select("*").eq("slug", slug).maybeSingle();
+    const { data, error } = await supabase.rpc("advisor_by_slug", { p_slug: slug });
     if (error) throw error;
-    return data;
+    return data || null;
+  },
+
+  // Asesor que mandó la selección, con el teléfono y WhatsApp que se le muestran a quien tiene el enlace (la función solo
+  // responde con un token que existe, aunque la selección ya haya vencido). Nulo si el enlace no sirve o el asesor ya no
+  // está activo.
+  async getSelectionAdvisor(token) {
+    const { data, error } = await supabase.rpc("selection_advisor", { p_token: token });
+    if (error) throw error;
+    return data || null;
   },
 
   async addAdvisor(data) {
@@ -104,11 +124,10 @@ export const catalogMethods = {
   },
 
   async addZone(data) {
-    const payload = { name: data.name.trim(), price_per_m2: Number(data.price_per_m2) || 0 };
+    const { land_price_per_m2, ...payload } = zoneFields(data);
     // Solo se manda si trae valor: así agregar una zona sigue funcionando en
     // una base a la que aún no se le corrió la columna `land_price_per_m2`.
-    const landPrice = Number(data.land_price_per_m2) || 0;
-    if (landPrice > 0) payload.land_price_per_m2 = landPrice;
+    if (land_price_per_m2 > 0) payload.land_price_per_m2 = land_price_per_m2;
     const { data: inserted, error } = await supabase.from("zones").insert(payload).select().single();
     if (error) throw error;
     return inserted;
@@ -120,13 +139,24 @@ export const catalogMethods = {
   },
 
   // `properties.zone` guarda el NOMBRE de la zona como texto libre (no es FK),
-  // así que renombrar tiene que arrastrar a las propiedades que la usan o
-  // quedarían con una zona que ya no existe en filtros ni selectores. Son dos
-  // peticiones (no hay transacción desde el cliente): primero la zona —si el
-  // nombre ya existe, falla ahí y no se tocó nada— y luego las propiedades; si
-  // esas fallan, se regresa el nombre anterior.
+  // así que renombrar tiene que arrastrar a lo que la nombra o quedaría con una
+  // zona que ya no existe en filtros ni selectores.
+  // 504 (migración 0148): `rename_zone` lo hace TODO en una transacción — propiedades, desarrollos, alertas de búsqueda y prospectos —
+  // y devuelve cuántos registros movió (`moved`). Sin esa función (SQL sin correr) se usa el método de antes: dos peticiones,
+  // solo propiedades, y si la segunda falla se regresa el nombre anterior.
   async renameZone(id, name) {
     const newName = name.trim();
+    const rpc = await supabase.rpc("rename_zone", { p_id: id, p_name: newName });
+    if (!rpc.error) {
+      const { properties = 0, developments = 0, alerts = 0, prospects = 0 } = rpc.data || {};
+      return { id, name: rpc.data?.name ?? newName, moved: { properties, developments, alerts, prospects } };
+    }
+    if (rpc.error.code === "23505") throw new Error("Ya existe una zona con ese nombre");
+    if (rpc.error.code !== "42883" && rpc.error.code !== "PGRST202") throw rpc.error;
+    return this._renameZoneInTwoSteps(id, newName);
+  },
+
+  async _renameZoneInTwoSteps(id, newName) {
     const { data: current, error: findError } = await supabase.from("zones").select("name").eq("id", id).single();
     if (findError) throw findError;
     if (current.name === newName) return current;
@@ -145,16 +175,20 @@ export const catalogMethods = {
       await supabase.from("zones").update({ name: current.name }).eq("id", id);
       throw propertiesError;
     }
-    return renamed;
+    return { ...renamed, moved: null }; // sin conteo: así se movía antes de la 0148
   },
 
   async getPropertyTypes() {
-    const { data, error } = await supabase.from("property_types").select("*").order("label");
-    if (error) throw error;
-    return data || [];
+    const rows = await shareBriefly("property-types", async () => {
+      const { data, error } = await supabase.from("property_types").select("*").order("label");
+      if (error) throw error;
+      return data || [];
+    });
+    return rows.map((row) => ({ ...row })); // cada quien recibe su copia: nadie altera la de otro
   },
 
   async addPropertyType(data) {
+    forgetShared("property-types");
     const label = data.label.trim();
     const payload = { key: slugify(label), label };
     const { data: inserted, error } = await supabase.from("property_types").insert(payload).select().single();
@@ -163,6 +197,7 @@ export const catalogMethods = {
   },
 
   async deletePropertyType(id) {
+    forgetShared("property-types");
     const { error } = await supabase.from("property_types").delete().eq("id", id);
     if (error) throw error;
   },
@@ -170,6 +205,7 @@ export const catalogMethods = {
   // Solo cambia el texto a mostrar: `key` (lo que guarda properties.type y usan
   // filtros/rutas) no se toca, así que no hay nada que arrastrar.
   async renamePropertyType(id, label) {
+    forgetShared("property-types");
     const { data, error } = await supabase.from("property_types").update({ label: label.trim() }).eq("id", id).select().single();
     if (error) throw error;
     return data;
@@ -201,13 +237,22 @@ export const catalogMethods = {
     return data;
   },
 
+  // 172: el nombre en inglés de una amenidad ("" lo quita). Necesita la columna `label_en` (migración 0135).
+  async setAmenityLabelEn(id, labelEn) {
+    const { data, error } = await supabase.from("amenities_catalog").update({ label_en: String(labelEn ?? "").trim() || null }).eq("id", id).select().single();
+    if (error) throw error;
+    return data;
+  },
+
   async togglePropertyTypeActive(id, active) {
+    forgetShared("property-types");
     const { data, error } = await supabase.from("property_types").update({ active }).eq("id", id).select().single();
     if (error) throw error;
     return data;
   },
 
   async updatePropertyTypeImage(id, file) {
+    forgetShared("property-types");
     const uploaded = [];
     const [url] = await uploadFiles("property-images", [file], uploaded);
     const { data, error } = await supabase.from("property_types").update({ image_url: url }).eq("id", id).select().single();
@@ -222,8 +267,7 @@ export const catalogMethods = {
   // UPDATE, así guardar solo el precio de construcción no depende de que la
   // columna de terreno ya exista en la base (ver schema.sql, "Valuación").
   async updateZonePrice(id, price_per_m2, land_price_per_m2) {
-    const patch = { price_per_m2: Number(price_per_m2), updated_at: new Date().toISOString() };
-    if (land_price_per_m2 !== undefined) patch.land_price_per_m2 = Number(land_price_per_m2) || 0;
+    const patch = { ...zonePriceFields(price_per_m2, land_price_per_m2), updated_at: new Date().toISOString() };
     const { data, error } = await supabase
       .from("zones")
       .update(patch)

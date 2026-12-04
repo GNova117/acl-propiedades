@@ -5,20 +5,22 @@
 // server/chatbot.js, que importa estas mismas piezas.
 import { OFFICE, OFFICE_WHATSAPP } from "./office.js";
 import { formatMXN } from "./format.js";
+import { normalizeOperation } from "./operationType.js";
 import { addDays, bookingFieldErrors, hhmm, mexicoParts, weekdayOf } from "./visitSlots.js";
 
 export const CHAT_MODEL_DEFAULT = "claude-haiku-5-5";
 
+// Con getters: los datos de la oficina se pueden cambiar desde el panel (456).
 export const OFFICE_INFO = {
-  phone: OFFICE.phoneDisplay,
-  whatsapp: OFFICE_WHATSAPP,
-  email: OFFICE.email,
-  address: `${OFFICE.addressShort}, ${OFFICE.addressCity}`,
+  get phone() { return OFFICE.phoneDisplay; },
+  get whatsapp() { return OFFICE_WHATSAPP; },
+  get email() { return OFFICE.email; },
+  get address() { return `${OFFICE.addressShort}, ${OFFICE.addressCity}`; },
   zones: "Torreón, Gómez Palacio y Lerdo (La Comarca Lagunera)",
 };
 
 export const PROPERTY_SEARCH_TYPES = ["casa", "departamento", "terreno", "nave_industrial"];
-export const PROPERTY_SEARCH_OPERATIONS = ["compra", "renta"];
+export const PROPERTY_SEARCH_OPERATIONS = ["venta", "renta"];
 const TYPE_LABELS = { casa: "casas", departamento: "departamentos", terreno: "terrenos", nave_industrial: "naves industriales" };
 
 // Topes defensivos contra un payload armado a mano para gastar de más en una
@@ -32,9 +34,26 @@ export const CHAT_LIMITS = {
   maxTotalChars: 12000,
   sessionHourlyLimit: 30,
   dailyLimit: 500,
+  // Por IP, además del tope por sesión: el id de sesión lo genera el navegador y se rota gratis, así que solo
+  // con él un script agotaba el cupo diario de todos. Holgados a propósito: en las redes celulares muchas
+  // personas comparten una misma IP pública.
+  ipHourlyLimit: 80,
+  ipDailyLimit: 200,
 };
 
-export function buildSystemPrompt() {
+// IP del visitante según los encabezados que pone Vercel (x-forwarded-for: la primera es la del cliente;
+// x-real-ip de respaldo). `headers` es el objeto de Node (llaves en minúsculas). Nulo si no hay una IP válida.
+export function clientIp(headers = {}) {
+  const forwarded = String(headers["x-forwarded-for"] ?? "").split(",")[0].trim();
+  const candidate = forwarded || String(headers["x-real-ip"] ?? "").trim();
+  return /^[0-9a-fA-F:.]{3,45}$/.test(candidate) ? candidate.toLowerCase() : null;
+}
+
+// `currentProperty`: renglón ya resumido (summarizePropertiesForChat) de la ficha que la persona tiene abierta, o "".
+export function buildSystemPrompt({ currentProperty = "" } = {}) {
+  const pageContext = currentProperty
+    ? `\n\nContexto de la página: la persona está viendo ahora esta propiedad:\n${String(currentProperty).slice(0, 400)}\nSi dice «esta casa», «esta propiedad», «aquí» o algo parecido, se refiere a esa; no se la repitas si no te lo piden.`
+    : "";
   return `Eres el asistente virtual de ACL Propiedades, una inmobiliaria en ${OFFICE_INFO.zones}. Ayudas a quien visita el sitio a encontrar propiedades y resuelves dudas generales sobre comprar, vender o rentar.
 
 Datos de la oficina (solo los usas si te los piden, no los repitas sin que venga al caso):
@@ -50,7 +69,7 @@ Reglas:
 - Si no puedes resolver algo, si la persona lo pide explícitamente, o si la conversación se está complicando, dile con naturalidad que puede escribirle directo a un asesor por WhatsApp (el botón ya está visible en el chat, no hace falta que des el número).
 - Para AGENDAR UNA VISITA a una propiedad: primero consulta horarios_visita con su código (lo ves en los resultados de buscar_propiedades); ofrece 2 o 3 horarios de los que devuelva, NUNCA inventes uno. Cuando la persona elija uno, pídele (si aún no los tienes) nombre completo, correo y teléfono, confírmale el resumen y SOLO entonces usa agendar_visita. Si la propiedad no tiene horarios en línea, o agendar_visita falla dos veces, usa pasar_a_asesor.
 - Usa pasar_a_asesor cuando la persona pida hablar con un asesor o una persona, cuando no puedas resolver lo que necesita o cuando la conversación se complique. Avísale con naturalidad que un asesor le escribirá y que también puede seguir por WhatsApp desde el botón del chat.
-- Nunca pidas contraseñas, datos bancarios completos ni documentos de identidad por este chat.`;
+- Nunca pidas contraseñas, datos bancarios completos ni documentos de identidad por este chat.${pageContext}`;
 }
 
 export const CHAT_TOOLS = [
@@ -60,7 +79,7 @@ export const CHAT_TOOLS = [
     input_schema: {
       type: "object",
       properties: {
-        operacion: { type: "string", enum: PROPERTY_SEARCH_OPERATIONS, description: "compra o renta" },
+        operacion: { type: "string", enum: PROPERTY_SEARCH_OPERATIONS, description: "venta o renta" },
         tipo: { type: "string", enum: PROPERTY_SEARCH_TYPES },
         zona: { type: "string", description: "Zona o colonia, texto libre (ej. 'Gómez Palacio', 'Las Fuentes')" },
         precio_min: { type: "number" },
@@ -138,7 +157,9 @@ const clampNumber = (value, { min = 0, max = Infinity } = {}) => {
 // Limpia lo que llega de la herramienta buscar_propiedades antes de tocar la
 // base de datos — mismo criterio que validateParams() en los demás api/*.js.
 export function normalizePropertySearchArgs(args) {
-  const operation = PROPERTY_SEARCH_OPERATIONS.includes(args?.operacion) ? args.operacion : undefined;
+  // El modelo todavía puede decir «compra» (así se llamaba la venta): se toma como venta.
+  const wanted = normalizeOperation(args?.operacion);
+  const operation = PROPERTY_SEARCH_OPERATIONS.includes(wanted) ? wanted : undefined;
   const type = PROPERTY_SEARCH_TYPES.includes(args?.tipo) ? args.tipo : undefined;
   const zone = String(args?.zona ?? "").replace(/[%_\r\n]+/g, " ").trim().slice(0, 80) || undefined;
   return {

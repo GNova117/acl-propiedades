@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import SeasonalShape, { ShapeGraphic } from "./SeasonalShape";
 import { getActiveSeason, greetingYear } from "../lib/seasons";
+import { useSeasonMode } from "../lib/useSeasonMode";
 import "./SeasonalGarland.css";
 
 // Ancho de cada pieza + su separación (ver SeasonalGarland.css), para
@@ -134,7 +135,8 @@ function renderItem(season, i) {
 
 export default function SeasonalGarland() {
   const { t } = useTranslation();
-  const [season] = useState(getActiveSeason);
+  const { mode } = useSeasonMode();
+  const season = getActiveSeason(new Date(), mode);
   const count = useItemCount(ITEM_WIDTH[season?.garland] || 50);
 
   if (!season) return null;
