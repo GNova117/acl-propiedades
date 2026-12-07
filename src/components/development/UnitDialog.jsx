@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import DevelopmentProvenance from "./DevelopmentProvenance";
 import SitePlanMap from "./SitePlanMap";
-import { filterUnits, unitWhatsappText, EMPTY_UNIT_FILTERS, isPrivada, LAND_ONLY, hasSitePlan, planPosition } from "../../lib/developments";
+import { filterUnits, unitWhatsappText, EMPTY_UNIT_FILTERS, isPrivada, LAND_ONLY, hasSitePlan, planPosition, acceptedCredits } from "../../lib/developments";
 import { estimateMonthlyPayment } from "../../lib/monthlyEstimate";
 import { formatMXN, formatArea } from "../../lib/format";
 import { OFFICE_WHATSAPP } from "../../lib/office";
@@ -21,7 +21,7 @@ import { siteOrigin } from "../../lib/site";
 //   «Ubicación» lo muestra resaltado sobre el plano.
 // Así el enlace se puede compartir.
 export default function UnitDialog({ development, unit, onSelect, onClose }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const privada = isPrivada(development);
   const context = privada ? "privada" : undefined;
   const [tab, setTab] = useState("photos");
@@ -45,6 +45,9 @@ export default function UnitDialog({ development, unit, onSelect, onClose }) {
   }, [unit.number]);
 
   const monthly = estimateMonthlyPayment(unit);
+  const maintenanceFee = Number(development.maintenance_fee) > 0 ? Number(development.maintenance_fee) : null;
+  const credits = acceptedCredits(development).map((credit) => t(`developments.credits.${credit}`));
+  const creditList = credits.length ? new Intl.ListFormat(i18n.language, { type: "conjunction" }).format(credits) : "";
   const siblings = useMemo(
     () =>
       filterUnits(development, { ...EMPTY_UNIT_FILTERS, model: unit.land_only ? LAND_ONLY : unit.model, status: "disponible", sortBy: "price_asc" })
@@ -126,6 +129,7 @@ export default function UnitDialog({ development, unit, onSelect, onClose }) {
                   ? [
                       unit.land_only ? t("developments.unit.landOnly") : unit.model_name,
                       unit.block ? t("developments.unit.block", { block: unit.block }) : null,
+                      unit.section || null,
                       unit.view ? t("developments.unit.orientation", { view: unit.view }) : null,
                     ]
                       .filter(Boolean)
@@ -138,6 +142,8 @@ export default function UnitDialog({ development, unit, onSelect, onClose }) {
 
           <p className="dev-dialog__price">{formatMXN(unit.price)}</p>
           {monthly && <p className="dev-dialog__monthly">{t("developments.unit.perMonth", { amount: formatMXN(monthly.payment) })}</p>}
+          {maintenanceFee != null && <p className="dev-dialog__terms">{t("developments.terms.maintenanceLine", { amount: formatMXN(maintenanceFee) })}</p>}
+          {creditList && <p className="dev-dialog__terms">{t("developments.terms.creditsLine", { list: creditList })}</p>}
 
           <h3 className="dev-dialog__h3">{t("developments.dialog.specs")}</h3>
           <ul className="dev-specs">

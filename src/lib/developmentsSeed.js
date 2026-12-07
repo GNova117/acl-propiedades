@@ -423,6 +423,8 @@ function buildLots() {
         view,
         corner,
         green_area: greenArea,
+        // Se vende en dos etapas: las manzanas 1 y 2 primero, la 3 y la 4 después.
+        section: Number(block) <= 2 ? "Etapa 1" : "Etapa 2",
       });
     });
   }
@@ -455,6 +457,8 @@ export const DEVELOPMENTS_SEED = [
     hero_image: towerArt("TORRE AURORA"),
     images: [towerArt("TORRE AURORA"), roomArt("LOBBY", "#e8eef5", "#9fb0c8")],
     amenities: ["Alberca en azotea", "Gimnasio", "Salón de eventos", "Vigilancia 24 h", "Elevadores", "Cajón de estacionamiento techado"],
+    maintenance_fee: 2800,
+    accepted_credits: ["bancario"],
     models: MODELS,
     units: buildUnits(),
     disclaimer: "",
@@ -469,7 +473,7 @@ export const DEVELOPMENTS_SEED = [
     name: "Privada Los Encinos",
     tagline: "Casas de una y dos plantas en privada con acceso controlado y áreas verdes",
     description:
-      "Privada residencial de 40 lotes en cuatro manzanas, con tres modelos de casa y algunos lotes para construir a tu gusto.\n\nEste es un desarrollo de ejemplo para mostrar cómo se presenta una privada completa en el sitio.",
+      "Privada residencial de 40 lotes en cuatro manzanas y dos etapas, con tres modelos de casa y algunos lotes para construir a tu gusto.\n\nEste es un desarrollo de ejemplo para mostrar cómo se presenta una privada completa en el sitio.",
     zone: "Torreón",
     address: "Calzada de los Encinos 500, Torreón, Coahuila",
     lat: 25.5032,
@@ -481,6 +485,8 @@ export const DEVELOPMENTS_SEED = [
     hero_image: privadaArt("PRIVADA LOS ENCINOS"),
     images: [privadaArt("PRIVADA LOS ENCINOS"), houseArt("CASA CLUB", 1, "#e8eef5", "#5b6b7d")],
     amenities: ["Acceso controlado con caseta 24 h", "Casa club", "Alberca", "Áreas verdes y andador", "Juegos infantiles", "Calles con iluminación y banqueta"],
+    maintenance_fee: 950,
+    accepted_credits: ["infonavit", "fovissste", "bancario"],
     models: PRIVADA_MODELS,
     units: PRIVADA_LOTS,
     site_plan: sitePlanArt(PRIVADA_LOTS),

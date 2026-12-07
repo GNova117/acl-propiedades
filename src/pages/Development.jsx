@@ -18,6 +18,8 @@ import {
   developmentWhatsappText,
   developmentKind,
   developmentBlocks,
+  developmentSections,
+  acceptedCredits,
   emptyUnitFilters,
   hasSitePlan,
   UNIT_SORT_OPTIONS,
@@ -51,7 +53,7 @@ function UnitCard({ unit, privada, fallbackImage, onOpen, t }) {
   const image = unit.images[0] || (privada ? fallbackImage : "");
   const title = privada ? t("developments.unit.lotTitle", { lot: unit.lot ?? unit.number }) : t("developments.unit.title", { number: unit.number });
   const sub = privada
-    ? [unit.land_only ? t("developments.unit.landOnly") : unit.model_name, unit.block ? t("developments.unit.block", { block: unit.block }) : null, unit.view || null]
+    ? [unit.land_only ? t("developments.unit.landOnly") : unit.model_name, unit.block ? t("developments.unit.block", { block: unit.block }) : null, unit.section || null, unit.view || null]
         .filter(Boolean)
         .join(" · ")
     : `${unit.model_name} · ${t("developments.unit.floor", { floor: unit.floor })}${unit.view ? ` · ${unit.view}` : ""}`;
@@ -167,6 +169,7 @@ export default function Development() {
     filters.bedrooms !== "" ||
     filters.floorFrom !== "" ||
     filters.block !== "" ||
+    filters.section !== "" ||
     filters.minLand !== "" ||
     filters.premium ||
     filters.maxPrice ||
@@ -175,7 +178,10 @@ export default function Development() {
   const sizeLabel = rangeLabel(t, stats.minArea, stats.maxArea, formatArea);
   const landLabel = rangeLabel(t, stats.minLand, stats.maxLand, formatArea);
   const bedroomsLabel = rangeLabel(t, stats.minBedrooms, stats.maxBedrooms);
-  const blocks = privada ? developmentBlocks(development) : [];
+  const blocks = privada ? developmentBlocks(development, filters.section) : [];
+  const sections = privada ? developmentSections(development) : [];
+  const credits = acceptedCredits(development);
+  const maintenanceFee = Number(development.maintenance_fee) > 0 ? Number(development.maintenance_fee) : null;
   const hasPremium = privada && development.units.some((u) => u.corner || u.green_area);
   const landOnlyUnits = privada ? development.units.filter((u) => !u.model) : [];
   const landOnlyAvailable = landOnlyUnits.filter((u) => u.status === "disponible");
@@ -217,6 +223,30 @@ export default function Development() {
         <Stat label={t("developments.stats.area", { context })} value={sizeLabel} />
         {development.delivery_date && <Stat label={t("developments.stats.delivery")} value={formatDeliveryDate(development.delivery_date, i18n.language)} />}
       </section>
+
+      {(maintenanceFee != null || credits.length > 0) && (
+        <section className="container dev-terms" aria-label={t("developments.terms.label")}>
+          {maintenanceFee != null && (
+            <p className="dev-terms__item">
+              <span className="dev-terms__label">{t("developments.terms.maintenance")}</span>
+              <strong>{t("developments.terms.perMonth", { amount: formatMXN(maintenanceFee) })}</strong>
+            </p>
+          )}
+          {credits.length > 0 && (
+            <div className="dev-terms__item">
+              <span className="dev-terms__label">{t("developments.terms.credits")}</span>
+              <ul className="dev-terms__credits">
+                {credits.map((credit) => (
+                  <li key={credit}>{t(`developments.credits.${credit}`)}</li>
+                ))}
+              </ul>
+              <Link to="/comparar-creditos" className="dev-terms__link">
+                {t("developments.terms.compare")}
+              </Link>
+            </div>
+          )}
+        </section>
+      )}
 
       {development.description && (
         <section className="container dev-intro">
@@ -354,6 +384,20 @@ export default function Development() {
             </label>
             {privada ? (
               <>
+                {sections.length > 1 && (
+                  <label>
+                    <span>{t("developments.filters.section")}</span>
+                    {/* Al cambiar de etapa se quita la manzana elegida: puede no estar en la etapa nueva. */}
+                    <select value={filters.section} onChange={(e) => updateFilters({ section: e.target.value, block: "" })}>
+                      <option value="">{t("developments.filters.all")}</option>
+                      {sections.map((section) => (
+                        <option key={section} value={section}>
+                          {section}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                )}
                 {blocks.length > 1 && (
                   <label>
                     <span>{t("developments.filters.block")}</span>

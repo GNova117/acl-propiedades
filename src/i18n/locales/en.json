@@ -854,6 +854,21 @@
       "badge_privada": "Gated community",
       "land": "Lot {{area}}"
     },
+    "terms": {
+      "label": "Fee and financing",
+      "maintenance": "HOA fee",
+      "perMonth": "{{amount}} a month",
+      "credits": "Accepts",
+      "compare": "Compare loans",
+      "maintenanceLine": "HOA fee: {{amount}} a month",
+      "creditsLine": "Accepted financing: {{list}}"
+    },
+    "credits": {
+      "infonavit": "Infonavit",
+      "fovissste": "Fovissste",
+      "bancario": "Bank loan",
+      "cofinavit": "Cofinavit"
+    },
     "stage": {
       "preventa": "Pre-sale",
       "construccion": "Under construction",
@@ -943,6 +958,7 @@
       "onlyAvailable": "Available only",
       "floorFrom": "From floor",
       "block": "Block",
+      "section": "Phase",
       "minLand": "Minimum lot size (m²)",
       "anyLand": "Any",
       "premium": "Corner or green-area lots only",
@@ -1055,7 +1071,12 @@
         "address": "Address",
         "lat": "Latitude",
         "lng": "Longitude",
-        "stage": "Stage",
+        "stage": "Sales phase",
+        "maintenanceFee": "HOA fee",
+        "maintenanceFeeHint": "Per month, in pesos. Optional.",
+        "credits": "Accepted financing",
+        "creditsHint": "Shown on the page and on each unit's card.",
+        "amenitySuggestions": "Suggestions:",
         "deliveryDate": "Delivery date",
         "developer": "Developer (the tower's company)",
         "developer_privada": "Developer (the community's company)",
@@ -1089,7 +1110,7 @@
       },
       "units": {
         "hint": "Paste the list from Excel or a CSV. Columns: number, floor, model, price, status, view. The model is its name (for example “Modelo A”).",
-        "hint_privada": "Paste the list from Excel or a CSV. Columns: block (manzana), lot, model, lot size (m²), price, status, orientation. With headers, front, depth, corner and green area (yes or empty) are read too. For a lot without a house leave the model empty or write “terreno”.",
+        "hint_privada": "Paste the list from Excel or a CSV. Columns: block (manzana), lot, model, lot size (m²), price, status, orientation. With headers, front, depth, corner and green area (yes or empty) are read too. For a lot without a house leave the model empty or write “terreno”. If the development is built in phases, add a phase (etapa) column, e.g. “Etapa 2”.",
         "paste": "Paste the apartments here",
         "paste_privada": "Paste the lots here",
         "apply": "Load apartments",
@@ -1107,6 +1128,7 @@
         "number_privada": "Lot",
         "floor": "Floor",
         "block": "Block",
+        "section": "Phase",
         "land": "Lot size",
         "model": "Model",
         "price": "Price",
@@ -1117,7 +1139,8 @@
         "modelIncomplete": "Every model needs a name.",
         "modelDuplicate": "Two models have the same name.",
         "unitModelMissing": "Some apartments use a model that no longer exists. Load the list again.",
-        "unitModelMissing_privada": "Some lots use a model that no longer exists. Load the list again."
+        "unitModelMissing_privada": "Some lots use a model that no longer exists. Load the list again.",
+        "maintenanceInvalid": "Enter the fee in pesos (a number from 0 up) or leave it empty."
       },
       "plan": {
         "hint": "Upload the site plan image the developer gave you (JPG or PNG) and place each lot: choose the lot and click its spot on the plan; the next unplaced lot is chosen for you. To move one, click its dot and then the right spot. With the keyboard: “Put in the center” and the arrow keys (Shift + arrow takes bigger steps); Delete removes it from the plan. On the site, the community is shown on the plan as soon as at least one lot is placed.",

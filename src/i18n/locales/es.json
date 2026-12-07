@@ -854,6 +854,21 @@
       "badge_privada": "Privada",
       "land": "Terreno {{area}}"
     },
+    "terms": {
+      "label": "Cuota y créditos",
+      "maintenance": "Cuota de mantenimiento",
+      "perMonth": "{{amount}} al mes",
+      "credits": "Acepta",
+      "compare": "Comparar créditos",
+      "maintenanceLine": "Cuota de mantenimiento: {{amount}} al mes",
+      "creditsLine": "Créditos que acepta: {{list}}"
+    },
+    "credits": {
+      "infonavit": "Infonavit",
+      "fovissste": "Fovissste",
+      "bancario": "Bancario",
+      "cofinavit": "Cofinavit"
+    },
     "stage": {
       "preventa": "Preventa",
       "construccion": "En construcción",
@@ -943,6 +958,7 @@
       "onlyAvailable": "Solo disponibles",
       "floorFrom": "Desde el piso",
       "block": "Manzana",
+      "section": "Etapa",
       "minLand": "Terreno mínimo (m²)",
       "anyLand": "Cualquiera",
       "premium": "Solo esquinas o frente a área verde",
@@ -1055,8 +1071,13 @@
         "address": "Dirección",
         "lat": "Latitud",
         "lng": "Longitud",
-        "stage": "Etapa",
+        "stage": "Fase de venta",
         "deliveryDate": "Fecha de entrega",
+        "maintenanceFee": "Cuota de mantenimiento",
+        "maintenanceFeeHint": "Al mes, en pesos. Opcional.",
+        "credits": "Créditos que acepta",
+        "creditsHint": "Se muestran en la página y en la ficha de cada unidad.",
+        "amenitySuggestions": "Sugerencias:",
         "developer": "Desarrollador (la empresa de la torre)",
         "developer_privada": "Desarrollador (la empresa de la privada)",
         "developerHint": "Aparece como «Desarrollo de…». ACL siempre aparece como quien comercializa.",
@@ -1089,7 +1110,7 @@
       },
       "units": {
         "hint": "Pega la lista desde Excel o un CSV. Columnas: número, piso, modelo, precio, estatus, vista. El modelo es su nombre (por ejemplo «Modelo A»).",
-        "hint_privada": "Pega la lista desde Excel o un CSV. Columnas: manzana, lote, modelo, terreno (m²), precio, estatus, orientación. Con encabezados también se leen frente, fondo, esquina y área verde (sí o vacío). Para un lote sin casa deja el modelo vacío o escribe «terreno».",
+        "hint_privada": "Pega la lista desde Excel o un CSV. Columnas: manzana, lote, modelo, terreno (m²), precio, estatus, orientación. Con encabezados también se leen frente, fondo, esquina y área verde (sí o vacío). Para un lote sin casa deja el modelo vacío o escribe «terreno». Si el fraccionamiento va por etapas, agrega la columna etapa (por ejemplo «Etapa 2»).",
         "paste": "Pega aquí los departamentos",
         "paste_privada": "Pega aquí los lotes",
         "apply": "Cargar departamentos",
@@ -1107,6 +1128,7 @@
         "number_privada": "Lote",
         "floor": "Piso",
         "block": "Manzana",
+        "section": "Etapa",
         "land": "Terreno",
         "model": "Modelo",
         "price": "Precio",
@@ -1117,7 +1139,8 @@
         "modelIncomplete": "Cada modelo necesita nombre.",
         "modelDuplicate": "Hay dos modelos con el mismo nombre.",
         "unitModelMissing": "Hay departamentos de un modelo que ya no existe. Vuelve a cargar la lista.",
-        "unitModelMissing_privada": "Hay lotes de un modelo que ya no existe. Vuelve a cargar la lista."
+        "unitModelMissing_privada": "Hay lotes de un modelo que ya no existe. Vuelve a cargar la lista.",
+        "maintenanceInvalid": "Escribe la cuota en pesos (un número de 0 en adelante) o déjala vacía."
       },
       "plan": {
         "hint": "Sube la imagen del plano que te dio la constructora (JPG o PNG) y ubica cada lote: elige el lote y haz clic en su lugar del plano; después se elige solo el siguiente sin ubicar. Para mover uno, haz clic en su punto y luego en el lugar correcto. Con teclado: «Poner en el centro» y las flechas (Mayús + flecha da pasos grandes); Suprimir lo quita del plano. En el sitio, la privada se muestra sobre el plano en cuanto haya al menos un lote ubicado.",

@@ -2748,7 +2748,11 @@ alter table site_settings add constraint site_settings_texts_check check (key <>
 -- Una privada puede traer además su plano de lotificación (`site_plan`: la imagen que da la constructora, en el bucket
 -- `property-images` bajo `desarrollos/`); la posición de cada lote sobre esa imagen va en el mismo `units` (plan_x, plan_y,
 -- en % del ancho y alto), así que tampoco hace falta otra tabla.
--- Si este bloque no se ha corrido, el panel sigue guardando torres; solo una privada pide correrlo primero.
+-- Cualquier desarrollo (torre o privada) puede traer también su cuota de mantenimiento mensual (`maintenance_fee`, en pesos)
+-- y los créditos que acepta (`accepted_credits`: infonavit, fovissste, bancario, cofinavit). La etapa o sección de cada
+-- lote («Etapa 1», «Etapa 2») va en el mismo `units` (section).
+-- Si este bloque no se ha corrido, el panel sigue guardando torres sin esos datos; una privada, un plano, una cuota o
+-- créditos piden correrlo primero.
 -- (bloque re-ejecutable: puede copiarse y pegarse solo en el SQL Editor)
 -- ─────────────────────────────────────────────
 
@@ -2758,6 +2762,15 @@ alter table developments drop constraint if exists developments_kind_check;
 alter table developments add constraint developments_kind_check check (kind in ('torre', 'privada'));
 
 alter table developments add column if not exists site_plan text;
+
+alter table developments add column if not exists maintenance_fee numeric;
+alter table developments drop constraint if exists developments_maintenance_fee_check;
+alter table developments add constraint developments_maintenance_fee_check check (maintenance_fee is null or maintenance_fee >= 0);
+
+alter table developments add column if not exists accepted_credits text[] not null default '{}';
+alter table developments drop constraint if exists developments_accepted_credits_check;
+alter table developments add constraint developments_accepted_credits_check
+  check (accepted_credits <@ array['infonavit', 'fovissste', 'bancario', 'cofinavit']::text[]);
 
 -- ── Anotar como aplicadas (para llevar la cuenta con `npm run db:migrate`) ──
 create schema if not exists supabase_migrations;

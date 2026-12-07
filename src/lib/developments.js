@@ -9,6 +9,8 @@ import { urlSlug } from "./slug.js";
 export const UNIT_STATUSES = ["disponible", "apartada", "vendida"];
 export const DEVELOPMENT_STAGES = ["preventa", "construccion", "entrega_inmediata"];
 export const DEVELOPMENT_KINDS = ["torre", "privada"];
+// Créditos que puede aceptar un desarrollo, en el orden en que se muestran («Acepta: Infonavit · Fovissste · …»).
+export const DEVELOPMENT_CREDITS = ["infonavit", "fovissste", "bancario", "cofinavit"];
 // Valor del filtro «Modelo» para ver solo los lotes sin casa. Las llaves de modelo salen de urlSlug (letras, números y
 // guiones), así que nunca chocan con este guion bajo.
 export const LAND_ONLY = "_terreno";
@@ -99,6 +101,9 @@ const PRIVADA_HEADER_ALIASES = {
   "area verde": "green_area",
   areaverde: "green_area",
   parque: "green_area",
+  etapa: "section",
+  seccion: "section",
+  fase: "section",
   "plano x": "plan_x",
   "plano y": "plan_y",
   x: "plan_x",
@@ -164,7 +169,8 @@ export function parseUnitsCsv(text, models = [], kind = "torre") {
     modelKeys.set(norm(model.key), model.key);
     modelKeys.set(norm(model.name), model.key);
   }
-  const seen = new Set();
+  // Números ya leídos; en una privada, con la etapa de cada lote (para explicar un número repetido).
+  const seen = new Map();
 
   if (privada) {
     for (let i = firstDataLine; i < lines.length; i += 1) {
@@ -217,7 +223,7 @@ export function parseUnitsCsv(text, models = [], kind = "torre") {
       errors.push({ line: lineNumber, message: `Departamento ${number}: el estatus "${row.status}" no existe.` });
       continue;
     }
-    seen.add(norm(number));
+    seen.set(norm(number), "");
     units.push({ number, floor, model, price, status, view: String(row.view ?? "").trim() });
   }
   return { units, errors };
@@ -243,7 +249,14 @@ function parsePrivadaRow(row, modelKeys, seen) {
   const block = String(row.block ?? "").trim();
   const number = lotId(block, lot);
   const label = block ? `Manzana ${block}, lote ${lot}` : `Lote ${lot}`;
-  if (seen.has(norm(number))) return { error: `${label}: está repetido.` };
+  const section = String(row.section ?? "").trim();
+  if (seen.has(norm(number))) {
+    // Manzana y lote identifican al lote en toda la privada: si cada etapa vuelve a empezar en la manzana 1, se dice cómo
+    // distinguirlas en vez de solo «repetido».
+    const earlier = seen.get(norm(number));
+    const hint = section && earlier !== section ? ` Si cada etapa empieza otra vez en la manzana 1, escribe la manzana con su etapa (por ejemplo «E2-${block || 1}»).` : "";
+    return { error: `${label}: está repetido.${hint}` };
+  }
   const rawModel = String(row.model ?? "").trim();
   let model = "";
   if (!LAND_WORDS.has(norm(rawModel))) {
@@ -262,7 +275,7 @@ function parsePrivadaRow(row, modelKeys, seen) {
   if (front.invalid || depth.invalid) return { error: `${label}: el frente o el fondo no son válidos.` };
   const place = parsePlanCells(row.plan_x, row.plan_y);
   if (place.invalid) return { error: `${label}: la posición en el plano no es válida (plano_x y plano_y van de 0 a 100).` };
-  seen.add(norm(number));
+  seen.set(norm(number), section);
   return {
     unit: {
       number,
@@ -277,6 +290,7 @@ function parsePrivadaRow(row, modelKeys, seen) {
       view: String(row.view ?? "").trim(),
       corner: isYes(row.corner),
       green_area: isYes(row.green_area),
+      ...(section ? { section } : {}),
       ...place.position,
     },
   };
@@ -338,7 +352,8 @@ export function unitsToCsv(units, models = [], kind = "torre") {
     // Las columnas del plano solo salen si algún lote ya está ubicado: así la lista que se descarga, se edita y se vuelve
     // a pegar no pierde el plano.
     const withPlan = units.some((u) => planPosition(u));
-    const header = `manzana,lote,modelo,terreno,frente,fondo,precio,estatus,orientacion,esquina,area_verde${withPlan ? ",plano_x,plano_y" : ""}`;
+    const withSection = units.some((u) => u.section);
+    const header = `manzana,lote,modelo,terreno,frente,fondo,precio,estatus,orientacion,esquina,area_verde${withSection ? ",etapa" : ""}${withPlan ? ",plano_x,plano_y" : ""}`;
     const rows = units.map((u) =>
       [
         u.block || "",
@@ -352,6 +367,7 @@ export function unitsToCsv(units, models = [], kind = "torre") {
         u.view || "",
         u.corner ? "si" : "",
         u.green_area ? "si" : "",
+        ...(withSection ? [u.section || ""] : []),
         ...(withPlan ? [planPosition(u)?.plan_x ?? "", planPosition(u)?.plan_y ?? ""] : []),
       ]
         .map(quote)
@@ -462,12 +478,26 @@ export function groupUnitsByBlock(units) {
     }));
 }
 
+// Las manzanas de una privada agrupadas por etapa («Etapa 1», «Etapa 2»…), en orden. Una manzana pertenece a una sola
+// etapa (el CSV no deja repetirla), así que basta con la etapa de su primer lote. Sin etapas sale un solo grupo con
+// section "".
+export function groupBlocksBySection(units) {
+  const bySection = new Map();
+  for (const group of groupUnitsByBlock(units)) {
+    const section = String(group.units[0]?.section ?? "").trim();
+    if (!bySection.has(section)) bySection.set(section, []);
+    bySection.get(section).push(group);
+  }
+  return [...bySection.entries()].sort((a, b) => byNumber(a[0], b[0])).map(([section, blocks]) => ({ section, blocks }));
+}
+
 export const EMPTY_UNIT_FILTERS = {
   model: "",
   bedrooms: "",
   status: "disponible",
   floorFrom: "",
   block: "",
+  section: "",
   minLand: "",
   premium: false,
   maxPrice: "",
@@ -484,7 +514,7 @@ export function emptyUnitFilters(kind = "torre") {
   return { ...EMPTY_UNIT_FILTERS, sortBy: UNIT_SORT_OPTIONS[kind === "privada" ? "privada" : "torre"][0] };
 }
 
-const byLot = (a, b) => byNumber(a.block, b.block) || byNumber(a.lot ?? a.number, b.lot ?? b.number);
+const byLot = (a, b) => byNumber(a.section, b.section) || byNumber(a.block, b.block) || byNumber(a.lot ?? a.number, b.lot ?? b.number);
 
 const UNIT_SORTERS = {
   floor_desc: (a, b) => b.floor - a.floor || byNumber(a.number, b.number),
@@ -506,21 +536,84 @@ export function filterUnits(development, filters = EMPTY_UNIT_FILTERS) {
     .filter((u) => blank(filters.bedrooms) || (u.bedrooms ?? -Infinity) >= Number(filters.bedrooms))
     .filter((u) => blank(filters.floorFrom) || u.floor >= Number(filters.floorFrom))
     .filter((u) => blank(filters.block) || String(u.block ?? "") === String(filters.block))
+    .filter((u) => blank(filters.section) || String(u.section ?? "") === String(filters.section))
     .filter((u) => blank(filters.minLand) || (Number(u.land_m2) || 0) >= Number(filters.minLand))
     .filter((u) => !filters.premium || u.corner || u.green_area)
     .filter((u) => !filters.maxPrice || u.price <= Number(filters.maxPrice))
     .sort(sorter);
 }
 
-// Manzanas de una privada, en orden, para el filtro «Manzana».
-export function developmentBlocks(development) {
-  return groupUnitsByBlock(development.units || [])
-    .map((group) => group.block)
+// Amenidades típicas que el panel ofrece agregar con un clic. Van en español porque son texto que se publica tal cual.
+export const AMENITY_SUGGESTIONS = {
+  privada: [
+    "Acceso controlado con caseta 24 h",
+    "Barda perimetral",
+    "Áreas verdes",
+    "Casa club",
+    "Alberca",
+    "Juegos infantiles",
+    "Asadores",
+    "Gimnasio",
+    "Cancha deportiva",
+    "Andador",
+  ],
+  torre: [
+    "Elevador",
+    "Seguridad 24 h",
+    "Estacionamiento techado",
+    "Gimnasio",
+    "Roof garden",
+    "Alberca",
+    "Salón de eventos",
+    "Área de lavado",
+  ],
+};
+
+// Las sugerencias que aún no están en la lista de amenidades (sin importar mayúsculas ni acentos).
+export function pendingAmenitySuggestions(kind, amenitiesText) {
+  const present = new Set(String(amenitiesText || "").split("\n").map(norm).filter(Boolean));
+  const list = AMENITY_SUGGESTIONS[kind === "privada" ? "privada" : "torre"];
+  return list.filter((amenity) => !present.has(norm(amenity)));
+}
+
+// Agrega una amenidad al final del texto (una por renglón), sin dejar renglones vacíos de por medio.
+export function appendAmenity(amenitiesText, amenity) {
+  const lines = String(amenitiesText || "").split("\n");
+  while (lines.length > 0 && lines[lines.length - 1].trim() === "") lines.pop();
+  return [...lines, amenity].join("\n");
+}
+
+// Créditos que acepta un desarrollo, en orden y sin valores desconocidos.
+export function acceptedCredits(development) {
+  const accepted = development?.accepted_credits || [];
+  return DEVELOPMENT_CREDITS.filter((credit) => accepted.includes(credit));
+}
+
+// Etapas o secciones de una privada («Etapa 1», «Etapa 2»…), en orden, para el filtro «Etapa» y para agrupar el plano por
+// manzana. Vacío si la privada no usa etapas.
+export function developmentSections(development) {
+  const sections = new Set((development?.units || []).map((u) => String(u.section ?? "").trim()).filter(Boolean));
+  return [...sections].sort((a, b) => byNumber(a, b));
+}
+
+// Dónde está un lote, en palabras: «manzana 3, Etapa 2» (para textos de WhatsApp y etiquetas).
+function lotPlace(unit) {
+  return [unit.block ? `manzana ${unit.block}` : null, unit.section || null].filter(Boolean).join(", ");
+}
+
+// Manzanas de una privada, en orden, para el filtro «Manzana»; con `section`, solo las de esa etapa.
+export function developmentBlocks(development, section = "") {
+  return groupBlocksBySection(development.units || [])
+    .filter((group) => !section || group.section === section)
+    .flatMap((group) => group.blocks.map((b) => b.block))
     .filter(Boolean);
 }
 
 export function unitLabel(development, unit) {
-  if (isPrivada(development)) return `${development.name} · Lote ${unit.lot ?? unit.number}${unit.block ? ` (manzana ${unit.block})` : ""}`;
+  if (isPrivada(development)) {
+    const place = lotPlace(unit);
+    return `${development.name} · Lote ${unit.lot ?? unit.number}${place ? ` (${place})` : ""}`;
+  }
   return `${development.name} · Depto. ${unit.number}`;
 }
 
@@ -530,7 +623,7 @@ export function unitLabel(development, unit) {
 export function unitWhatsappText(development, unit, url) {
   let line;
   if (isPrivada(development)) {
-    const where = `el lote ${unit.lot ?? unit.number}${unit.block ? ` de la manzana ${unit.block}` : ""}`;
+    const where = `el lote ${unit.lot ?? unit.number}${unit.block ? ` de la manzana ${unit.block}` : ""}${unit.section ? `, ${unit.section}` : ""}`;
     const what = unit.model ? `modelo ${unit.model_name || unit.model}` : "solo terreno";
     line = `Hola, me interesa ${where} (${what}) de ${development.name}.`;
   } else {
@@ -558,6 +651,7 @@ export function validateDevelopment(data) {
   if (!String(data.name ?? "").trim()) errors.name = "required";
   if (!String(data.developer_name ?? "").trim()) errors.developer_name = "required";
   if (!String(data.zone ?? "").trim()) errors.zone = "required";
+  if (!blank(data.maintenance_fee) && !(Number(data.maintenance_fee) >= 0)) errors.maintenance_fee = "maintenanceInvalid";
   const keys = new Set();
   for (const model of data.models || []) {
     if (!String(model.name ?? "").trim() || !String(model.key ?? "").trim()) {
@@ -657,6 +751,7 @@ export function buildDevelopmentPayload(data, media) {
             view: u.view || "",
             corner: Boolean(u.corner),
             green_area: Boolean(u.green_area),
+            ...(String(u.section ?? "").trim() ? { section: String(u.section).trim() } : {}),
             ...planPosition(u),
           }
         : {
@@ -670,6 +765,9 @@ export function buildDevelopmentPayload(data, media) {
     ),
     // El plano de lotificación solo existe en una privada; una torre lo guarda vacío.
     site_plan: (privada && media.site_plan) || null,
+    // Cuota de mantenimiento mensual (torre o privada) y créditos que acepta, en el orden de DEVELOPMENT_CREDITS.
+    maintenance_fee: numOrNull(data.maintenance_fee) != null && Number(data.maintenance_fee) > 0 ? Number(data.maintenance_fee) : null,
+    accepted_credits: DEVELOPMENT_CREDITS.filter((credit) => (data.accepted_credits || []).includes(credit)),
     disclaimer: data.disclaimer?.trim() || null,
     published: Boolean(data.published),
   };

@@ -1,8 +1,8 @@
 import { test, expect } from "./fixtures.js";
 
-// Privadas residenciales dentro de Desarrollos: la privada de ejemplo del modo demo («Privada Los Encinos», 4 manzanas,
-// 40 lotes, 3 modelos de casa y 4 lotes sin casa, con su plano de lotificación) y el alta de una privada desde el panel
-// pegando la lista de lotes y ubicándolos en el plano.
+// Privadas residenciales dentro de Desarrollos: la privada de ejemplo del modo demo («Privada Los Encinos», 4 manzanas en
+// 2 etapas, 40 lotes, 3 modelos de casa y 4 lotes sin casa, con su plano de lotificación, cuota de mantenimiento y créditos
+// que acepta) y el alta de una privada desde el panel pegando la lista de lotes y ubicándolos en el plano.
 
 const PRIVADA = "/desarrollos/privada-los-encinos";
 const PNG_1X1 = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64");
@@ -17,7 +17,7 @@ test.describe("Privadas en el sitio", () => {
     await expect(plano.locator(".dev-plan__lot")).toHaveCount(40);
     await expect(plano.locator(".dev-map__legend")).toContainText("Esquina o frente a área verde");
 
-    const lote = plano.getByRole("button", { name: /^6 Modelo Nogal, Manzana 3, 160 m² de terreno, Frente a área verde, Disponible/ });
+    const lote = plano.getByRole("button", { name: /^6 Modelo Nogal, Manzana 3, Etapa 2, 160 m² de terreno, Frente a área verde, Disponible/ });
     await lote.scrollIntoViewIfNeeded();
     await press(lote);
     const ficha = page.getByRole("dialog");
@@ -37,6 +37,8 @@ test.describe("Privadas en el sitio", () => {
     await expect(plano.locator(".dev-map__row")).toHaveCount(4);
     await expect(plano.locator(".dev-map__cell")).toHaveCount(40);
     await expect(plano.locator(".dev-map__floor").first()).toHaveText("Manzana 1");
+    // Las manzanas van bajo el título de su etapa.
+    await expect(plano.getByRole("heading", { level: 3 })).toHaveText(["Etapa 1", "Etapa 2"]);
     // La leyenda explica la marca de esquina / área verde.
     await expect(plano.locator(".dev-map__legend")).toContainText("Esquina o frente a área verde");
 
@@ -52,8 +54,12 @@ test.describe("Privadas en el sitio", () => {
     await expect(ficha).toContainText("Lote para construir");
     // Un terreno no trae mensualidad de crédito de vivienda.
     await expect(ficha.locator(".dev-dialog__monthly")).toHaveCount(0);
+    await expect(ficha.locator(".dev-dialog__sub")).toContainText("Manzana 4 · Etapa 2");
+    // La cuota y los créditos de la privada también salen en la ficha.
+    await expect(ficha).toContainText("Cuota de mantenimiento: $950 al mes");
+    await expect(ficha).toContainText("Créditos que acepta: Infonavit, Fovissste y Bancario");
     const whatsapp = await ficha.locator("a[href*='wa.me']").getAttribute("href");
-    expect(decodeURIComponent(whatsapp)).toContain("el lote 2 de la manzana 4 (solo terreno)");
+    expect(decodeURIComponent(whatsapp)).toContain("el lote 2 de la manzana 4, Etapa 2 (solo terreno)");
     await page.keyboard.press("Escape");
     await expect(page.getByRole("dialog")).toHaveCount(0);
   });
@@ -69,7 +75,16 @@ test.describe("Privadas en el sitio", () => {
     await expect(ficha).toContainText("Frente a área verde");
   });
 
-  test("filtros: solo terreno, manzana y esquinas o área verde", async ({ page, go }) => {
+  test("cuota de mantenimiento y créditos que acepta, junto a los datos de la privada", async ({ page, go }) => {
+    await go(PRIVADA);
+    const condiciones = page.getByRole("region", { name: "Cuota y créditos" });
+    await expect(condiciones).toContainText("Cuota de mantenimiento");
+    await expect(condiciones).toContainText("$950 al mes");
+    await expect(condiciones.getByRole("listitem")).toHaveText(["Infonavit", "Fovissste", "Bancario"]);
+    await expect(condiciones.getByRole("link", { name: "Comparar créditos" })).toHaveAttribute("href", "/comparar-creditos");
+  });
+
+  test("filtros: etapa, solo terreno, manzana y esquinas o área verde", async ({ page, go }) => {
     await go(PRIVADA);
     const lista = page.locator("#lotes");
     const conteo = lista.locator(".dev-results-bar > span");
@@ -81,6 +96,10 @@ test.describe("Privadas en el sitio", () => {
     await expect(conteo).toHaveText("3 lotes");
     await expect(lista.locator(".dev-unit").first()).toContainText("Solo terreno");
     await lista.getByRole("button", { name: "Quitar filtros" }).click();
+    // La etapa deja en el filtro «Manzana» solo las manzanas de esa etapa.
+    await filtro("Etapa").selectOption("Etapa 2");
+    await expect(conteo).toHaveText("18 lotes");
+    await expect(filtro("Manzana").locator("option")).toHaveText(["Todos", "3", "4"]);
     await filtro("Manzana").selectOption("3");
     await expect(conteo).toHaveText("11 lotes");
     await lista.getByLabel("Solo esquinas o frente a área verde").check();
@@ -121,14 +140,26 @@ test.describe("Privadas en el panel", () => {
 
     await page.fill(
       "#dev-csv",
-      "manzana\tlote\tmodelo\tterreno\tprecio\testatus\tesquina\n1\t1\tModelo A\t160\t$2,400,000\tdisponible\tsí\n1\t2\tModelo A\t126\t2,150,000\tvendido\t\n2\t1\tterreno\t200\t1,250,000\t\t"
+      "manzana\tlote\tmodelo\tterreno\tprecio\testatus\tesquina\tetapa\n1\t1\tModelo A\t160\t$2,400,000\tdisponible\tsí\tEtapa 1\n1\t2\tModelo A\t126\t2,150,000\tvendido\t\tEtapa 1\n2\t1\tterreno\t200\t1,250,000\t\t\tEtapa 2"
     );
     await press(page.getByRole("button", { name: "Cargar lotes" }));
     await expect(page.getByText("3 lotes cargados.")).toBeVisible();
     const tabla = page.locator(".dev-admin-table");
+    await expect(tabla.locator("thead")).toContainText("Etapa");
     await expect(tabla.locator("thead")).toContainText("Manzana");
     await expect(tabla.locator("tbody tr")).toHaveCount(3);
     await expect(tabla.locator("tbody tr").nth(2)).toContainText("Solo terreno");
+
+    // Cuota, créditos y una amenidad sugerida agregada con un clic.
+    await page.getByLabel("Cuota de mantenimiento", { exact: true }).fill("1200");
+    const creditos = page.getByRole("group", { name: "Créditos que acepta" });
+    await creditos.getByLabel("Infonavit").check();
+    await creditos.getByLabel("Bancario").check();
+    const sugerencias = page.getByRole("group", { name: "Sugerencias:" });
+    await press(sugerencias.getByRole("button", { name: "Casa club", exact: true }));
+    await press(sugerencias.getByRole("button", { name: "Alberca", exact: true }));
+    await expect(page.locator("#dev-amenities")).toHaveValue("Casa club\nAlberca");
+    await expect(sugerencias.getByRole("button", { name: "Casa club", exact: true })).toHaveCount(0);
 
     await page.locator("label", { hasText: "Publicado en el sitio" }).locator("input").check();
     await press(page.locator("main form button[type=submit]").last());
@@ -140,6 +171,11 @@ test.describe("Privadas en el panel", () => {
     await go("/desarrollos/privada-qa-nogales");
     await expect(page.locator(".dev-map--privada .dev-map__cell")).toHaveCount(3);
     await expect(page.getByRole("heading", { name: "Disponibilidad por manzana" })).toBeVisible();
+    await expect(page.locator(".dev-map--privada").getByRole("heading", { level: 3 })).toHaveText(["Etapa 1", "Etapa 2"]);
+    const condiciones = page.getByRole("region", { name: "Cuota y créditos" });
+    await expect(condiciones).toContainText("$1,200 al mes");
+    await expect(condiciones.getByRole("listitem")).toHaveText(["Infonavit", "Bancario"]);
+    await expect(page.locator(".dev-amenities")).toContainText("Casa club");
   });
 
   test("plano de lotificación: subir la imagen y ubicar lotes con clic, flechas y Suprimir", async ({ page, go, press }) => {

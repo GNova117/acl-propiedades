@@ -26,6 +26,12 @@ import {
   clampPlanPercent,
   hasSitePlan,
   keepPlanPositions,
+  developmentSections,
+  groupBlocksBySection,
+  acceptedCredits,
+  pendingAmenitySuggestions,
+  appendAmenity,
+  AMENITY_SUGGESTIONS,
 } from "./developments";
 
 const MODELS = [
@@ -546,5 +552,132 @@ describe("plano de lotificación", () => {
     expect((await resolveDevelopmentMedia({ sitePlanFile: { name: "plano.png" } }, upload)).site_plan).toBe("up:plano.png");
     expect((await resolveDevelopmentMedia({ existingSitePlan: "viejo.png" }, upload)).site_plan).toBe("viejo.png");
     expect((await resolveDevelopmentMedia({}, upload)).site_plan).toBe("");
+  });
+});
+
+// ── Extras: etapas, cuota de mantenimiento, créditos y amenidades sugeridas ──
+
+const ETAPAS = {
+  ...PRIVADA,
+  units: [
+    { number: "3-1", block: "3", lot: "1", model: "", price: 1100000, status: "disponible", land_m2: 180, section: "Etapa 2" },
+    { number: "1-1", block: "1", lot: "1", model: "encino", price: 2150000, status: "disponible", land_m2: 126, section: "Etapa 1" },
+    { number: "2-1", block: "2", lot: "1", model: "roble", price: 3000000, status: "vendida", land_m2: 140, section: "Etapa 1" },
+    { number: "1-2", block: "1", lot: "2", model: "encino", price: 2150000, status: "disponible", land_m2: 126, section: "Etapa 1" },
+  ],
+};
+
+describe("etapas de una privada", () => {
+  it("lee la columna etapa (o sección, o fase) y la vuelve a exportar", () => {
+    const csv = "manzana,lote,modelo,terreno,precio,etapa\n1,1,Modelo Encino,126,2150000,Etapa 1\n3,1,,180,1100000, Etapa 2 \n4,1,,180,1100000,";
+    const { units, errors } = parseUnitsCsv(csv, CASAS, "privada");
+    expect(errors).toEqual([]);
+    expect(units.map((u) => u.section)).toEqual(["Etapa 1", "Etapa 2", undefined]);
+    expect(unitsToCsv(units, CASAS, "privada").split("\n")[0]).toMatch(/,etapa$/);
+    expect(parseUnitsCsv(unitsToCsv(units, CASAS, "privada"), CASAS, "privada").units).toEqual(units);
+    expect(parseUnitsCsv("manzana,lote,terreno,precio,sección\n1,1,126,900000,Norte", CASAS, "privada").units[0].section).toBe("Norte");
+    expect(parseUnitsCsv("manzana,lote,terreno,precio,fase\n1,1,126,900000,Fase 3", CASAS, "privada").units[0].section).toBe("Fase 3");
+  });
+
+  it("sin etapas el CSV no agrega la columna", () => {
+    const { units } = parseUnitsCsv("1,1,Modelo Encino,126,2150000", CASAS, "privada");
+    expect(unitsToCsv(units, CASAS, "privada")).not.toMatch(/etapa/);
+  });
+
+  it("si dos etapas repiten la manzana 1, el error explica cómo escribirla", () => {
+    const csv = "manzana,lote,terreno,precio,etapa\n1,1,126,900000,Etapa 1\n1,1,126,900000,Etapa 2\n1,2,126,900000,Etapa 1\n1,2,126,900000,Etapa 1";
+    const { units, errors } = parseUnitsCsv(csv, CASAS, "privada");
+    expect(units.map((u) => u.number)).toEqual(["1-1", "1-2"]);
+    expect(errors.map((e) => e.line)).toEqual([3, 5]);
+    expect(errors[0].message).toMatch(/repetido/);
+    expect(errors[0].message).toMatch(/«E2-1»/);
+    expect(errors[1].message).not.toMatch(/etapa/);
+  });
+
+  it("lista las etapas en orden y agrupa las manzanas bajo su etapa", () => {
+    expect(developmentSections(ETAPAS)).toEqual(["Etapa 1", "Etapa 2"]);
+    expect(developmentSections(PRIVADA)).toEqual([]);
+    expect(groupBlocksBySection(ETAPAS.units).map((g) => [g.section, g.blocks.map((b) => b.block)])).toEqual([
+      ["Etapa 1", ["1", "2"]],
+      ["Etapa 2", ["3"]],
+    ]);
+    expect(groupBlocksBySection(PRIVADA.units)).toHaveLength(1);
+    expect(developmentBlocks(ETAPAS)).toEqual(["1", "2", "3"]);
+    expect(developmentBlocks(ETAPAS, "Etapa 2")).toEqual(["3"]);
+  });
+
+  it("filtra por etapa y ordena por etapa, manzana y lote", () => {
+    const all = { ...emptyUnitFilters("privada"), status: "" };
+    expect(filterUnits(ETAPAS, { ...all, section: "Etapa 1" }).map((u) => u.number)).toEqual(["1-1", "1-2", "2-1"]);
+    expect(filterUnits(ETAPAS, all).map((u) => u.number)).toEqual(["1-1", "1-2", "2-1", "3-1"]);
+  });
+
+  it("el WhatsApp dice la etapa después de la manzana", () => {
+    const lote = resolveUnit(ETAPAS, ETAPAS.units[0]);
+    expect(unitWhatsappText(ETAPAS, lote)).toBe("Hola, me interesa el lote 1 de la manzana 3, Etapa 2 (solo terreno) de Privada Los Encinos.");
+  });
+
+  it("guarda la etapa de cada lote solo si la tiene", () => {
+    const payload = buildDevelopmentPayload(
+      {
+        kind: "privada",
+        name: "P",
+        zone: "Z",
+        developer_name: "D",
+        models: [],
+        units: [
+          { block: "1", lot: "1", model: "", price: "1", land_m2: "100", section: " Etapa 1 " },
+          { block: "2", lot: "1", model: "", price: "1", land_m2: "100", section: "" },
+        ],
+      },
+      { hero_image: "", developer_logo: "", images: [], models: {} }
+    );
+    expect(payload.units[0].section).toBe("Etapa 1");
+    expect(payload.units[1]).not.toHaveProperty("section");
+  });
+});
+
+describe("cuota de mantenimiento y créditos", () => {
+  const base = { name: "P", developer_name: "D", zone: "Torreón", models: CASAS, kind: "privada", units: [] };
+  const media = { hero_image: "", developer_logo: "", images: [], models: {} };
+
+  it("la cuota es opcional, pero si se escribe debe ser un número de 0 en adelante", () => {
+    expect(validateDevelopment({ ...base, maintenance_fee: "" })).toEqual({});
+    expect(validateDevelopment({ ...base, maintenance_fee: "950" })).toEqual({});
+    expect(validateDevelopment({ ...base, maintenance_fee: 0 })).toEqual({});
+    expect(validateDevelopment({ ...base, maintenance_fee: "-5" })).toEqual({ maintenance_fee: "maintenanceInvalid" });
+    expect(validateDevelopment({ ...base, maintenance_fee: "mucho" })).toEqual({ maintenance_fee: "maintenanceInvalid" });
+  });
+
+  it("guarda la cuota (vacía o 0 = sin cuota) y solo créditos conocidos, en orden", () => {
+    const payload = buildDevelopmentPayload({ ...base, maintenance_fee: "950.5", accepted_credits: ["bancario", "inventado", "infonavit"] }, media);
+    expect(payload.maintenance_fee).toBe(950.5);
+    expect(payload.accepted_credits).toEqual(["infonavit", "bancario"]);
+    const empty = buildDevelopmentPayload({ ...base, maintenance_fee: "0" }, media);
+    expect(empty.maintenance_fee).toBeNull();
+    expect(empty.accepted_credits).toEqual([]);
+  });
+
+  it("acceptedCredits ignora valores desconocidos y respeta el orden", () => {
+    expect(acceptedCredits({ accepted_credits: ["cofinavit", "x", "fovissste"] })).toEqual(["fovissste", "cofinavit"]);
+    expect(acceptedCredits({})).toEqual([]);
+    expect(acceptedCredits(null)).toEqual([]);
+  });
+});
+
+describe("amenidades sugeridas", () => {
+  it("ofrece las de privada o las de torre, sin las que ya están (sin importar acentos ni mayúsculas)", () => {
+    const pending = pendingAmenitySuggestions("privada", "casa club\nAREAS VERDES\n");
+    expect(pending).not.toContain("Casa club");
+    expect(pending).not.toContain("Áreas verdes");
+    expect(pending).toContain("Alberca");
+    expect(pendingAmenitySuggestions("torre", "")).toEqual(AMENITY_SUGGESTIONS.torre);
+    expect(pendingAmenitySuggestions(undefined, "")).toEqual(AMENITY_SUGGESTIONS.torre);
+  });
+
+  it("agrega al final, una por renglón, sin dejar renglones vacíos", () => {
+    expect(appendAmenity("", "Alberca")).toBe("Alberca");
+    expect(appendAmenity("Gimnasio\n\n", "Alberca")).toBe("Gimnasio\nAlberca");
+    expect(appendAmenity("Gimnasio", "Alberca")).toBe("Gimnasio\nAlberca");
   });
 });

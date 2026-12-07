@@ -5,6 +5,7 @@ import ImageUploader from "../../components/ImageUploader";
 import SitePlanEditor from "./SitePlanEditor";
 import { db } from "../../lib/dataStore";
 import {
+  DEVELOPMENT_CREDITS,
   DEVELOPMENT_KINDS,
   DEVELOPMENT_STAGES,
   UNIT_STATUSES,
@@ -14,6 +15,8 @@ import {
   unitsToCsv,
   validateDevelopment,
   modelKeyFromName,
+  pendingAmenitySuggestions,
+  appendAmenity,
 } from "../../lib/developments";
 import { formatArea, formatMXN } from "../../lib/format";
 import "./admin.css";
@@ -39,6 +42,8 @@ const EMPTY = {
   disclaimer: "",
   published: false,
   amenitiesText: "",
+  maintenance_fee: "",
+  accepted_credits: [],
 };
 
 // Una llave técnica por modelo, única dentro del desarrollo ("modelo-b",
@@ -105,6 +110,8 @@ export default function AdminDevelopmentForm() {
         disclaimer: development.disclaimer || "",
         published: development.published,
         amenitiesText: (development.amenities || []).join("\n"),
+        maintenance_fee: development.maintenance_fee ?? "",
+        accepted_credits: development.accepted_credits || [],
       });
       setExistingHero(development.hero_image || "");
       setExistingLogo(development.developer_logo || "");
@@ -166,6 +173,17 @@ export default function AdminDevelopmentForm() {
 
   const privada = form.kind === "privada";
   const context = privada ? "privada" : undefined;
+  const amenitySuggestions = pendingAmenitySuggestions(form.kind, form.amenitiesText);
+
+  const toggleCredit = (credit) => (e) => {
+    const { checked } = e.target;
+    setForm((prev) => {
+      const rest = prev.accepted_credits.filter((c) => c !== credit);
+      return { ...prev, accepted_credits: checked ? [...rest, credit] : rest };
+    });
+  };
+
+  const addAmenity = (amenity) => setForm((prev) => ({ ...prev, amenitiesText: appendAmenity(prev.amenitiesText, amenity) }));
 
   // Torre y privada llevan columnas distintas en la lista de unidades: al cambiar de tipo con unidades ya cargadas se
   // avisa y se vacía la lista, en vez de dejar departamentos sin manzana o lotes sin piso.
@@ -227,6 +245,8 @@ export default function AdminDevelopmentForm() {
     link.click();
     URL.revokeObjectURL(link.href);
   };
+
+  const hasSections = privada && units.some((unit) => unit.section);
 
   const unitsPerModel = useMemo(() => {
     const counts = new Map();
@@ -322,6 +342,24 @@ export default function AdminDevelopmentForm() {
             <label htmlFor="dev-delivery">{t("developments.admin.fields.deliveryDate")}</label>
             <input id="dev-delivery" value={form.delivery_date} onChange={handleChange("delivery_date")} placeholder="Diciembre 2027" />
           </div>
+          <div className="form-field">
+            <label htmlFor="dev-maintenance">{t("developments.admin.fields.maintenanceFee")}</label>
+            <input id="dev-maintenance" type="number" min="0" step="any" inputMode="decimal" value={form.maintenance_fee} onChange={handleChange("maintenance_fee")} aria-describedby="dev-maintenance-hint" />
+            <p className="form-hint" id="dev-maintenance-hint">{t("developments.admin.fields.maintenanceFeeHint")}</p>
+            {fieldError("maintenance_fee")}
+          </div>
+          <fieldset className="form-field dev-admin-grid__wide dev-admin-credits">
+            <legend>{t("developments.admin.fields.credits")}</legend>
+            <div className="dev-admin-credits__options">
+              {DEVELOPMENT_CREDITS.map((credit) => (
+                <label key={credit} className="dev-admin-credits__option">
+                  <input type="checkbox" checked={form.accepted_credits.includes(credit)} onChange={toggleCredit(credit)} />
+                  {t(`developments.credits.${credit}`)}
+                </label>
+              ))}
+            </div>
+            <p className="form-hint">{t("developments.admin.fields.creditsHint")}</p>
+          </fieldset>
           <div className="form-field dev-admin-grid__wide">
             <label htmlFor="dev-address">{t("developments.admin.fields.address")}</label>
             <input id="dev-address" value={form.address} onChange={handleChange("address")} />
@@ -341,20 +379,31 @@ export default function AdminDevelopmentForm() {
           <div className="form-field dev-admin-grid__full">
             <label htmlFor="dev-amenities">{t("developments.admin.fields.amenities")}</label>
             <textarea id="dev-amenities" rows={5} value={form.amenitiesText} onChange={handleChange("amenitiesText")} />
+            {amenitySuggestions.length > 0 && (
+              <div className="dev-admin-suggestions" role="group" aria-labelledby="dev-amenity-suggestions">
+                <span id="dev-amenity-suggestions" className="form-hint">{t("developments.admin.fields.amenitySuggestions")}</span>
+                {amenitySuggestions.map((amenity) => (
+                  <button key={amenity} type="button" className="dev-admin-suggestion" onClick={() => addAmenity(amenity)}>
+                    <span aria-hidden="true">+ </span>
+                    {amenity}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
         </div>
 
         <h2>{t("developments.admin.sections.photos", { context })}</h2>
         <div className="form-field">
-          <label>{t("developments.admin.fields.hero")}</label>
+          <label htmlFor="dev-hero">{t("developments.admin.fields.hero")}</label>
           {heroPreview && <img src={heroPreview} alt="" className="dev-admin-preview" />}
-          <input type="file" accept="image/*" onChange={(e) => setHeroFile(e.target.files?.[0] || null)} />
+          <input id="dev-hero" type="file" accept="image/*" onChange={(e) => setHeroFile(e.target.files?.[0] || null)} />
           <p className="form-hint">{t("developments.admin.fields.heroHint")}</p>
         </div>
         <div className="form-field">
-          <label>{t("developments.admin.fields.logo")}</label>
+          <label htmlFor="dev-logo">{t("developments.admin.fields.logo")}</label>
           {logoPreview && <img src={logoPreview} alt="" className="dev-admin-preview dev-admin-preview--logo" />}
-          <input type="file" accept="image/*" onChange={(e) => setLogoFile(e.target.files?.[0] || null)} />
+          <input id="dev-logo" type="file" accept="image/*" onChange={(e) => setLogoFile(e.target.files?.[0] || null)} />
           {existingLogo && !logoFile && (
             <button type="button" className="btn btn-outline btn-sm mt-2" onClick={() => setExistingLogo("")}>
               {t("common.delete")}
@@ -383,34 +432,34 @@ export default function AdminDevelopmentForm() {
               <legend>{model.name || model.key}</legend>
               <div className="dev-admin-grid">
                 <div className="form-field dev-admin-grid__wide">
-                  <label>{t("developments.admin.model.name")}</label>
-                  <input value={model.name} onChange={(e) => updateModel(index, { name: e.target.value })} />
+                  <label htmlFor={`dev-model-${model.key}-name`}>{t("developments.admin.model.name")}</label>
+                  <input id={`dev-model-${model.key}-name`} value={model.name} onChange={(e) => updateModel(index, { name: e.target.value })} />
                 </div>
                 <div className="form-field">
-                  <label>{t("developments.admin.model.area", { context })}</label>
-                  <input type="number" min="0" step="any" value={model.area_m2} onChange={(e) => updateModel(index, { area_m2: e.target.value })} />
+                  <label htmlFor={`dev-model-${model.key}-area`}>{t("developments.admin.model.area", { context })}</label>
+                  <input id={`dev-model-${model.key}-area`} type="number" min="0" step="any" value={model.area_m2} onChange={(e) => updateModel(index, { area_m2: e.target.value })} />
                 </div>
                 {privada && (
                   <div className="form-field">
-                    <label>{t("developments.admin.model.levels")}</label>
-                    <input type="number" min="1" max="4" value={model.levels} onChange={(e) => updateModel(index, { levels: e.target.value })} />
+                    <label htmlFor={`dev-model-${model.key}-levels`}>{t("developments.admin.model.levels")}</label>
+                    <input id={`dev-model-${model.key}-levels`} type="number" min="1" max="4" value={model.levels} onChange={(e) => updateModel(index, { levels: e.target.value })} />
                   </div>
                 )}
                 <div className="form-field">
-                  <label>{t("developments.admin.model.bedrooms")}</label>
-                  <input type="number" min="0" value={model.bedrooms} onChange={(e) => updateModel(index, { bedrooms: e.target.value })} />
+                  <label htmlFor={`dev-model-${model.key}-bedrooms`}>{t("developments.admin.model.bedrooms")}</label>
+                  <input id={`dev-model-${model.key}-bedrooms`} type="number" min="0" value={model.bedrooms} onChange={(e) => updateModel(index, { bedrooms: e.target.value })} />
                 </div>
                 <div className="form-field">
-                  <label>{t("developments.admin.model.bathrooms")}</label>
-                  <input type="number" min="0" step="0.5" value={model.bathrooms} onChange={(e) => updateModel(index, { bathrooms: e.target.value })} />
+                  <label htmlFor={`dev-model-${model.key}-bathrooms`}>{t("developments.admin.model.bathrooms")}</label>
+                  <input id={`dev-model-${model.key}-bathrooms`} type="number" min="0" step="0.5" value={model.bathrooms} onChange={(e) => updateModel(index, { bathrooms: e.target.value })} />
                 </div>
                 <div className="form-field">
-                  <label>{t("developments.admin.model.parking")}</label>
-                  <input type="number" min="0" value={model.parking} onChange={(e) => updateModel(index, { parking: e.target.value })} />
+                  <label htmlFor={`dev-model-${model.key}-parking`}>{t("developments.admin.model.parking")}</label>
+                  <input id={`dev-model-${model.key}-parking`} type="number" min="0" value={model.parking} onChange={(e) => updateModel(index, { parking: e.target.value })} />
                 </div>
                 <div className="form-field dev-admin-grid__full">
-                  <label>{t("developments.admin.model.description")}</label>
-                  <input value={model.description} onChange={(e) => updateModel(index, { description: e.target.value })} />
+                  <label htmlFor={`dev-model-${model.key}-description`}>{t("developments.admin.model.description")}</label>
+                  <input id={`dev-model-${model.key}-description`} value={model.description} onChange={(e) => updateModel(index, { description: e.target.value })} />
                 </div>
               </div>
               <div className="form-field">
@@ -427,9 +476,9 @@ export default function AdminDevelopmentForm() {
                 />
               </div>
               <div className="form-field">
-                <label>{t("developments.admin.model.plan")}</label>
+                <label htmlFor={`dev-model-${model.key}-plan`}>{t("developments.admin.model.plan")}</label>
                 {model.existingPlan && !model.planFile && <img src={model.existingPlan} alt="" className="dev-admin-preview" />}
-                <input type="file" accept="image/*" onChange={(e) => updateModel(index, { planFile: e.target.files?.[0] || null })} />
+                <input id={`dev-model-${model.key}-plan`} type="file" accept="image/*" onChange={(e) => updateModel(index, { planFile: e.target.files?.[0] || null })} />
               </div>
               <div className="dev-admin-model__foot">
                 <span className="form-hint">{t("developments.admin.model.unitsUsing", { count: unitsPerModel.get(model.key) || 0, context })}</span>
@@ -497,6 +546,7 @@ export default function AdminDevelopmentForm() {
                   <tr>
                     {privada ? (
                       <>
+                        {hasSections && <th>{t("developments.admin.units.section")}</th>}
                         <th>{t("developments.admin.units.block")}</th>
                         <th>{t("developments.admin.units.number", { context })}</th>
                         <th>{t("developments.admin.units.model")}</th>
@@ -518,6 +568,7 @@ export default function AdminDevelopmentForm() {
                     <tr key={unit.number}>
                       {privada ? (
                         <>
+                          {hasSections && <td>{unit.section || "—"}</td>}
                           <td>{unit.block || "—"}</td>
                           <td>{unit.lot}</td>
                           <td>{unit.model ? models.find((m) => m.key === unit.model)?.name || unit.model : t("developments.unit.landOnly")}</td>

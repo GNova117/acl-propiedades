@@ -10,7 +10,7 @@ export function lotText(t, unit, modelName) {
   const model = unit.model ? modelName.get(unit.model) || unit.model : t("developments.unit.landOnly");
   const status = t(`developments.legend.${unit.status}`);
   const price = formatMXN(unit.price);
-  const where = unit.block ? t("developments.unit.block", { block: unit.block }) : null;
+  const where = [unit.block ? t("developments.unit.block", { block: unit.block }) : null, unit.section || null].filter(Boolean).join(", ") || null;
   const extras = [
     unit.land_m2 ? t("developments.unit.land", { area: formatArea(unit.land_m2) }) : null,
     unit.corner ? t("developments.unit.corner") : null,

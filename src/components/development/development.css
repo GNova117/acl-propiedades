@@ -270,6 +270,20 @@
   gap: 0.75rem;
 }
 
+.dev-map__section {
+  margin: 0.25rem 0 -0.25rem;
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-primary);
+}
+
+.dev-map__section:not(:first-child) {
+  margin-top: 0.5rem;
+}
+
 .dev-map--privada .dev-map__row {
   grid-template-columns: 6rem 1fr;
   padding-bottom: 0.75rem;
@@ -688,6 +702,12 @@
 .dev-dialog__monthly {
   margin: 0 0 0.5rem;
   font-size: 0.9rem;
+}
+
+.dev-dialog__terms {
+  margin: -0.25rem 0 0.5rem;
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
 }
 
 .dev-dialog__h3 {
