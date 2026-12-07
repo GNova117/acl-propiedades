@@ -2,7 +2,7 @@
 // Al agregar una pantalla pública o del panel, se agrega aquí y queda cubierta por las dos revisiones.
 
 export const PUBLICAS = [
-  "/", "/propiedades", "/propiedades?vista=mapa", "/propiedades/prop-1", "/propiedades/zona/torreon", "/desarrollos", "/desarrollos/torre-aurora", "/testimonios",
+  "/", "/propiedades", "/propiedades?vista=mapa", "/propiedades/prop-1", "/propiedades/zona/torreon", "/desarrollos", "/desarrollos/torre-aurora", "/desarrollos/privada-los-encinos", "/testimonios",
   "/calculadora", "/vende-tu-casa", "/comparar-creditos", "/simulador-credito", "/guia-del-comprador", "/blog", "/contacto", "/nosotros", "/favoritos", "/comparar",
   "/aviso-de-privacidad", "/ruta-que-no-existe",
 ];

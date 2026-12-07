@@ -1,11 +1,24 @@
-// Desarrollos (torres): un edificio con muchos departamentos que se vende como
-// un solo proyecto. Las fotos viven en la torre y en cada modelo (tipología),
-// no en cada departamento: un departamento solo trae número, piso, modelo,
-// precio y estatus. Todo son funciones puras para poder probarlas sin DOM.
+// Desarrollos: un proyecto con muchas unidades que se vende como uno solo. Hay dos tipos:
+// - «torre»: un edificio de departamentos. Cada depto trae número, piso, modelo, precio, estatus y vista.
+// - «privada»: una privada o fraccionamiento residencial. Cada unidad es un lote (manzana + lote) con sus m² de terreno,
+//   frente, fondo, orientación, si es esquina o da a área verde, y el modelo de casa que lleva — o ninguno: «solo terreno».
+// Las fotos viven en el desarrollo y en cada modelo (tipología), no en cada unidad. Todo son funciones puras para poder
+// probarlas sin DOM.
 
 import { urlSlug } from "./slug.js";
 export const UNIT_STATUSES = ["disponible", "apartada", "vendida"];
 export const DEVELOPMENT_STAGES = ["preventa", "construccion", "entrega_inmediata"];
+export const DEVELOPMENT_KINDS = ["torre", "privada"];
+// Valor del filtro «Modelo» para ver solo los lotes sin casa. Las llaves de modelo salen de urlSlug (letras, números y
+// guiones), así que nunca chocan con este guion bajo.
+export const LAND_ONLY = "_terreno";
+
+// Lo que no dice «privada» es torre: así las filas guardadas antes de que existiera el tipo siguen funcionando igual.
+export function developmentKind(development) {
+  return development?.kind === "privada" ? "privada" : "torre";
+}
+
+export const isPrivada = (development) => developmentKind(development) === "privada";
 
 const STATUS_ALIASES = {
   disponible: "disponible",
@@ -21,6 +34,9 @@ const STATUS_ALIASES = {
 
 const stripAccents = (text) => String(text ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "");
 const norm = (text) => stripAccents(text).trim().toLowerCase();
+// Encabezados de Excel: «M² terreno», «m2_terreno» y «Área verde» se leen igual que «m2 terreno» y «area verde».
+const normHeader = (text) => norm(text).replace(/²/g, "2").replace(/[\s_-]+/g, " ");
+const byNumber = (a, b) => String(a ?? "").localeCompare(String(b ?? ""), "es", { numeric: true });
 
 export function normalizeUnitStatus(value) {
   return STATUS_ALIASES[norm(value)] || null;
@@ -55,6 +71,43 @@ const HEADER_ALIASES = {
 
 const DEFAULT_COLUMNS = ["number", "floor", "model", "price", "status", "view"];
 
+const PRIVADA_HEADER_ALIASES = {
+  manzana: "block",
+  mz: "block",
+  mza: "block",
+  lote: "lot",
+  lt: "lot",
+  numero: "lot",
+  num: "lot",
+  modelo: "model",
+  prototipo: "model",
+  tipo: "model",
+  precio: "price",
+  estatus: "status",
+  estado: "status",
+  terreno: "land_m2",
+  "m2 terreno": "land_m2",
+  "terreno m2": "land_m2",
+  "superficie terreno": "land_m2",
+  superficie: "land_m2",
+  m2: "land_m2",
+  frente: "front_m",
+  fondo: "depth_m",
+  orientacion: "view",
+  vista: "view",
+  esquina: "corner",
+  "area verde": "green_area",
+  areaverde: "green_area",
+  parque: "green_area",
+};
+
+const PRIVADA_DEFAULT_COLUMNS = ["block", "lot", "model", "land_m2", "price", "status", "view"];
+
+// En la columna «modelo» de una privada, estas palabras (o la celda vacía) quieren decir «lote sin casa».
+const LAND_WORDS = new Set(["", "-", "terreno", "solo terreno", "lote", "solo lote", "lote solo", "sin casa", "sin modelo"]);
+const YES_WORDS = new Set(["si", "x", "1", "true", "verdadero", "yes", "esquina", "area verde"]);
+const isYes = (value) => YES_WORDS.has(norm(value));
+
 function splitLine(line) {
   const delimiter = line.includes("\t") ? "\t" : line.includes(";") ? ";" : ",";
   // Con coma como delimitador, los precios con coma ("1,850,000") van entre
@@ -80,7 +133,10 @@ function splitLine(line) {
 // encabezados (número, piso, modelo, precio, estatus, vista) o, sin ellos, ese
 // mismo orden de columnas. Devuelve las filas buenas y la lista de errores
 // por fila (con su número de línea) para que el admin corrija sin adivinar.
-export function parseUnitsCsv(text, models = []) {
+//
+// En una privada (`kind` = "privada") las columnas son manzana, lote, modelo, terreno (m²), precio, estatus, orientación
+// — más frente, fondo, esquina y área verde si vienen con encabezado. Ver parsePrivadaRow.
+export function parseUnitsCsv(text, models = [], kind = "torre") {
   const lines = String(text ?? "")
     .split(/\r?\n/)
     .map((line) => line.trim())
@@ -89,9 +145,11 @@ export function parseUnitsCsv(text, models = []) {
   const errors = [];
   if (lines.length === 0) return { units, errors };
 
-  let columns = DEFAULT_COLUMNS;
+  const privada = kind === "privada";
+  const aliases = privada ? PRIVADA_HEADER_ALIASES : HEADER_ALIASES;
+  let columns = privada ? PRIVADA_DEFAULT_COLUMNS : DEFAULT_COLUMNS;
   let firstDataLine = 0;
-  const firstCells = splitLine(lines[0]).map((cell) => HEADER_ALIASES[norm(cell)] || null);
+  const firstCells = splitLine(lines[0]).map((cell) => aliases[normHeader(cell)] || null);
   if (firstCells.filter(Boolean).length >= 2) {
     columns = firstCells;
     firstDataLine = 1;
@@ -103,6 +161,20 @@ export function parseUnitsCsv(text, models = []) {
     modelKeys.set(norm(model.name), model.key);
   }
   const seen = new Set();
+
+  if (privada) {
+    for (let i = firstDataLine; i < lines.length; i += 1) {
+      const cells = splitLine(lines[i]);
+      const row = {};
+      columns.forEach((column, index) => {
+        if (column) row[column] = cells[index] ?? "";
+      });
+      const result = parsePrivadaRow(row, modelKeys, seen);
+      if (result.error) errors.push({ line: i + 1, message: result.error });
+      else units.push(result.unit);
+    }
+    return { units, errors };
+  }
 
   for (let i = firstDataLine; i < lines.length; i += 1) {
     const lineNumber = i + 1;
@@ -147,32 +219,111 @@ export function parseUnitsCsv(text, models = []) {
   return { units, errors };
 }
 
-export function unitsToCsv(units, models = []) {
+// Llave de un lote dentro de su privada: «3-12» (manzana 3, lote 12) o solo «12» si la privada no usa manzanas. Es la que
+// va en ?lote= y la que usan el plano y la tabla del panel, igual que el número de depto en una torre.
+export function lotId(block, lot) {
+  const b = String(block ?? "").trim();
+  const l = String(lot ?? "").trim();
+  return b ? `${b}-${l}` : l;
+}
+
+const optionalNumber = (value) => {
+  if (value == null || String(value).trim() === "") return { value: null };
+  const number = parsePrice(value);
+  return number == null ? { invalid: true } : { value: number };
+};
+
+function parsePrivadaRow(row, modelKeys, seen) {
+  const lot = String(row.lot ?? "").trim();
+  if (!lot) return { error: "Falta el número de lote." };
+  const block = String(row.block ?? "").trim();
+  const number = lotId(block, lot);
+  const label = block ? `Manzana ${block}, lote ${lot}` : `Lote ${lot}`;
+  if (seen.has(norm(number))) return { error: `${label}: está repetido.` };
+  const rawModel = String(row.model ?? "").trim();
+  let model = "";
+  if (!LAND_WORDS.has(norm(rawModel))) {
+    model = modelKeys.get(norm(rawModel));
+    if (!model) return { error: `${label}: el modelo "${rawModel}" no existe.` };
+  }
+  const price = parsePrice(row.price);
+  if (price == null) return { error: `${label}: el precio no es válido.` };
+  const status = row.status ? normalizeUnitStatus(row.status) : "disponible";
+  if (!status) return { error: `${label}: el estatus "${row.status}" no existe.` };
+  const land = optionalNumber(row.land_m2);
+  if (land.invalid) return { error: `${label}: los m² de terreno no son válidos.` };
+  if (!model && land.value == null) return { error: `${label}: un lote sin casa necesita sus m² de terreno.` };
+  const front = optionalNumber(row.front_m);
+  const depth = optionalNumber(row.depth_m);
+  if (front.invalid || depth.invalid) return { error: `${label}: el frente o el fondo no son válidos.` };
+  seen.add(norm(number));
+  return {
+    unit: {
+      number,
+      block,
+      lot,
+      model,
+      price,
+      status,
+      land_m2: land.value,
+      front_m: front.value,
+      depth_m: depth.value,
+      view: String(row.view ?? "").trim(),
+      corner: isYes(row.corner),
+      green_area: isYes(row.green_area),
+    },
+  };
+}
+
+export function unitsToCsv(units, models = [], kind = "torre") {
   const modelName = new Map(models.map((m) => [m.key, m.name]));
+  const quote = (cell) => (String(cell).includes(",") ? `"${cell}"` : cell);
+  if (kind === "privada") {
+    const header = "manzana,lote,modelo,terreno,frente,fondo,precio,estatus,orientacion,esquina,area_verde";
+    const rows = units.map((u) =>
+      [
+        u.block || "",
+        u.lot,
+        u.model ? modelName.get(u.model) || u.model : "terreno",
+        u.land_m2 ?? "",
+        u.front_m ?? "",
+        u.depth_m ?? "",
+        u.price,
+        u.status,
+        u.view || "",
+        u.corner ? "si" : "",
+        u.green_area ? "si" : "",
+      ]
+        .map(quote)
+        .join(",")
+    );
+    return [header, ...rows].join("\n");
+  }
   const header = "numero,piso,modelo,precio,estatus,vista";
-  const rows = units.map((u) =>
-    [u.number, u.floor, modelName.get(u.model) || u.model, u.price, u.status, u.view || ""]
-      .map((cell) => (String(cell).includes(",") ? `"${cell}"` : cell))
-      .join(",")
-  );
+  const rows = units.map((u) => [u.number, u.floor, modelName.get(u.model) || u.model, u.price, u.status, u.view || ""].map(quote).join(","));
   return [header, ...rows].join("\n");
 }
 
-// Departamento + los datos de su modelo (m², recámaras, fotos…). El modelo
-// manda en todo lo físico; el departamento solo pone lo que lo distingue.
+// Unidad + los datos de su modelo (m², recámaras, fotos…). El modelo
+// manda en todo lo físico; la unidad solo pone lo que la distingue. En una
+// privada, `area_m2` es lo construido (del modelo) y `land_m2` el terreno (del
+// lote); un lote sin modelo es «solo terreno» (`land_only`).
 export function resolveUnit(development, unit) {
   const model = (development.models || []).find((m) => m.key === unit.model) || null;
+  const privada = isPrivada(development);
   return {
     ...unit,
-    model_name: model?.name || unit.model,
+    model_name: model?.name || (privada && !unit.model ? "" : unit.model),
+    land_only: privada && !model,
     area_m2: model?.area_m2 ?? null,
     bedrooms: model?.bedrooms ?? null,
     bathrooms: model?.bathrooms ?? null,
     parking: model?.parking ?? null,
+    levels: model?.levels ?? null,
     images: model?.images || [],
     plan_image: model?.plan_image || "",
-    // Para estimateMonthlyPayment, que espera la forma de una propiedad.
-    type: "departamento",
+    // Para estimateMonthlyPayment, que espera la forma de una propiedad (en un terreno no aplica la mensualidad).
+    type: privada ? (model ? "casa" : "terreno") : "departamento",
   };
 }
 
@@ -184,7 +335,8 @@ export function developmentStats(development) {
   const usedModels = models.filter((m) => units.some((u) => u.model === m.key));
   const areas = usedModels.map((m) => Number(m.area_m2)).filter((n) => n > 0);
   const bedrooms = usedModels.map((m) => m.bedrooms).filter((n) => n != null).map(Number);
-  const floors = units.map((u) => u.floor);
+  const floors = units.map((u) => u.floor).filter((n) => Number.isFinite(n));
+  const lands = units.map((u) => Number(u.land_m2)).filter((n) => n > 0);
   return {
     total: units.length,
     available: available.length,
@@ -197,6 +349,9 @@ export function developmentStats(development) {
     minBedrooms: bedrooms.length ? Math.min(...bedrooms) : null,
     maxBedrooms: bedrooms.length ? Math.max(...bedrooms) : null,
     floors: floors.length ? Math.max(...floors) : 0,
+    minLand: lands.length ? Math.min(...lands) : null,
+    maxLand: lands.length ? Math.max(...lands) : null,
+    landOnly: isPrivada(development) ? units.filter((u) => !u.model).length : 0,
   };
 }
 
@@ -226,45 +381,112 @@ export function groupUnitsByFloor(units) {
     .sort((a, b) => b[0] - a[0])
     .map(([floor, list]) => ({
       floor,
-      units: list.slice().sort((a, b) => String(a.number).localeCompare(String(b.number), "es", { numeric: true })),
+      units: list.slice().sort((a, b) => byNumber(a.number, b.number)),
     }));
 }
 
-export const EMPTY_UNIT_FILTERS = { model: "", bedrooms: "", status: "disponible", floorFrom: "", maxPrice: "", sortBy: "floor_desc" };
+// Privadas: una fila por manzana (1, 2, 3… en orden) y, dentro, los lotes por número. Los lotes sin manzana quedan en una
+// fila con `block` vacío (privadas chicas que solo numeran lotes).
+export function groupUnitsByBlock(units) {
+  const byBlock = new Map();
+  for (const unit of units) {
+    const block = String(unit.block ?? "").trim();
+    if (!byBlock.has(block)) byBlock.set(block, []);
+    byBlock.get(block).push(unit);
+  }
+  return [...byBlock.entries()]
+    .sort((a, b) => byNumber(a[0], b[0]))
+    .map(([block, list]) => ({
+      block,
+      units: list.slice().sort((a, b) => byNumber(a.lot ?? a.number, b.lot ?? b.number)),
+    }));
+}
+
+export const EMPTY_UNIT_FILTERS = {
+  model: "",
+  bedrooms: "",
+  status: "disponible",
+  floorFrom: "",
+  block: "",
+  minLand: "",
+  premium: false,
+  maxPrice: "",
+  sortBy: "floor_desc",
+};
+
+export const UNIT_SORT_OPTIONS = {
+  torre: ["floor_desc", "floor_asc", "price_asc", "price_desc"],
+  privada: ["lot_asc", "price_asc", "price_desc", "land_desc"],
+};
+
+// Filtros vacíos según el tipo: en una privada se ordena por manzana y lote, no por piso.
+export function emptyUnitFilters(kind = "torre") {
+  return { ...EMPTY_UNIT_FILTERS, sortBy: UNIT_SORT_OPTIONS[kind === "privada" ? "privada" : "torre"][0] };
+}
+
+const byLot = (a, b) => byNumber(a.block, b.block) || byNumber(a.lot ?? a.number, b.lot ?? b.number);
 
 const UNIT_SORTERS = {
-  floor_desc: (a, b) => b.floor - a.floor || String(a.number).localeCompare(String(b.number), "es", { numeric: true }),
-  floor_asc: (a, b) => a.floor - b.floor || String(a.number).localeCompare(String(b.number), "es", { numeric: true }),
+  floor_desc: (a, b) => b.floor - a.floor || byNumber(a.number, b.number),
+  floor_asc: (a, b) => a.floor - b.floor || byNumber(a.number, b.number),
+  lot_asc: byLot,
   price_asc: (a, b) => a.price - b.price,
   price_desc: (a, b) => b.price - a.price,
+  land_desc: (a, b) => (Number(b.land_m2) || 0) - (Number(a.land_m2) || 0) || byLot(a, b),
 };
+
+const blank = (value) => value === "" || value == null;
 
 export function filterUnits(development, filters = EMPTY_UNIT_FILTERS) {
   const resolved = (development.units || []).map((unit) => resolveUnit(development, unit));
-  const sorter = UNIT_SORTERS[filters.sortBy] || UNIT_SORTERS.floor_desc;
+  const sorter = UNIT_SORTERS[filters.sortBy] || (isPrivada(development) ? UNIT_SORTERS.lot_asc : UNIT_SORTERS.floor_desc);
   return resolved
-    .filter((u) => !filters.model || u.model === filters.model)
+    .filter((u) => !filters.model || (filters.model === LAND_ONLY ? u.land_only : u.model === filters.model))
     .filter((u) => !filters.status || u.status === filters.status)
-    .filter((u) => filters.bedrooms === "" || filters.bedrooms == null || (u.bedrooms ?? -Infinity) >= Number(filters.bedrooms))
-    .filter((u) => filters.floorFrom === "" || filters.floorFrom == null || u.floor >= Number(filters.floorFrom))
+    .filter((u) => blank(filters.bedrooms) || (u.bedrooms ?? -Infinity) >= Number(filters.bedrooms))
+    .filter((u) => blank(filters.floorFrom) || u.floor >= Number(filters.floorFrom))
+    .filter((u) => blank(filters.block) || String(u.block ?? "") === String(filters.block))
+    .filter((u) => blank(filters.minLand) || (Number(u.land_m2) || 0) >= Number(filters.minLand))
+    .filter((u) => !filters.premium || u.corner || u.green_area)
     .filter((u) => !filters.maxPrice || u.price <= Number(filters.maxPrice))
     .sort(sorter);
 }
 
+// Manzanas de una privada, en orden, para el filtro «Manzana».
+export function developmentBlocks(development) {
+  return groupUnitsByBlock(development.units || [])
+    .map((group) => group.block)
+    .filter(Boolean);
+}
+
 export function unitLabel(development, unit) {
+  if (isPrivada(development)) return `${development.name} · Lote ${unit.lot ?? unit.number}${unit.block ? ` (manzana ${unit.block})` : ""}`;
   return `${development.name} · Depto. ${unit.number}`;
 }
 
-// Mensaje de WhatsApp ya escrito: menciona la torre, el depto y el modelo para
-// que quien conteste sepa de qué se trata sin preguntar. `url` es opcional.
+// Mensaje de WhatsApp ya escrito: menciona la torre, el depto y el modelo (o
+// la privada, la manzana, el lote y el modelo) para que quien conteste sepa de
+// qué se trata sin preguntar. `url` es opcional.
 export function unitWhatsappText(development, unit, url) {
-  const lines = [`Hola, me interesa el departamento ${unit.number} (piso ${unit.floor}, modelo ${unit.model_name || unit.model}) de ${development.name}.`];
+  let line;
+  if (isPrivada(development)) {
+    const where = `el lote ${unit.lot ?? unit.number}${unit.block ? ` de la manzana ${unit.block}` : ""}`;
+    const what = unit.model ? `modelo ${unit.model_name || unit.model}` : "solo terreno";
+    line = `Hola, me interesa ${where} (${what}) de ${development.name}.`;
+  } else {
+    line = `Hola, me interesa el departamento ${unit.number} (piso ${unit.floor}, modelo ${unit.model_name || unit.model}) de ${development.name}.`;
+  }
+  const lines = [line];
   if (url) lines.push(url);
   return lines.join("\n");
 }
 
 export function developmentWhatsappText(development, url) {
-  const lines = [`Hola, quiero información de los departamentos de ${development.name}.`];
+  const lines = [
+    isPrivada(development)
+      ? `Hola, quiero información de las casas y lotes de ${development.name}.`
+      : `Hola, quiero información de los departamentos de ${development.name}.`,
+  ];
   if (url) lines.push(url);
   return lines.join("\n");
 }
@@ -288,7 +510,9 @@ export function validateDevelopment(data) {
     }
     keys.add(model.key);
   }
-  const unitModelMissing = (data.units || []).some((u) => !keys.has(u.model));
+  // En una privada un lote sin modelo es «solo terreno»; en una torre todo depto necesita su modelo.
+  const landAllowed = data.kind === "privada";
+  const unitModelMissing = (data.units || []).some((u) => !(landAllowed && !u.model) && !keys.has(u.model));
   if (unitModelMissing) errors.units = "unitModelMissing";
   return errors;
 }
@@ -327,7 +551,10 @@ const numOrNull = (value) => (value === "" || value == null || Number.isNaN(Numb
 // Lo que se guarda en la tabla/almacén: textos recortados, números como
 // números y las fotos ya resueltas. Sin slug ni id — eso lo pone el backend.
 export function buildDevelopmentPayload(data, media) {
+  const kind = DEVELOPMENT_KINDS.includes(data.kind) ? data.kind : "torre";
+  const privada = kind === "privada";
   return {
+    kind,
     name: data.name.trim(),
     tagline: data.tagline?.trim() || null,
     description: data.description?.trim() || null,
@@ -349,18 +576,36 @@ export function buildDevelopmentPayload(data, media) {
       bedrooms: numOrNull(model.bedrooms),
       bathrooms: numOrNull(model.bathrooms),
       parking: numOrNull(model.parking),
+      ...(privada ? { levels: numOrNull(model.levels) } : {}),
       description: model.description?.trim() || null,
       images: media.models[model.key]?.images || [],
       plan_image: media.models[model.key]?.plan_image || null,
     })),
-    units: (data.units || []).map((u) => ({
-      number: String(u.number),
-      floor: Number(u.floor),
-      model: u.model,
-      price: Number(u.price),
-      status: u.status,
-      view: u.view || "",
-    })),
+    units: (data.units || []).map((u) =>
+      privada
+        ? {
+            number: lotId(u.block, u.lot ?? u.number),
+            block: String(u.block ?? "").trim(),
+            lot: String(u.lot ?? u.number).trim(),
+            model: u.model || "",
+            price: Number(u.price),
+            status: u.status,
+            land_m2: numOrNull(u.land_m2),
+            front_m: numOrNull(u.front_m),
+            depth_m: numOrNull(u.depth_m),
+            view: u.view || "",
+            corner: Boolean(u.corner),
+            green_area: Boolean(u.green_area),
+          }
+        : {
+            number: String(u.number),
+            floor: Number(u.floor),
+            model: u.model,
+            price: Number(u.price),
+            status: u.status,
+            view: u.view || "",
+          }
+    ),
     disclaimer: data.disclaimer?.trim() || null,
     published: Boolean(data.published),
   };

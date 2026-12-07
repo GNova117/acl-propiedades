@@ -15,7 +15,12 @@ import {
   filterUnits,
   resolveUnit,
   developmentWhatsappText,
+  developmentKind,
+  developmentBlocks,
+  emptyUnitFilters,
+  UNIT_SORT_OPTIONS,
   EMPTY_UNIT_FILTERS,
+  LAND_ONLY,
 } from "../lib/developments";
 import { formatMXN, formatArea, formatDeliveryDate } from "../lib/format";
 import { estimateMonthlyPayment } from "../lib/monthlyEstimate";
@@ -25,8 +30,9 @@ import "./Development.css";
 import LoadingState from "../components/LoadingState";
 import { siteOrigin } from "../lib/site";
 
-const SORT_OPTIONS = ["floor_desc", "floor_asc", "price_asc", "price_desc"];
 const PAGE_SIZE = 12;
+// Parámetro de la URL que abre la ficha de una unidad: ?depto=801 en una torre, ?lote=3-12 en una privada.
+const UNIT_PARAM = { torre: "depto", privada: "lote" };
 
 function Stat({ label, value, sub }) {
   return (
@@ -38,30 +44,44 @@ function Stat({ label, value, sub }) {
   );
 }
 
-function UnitCard({ unit, onOpen, t }) {
+function UnitCard({ unit, privada, fallbackImage, onOpen, t }) {
   const monthly = estimateMonthlyPayment(unit);
+  const image = unit.images[0] || (privada ? fallbackImage : "");
+  const title = privada ? t("developments.unit.lotTitle", { lot: unit.lot ?? unit.number }) : t("developments.unit.title", { number: unit.number });
+  const sub = privada
+    ? [unit.land_only ? t("developments.unit.landOnly") : unit.model_name, unit.block ? t("developments.unit.block", { block: unit.block }) : null, unit.view || null]
+        .filter(Boolean)
+        .join(" · ")
+    : `${unit.model_name} · ${t("developments.unit.floor", { floor: unit.floor })}${unit.view ? ` · ${unit.view}` : ""}`;
   return (
     <button type="button" className={`dev-unit card dev-unit--${unit.status}`} onClick={() => onOpen(unit.number)}>
       <span className="dev-unit__image">
-        {unit.images[0] && <img src={unit.images[0]} alt="" loading="lazy" decoding="async" />}
+        {image && <img src={image} alt="" loading="lazy" decoding="async" />}
         <span className={`dev-status dev-status--${unit.status}`}>{t(`developments.legend.${unit.status}`)}</span>
+        {privada && (unit.corner || unit.green_area) && (
+          <span className="dev-unit__tag">{unit.corner ? t("developments.unit.corner") : t("developments.unit.greenArea")}</span>
+        )}
       </span>
       <span className="dev-unit__body">
-        <span className="dev-unit__title">{t("developments.unit.title", { number: unit.number })}</span>
-        <span className="dev-unit__sub">
-          {unit.model_name} · {t("developments.unit.floor", { floor: unit.floor })}
-          {unit.view ? ` · ${unit.view}` : ""}
-        </span>
+        <span className="dev-unit__title">{title}</span>
+        <span className="dev-unit__sub">{sub}</span>
         <span className="dev-unit__price">{formatMXN(unit.price)}</span>
         {monthly && <span className="dev-unit__monthly">{t("developments.unit.perMonth", { amount: formatMXN(monthly.payment) })}</span>}
         <span className="dev-unit__meta">
-          {unit.area_m2 != null && <span>{formatArea(unit.area_m2)}</span>}
+          {privada && unit.land_m2 != null && <span>{t("developments.unit.land", { area: formatArea(unit.land_m2) })}</span>}
+          {unit.area_m2 != null && <span>{privada ? t("developments.unit.built", { area: formatArea(unit.area_m2) }) : formatArea(unit.area_m2)}</span>}
           {unit.bedrooms != null && <span>{t("developments.model.bedrooms", { count: unit.bedrooms })}</span>}
           {unit.bathrooms != null && <span>{t("developments.model.bathrooms", { count: unit.bathrooms })}</span>}
         </span>
       </span>
     </button>
   );
+}
+
+// «Desde – hasta» de un rango (m², recámaras…); un solo valor si coinciden.
+function rangeLabel(t, min, max, format = (n) => n) {
+  if (min == null) return "—";
+  return min === max ? format(min) : t("developments.range", { min, max: format(max) });
 }
 
 export default function Development() {
@@ -77,7 +97,12 @@ export default function Development() {
     let active = true;
     setLoading(true);
     db.getDevelopmentBySlug(slug)
-      .then((data) => active && setDevelopment(data))
+      .then((data) => {
+        if (!active) return;
+        setDevelopment(data);
+        // Una privada se ordena por manzana y lote; una torre, por piso.
+        setFilters(emptyUnitFilters(developmentKind(data)));
+      })
       .catch(() => active && setDevelopment(null))
       .finally(() => active && setLoading(false));
     return () => {
@@ -89,14 +114,19 @@ export default function Development() {
   const models = useMemo(() => (development ? modelStats(development) : []), [development]);
   const units = useMemo(() => (development ? filterUnits(development, filters) : []), [development, filters]);
 
-  const openNumber = searchParams.get("depto");
+  const kind = developmentKind(development);
+  const privada = kind === "privada";
+  const context = privada ? "privada" : undefined;
+  const unitParam = UNIT_PARAM[kind];
+  // Se acepta también el parámetro del otro tipo, por si alguien comparte un enlace armado a mano.
+  const openNumber = searchParams.get(unitParam) || searchParams.get(privada ? "depto" : "lote");
   const openUnit = useMemo(() => {
     if (!development || !openNumber) return null;
     const raw = development.units.find((u) => u.number === openNumber);
     return raw ? resolveUnit(development, raw) : null;
   }, [development, openNumber]);
 
-  const openUnitDialog = (number) => setSearchParams({ depto: number }, { replace: true });
+  const openUnitDialog = (number) => setSearchParams({ [unitParam]: number }, { replace: true });
   const closeUnitDialog = () => setSearchParams({}, { replace: true });
 
   const updateFilters = (patch) => {
@@ -104,9 +134,10 @@ export default function Development() {
     setFilters((prev) => ({ ...prev, ...patch }));
   };
 
+  const listId = privada ? "lotes" : "departamentos";
   const showModel = (key) => {
     updateFilters({ model: key });
-    document.getElementById("departamentos")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    document.getElementById(listId)?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
   if (loading) return <LoadingState />;
@@ -124,20 +155,24 @@ export default function Development() {
   const pageUrl = `${siteOrigin()}/desarrollos/${development.slug}`;
   const whatsappUrl = `https://wa.me/${OFFICE_WHATSAPP}?text=${encodeURIComponent(developmentWhatsappText(development, pageUrl))}`;
   const seoImage = development.hero_image?.startsWith("http") ? development.hero_image : undefined;
-  const filtersActive = filters.model || filters.bedrooms !== "" || filters.floorFrom !== "" || filters.maxPrice || filters.status !== "disponible";
+  const filtersActive =
+    filters.model ||
+    filters.bedrooms !== "" ||
+    filters.floorFrom !== "" ||
+    filters.block !== "" ||
+    filters.minLand !== "" ||
+    filters.premium ||
+    filters.maxPrice ||
+    filters.status !== "disponible";
   const maxBedrooms = Math.max(0, ...development.models.map((m) => Number(m.bedrooms) || 0));
-  const sizeLabel =
-    stats.minArea == null
-      ? "—"
-      : stats.minArea === stats.maxArea
-        ? formatArea(stats.minArea)
-        : t("developments.range", { min: stats.minArea, max: formatArea(stats.maxArea) });
-  const bedroomsLabel =
-    stats.minBedrooms == null
-      ? "—"
-      : stats.minBedrooms === stats.maxBedrooms
-        ? stats.minBedrooms
-        : t("developments.range", { min: stats.minBedrooms, max: stats.maxBedrooms });
+  const sizeLabel = rangeLabel(t, stats.minArea, stats.maxArea, formatArea);
+  const landLabel = rangeLabel(t, stats.minLand, stats.maxLand, formatArea);
+  const bedroomsLabel = rangeLabel(t, stats.minBedrooms, stats.maxBedrooms);
+  const blocks = privada ? developmentBlocks(development) : [];
+  const hasPremium = privada && development.units.some((u) => u.corner || u.green_area);
+  const landOnlyUnits = privada ? development.units.filter((u) => !u.model) : [];
+  const landOnlyAvailable = landOnlyUnits.filter((u) => u.status === "disponible");
+  const landOnlyFrom = landOnlyAvailable.length ? Math.min(...landOnlyAvailable.map((u) => u.price)) : null;
 
   return (
     <>
@@ -171,7 +206,8 @@ export default function Development() {
           sub={t("developments.stats.availableOf", { total: stats.total })}
         />
         <Stat label={t("developments.stats.bedrooms")} value={bedroomsLabel} />
-        <Stat label={t("developments.stats.area")} value={sizeLabel} />
+        {privada && <Stat label={t("developments.stats.land")} value={landLabel} />}
+        <Stat label={t("developments.stats.area", { context })} value={sizeLabel} />
         {development.delivery_date && <Stat label={t("developments.stats.delivery")} value={formatDeliveryDate(development.delivery_date, i18n.language)} />}
       </section>
 
@@ -186,7 +222,7 @@ export default function Development() {
       <section className="section dev-section">
         <div className="container">
           <Reveal className="section-heading">
-            <h2>{t("developments.sections.models")}</h2>
+            <h2>{t("developments.sections.models", { context })}</h2>
             <p>{t("developments.sections.modelsSubtitle")}</p>
           </Reveal>
           <div className="dev-models">
@@ -199,7 +235,8 @@ export default function Development() {
                   <div className="dev-model__body">
                     <h3>{model.name}</h3>
                     <ul className="dev-specs">
-                      {model.area_m2 != null && <li>{formatArea(model.area_m2)}</li>}
+                      {model.area_m2 != null && <li>{privada ? t("developments.unit.built", { area: formatArea(model.area_m2) }) : formatArea(model.area_m2)}</li>}
+                      {privada && model.levels != null && <li>{t("developments.model.levels", { count: model.levels })}</li>}
                       {model.bedrooms != null && <li>{t("developments.model.bedrooms", { count: model.bedrooms })}</li>}
                       {model.bathrooms != null && <li>{t("developments.model.bathrooms", { count: model.bathrooms })}</li>}
                       {model.parking != null && <li>{t("developments.model.parking", { count: model.parking })}</li>}
@@ -215,13 +252,42 @@ export default function Development() {
                     </p>
                     {available > 0 && (
                       <button type="button" className="btn btn-outline btn-sm" onClick={() => showModel(model.key)}>
-                        {t("developments.model.see")}
+                        {t("developments.model.see", { context })}
                       </button>
                     )}
                   </div>
                 </article>
               </Reveal>
             ))}
+            {landOnlyUnits.length > 0 && (
+              <Reveal delay={(models.length % 4) * 70}>
+                <article className="dev-model dev-model--land card">
+                  <div className="dev-model__image">
+                    {development.hero_image && <img src={development.hero_image} alt="" loading="lazy" decoding="async" />}
+                  </div>
+                  <div className="dev-model__body">
+                    <h3>{t("developments.model.landOnlyTitle")}</h3>
+                    <ul className="dev-specs">
+                      <li>{rangeLabel(t, Math.min(...landOnlyUnits.map((u) => Number(u.land_m2) || 0)), Math.max(...landOnlyUnits.map((u) => Number(u.land_m2) || 0)), formatArea)}</li>
+                    </ul>
+                    <p className="dev-model__text">{t("developments.model.landOnlyText")}</p>
+                    <p className="dev-model__availability">
+                      {landOnlyAvailable.length === 0
+                        ? t("developments.model.none")
+                        : landOnlyAvailable.length === 1
+                          ? t("developments.model.availableOne")
+                          : t("developments.model.available", { count: landOnlyAvailable.length })}
+                      {landOnlyFrom != null && <> · {t("developments.model.from", { price: formatMXN(landOnlyFrom) })}</>}
+                    </p>
+                    {landOnlyAvailable.length > 0 && (
+                      <button type="button" className="btn btn-outline btn-sm" onClick={() => showModel(LAND_ONLY)}>
+                        {t("developments.model.seeLand")}
+                      </button>
+                    )}
+                  </div>
+                </article>
+              </Reveal>
+            )}
           </div>
         </div>
       </section>
@@ -229,17 +295,17 @@ export default function Development() {
       <section className="section dev-section dev-section--alt">
         <div className="container">
           <Reveal className="section-heading">
-            <h2>{t("developments.sections.availability")}</h2>
-            <p>{t("developments.sections.availabilitySubtitle")}</p>
+            <h2>{t("developments.sections.availability", { context })}</h2>
+            <p>{t("developments.sections.availabilitySubtitle", { context })}</p>
           </Reveal>
           <AvailabilityMap development={development} selected={openNumber} onSelect={openUnitDialog} />
         </div>
       </section>
 
-      <section className="section dev-section" id="departamentos">
+      <section className="section dev-section" id={listId}>
         <div className="container">
           <Reveal className="section-heading">
-            <h2>{t("developments.sections.units")}</h2>
+            <h2>{t("developments.sections.units", { context })}</h2>
           </Reveal>
 
           <div className="dev-filters card">
@@ -252,6 +318,7 @@ export default function Development() {
                     {m.name}
                   </option>
                 ))}
+                {landOnlyUnits.length > 0 && <option value={LAND_ONLY}>{t("developments.filters.landOnly")}</option>}
               </select>
             </label>
             <label>
@@ -265,17 +332,49 @@ export default function Development() {
                 ))}
               </select>
             </label>
-            <label>
-              <span>{t("developments.filters.floorFrom")}</span>
-              <select value={filters.floorFrom} onChange={(e) => updateFilters({ floorFrom: e.target.value })}>
-                <option value="">{t("developments.filters.all")}</option>
-                {Array.from({ length: stats.floors }, (_, i) => i + 1).map((n) => (
-                  <option key={n} value={n}>
-                    {n}
-                  </option>
-                ))}
-              </select>
-            </label>
+            {privada ? (
+              <>
+                {blocks.length > 1 && (
+                  <label>
+                    <span>{t("developments.filters.block")}</span>
+                    <select value={filters.block} onChange={(e) => updateFilters({ block: e.target.value })}>
+                      <option value="">{t("developments.filters.all")}</option>
+                      {blocks.map((block) => (
+                        <option key={block} value={block}>
+                          {block}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                )}
+                {stats.minLand != null && (
+                  <label>
+                    <span>{t("developments.filters.minLand")}</span>
+                    <input
+                      type="number"
+                      inputMode="numeric"
+                      min="0"
+                      step="10"
+                      placeholder={t("developments.filters.anyLand")}
+                      value={filters.minLand}
+                      onChange={(e) => updateFilters({ minLand: e.target.value })}
+                    />
+                  </label>
+                )}
+              </>
+            ) : (
+              <label>
+                <span>{t("developments.filters.floorFrom")}</span>
+                <select value={filters.floorFrom} onChange={(e) => updateFilters({ floorFrom: e.target.value })}>
+                  <option value="">{t("developments.filters.all")}</option>
+                  {Array.from({ length: stats.floors }, (_, i) => i + 1).map((n) => (
+                    <option key={n} value={n}>
+                      {n}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
             <label>
               <span>{t("developments.filters.maxPrice")}</span>
               <input
@@ -291,7 +390,7 @@ export default function Development() {
             <label>
               <span>{t("developments.filters.sortBy")}</span>
               <select value={filters.sortBy} onChange={(e) => updateFilters({ sortBy: e.target.value })}>
-                {SORT_OPTIONS.map((option) => (
+                {UNIT_SORT_OPTIONS[kind].map((option) => (
                   <option key={option} value={option}>
                     {t(`developments.filters.sort.${option}`)}
                   </option>
@@ -306,24 +405,30 @@ export default function Development() {
               />
               <span>{t("developments.filters.onlyAvailable")}</span>
             </label>
+            {hasPremium && (
+              <label className="dev-filters__check">
+                <input type="checkbox" checked={filters.premium} onChange={(e) => updateFilters({ premium: e.target.checked })} />
+                <span>{t("developments.filters.premium")}</span>
+              </label>
+            )}
           </div>
 
           <div className="dev-results-bar">
-            <span>{t(units.length === 1 ? "developments.results_one" : "developments.results_other", { count: units.length })}</span>
+            <span>{t(units.length === 1 ? "developments.results_one" : "developments.results_other", { count: units.length, context })}</span>
             {filtersActive && (
-              <button type="button" className="btn btn-outline btn-sm" onClick={() => updateFilters({ ...EMPTY_UNIT_FILTERS })}>
+              <button type="button" className="btn btn-outline btn-sm" onClick={() => updateFilters(emptyUnitFilters(kind))}>
                 {t("developments.filters.clear")}
               </button>
             )}
           </div>
 
           {units.length === 0 ? (
-            <p className="empty-state">{t("developments.noResults")}</p>
+            <p className="empty-state">{t("developments.noResults", { context })}</p>
           ) : (
             <>
               <div className="dev-units">
                 {units.slice(0, visible).map((unit) => (
-                  <UnitCard key={unit.number} unit={unit} onOpen={openUnitDialog} t={t} />
+                  <UnitCard key={unit.number} unit={unit} privada={privada} fallbackImage={development.hero_image} onOpen={openUnitDialog} t={t} />
                 ))}
               </div>
               {units.length > visible && (
@@ -348,7 +453,7 @@ export default function Development() {
             )}
             {development.amenities?.length > 0 && (
               <div>
-                <h2>{t("developments.sections.amenities")}</h2>
+                <h2>{t("developments.sections.amenities", { context })}</h2>
                 <ul className="dev-amenities">
                   {development.amenities.map((amenity) => (
                     <li key={amenity}>{amenity}</li>
@@ -378,7 +483,7 @@ export default function Development() {
         <div className="container dev-cta__inner">
           <div>
             <h2>{t("developments.contact.title", { name: development.name })}</h2>
-            <p>{t("developments.contact.text")}</p>
+            <p>{t("developments.contact.text", { context })}</p>
           </div>
           <a className="btn btn-primary" href={whatsappUrl} target="_blank" rel="noopener noreferrer">
             {t("developments.contact.whatsapp")}

@@ -800,21 +800,30 @@
  },
  "developments": {
   "listTitle": "Towers and developments",
-  "listSeoDescription": "ACL Propiedades towers and developments in La Comarca Lagunera: complete projects with several apartments available, all in one place.",
+  "listSeoDescription": "ACL Propiedades apartment towers and gated residential communities in La Comarca Lagunera: complete projects with up-to-date availability, all in one place.",
   "listEmptyTitle": "Developments coming soon",
   "listEmptyText": "There are no published developments right now. In the meantime, see all available properties.",
   "viewAll": "See all developments",
   "eyebrow": "Developments",
   "stripTitle": "Towers and developments",
-  "stripSubtitle": "Full projects with several apartments available, all in one place.",
+  "stripSubtitle": "Apartment towers and gated residential communities, with up-to-date availability, all in one place.",
+  "kindFilter": "Development type",
+  "kindAll": "All",
+  "kindTabs": {
+   "torre": "Towers",
+   "privada": "Gated communities"
+  },
   "notFound": "We couldn't find this development.",
   "backToProperties": "See all properties",
   "card": {
    "from": "From {{price}}",
    "availability": "{{available}} of {{total}} available",
    "soldOut": "All apartments sold",
+   "soldOut_privada": "All lots sold",
    "view": "View development",
-   "badge": "Development"
+   "badge": "Development",
+   "badge_privada": "Gated community",
+   "land": "Lot {{area}}"
   },
   "stage": {
    "preventa": "Pre-sale",
@@ -832,23 +841,31 @@
    "availableOf": "of {{total}}",
    "bedrooms": "Bedrooms",
    "area": "Size",
+   "area_privada": "Built area",
+   "land": "Lot size",
    "delivery": "Delivery",
    "floors": "Floors"
   },
   "range": "{{min}} to {{max}}",
   "sections": {
    "models": "Apartment models",
+   "models_privada": "House models",
    "modelsSubtitle": "Each model shares its photos and floor plan; below you can see how many are left of each.",
    "availability": "Availability by floor",
+   "availability_privada": "Availability by block",
    "availabilitySubtitle": "Tap an apartment to see its details. The highest floor is on top, like in the building.",
+   "availabilitySubtitle_privada": "Tap a lot to see its details. Each row is a block of the community.",
    "units": "Apartments",
+   "units_privada": "Houses and lots",
    "amenities": "Building amenities",
+   "amenities_privada": "Community amenities",
    "location": "Location"
   },
   "legend": {
    "disponible": "Available",
    "apartada": "Reserved",
-   "vendida": "Sold"
+   "vendida": "Sold",
+   "premium": "Corner or facing a green area"
   },
   "model": {
    "available": "{{count}} available",
@@ -856,6 +873,12 @@
    "none": "None available",
    "from": "From {{price}}",
    "see": "See apartments of this model",
+   "see_privada": "See lots of this model",
+   "levels_one": "{{count}} story",
+   "levels_other": "{{count}} stories",
+   "landOnlyTitle": "Lot only",
+   "landOnlyText": "Lots to build your own home inside the community, with the same services and amenities.",
+   "seeLand": "See the lots",
    "bedrooms": "{{count}} bd",
    "bathrooms_one": "{{count}} ba",
    "bathrooms_other": "{{count}} ba",
@@ -863,6 +886,8 @@
    "parking_other": "{{count}} parking spaces"
   },
   "floorLabel": "Floor {{floor}}",
+  "blockLabel": "Block {{block}}",
+  "blockLabelNone": "Lots",
   "filters": {
    "model": "Model",
    "all": "All",
@@ -871,6 +896,11 @@
    "status": "Status",
    "onlyAvailable": "Available only",
    "floorFrom": "From floor",
+   "block": "Block",
+   "minLand": "Minimum lot size (m²)",
+   "anyLand": "Any",
+   "premium": "Corner or green-area lots only",
+   "landOnly": "Lot only",
    "maxPrice": "Maximum budget",
    "anyPrice": "No limit",
    "sortBy": "Sort",
@@ -879,18 +909,32 @@
     "floor_desc": "Floor: top to bottom",
     "floor_asc": "Floor: bottom to top",
     "price_asc": "Price: low to high",
-    "price_desc": "Price: high to low"
+    "price_desc": "Price: high to low",
+    "lot_asc": "Block and lot",
+    "land_desc": "Lot size: largest first"
    }
   },
   "results_one": "{{count}} apartment",
   "results_other": "{{count}} apartments",
+  "results_one_privada": "{{count}} lot",
+  "results_other_privada": "{{count}} lots",
   "noResults": "No apartment matches those filters.",
+  "noResults_privada": "No lot matches those filters.",
   "unit": {
    "title": "Apt. {{number}}",
    "floor": "Floor {{floor}}",
    "view": "{{view}} view",
    "details": "View details",
-   "perMonth": "From ≈ {{amount}}/month"
+   "perMonth": "From ≈ {{amount}}/month",
+   "lotTitle": "Lot {{lot}}",
+   "block": "Block {{block}}",
+   "land": "{{area}} lot",
+   "built": "{{area}} built",
+   "landOnly": "Lot only",
+   "corner": "Corner",
+   "greenArea": "Facing a green area",
+   "frontDepth": "{{front}} × {{depth}} m",
+   "orientation": "Faces {{view}}"
   },
   "dialog": {
    "photos": "Model photos",
@@ -900,15 +944,22 @@
    "copied": "Link copied",
    "whatsapp": "Ask on WhatsApp",
    "unavailable": "This apartment is no longer available. Ask about others of the same model.",
+   "unavailable_privada": "This lot is no longer available. Ask about others of the same model.",
    "otherInModel": "Other available apartments of this model",
+   "otherInModel_privada": "Other available lots of this model",
+   "otherLand": "Other available lots without a house",
+   "landPhoto": "Image of the community",
+   "landOnlyNote": "Lot to build on: the price is for the land only.",
    "specs": "Features",
-   "illustrative": "Photos and plan are of the model; the apartment may differ in finishes and view."
+   "illustrative": "Photos and plan are of the model; the apartment may differ in finishes and view.",
+   "illustrative_privada": "Photos and plan are of the model; the house may differ in finishes and orientation."
   },
   "contact": {
    "formTitle": "Or leave your details and we will contact you",
    "formMessage": "I am interested in the {{name}} development. I would like more information.",
    "title": "Interested in {{name}}?",
    "text": "We'll tell you which apartments are left, send you the price list and schedule your visit.",
+   "text_privada": "We'll tell you which lots are left, send you the price list and schedule your visit to the community.",
    "whatsapp": "Write on WhatsApp",
    "schedule": "Contact"
   },
@@ -920,7 +971,16 @@
   "admin": {
    "navTitle": "Developments and towers",
    "title": "Developments and towers",
-   "subtitle": "Towers with many apartments. Photos are uploaded once per tower and per model, not per apartment.",
+   "subtitle": "Apartment towers and gated residential communities. Photos are uploaded once per development and per model, not per unit.",
+   "unitsCount": "{{count}} apts.",
+   "unitsCount_privada": "{{count}} lots",
+   "kind": "Development type",
+   "kindHint": "A tower is organized by floors and apartments; a gated community, by blocks and lots (with a house or land only).",
+   "kindOptions": {
+    "torre": "Apartment tower",
+    "privada": "Gated residential community"
+   },
+   "kindChangeWarning": "Changing the type removes the {{count}} loaded units, because the list uses other columns. Paste it again afterwards.",
    "new": "New development",
    "edit": "Edit development",
    "empty": "There are no developments yet.",
@@ -929,12 +989,15 @@
    "viewPublic": "View on site",
    "unitsSummary": "{{available}} available · {{reserved}} reserved · {{sold}} sold",
    "deleteConfirm": "Delete this development and all its apartments?",
+   "deleteConfirm_privada": "Delete this community and all its lots?",
    "statusChange": "Change an apartment's status",
    "sections": {
     "basics": "Development details",
     "photos": "Tower photos",
+    "photos_privada": "Community photos",
     "models": "Models",
     "units": "Apartments",
+    "units_privada": "Houses and lots",
     "publish": "Publishing"
    },
    "fields": {
@@ -948,11 +1011,13 @@
     "stage": "Stage",
     "deliveryDate": "Delivery date",
     "developer": "Developer (the tower's company)",
+    "developer_privada": "Developer (the community's company)",
     "developerHint": "Shown as “Developed by…”. ACL always appears as the one selling.",
     "logo": "Developer logo (optional)",
     "hero": "Main photo",
     "heroHint": "If you don't upload one, the first gallery photo is used.",
     "gallery": "Tower gallery (facade, amenities, views)",
+    "gallery_privada": "Community gallery (entrance, green areas, clubhouse)",
     "amenities": "Amenities (one per line)",
     "disclaimer": "Legal notice (optional)",
     "disclaimerHint": "If left empty the standard notice is used.",
@@ -964,26 +1029,38 @@
     "remove": "Remove model",
     "name": "Model name",
     "area": "m²",
+    "area_privada": "Built m²",
+    "levels": "Stories",
     "bedrooms": "Bedrooms",
     "bathrooms": "Bathrooms",
     "parking": "Parking",
     "description": "Short description",
     "photos": "Model photos",
     "plan": "Floor plan",
-    "unitsUsing": "{{count}} apartments with this model"
+    "unitsUsing": "{{count}} apartments with this model",
+    "unitsUsing_privada": "{{count}} lots with this model"
    },
    "units": {
     "hint": "Paste the list from Excel or a CSV. Columns: number, floor, model, price, status, view. The model is its name (for example “Modelo A”).",
+    "hint_privada": "Paste the list from Excel or a CSV. Columns: block (manzana), lot, model, lot size (m²), price, status, orientation. With headers, front, depth, corner and green area (yes or empty) are read too. For a lot without a house leave the model empty or write “terreno”.",
     "paste": "Paste the apartments here",
+    "paste_privada": "Paste the lots here",
     "apply": "Load apartments",
+    "apply_privada": "Load lots",
     "replaceWarning": "This replaces the {{count}} current apartments.",
+    "replaceWarning_privada": "This replaces the {{count}} current lots.",
     "loaded": "{{count}} apartments loaded.",
+    "loaded_privada": "{{count}} lots loaded.",
     "errorsTitle": "Check these rows:",
     "line": "Line {{line}}",
     "download": "Download current CSV",
     "table": "Loaded apartments ({{count}})",
+    "table_privada": "Loaded lots ({{count}})",
     "number": "Apt.",
+    "number_privada": "Lot",
     "floor": "Floor",
+    "block": "Block",
+    "land": "Lot size",
     "model": "Model",
     "price": "Price",
     "status": "Status"
@@ -992,7 +1069,8 @@
     "required": "This field is required.",
     "modelIncomplete": "Every model needs a name.",
     "modelDuplicate": "Two models have the same name.",
-    "unitModelMissing": "Some apartments use a model that no longer exists. Load the list again."
+    "unitModelMissing": "Some apartments use a model that no longer exists. Load the list again.",
+    "unitModelMissing_privada": "Some lots use a model that no longer exists. Load the list again."
    },
    "saveError": "The development could not be saved."
   }

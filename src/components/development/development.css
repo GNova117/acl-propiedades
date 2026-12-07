@@ -258,6 +258,67 @@
   }
 }
 
+/* Privada: una manzana por renglón; los lotes se acomodan solos al ancho (una manzana larga baja a otra línea en el
+   teléfono en vez de encoger cada cuadro). Sin el «techo» de la torre: es un terreno, no un edificio. */
+.dev-map--privada {
+  max-width: 1040px;
+}
+
+.dev-map--privada .dev-map__building {
+  border-top-width: 1px;
+  border-radius: var(--radius-md);
+  gap: 0.75rem;
+}
+
+.dev-map--privada .dev-map__row {
+  grid-template-columns: 6rem 1fr;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px dashed var(--color-border);
+}
+
+.dev-map--privada .dev-map__row:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.dev-map--privada .dev-map__cells {
+  grid-template-columns: repeat(auto-fill, minmax(4.6rem, 1fr));
+}
+
+/* Esquina o frente a área verde: un triángulo en la esquina del cuadro (la leyenda lo explica y el nombre accesible lo dice). */
+.dev-map__cell--premium {
+  position: relative;
+}
+
+.dev-map__cell--premium::after,
+.dev-map__swatch--premium {
+  background: linear-gradient(225deg, var(--color-primary) 0 50%, transparent 50%);
+}
+
+.dev-map__cell--premium::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 0.9rem;
+  height: 0.9rem;
+  border-top-right-radius: 4px;
+}
+
+.dev-map__swatch--premium {
+  border-color: var(--color-border);
+}
+
+@media (max-width: 640px) {
+  .dev-map--privada .dev-map__row {
+    grid-template-columns: 1fr;
+    gap: 0.35rem;
+  }
+  .dev-map--privada .dev-map__cells {
+    grid-template-columns: repeat(auto-fill, minmax(3.1rem, 1fr));
+  }
+}
+
 /* ── Ficha de departamento (diálogo) ──────────────────────────────────── */
 .dev-dialog {
   position: fixed;

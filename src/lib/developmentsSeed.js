@@ -182,6 +182,188 @@ function buildUnits() {
   return units;
 }
 
+// ── Privada de ejemplo (casas y lotes) ──────────────────────────────────────
+
+function privadaArt(title) {
+  const house = (x, levels, wall, roof) => {
+    const top = levels === 2 ? 430 : 520;
+    const upper =
+      levels === 2
+        ? `<rect x="${x + 18}" y="${top + 28}" width="44" height="40" fill="#cfe6f7"/><rect x="${x + 98}" y="${top + 28}" width="44" height="40" fill="#cfe6f7"/>`
+        : "";
+    return `<polygon points="${x - 10},${top} ${x + 80},${top - 46} ${x + 170},${top}" fill="${roof}"/>
+      <rect x="${x}" y="${top}" width="160" height="${730 - top}" fill="${wall}"/>
+      ${upper}
+      <rect x="${x + 14}" y="650" width="74" height="80" fill="#5b6b7d"/>
+      <rect x="${x + 104}" y="640" width="40" height="90" fill="#8a5a3b"/>
+      <rect x="${x + 100}" y="${levels === 2 ? 560 : 575}" width="48" height="40" fill="#cfe6f7"/>`;
+  };
+  const tree = (x, y, r) => `<rect x="${x - 6}" y="${y}" width="12" height="${730 - y}" fill="#6a4a2e"/><circle cx="${x}" cy="${y}" r="${r}" fill="#2e7d5b"/>`;
+  return svgUri(`
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800">
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#2f7fc1"/><stop offset="0.7" stop-color="#9fd0f0"/><stop offset="1" stop-color="#f6dcae"/>
+        </linearGradient>
+      </defs>
+      <rect width="1200" height="800" fill="url(#sky)"/>
+      ${house(40, 2, "#f1e7d8", "#a0522d")}
+      ${house(250, 1, "#e9eef5", "#7b4a2a")}
+      ${house(860, 2, "#efe4d2", "#8b4c2c")}
+      ${house(1050, 1, "#e6ece4", "#a0522d")}
+      ${tree(225, 560, 48)}
+      ${tree(840, 545, 52)}
+      <rect x="470" y="300" width="36" height="430" fill="#d8c7a6"/>
+      <rect x="694" y="300" width="36" height="430" fill="#d8c7a6"/>
+      <rect x="450" y="250" width="300" height="70" rx="8" fill="#0d3b73"/>
+      <text x="600" y="296" text-anchor="middle" font-family="Rajdhani,Arial,sans-serif" font-size="30" font-weight="700" letter-spacing="5" fill="#ffffff">${title}</text>
+      <rect x="520" y="560" width="72" height="170" fill="#b9c6d8"/>
+      <rect x="532" y="585" width="48" height="36" fill="#cfe6f7"/>
+      <line x1="610" y1="700" x2="690" y2="660" stroke="#f2b134" stroke-width="10"/>
+      <rect x="0" y="730" width="1200" height="70" fill="#7b8794"/>
+      <rect x="0" y="750" width="1200" height="50" fill="#0a0e14" fill-opacity="0.55"/>
+      ${CAPTION("Imagen ilustrativa")}
+    </svg>`);
+}
+
+function houseArt(label, levels, wall, roof) {
+  const top = levels === 2 ? 210 : 360;
+  const upper =
+    levels === 2
+      ? `<rect x="400" y="260" width="140" height="110" fill="#cfe6f7" stroke="#ffffff" stroke-width="8"/>
+         <rect x="660" y="260" width="140" height="110" fill="#cfe6f7" stroke="#ffffff" stroke-width="8"/>
+         <rect x="370" y="400" width="460" height="14" fill="#c9b79c"/>`
+      : "";
+  return svgUri(`
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800">
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#3b8fd0"/><stop offset="1" stop-color="#d6ecf8"/>
+        </linearGradient>
+      </defs>
+      <rect width="1200" height="800" fill="url(#sky)"/>
+      <polygon points="320,${top} 600,${top - 120} 880,${top}" fill="${roof}"/>
+      <rect x="340" y="${top}" width="520" height="${690 - top}" fill="${wall}"/>
+      ${upper}
+      <rect x="380" y="500" width="230" height="190" fill="#5b6b7d"/>
+      <line x1="380" y1="548" x2="610" y2="548" stroke="#4a5866" stroke-width="6"/>
+      <line x1="380" y1="596" x2="610" y2="596" stroke="#4a5866" stroke-width="6"/>
+      <line x1="380" y1="644" x2="610" y2="644" stroke="#4a5866" stroke-width="6"/>
+      <rect x="680" y="520" width="90" height="170" fill="#8a5a3b"/>
+      <rect x="660" y="440" width="140" height="60" fill="#cfe6f7" stroke="#ffffff" stroke-width="6"/>
+      <rect x="140" y="500" width="14" height="190" fill="#6a4a2e"/>
+      <circle cx="147" cy="470" r="80" fill="#2e7d5b"/>
+      <rect x="0" y="690" width="1200" height="110" fill="#9aa5b1"/>
+      <text x="600" y="62" text-anchor="middle" font-family="Rajdhani,Arial,sans-serif" font-size="30" font-weight="700" letter-spacing="6" fill="#0d3b73">${label}</text>
+      ${CAPTION("Imagen ilustrativa")}
+    </svg>`);
+}
+
+const PRIVADA_MODELS = [
+  {
+    key: "encino",
+    name: "Modelo Encino",
+    area_m2: 105,
+    levels: 1,
+    bedrooms: 2,
+    bathrooms: 2,
+    parking: 2,
+    description: "Casa de una planta con dos recámaras, patio trasero y cochera para dos autos.",
+    images: [houseArt("MODELO ENCINO · FACHADA", 1, "#f1e7d8", "#a0522d"), roomArt("MODELO ENCINO · SALA", "#f3efe8", "#c9b79c")],
+    plan_image: planArt("MODELO ENCINO · 105 m²", [
+      ["Cochera", 0, 0, 300, 220],
+      ["Sala-comedor", 300, 0, 480, 220],
+      ["Cocina", 300, 220, 230, 160],
+      ["Baño", 530, 220, 250, 160],
+      ["Recámara 2", 0, 220, 300, 340],
+      ["Recámara principal", 300, 380, 480, 180],
+    ]),
+  },
+  {
+    key: "roble",
+    name: "Modelo Roble",
+    area_m2: 148,
+    levels: 2,
+    bedrooms: 3,
+    bathrooms: 2.5,
+    parking: 2,
+    description: "Dos plantas: sala, comedor y cocina abajo; tres recámaras arriba, la principal con vestidor y baño.",
+    images: [houseArt("MODELO ROBLE · FACHADA", 2, "#e9eef5", "#7b4a2a"), roomArt("MODELO ROBLE · SALA", "#eef3f8", "#b8a384")],
+    plan_image: planArt("MODELO ROBLE · 148 m² (2 plantas)", [
+      ["PB: Cochera", 0, 0, 260, 260],
+      ["PB: Sala-comedor", 260, 0, 520, 260],
+      ["PB: Cocina y ½ baño", 0, 260, 380, 140],
+      ["PA: Recámara 2", 380, 260, 200, 140],
+      ["PA: Recámara 3", 580, 260, 200, 140],
+      ["PA: Recámara principal", 0, 400, 780, 160],
+    ]),
+  },
+  {
+    key: "nogal",
+    name: "Modelo Nogal",
+    area_m2: 196,
+    levels: 2,
+    bedrooms: 3,
+    bathrooms: 3.5,
+    parking: 3,
+    description: "La más amplia: estudio en planta baja, terraza techada, tres recámaras con baño propio y cochera para tres autos.",
+    images: [houseArt("MODELO NOGAL · FACHADA", 2, "#efe4d2", "#8b4c2c"), roomArt("MODELO NOGAL · SALA", "#f6f3ee", "#8d7a5e")],
+    plan_image: planArt("MODELO NOGAL · 196 m² (2 plantas)", [
+      ["PB: Cochera", 0, 0, 260, 240],
+      ["PB: Sala-comedor", 260, 0, 340, 240],
+      ["PB: Estudio", 600, 0, 180, 240],
+      ["PB: Cocina y terraza", 0, 240, 390, 150],
+      ["PA: Recámaras 2 y 3", 390, 240, 390, 150],
+      ["PA: Recámara principal con vestidor", 0, 390, 780, 170],
+    ]),
+  },
+];
+
+// 4 manzanas, 40 lotes. Las manzanas 1 y 2 van más avanzadas (vendidas y apartadas, como una preventa con avance); en la 4
+// hay cuatro lotes sin casa para quien quiere construir. Precios: base del modelo + el terreno extra a $6,500/m², +4 % en
+// esquina y +3 % frente a área verde; un lote solo, $6,300/m². Todo determinístico.
+function buildLots() {
+  const base = { encino: 2150000, roble: 2950000, nogal: 3850000 };
+  const size = { 126: [7, 18], 160: [8, 20], 180: [9, 20], 200: [10, 20], 220: [11, 20] };
+  const round = (n) => Math.round(n / 5000) * 5000;
+  const blocks = [
+    { block: "1", view: "Norte", models: ["encino", "encino", "roble", "encino", "roble", "roble", "encino", "nogal", "roble", "nogal"], status: "vvvvvavava".split(""), green: [] },
+    { block: "2", view: "Sur", models: ["roble", "encino", "encino", "roble", "nogal", "roble", "encino", "encino", "roble", "nogal"], status: "vvvavdadvd".split(""), green: [4, 5, 6, 7] },
+    { block: "3", view: "Oriente", models: ["nogal", "roble", "encino", "encino", "roble", "nogal", "roble", "encino", "encino", "roble", "encino", "nogal"], status: "ddddaddddddd".split(""), green: [5, 6, 7] },
+    { block: "4", view: "Poniente", models: ["", "", "", "", "roble", "nogal", "roble", "nogal"], status: "addddddd".split(""), green: [] },
+  ];
+  const STATUS = { v: "vendida", a: "apartada", d: "disponible" };
+  const landOnlySizes = [220, 180, 180, 200];
+  const lots = [];
+  for (const { block, view, models, status, green } of blocks) {
+    models.forEach((model, index) => {
+      const lot = String(index + 1);
+      const corner = index === 0 || index === models.length - 1;
+      const greenArea = green.includes(index + 1);
+      const land = model ? (corner || model === "nogal" ? 160 : 126) : landOnlySizes[index];
+      let price = model ? base[model] + (land - 126) * 6500 : land * 6300;
+      if (corner) price *= 1.04;
+      if (greenArea) price *= 1.03;
+      const [front, depth] = size[land];
+      lots.push({
+        number: `${block}-${lot}`,
+        block,
+        lot,
+        model,
+        price: round(price),
+        status: STATUS[status[index]],
+        land_m2: land,
+        front_m: front,
+        depth_m: depth,
+        view,
+        corner,
+        green_area: greenArea,
+      });
+    });
+  }
+  return lots;
+}
+
 export const DEVELOPMENTS_SEED = [
   {
     id: "dev-torre-aurora",
@@ -207,5 +389,31 @@ export const DEVELOPMENTS_SEED = [
     published: true,
     created_at: "2026-10-01T12:00:00.000Z",
     updated_at: "2026-10-01T12:00:00.000Z",
+  },
+  {
+    id: "dev-privada-los-encinos",
+    kind: "privada",
+    slug: "privada-los-encinos",
+    name: "Privada Los Encinos",
+    tagline: "Casas de una y dos plantas en privada con acceso controlado y áreas verdes",
+    description:
+      "Privada residencial de 40 lotes en cuatro manzanas, con tres modelos de casa y algunos lotes para construir a tu gusto.\n\nEste es un desarrollo de ejemplo para mostrar cómo se presenta una privada completa en el sitio.",
+    zone: "Torreón",
+    address: "Calzada de los Encinos 500, Torreón, Coahuila",
+    lat: 25.5032,
+    lng: -103.3815,
+    stage: "construccion",
+    delivery_date: "Junio 2027",
+    developer_name: "Desarrolladora Encinos del Norte",
+    developer_logo: "",
+    hero_image: privadaArt("PRIVADA LOS ENCINOS"),
+    images: [privadaArt("PRIVADA LOS ENCINOS"), houseArt("CASA CLUB", 1, "#e8eef5", "#5b6b7d")],
+    amenities: ["Acceso controlado con caseta 24 h", "Casa club", "Alberca", "Áreas verdes y andador", "Juegos infantiles", "Calles con iluminación y banqueta"],
+    models: PRIVADA_MODELS,
+    units: buildLots(),
+    disclaimer: "",
+    published: true,
+    created_at: "2026-11-20T12:00:00.000Z",
+    updated_at: "2026-11-20T12:00:00.000Z",
   },
 ];

@@ -1,5 +1,5 @@
 -- ─────────────────────────────────────────────
--- SQL PENDIENTE DE APLICAR en Supabase — migraciones 0120 a 0157 (38 archivos), todo junto.
+-- SQL PENDIENTE DE APLICAR en Supabase — migraciones 0120 a 0158 (39 archivos), todo junto.
 -- Pégalo COMPLETO en el SQL Editor y ejecútalo UNA vez. Cada bloque es re-ejecutable y van en orden: lo que ya exista se respeta.
 -- Al final anota las migraciones como aplicadas y devuelve la cuenta. Se genera con `npm run sql:pendiente`; no lo edites a mano.
 -- ─────────────────────────────────────────────
@@ -2737,6 +2737,23 @@ $$;
 alter table site_settings drop constraint if exists site_settings_texts_check;
 alter table site_settings add constraint site_settings_texts_check check (key <> 'texts' or site_texts_valid(value));
 
+
+-- ─────────────────────────────────────────────
+-- Privadas residenciales en desarrollos (2026-12-07)
+-- Un desarrollo ahora puede ser una «torre» (edificio de departamentos, como hasta hoy) o una «privada» (fraccionamiento
+-- residencial con casas y lotes). Cambia solo cómo se presenta: en una privada cada unidad es un lote con manzana, número,
+-- m² de terreno, frente, fondo, orientación, esquina y área verde, y el modelo de casa que lleva (o ninguno: solo terreno).
+-- Esos datos van en el mismo `units` jsonb, así que no hace falta otra tabla ni tocar políticas: el rol de solo lectura y la
+-- lectura pública de desarrollos publicados siguen igual. Las filas que ya existían quedan como «torre».
+-- Si este bloque no se ha corrido, el panel sigue guardando torres; solo una privada pide correrlo primero.
+-- (bloque re-ejecutable: puede copiarse y pegarse solo en el SQL Editor)
+-- ─────────────────────────────────────────────
+
+alter table developments add column if not exists kind text not null default 'torre';
+
+alter table developments drop constraint if exists developments_kind_check;
+alter table developments add constraint developments_kind_check check (kind in ('torre', 'privada'));
+
 -- ── Anotar como aplicadas (para llevar la cuenta con `npm run db:migrate`) ──
 create schema if not exists supabase_migrations;
 create table if not exists supabase_migrations.schema_migrations (version text primary key, statements text[], name text);
@@ -2778,8 +2795,9 @@ insert into supabase_migrations.schema_migrations (version, name) values
   ('0154', 'rol_de_solo_lectura_en_las_tablas_y_funciones_nuevas'),
   ('0155', 'datos_del_negocio_editables_validados_en_la_base'),
   ('0156', 'la_operacion_de_venta_se_llama_venta_y_no_compra'),
-  ('0157', 'textos_del_sitio_editables_validados_en_la_base')
+  ('0157', 'textos_del_sitio_editables_validados_en_la_base'),
+  ('0158', 'privadas_residenciales_en_desarrollos')
 on conflict (version) do nothing;
 
--- Comprobación: debe devolver 0157 (la última versión anotada).
+-- Comprobación: debe devolver 0158 (la última versión anotada).
 select max(version) as ultima_migracion_anotada from supabase_migrations.schema_migrations;

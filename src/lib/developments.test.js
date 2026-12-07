@@ -15,6 +15,13 @@ import {
   resolveDevelopmentMedia,
   buildDevelopmentPayload,
   EMPTY_UNIT_FILTERS,
+  developmentKind,
+  emptyUnitFilters,
+  groupUnitsByBlock,
+  developmentBlocks,
+  developmentWhatsappText,
+  lotId,
+  LAND_ONLY,
 } from "./developments";
 
 const MODELS = [
@@ -264,5 +271,196 @@ describe("buildDevelopmentPayload", () => {
     });
     expect(payload.models[0]).toMatchObject({ name: "A", area_m2: 62, bedrooms: 1, bathrooms: null, images: ["m"], plan_image: null });
     expect(payload.units[0]).toEqual({ number: "101", floor: 1, model: "a", price: 1800000, status: "disponible", view: "" });
+  });
+});
+
+// ── Privadas (fraccionamientos residenciales) ──────────────────────────────
+
+const CASAS = [
+  { key: "encino", name: "Modelo Encino", area_m2: 105, bedrooms: 2, bathrooms: 2, parking: 2, levels: 1, images: ["e.jpg"] },
+  { key: "roble", name: "Modelo Roble", area_m2: 148, bedrooms: 3, bathrooms: 2.5, parking: 2, levels: 2, images: ["r.jpg"] },
+];
+
+const PRIVADA = {
+  kind: "privada",
+  name: "Privada Los Encinos",
+  models: CASAS,
+  units: [
+    { number: "2-1", block: "2", lot: "1", model: "encino", price: 2200000, status: "disponible", land_m2: 126, corner: true },
+    { number: "1-10", block: "1", lot: "10", model: "roble", price: 3000000, status: "disponible", land_m2: 140 },
+    { number: "1-2", block: "1", lot: "2", model: "encino", price: 2150000, status: "vendida", land_m2: 126 },
+    { number: "3-1", block: "3", lot: "1", model: "", price: 1100000, status: "disponible", land_m2: 180, green_area: true },
+  ],
+};
+
+describe("developmentKind", () => {
+  it("todo lo que no dice privada es torre (filas viejas sin tipo)", () => {
+    expect(developmentKind({ kind: "privada" })).toBe("privada");
+    expect(developmentKind({})).toBe("torre");
+    expect(developmentKind({ kind: "otra" })).toBe("torre");
+    expect(developmentKind(null)).toBe("torre");
+  });
+});
+
+describe("parseUnitsCsv (privada)", () => {
+  it("lee manzana, lote, modelo, terreno, frente, fondo, esquina y área verde con encabezados de Excel", () => {
+    const csv = "Manzana\tLote\tModelo\tM² terreno\tFrente\tFondo\tPrecio\tEstatus\tOrientación\tEsquina\tÁrea verde\n" +
+      "1\t1\tModelo Encino\t126\t7\t18\t$2,150,000\tvendido\tNorte\tsí\t\n" +
+      "1\t2\troble\t140\t\t\t3000000\t\tSur\t\tx";
+    const { units, errors } = parseUnitsCsv(csv, CASAS, "privada");
+    expect(errors).toEqual([]);
+    expect(units[0]).toEqual({
+      number: "1-1", block: "1", lot: "1", model: "encino", price: 2150000, status: "vendida",
+      land_m2: 126, front_m: 7, depth_m: 18, view: "Norte", corner: true, green_area: false,
+    });
+    expect(units[1]).toMatchObject({ number: "1-2", model: "roble", status: "disponible", front_m: null, corner: false, green_area: true });
+  });
+
+  it("sin encabezados usa manzana, lote, modelo, terreno, precio, estatus, orientación", () => {
+    const { units, errors } = parseUnitsCsv('3,7,Modelo Roble,160,"2,950,000",apartado,Oriente', CASAS, "privada");
+    expect(errors).toEqual([]);
+    expect(units[0]).toMatchObject({ number: "3-7", block: "3", lot: "7", model: "roble", land_m2: 160, price: 2950000, status: "apartada", view: "Oriente" });
+  });
+
+  it("un lote sin modelo (vacío o «terreno») es solo terreno, pero necesita sus m²", () => {
+    const { units, errors } = parseUnitsCsv("4,1,terreno,180,1100000\n4,2,,200,1200000\n4,3,,,900000", CASAS, "privada");
+    expect(units.map((u) => [u.number, u.model])).toEqual([["4-1", ""], ["4-2", ""]]);
+    expect(errors).toEqual([{ line: 3, message: "Manzana 4, lote 3: un lote sin casa necesita sus m² de terreno." }]);
+  });
+
+  it("sin manzana el lote se llama solo por su número; reporta repetidos, modelos y números malos", () => {
+    const csv = "lote,modelo,terreno,precio\n5,Modelo Encino,126,2100000\n5,Modelo Encino,126,2100000\n6,Modelo Pino,126,2100000\n7,Modelo Encino,mucho,2100000\n8,Modelo Encino,126,gratis";
+    const { units, errors } = parseUnitsCsv(csv, CASAS, "privada");
+    expect(units.map((u) => u.number)).toEqual(["5"]);
+    expect(errors.map((e) => e.line)).toEqual([3, 4, 5, 6]);
+    expect(errors[0].message).toMatch(/repetido/);
+    expect(errors[1].message).toMatch(/Modelo Pino/);
+    expect(errors[2].message).toMatch(/terreno/);
+    expect(errors[3].message).toMatch(/precio/);
+  });
+});
+
+describe("unitsToCsv (privada)", () => {
+  it("exporta algo que parseUnitsCsv vuelve a leer igual, incluidos los lotes sin casa", () => {
+    const { units } = parseUnitsCsv("1,1,Modelo Encino,126,2150000,disponible,Norte\n3,1,,180,1100000,apartado,Sur", CASAS, "privada");
+    const again = parseUnitsCsv(unitsToCsv(units, CASAS, "privada"), CASAS, "privada");
+    expect(again.errors).toEqual([]);
+    expect(again.units).toEqual(units);
+  });
+});
+
+describe("lotId", () => {
+  it("manzana-lote, o solo el lote si no hay manzana", () => {
+    expect(lotId("3", "12")).toBe("3-12");
+    expect(lotId("", "12")).toBe("12");
+    expect(lotId(" 2 ", " 4 ")).toBe("2-4");
+  });
+});
+
+describe("resolveUnit (privada)", () => {
+  it("la casa hereda construcción, recámaras y niveles del modelo; el terreno es del lote", () => {
+    const casa = resolveUnit(PRIVADA, PRIVADA.units[0]);
+    expect(casa).toMatchObject({ model_name: "Modelo Encino", area_m2: 105, land_m2: 126, levels: 1, land_only: false, type: "casa" });
+  });
+  it("un lote sin modelo es solo terreno, sin fotos de modelo ni mensualidad de crédito de vivienda", () => {
+    const lote = resolveUnit(PRIVADA, PRIVADA.units[3]);
+    expect(lote).toMatchObject({ model_name: "", land_only: true, area_m2: null, bedrooms: null, images: [], type: "terreno" });
+  });
+});
+
+describe("developmentStats (privada)", () => {
+  it("rango de terreno de los lotes, construcción de los modelos y cuántos son solo terreno", () => {
+    const stats = developmentStats(PRIVADA);
+    expect(stats).toMatchObject({ total: 4, available: 3, sold: 1, minLand: 126, maxLand: 180, minArea: 105, maxArea: 148, landOnly: 1, floors: 0 });
+  });
+  it("en una torre no hay terreno ni lotes sin casa", () => {
+    expect(developmentStats(DEV)).toMatchObject({ minLand: null, maxLand: null, landOnly: 0, floors: 3 });
+  });
+});
+
+describe("groupUnitsByBlock", () => {
+  it("manzanas en orden numérico y lotes en orden numérico (2 antes que 10)", () => {
+    const groups = groupUnitsByBlock(PRIVADA.units);
+    expect(groups.map((g) => g.block)).toEqual(["1", "2", "3"]);
+    expect(groups[0].units.map((u) => u.lot)).toEqual(["2", "10"]);
+  });
+  it("los lotes sin manzana quedan juntos en una fila sin nombre", () => {
+    expect(groupUnitsByBlock([{ lot: "2" }, { lot: "1" }])).toEqual([{ block: "", units: [{ lot: "1" }, { lot: "2" }] }]);
+  });
+  it("developmentBlocks da la lista para el filtro", () => {
+    expect(developmentBlocks(PRIVADA)).toEqual(["1", "2", "3"]);
+  });
+});
+
+describe("filterUnits (privada)", () => {
+  const all = { ...emptyUnitFilters("privada"), status: "" };
+  it("por defecto solo disponibles, por manzana y lote", () => {
+    expect(emptyUnitFilters("privada").sortBy).toBe("lot_asc");
+    expect(emptyUnitFilters().sortBy).toBe("floor_desc");
+    expect(filterUnits(PRIVADA, emptyUnitFilters("privada")).map((u) => u.number)).toEqual(["1-10", "2-1", "3-1"]);
+  });
+  it("«solo terreno», manzana, terreno mínimo y esquina/área verde", () => {
+    expect(filterUnits(PRIVADA, { ...all, model: LAND_ONLY }).map((u) => u.number)).toEqual(["3-1"]);
+    expect(filterUnits(PRIVADA, { ...all, block: "1" }).map((u) => u.number)).toEqual(["1-2", "1-10"]);
+    expect(filterUnits(PRIVADA, { ...all, minLand: "140" }).map((u) => u.number)).toEqual(["1-10", "3-1"]);
+    expect(filterUnits(PRIVADA, { ...all, premium: true }).map((u) => u.number)).toEqual(["2-1", "3-1"]);
+  });
+  it("ordena por terreno de mayor a menor", () => {
+    expect(filterUnits(PRIVADA, { ...all, sortBy: "land_desc" }).map((u) => u.number)).toEqual(["3-1", "1-10", "1-2", "2-1"]);
+  });
+  it("con recámaras mínimas los lotes sin casa no salen", () => {
+    expect(filterUnits(PRIVADA, { ...all, bedrooms: "2" }).some((u) => u.land_only)).toBe(false);
+  });
+});
+
+describe("WhatsApp (privada)", () => {
+  it("menciona lote, manzana y modelo — o «solo terreno»", () => {
+    const casa = resolveUnit(PRIVADA, PRIVADA.units[0]);
+    expect(unitWhatsappText(PRIVADA, casa, "https://x/y")).toBe("Hola, me interesa el lote 1 de la manzana 2 (modelo Modelo Encino) de Privada Los Encinos.\nhttps://x/y");
+    const lote = resolveUnit(PRIVADA, PRIVADA.units[3]);
+    expect(unitWhatsappText(PRIVADA, lote)).toBe("Hola, me interesa el lote 1 de la manzana 3 (solo terreno) de Privada Los Encinos.");
+    expect(developmentWhatsappText(PRIVADA)).toBe("Hola, quiero información de las casas y lotes de Privada Los Encinos.");
+  });
+});
+
+describe("validateDevelopment (privada)", () => {
+  const base = { name: "P", developer_name: "D", zone: "Torreón", models: CASAS };
+  it("en una privada un lote sin modelo es válido; en una torre no", () => {
+    const units = [{ number: "1-1", model: "" }];
+    expect(validateDevelopment({ ...base, kind: "privada", units })).toEqual({});
+    expect(validateDevelopment({ ...base, units })).toEqual({ units: "unitModelMissing" });
+  });
+  it("un modelo que ya no existe sigue siendo error en la privada", () => {
+    expect(validateDevelopment({ ...base, kind: "privada", units: [{ number: "1-1", model: "pino" }] })).toEqual({ units: "unitModelMissing" });
+  });
+});
+
+describe("buildDevelopmentPayload (privada)", () => {
+  it("guarda el tipo, los niveles del modelo y los datos de cada lote", () => {
+    const payload = buildDevelopmentPayload(
+      {
+        kind: "privada",
+        name: "Privada",
+        zone: "Torreón",
+        developer_name: "D",
+        models: [{ key: "encino", name: "Encino", area_m2: "105", levels: "1" }],
+        units: [{ block: "1", lot: "3", model: "", price: "1100000", status: "disponible", land_m2: "180", front_m: "", corner: 1 }],
+      },
+      { hero_image: "", developer_logo: "", images: [], models: {} }
+    );
+    expect(payload.kind).toBe("privada");
+    expect(payload.models[0]).toMatchObject({ area_m2: 105, levels: 1 });
+    expect(payload.units[0]).toEqual({
+      number: "1-3", block: "1", lot: "3", model: "", price: 1100000, status: "disponible",
+      land_m2: 180, front_m: null, depth_m: null, view: "", corner: true, green_area: false,
+    });
+  });
+  it("sin tipo (o uno inventado) se guarda como torre y sin niveles", () => {
+    const payload = buildDevelopmentPayload(
+      { kind: "castillo", name: "T", zone: "Z", developer_name: "D", models: [{ key: "a", name: "A" }], units: [] },
+      { hero_image: "", developer_logo: "", images: [], models: {} }
+    );
+    expect(payload.kind).toBe("torre");
+    expect(payload.models[0]).not.toHaveProperty("levels");
   });
 });

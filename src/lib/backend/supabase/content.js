@@ -170,16 +170,25 @@ export const contentMethods = {
       throw err;
     }
     payload.updated_at = new Date().toISOString();
-    let result;
-    if (existing) {
-      result = await supabase.from("developments").update(payload).eq("id", existing.id).select().single();
-    } else {
-      payload.slug = developmentSlug(payload.name);
-      result = await supabase.from("developments").insert(payload).select().single();
-      if (result.error?.code === "23505") {
-        payload.slug = `${payload.slug}-${Math.random().toString(36).slice(2, 6)}`;
-        result = await supabase.from("developments").insert(payload).select().single();
+    const write = (row) =>
+      existing
+        ? supabase.from("developments").update(row).eq("id", existing.id).select().single()
+        : supabase.from("developments").insert(row).select().single();
+    if (!existing) payload.slug = developmentSlug(payload.name);
+    let result = await write(payload);
+    if (!existing && result.error?.code === "23505") {
+      payload.slug = `${payload.slug}-${Math.random().toString(36).slice(2, 6)}`;
+      result = await write(payload);
+    }
+    // Sin la migración 0158 la tabla aún no tiene `kind`: una torre se guarda igual (es lo que ya era), pero una privada
+    // guardada así quedaría como torre, así que se avisa en vez de guardarla mal.
+    if (result.error && isMissingColumn(result.error)) {
+      if (payload.kind === "privada") {
+        await discardUploads(uploaded);
+        throw new Error("Para guardar privadas falta correr en Supabase el bloque «Privadas residenciales en desarrollos» (migración 0158).");
       }
+      const { kind: _kind, ...withoutKind } = payload;
+      result = await write(withoutKind);
     }
     if (result.error) {
       await discardUploads(uploaded);
