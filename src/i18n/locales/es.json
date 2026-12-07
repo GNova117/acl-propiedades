@@ -230,6 +230,12 @@
     "listView": "Ver listado",
     "bedrooms": "Recámaras",
     "bathrooms": "Baños",
+    "bedroomsWord_one": "Recámara",
+    "bedroomsWord_other": "Recámaras",
+    "bathroomsWord_one": "Baño",
+    "bathroomsWord_other": "Baños",
+    "parkingWord_one": "Estacionamiento",
+    "parkingWord_other": "Estacionamientos",
     "area": "Superficie",
     "moreFilters": "Más filtros",
     "minBedrooms": "Recámaras mín.",
@@ -316,7 +322,7 @@
     "amenitiesTitle": "Amenidades",
     "code": "Código",
     "videosTitle": "Videos",
-    "similarTitle": "Espacios similares que podrían interesarte",
+    "similarTitle": "Propiedades similares que podrían interesarte",
     "faq": {
       "title": "Preguntas frecuentes",
       "saleQ": "¿Cuál es el precio de venta de esta propiedad?",
@@ -329,7 +335,9 @@
       "locationQ": "¿Dónde se ubica esta propiedad?",
       "locationA": "Se ubica en {{address}}, en la zona de {{zone}}.",
       "docksQ": "¿Cuenta con andenes de carga?",
-      "docksA": "Sí, cuenta con {{count}} andenes de carga.",
+      "docksA_one": "Sí, cuenta con {{count}} andén de carga.",
+      "docksA_other": "Sí, cuenta con {{count}} andenes de carga.",
+      "docksNone": "No, no cuenta con andenes de carga.",
       "heightQ": "¿Cuál es la altura libre?",
       "heightA": "La altura libre es de {{height}} m.",
       "securityQ": "¿Qué tipo de seguridad tiene?",
@@ -339,11 +347,15 @@
       "yearQ": "¿En qué año se construyó?",
       "yearA": "Se construyó en {{year}}.",
       "bedroomsQ": "¿Cuántas recámaras tiene?",
-      "bedroomsA": "Tiene {{count}} recámaras.",
+      "bedroomsA_one": "Tiene {{count}} recámara.",
+      "bedroomsA_other": "Tiene {{count}} recámaras.",
       "bathroomsQ": "¿Cuántos baños tiene?",
-      "bathroomsA": "Tiene {{count}} baños.",
+      "bathroomsA_one": "Tiene {{count}} baño.",
+      "bathroomsA_other": "Tiene {{count}} baños.",
       "parkingQ": "¿Tiene estacionamiento?",
-      "parkingA": "Sí, cuenta con {{count}} cajones de estacionamiento."
+      "parkingA_one": "Sí, cuenta con {{count}} cajón de estacionamiento.",
+      "parkingA_other": "Sí, cuenta con {{count}} cajones de estacionamiento.",
+      "parkingNone": "No, no cuenta con estacionamiento propio."
     },
     "colindancias": "Colindancias",
     "servicios": "Instalaciones de servicios",
@@ -437,6 +449,11 @@
     "error": "Hubo un problema al enviar tu mensaje. Intenta de nuevo.",
     "rateLimited": "Ya enviaste un mensaje hace un momento. Espera un poco antes de enviar otro.",
     "required": "Este campo es obligatorio",
+    "phoneOrEmail": "Escribe tu teléfono o tu correo para poder responderte",
+    "phoneOrWhatsapp": "Teléfono o WhatsApp",
+    "messageOptional": "Mensaje (opcional)",
+    "reachHint": "Basta con uno de los dos: teléfono o correo.",
+    "noMessage": "Pidió que lo contacten (no dejó mensaje).",
     "invalidEmail": "Correo electrónico no válido",
     "privacyNotice": "Al enviar este formulario, tus datos serán tratados conforme a nuestro",
     "privacyLinkLabel": "Aviso de Privacidad",
@@ -689,10 +706,10 @@
     "remove": "Quitar de favoritos"
   },
   "contactRequest": {
-    "whatsapp": "Escribir por WhatsApp",
-    "whatsappSuccess": "¡Listo! Abrimos WhatsApp para que nos escribas; un asesor te atenderá muy pronto.",
+    "call": "Llamar",
+    "callLabel": "Llamar a la oficina: {{phone}}",
     "title": "¿Te interesa esta propiedad?",
-    "subtitle": "Déjanos tu nombre y tu teléfono y un asesor te llama o te escribe por WhatsApp.",
+    "subtitle": "¿Prefieres que te llamemos? Déjanos tu nombre y tu teléfono y un asesor te marca.",
     "phonePlaceholder": "Ej. 871 123 4567",
     "invalidPhone": "Escribe un teléfono de al menos 10 dígitos",
     "submit": "Quiero que me contacten",
@@ -2824,10 +2841,10 @@
       "document": "Documento"
     },
     "events": {
-        "message_alerta": "Pidió avisos de propiedades",
-        "message_comparador": "Usó el comparador de créditos",
-        "signed": "Firmó: {{title}}",
-        "signingSent": "Enviado a firma: {{title}}",
+      "message_alerta": "Pidió avisos de propiedades",
+      "message_comparador": "Usó el comparador de créditos",
+      "signed": "Firmó: {{title}}",
+      "signingSent": "Enviado a firma: {{title}}",
       "client": "Cliente registrado",
       "message_formulario": "Escribió desde el formulario de contacto",
       "message_solicitud": "Pidió que lo contactaran",
@@ -2937,9 +2954,9 @@
       "whatsappNote": "El mensaje de WhatsApp lleva solo el enlace, nunca el código."
     },
     "admin": {
-        "waiting_one": "Sin firmar hace {{count}} día",
-        "waiting_other": "Sin firmar hace {{count}} días",
-        "remind": "Recordar por WhatsApp",
+      "waiting_one": "Sin firmar hace {{count}} día",
+      "waiting_other": "Sin firmar hace {{count}} días",
+      "remind": "Recordar por WhatsApp",
       "title": "Firmas de contratos",
       "subtitle": "Sube un contrato en PDF, dale al cliente un enlace y un código, y él lo firma desde su celular. Aquí ves quién ya firmó y agregas su huella.",
       "legalNote": "La firma queda registrada con fecha, hora, IP y la huella SHA-256 del PDF. Es una firma electrónica simple: consulta a tu abogado para qué contratos es suficiente.",
@@ -3680,7 +3697,7 @@
     "sections": [
       {
         "title": "Responsable del tratamiento",
-        "body": "ACL Propiedades, con domicilio en Blvd. Independencia, Local 16, Plaza San Luciano, Torreón, Coahuila, es responsable del uso y protección de tus datos personales. Puedes contactarnos en inmobiliaria@aclpropiedades.com o al teléfono 871 324 3271."
+        "body": "ACL Propiedades, con domicilio en {{address}}, es responsable del uso y protección de tus datos personales. Puedes contactarnos en {{email}} o al teléfono {{phone}}."
       },
       {
         "title": "Datos personales que recabamos",
@@ -3696,7 +3713,7 @@
       },
       {
         "title": "Derechos ARCO",
-        "body": "Tienes derecho a Acceder, Rectificar y Cancelar tus datos personales, así como a Oponerte a su uso (derechos ARCO). Para ejercerlos, escríbenos a inmobiliaria@aclpropiedades.com indicando tu nombre y tu solicitud; te responderemos en un plazo razonable conforme a la LFPDPPP."
+        "body": "Tienes derecho a Acceder, Rectificar y Cancelar tus datos personales, así como a Oponerte a su uso (derechos ARCO). Para ejercerlos, escríbenos a {{email}} indicando tu nombre y tu solicitud; te responderemos en un plazo razonable conforme a la LFPDPPP."
       },
       {
         "title": "Cookies y tecnologías de rastreo",
@@ -4025,11 +4042,11 @@
       "pageTitle": "Selección de propiedades",
       "defaultTitle": "Propiedades para ti",
       "advisor": "Tu asesor",
-    "office": "Contacto",
+      "office": "Contacto",
       "call": "Llamar",
       "interested": "Me interesa",
       "interestedAria": "Me interesa: {{title}}",
-        "unavailable": "Ya no está disponible",
+      "unavailable": "Ya no está disponible",
       "validUntil": "Enlace vigente hasta el {{date}}",
       "preview": "Vista previa del asesor: esta visita no cuenta como apertura.",
       "interestMessage": "Hola, vi la selección de propiedades que me compartiste y me interesa «{{title}}» ({{url}}). ¿Podemos coordinar una visita?",
@@ -4500,7 +4517,8 @@
     },
     "navidad": {
       "greeting": "¡Feliz Navidad y próspero Año Nuevo! Les desea ACL Propiedades."
-    }
+    },
+    "dismiss": "Ocultar saludo"
   },
   "priceRanges": {
     "upTo": "Hasta {{max}}",
@@ -5586,7 +5604,7 @@
     "sections": [
       {
         "title": "Quiénes somos y qué ofrece este sitio",
-        "body": "Este sitio es de ACL Propiedades, con domicilio en Blvd. Independencia, Local 16, Plaza San Luciano, Torreón, Coahuila. Sirve para consultar propiedades en venta y renta en La Comarca Lagunera, usar herramientas informativas y contactar a nuestros asesores. ACL Propiedades interviene como intermediario inmobiliario: las operaciones se formalizan por escrito con el asesor, nunca solo por medio de este sitio."
+        "body": "Este sitio es de ACL Propiedades, con domicilio en {{address}}. Sirve para consultar propiedades en venta y renta en La Comarca Lagunera, usar herramientas informativas y contactar a nuestros asesores. ACL Propiedades interviene como intermediario inmobiliario: las operaciones se formalizan por escrito con el asesor, nunca solo por medio de este sitio."
       },
       {
         "title": "Información de las propiedades",
@@ -5935,7 +5953,7 @@
     "email": "Correo de la oficina",
     "addressShort": "Dirección corta (pie del sitio)",
     "addressShortHint": "Calle, local y plaza, sin ciudad: la ciudad va aparte.",
-    "streetAddress": "Dirección completa (Contacto y Google)",
+    "streetAddress": "Dirección de la oficina (todo el sitio, aviso de privacidad y Google)",
     "streetAddressHint": "Con número y colonia; el código postal y {{city}} se agregan solos.",
     "postalCode": "Código postal",
     "facebook": "Página de Facebook",

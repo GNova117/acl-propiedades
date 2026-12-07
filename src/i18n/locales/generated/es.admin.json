@@ -2445,7 +2445,7 @@
   "email": "Correo de la oficina",
   "addressShort": "Dirección corta (pie del sitio)",
   "addressShortHint": "Calle, local y plaza, sin ciudad: la ciudad va aparte.",
-  "streetAddress": "Dirección completa (Contacto y Google)",
+  "streetAddress": "Dirección de la oficina (todo el sitio, aviso de privacidad y Google)",
   "streetAddressHint": "Con número y colonia; el código postal y {{city}} se agregan solos.",
   "postalCode": "Código postal",
   "facebook": "Página de Facebook",

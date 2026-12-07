@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { OFFICE_WHATSAPP } from "../lib/office";
 import "./MobileContactBar.css";
+import WhatsAppIcon from "./icons/WhatsAppIcon";
 import { propertyPath } from "../lib/propertyUrl.js";
 import { siteOrigin } from "../lib/site";
 
@@ -39,7 +40,8 @@ export default function MobileContactBar({ property }) {
         {t("mobileBar.schedule")}
       </button>
       <a className="btn btn-outline mobile-contact-bar__whatsapp" href={whatsappUrl} target="_blank" rel="noopener noreferrer">
-        {t("mobileBar.whatsapp")}
+        <WhatsAppIcon size={18} />
+        <span className="mobile-contact-bar__label">{t("mobileBar.whatsapp")}</span>
       </a>
       <button type="button" className="btn btn-outline mobile-contact-bar__chat" onClick={() => window.dispatchEvent(new Event(OPEN_CHAT_EVENT))}>
         {t("mobileBar.chat")}

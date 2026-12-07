@@ -38,7 +38,9 @@ export default function Developments() {
             <p>{t("developments.stripSubtitle")}</p>
           </Reveal>
           {loading ? (
-            <LoadingState variant="lines" />
+            // 515: siluetas de tarjeta y `tall` (como la ficha): con 3 renglones grises el pie de página quedaba a media
+            // pantalla y saltaba hacia abajo al llegar los desarrollos (desplazamiento de diseño de 0.14).
+            <LoadingState variant="cards" count={3} tall />
           ) : developments.length === 0 ? (
             <EmptyState illustration="search" title={t("developments.listEmptyTitle")} text={t("developments.listEmptyText")}>
               <Link to="/propiedades" className="btn btn-primary">{t("developments.backToProperties")}</Link>

@@ -115,3 +115,19 @@
   flex: 1 1 9rem;
   justify-content: center;
 }
+
+/* 509: en el teléfono, llamar y WhatsApp van ANTES del formulario (casi todos prefieren escribir por WhatsApp); el mapa, al final. */
+@media (max-width: 860px) {
+  .contact-page__map-block {
+    display: contents;
+  }
+
+  .contact-page__info {
+    order: -1;
+  }
+
+  .contact-page__map,
+  .contact-page__address {
+    order: 1;
+  }
+}

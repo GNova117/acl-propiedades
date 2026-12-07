@@ -1,10 +1,12 @@
 import { useTranslation } from "react-i18next";
 import Seo from "../components/Seo";
+import { officeLegalVars } from "../lib/office";
 import "./Privacy.css";
 
 export default function Privacy() {
   const { t } = useTranslation();
-  const sections = t("privacy.sections", { returnObjects: true });
+  // 516: domicilio, correo y teléfono salen de los datos de la oficina (editables en el panel), no de una copia en el texto.
+  const sections = t("privacy.sections", { returnObjects: true, ...officeLegalVars() });
 
   return (
     <>

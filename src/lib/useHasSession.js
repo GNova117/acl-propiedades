@@ -23,3 +23,20 @@ export function useHasSession(enabled) {
   }, [enabled]);
   return state;
 }
+
+// ¿Quedó guardada en este navegador una sesión del panel? Solo mira el almacenamiento (no arranca Supabase Auth): sirve para
+// decidir si vale la pena preguntar con `useHasSession`. Supabase guarda la sesión como `sb-<proyecto>-auth-token`; el modo
+// demostración, como `acl_local_session`. Para mostrar u ocultar herramientas del asesor, no para dar permisos.
+export function hasStoredPanelSession(storage = typeof window !== "undefined" ? window.localStorage : null) {
+  try {
+    if (!storage) return false;
+    if (storage.getItem("acl_local_session")) return true;
+    for (let i = 0; i < storage.length; i += 1) {
+      const key = storage.key(i);
+      if (key && key.startsWith("sb-") && key.endsWith("-auth-token")) return true;
+    }
+  } catch {
+    /* almacenamiento bloqueado: se trata como visitante */
+  }
+  return false;
+}

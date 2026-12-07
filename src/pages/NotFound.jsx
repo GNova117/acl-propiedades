@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import Seo from "../components/Seo";
 import EmptyState from "../components/EmptyState";
 import PropertyCard from "../components/PropertyCard";
+import LoadingState from "../components/LoadingState";
 import { db } from "../lib/dataStore";
 import "./NotFound.css";
 
@@ -14,13 +15,13 @@ export default function NotFound() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [query, setQuery] = useState("");
-  const [featured, setFeatured] = useState([]);
+  const [featured, setFeatured] = useState(null); // null: cargando
 
   useEffect(() => {
     let active = true;
     db.getProperties({ activeOnly: true })
       .then((rows) => active && setFeatured(rows.filter((p) => p.status === "disponible").slice(0, FEATURED_COUNT)))
-      .catch(() => {});
+      .catch(() => active && setFeatured([]));
     return () => {
       active = false;
     };
@@ -45,7 +46,13 @@ export default function NotFound() {
         <Link to="/propiedades" className="btn btn-outline">{t("notFound.browse")}</Link>
       </EmptyState>
 
-      {featured.length > 0 && (
+      {/* 515: mientras llegan las destacadas se aparta su lugar; si no, el pie de página saltaba al aparecer (0.17). */}
+      {featured === null && (
+        <section className="not-found__featured">
+          <LoadingState variant="cards" count={FEATURED_COUNT} tall />
+        </section>
+      )}
+      {featured?.length > 0 && (
         <section className="not-found__featured" aria-labelledby="not-found-featured">
           <h2 id="not-found-featured">{t("notFound.featured")}</h2>
           <div className="not-found__grid">

@@ -3,9 +3,13 @@ import { test, expect } from "./fixtures.js";
 // Octava tanda de la auditoría (301–506, lo que se pudo hacer sin decisiones de negocio).
 
 test.describe("Auditoría 301–506", () => {
-  test("la ficha dice hace cuánto se publicó", async ({ page, go }) => {
-    await go("/propiedades/prop-1");
+  test("la ficha dice hace cuánto se publicó (solo si es reciente, 520)", async ({ page, go }) => {
+    // prop-8 se sembró hace 20 días: se dice. prop-1, hace 200: ya no (le daría al comprador argumento para negociar).
+    await go("/propiedades/prop-8");
     await expect(page.locator(".property-detail__code")).toContainText(/Publicada (hoy|hace \d+ días?)/);
+    await go("/propiedades/prop-1");
+    await expect(page.locator(".property-detail__code")).toContainText("ACL-");
+    await expect(page.locator(".property-detail__code")).not.toContainText("Publicada");
   });
 
   test("la dirección de Contacto es un enlace a «Cómo llegar»", async ({ page, go }) => {

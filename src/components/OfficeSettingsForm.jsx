@@ -111,11 +111,8 @@ export default function OfficeSettingsForm() {
           <input id="office-email" type="email" maxLength={OFFICE_LIMITS.email} value={form.email} onChange={(e) => set({ email: e.target.value })} aria-invalid={Boolean(errors.email)} />
           {err("email")}
         </div>
-        <div className="form-field">
-          <label htmlFor="office-address-short">{t("officeSettings.addressShort")}</label>
-          <input id="office-address-short" maxLength={OFFICE_LIMITS.addressShort} value={form.addressShort} onChange={(e) => set({ addressShort: e.target.value })} aria-invalid={Boolean(errors.addressShort)} />
-          <span className="form-hint">{t("officeSettings.addressShortHint")}</span>
-        </div>
+        {/* 516: ya no se pide la dirección corta: el sitio entero (pie, Nosotros, Contacto, aviso de privacidad, términos y
+            chatbot) muestra la completa. La corta que ya estaba guardada se conserva tal cual al guardar. */}
         <div className="form-field">
           <label htmlFor="office-street">{t("officeSettings.streetAddress")}</label>
           <input id="office-street" maxLength={OFFICE_LIMITS.streetAddress} value={form.streetAddress} onChange={(e) => set({ streetAddress: e.target.value })} aria-invalid={Boolean(errors.streetAddress)} />
