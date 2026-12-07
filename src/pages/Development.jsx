@@ -7,6 +7,7 @@ import Reveal from "../components/Reveal";
 import Gallery from "../components/Gallery";
 import DevelopmentProvenance from "../components/development/DevelopmentProvenance";
 import AvailabilityMap from "../components/development/AvailabilityMap";
+import SitePlanMap from "../components/development/SitePlanMap";
 import UnitDialog from "../components/development/UnitDialog";
 import { db } from "../lib/dataStore";
 import {
@@ -18,6 +19,7 @@ import {
   developmentKind,
   developmentBlocks,
   emptyUnitFilters,
+  hasSitePlan,
   UNIT_SORT_OPTIONS,
   EMPTY_UNIT_FILTERS,
   LAND_ONLY,
@@ -92,6 +94,8 @@ export default function Development() {
   const [loading, setLoading] = useState(true);
   const [filters, setFilters] = useState(EMPTY_UNIT_FILTERS);
   const [visible, setVisible] = useState(PAGE_SIZE);
+  // Privada con plano de lotificación: la disponibilidad se ve «en el plano» (por defecto) o «por manzana».
+  const [mapView, setMapView] = useState("plano");
 
   useEffect(() => {
     let active = true;
@@ -125,6 +129,9 @@ export default function Development() {
     const raw = development.units.find((u) => u.number === openNumber);
     return raw ? resolveUnit(development, raw) : null;
   }, [development, openNumber]);
+
+  const showSitePlan = privada && hasSitePlan(development);
+  const onPlan = showSitePlan && mapView === "plano";
 
   const openUnitDialog = (number) => setSearchParams({ [unitParam]: number }, { replace: true });
   const closeUnitDialog = () => setSearchParams({}, { replace: true });
@@ -295,10 +302,23 @@ export default function Development() {
       <section className="section dev-section dev-section--alt">
         <div className="container">
           <Reveal className="section-heading">
-            <h2>{t("developments.sections.availability", { context })}</h2>
-            <p>{t("developments.sections.availabilitySubtitle", { context })}</p>
+            <h2>{t("developments.sections.availability", { context: onPlan ? "plano" : context })}</h2>
+            <p>{t("developments.sections.availabilitySubtitle", { context: onPlan ? "plano" : context })}</p>
           </Reveal>
-          <AvailabilityMap development={development} selected={openNumber} onSelect={openUnitDialog} />
+          {showSitePlan && (
+            <div className="dev-map-views" role="group" aria-label={t("developments.plan.viewLabel")}>
+              {["plano", "manzanas"].map((view) => (
+                <button key={view} type="button" aria-pressed={mapView === view} onClick={() => setMapView(view)}>
+                  {t(`developments.plan.views.${view}`)}
+                </button>
+              ))}
+            </div>
+          )}
+          {onPlan ? (
+            <SitePlanMap development={development} selected={openNumber} onSelect={openUnitDialog} />
+          ) : (
+            <AvailabilityMap development={development} selected={openNumber} onSelect={openUnitDialog} />
+          )}
         </div>
       </section>
 

@@ -180,15 +180,15 @@ export const contentMethods = {
       payload.slug = `${payload.slug}-${Math.random().toString(36).slice(2, 6)}`;
       result = await write(payload);
     }
-    // Sin la migración 0158 la tabla aún no tiene `kind`: una torre se guarda igual (es lo que ya era), pero una privada
-    // guardada así quedaría como torre, así que se avisa en vez de guardarla mal.
+    // Sin la migración 0158 la tabla aún no tiene `kind` ni `site_plan`: una torre se guarda igual (es lo que ya era, y no
+    // lleva plano), pero una privada guardada así quedaría como torre y sin plano, así que se avisa en vez de guardarla mal.
     if (result.error && isMissingColumn(result.error)) {
       if (payload.kind === "privada") {
         await discardUploads(uploaded);
         throw new Error("Para guardar privadas falta correr en Supabase el bloque «Privadas residenciales en desarrollos» (migración 0158).");
       }
-      const { kind: _kind, ...withoutKind } = payload;
-      result = await write(withoutKind);
+      const { kind: _kind, site_plan: _sitePlan, ...withoutNewColumns } = payload;
+      result = await write(withoutNewColumns);
     }
     if (result.error) {
       await discardUploads(uploaded);

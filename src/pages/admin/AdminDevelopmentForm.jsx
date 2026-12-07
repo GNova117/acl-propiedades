@@ -2,12 +2,14 @@ import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import ImageUploader from "../../components/ImageUploader";
+import SitePlanEditor from "./SitePlanEditor";
 import { db } from "../../lib/dataStore";
 import {
   DEVELOPMENT_KINDS,
   DEVELOPMENT_STAGES,
   UNIT_STATUSES,
   developmentKind,
+  keepPlanPositions,
   parseUnitsCsv,
   unitsToCsv,
   validateDevelopment,
@@ -75,6 +77,10 @@ export default function AdminDevelopmentForm() {
   const [loading, setLoading] = useState(isEdit);
   const [heroPreview, setHeroPreview] = useState("");
   const [logoPreview, setLogoPreview] = useState("");
+  // Plano de lotificación de una privada (imagen) — la posición de cada lote va en `units`.
+  const [existingSitePlan, setExistingSitePlan] = useState("");
+  const [sitePlanFile, setSitePlanFile] = useState(null);
+  const [sitePlanPreview, setSitePlanPreview] = useState("");
 
   useEffect(() => {
     if (!isEdit) return;
@@ -103,6 +109,7 @@ export default function AdminDevelopmentForm() {
       setExistingHero(development.hero_image || "");
       setExistingLogo(development.developer_logo || "");
       setExistingImages(development.images || []);
+      setExistingSitePlan(development.site_plan || "");
       setModels(
         (development.models || []).map((m) => ({
           ...EMPTY_MODEL,
@@ -141,6 +148,16 @@ export default function AdminDevelopmentForm() {
     setLogoPreview(existingLogo);
     return undefined;
   }, [logoFile, existingLogo]);
+
+  useEffect(() => {
+    if (sitePlanFile) {
+      const url = URL.createObjectURL(sitePlanFile);
+      setSitePlanPreview(url);
+      return () => URL.revokeObjectURL(url);
+    }
+    setSitePlanPreview(existingSitePlan);
+    return undefined;
+  }, [sitePlanFile, existingSitePlan]);
 
   const handleChange = (field) => (e) => {
     const value = e.target.type === "checkbox" ? e.target.checked : e.target.value;
@@ -186,9 +203,19 @@ export default function AdminDevelopmentForm() {
       return;
     }
     if (units.length > 0 && !await confirmDialog(t("developments.admin.units.replaceWarning", { count: units.length, context }))) return;
-    setUnits(parsed);
+    // Los lotes que ya estaban ubicados en el plano conservan su lugar.
+    setUnits(keepPlanPositions(parsed, units));
     setCsvNotice(t("developments.admin.units.loaded", { count: parsed.length, context }));
   };
+
+  const placeLot = (number, position) =>
+    setUnits((prev) =>
+      prev.map((u) => {
+        if (u.number !== number) return u;
+        const { plan_x: _x, plan_y: _y, ...rest } = u;
+        return position ? { ...rest, ...position } : rest;
+      })
+    );
 
   const setUnitStatus = (number, status) => setUnits((prev) => prev.map((u) => (u.number === number ? { ...u, status } : u)));
 
@@ -220,6 +247,8 @@ export default function AdminDevelopmentForm() {
       existingLogo,
       existingImages,
       imageFiles,
+      sitePlanFile,
+      existingSitePlan,
     };
     const found = validateDevelopment(payload);
     setErrors(found);
@@ -521,6 +550,35 @@ export default function AdminDevelopmentForm() {
               </table>
             </div>
           </details>
+        )}
+
+        {privada && (
+          <>
+            <h2>{t("developments.admin.sections.sitePlan")}</h2>
+            <p className="form-hint">{t("developments.admin.plan.hint")}</p>
+            <div className="form-field">
+              <label htmlFor="dev-site-plan">{t("developments.admin.plan.image")}</label>
+              <input id="dev-site-plan" type="file" accept="image/*" onChange={(e) => setSitePlanFile(e.target.files?.[0] || null)} />
+              {sitePlanPreview && (
+                <button
+                  type="button"
+                  className="btn btn-outline btn-sm mt-2 dev-admin-plan-remove"
+                  onClick={() => {
+                    setSitePlanFile(null);
+                    setExistingSitePlan("");
+                  }}
+                >
+                  {t("developments.admin.plan.removeImage")}
+                </button>
+              )}
+            </div>
+            {sitePlanPreview &&
+              (units.length > 0 ? (
+                <SitePlanEditor image={sitePlanPreview} units={units} onPlace={placeLot} />
+              ) : (
+                <p className="form-hint">{t("developments.admin.plan.needUnits")}</p>
+              ))}
+          </>
         )}
 
         <h2>{t("developments.admin.sections.publish")}</h2>

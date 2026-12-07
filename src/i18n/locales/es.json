@@ -884,11 +884,28 @@
       "availability_privada": "Disponibilidad por manzana",
       "availabilitySubtitle": "Toca un departamento para ver su ficha. El piso más alto está arriba, como en el edificio.",
       "availabilitySubtitle_privada": "Toca un lote para ver su ficha. Cada renglón es una manzana de la privada.",
+      "availability_plano": "Plano de la privada",
+      "availabilitySubtitle_plano": "Toca un lote para ver su ficha. Cada punto está en su lugar dentro de la privada y tiene el color de su estatus.",
       "units": "Departamentos",
       "units_privada": "Casas y lotes",
       "amenities": "Amenidades del edificio",
       "amenities_privada": "Amenidades de la privada",
       "location": "Ubicación"
+    },
+    "plan": {
+      "imageAlt": "Plano de lotificación de {{name}}",
+      "whereAlt": "Ubicación del lote {{lot}} en el plano de {{name}}",
+      "whereAlt_block": "Ubicación del lote {{lot}} de la manzana {{block}} en el plano de {{name}}",
+      "whereTab": "Ubicación",
+      "whereNote": "El punto grande es este lote dentro de la privada; los demás tienen el color de su estatus.",
+      "scrollHint": "Desliza el plano de lado para verlo completo.",
+      "missing_one": "{{count}} lote todavía no está en el plano: búscalo en la vista «Por manzana».",
+      "missing_other": "{{count}} lotes todavía no están en el plano: búscalos en la vista «Por manzana».",
+      "viewLabel": "Cómo ver la disponibilidad",
+      "views": {
+        "plano": "En el plano",
+        "manzanas": "Por manzana"
+      }
     },
     "legend": {
       "disponible": "Disponible",
@@ -1027,6 +1044,7 @@
         "models": "Modelos",
         "units": "Departamentos",
         "units_privada": "Casas y lotes",
+        "sitePlan": "Plano de lotificación",
         "publish": "Publicación"
       },
       "fields": {
@@ -1100,6 +1118,19 @@
         "modelDuplicate": "Hay dos modelos con el mismo nombre.",
         "unitModelMissing": "Hay departamentos de un modelo que ya no existe. Vuelve a cargar la lista.",
         "unitModelMissing_privada": "Hay lotes de un modelo que ya no existe. Vuelve a cargar la lista."
+      },
+      "plan": {
+        "hint": "Sube la imagen del plano que te dio la constructora (JPG o PNG) y ubica cada lote: elige el lote y haz clic en su lugar del plano; después se elige solo el siguiente sin ubicar. Para mover uno, haz clic en su punto y luego en el lugar correcto. Con teclado: «Poner en el centro» y las flechas (Mayús + flecha da pasos grandes); Suprimir lo quita del plano. En el sitio, la privada se muestra sobre el plano en cuanto haya al menos un lote ubicado.",
+        "image": "Imagen del plano",
+        "removeImage": "Quitar el plano",
+        "needUnits": "Carga primero la lista de lotes para poder ubicarlos en el plano.",
+        "lot": "Lote a ubicar",
+        "placedSuffix": "ubicado",
+        "center": "Poner en el centro",
+        "remove": "Quitar del plano",
+        "count": "{{placed}} de {{total}} lotes ubicados",
+        "selected": "elegido",
+        "imageAlt": "Plano de lotificación: haz clic en el lugar del lote elegido"
       },
       "saveError": "No se pudo guardar el desarrollo."
     }

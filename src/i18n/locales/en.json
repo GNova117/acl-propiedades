@@ -884,11 +884,28 @@
       "availability_privada": "Availability by block",
       "availabilitySubtitle": "Tap an apartment to see its details. The highest floor is on top, like in the building.",
       "availabilitySubtitle_privada": "Tap a lot to see its details. Each row is a block of the community.",
+      "availability_plano": "Community site plan",
+      "availabilitySubtitle_plano": "Tap a lot to see its details. Each dot sits where the lot is in the community and shows its status color.",
       "units": "Apartments",
       "units_privada": "Houses and lots",
       "amenities": "Building amenities",
       "amenities_privada": "Community amenities",
       "location": "Location"
+    },
+    "plan": {
+      "imageAlt": "Site plan of {{name}}",
+      "whereAlt": "Location of lot {{lot}} on the site plan of {{name}}",
+      "whereAlt_block": "Location of lot {{lot}} in block {{block}} on the site plan of {{name}}",
+      "whereTab": "Location",
+      "whereNote": "The big dot is this lot within the community; the others show their status color.",
+      "scrollHint": "Swipe the plan sideways to see all of it.",
+      "missing_one": "{{count}} lot is not on the plan yet: find it in the “By block” view.",
+      "missing_other": "{{count}} lots are not on the plan yet: find them in the “By block” view.",
+      "viewLabel": "How to view availability",
+      "views": {
+        "plano": "On the plan",
+        "manzanas": "By block"
+      }
     },
     "legend": {
       "disponible": "Available",
@@ -1027,6 +1044,7 @@
         "models": "Models",
         "units": "Apartments",
         "units_privada": "Houses and lots",
+        "sitePlan": "Site plan",
         "publish": "Publishing"
       },
       "fields": {
@@ -1100,6 +1118,19 @@
         "modelDuplicate": "Two models have the same name.",
         "unitModelMissing": "Some apartments use a model that no longer exists. Load the list again.",
         "unitModelMissing_privada": "Some lots use a model that no longer exists. Load the list again."
+      },
+      "plan": {
+        "hint": "Upload the site plan image the developer gave you (JPG or PNG) and place each lot: choose the lot and click its spot on the plan; the next unplaced lot is chosen for you. To move one, click its dot and then the right spot. With the keyboard: “Put in the center” and the arrow keys (Shift + arrow takes bigger steps); Delete removes it from the plan. On the site, the community is shown on the plan as soon as at least one lot is placed.",
+        "image": "Site plan image",
+        "removeImage": "Remove the plan",
+        "needUnits": "Load the list of lots first so you can place them on the plan.",
+        "lot": "Lot to place",
+        "placedSuffix": "placed",
+        "center": "Put in the center",
+        "remove": "Remove from the plan",
+        "count": "{{placed}} of {{total}} lots placed",
+        "selected": "selected",
+        "imageAlt": "Site plan: click where the selected lot goes"
       },
       "saveError": "The development could not be saved."
     }

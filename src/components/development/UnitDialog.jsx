@@ -2,7 +2,8 @@ import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import DevelopmentProvenance from "./DevelopmentProvenance";
-import { filterUnits, unitWhatsappText, EMPTY_UNIT_FILTERS, isPrivada, LAND_ONLY } from "../../lib/developments";
+import SitePlanMap from "./SitePlanMap";
+import { filterUnits, unitWhatsappText, EMPTY_UNIT_FILTERS, isPrivada, LAND_ONLY, hasSitePlan, planPosition } from "../../lib/developments";
 import { estimateMonthlyPayment } from "../../lib/monthlyEstimate";
 import { formatMXN, formatArea } from "../../lib/format";
 import { OFFICE_WHATSAPP } from "../../lib/office";
@@ -15,7 +16,9 @@ import { siteOrigin } from "../../lib/site";
 // - Torre: lo propio del depto es piso, vista, precio y estatus. Abre con ?depto=801.
 // - Privada: lo propio del lote es manzana, terreno, frente × fondo, orientación,
 //   esquina/área verde, precio y estatus. Abre con ?lote=3-12. Un lote sin casa
-//   («solo terreno») muestra la foto de la privada y no trae mensualidad.
+//   («solo terreno») muestra la foto de la privada y no trae mensualidad. Si la
+//   privada tiene plano de lotificación y el lote está ubicado en él, una pestaña
+//   «Ubicación» lo muestra resaltado sobre el plano.
 // Así el enlace se puede compartir.
 export default function UnitDialog({ development, unit, onSelect, onClose }) {
   const { t } = useTranslation();
@@ -54,7 +57,10 @@ export default function UnitDialog({ development, unit, onSelect, onClose }) {
   const url = `${siteOrigin()}/desarrollos/${development.slug}?${privada ? "lote" : "depto"}=${encodeURIComponent(unit.number)}`;
   const whatsappUrl = `https://wa.me/${OFFICE_WHATSAPP}?text=${encodeURIComponent(unitWhatsappText(development, unit, url))}`;
   const gallery = unit.images;
+  const canLocate = privada && hasSitePlan(development) && Boolean(planPosition(unit));
+  const showWhere = tab === "where" && canLocate;
   const showPlan = tab === "plan" && unit.plan_image;
+  const showPhotos = !showPlan && !showWhere;
   const image = showPlan ? unit.plan_image : gallery[photo] || development.hero_image;
 
   const copyLink = async () => {
@@ -75,9 +81,13 @@ export default function UnitDialog({ development, unit, onSelect, onClose }) {
         </button>
 
         <div className="dev-dialog__media">
-          {image && <img src={image} alt={unit.land_only ? `${t("developments.dialog.landPhoto")} — ${development.name}` : `${unit.model_name} — ${development.name}`} />}
+          {showWhere ? (
+            <SitePlanMap development={development} highlight={unit.number} />
+          ) : (
+            image && <img src={image} alt={unit.land_only ? `${t("developments.dialog.landPhoto")} — ${development.name}` : `${unit.model_name} — ${development.name}`} />
+          )}
           <div className="dev-dialog__tabs" role="tablist">
-            <button type="button" role="tab" aria-selected={!showPlan} className={!showPlan ? "active" : ""} onClick={() => setTab("photos")}>
+            <button type="button" role="tab" aria-selected={showPhotos} className={showPhotos ? "active" : ""} onClick={() => setTab("photos")}>
               {unit.land_only ? t("developments.dialog.landPhoto") : t("developments.dialog.photos")}
             </button>
             {unit.plan_image && (
@@ -85,8 +95,13 @@ export default function UnitDialog({ development, unit, onSelect, onClose }) {
                 {t("developments.dialog.plan")}
               </button>
             )}
+            {canLocate && (
+              <button type="button" role="tab" aria-selected={showWhere} className={showWhere ? "active" : ""} onClick={() => setTab("where")}>
+                {t("developments.plan.whereTab")}
+              </button>
+            )}
           </div>
-          {!showPlan && gallery.length > 1 && (
+          {showPhotos && gallery.length > 1 && (
             <div className="dev-dialog__thumbs">
               {gallery.map((src, index) => (
                 <button key={src + index} type="button" className={index === photo ? "active" : ""} onClick={() => setPhoto(index)} aria-label={`${index + 1}`}>
@@ -95,7 +110,9 @@ export default function UnitDialog({ development, unit, onSelect, onClose }) {
               ))}
             </div>
           )}
-          <p className="dev-dialog__note">{unit.land_only ? t("developments.dialog.landOnlyNote") : t("developments.dialog.illustrative", { context })}</p>
+          <p className="dev-dialog__note">
+            {showWhere ? t("developments.plan.whereNote") : unit.land_only ? t("developments.dialog.landOnlyNote") : t("developments.dialog.illustrative", { context })}
+          </p>
         </div>
 
         <div className="dev-dialog__body">

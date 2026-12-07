@@ -319,6 +319,71 @@ const PRIVADA_MODELS = [
   },
 ];
 
+// Plano de lotificación de ejemplo (1200 × 820): las cuatro manzanas una debajo de otra, con la avenida de acceso y la
+// caseta a la izquierda, un parque entre las manzanas 2 y 3 (los lotes «frente a área verde») y la casa club, la alberca y
+// los juegos a la derecha. Cada lote mide de ancho lo que su frente (7 a 11 m); su centro es su lugar en el plano.
+const PLAN_W = 1200;
+const PLAN_H = 820;
+const PLAN_ROW_Y = { 1: 90, 2: 250, 3: 490, 4: 650 };
+const PLAN_ROW_H = 110;
+const PLAN_X0 = 170;
+const PLAN_LOT_W = { 126: 66, 160: 76, 180: 86, 200: 95, 220: 105 };
+
+function layoutLots(lots) {
+  const next = {};
+  return lots.map((lot) => {
+    const x = next[lot.block] ?? PLAN_X0;
+    const w = PLAN_LOT_W[lot.land_m2];
+    next[lot.block] = x + w;
+    return { lot, x, y: PLAN_ROW_Y[lot.block], w, h: PLAN_ROW_H };
+  });
+}
+
+function sitePlanArt(lots) {
+  const street = "#d6dadf";
+  const rows = layoutLots(lots)
+    .map(({ lot, x, y, w, h }) => {
+      const house = lot.model ? `<rect x="${x + 9}" y="${y + 22}" width="${w - 18}" height="${h - 50}" fill="#ece4d4" stroke="#c9bca3"/>` : "";
+      return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#fffdf7" stroke="#b3a68c" stroke-width="1.5"/>${house}`;
+    })
+    .join("");
+  const trees = [398, 430, 600, 632].map((cx, i) => `<circle cx="${cx}" cy="${i % 2 ? 437 : 413}" r="11" fill="#5f9e57"/>`).join("");
+  const label = (x, y, text, size = 13, fill = "#5b6470") =>
+    `<text x="${x}" y="${y}" font-family="Inter,Arial,sans-serif" font-size="${size}" font-weight="700" letter-spacing="2" fill="${fill}">${text}</text>`;
+  return svgUri(`<svg xmlns="http://www.w3.org/2000/svg" width="${PLAN_W}" height="${PLAN_H}" viewBox="0 0 ${PLAN_W} ${PLAN_H}">
+    <rect width="${PLAN_W}" height="${PLAN_H}" fill="#eef2e6"/>
+    <rect x="20" y="20" width="1160" height="780" fill="none" stroke="#9aa39a" stroke-width="4" stroke-dasharray="14 6"/>
+    <rect x="100" y="40" width="950" height="50" fill="${street}"/>
+    <rect x="100" y="200" width="950" height="50" fill="${street}"/>
+    <rect x="100" y="360" width="950" height="130" fill="${street}"/>
+    <rect x="100" y="600" width="950" height="50" fill="${street}"/>
+    <rect x="100" y="40" width="70" height="720" fill="${street}"/>
+    <rect x="1000" y="40" width="50" height="610" fill="${street}"/>
+    <rect x="20" y="400" width="80" height="50" fill="${street}"/>
+    <rect x="378" y="398" width="274" height="54" rx="10" fill="#a8d5a2" stroke="#7fb877"/>${trees}
+    ${label(462, 430, "ÁREA VERDE", 12, "#2f5d2b")}
+    <rect x="26" y="350" width="68" height="40" rx="4" fill="#ffffff" stroke="#7a8390"/>
+    ${label(33, 375, "CASETA", 10)}
+    ${label(26, 474, "ACCESO", 12, "#1f4f8a")}
+    <path d="M30 425 h52 m-12 -10 l12 10 l-12 10" stroke="#1f4f8a" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <rect x="1060" y="90" width="110" height="160" rx="6" fill="#e6ebf2" stroke="#8a97a8"/>
+    ${label(1072, 175, "CASA CLUB", 12)}
+    <rect x="1060" y="270" width="110" height="90" rx="20" fill="#9fd3f0" stroke="#5aa5cf"/>
+    ${label(1078, 320, "ALBERCA", 12, "#1d5f86")}
+    <rect x="1060" y="400" width="110" height="200" rx="8" fill="#a8d5a2" stroke="#7fb877"/>
+    ${label(1074, 495, "JUEGOS", 12, "#2f5d2b")}
+    <rect x="860" y="90" width="140" height="110" fill="#d3e6c8"/><rect x="860" y="250" width="140" height="110" fill="#d3e6c8"/>
+    ${rows}
+    ${label(178, 72, "MANZANA 1")}${label(178, 232, "MANZANA 2")}${label(178, 478, "MANZANA 3")}${label(178, 632, "MANZANA 4")}
+    <rect x="850" y="665" width="320" height="105" fill="#ffffff" stroke="#9aa39a"/>
+    ${label(866, 700, "PRIVADA LOS ENCINOS", 16, "#0d2c54")}
+    ${label(866, 724, "PLANO DE LOTIFICACIÓN", 11)}
+    <text x="866" y="752" font-family="Inter,Arial,sans-serif" font-size="12" fill="#7a8390">Imagen ilustrativa · sin escala</text>
+    <path d="M1140 755 l12 -40 l12 40 l-12 -9 z" fill="#0d2c54"/>
+    ${label(1145, 708, "N", 12, "#0d2c54")}
+  </svg>`);
+}
+
 // 4 manzanas, 40 lotes. Las manzanas 1 y 2 van más avanzadas (vendidas y apartadas, como una preventa con avance); en la 4
 // hay cuatro lotes sin casa para quien quiere construir. Precios: base del modelo + el terreno extra a $6,500/m², +4 % en
 // esquina y +3 % frente a área verde; un lote solo, $6,300/m². Todo determinístico.
@@ -361,8 +426,15 @@ function buildLots() {
       });
     });
   }
+  // Su lugar en el plano de lotificación de ejemplo: el centro de su rectángulo, en % de la imagen.
+  for (const { lot, x, y, w, h } of layoutLots(lots)) {
+    lot.plan_x = Math.round(((x + w / 2) / PLAN_W) * 10000) / 100;
+    lot.plan_y = Math.round(((y + h / 2) / PLAN_H) * 10000) / 100;
+  }
   return lots;
 }
+
+const PRIVADA_LOTS = buildLots();
 
 export const DEVELOPMENTS_SEED = [
   {
@@ -410,7 +482,8 @@ export const DEVELOPMENTS_SEED = [
     images: [privadaArt("PRIVADA LOS ENCINOS"), houseArt("CASA CLUB", 1, "#e8eef5", "#5b6b7d")],
     amenities: ["Acceso controlado con caseta 24 h", "Casa club", "Alberca", "Áreas verdes y andador", "Juegos infantiles", "Calles con iluminación y banqueta"],
     models: PRIVADA_MODELS,
-    units: buildLots(),
+    units: PRIVADA_LOTS,
+    site_plan: sitePlanArt(PRIVADA_LOTS),
     disclaimer: "",
     published: true,
     created_at: "2026-11-20T12:00:00.000Z",

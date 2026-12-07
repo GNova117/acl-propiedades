@@ -99,6 +99,10 @@ const PRIVADA_HEADER_ALIASES = {
   "area verde": "green_area",
   areaverde: "green_area",
   parque: "green_area",
+  "plano x": "plan_x",
+  "plano y": "plan_y",
+  x: "plan_x",
+  y: "plan_y",
 };
 
 const PRIVADA_DEFAULT_COLUMNS = ["block", "lot", "model", "land_m2", "price", "status", "view"];
@@ -256,6 +260,8 @@ function parsePrivadaRow(row, modelKeys, seen) {
   const front = optionalNumber(row.front_m);
   const depth = optionalNumber(row.depth_m);
   if (front.invalid || depth.invalid) return { error: `${label}: el frente o el fondo no son válidos.` };
+  const place = parsePlanCells(row.plan_x, row.plan_y);
+  if (place.invalid) return { error: `${label}: la posición en el plano no es válida (plano_x y plano_y van de 0 a 100).` };
   seen.add(norm(number));
   return {
     unit: {
@@ -271,15 +277,68 @@ function parsePrivadaRow(row, modelKeys, seen) {
       view: String(row.view ?? "").trim(),
       corner: isYes(row.corner),
       green_area: isYes(row.green_area),
+      ...place.position,
     },
   };
+}
+
+// ── Plano de lotificación ──
+// Una privada puede traer la imagen del plano que da la constructora (`site_plan`) y cada lote su lugar sobre ella:
+// `plan_x` y `plan_y` en % del ancho y del alto de la imagen (0 a 100, con dos decimales). Así el punto queda en su lugar
+// a cualquier tamaño de pantalla. Un lote sin lugar no sale en el plano, pero sí en la vista por manzana.
+const roundPercent = (value) => Math.round(value * 100) / 100;
+
+export function clampPlanPercent(value) {
+  return roundPercent(Math.min(100, Math.max(0, Number(value) || 0)));
+}
+
+export function planPosition(unit) {
+  if (!unit || blankCell(unit.plan_x) || blankCell(unit.plan_y)) return null;
+  const x = Number(unit.plan_x);
+  const y = Number(unit.plan_y);
+  if (![x, y].every((v) => Number.isFinite(v) && v >= 0 && v <= 100)) return null;
+  return { plan_x: roundPercent(x), plan_y: roundPercent(y) };
+}
+
+// ¿Hay plano que mostrar? La imagen y al menos un lote ubicado en ella.
+export function hasSitePlan(development) {
+  return isPrivada(development) && Boolean(development?.site_plan) && (development.units || []).some((u) => planPosition(u));
+}
+
+// Al volver a pegar la lista de lotes, cada lote que ya estaba ubicado en el plano conserva su lugar (salvo que la lista
+// nueva traiga su propio plano_x/plano_y), para no tener que ubicar otra vez los 40 lotes por cambiar un precio.
+export function keepPlanPositions(units, previous = []) {
+  const placed = new Map();
+  for (const unit of previous) {
+    const position = planPosition(unit);
+    if (position) placed.set(unit.number, position);
+  }
+  return units.map((unit) => (planPosition(unit) || !placed.has(unit.number) ? unit : { ...unit, ...placed.get(unit.number) }));
+}
+
+function blankCell(value) {
+  return value == null || String(value).trim() === "";
+}
+
+// plano_x / plano_y de la lista pegada: los dos o ninguno; acepta «12.5», «12,5» o «12.5%».
+function parsePlanCells(rawX, rawY) {
+  if (blankCell(rawX) && blankCell(rawY)) return { position: {} };
+  const read = (value) => {
+    const cleaned = String(value ?? "").replace(/[\s%]/g, "").replace(",", ".");
+    return /^\d+(\.\d+)?$/.test(cleaned) ? Number(cleaned) : NaN;
+  };
+  const position = planPosition({ plan_x: read(rawX), plan_y: read(rawY) });
+  return position ? { position } : { invalid: true };
 }
 
 export function unitsToCsv(units, models = [], kind = "torre") {
   const modelName = new Map(models.map((m) => [m.key, m.name]));
   const quote = (cell) => (String(cell).includes(",") ? `"${cell}"` : cell);
   if (kind === "privada") {
-    const header = "manzana,lote,modelo,terreno,frente,fondo,precio,estatus,orientacion,esquina,area_verde";
+    // Las columnas del plano solo salen si algún lote ya está ubicado: así la lista que se descarga, se edita y se vuelve
+    // a pegar no pierde el plano.
+    const withPlan = units.some((u) => planPosition(u));
+    const header = `manzana,lote,modelo,terreno,frente,fondo,precio,estatus,orientacion,esquina,area_verde${withPlan ? ",plano_x,plano_y" : ""}`;
     const rows = units.map((u) =>
       [
         u.block || "",
@@ -293,6 +352,7 @@ export function unitsToCsv(units, models = [], kind = "torre") {
         u.view || "",
         u.corner ? "si" : "",
         u.green_area ? "si" : "",
+        ...(withPlan ? [planPosition(u)?.plan_x ?? "", planPosition(u)?.plan_y ?? ""] : []),
       ]
         .map(quote)
         .join(",")
@@ -543,7 +603,8 @@ export async function resolveDevelopmentMedia(data, upload) {
       plan_image: await one(model.planFile, model.existingPlan),
     };
   }
-  return { hero_image: hero_image || images[0] || "", developer_logo, images, models };
+  const site_plan = await one(data.sitePlanFile, data.existingSitePlan);
+  return { hero_image: hero_image || images[0] || "", developer_logo, images, models, site_plan };
 }
 
 const numOrNull = (value) => (value === "" || value == null || Number.isNaN(Number(value)) ? null : Number(value));
@@ -596,6 +657,7 @@ export function buildDevelopmentPayload(data, media) {
             view: u.view || "",
             corner: Boolean(u.corner),
             green_area: Boolean(u.green_area),
+            ...planPosition(u),
           }
         : {
             number: String(u.number),
@@ -606,6 +668,8 @@ export function buildDevelopmentPayload(data, media) {
             view: u.view || "",
           }
     ),
+    // El plano de lotificación solo existe en una privada; una torre lo guarda vacío.
+    site_plan: (privada && media.site_plan) || null,
     disclaimer: data.disclaimer?.trim() || null,
     published: Boolean(data.published),
   };

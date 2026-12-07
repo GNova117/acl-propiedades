@@ -22,6 +22,10 @@ import {
   developmentWhatsappText,
   lotId,
   LAND_ONLY,
+  planPosition,
+  clampPlanPercent,
+  hasSitePlan,
+  keepPlanPositions,
 } from "./developments";
 
 const MODELS = [
@@ -462,5 +466,85 @@ describe("buildDevelopmentPayload (privada)", () => {
     );
     expect(payload.kind).toBe("torre");
     expect(payload.models[0]).not.toHaveProperty("levels");
+  });
+});
+
+describe("plano de lotificación", () => {
+  it("planPosition acepta 0 a 100 (también como texto) y redondea a dos decimales", () => {
+    expect(planPosition({ plan_x: 12.3456, plan_y: "80" })).toEqual({ plan_x: 12.35, plan_y: 80 });
+    expect(planPosition({ plan_x: 0, plan_y: 100 })).toEqual({ plan_x: 0, plan_y: 100 });
+    expect(planPosition({ plan_x: 50 })).toBeNull();
+    expect(planPosition({ plan_x: "", plan_y: 3 })).toBeNull();
+    expect(planPosition({ plan_x: 101, plan_y: 3 })).toBeNull();
+    expect(planPosition({ plan_x: "x", plan_y: 3 })).toBeNull();
+    expect(planPosition(null)).toBeNull();
+  });
+
+  it("clampPlanPercent deja el punto dentro de la imagen", () => {
+    expect(clampPlanPercent(-4)).toBe(0);
+    expect(clampPlanPercent(104.2)).toBe(100);
+    expect(clampPlanPercent(33.3333)).toBe(33.33);
+  });
+
+  it("hasSitePlan pide privada, imagen y al menos un lote ubicado", () => {
+    const units = [{ number: "1-1", plan_x: 10, plan_y: 20 }];
+    expect(hasSitePlan({ kind: "privada", site_plan: "plano.png", units })).toBe(true);
+    expect(hasSitePlan({ kind: "privada", site_plan: "", units })).toBe(false);
+    expect(hasSitePlan({ kind: "privada", site_plan: "plano.png", units: [{ number: "1-1" }] })).toBe(false);
+    expect(hasSitePlan({ kind: "torre", site_plan: "plano.png", units })).toBe(false);
+  });
+
+  it("la lista pegada lee plano_x y plano_y (los dos o ninguno, de 0 a 100)", () => {
+    const csv = "manzana,lote,modelo,terreno,precio,plano_x,plano_y\n1,1,terreno,180,1100000,12.5,\"40,25\"\n1,2,terreno,180,1100000,,\n1,3,terreno,180,1100000,120,4\n1,4,terreno,180,1100000,30,";
+    const { units, errors } = parseUnitsCsv(csv, CASAS, "privada");
+    expect(units[0]).toMatchObject({ number: "1-1", plan_x: 12.5, plan_y: 40.25 });
+    expect(units[1]).not.toHaveProperty("plan_x");
+    expect(errors.map((e) => e.line)).toEqual([4, 5]);
+    expect(errors[0].message).toMatch(/posición en el plano/);
+  });
+
+  it("la lista descargada incluye el plano solo si hay lotes ubicados, y se vuelve a leer igual", () => {
+    const { units } = parseUnitsCsv("1,1,Modelo Encino,126,2150000\n1,2,,180,1100000", CASAS, "privada");
+    expect(unitsToCsv(units, CASAS, "privada").split("\n")[0]).not.toMatch(/plano_x/);
+    const placed = [{ ...units[0], plan_x: 10.5, plan_y: 20 }, units[1]];
+    const csv = unitsToCsv(placed, CASAS, "privada");
+    expect(csv.split("\n")[0]).toMatch(/,plano_x,plano_y$/);
+    const again = parseUnitsCsv(csv, CASAS, "privada");
+    expect(again.errors).toEqual([]);
+    expect(again.units).toEqual(placed);
+  });
+
+  it("keepPlanPositions conserva el lugar de los lotes que ya estaban ubicados", () => {
+    const previous = [{ number: "1-1", plan_x: 10, plan_y: 20 }, { number: "1-2", plan_x: 30, plan_y: 40 }];
+    const pasted = [{ number: "1-1", price: 1 }, { number: "1-2", price: 2, plan_x: 50, plan_y: 60 }, { number: "1-3", price: 3 }];
+    expect(keepPlanPositions(pasted, previous)).toEqual([
+      { number: "1-1", price: 1, plan_x: 10, plan_y: 20 },
+      { number: "1-2", price: 2, plan_x: 50, plan_y: 60 },
+      { number: "1-3", price: 3 },
+    ]);
+  });
+
+  it("el payload guarda el plano y el lugar de cada lote solo en una privada", () => {
+    const data = {
+      kind: "privada",
+      name: "P",
+      zone: "Z",
+      developer_name: "D",
+      models: [],
+      units: [{ block: "1", lot: "1", price: 1, status: "disponible", land_m2: 100, plan_x: "12.345", plan_y: 7 }, { block: "1", lot: "2", price: 1, status: "disponible", land_m2: 100 }],
+    };
+    const media = { hero_image: "", developer_logo: "", images: [], models: {}, site_plan: "plano.png" };
+    const payload = buildDevelopmentPayload(data, media);
+    expect(payload.site_plan).toBe("plano.png");
+    expect(payload.units[0]).toMatchObject({ plan_x: 12.35, plan_y: 7 });
+    expect(payload.units[1]).not.toHaveProperty("plan_x");
+    expect(buildDevelopmentPayload({ ...data, kind: "torre", units: [] }, media).site_plan).toBeNull();
+  });
+
+  it("resolveDevelopmentMedia sube el plano nuevo o conserva el que había", async () => {
+    const upload = async (files) => files.map((f) => `up:${f.name}`);
+    expect((await resolveDevelopmentMedia({ sitePlanFile: { name: "plano.png" } }, upload)).site_plan).toBe("up:plano.png");
+    expect((await resolveDevelopmentMedia({ existingSitePlan: "viejo.png" }, upload)).site_plan).toBe("viejo.png");
+    expect((await resolveDevelopmentMedia({}, upload)).site_plan).toBe("");
   });
 });

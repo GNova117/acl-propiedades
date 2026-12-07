@@ -153,3 +153,93 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* ── Plano de lotificación: ubicar cada lote con un clic ── */
+.dev-plan-editor {
+  margin-top: 0.75rem;
+}
+
+.dev-plan-editor__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.6rem 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.dev-plan-editor__bar .form-field {
+  margin: 0;
+  min-width: 14rem;
+}
+
+.dev-plan-editor__count {
+  margin-left: auto;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.dev-plan-editor__scroll {
+  overflow: auto;
+  max-height: 80vh;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-alt);
+}
+
+.dev-plan-editor__canvas {
+  position: relative;
+  min-width: 720px;
+  line-height: 0;
+}
+
+.dev-plan-editor__canvas--placing {
+  cursor: crosshair;
+}
+
+.dev-plan-editor__image {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+}
+
+.dev-plan-editor__lot {
+  position: absolute;
+  z-index: 1;
+  min-width: 1.6rem;
+  height: 1.6rem;
+  padding: 0 0.3rem;
+  border: 2px solid #fff;
+  border-radius: 999px;
+  transform: translate(-50%, -50%);
+  font: 700 0.7rem/1 var(--font-heading);
+  color: #fff;
+  background: #17734a;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+  cursor: pointer;
+}
+
+.dev-plan-editor__lot--apartada {
+  background: #8a6100;
+}
+
+.dev-plan-editor__lot--vendida {
+  background: #5f6673;
+}
+
+.dev-plan-editor__lot--active {
+  z-index: 2;
+  border-color: #111;
+  box-shadow: 0 0 0 3px var(--color-primary), 0 2px 8px rgba(0, 0, 0, 0.45);
+}
+
+.dev-plan-editor__lot:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.dev-admin-plan-remove {
+  align-self: flex-start;
+  width: auto;
+}

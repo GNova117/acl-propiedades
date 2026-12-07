@@ -658,7 +658,8 @@ test.describe("Tanda A y B", () => {
     await press(enlace);
     await expect(page).toHaveURL(/\/desarrollos$/);
     await expect(page.getByRole("heading", { level: 1, name: "Torres y desarrollos" })).toBeVisible();
-    expect(await page.locator(".developments-page__grid .development-card").count()).toBeGreaterThan(0);
+    // El título sale antes de que carguen los desarrollos: se espera a la primera tarjeta en vez de contar al instante.
+    await expect(page.locator(".developments-page__grid .development-card").first()).toBeVisible();
     // «Ver todos los desarrollos» del inicio lleva ahí.
     await go("/");
     await press(page.getByRole("link", { name: "Ver todos los desarrollos" }));
