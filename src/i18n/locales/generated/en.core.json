@@ -239,6 +239,12 @@
   "listView": "List view",
   "bedrooms": "Bedrooms",
   "bathrooms": "Bathrooms",
+  "bedroomsWord_one": "Bedroom",
+  "bedroomsWord_other": "Bedrooms",
+  "bathroomsWord_one": "Bathroom",
+  "bathroomsWord_other": "Bathrooms",
+  "parkingWord_one": "Parking space",
+  "parkingWord_other": "Parking spaces",
   "area": "Area",
   "moreFilters": "More filters",
   "minBedrooms": "Min. bedrooms",
@@ -321,7 +327,7 @@
   "specsTitle": "Property specifications",
   "amenitiesTitle": "Amenities",
   "videosTitle": "Videos",
-  "similarTitle": "Similar spaces you might be interested in",
+  "similarTitle": "Similar properties you might be interested in",
   "faq": {
    "title": "Frequently asked questions",
    "saleQ": "What is the sale price of this property?",
@@ -334,7 +340,9 @@
    "locationQ": "Where is this property located?",
    "locationA": "It is located at {{address}}, in the {{zone}} area.",
    "docksQ": "Does it have loading docks?",
-   "docksA": "Yes, it has {{count}} loading docks.",
+   "docksA_one": "Yes, it has {{count}} loading dock.",
+   "docksA_other": "Yes, it has {{count}} loading docks.",
+   "docksNone": "No, it has no loading docks.",
    "heightQ": "What is the clear height?",
    "heightA": "The clear height is {{height}} m.",
    "securityQ": "What type of security does it have?",
@@ -344,11 +352,15 @@
    "yearQ": "What year was it built?",
    "yearA": "It was built in {{year}}.",
    "bedroomsQ": "How many bedrooms does it have?",
-   "bedroomsA": "It has {{count}} bedrooms.",
+   "bedroomsA_one": "It has {{count}} bedroom.",
+   "bedroomsA_other": "It has {{count}} bedrooms.",
    "bathroomsQ": "How many bathrooms does it have?",
-   "bathroomsA": "It has {{count}} bathrooms.",
+   "bathroomsA_one": "It has {{count}} bathroom.",
+   "bathroomsA_other": "It has {{count}} bathrooms.",
    "parkingQ": "Does it have parking?",
-   "parkingA": "Yes, it has {{count}} parking spaces."
+   "parkingA_one": "Yes, it has {{count}} parking space.",
+   "parkingA_other": "Yes, it has {{count}} parking spaces.",
+   "parkingNone": "No, it has no parking of its own."
   },
   "colindancias": "Boundaries",
   "servicios": "Utility installations",
@@ -448,6 +460,11 @@
   "error": "There was a problem sending your message. Please try again.",
   "rateLimited": "You already sent a message a moment ago. Please wait a bit before sending another.",
   "required": "This field is required",
+  "phoneOrEmail": "Enter your phone or your email so we can reply",
+  "phoneOrWhatsapp": "Phone or WhatsApp",
+  "messageOptional": "Message (optional)",
+  "reachHint": "Either one is enough: phone or email.",
+  "noMessage": "Asked to be contacted (left no message).",
   "invalidEmail": "Invalid email address",
   "privacyNotice": "By submitting this form, your data will be handled according to our",
   "privacyLinkLabel": "Privacy Notice",
@@ -691,10 +708,10 @@
   "remove": "Remove from favorites"
  },
  "contactRequest": {
-  "whatsapp": "Message us on WhatsApp",
-  "whatsappSuccess": "Done! We opened WhatsApp so you can message us; an advisor will assist you very soon.",
+  "call": "Call",
+  "callLabel": "Call the office: {{phone}}",
   "title": "Interested in this property?",
-  "subtitle": "Leave your name and phone number and an advisor will call or message you on WhatsApp.",
+  "subtitle": "Prefer that we call you? Leave your name and phone number and an advisor will call you.",
   "phonePlaceholder": "e.g. 871 123 4567",
   "invalidPhone": "Enter a phone number with at least 10 digits",
   "submit": "Have an advisor contact me",
@@ -2471,7 +2488,7 @@
   "sections": [
    {
     "title": "Data controller",
-    "body": "ACL Propiedades, located at Blvd. Independencia, Local 16, Plaza San Luciano, Torreón, Coahuila, is responsible for the use and protection of your personal data. You can reach us at inmobiliaria@aclpropiedades.com or by phone at 871 324 3271."
+    "body": "ACL Propiedades, located at {{address}}, is responsible for the use and protection of your personal data. You can reach us at {{email}} or by phone at {{phone}}."
    },
    {
     "title": "Personal data we collect",
@@ -2487,7 +2504,7 @@
    },
    {
     "title": "ARCO rights",
-    "body": "You have the right to Access, Rectify, and Cancel your personal data, as well as to Object to its use (ARCO rights). To exercise them, write to us at inmobiliaria@aclpropiedades.com stating your name and your request; we will respond within a reasonable time as required by the LFPDPPP."
+    "body": "You have the right to Access, Rectify, and Cancel your personal data, as well as to Object to its use (ARCO rights). To exercise them, write to us at {{email}} stating your name and your request; we will respond within a reasonable time as required by the LFPDPPP."
    },
    {
     "title": "Cookies and tracking technologies",
@@ -2948,7 +2965,8 @@
   },
   "navidad": {
    "greeting": "Merry Christmas and a Happy New Year from ACL Propiedades!"
-  }
+  },
+  "dismiss": "Hide greeting"
  },
  "priceRanges": {
   "upTo": "Up to {{max}}",
@@ -3481,7 +3499,7 @@
   "sections": [
    {
     "title": "Who we are and what this site offers",
-    "body": "This site belongs to ACL Propiedades, located at Blvd. Independencia, Local 16, Plaza San Luciano, Torreón, Coahuila. It lets you browse properties for sale and rent in La Comarca Lagunera, use informational tools and contact our advisors. ACL Propiedades acts as a real estate intermediary: transactions are formalized in writing with the advisor, never through this site alone."
+    "body": "This site belongs to ACL Propiedades, located at {{address}}. It lets you browse properties for sale and rent in La Comarca Lagunera, use informational tools and contact our advisors. ACL Propiedades acts as a real estate intermediary: transactions are formalized in writing with the advisor, never through this site alone."
    },
    {
     "title": "Property information",

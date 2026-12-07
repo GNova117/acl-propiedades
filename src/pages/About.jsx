@@ -5,7 +5,7 @@ import Seo from "../components/Seo";
 import AdvisorCard from "../components/AdvisorCard";
 import { db } from "../lib/dataStore";
 import "./About.css";
-import { OFFICE } from "../lib/office";
+import { officeCityLine, officeStreetLine } from "../lib/office";
 import OfficeHoursLines from "../components/OfficeHoursLines";
 
 // Link corto de la ficha real de "ACL Propiedades" en Google Maps (Share
@@ -57,8 +57,8 @@ export default function About() {
           </div>
           <div className="card about-page__block">
             <h3>{t("about.addressTitle")}</h3>
-            <p>{OFFICE.addressShort}</p>
-            <p>Torreón, Coahuila</p>
+            <p>{officeStreetLine()}</p>
+            <p>{officeCityLine()}</p>
             <a href={GOOGLE_MAPS_BUSINESS_URL} target="_blank" rel="noreferrer" className="btn btn-outline btn-sm">
               {t("about.viewOnMaps")}
             </a>

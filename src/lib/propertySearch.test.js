@@ -5,21 +5,38 @@ import {
   boundsToParam,
   matchesBounds,
   matchesSearch,
+  searchStem,
   searchTokens,
   stripAccents,
   supabaseSearchFilters,
 } from "./propertySearch";
 
 describe("searchTokens", () => {
-  it("separa por espacios, ignora palabras de una letra y limita a 4", () => {
-    expect(searchTokens("  casa  con a alberca   senderos torreón extra ")).toEqual(["casa", "con", "alberca", "senderos"]);
+  it("separa por espacios, ignora palabras de una letra y de relleno, y limita a 4", () => {
+    expect(searchTokens("  casa  con a alberca   senderos torreón extra ")).toEqual(["casa", "alberca", "senderos", "torreón"]);
+  });
+  it("511: «con», «de», «en»… no cuentan, pero «sin» sí", () => {
+    expect(searchTokens("casa con alberca en Lerdo")).toEqual(["casa", "alberca", "Lerdo"]);
+    expect(searchTokens("sin alberca")).toEqual(["sin", "alberca"]);
   });
   it("quita lo que rompería un filtro de PostgREST o actuaría de comodín", () => {
-    expect(searchTokens('casa,(%*_:") "x" jardín')).toEqual(["casa", "jardín"]);
+    expect(searchTokens('casa,(%*_:"){} "x" jardín')).toEqual(["casa", "jardín"]);
   });
   it("devuelve vacío sin texto", () => {
     expect(searchTokens("")).toEqual([]);
     expect(searchTokens(null)).toEqual([]);
+  });
+});
+
+describe("searchStem", () => {
+  it("pasa el plural a singular sin comerse letras de más", () => {
+    expect(searchStem("casas")).toBe("casa");
+    expect(searchStem("naves")).toBe("nave");
+    expect(searchStem("jardines")).toBe("jardin");
+    expect(searchStem("locales")).toBe("local");
+    expect(searchStem("torres")).toBe("torre");
+    expect(searchStem("tres")).toBe("tres");
+    expect(searchStem("ACL-1001")).toBe("ACL-1001");
   });
 });
 
@@ -53,6 +70,15 @@ describe("supabaseSearchFilters", () => {
   it("sin texto no hay filtros", () => {
     expect(supabaseSearchFilters("   ")).toEqual([]);
   });
+  it("511: cada palabra también puede ser el tipo, una amenidad o la operación", () => {
+    const [casa, alberca] = supabaseSearchFilters("casas con alberca");
+    expect(casa).toContain("title.ilike.%casa%");
+    expect(casa).toContain("type.ilike.%casa%");
+    expect(alberca).toContain("amenities.cs.{alberca}");
+    expect(supabaseSearchFilters("depto")[0]).toContain("type.eq.departamento");
+    expect(supabaseSearchFilters("mascotas")[0]).toContain("amenities.cs.{acepta_mascotas}");
+    expect(supabaseSearchFilters("renta")[0]).toContain("operation_type.eq.renta");
+  });
 });
 
 describe("matchesSearch", () => {
@@ -68,6 +94,18 @@ describe("matchesSearch", () => {
   });
   it("sin texto coincide con todo", () => {
     expect(matchesSearch(property, "")).toBe(true);
+  });
+  it("511: «casa con alberca» encuentra la casa aunque la alberca solo esté en sus amenidades", () => {
+    const casa = { title: "Casa en Residencial Senderos", description: "Amplia y luminosa", zone: "Senderos", type: "casa", amenities: ["alberca", "acepta_mascotas"], operation_type: "venta" };
+    expect(matchesSearch(casa, "casa con alberca")).toBe(true);
+    expect(matchesSearch(casa, "casas")).toBe(true);
+    expect(matchesSearch(casa, "piscina")).toBe(true);
+    expect(matchesSearch(casa, "acepta mascotas")).toBe(true);
+    expect(matchesSearch(casa, "casa en venta")).toBe(true);
+    expect(matchesSearch(casa, "casa en renta")).toBe(false);
+    expect(matchesSearch(casa, "departamento")).toBe(false);
+    expect(matchesSearch({ ...casa, type: "departamento", title: "Depa en el Centro" }, "depto")).toBe(true);
+    expect(matchesSearch({ ...casa, type: "nave_industrial", title: "Bodega" }, "naves")).toBe(true);
   });
   it("stripAccents normaliza", () => {
     expect(stripAccents("Gómez Palacio")).toBe("gomez palacio");

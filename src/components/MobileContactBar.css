@@ -29,6 +29,14 @@
     flex: 1 1 28%;
   }
 
+  .mobile-contact-bar .btn {
+    min-width: 0;
+  }
+
+  .mobile-contact-bar .btn svg {
+    flex-shrink: 0;
+  }
+
   /* Que la barra no tape el final de la página, y que el botón del chatbot
      (esquina inferior derecha) quede por encima de ella. */
   body.has-mobile-bar .site-footer {
@@ -47,5 +55,33 @@
 
   body.has-mobile-bar .chat-widget__panel {
     bottom: 9.5rem;
+  }
+}
+
+/* 508: con el logotipo, «WhatsApp» ya no cabía junto a «Agendar visita» y «Chat» en teléfonos angostos (a 320 px el botón del
+   chat quedaba cortado). Menos relleno, y por debajo de 390 px solo el logotipo (el nombre sigue ahí para lectores de pantalla). */
+@media (max-width: 420px) {
+  .mobile-contact-bar {
+    gap: 0.5rem;
+    padding-inline: 0.75rem;
+  }
+
+  .mobile-contact-bar .btn {
+    padding-inline: 0.7rem;
+  }
+}
+
+@media (max-width: 389px) {
+  .mobile-contact-bar__whatsapp {
+    flex: 0 0 auto;
+  }
+
+  .mobile-contact-bar__whatsapp .mobile-contact-bar__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
   }
 }

@@ -254,12 +254,27 @@ test.describe("Formularios de contacto", () => {
   test("contacto: valida campos vacíos y correo inválido", async ({ page, go, press }) => {
     await go("/contacto");
     await press(page.locator(".contact-form button[type=submit]"));
-    await expect(page.locator(".contact-form .form-error")).toHaveCount(3);
+    // 509: se pide el nombre y un teléfono o un correo (cualquiera de los dos); el mensaje es opcional.
+    await expect(page.locator(".contact-form .form-error")).toHaveCount(2);
+    await expect(page.locator("#contact-phone ~ .form-error")).toHaveText(/teléfono o tu correo/);
     await page.fill("#contact-name", "Prueba");
     await page.fill("#contact-email", "no-es-correo");
     await page.fill("#contact-message", "Hola");
     await press(page.locator(".contact-form button[type=submit]"));
     await expect(page.locator("#contact-email ~ .form-error")).toHaveText("Correo electrónico no válido");
+  });
+
+  test("contacto (509): con nombre y teléfono basta; en el teléfono, llamar y WhatsApp van antes del formulario", async ({ page, go, press }, testInfo) => {
+    await go("/contacto");
+    if (testInfo.project.name === "mobile") {
+      const info = await page.locator(".contact-page__info").boundingBox();
+      const form = await page.locator(".contact-form").boundingBox();
+      expect(info.y).toBeLessThan(form.y);
+    }
+    await page.fill("#contact-name", "Solo Teléfono");
+    await page.fill("#contact-phone", "8711234567");
+    await press(page.locator(".contact-form button[type=submit]"));
+    await expect(page.locator(".contact-form")).toContainText(/gracias|enviado|recibimos|pronto/i);
   });
 
   test("contacto: envía el mensaje, limpia el formulario y frena el segundo envío seguido", async ({ page, go, press }) => {

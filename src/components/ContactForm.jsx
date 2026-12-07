@@ -30,17 +30,19 @@ export default function ContactForm({ initialMessage = "", showTopic = true }) {
   const [errors, setErrors] = useState({});
   const [status, setStatus] = useState("idle");
 
+  // 509: basta el teléfono O el correo (en La Laguna casi todos prefieren WhatsApp y muchos no quieren dar su correo), y el
+  // mensaje es opcional: sin él, el asesor ve que la persona pidió que la contacten. Lo que sí se escriba debe tener buen formato.
   const validate = () => {
     const next = {};
     if (!form.name.trim()) next.name = t("contact.required");
-    if (!form.email.trim()) next.email = t("contact.required");
-    else if (!EMAIL_RE.test(form.email)) next.email = t("contact.invalidEmail");
-    // El teléfono es opcional, pero si se escribe debe ser un teléfono (antes aceptaba «abc» o 3 dígitos).
-    if (form.phone.trim() && !isValidPhone(form.phone)) next.phone = t("contactRequest.invalidPhone");
-    if (!form.message.trim()) next.message = t("contact.required");
+    const phone = form.phone.trim();
+    const email = form.email.trim();
+    if (!phone && !email) next.phone = t("contact.phoneOrEmail");
+    else if (phone && !isValidPhone(phone)) next.phone = t("contactRequest.invalidPhone");
+    if (email && !EMAIL_RE.test(email)) next.email = t("contact.invalidEmail");
     setErrors(next);
     // 261: con errores el foco va al primer campo que lo tiene.
-    focusFirstError(next, ["name", "email", "phone", "message"], { name: "contact-name", email: "contact-email", phone: "contact-phone", message: "contact-message" });
+    focusFirstError(next, ["name", "phone", "email"], { name: "contact-name", phone: "contact-phone", email: "contact-email" });
     return Object.keys(next).length === 0;
   };
 
@@ -67,7 +69,10 @@ export default function ContactForm({ initialMessage = "", showTopic = true }) {
     setStatus("sending");
     try {
       const { empresa: _empresa, ...payload } = form;
-      payload.message = composeMessage(topic ? t(`contact.topics.${topic}`) : "", form.message);
+      payload.name = form.name.trim();
+      payload.email = form.email.trim();
+      payload.phone = form.phone.trim();
+      payload.message = composeMessage(topic ? t(`contact.topics.${topic}`) : "", form.message.trim() || t("contact.noMessage"));
       await db.submitContactMessage(payload);
       trackConversion("lead_form", { form: "contacto" });
       markSubmitted(RATE_LIMIT_KEY);
@@ -89,23 +94,24 @@ export default function ContactForm({ initialMessage = "", showTopic = true }) {
       </div>
 
       <div className="form-field">
-        <label htmlFor="contact-name">{t("contact.name")}</label>
+        <label htmlFor="contact-name">{t("contact.name")} <span aria-hidden="true">*</span></label>
         <input id="contact-name" name="name" autoComplete="name" value={form.name} onChange={handleChange} {...fieldErrorProps("contact-name", errors.name)} />
         {errors.name && <span id={errorId("contact-name")} className="form-error">{errors.name}</span>}
       </div>
 
       <div className="form-row">
         <div className="form-field">
+          <label htmlFor="contact-phone">{t("contact.phoneOrWhatsapp")}</label>
+          <input id="contact-phone" name="phone" type="tel" inputMode="tel" autoComplete="tel" placeholder={t("contactRequest.phonePlaceholder")} value={form.phone} onChange={handleChange} {...fieldErrorProps("contact-phone", errors.phone)} />
+          {errors.phone && <span id={errorId("contact-phone")} className="form-error">{errors.phone}</span>}
+        </div>
+        <div className="form-field">
           <label htmlFor="contact-email">{t("contact.email")}</label>
           <input id="contact-email" name="email" type="email" autoComplete="email" value={form.email} onChange={handleChange} {...fieldErrorProps("contact-email", errors.email)} />
           {errors.email && <span id={errorId("contact-email")} className="form-error">{errors.email}</span>}
         </div>
-        <div className="form-field">
-          <label htmlFor="contact-phone">{t("contact.phone")}</label>
-          <input id="contact-phone" name="phone" type="tel" autoComplete="tel" value={form.phone} onChange={handleChange} {...fieldErrorProps("contact-phone", errors.phone)} />
-          {errors.phone && <span id={errorId("contact-phone")} className="form-error">{errors.phone}</span>}
-        </div>
       </div>
+      <p className="form-hint" style={{ marginTop: "-0.5rem", marginBottom: "1rem" }}>{t("contact.reachHint")}</p>
 
       {showTopic && (
         <div className="form-field">
@@ -120,9 +126,8 @@ export default function ContactForm({ initialMessage = "", showTopic = true }) {
       )}
 
       <div className="form-field">
-        <label htmlFor="contact-message">{t("contact.message")}</label>
-        <textarea id="contact-message" name="message" rows={5} value={form.message} onChange={handleChange} {...fieldErrorProps("contact-message", errors.message)} />
-        {errors.message && <span id={errorId("contact-message")} className="form-error">{errors.message}</span>}
+        <label htmlFor="contact-message">{t("contact.messageOptional")}</label>
+        <textarea id="contact-message" name="message" rows={4} value={form.message} onChange={handleChange} />
       </div>
 
       {status === "success" && (

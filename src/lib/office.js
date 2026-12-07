@@ -13,7 +13,8 @@ export const OFFICE = {
   whatsapp: `52${PHONE_DIGITS}`,
   whatsappUrl: `https://wa.me/52${PHONE_DIGITS}`,
   email: "inmobiliaria@aclpropiedades.com",
-  // Dirección: corta (pie de página y chatbot) y completa (contacto y datos estructurados).
+  // Dirección: la completa (streetAddress + código postal) es la que se muestra en todo el sitio (516). La corta ya no se muestra;
+  // se conserva por compatibilidad con lo que ya estaba guardado en el panel.
   addressShort: "Blvd. Independencia, Local 16, Plaza San Luciano",
   addressCity: "Torreón, Coahuila",
   streetAddress: "Blvd. Independencia 2600, Local 16, Plaza San Luciano, Estrella",
@@ -34,6 +35,15 @@ export const OFFICE_DEFAULTS = Object.freeze({ ...OFFICE, areaServed: Object.fre
 
 // Compatibilidad con quien ya importaba esta constante (botón flotante y WhatsApp de cada propiedad).
 export let OFFICE_WHATSAPP = OFFICE.whatsapp;
+
+// 516: el domicilio COMPLETO (número y código postal), el mismo en el pie, Nosotros, Contacto, el aviso de privacidad y los
+// términos: Google cruza que el domicilio coincida en todas partes, y el aviso de privacidad debe dar el domicilio completo.
+// Se leen al usarse (no en una constante) porque se pueden cambiar desde el panel.
+export const officeStreetLine = () => OFFICE.streetAddress;
+export const officeCityLine = () => `${OFFICE.postalCode} ${OFFICE.city}, ${OFFICE.region}`;
+export const officeFullAddress = () => `${officeStreetLine()}, ${officeCityLine()}`;
+// Datos que los textos legales (aviso de privacidad y términos) toman de aquí en lugar de llevar una copia escrita a mano.
+export const officeLegalVars = () => ({ address: officeFullAddress(), email: OFFICE.email, phone: OFFICE.phoneDisplay });
 
 // 871 324 3271 (lada de 3 y número de 7 en 3-4, como se ha mostrado siempre).
 /** @param {string} digits */
