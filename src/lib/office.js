@@ -42,8 +42,11 @@ export let OFFICE_WHATSAPP = OFFICE.whatsapp;
 export const officeStreetLine = () => OFFICE.streetAddress;
 export const officeCityLine = () => `${OFFICE.postalCode} ${OFFICE.city}, ${OFFICE.region}`;
 export const officeFullAddress = () => `${officeStreetLine()}, ${officeCityLine()}`;
+// El teléfono con espacios que no se parten («871 324 3271» nunca queda «871 324» en un renglón y «3271» en el siguiente). Solo
+// para texto en pantalla: en PDF, publicaciones o datos para Google va el normal.
+export const officePhoneNoBreak = () => OFFICE.phoneDisplay.replace(/ /g, "\u00a0");
 // Datos que los textos legales (aviso de privacidad y términos) toman de aquí en lugar de llevar una copia escrita a mano.
-export const officeLegalVars = () => ({ address: officeFullAddress(), email: OFFICE.email, phone: OFFICE.phoneDisplay });
+export const officeLegalVars = () => ({ address: officeFullAddress(), email: OFFICE.email, phone: officePhoneNoBreak() });
 
 // 871 324 3271 (lada de 3 y número de 7 en 3-4, como se ha mostrado siempre).
 /** @param {string} digits */
