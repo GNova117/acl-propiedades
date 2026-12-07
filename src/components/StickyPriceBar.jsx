@@ -4,6 +4,7 @@ import { formatMXN } from "../lib/format";
 import { OFFICE_WHATSAPP } from "../lib/office";
 import { OPEN_SCHEDULE_EVENT, SCHEDULE_TARGET_ID } from "./MobileContactBar";
 import "./StickyPriceBar.css";
+import WhatsAppIcon from "./icons/WhatsAppIcon";
 import { propertyPath } from "../lib/propertyUrl.js";
 import { siteOrigin } from "../lib/site";
 
@@ -53,6 +54,7 @@ export default function StickyPriceBar({ property, anchorSelector = ".property-d
             {t("mobileBar.schedule")}
           </button>
           <a className="btn btn-outline btn-sm" href={whatsappUrl} target="_blank" rel="noopener noreferrer" tabIndex={visible ? 0 : -1}>
+            <WhatsAppIcon size={15} />
             {t("mobileBar.whatsapp")}
           </a>
         </div>

@@ -7,7 +7,7 @@ import { useLandingCities } from "../lib/useLandingCities";
 import { analyticsAvailable } from "../lib/analytics";
 import { openConsentPreferences } from "../lib/consent";
 import "./Footer.css";
-import { OFFICE } from "../lib/office";
+import { OFFICE, officeCityLine, officeStreetLine } from "../lib/office";
 
 // Redes con dirección configurada en el build (variables VITE_*, ver .env.example); sin ella, el icono no se muestra.
 const httpsOnly = (value) => {
@@ -93,8 +93,9 @@ export default function Footer() {
         <div>
           <h2 className="site-footer__title">{t("footer.contactInfo")}</h2>
           <ul className="site-footer__links">
-            <li>{OFFICE.addressShort}</li>
-            <li>{OFFICE.addressCity}</li>
+            {/* 516: domicilio completo, igual que en Contacto y en los datos para Google. */}
+            <li>{officeStreetLine()}</li>
+            <li>{officeCityLine()}</li>
             <li><a href={`tel:${OFFICE.phoneTel}`}>{OFFICE.phoneDisplay}</a></li>
             <li><a href={`mailto:${OFFICE.email}`}>{OFFICE.email}</a></li>
           </ul>

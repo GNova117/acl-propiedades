@@ -3,6 +3,8 @@ import {
   formatDeliveryDate,
   normalizeMxWhatsapp,
   daysSince,
+  showsPublishedAgo,
+  PUBLISHED_AGO_MAX_DAYS,
   docTypesForClientType,
   DOC_TYPES,
   formatArea,
@@ -174,6 +176,16 @@ describe("daysSince", () => {
     expect(daysSince("2026-12-01T12:00:00Z", now)).toBe(0);
     expect(daysSince("no-es-fecha", now)).toBeNull();
     expect(daysSince(null, now)).toBeNull();
+  });
+});
+
+describe("showsPublishedAgo (520)", () => {
+  it("solo mientras la publicación es reciente", () => {
+    expect(showsPublishedAgo(0)).toBe(true);
+    expect(showsPublishedAgo(PUBLISHED_AGO_MAX_DAYS)).toBe(true);
+    expect(showsPublishedAgo(PUBLISHED_AGO_MAX_DAYS + 1)).toBe(false);
+    expect(showsPublishedAgo(110)).toBe(false);
+    expect(showsPublishedAgo(null)).toBe(false);
   });
 });
 

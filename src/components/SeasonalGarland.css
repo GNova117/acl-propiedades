@@ -129,6 +129,30 @@
   flex-shrink: 0;
 }
 
+/* 510: cerrar el saludo (y la guirnalda) en este navegador hasta la próxima temporada. */
+.seasonal-garland__close {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  margin: -0.4rem -0.6rem -0.4rem 0;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-text-muted);
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.seasonal-garland__close:hover {
+  background: var(--color-bg-alt);
+  color: var(--color-text);
+}
+
 @keyframes seasonal-sway {
   from {
     transform: rotate(-2.5deg);
@@ -172,10 +196,28 @@
     padding-top: 28px;
   }
 
+  /* 510: en un renglón (solo la primera frase) y con menos aire: antes eran 2 renglones y ~100 px antes del buscador. */
   .seasonal-garland__greeting {
-    border-radius: 16px;
     font-size: 0.82rem;
-    padding: 0.45rem 0.85rem;
+    padding: 0.35rem 0.85rem;
+    white-space: nowrap;
+  }
+
+  .seasonal-garland__greeting > span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .seasonal-garland__rest {
+    display: none;
+  }
+}
+
+/* En 320 px ni la primera frase cabe: mejor 2 renglones que el saludo cortado. */
+@media (max-width: 359px) {
+  .seasonal-garland__greeting {
+    white-space: normal;
   }
 }
 

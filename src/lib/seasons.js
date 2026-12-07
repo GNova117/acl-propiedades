@@ -168,6 +168,14 @@ export function getActiveSeason(date = new Date(), setting = "auto") {
 
 // Año que se festeja en el saludo de Año Nuevo: el 31 de diciembre ya se
 // felicita por el año que empieza.
+// 510: «¡Feliz Navidad y próspero Año Nuevo! Les desea ACL Propiedades.» → ["¡Feliz Navidad y próspero Año Nuevo!", "Les desea…"].
+// En celular solo se muestra la primera frase, para que el saludo quepa en un renglón.
+export function splitGreeting(text) {
+  const value = String(text ?? "");
+  const match = /^(.+?[.!?])\s+(\S.*)$/su.exec(value);
+  return match ? [match[1], match[2]] : [value, ""];
+}
+
 export function greetingYear(date = new Date()) {
   return date.getMonth() === 11 ? date.getFullYear() + 1 : date.getFullYear();
 }

@@ -25,7 +25,7 @@ import AlertSignupCard from "../components/AlertSignupCard";
 import RecentlyViewed from "../components/RecentlyViewed";
 import RecentViewsBadge from "../components/RecentViewsBadge";
 import { usePropertyViews } from "../lib/usePropertyViews";
-import { useHasSession } from "../lib/useHasSession";
+import { hasStoredPanelSession, useHasSession } from "../lib/useHasSession";
 import { db } from "../lib/dataStore";
 import { recordPropertyView } from "../lib/recentlyViewed";
 import { buildSimilarCriteria } from "../lib/alertMatch";
@@ -34,7 +34,7 @@ import { isClosedStatus } from "../lib/propertyStatus";
 import { CALCULATOR_ANCHOR, canEstimateMonthly, estimateMonthlyPayment } from "../lib/monthlyEstimate";
 import { directionsUrl, streetViewUrl, wazeUrl } from "../lib/mapLinks";
 import { listingFrom } from "../lib/listNavigation";
-import { statusBadgeClass, formatMXN, formatArea, formatAreaFt2, propertyTypeLabel, propertyShareLines, publicPlace, propertyListPath, daysSince } from "../lib/format";
+import { statusBadgeClass, formatMXN, formatArea, formatAreaFt2, propertyTypeLabel, propertyShareLines, publicPlace, propertyListPath, daysSince, showsPublishedAgo } from "../lib/format";
 import "./PropertyDetail.css";
 import LoadingState from "../components/LoadingState";
 import EmptyState from "../components/EmptyState";
@@ -172,6 +172,12 @@ function buildFichaTecnica(property, t) {
 // afirma nada sobre un campo que no fue capturado (ausencia de dato no es
 // "no", así que esas preguntas simplemente no se incluyen). Máximo 6
 // preguntas para no saturar la página.
+// 512: «Sí, cuenta con 1 cajón» (singular) y, con 0, «No, no cuenta con…» en lugar de «Sí, cuenta con 0 cajones».
+function countAnswer(t, key, noneKey, value) {
+  const count = Number(value);
+  return count > 0 ? t(key, { count }) : t(noneKey);
+}
+
 function buildFaq(property, t) {
   const candidates = [];
 
@@ -193,17 +199,17 @@ function buildFaq(property, t) {
   }
 
   if (property.type === "nave_industrial") {
-    if (property.andenes_carga != null) candidates.push([t("detail.faq.docksQ"), t("detail.faq.docksA", { count: property.andenes_carga })]);
+    if (property.andenes_carga != null) candidates.push([t("detail.faq.docksQ"), countAnswer(t, "detail.faq.docksA", "detail.faq.docksNone", property.andenes_carga)]);
     if (property.altura_libre != null) candidates.push([t("detail.faq.heightQ"), t("detail.faq.heightA", { height: property.altura_libre })]);
     if (property.tipo_seguridad) candidates.push([t("detail.faq.securityQ"), t("detail.faq.securityA", { security: property.tipo_seguridad })]);
     if (property.sistema_contra_incendios) candidates.push([t("detail.faq.fireQ"), t("detail.faq.fireA", { system: property.sistema_contra_incendios })]);
     if (property.anio_construccion != null) candidates.push([t("detail.faq.yearQ"), t("detail.faq.yearA", { year: property.anio_construccion })]);
   } else {
-    if (property.bedrooms != null) candidates.push([t("detail.faq.bedroomsQ"), t("detail.faq.bedroomsA", { count: property.bedrooms })]);
-    if (property.bathrooms != null) candidates.push([t("detail.faq.bathroomsQ"), t("detail.faq.bathroomsA", { count: property.bathrooms })]);
+    if (property.bedrooms != null) candidates.push([t("detail.faq.bedroomsQ"), t("detail.faq.bedroomsA", { count: Number(property.bedrooms) })]);
+    if (property.bathrooms != null) candidates.push([t("detail.faq.bathroomsQ"), t("detail.faq.bathroomsA", { count: Number(property.bathrooms) })]);
   }
 
-  if (property.parking != null) candidates.push([t("detail.faq.parkingQ"), t("detail.faq.parkingA", { count: property.parking })]);
+  if (property.parking != null) candidates.push([t("detail.faq.parkingQ"), countAnswer(t, "detail.faq.parkingA", "detail.faq.parkingNone", property.parking)]);
 
   // 311: las preguntas propias de la propiedad se suman a las que arma la ficha.
   return mergeFaqs(candidates.slice(0, 6), property.faqs);
@@ -217,8 +223,10 @@ export default function PropertyDetail() {
   const [reloadKey, setReloadKey] = useState(0);
   const [loading, setLoading] = useState(true);
   const [similar, setSimilar] = useState([]);
-  // Solo si la propiedad está desactivada se pregunta si hay sesión de personal (el sitio público no inicializa la sesión).
-  const { has: hasSession, checking: checkingSession } = useHasSession(property?.active === false);
+  // Solo se pregunta si hay sesión de personal cuando la propiedad está desactivada o este navegador guarda una sesión del panel
+  // (513: el botón «Modo presentación» es del asesor); al visitante común no se le inicializa la sesión.
+  const [storedPanelSession] = useState(hasStoredPanelSession);
+  const { has: hasSession, checking: checkingSession } = useHasSession(property?.active === false || (Boolean(property) && storedPanelSession));
   const recentViews = usePropertyViews(property?.id); // 502: registra la vista (fuera del indicador)
   const [amenitiesCatalog, setAmenitiesCatalog] = useState([]);
   const [showPanorama, setShowPanorama] = useState(false);
@@ -279,8 +287,8 @@ export default function PropertyDetail() {
   const seoDescription = useMemo(() => {
     if (!property) return "";
     const facts = [
-      property.bedrooms != null && `${property.bedrooms} ${t("properties.bedrooms")}`,
-      property.bathrooms != null && `${property.bathrooms} ${t("properties.bathrooms")}`,
+      property.bedrooms != null && `${property.bedrooms} ${t("properties.bedroomsWord", { count: Number(property.bedrooms) })}`,
+      property.bathrooms != null && `${property.bathrooms} ${t("properties.bathroomsWord", { count: Number(property.bathrooms) })}`,
       formatArea(property.area_m2),
     ]
       .filter(Boolean)
@@ -329,14 +337,17 @@ export default function PropertyDetail() {
     return lines.join("\n");
   }, [property, propertyAmenities, t, i18n.language]);
 
-  // Espacios similares: mismo tipo, disponibles, priorizando la misma zona.
+  // Propiedades similares: mismo tipo, disponibles, priorizando la misma zona.
   // No es una recomendación "inteligente" — es un filtro simple y honesto.
+  // 514: si del mismo tipo hay menos de 3, se completa con otras de la misma operación (venta o renta) y precio parecido,
+  // de cualquier tipo: antes una ficha podía terminar con una sola tarjeta suelta.
   useEffect(() => {
     if (!property) return;
     let active = true;
     // Solo se piden unas cuantas (antes se bajaba TODO el catálogo del mismo tipo para elegir 4): primero las de la misma zona y, si
     // faltan, las demás del tipo.
-    const base = { type: property.type, activeOnly: true, statuses: ["disponible"], page: 0 };
+    const available = { activeOnly: true, statuses: ["disponible"], page: 0 };
+    const base = { ...available, type: property.type };
     const pick = (rows, chosen) => rows.filter((p) => p.id !== property.id && !chosen.some((c) => c.id === p.id));
     (async () => {
       const chosen = [];
@@ -353,12 +364,16 @@ export default function PropertyDetail() {
         const result = await db.getProperties({ ...base, ...step });
         chosen.push(...pick(result.data, chosen));
       }
+      if (chosen.length < 3 && price > 0) {
+        const result = await db.getProperties({ ...available, ...band, operation_type: property.operation_type || "venta", pageSize: 8 });
+        chosen.push(...pick(result.data, chosen));
+      }
       if (active) setSimilar(chosen.slice(0, 4));
     })().catch(() => {});
     return () => {
       active = false;
     };
-  }, [property?.id, property?.type, property?.zone]);
+  }, [property?.id, property?.type, property?.zone, property?.operation_type]);
 
   if (loading) return <LoadingState tall />;
   if (loadFailed) {
@@ -414,7 +429,7 @@ export default function PropertyDetail() {
           </Link>
         )}
         <div className="property-detail__layout">
-          <div>
+          <div className="property-detail__main">
             <Gallery images={property.images} alt={property.title} altFor={(i) => photoAlt(property, i, { spaceLabel: (s) => t(`photoMeta.spaces.${s}`), fallback: t("gallery.imageAlt", { alt: property.title, number: i + 1 }) })} />
 
             {property.tour_360_images?.length > 0 && (
@@ -436,7 +451,7 @@ export default function PropertyDetail() {
                 {property.code && (
                   <p className="property-detail__code">
                     {t("detail.codeLabel")}: <strong>{property.code}</strong>
-                    {daysSince(property.created_at) != null && ` · ${t("detail.publishedAgo", { count: daysSince(property.created_at) })}`}
+                    {showsPublishedAgo(daysSince(property.created_at)) && ` · ${t("detail.publishedAgo", { count: daysSince(property.created_at) })}`}
                     {property.updated_at && daysSince(property.updated_at) !== daysSince(property.created_at) && ` · ${t("detail.updatedOn", { date: new Date(property.updated_at).toLocaleDateString(i18n.language) })}`}
                     {" · "}
                     <Link to={contactPathWithMessage(t("detail.reportErrorMessage", { code: property.code, url: `${siteOrigin()}${propertyPath(property)}` }))} className="property-detail__report">
@@ -454,9 +469,11 @@ export default function PropertyDetail() {
                   <PropertyFlag property={property} />
                   <FavoriteButton propertyId={property.id} className="favorite-button--inline" />
                   <CompareButton propertyId={property.id} className="compare-button--inline" />
-                  <Link to={`${propertyPath(property)}?presentacion=1`} className="btn btn-outline btn-sm property-detail__present">
-                    {t("detail.presentationMode")}
-                  </Link>
+                  {hasSession && (
+                    <Link to={`${propertyPath(property)}?presentacion=1`} className="btn btn-outline btn-sm property-detail__present">
+                      {t("detail.presentationMode")}
+                    </Link>
+                  )}
                   <ShareButton title={seoTitle} text={shareText} url={`${siteOrigin()}${propertyPath(property)}`} propertyId={property.id} />
                 </div>
                 <span className="property-detail__price">{formatMXN(property.price)}{property.operation_type === "renta" && <small className="property-price-period">{t("propertyOperation.perMonth")}</small>}</span>
@@ -495,13 +512,13 @@ export default function PropertyDetail() {
               <ul className="property-detail__features">
                 <li><FactIcon name="area" size={22} /><strong>{formatArea(property.area_m2)}</strong><span>{t("properties.area")}</span></li>
                 {property.bedrooms != null && (
-                  <li><FactIcon name="bed" size={22} /><strong>{property.bedrooms}</strong><span>{t("properties.bedrooms")}</span></li>
+                  <li><FactIcon name="bed" size={22} /><strong>{property.bedrooms}</strong><span>{t("properties.bedroomsWord", { count: Number(property.bedrooms) })}</span></li>
                 )}
                 {property.bathrooms != null && (
-                  <li><FactIcon name="bath" size={22} /><strong>{property.bathrooms}</strong><span>{t("properties.bathrooms")}</span></li>
+                  <li><FactIcon name="bath" size={22} /><strong>{property.bathrooms}</strong><span>{t("properties.bathroomsWord", { count: Number(property.bathrooms) })}</span></li>
                 )}
                 {property.parking != null && (
-                  <li><FactIcon name="car" size={22} /><strong>{property.parking}</strong><span>{t("properties.parking")}</span></li>
+                  <li><FactIcon name="car" size={22} /><strong>{property.parking}</strong><span>{t("properties.parkingWord", { count: Number(property.parking) })}</span></li>
                 )}
               </ul>
             )}
@@ -615,12 +632,6 @@ export default function PropertyDetail() {
 
             <ZoneContext property={property} />
 
-            {/* Los datos del asesor (teléfono/correo/WhatsApp) ya no se
-                publican en la ficha: aquí el interesado deja su nombre y su
-                teléfono y el asesor le marca. Va en la columna principal,
-                justo antes de las preguntas frecuentes, no en la barra
-                lateral. El asesor asignado se sigue viendo en el panel y en
-                la ficha técnica en PDF. */}
             {canEstimateMonthly(property) && <MortgageCalculator property={property} />}
 
             {/* 312: un solo llamado al comparador de créditos: con calculadora y «Desde ≈ $X» arriba ya está; esta tarjeta solo cuando no hay estimado. */}
@@ -645,8 +656,6 @@ export default function PropertyDetail() {
             ) : (
               <AlertSignupCard mode="search" variant="similar" criteria={buildSimilarCriteria(property)} />
             )}
-
-            <ContactRequestCard property={property} />
 
             {(() => {
               const faq = buildFaq(property, t);
@@ -675,7 +684,14 @@ export default function PropertyDetail() {
                 <Link to={propertyListPath(property.type)} className="btn btn-primary btn-block">{t("detail.soldCta")}</Link>
               </div>
             ) : (
-              <ScheduleVisitCard key={property.id} property={property} />
+              <>
+                <ScheduleVisitCard key={property.id} property={property} />
+                {/* 507: WhatsApp, Llamar y «que me llamen» van en la barra lateral fija, junto a «Agendar visita»: en
+                    escritorio acompañan al visitante mientras baja (antes el formulario quedaba hasta abajo, tras la
+                    calculadora y los avisos). Los datos del asesor no se publican: se llama a la oficina, y el asesor
+                    asignado se sigue viendo en el panel y en la ficha en PDF. */}
+                <ContactRequestCard property={property} />
+              </>
             )}
           </aside>
         </div>
@@ -683,7 +699,7 @@ export default function PropertyDetail() {
         {similar.length > 0 && (
           <section className="property-detail__similar">
             <h2>{t("detail.similarTitle")}</h2>
-            <div className="property-detail__similar-row">
+            <div className={`property-detail__similar-row${similar.length < 3 ? " property-detail__similar-row--few" : ""}`}>
               {similar.map((p) => (
                 <div className="property-detail__similar-item" key={p.id}>
                   <PropertyCard property={p} />

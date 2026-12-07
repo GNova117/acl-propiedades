@@ -39,7 +39,7 @@ export default function DevelopmentCard({ development }) {
               {stats.minBedrooms === stats.maxBedrooms
                 ? stats.minBedrooms
                 : t("developments.range", { min: stats.minBedrooms, max: stats.maxBedrooms })}{" "}
-              {t("properties.bedrooms")}
+              {t("properties.bedroomsWord", { count: Number(stats.maxBedrooms) })}
             </li>
           )}
           {privada && stats.minLand != null ? (

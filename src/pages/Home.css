@@ -112,7 +112,12 @@
   }
 
   .hero__content > p {
-    margin-bottom: 1.5rem;
+    margin-bottom: 1.25rem;
+    font-size: 0.98rem;
+  }
+
+  .hero__content h1 {
+    font-size: 1.75rem;
   }
 
   /* Menos aire entre secciones del inicio en teléfono (el relleno general es de 4rem arriba y abajo). */

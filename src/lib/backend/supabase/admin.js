@@ -5,9 +5,9 @@ import { slugify } from "../../format";
 import { cleanMuted } from "../../notificationPrefs";
 import { isMissingTable } from "./shared.js";
 
+// `mode` y `onAuthStateChange` (que responde sin esperar: devuelve cómo dejar de escuchar) viven en session.js, que siempre se
+// carga; este módulo se baja solo cuando alguien usa uno de sus métodos (519, ver supabaseBackend.js).
 export const adminMethods = {
-  mode: "supabase",
-
   // Papelería de clientes que ya cumplió el plazo de 3 años y qué pasó en la última depuración (migración 0125). Solo el apartado
   // 'roles'. null si la migración aún no está aplicada: la tarjeta de Roles simplemente no se muestra.
   async getRetentionSummary() {
@@ -296,12 +296,6 @@ export const adminMethods = {
       throw Object.assign(new Error("network request failed"), { cause: error });
     }
     return data.session;
-  },
-
-  // El callback recibe (sesión, evento): el evento distingue, p. ej., INITIAL_SESSION de SIGNED_OUT.
-  onAuthStateChange(callback) {
-    const { data } = supabase.auth.onAuthStateChange((event, session) => callback(session, event));
-    return () => data.subscription.unsubscribe();
   },
 
   // Notificaciones push del navegador/SO (ver schema.sql: push_subscriptions,

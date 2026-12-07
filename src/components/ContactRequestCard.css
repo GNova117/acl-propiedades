@@ -1,25 +1,45 @@
-/* Va dentro de la columna principal de la ficha (antes de Preguntas
-   frecuentes), no en la barra lateral: por eso se limita el ancho —
-   un formulario de 2 campos estirado a todo el ancho del contenido se
-   ve desbalanceado— y se separa de la sección de arriba como una más. */
+/* 507: va en la barra lateral fija de la ficha, debajo de «Agendar visita» (en tableta y celular, la barra lateral baja al
+   final de la ficha y ocupa todo el ancho). Arriba, WhatsApp y Llamar directos; abajo, el formulario corto. */
 .contact-request-card {
-  margin-top: 2.5rem;
-  padding: 1.5rem 1.75rem;
-  max-width: 640px;
+  padding: 1.25rem 1.5rem;
 }
 
 .contact-request-card__title {
-  font-size: 1.35rem;
-  margin-bottom: 0.35rem;
+  font-size: 1.05rem;
+  margin-bottom: 0.75rem;
 }
 
-/* En pantallas angostas los 2 campos se apilan a la fuerza: el auto-fit
-   global de .form-row (minmax 180px) todavía arma 2 columnas aquí y, como
-   la columna del detalle no tiene min-width: 0, eso ensanchaba la página
-   entera (~108px de scroll horizontal en celular). */
-@media (max-width: 860px) {
-  .contact-request-card .form-row {
-    grid-template-columns: 1fr;
+.contact-request-card__direct {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.contact-request-card__direct .btn {
+  justify-content: center;
+  gap: 0.4rem;
+  padding-inline: 0.75rem;
+}
+
+.contact-request-card__or {
+  margin: 1rem 0 0.75rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--color-border);
+}
+
+/* Nombre y teléfono, uno debajo del otro: en los 320 px de la barra lateral no caben a la par. */
+.contact-request-card__fields {
+  display: flex;
+  flex-direction: column;
+}
+
+.contact-request-card .text-success + .contact-request-card__direct {
+  margin-top: 0.75rem;
+}
+
+@media (max-width: 980px) {
+  .contact-request-card {
+    max-width: 640px;
   }
 }
 

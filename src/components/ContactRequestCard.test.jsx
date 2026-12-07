@@ -56,4 +56,28 @@ describe("ContactRequestCard", () => {
     expect(payload.message).toContain("ACL-1001");
     expect(await screen.findByText("¡Listo! Un asesor te contactará muy pronto.")).toBeInTheDocument();
   });
+
+  // 507: WhatsApp y Llamar, directos y sin llenar nada (la tarjeta va en la barra lateral fija de la ficha).
+  it("ofrece WhatsApp y Llamar directos, sin pedir datos", async () => {
+    renderCard();
+    const whatsapp = screen.getByRole("link", { name: "WhatsApp" });
+    expect(whatsapp).toHaveAttribute("href", expect.stringMatching(/^https:\/\/wa\.me\/\d+\?text=/));
+    expect(decodeURIComponent(whatsapp.getAttribute("href"))).toContain("Casa en Senderos (ACL-1001)");
+    expect(screen.getByRole("link", { name: /Llamar a la oficina/ })).toHaveAttribute("href", expect.stringMatching(/^tel:\+52\d{10}$/));
+  });
+
+  it("si ya escribió nombre y teléfono, el clic en WhatsApp también queda en Mensajes", async () => {
+    const user = userEvent.setup();
+    renderCard();
+    const whatsapp = screen.getByRole("link", { name: "WhatsApp" });
+    whatsapp.addEventListener("click", (event) => event.preventDefault()); // jsdom no navega
+    await user.click(whatsapp);
+    expect(submitContactMessage).not.toHaveBeenCalled();
+    await user.type(screen.getByLabelText("Nombre completo"), "Ana López");
+    await user.type(screen.getByLabelText("Teléfono"), "871 123 4567");
+    expect(decodeURIComponent(whatsapp.getAttribute("href"))).toContain("Hola, soy Ana López.");
+    await user.click(whatsapp);
+    await waitFor(() => expect(submitContactMessage).toHaveBeenCalledTimes(1));
+    expect(submitContactMessage.mock.calls[0][0]).toMatchObject({ name: "Ana López", channel: "whatsapp", property_id: "p1" });
+  });
 });

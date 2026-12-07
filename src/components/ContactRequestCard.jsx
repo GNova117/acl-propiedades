@@ -5,8 +5,9 @@ import { errorId, fieldErrorProps, focusFirstError } from "../lib/formErrors";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { db } from "../lib/dataStore";
-import { OFFICE_WHATSAPP } from "../lib/office";
+import { OFFICE, OFFICE_WHATSAPP } from "../lib/office";
 import "./ContactRequestCard.css";
+import WhatsAppIcon from "./icons/WhatsAppIcon";
 import { propertyPath } from "../lib/propertyUrl.js";
 import { trackConversion } from "../lib/conversions";
 import { lastSubmitAt, markSubmitted } from "../lib/rateLimitStore";
@@ -23,6 +24,10 @@ import { siteOrigin } from "../lib/site";
 // contact_messages.email es NOT NULL y este formulario no pide correo, así
 // que se manda cadena vacía; /admin/mensajes ya trata el correo vacío como
 // "—" y no muestra el botón de correo en esos casos.
+//
+// 507: va en la barra lateral fija de la ficha (en escritorio la acompaña al bajar), debajo de «Agendar visita». Arriba,
+// WhatsApp y Llamar directos, sin llenar nada (como la barra de celular); abajo, el formulario corto para que le marquen.
+// Si la persona ya escribió nombre y teléfono antes de tocar WhatsApp, el contacto se registra igual en Mensajes.
 const RATE_LIMIT_KEY = "acl_callback_last_submit";
 const RATE_LIMIT_MS = 60_000;
 
@@ -45,7 +50,8 @@ function buildWhatsappLogMessage(property) {
 }
 
 function buildWhatsappUrl(property, name) {
-  const text = `Hola, soy ${name.trim()}. Me interesa ${propertyLabel(property)}.\n${propertyLink(property)}`;
+  const greeting = name.trim() ? `Hola, soy ${name.trim()}. ` : "Hola, ";
+  const text = `${greeting}Me interesa ${propertyLabel(property)}.\n${propertyLink(property)}`;
   return `https://wa.me/${OFFICE_WHATSAPP}?text=${encodeURIComponent(text)}`;
 }
 
@@ -55,7 +61,6 @@ export default function ContactRequestCard({ property }) {
   const shareContact = useSharedContact(setForm); // 308: lo escrito aquí rellena los campos vacíos de los otros formularios de la ficha
   const [errors, setErrors] = useState({});
   const [status, setStatus] = useState("idle");
-  const [via, setVia] = useState("form"); // "form" | "whatsapp": cómo se mandó, para el mensaje de éxito
 
   const handleChange = (e) => setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
 
@@ -102,7 +107,6 @@ export default function ContactRequestCard({ property }) {
       });
       markSubmitted(RATE_LIMIT_KEY);
       saveContact(form);
-      setVia("form");
       trackConversion("lead_form", { form: "info_propiedad", property_id: property.id, property_type: property.type });
       setStatus("success");
       setForm({ name: "", phone: "", empresa: "" });
@@ -111,47 +115,42 @@ export default function ContactRequestCard({ property }) {
     }
   };
 
-  // Botón de WhatsApp: pide los mismos datos (nombre y teléfono) para poder
-  // registrarlo como contacto, abre el chat con la oficina con el mensaje ya
-  // armado y guarda el interés en Mensajes. El chat se abre primero y directo
-  // desde el clic (si no, el navegador lo bloquea como ventana emergente); si
-  // el registro falla, el chat ya se abrió y no se le muestra error a la persona.
-  const handleWhatsapp = async () => {
-    if (!validate()) return;
-    if (form.empresa.trim()) return; // campo trampa: bot, no se hace nada
-    window.open(buildWhatsappUrl(property, form.name), "_blank", "noopener,noreferrer");
-
-    const lastSubmit = lastSubmitAt(RATE_LIMIT_KEY);
-    if (Date.now() - lastSubmit < RATE_LIMIT_MS) {
-      setVia("whatsapp");
-      setStatus("success");
-      return;
-    }
-    try {
-      await db.submitContactMessage({
-        name: form.name.trim(),
-        email: "",
-        phone: form.phone.trim(),
-        message: buildWhatsappLogMessage(property),
-        property_id: property.id,
-        channel: "whatsapp",
-      });
-      markSubmitted(RATE_LIMIT_KEY);
-      saveContact(form);
-    } catch {
-      /* el chat ya se abrió */
-    }
-    setVia("whatsapp");
-    trackConversion("whatsapp_click", { location: "ficha_formulario", property_id: property.id, property_type: property.type });
-    setStatus("success");
-    setForm({ name: "", phone: "", empresa: "" });
+  // WhatsApp abre directo (el enlace hace todo; el clic ya se mide como contacto en Analytics). Si ya escribió nombre y un
+  // teléfono completo, además se deja registrado en Mensajes, sin esperar ni mostrar errores: el chat ya se abrió.
+  const handleWhatsapp = () => {
+    const digits = form.phone.replace(/\D/g, "");
+    if (!form.name.trim() || digits.length < MIN_PHONE_DIGITS || form.empresa.trim()) return;
+    if (Date.now() - lastSubmitAt(RATE_LIMIT_KEY) < RATE_LIMIT_MS) return;
+    markSubmitted(RATE_LIMIT_KEY);
+    saveContact(form);
+    db.submitContactMessage({
+      name: form.name.trim(),
+      email: "",
+      phone: form.phone.trim(),
+      message: buildWhatsappLogMessage(property),
+      property_id: property.id,
+      channel: "whatsapp",
+    }).catch(() => {});
   };
+
+  const directActions = (
+    <div className="contact-request-card__direct">
+      <a className="btn btn-primary" href={buildWhatsappUrl(property, form.name)} target="_blank" rel="noopener noreferrer" onClick={handleWhatsapp}>
+        <WhatsAppIcon size={16} />
+        {t("mobileBar.whatsapp")}
+      </a>
+      <a className="btn btn-outline" href={`tel:${OFFICE.phoneTel}`} aria-label={t("contactRequest.callLabel", { phone: OFFICE.phoneDisplay })}>
+        {t("contactRequest.call")}
+      </a>
+    </div>
+  );
 
   if (status === "success") {
     return (
       <div className="card contact-request-card">
         <h2 className="contact-request-card__title">{t("contactRequest.title")}</h2>
-        <p className="form-hint text-success">{t(via === "whatsapp" ? "contactRequest.whatsappSuccess" : "contactRequest.success")}</p>
+        <p className="form-hint text-success">{t("contactRequest.success")}</p>
+        {directActions}
       </div>
     );
   }
@@ -159,7 +158,8 @@ export default function ContactRequestCard({ property }) {
   return (
     <div className="card contact-request-card">
       <h2 className="contact-request-card__title">{t("contactRequest.title")}</h2>
-      <p className="form-hint">{t("contactRequest.subtitle")}</p>
+      {directActions}
+      <p className="form-hint contact-request-card__or">{t("contactRequest.subtitle")}</p>
 
       <form onSubmit={handleSubmit} onBlur={() => shareContact(form)} noValidate>
         <div aria-hidden="true" className="hp-field">
@@ -167,10 +167,8 @@ export default function ContactRequestCard({ property }) {
           <input id="callback-empresa" name="empresa" value={form.empresa} onChange={handleChange} tabIndex={-1} autoComplete="off" />
         </div>
 
-        {/* Los 2 campos van a la par (se apilan solos en celular, igual
-            que en el formulario de Contacto): en la columna principal
-            hay ancho de sobra y así el formulario se lee de un vistazo. */}
-        <div className="form-row">
+        {/* En la barra lateral los 2 campos van uno debajo del otro (no caben a la par en 320 px). */}
+        <div className="contact-request-card__fields">
           <div className="form-field">
             <label htmlFor="callback-name">{t("contact.name")}</label>
             <input
@@ -207,9 +205,6 @@ export default function ContactRequestCard({ property }) {
         <button type="submit" className="btn btn-primary btn-block" disabled={status === "sending"}>
           {status === "sending" ? <span className="spinner" /> : null}
           {status === "sending" ? t("contact.sending") : t("contactRequest.submit")}
-        </button>
-        <button type="button" className="btn btn-outline btn-block" style={{ marginTop: "0.6rem" }} onClick={handleWhatsapp} disabled={status === "sending"}>
-          {t("contactRequest.whatsapp")}
         </button>
 
         <p className="form-hint mt-3 mb-0">
