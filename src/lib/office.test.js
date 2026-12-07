@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { OFFICE, OFFICE_WHATSAPP, officeFullAddress, officeLegalVars } from "./office";
+import { OFFICE, OFFICE_WHATSAPP, officeFullAddress, officeLegalVars, officePhoneNoBreak } from "./office";
 
 describe("OFFICE", () => {
   it("los formatos del teléfono salen todos del mismo número", () => {
@@ -45,7 +45,12 @@ describe("una sola fuente de los datos de la oficina", () => {
 describe("516: domicilio completo y textos legales", () => {
   it("el domicilio completo trae número y código postal", () => {
     expect(officeFullAddress()).toBe("Blvd. Independencia 2600, Local 16, Plaza San Luciano, Estrella, 27010 Torreón, Coahuila");
-    expect(officeLegalVars()).toEqual({ address: officeFullAddress(), email: OFFICE.email, phone: OFFICE.phoneDisplay });
+    expect(officeLegalVars()).toEqual({ address: officeFullAddress(), email: OFFICE.email, phone: officePhoneNoBreak() });
+  });
+
+  it("en los textos el teléfono no se parte entre renglones", () => {
+    expect(officePhoneNoBreak()).toBe("871\u00a0324\u00a03271");
+    expect(officePhoneNoBreak()).not.toMatch(/ /);
   });
 
   for (const lang of ["es", "en"]) {
