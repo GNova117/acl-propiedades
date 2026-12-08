@@ -1,4 +1,5 @@
 import { formatArea, formatMXN } from "../../lib/format";
+import { isPrivada } from "../../lib/developments";
 
 // Lo que se dice de un lote de una privada en los dos planos (cuadrícula por manzana y plano de lotificación), para que
 // digan exactamente lo mismo:
@@ -26,4 +27,11 @@ export function lotText(t, unit, modelName) {
 
 export function modelNames(development) {
   return new Map((development.models || []).map((m) => [m.key, m.name]));
+}
+
+// Cómo se nombra una unidad fuera de la página del desarrollo (Mi día, apartados): «Depto. 801» o «Lote 12, Manzana 3».
+export function unitName(t, development, unitNumber) {
+  if (!isPrivada(development)) return t("developments.unit.title", { number: unitNumber });
+  const unit = development?.units?.find((u) => u.number === unitNumber);
+  return [t("developments.unit.lotTitle", { lot: unit?.lot ?? unitNumber }), unit?.block ? t("developments.unit.block", { block: unit.block }) : null].filter(Boolean).join(", ");
 }

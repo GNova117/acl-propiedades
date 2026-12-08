@@ -4,7 +4,8 @@ import { PROPERTIES, VENTAS_SEED, DEMO_ADMIN } from "../../seedData";
 import { HOLD_STATUSES, OFFER_STATUSES, validateHold, validateOffer } from "../../offers";
 import { validateContract } from "../../contracts";
 import { validatePayment } from "../../commissions";
-import { commissionFields, propertyStatusAfterHoldAdded, propertyStatusAfterHoldChange } from "../../backendRules";
+import { commissionFields, propertyStatusAfterHoldAdded, propertyStatusAfterHoldChange, unitStatusAfterHold } from "../../backendRules";
+import { developmentHoldsSeed } from "../../developmentsSeed";
 import { KEYS, readStore, writeStore, uid } from "./shared.js";
 
 export const salesMethods = {
@@ -139,6 +140,57 @@ export const salesMethods = {
       const freed = propertyStatusAfterHoldChange(status, property?.status);
       if (freed) await this.setPropertyStatus(property.id, freed);
     }
+    return holds[idx];
+  },
+
+  // Apartados de unidades de desarrollos (torres y privadas): quién apartó, cuánto y hasta cuándo. Sin `developmentId`, los
+  // vigentes de todos los desarrollos, los que vencen antes primero. La unidad cambia de estatus con el apartado
+  // (unitStatusAfterHold); en Supabase lo hace un trigger (migración 0159).
+  async getDevelopmentHolds(developmentId = null) {
+    const holds = readStore(KEYS.developmentHolds, developmentHoldsSeed());
+    if (developmentId) return holds.filter((h) => h.development_id === developmentId).sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
+    return holds.filter((h) => h.status === "vigente").sort((a, b) => String(a.due_date).localeCompare(String(b.due_date)));
+  },
+
+  async addDevelopmentHold(developmentId, unitNumber, fields) {
+    const checked = validateHold(fields);
+    if (checked.error) throw new Error(`hold:${checked.error}`);
+    const development = await this.getDevelopmentById(developmentId);
+    const unit = development?.units?.find((u) => u.number === unitNumber);
+    if (!unit) throw new Error("hold:unit");
+    if (unit.status === "vendida") throw new Error("hold:sold");
+    const holds = readStore(KEYS.developmentHolds, developmentHoldsSeed());
+    if (holds.some((h) => h.development_id === developmentId && h.unit_number === unitNumber && h.status === "vigente")) throw new Error("hold:exists");
+    const record = {
+      id: uid("devhold"),
+      development_id: developmentId,
+      unit_number: unitNumber,
+      advisor_id: null,
+      ...checked.value,
+      status: "vigente",
+      created_by: DEMO_ADMIN.email,
+      created_at: new Date().toISOString(),
+    };
+    holds.push(record);
+    writeStore(KEYS.developmentHolds, holds);
+    const next = unitStatusAfterHold("vigente", unit.status);
+    if (next) await this.setDevelopmentUnitStatus(developmentId, unitNumber, next);
+    return record;
+  },
+
+  // «concretado» (la unidad queda vendida) o «cancelado» (si seguía apartada, vuelve a disponible).
+  async setDevelopmentHoldStatus(id, status) {
+    if (!HOLD_STATUSES.includes(status) || status === "vigente") throw new Error("hold:status");
+    const holds = readStore(KEYS.developmentHolds, developmentHoldsSeed());
+    const idx = holds.findIndex((h) => h.id === id);
+    if (idx === -1) throw new Error("Apartado no encontrado");
+    holds[idx] = { ...holds[idx], status };
+    writeStore(KEYS.developmentHolds, holds);
+    const { development_id: developmentId, unit_number: unitNumber } = holds[idx];
+    const development = await this.getDevelopmentById(developmentId);
+    const unit = development?.units?.find((u) => u.number === unitNumber);
+    const next = unit ? unitStatusAfterHold(status, unit.status) : null;
+    if (next) await this.setDevelopmentUnitStatus(developmentId, unitNumber, next);
     return holds[idx];
   },
 

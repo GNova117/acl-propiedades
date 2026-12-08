@@ -58,6 +58,17 @@
   gap: 0.5rem;
 }
 
+.day-panel__link {
+  color: var(--color-primary);
+}
+
+.day-panel__actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-left: auto;
+}
+
 /* Tabla de posiciones */
 .leaderboard {
   display: flex;

@@ -438,6 +438,44 @@ function buildLots() {
 
 const PRIVADA_LOTS = buildLots();
 
+// Formas de pago de ejemplo (preventa).
+const AURORA_PLANS = [
+  { name: "Contado", down_pct: 100, months: 0, monthly_pct: 0, discount_pct: 6 },
+  { name: "Enganche y mensualidades", down_pct: 20, months: 18, monthly_pct: 30, discount_pct: 0 },
+  { name: "Crédito bancario", down_pct: 10, months: 0, monthly_pct: 0, discount_pct: 0 },
+];
+const ENCINOS_PLANS = [
+  { name: "Contado", down_pct: 100, months: 0, monthly_pct: 0, discount_pct: 5 },
+  { name: "Enganche y mensualidades", down_pct: 15, months: 12, monthly_pct: 15, discount_pct: 0 },
+  { name: "Infonavit o Fovissste", down_pct: 5, months: 0, monthly_pct: 0, discount_pct: 0 },
+];
+
+// Apartados de ejemplo (modo demo) sobre unidades que ya están «apartadas» en la lista: uno vencido, uno por vencer y
+// uno con tiempo, para que se vean en «Mi día» y en el formulario del desarrollo. Las fechas se cuentan desde hoy.
+export function developmentHoldsSeed(today = new Date()) {
+  const day = (offset) => new Date(today.getFullYear(), today.getMonth(), today.getDate() + offset).toLocaleDateString("en-CA");
+  const created = (offset) => new Date(today.getFullYear(), today.getMonth(), today.getDate() + offset, 11).toISOString();
+  const hold = (id, development_id, unit_number, buyer_name, buyer_phone, amount, due, made) => ({
+    id,
+    development_id,
+    unit_number,
+    advisor_id: null,
+    buyer_name,
+    buyer_phone,
+    amount,
+    due_date: day(due),
+    note: null,
+    status: "vigente",
+    created_by: "admin@aclpropiedades.com",
+    created_at: created(made),
+  });
+  return [
+    hold("devhold-demo-1", "dev-torre-aurora", "1001", "Familia Ramírez Ortiz", "871 555 0142", 30000, -2, -12),
+    hold("devhold-demo-2", "dev-privada-los-encinos", "3-5", "Laura Méndez", "871 555 0187", 20000, 2, -5),
+    hold("devhold-demo-3", "dev-privada-los-encinos", "2-7", "Jorge Salinas", "", 20000, 6, -1),
+  ];
+}
+
 export const DEVELOPMENTS_SEED = [
   {
     id: "dev-torre-aurora",
@@ -459,6 +497,9 @@ export const DEVELOPMENTS_SEED = [
     amenities: ["Alberca en azotea", "Gimnasio", "Salón de eventos", "Vigilancia 24 h", "Elevadores", "Cajón de estacionamiento techado"],
     maintenance_fee: 2800,
     accepted_credits: ["bancario"],
+    payment_plans: AURORA_PLANS,
+    reservation_amount: 30000,
+    reservation_days: 10,
     models: MODELS,
     units: buildUnits(),
     disclaimer: "",
@@ -487,6 +528,9 @@ export const DEVELOPMENTS_SEED = [
     amenities: ["Acceso controlado con caseta 24 h", "Casa club", "Alberca", "Áreas verdes y andador", "Juegos infantiles", "Calles con iluminación y banqueta"],
     maintenance_fee: 950,
     accepted_credits: ["infonavit", "fovissste", "bancario"],
+    payment_plans: ENCINOS_PLANS,
+    reservation_amount: 20000,
+    reservation_days: 7,
     models: PRIVADA_MODELS,
     units: PRIVADA_LOTS,
     site_plan: sitePlanArt(PRIVADA_LOTS),

@@ -145,6 +145,36 @@
   text-decoration: underline;
 }
 
+/* Formas de pago: una tarjeta por plan, con la barra de enganche / mensualidades / entrega. */
+.dev-payments {
+  padding-top: 2rem;
+}
+
+.dev-payments__title {
+  margin: 0 0 0.35rem;
+  font-size: var(--text-2xl);
+}
+
+.dev-payments__intro {
+  max-width: 760px;
+  margin: 0 0 1rem;
+  color: var(--color-text-muted);
+}
+
+.dev-payments__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1rem;
+}
+
+.dev-payments__reservation {
+  margin: 1rem 0 0;
+  padding: 0.75rem 1rem;
+  border-left: 3px solid var(--color-primary);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-alt);
+}
+
 .dev-intro {
   max-width: 760px;
   padding-top: 1.75rem;

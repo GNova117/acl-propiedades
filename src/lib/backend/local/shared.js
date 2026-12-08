@@ -83,6 +83,7 @@ export const KEYS = {
   visitFeedback: "acl_local_visit_feedback",
   propertyOffers: "acl_local_property_offers",
   propertyHolds: "acl_local_property_holds",
+  developmentHolds: "acl_local_development_holds",
   propertyContracts: "acl_local_property_contracts",
   commissions: "acl_local_commissions",
   developments: "acl_local_developments",
