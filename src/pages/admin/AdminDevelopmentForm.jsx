@@ -1,8 +1,13 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import ImageUploader from "../../components/ImageUploader";
 import SitePlanEditor from "./SitePlanEditor";
+import PaymentPlansEditor from "./PaymentPlansEditor";
+import DevelopmentHoldDialog from "./DevelopmentHoldDialog";
+import { unitName } from "../../components/development/lotText";
+import { holdState } from "../../lib/offers";
+import { withPlanKey } from "../../lib/paymentPlans";
 import { db } from "../../lib/dataStore";
 import {
   DEVELOPMENT_CREDITS,
@@ -21,6 +26,7 @@ import {
 import { formatArea, formatMXN } from "../../lib/format";
 import "./admin.css";
 import "./AdminDevelopmentForm.css";
+import "./AdminProspects.css"; // las etiquetas de «vence en…» de los apartados
 import LoadingState from "../../components/LoadingState";
 import { confirmDialog, notify } from "../../lib/toast";
 import { notifyLoadError } from "../../lib/loadError";
@@ -44,6 +50,9 @@ const EMPTY = {
   amenitiesText: "",
   maintenance_fee: "",
   accepted_credits: [],
+  payment_plans: [],
+  reservation_amount: "",
+  reservation_days: "",
 };
 
 // Una llave técnica por modelo, única dentro del desarrollo ("modelo-b",
@@ -61,7 +70,7 @@ function uniqueModelKey(name, models) {
 export default function AdminDevelopmentForm() {
   const { id } = useParams();
   const isEdit = Boolean(id);
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const navigate = useNavigate();
 
   const [form, setForm] = useState(EMPTY);
@@ -86,6 +95,9 @@ export default function AdminDevelopmentForm() {
   const [existingSitePlan, setExistingSitePlan] = useState("");
   const [sitePlanFile, setSitePlanFile] = useState(null);
   const [sitePlanPreview, setSitePlanPreview] = useState("");
+  // Apartados de las unidades (solo al editar): se guardan en el momento, aparte del botón Guardar.
+  const [holds, setHolds] = useState([]);
+  const [holdUnit, setHoldUnit] = useState(null);
 
   useEffect(() => {
     if (!isEdit) return;
@@ -112,6 +124,9 @@ export default function AdminDevelopmentForm() {
         amenitiesText: (development.amenities || []).join("\n"),
         maintenance_fee: development.maintenance_fee ?? "",
         accepted_credits: development.accepted_credits || [],
+        payment_plans: (development.payment_plans || []).map(withPlanKey),
+        reservation_amount: development.reservation_amount ?? "",
+        reservation_days: development.reservation_days ?? "",
       });
       setExistingHero(development.hero_image || "");
       setExistingLogo(development.developer_logo || "");
@@ -133,6 +148,7 @@ export default function AdminDevelopmentForm() {
       );
       setUnits(development.units || []);
       setLoading(false);
+      db.getDevelopmentHolds(id).then(setHolds).catch(() => setHolds([]));
     }).catch((err) => { notifyLoadError(err); setLoading(false); });
   }, [id, isEdit, navigate]);
 
@@ -247,6 +263,26 @@ export default function AdminDevelopmentForm() {
   };
 
   const hasSections = privada && units.some((unit) => unit.section);
+
+  const activeHolds = useMemo(() => new Map(holds.filter((h) => h.status === "vigente").map((h) => [h.unit_number, h])), [holds]);
+  const today = new Date().toLocaleDateString("en-CA");
+  const nameOf = (number) => unitName(t, { kind: form.kind, units }, number);
+  const holdChipText = (hold) => {
+    const { state, daysLeft } = holdState(hold, today);
+    if (state === "vencido") return t("offers.hold.overdue", { count: Math.abs(daysLeft) });
+    if (state === "porVencer") return daysLeft === 0 ? t("offers.hold.dueToday") : t("offers.hold.dueSoon", { count: daysLeft });
+    return t("developments.admin.holds.until", { date: new Date(`${hold.due_date}T00:00:00`).toLocaleDateString(i18n.language?.startsWith("en") ? "en-US" : "es-MX", { day: "numeric", month: "short" }) });
+  };
+
+  // Después de apartar o cerrar un apartado: la lista de apartados y el estatus de esa unidad como quedó guardado (el
+  // trigger o el modo demo lo movieron), sin tocar lo que se haya cambiado a mano en otras unidades y no se haya guardado.
+  const closeHoldDialog = useCallback(() => setHoldUnit(null), []);
+  const refreshHolds = async () => {
+    const [list, fresh] = await Promise.all([db.getDevelopmentHolds(id), db.getDevelopmentById(id)]);
+    setHolds(list);
+    const saved = fresh?.units?.find((u) => u.number === holdUnit)?.status;
+    if (saved) setUnits((prev) => prev.map((u) => (u.number === holdUnit ? { ...u, status: saved } : u)));
+  };
 
   const unitsPerModel = useMemo(() => {
     const counts = new Map();
@@ -561,10 +597,13 @@ export default function AdminDevelopmentForm() {
                     )}
                     <th>{t("developments.admin.units.price")}</th>
                     <th>{t("developments.admin.units.status")}</th>
+                    {isEdit && <th>{t("developments.admin.holds.column")}</th>}
                   </tr>
                 </thead>
                 <tbody>
-                  {units.map((unit) => (
+                  {units.map((unit) => {
+                    const hold = activeHolds.get(unit.number);
+                    return (
                     <tr key={unit.number}>
                       {privada ? (
                         <>
@@ -585,6 +624,8 @@ export default function AdminDevelopmentForm() {
                       <td>
                         <select
                           value={unit.status}
+                          disabled={Boolean(hold)}
+                          title={hold ? t("developments.admin.holds.statusLocked") : undefined}
                           onChange={(e) => setUnitStatus(unit.number, e.target.value)}
                           aria-label={privada ? `${t("developments.unit.lotTitle", { lot: unit.lot })}${unit.block ? `, ${t("developments.unit.block", { block: unit.block })}` : ""}` : `${unit.number}`}
                         >
@@ -595,12 +636,48 @@ export default function AdminDevelopmentForm() {
                           ))}
                         </select>
                       </td>
+                      {isEdit && (
+                        <td>
+                          {hold ? (
+                            <button type="button" className="dev-admin-hold" onClick={() => setHoldUnit(unit.number)}>
+                              <span className="dev-admin-hold__name">{hold.buyer_name}</span>
+                              <span className={`prospect-chip${holdState(hold, today).state === "vencido" ? " prospect-chip--overdue" : holdState(hold, today).state === "porVencer" ? " prospect-chip--today" : ""}`}>
+                                {holdChipText(hold)}
+                              </span>
+                            </button>
+                          ) : unit.status !== "vendida" ? (
+                            <button
+                              type="button"
+                              className="btn btn-outline btn-sm"
+                              data-write-only
+                              onClick={() => setHoldUnit(unit.number)}
+                              aria-label={`${t("developments.admin.holds.add")}: ${nameOf(unit.number)}`}
+                            >
+                              {t("developments.admin.holds.add")}
+                            </button>
+                          ) : (
+                            <span className="form-hint">—</span>
+                          )}
+                        </td>
+                      )}
                     </tr>
-                  ))}
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
           </details>
+        )}
+
+        {holdUnit != null && existing && units.some((u) => u.number === holdUnit) && (
+          <DevelopmentHoldDialog
+            development={{ ...existing, reservation_amount: form.reservation_amount === "" ? null : Number(form.reservation_amount), reservation_days: form.reservation_days === "" ? null : Number(form.reservation_days) }}
+            unit={units.find((u) => u.number === holdUnit)}
+            title={nameOf(holdUnit)}
+            holds={holds.filter((h) => h.unit_number === holdUnit)}
+            onClose={closeHoldDialog}
+            onChanged={refreshHolds}
+          />
         )}
 
         {privada && (
@@ -631,6 +708,15 @@ export default function AdminDevelopmentForm() {
               ))}
           </>
         )}
+
+        <h2>{t("developments.admin.sections.payment")}</h2>
+        <PaymentPlansEditor
+          plans={form.payment_plans}
+          reservationAmount={form.reservation_amount}
+          reservationDays={form.reservation_days}
+          onChange={(patch) => setForm((prev) => ({ ...prev, ...patch }))}
+          error={errors.payment_plans}
+        />
 
         <h2>{t("developments.admin.sections.publish")}</h2>
         <div className="form-field">

@@ -3,8 +3,10 @@ import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import DevelopmentProvenance from "./DevelopmentProvenance";
 import SitePlanMap from "./SitePlanMap";
+import { PlanBar, PlanParts } from "./PaymentPlans";
 import { filterUnits, unitWhatsappText, EMPTY_UNIT_FILTERS, isPrivada, LAND_ONLY, hasSitePlan, planPosition, acceptedCredits } from "../../lib/developments";
 import { estimateMonthlyPayment } from "../../lib/monthlyEstimate";
+import { developmentPlans, formatPct, planBreakdown } from "../../lib/paymentPlans";
 import { formatMXN, formatArea } from "../../lib/format";
 import { OFFICE_WHATSAPP } from "../../lib/office";
 import "./development.css";
@@ -27,6 +29,8 @@ export default function UnitDialog({ development, unit, onSelect, onClose }) {
   const [tab, setTab] = useState("photos");
   const [copied, setCopied] = useState(false);
   const [photo, setPhoto] = useState(0);
+  // La forma de pago elegida en la ficha (null: se muestra la primera, pero la persona no eligió ninguna).
+  const [planIndex, setPlanIndex] = useState(null);
 
   useEffect(() => {
     const onKey = (e) => e.key === "Escape" && onClose();
@@ -42,6 +46,7 @@ export default function UnitDialog({ development, unit, onSelect, onClose }) {
     setTab("photos");
     setPhoto(0);
     setCopied(false);
+    setPlanIndex(null);
   }, [unit.number]);
 
   const monthly = estimateMonthlyPayment(unit);
@@ -56,9 +61,14 @@ export default function UnitDialog({ development, unit, onSelect, onClose }) {
     [development, unit.model, unit.land_only, unit.number]
   );
 
+  const plans = unit.status === "vendida" ? [] : developmentPlans(development);
+  const plan = plans[planIndex ?? 0] || null;
+  const breakdown = plan ? planBreakdown(unit.price, plan, development.reservation_amount) : null;
+  const chosenPlan = planIndex != null ? plans[planIndex]?.name : undefined;
+
   const title = privada ? t("developments.unit.lotTitle", { lot: unit.lot ?? unit.number }) : t("developments.unit.title", { number: unit.number });
   const url = `${siteOrigin()}/desarrollos/${development.slug}?${privada ? "lote" : "depto"}=${encodeURIComponent(unit.number)}`;
-  const whatsappUrl = `https://wa.me/${OFFICE_WHATSAPP}?text=${encodeURIComponent(unitWhatsappText(development, unit, url))}`;
+  const whatsappUrl = `https://wa.me/${OFFICE_WHATSAPP}?text=${encodeURIComponent(unitWhatsappText(development, unit, url, chosenPlan))}`;
   const gallery = unit.images;
   const canLocate = privada && hasSitePlan(development) && Boolean(planPosition(unit));
   const showWhere = tab === "where" && canLocate;
@@ -157,6 +167,42 @@ export default function UnitDialog({ development, unit, onSelect, onClose }) {
             {unit.corner && <li>{t("developments.unit.corner")}</li>}
             {unit.green_area && <li>{t("developments.unit.greenArea")}</li>}
           </ul>
+
+          {plan && (
+            <>
+              <h3 className="dev-dialog__h3">{t("developments.plans.title")}</h3>
+              <div className="dev-dialog__payment">
+                {plans.length > 1 && (
+                  <div className="dev-dialog__payment-tabs" role="group" aria-label={t("developments.plans.title")}>
+                    {plans.map((p, index) => (
+                      <button key={p.name} type="button" aria-pressed={(planIndex ?? 0) === index} onClick={() => setPlanIndex(index)}>
+                        {p.name}
+                      </button>
+                    ))}
+                  </div>
+                )}
+                <div className="dev-pay">
+                  <div className="dev-pay__head">
+                    <strong>{plan.name}</strong>
+                    {breakdown.discount > 0 && (
+                      <span className="dev-pay__discount">{t("developments.plans.discount", { pct: formatPct(plan.discount_pct, i18n.language) })}</span>
+                    )}
+                  </div>
+                  {breakdown.discount > 0 && <p className="dev-pay__note">{t("developments.plans.totalWithDiscount", { total: formatMXN(breakdown.total) })}</p>}
+                  <PlanBar breakdown={breakdown} />
+                  <PlanParts breakdown={breakdown} showAmounts />
+                  {breakdown.reservation > 0 && (
+                    <p className="dev-pay__note">
+                      {t(breakdown.downPct >= 100 ? "developments.plans.reservationAppliedSingle" : "developments.plans.reservationApplied", {
+                        amount: formatMXN(breakdown.reservation),
+                        rest: formatMXN(breakdown.downAfterReservation),
+                      })}
+                    </p>
+                  )}
+                </div>
+              </div>
+            </>
+          )}
 
           {unit.status !== "disponible" && <p className="dev-dialog__unavailable">{t("developments.dialog.unavailable", { context })}</p>}
 

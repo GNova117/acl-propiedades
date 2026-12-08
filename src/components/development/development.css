@@ -766,3 +766,148 @@
     border-radius: var(--radius-lg) var(--radius-lg) 0 0;
   }
 }
+
+/* Un plan de pago (página del desarrollo y ficha de la unidad). */
+.dev-pay {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.dev-pay__head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.6rem;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.dev-pay__head h3 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.dev-pay__discount {
+  padding: 0.1rem 0.55rem;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  color: var(--color-success);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.dev-pay__bar {
+  display: flex;
+  gap: 2px;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+}
+
+.dev-pay__bar-part {
+  flex-basis: 0;
+  min-width: 6px;
+}
+
+.dev-pay__bar-part--down {
+  background: var(--color-primary);
+}
+
+.dev-pay__bar-part--monthly {
+  background: var(--color-primary-light);
+}
+
+.dev-pay__bar-part--delivery {
+  background: var(--color-border);
+}
+
+.dev-pay__parts {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dev-pay__part {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0 0.75rem;
+  align-items: baseline;
+  font-size: 0.92rem;
+}
+
+.dev-pay__label {
+  display: inline-flex;
+  gap: 0.45rem;
+  align-items: center;
+}
+
+.dev-pay__label::before {
+  content: "";
+  flex: none;
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 2px;
+  background: var(--color-border);
+}
+
+.dev-pay__part--down .dev-pay__label::before {
+  background: var(--color-primary);
+}
+
+.dev-pay__part--monthly .dev-pay__label::before {
+  background: var(--color-primary-light);
+}
+
+.dev-pay__amount {
+  grid-column: 1 / -1;
+  padding-left: 1.05rem;
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+}
+
+.dev-pay__note {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.8rem;
+}
+
+/* En la ficha: un botón por plan y el desglose del elegido con el precio de la unidad. */
+.dev-dialog__payment {
+  margin-top: 0.25rem;
+}
+
+.dev-dialog__payment-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-bottom: 0.6rem;
+}
+
+.dev-dialog__payment-tabs button {
+  padding: 0.3rem 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.dev-dialog__payment-tabs button[aria-pressed="true"] {
+  border-color: var(--color-primary-dark);
+  background: var(--color-primary-dark);
+  color: var(--color-on-primary);
+  font-weight: 600;
+}
+
+.dev-dialog__payment .dev-pay {
+  padding: 0.85rem 0.95rem;
+}
+

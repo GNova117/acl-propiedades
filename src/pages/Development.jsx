@@ -9,6 +9,7 @@ import DevelopmentProvenance from "../components/development/DevelopmentProvenan
 import AvailabilityMap from "../components/development/AvailabilityMap";
 import SitePlanMap from "../components/development/SitePlanMap";
 import UnitDialog from "../components/development/UnitDialog";
+import PaymentPlans from "../components/development/PaymentPlans";
 import { db } from "../lib/dataStore";
 import {
   developmentStats,
@@ -247,6 +248,8 @@ export default function Development() {
           )}
         </section>
       )}
+
+      <PaymentPlans development={development} fromPrice={stats.fromPrice} />
 
       {development.description && (
         <section className="container dev-intro">

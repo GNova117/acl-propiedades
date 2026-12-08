@@ -6,6 +6,7 @@
 // probarlas sin DOM.
 
 import { urlSlug } from "./slug.js";
+import { paymentFields, paymentPlansProblem } from "./paymentPlans.js";
 export const UNIT_STATUSES = ["disponible", "apartada", "vendida"];
 export const DEVELOPMENT_STAGES = ["preventa", "construccion", "entrega_inmediata"];
 export const DEVELOPMENT_KINDS = ["torre", "privada"];
@@ -620,7 +621,8 @@ export function unitLabel(development, unit) {
 // Mensaje de WhatsApp ya escrito: menciona la torre, el depto y el modelo (o
 // la privada, la manzana, el lote y el modelo) para que quien conteste sepa de
 // qué se trata sin preguntar. `url` es opcional.
-export function unitWhatsappText(development, unit, url) {
+// `planName` (opcional): la forma de pago que la persona estaba viendo en la ficha.
+export function unitWhatsappText(development, unit, url, planName) {
   let line;
   if (isPrivada(development)) {
     const where = `el lote ${unit.lot ?? unit.number}${unit.block ? ` de la manzana ${unit.block}` : ""}${unit.section ? `, ${unit.section}` : ""}`;
@@ -630,6 +632,7 @@ export function unitWhatsappText(development, unit, url) {
     line = `Hola, me interesa el departamento ${unit.number} (piso ${unit.floor}, modelo ${unit.model_name || unit.model}) de ${development.name}.`;
   }
   const lines = [line];
+  if (planName) lines.push(`Me interesa la forma de pago «${planName}».`);
   if (url) lines.push(url);
   return lines.join("\n");
 }
@@ -652,6 +655,8 @@ export function validateDevelopment(data) {
   if (!String(data.developer_name ?? "").trim()) errors.developer_name = "required";
   if (!String(data.zone ?? "").trim()) errors.zone = "required";
   if (!blank(data.maintenance_fee) && !(Number(data.maintenance_fee) >= 0)) errors.maintenance_fee = "maintenanceInvalid";
+  const paymentProblem = paymentPlansProblem(data);
+  if (paymentProblem) errors.payment_plans = paymentProblem;
   const keys = new Set();
   for (const model of data.models || []) {
     if (!String(model.name ?? "").trim() || !String(model.key ?? "").trim()) {
@@ -768,6 +773,7 @@ export function buildDevelopmentPayload(data, media) {
     // Cuota de mantenimiento mensual (torre o privada) y créditos que acepta, en el orden de DEVELOPMENT_CREDITS.
     maintenance_fee: numOrNull(data.maintenance_fee) != null && Number(data.maintenance_fee) > 0 ? Number(data.maintenance_fee) : null,
     accepted_credits: DEVELOPMENT_CREDITS.filter((credit) => (data.accepted_credits || []).includes(credit)),
+    ...paymentFields(data),
     disclaimer: data.disclaimer?.trim() || null,
     published: Boolean(data.published),
   };
