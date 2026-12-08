@@ -65,3 +65,27 @@
   gap: 0.75rem;
   margin-top: 1rem;
 }
+
+/* 532: en escritorio el resultado va a un lado del formulario, fijo mientras se baja: cada cambio en los campos se ve en la
+   cifra sin tener que bajar a buscarla (antes quedaba debajo de los cuatro campos, fuera de la pantalla en una laptop). */
+@media (min-width: 900px) {
+  .calculator-page {
+    max-width: 1040px;
+  }
+
+  .calculator-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 2rem;
+  }
+
+  .calculator-card__result {
+    position: sticky;
+    top: 100px;
+  }
+
+  .calculator-card__actions {
+    justify-content: center;
+  }
+}

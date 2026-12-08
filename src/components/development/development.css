@@ -18,7 +18,7 @@
 }
 
 .dev-provenance__role {
-  font-size: 0.7rem;
+  font-size: 0.75rem; /* 530: mínimo 12 px */
   font-weight: 600;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -70,9 +70,10 @@
   margin-left: auto;
 }
 
-/* El botón de cerrar flota en la esquina: la franja termina antes. */
+/* 528: en la ficha de una unidad la franja va después del precio y los botones (antes iba arriba y empujaba hacia abajo el
+   nombre del lote y su precio). */
 .dev-dialog__body .dev-provenance {
-  margin-right: 2.6rem;
+  margin-top: 1rem;
 }
 
 .dev-provenance--compact .acl-logo {
@@ -90,6 +91,16 @@
     height: 1px;
     align-self: auto;
   }
+  /* La versión compacta (ficha de una unidad) cabe a lo ancho: cada parte ya pone su rol arriba de su nombre. */
+  .dev-provenance--compact {
+    flex-direction: row;
+    align-items: center;
+  }
+  .dev-provenance--compact .dev-provenance__divider {
+    width: 1px;
+    height: auto;
+    align-self: stretch;
+  }
 }
 
 /* ── Estatus de un departamento ───────────────────────────────────────── */
@@ -98,7 +109,7 @@
   align-items: center;
   padding: 0.2rem 0.6rem;
   border-radius: 999px;
-  font-size: 0.72rem;
+  font-size: 0.75rem; /* 530: mínimo 12 px */
   font-weight: 700;
   letter-spacing: 0.03em;
   background: var(--color-surface);

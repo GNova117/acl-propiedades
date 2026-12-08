@@ -63,7 +63,7 @@
   }
 
   .search-bar__field label {
-    font-size: 0.68rem;
+    font-size: 0.75rem; /* 530: mínimo 12 px (antes 10.9) */
   }
 
   .search-bar__field select,

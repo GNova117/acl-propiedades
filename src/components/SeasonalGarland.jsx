@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useLocation } from "react-router-dom";
 import SeasonalShape, { ShapeGraphic } from "./SeasonalShape";
 import { getActiveSeason, greetingYear, splitGreeting } from "../lib/seasons";
 import { useSeasonMode } from "../lib/useSeasonMode";
@@ -147,6 +148,7 @@ function readDismissed() {
 
 export default function SeasonalGarland() {
   const { t } = useTranslation();
+  const { pathname } = useLocation();
   const { mode } = useSeasonMode();
   const season = getActiveSeason(new Date(), mode);
   const count = useItemCount(ITEM_WIDTH[season?.garland] || 50);
@@ -167,22 +169,27 @@ export default function SeasonalGarland() {
 
   const items = Array.from({ length: count }, (_, i) => renderItem(season, i));
   const [lead, rest] = splitGreeting(t(`seasons.${season.id}.greeting`, { year: greetingYear() }));
+  // 529: el saludo solo en el inicio; en las demás páginas basta la hilera de adornos (en celular el saludo eran ~70 px antes
+  // del contenido en cada página).
+  const showGreeting = pathname === "/";
 
   return (
-    <div className={`seasonal-garland seasonal-garland--${season.garland}`} data-season={season.id}>
+    <div className={`seasonal-garland seasonal-garland--${season.garland}${showGreeting ? "" : " seasonal-garland--bare"}`} data-season={season.id}>
       <div className="seasonal-garland__row" aria-hidden="true">
         {items}
       </div>
-      <p className="seasonal-garland__greeting">
-        {season.icon && <SeasonalShape name={season.icon} color={season.iconColor} size={20} className="seasonal-garland__icon" />}
-        <span>
-          {lead}
-          {rest && <span className="seasonal-garland__rest"> {rest}</span>}
-        </span>
-        <button type="button" className="seasonal-garland__close" onClick={dismiss} aria-label={t("seasons.dismiss")} title={t("seasons.dismiss")}>
-          <span aria-hidden="true">×</span>
-        </button>
-      </p>
+      {showGreeting && (
+        <p className="seasonal-garland__greeting">
+          {season.icon && <SeasonalShape name={season.icon} color={season.iconColor} size={20} className="seasonal-garland__icon" />}
+          <span>
+            {lead}
+            {rest && <span className="seasonal-garland__rest"> {rest}</span>}
+          </span>
+          <button type="button" className="seasonal-garland__close" onClick={dismiss} aria-label={t("seasons.dismiss")} title={t("seasons.dismiss")}>
+            <span aria-hidden="true">×</span>
+          </button>
+        </p>
+      )}
     </div>
   );
 }

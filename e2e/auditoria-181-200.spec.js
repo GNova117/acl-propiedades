@@ -62,8 +62,9 @@ test.describe("Auditoría 181–200", () => {
   test("la página de una ciudad trae preguntas frecuentes y su dato estructurado", async ({ page, go }) => {
     await go("/propiedades/zona/torreon");
     await expect(page.getByRole("heading", { name: "Preguntas frecuentes sobre Torreón" })).toBeVisible();
-    const data = await page.locator("script#seo-jsonld").evaluate((el) => JSON.parse(el.textContent));
-    expect(data["@type"]).toBe("FAQPage");
+    // Desde la 518 la zona manda también sus migas de pan y la lista de propiedades: se busca el FAQPage entre ellos.
+    const items = await page.locator("script#seo-jsonld").evaluate((el) => [].concat(JSON.parse(el.textContent)));
+    const data = items.find((item) => item["@type"] === "FAQPage");
     expect(data.mainEntity.length).toBe(4);
   });
 });

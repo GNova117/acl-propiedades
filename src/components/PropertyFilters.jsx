@@ -96,11 +96,13 @@ export default function PropertyFilters({ filters, zones, typeOptions = [], coun
   };
 
   return (
-    <div className="property-filters card">
+    // 524: en celular, cerrado, el panel es solo el botón «Filtros (n)» sin tarjeta alrededor (el título «Filtros» repetía
+    // el del botón) y «Limpiar filtros» aparece solo si hay algo que limpiar: antes eran ~90 px de tarjeta casi vacía.
+    <div className={`property-filters card${mobileOpen ? " is-open" : ""}`}>
       <div className="property-filters__header">
         <h3>{t("properties.filters")}</h3>
         <div className="property-filters__header-actions">
-          <button type="button" className="btn btn-outline btn-sm" onClick={onClear} disabled={activeCount === 0}>
+          <button type="button" className={`btn btn-outline btn-sm property-filters__clear${activeCount === 0 ? " is-idle" : ""}`} onClick={onClear} disabled={activeCount === 0}>
             {t("properties.clear")}
           </button>
           <button

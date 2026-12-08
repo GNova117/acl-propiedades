@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import DevelopmentProvenance from "./DevelopmentProvenance";
 import SitePlanMap from "./SitePlanMap";
+import WhatsAppIcon from "../icons/WhatsAppIcon";
 import { PlanBar, PlanParts } from "./PaymentPlans";
 import { filterUnits, unitWhatsappText, EMPTY_UNIT_FILTERS, isPrivada, LAND_ONLY, hasSitePlan, planPosition, acceptedCredits } from "../../lib/developments";
 import { estimateMonthlyPayment } from "../../lib/monthlyEstimate";
@@ -129,7 +130,6 @@ export default function UnitDialog({ development, unit, onSelect, onClose }) {
         </div>
 
         <div className="dev-dialog__body">
-          <DevelopmentProvenance development={development} compact />
           <div className="dev-dialog__head">
             <div>
               <p className="dev-dialog__eyebrow">{development.name}</p>
@@ -208,12 +208,17 @@ export default function UnitDialog({ development, unit, onSelect, onClose }) {
 
           <div className="dev-dialog__actions">
             <a className="btn btn-primary" href={whatsappUrl} target="_blank" rel="noopener noreferrer">
+              <WhatsAppIcon size={16} />
               {t("developments.dialog.whatsapp")}
             </a>
             <button type="button" className="btn btn-outline" onClick={copyLink}>
               {copied ? t("developments.dialog.copied") : t("developments.dialog.copyLink")}
             </button>
           </div>
+
+          {/* 528: quién desarrolla y quién comercializa va después del precio y los botones; arriba ocupaba unos 130 px del
+              celular antes de decir qué lote es y cuánto cuesta. */}
+          <DevelopmentProvenance development={development} compact />
 
           {siblings.length > 0 && (
             <>

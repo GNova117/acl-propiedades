@@ -32,6 +32,10 @@ import {
   pendingAmenitySuggestions,
   appendAmenity,
   AMENITY_SUGGESTIONS,
+  fitSeoText,
+  developmentSeoDescription,
+  unitFromParams,
+  unitSeoText,
 } from "./developments";
 
 const MODELS = [
@@ -679,5 +683,45 @@ describe("amenidades sugeridas", () => {
     expect(appendAmenity("", "Alberca")).toBe("Alberca");
     expect(appendAmenity("Gimnasio\n\n", "Alberca")).toBe("Gimnasio\nAlberca");
     expect(appendAmenity("Gimnasio", "Alberca")).toBe("Gimnasio\nAlberca");
+  });
+});
+
+describe("textos para Google y WhatsApp (525/526)", () => {
+  it("fitSeoText junta frases hasta el límite sin cortar ninguna a la mitad", () => {
+    expect(fitSeoText(["Uno.", null, "Dos.", "Tres."], 9)).toBe("Uno. Dos.");
+    // La primera frase va aunque se pase: sin ella no habría descripción.
+    expect(fitSeoText(["Una frase larguísima.", "Otra."], 5)).toBe("Una frase larguísima.");
+  });
+
+  it("la descripción de una privada dice qué es, dónde, desde cuánto y cuántos lotes quedan", () => {
+    const text = developmentSeoDescription({ ...PRIVADA, zone: "Torreón", delivery_date: "2027-06-01", tagline: "Vive en calma" });
+    expect(text).toMatch(/^Privada Los Encinos: privada residencial en Torreón\. Casas y lotes desde \$1,100,000; 3 de 4 lotes disponibles\. Entrega: /);
+    expect(text).toMatch(/Vive en calma\.$/);
+    expect(text.length).toBeLessThanOrEqual(160);
+  });
+
+  it("la de una torre habla de departamentos", () => {
+    expect(developmentSeoDescription({ ...DEV, zone: "Torreón" })).toBe(
+      "Torre Aurora: torre de departamentos en Torreón. Departamentos desde $1,850,000; 3 de 5 departamentos disponibles.",
+    );
+  });
+
+  it("unitFromParams lee ?lote= en una privada y ?depto= en una torre", () => {
+    expect(unitFromParams(PRIVADA, new URLSearchParams("lote=1-10"))).toMatchObject({ number: "1-10", model_name: "Modelo Roble" });
+    expect(unitFromParams(DEV, new URLSearchParams("depto=202"))).toMatchObject({ number: "202", floor: 2 });
+    expect(unitFromParams(DEV, new URLSearchParams("depto=999"))).toBeNull();
+    expect(unitFromParams(DEV, new URLSearchParams(""))).toBeNull();
+  });
+
+  it("unitSeoText: título con lote y manzana, y sin repetir «Modelo Modelo»", () => {
+    const unit = unitFromParams({ ...PRIVADA, zone: "Torreón" }, new URLSearchParams("lote=1-10"));
+    const { title, description } = unitSeoText({ ...PRIVADA, zone: "Torreón" }, unit);
+    expect(title).toBe("Lote 10, manzana 1 · Privada Los Encinos");
+    expect(description).toMatch(/^Modelo Roble · 140 m² de terreno · /);
+    expect(description).not.toMatch(/Modelo Modelo/);
+    expect(description).toMatch(/Disponible: \$3,000,000\. Privada Los Encinos, Torreón\.$/);
+    const sold = unitSeoText(DEV, unitFromParams(DEV, new URLSearchParams("depto=101")));
+    expect(sold.title).toBe("Depto. 101, piso 1 · Torre Aurora");
+    expect(sold.description).toMatch(/Vendido\.$/);
   });
 });

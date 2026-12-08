@@ -140,7 +140,8 @@ test.describe("Búsqueda y listado de propiedades", () => {
     expect(caja.width).toBeGreaterThan(200);
     expect(caja.height).toBeGreaterThan(200);
     await expect(page.locator(".leaflet-marker-icon").first()).toBeVisible();
-    await press(page.locator(".properties-page__view-toggle button", { hasText: /listado/i }));
+    // En celular el botón dice solo «Lista» (524).
+    await press(page.locator(".properties-page__view-toggle").getByRole("button", { name: /^(Ver listado|Lista)$/ }));
     await expect(page.locator(".property-card").first()).toBeVisible();
   });
 });
@@ -348,9 +349,12 @@ test.describe("Contenido", () => {
     await expect(page.locator("dialog[open], [role=dialog]")).toHaveCount(0);
   });
 
-  test("torre: la lista se filtra", async ({ page, go }) => {
+  test("torre: la lista se filtra", async ({ page, go, press }) => {
     await go("/desarrollos/torre-aurora");
     await expect(page.locator("h1")).toContainText("Torre Aurora");
+    // 527: en celular los filtros van plegados tras «Filtrar departamentos».
+    const abrir = page.locator(".dev-filters__toggle");
+    if (await abrir.isVisible()) await press(abrir);
     const antes = await page.locator("main").innerText();
     const filtro = page.locator("main select").nth(1);
     await filtro.selectOption({ index: 1 });

@@ -6,6 +6,7 @@
 // probarlas sin DOM.
 
 import { urlSlug } from "./slug.js";
+import { formatDeliveryDate } from "./format.js";
 import { paymentFields, paymentPlansProblem } from "./paymentPlans.js";
 export const UNIT_STATUSES = ["disponible", "apartada", "vendida"];
 export const DEVELOPMENT_STAGES = ["preventa", "construccion", "entrega_inmediata"];
@@ -645,6 +646,78 @@ export function developmentWhatsappText(development, url) {
   ];
   if (url) lines.push(url);
   return lines.join("\n");
+}
+
+// ── Textos para buscadores y vistas previas de enlaces (525, 526) ──
+// En español: los usa middleware.js, que arma la vista previa de WhatsApp o Facebook en el servidor y no tiene i18n. La página
+// arma los mismos textos con sus traducciones (Development.jsx).
+
+const SEO_MAX = 160;
+const pesos = (n) => new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN", maximumFractionDigits: 0 }).format(Number(n) || 0);
+
+// Agrega frases mientras quepan en ~160 caracteres (lo que muestra Google); la primera siempre va.
+export function fitSeoText(parts, max = SEO_MAX) {
+  let text = "";
+  for (const part of parts.filter(Boolean)) {
+    const next = text ? `${text} ${part}` : part;
+    if (text && next.length > max) break;
+    text = next;
+  }
+  return text;
+}
+
+// «Privada Los Encinos: privada residencial en Torreón. Casas y lotes desde $1,135,000; 21 de 40 lotes disponibles. Entrega: junio 2027.»
+// Antes la descripción era solo el lema (60–70 caracteres) y la vista previa decía «Departamentos en desarrollo» también en una privada.
+// ¿Queda algún lote SIN casa a la venta? Solo entonces se anuncia «Casas y lotes» (un terreno vendido no se ofrece).
+export const sellsLand = (development) => isPrivada(development) && (development.units || []).some((u) => !u.model && u.status === "disponible");
+
+export function developmentSeoDescription(development) {
+  const privada = isPrivada(development);
+  const stats = developmentStats(development);
+  const zone = String(development.zone || "").trim();
+  const what = privada ? "privada residencial" : "torre de departamentos";
+  const intro = `${development.name}: ${what}${zone ? ` en ${zone}` : ""}.`;
+  let offer = null;
+  if (stats.fromPrice != null) {
+    const goods = privada ? (sellsLand(development) ? "Casas y lotes" : "Casas") : "Departamentos";
+    const units = privada ? "lotes" : "departamentos";
+    offer = `${goods} desde ${pesos(stats.fromPrice)}; ${stats.available} de ${stats.total} ${units} disponibles.`;
+  }
+  const delivery = development.delivery_date ? `Entrega: ${formatDeliveryDate(development.delivery_date)}.` : null;
+  const tagline = String(development.tagline || "").trim();
+  return fitSeoText([intro, offer, delivery, tagline && /[.!?]$/.test(tagline) ? tagline : tagline ? `${tagline}.` : null]);
+}
+
+// Unidad de la dirección (?lote=2-6 en una privada, ?depto=801 en una torre; se acepta también el del otro tipo). null si no está.
+export function unitFromParams(development, params) {
+  const number = params.get(isPrivada(development) ? "lote" : "depto") || params.get(isPrivada(development) ? "depto" : "lote");
+  if (!number) return null;
+  const raw = (development.units || []).find((u) => u.number === number);
+  return raw ? resolveUnit(development, raw) : null;
+}
+
+// Título y descripción de UNA unidad, para el enlace que se comparte por WhatsApp: «Lote 6, manzana 2 · Privada Los Encinos» y
+// «Modelo Roble · 126 m² de terreno · 148 m² construidos · 3 recámaras · Disponible: $3,040,000».
+export function unitSeoText(development, unit) {
+  const privada = isPrivada(development);
+  const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+  const name = privada
+    ? `Lote ${unit.lot ?? unit.number}${unit.block ? `, manzana ${unit.block}` : ""}`
+    : `Depto. ${unit.number}${unit.floor != null ? `, piso ${unit.floor}` : ""}`;
+  // Los modelos se suelen llamar ya «Modelo Roble»: no se repite la palabra.
+  const model = unit.model_name ? (/^modelo\b/i.test(unit.model_name) ? unit.model_name : `Modelo ${unit.model_name}`) : null;
+  const details = [
+    privada && unit.land_only ? "Solo terreno" : model,
+    privada && unit.land_m2 != null ? `${unit.land_m2} m² de terreno` : null,
+    unit.area_m2 != null ? `${unit.area_m2} m²${privada ? " construidos" : ""}` : null,
+    unit.bedrooms != null ? plural(Number(unit.bedrooms), "recámara", "recámaras") : null,
+    unit.status === "disponible" ? `Disponible: ${pesos(unit.price)}` : unit.status === "apartada" ? "Apartado" : "Vendido",
+  ].filter(Boolean);
+  const where = String(development.zone || "").trim();
+  return {
+    title: `${name} · ${development.name}`,
+    description: fitSeoText([`${details.join(" · ")}.`, where ? `${development.name}, ${where}.` : null]),
+  };
 }
 
 // Validación del formulario del admin: devuelve un objeto campo → mensaje
