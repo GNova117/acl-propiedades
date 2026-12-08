@@ -271,7 +271,10 @@
     "coloniesTitle": "Colonias de {{city}} con propiedades",
     "gatedOnly": "Solo en privada o fraccionamiento cerrado",
     "droppedOnly": "Solo con precio rebajado",
-    "creditFilter": "Acepta crédito"
+    "creditFilter": "Acepta crédito",
+    "searchPlaceholderShort": "Colonia, calle o palabra clave",
+    "listViewShort": "Lista",
+    "mapViewShort": "Mapa"
   },
   "detail": {
     "presentationMode": "Modo presentación",
@@ -407,7 +410,9 @@
     "result": "Valor estimado",
     "range": "Rango estimado",
     "disclaimer": "Este resultado es una estimación referencial y no constituye un avalúo formal. El valor real puede variar según condiciones específicas de la propiedad.",
-    "pricePerM2": "Precio de referencia por m² en esta zona"
+    "pricePerM2": "Precio de referencia por m² en esta zona",
+    "seoTitle": "Calculadora: ¿cuánto vale tu casa en Torreón?",
+    "seoDescription": "Calcula gratis un valor estimado de tu casa, terreno o local en Torreón, Gómez Palacio o Lerdo según el terreno, la construcción y la zona."
   },
   "about": {
     "title": "Sobre ACL Propiedades",
@@ -991,7 +996,10 @@
         "price_desc": "Precio: mayor a menor",
         "lot_asc": "Manzana y lote",
         "land_desc": "Terreno: mayor a menor"
-      }
+      },
+      "show": "Filtrar departamentos",
+      "show_privada": "Filtrar lotes",
+      "hide": "Ocultar filtros"
     },
     "results_one": "{{count}} departamento",
     "results_other": "{{count}} departamentos",
@@ -1240,6 +1248,30 @@
         }
       },
       "saveError": "No se pudo guardar el desarrollo."
+    },
+    "moreUnits_one": "Ver {{count}} departamento más",
+    "moreUnits_other": "Ver {{count}} departamentos más",
+    "moreUnits_privada_one": "Ver {{count}} lote más",
+    "moreUnits_privada_other": "Ver {{count}} lotes más",
+    "seo": {
+      "what": "torre de departamentos",
+      "what_privada": "privada residencial",
+      "inZone": "en {{zone}}",
+      "offer": "Departamentos desde {{price}}; {{available}} de {{total}} departamentos disponibles.",
+      "offer_privada": "Casas desde {{price}}; {{available}} de {{total}} lotes disponibles.",
+      "offer_privadaLand": "Casas y lotes desde {{price}}; {{available}} de {{total}} lotes disponibles.",
+      "delivery": "Entrega: {{date}}."
+    },
+    "nav": {
+      "label": "Secciones del desarrollo",
+      "models": "Modelos",
+      "availability": "Disponibilidad",
+      "availability_plano": "Plano",
+      "units": "Departamentos",
+      "units_privada": "Lotes",
+      "amenities": "Amenidades",
+      "gallery": "Galería",
+      "contact": "Contacto"
     }
   },
   "admin": {
@@ -3959,7 +3991,8 @@
       "Recibir un trato libre de discriminación, sin que se te pueda negar o condicionar la atención o venta de una vivienda por razones de género, nacionalidad, origen étnico, preferencia sexual, religión o cualquier otra particularidad, en los términos de la legislación aplicable.",
       "Elegir libremente al notario público para realizar el trámite de escrituración."
     ],
-    "footnote": "Con base en el Apéndice A de la NOM-247-SE-2021 y la Ley Federal de Protección al Consumidor."
+    "footnote": "Con base en el Apéndice A de la NOM-247-SE-2021 y la Ley Federal de Protección al Consumidor.",
+    "seoDescription": "Tus derechos como consumidor al comprar casa con ACL Propiedades, conforme a la Ley Federal de Protección al Consumidor y la NOM-247-SE-2021."
   },
   "remodelCalculator": {
     "button": "Remodelación",

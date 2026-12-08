@@ -271,7 +271,10 @@
     "coloniesTitle": "Neighborhoods in {{city}} with listings",
     "gatedOnly": "Gated community only",
     "droppedOnly": "Price reduced only",
-    "creditFilter": "Accepts financing"
+    "creditFilter": "Accepts financing",
+    "searchPlaceholderShort": "Neighborhood, street or keyword",
+    "listViewShort": "List",
+    "mapViewShort": "Map"
   },
   "detail": {
     "presentationMode": "Presentation mode",
@@ -407,7 +410,9 @@
     "result": "Estimated value",
     "range": "Estimated range",
     "disclaimer": "This result is a reference estimate and does not constitute a formal appraisal. The actual value may vary depending on the property's specific conditions.",
-    "pricePerM2": "Reference price per sqm in this zone"
+    "pricePerM2": "Reference price per sqm in this zone",
+    "seoTitle": "Calculator: how much is your home worth in Torreón?",
+    "seoDescription": "Get a free estimated value for your house, lot or commercial space in Torreón, Gómez Palacio or Lerdo based on lot size, built area and zone."
   },
   "about": {
     "title": "About ACL Propiedades",
@@ -991,7 +996,10 @@
         "price_desc": "Price: high to low",
         "lot_asc": "Block and lot",
         "land_desc": "Lot size: largest first"
-      }
+      },
+      "show": "Filter units",
+      "show_privada": "Filter lots",
+      "hide": "Hide filters"
     },
     "results_one": "{{count}} apartment",
     "results_other": "{{count}} apartments",
@@ -1240,6 +1248,30 @@
         }
       },
       "saveError": "The development could not be saved."
+    },
+    "moreUnits_one": "Show {{count}} more unit",
+    "moreUnits_other": "Show {{count}} more units",
+    "moreUnits_privada_one": "Show {{count}} more lot",
+    "moreUnits_privada_other": "Show {{count}} more lots",
+    "seo": {
+      "what": "apartment tower",
+      "what_privada": "gated residential community",
+      "inZone": "in {{zone}}",
+      "offer": "Apartments from {{price}}; {{available}} of {{total}} units available.",
+      "offer_privada": "Homes from {{price}}; {{available}} of {{total}} lots available.",
+      "offer_privadaLand": "Homes and lots from {{price}}; {{available}} of {{total}} lots available.",
+      "delivery": "Delivery: {{date}}."
+    },
+    "nav": {
+      "label": "Development sections",
+      "models": "Models",
+      "availability": "Availability",
+      "availability_plano": "Site plan",
+      "units": "Units",
+      "units_privada": "Lots",
+      "amenities": "Amenities",
+      "gallery": "Gallery",
+      "contact": "Contact"
     }
   },
   "admin": {
@@ -3959,7 +3991,8 @@
       "To receive treatment free of discrimination, without being denied or conditioned service or the sale of a home based on gender, nationality, ethnic origin, sexual orientation, religion, or any other characteristic, as provided by applicable law.",
       "To freely choose the notary public for the deed-signing process."
     ],
-    "footnote": "Based on Appendix A of NOM-247-SE-2021 and the Federal Consumer Protection Law."
+    "footnote": "Based on Appendix A of NOM-247-SE-2021 and the Federal Consumer Protection Law.",
+    "seoDescription": "Your rights as a consumer when buying a home with ACL Propiedades, under Mexico's Federal Consumer Protection Law and NOM-247-SE-2021."
   },
   "remodelCalculator": {
     "button": "Remodel",

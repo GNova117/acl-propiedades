@@ -85,7 +85,7 @@
 .credit-option__badge {
   display: block;
   margin-top: 0.15rem;
-  font-size: 0.68rem;
+  font-size: 0.75rem; /* 530: mínimo 12 px */
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;

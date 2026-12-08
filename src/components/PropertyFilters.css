@@ -58,6 +58,31 @@
     display: inline-flex;
   }
 
+  /* 524: cerrado = solo el botón, sin tarjeta; abierto = la tarjeta de siempre. */
+  .property-filters:not(.is-open) {
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+  }
+
+  .property-filters:not(.is-open) .property-filters__header {
+    margin-bottom: 0;
+  }
+
+  .property-filters__header h3,
+  .property-filters__clear.is-idle {
+    display: none;
+  }
+
+  .property-filters__header {
+    justify-content: flex-start;
+  }
+
+  .property-filters__header-actions {
+    flex-direction: row-reverse;
+  }
+
   .property-filters__body:not(.is-open) {
     display: none;
   }

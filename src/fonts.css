@@ -33,3 +33,48 @@
   font-weight: 700;
   src: url("../node_modules/@fontsource/rajdhani/files/rajdhani-latin-700-normal.woff2") format("woff2");
 }
+
+/* 522: letras de respaldo con las medidas de Inter y Rajdhani. Mientras llegan las fuentes se ve Arial (o Liberation Sans, su
+   gemela en Linux) estirada o encogida para ocupar el mismo ancho y alto de renglón; al cambiar a la fuente buena el texto ya
+   no se recorre (antes el inicio se movía hasta 0.23 de CLS en celular). Las cifras salen de comparar el ancho promedio de un
+   texto en español en ambas fuentes y de sus métricas verticales (tablas hhea/OS-2). Donde no existe Arial (Android) no carga
+   el respaldo y se usa la siguiente letra de la lista; ahí ayuda la precarga de index.html. */
+@font-face {
+  font-family: "Inter Fallback";
+  font-weight: 100 500;
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("LiberationSans");
+  size-adjust: 105.26%;
+  ascent-override: 92.04%;
+  descent-override: 22.92%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Inter Fallback";
+  font-weight: 600 900;
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("LiberationSans-Bold");
+  size-adjust: 102.1%;
+  ascent-override: 94.88%;
+  descent-override: 23.62%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Rajdhani Fallback";
+  font-weight: 100 500;
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("LiberationSans");
+  size-adjust: 88.65%;
+  ascent-override: 104.91%;
+  descent-override: 39.03%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Rajdhani Fallback";
+  font-weight: 600 900;
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("LiberationSans-Bold");
+  size-adjust: 84.8%;
+  ascent-override: 109.67%;
+  descent-override: 40.8%;
+  line-gap-override: 0%;
+}

@@ -684,7 +684,7 @@ test.describe("Tanda A y B", () => {
     await expect(page).toHaveURL(/\/testimonios$/);
     await expect(page.getByRole("heading", { level: 1, name: "Lo que dicen nuestros clientes" })).toBeVisible();
     // La página trae todos (el inicio en teléfono solo los primeros tres).
-    expect(await page.locator(".testimonials-page__grid .testimonial-card").count()).toBe(4);
+    await expect(page.locator(".testimonials-page__grid .testimonial-card")).toHaveCount(4);
   });
 
   test("listado de propiedades: filtros y resultados van antes que la tira de desarrollos (267)", async ({ page, go }) => {
