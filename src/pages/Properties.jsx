@@ -369,15 +369,18 @@ export default function Properties({
     }),
     [fixedType, sectionTypes, zoneFilter, showOperation, rentOnly]
   );
-  const queryFilters = useMemo(() => buildQuery(filters), [buildQuery, filters]);
-
-  // Cada tecla en precio, superficie o zona cambia `queryFilters`; a la base solo se le pregunta cuando la persona hace una pausa.
-  const fetchFilters = useDebouncedValue(queryFilters, 300);
+  // Cada tecla en precio, superficie o zona cambia `filters`; a la base solo se le pregunta cuando la persona hace una pausa. Lo
+  // que llega solo (los tipos de la sección) no espera esa pausa: antes la consulta buena salía 300 ms tarde y mientras tanto se
+  // veía «no hay propiedades», que luego brincaba al llegar la lista (CLS > 0.1 en /propiedades).
+  const debouncedFilters = useDebouncedValue(filters, 300);
+  const fetchFilters = useMemo(() => buildQuery(debouncedFilters), [buildQuery, debouncedFilters]);
+  // Sin los tipos de la sección no hay consulta válida: con `types: []` las dos bases devuelven 0 y se mostraba el vacío.
+  const typesReady = Boolean(fixedType) || typesLoaded;
 
   // Mapa, vista dividida y filtro por ciudad piden el conjunto completo (cada
   // propiedad es un pin; la ciudad se resuelve en el cliente, ver `cityFilter`).
   useEffect(() => {
-    if (!needsFullSet) return undefined;
+    if (!needsFullSet || !typesReady) return undefined;
     let active = true;
     setLoading(true);
     setLoadFailed(false);
@@ -393,12 +396,12 @@ export default function Properties({
     return () => {
       active = false;
     };
-  }, [needsFullSet, fetchFilters, cityFilter, reloadKey]);
+  }, [needsFullSet, typesReady, fetchFilters, cityFilter, reloadKey]);
 
   // La lista normal pide su página directo al servidor. Mientras llega la nueva
   // se siguen mostrando los resultados anteriores (atenuados): no brinca la página.
   useEffect(() => {
-    if (needsFullSet) return undefined;
+    if (needsFullSet || !typesReady) return undefined;
     let active = true;
     setLoading(true);
     setLoadFailed(false);
@@ -415,7 +418,7 @@ export default function Properties({
     return () => {
       active = false;
     };
-  }, [needsFullSet, fetchFilters, page, reloadKey]);
+  }, [needsFullSet, typesReady, fetchFilters, page, reloadKey]);
 
   const pins = needsFullSet ? allMatches || EMPTY_LIST : pageData.data;
   const total = needsFullSet ? pins.length : pageData.total;
