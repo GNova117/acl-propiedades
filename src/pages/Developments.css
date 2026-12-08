@@ -4,3 +4,35 @@
   justify-content: center;
   gap: 1.5rem;
 }
+
+/* «Todos · Torres · Privadas»: solo sale cuando hay de los dos tipos publicados. */
+.developments-page__kinds {
+  display: flex;
+  justify-content: center;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto 2rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+.developments-page__kinds button {
+  border: none;
+  background: var(--color-surface);
+  color: var(--color-text);
+  padding: 0.55rem 1.1rem;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.developments-page__kinds button + button {
+  border-left: 1px solid var(--color-border);
+}
+
+.developments-page__kinds button.active {
+  background: var(--color-primary-solid);
+  color: var(--color-on-primary);
+}

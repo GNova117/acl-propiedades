@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import Seo from "../components/Seo";
 import Reveal from "../components/Reveal";
@@ -7,14 +7,20 @@ import DevelopmentCard from "../components/DevelopmentCard";
 import LoadingState from "../components/LoadingState";
 import EmptyState from "../components/EmptyState";
 import { db } from "../lib/dataStore";
+import { developmentKind } from "../lib/developments";
 import "./Developments.css";
+
+// ?tipo=torres / ?tipo=privadas en la URL, para poder compartir la lista ya filtrada.
+const KIND_PARAM = { torre: "torres", privada: "privadas" };
 
 // 270/316: página que lista todos los desarrollos (torres y proyectos con varios departamentos). Hasta ahora solo existían
 // la tira del listado de propiedades y la ficha de cada desarrollo; no había a dónde llevar «Ver todos» ni un enlace en el menú.
+// Con torres y privadas publicadas a la vez sale arriba un selector «Todos · Torres · Privadas».
 export default function Developments() {
   const { t } = useTranslation();
   const [developments, setDevelopments] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [searchParams, setSearchParams] = useSearchParams();
 
   useEffect(() => {
     let active = true;
@@ -26,6 +32,13 @@ export default function Developments() {
       active = false;
     };
   }, []);
+
+  const kinds = ["torre", "privada"].filter((kind) => developments.some((d) => developmentKind(d) === kind));
+  const showTabs = kinds.length > 1;
+  const requested = Object.keys(KIND_PARAM).find((kind) => KIND_PARAM[kind] === searchParams.get("tipo")) || "";
+  const activeKind = showTabs ? requested : "";
+  const visible = activeKind ? developments.filter((d) => developmentKind(d) === activeKind) : developments;
+  const chooseKind = (kind) => setSearchParams(kind ? { tipo: KIND_PARAM[kind] } : {}, { replace: true });
 
   return (
     <>
@@ -46,11 +59,22 @@ export default function Developments() {
               <Link to="/propiedades" className="btn btn-primary">{t("developments.backToProperties")}</Link>
             </EmptyState>
           ) : (
-            <div className="developments-page__grid">
-              {developments.map((development) => (
-                <DevelopmentCard key={development.id} development={development} />
-              ))}
-            </div>
+            <>
+              {showTabs && (
+                <div className="developments-page__kinds" role="group" aria-label={t("developments.kindFilter")}>
+                  {["", ...kinds].map((kind) => (
+                    <button key={kind || "all"} type="button" aria-pressed={activeKind === kind} className={activeKind === kind ? "active" : ""} onClick={() => chooseKind(kind)}>
+                      {kind ? t(`developments.kindTabs.${kind}`) : t("developments.kindAll")}
+                    </button>
+                  ))}
+                </div>
+              )}
+              <div className="developments-page__grid">
+                {visible.map((development) => (
+                  <DevelopmentCard key={development.id} development={development} />
+                ))}
+              </div>
+            </>
           )}
         </div>
       </section>

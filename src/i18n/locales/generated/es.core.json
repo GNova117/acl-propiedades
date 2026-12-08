@@ -817,21 +817,45 @@
  },
  "developments": {
   "listTitle": "Torres y desarrollos",
-  "listSeoDescription": "Torres y desarrollos de ACL Propiedades en La Comarca Lagunera: proyectos completos con varios departamentos disponibles, desde un mismo lugar.",
+  "listSeoDescription": "Torres de departamentos y privadas residenciales de ACL Propiedades en La Comarca Lagunera: proyectos completos con su disponibilidad al día, desde un mismo lugar.",
   "listEmptyTitle": "Pronto habrá desarrollos",
   "listEmptyText": "Por ahora no hay desarrollos publicados. Mientras tanto, mira todas las propiedades disponibles.",
   "viewAll": "Ver todos los desarrollos",
   "eyebrow": "Desarrollos",
   "stripTitle": "Torres y desarrollos",
-  "stripSubtitle": "Proyectos completos con varios departamentos disponibles, desde un mismo lugar.",
+  "stripSubtitle": "Torres de departamentos y privadas residenciales, con su disponibilidad al día, desde un mismo lugar.",
+  "kindFilter": "Tipo de desarrollo",
+  "kindAll": "Todos",
+  "kindTabs": {
+   "torre": "Torres",
+   "privada": "Privadas"
+  },
   "notFound": "No encontramos este desarrollo.",
   "backToProperties": "Ver todas las propiedades",
   "card": {
    "from": "Desde {{price}}",
    "availability": "{{available}} de {{total}} disponibles",
    "soldOut": "Todos los departamentos vendidos",
+   "soldOut_privada": "Todos los lotes vendidos",
    "view": "Ver el desarrollo",
-   "badge": "Desarrollo"
+   "badge": "Desarrollo",
+   "badge_privada": "Privada",
+   "land": "Terreno {{area}}"
+  },
+  "terms": {
+   "label": "Cuota y créditos",
+   "maintenance": "Cuota de mantenimiento",
+   "perMonth": "{{amount}} al mes",
+   "credits": "Acepta",
+   "compare": "Comparar créditos",
+   "maintenanceLine": "Cuota de mantenimiento: {{amount}} al mes",
+   "creditsLine": "Créditos que acepta: {{list}}"
+  },
+  "credits": {
+   "infonavit": "Infonavit",
+   "fovissste": "Fovissste",
+   "bancario": "Bancario",
+   "cofinavit": "Cofinavit"
   },
   "stage": {
    "preventa": "Preventa",
@@ -849,23 +873,48 @@
    "availableOf": "de {{total}}",
    "bedrooms": "Recámaras",
    "area": "Superficie",
+   "area_privada": "Construcción",
+   "land": "Terreno",
    "delivery": "Entrega",
    "floors": "Niveles"
   },
   "range": "{{min}} a {{max}}",
   "sections": {
    "models": "Modelos de departamento",
+   "models_privada": "Modelos de casa",
    "modelsSubtitle": "Cada modelo comparte sus fotos y su plano; abajo ves cuántos quedan de cada uno.",
    "availability": "Disponibilidad por piso",
+   "availability_privada": "Disponibilidad por manzana",
    "availabilitySubtitle": "Toca un departamento para ver su ficha. El piso más alto está arriba, como en el edificio.",
+   "availabilitySubtitle_privada": "Toca un lote para ver su ficha. Cada renglón es una manzana de la privada.",
+   "availability_plano": "Plano de la privada",
+   "availabilitySubtitle_plano": "Toca un lote para ver su ficha. Cada punto está en su lugar dentro de la privada y tiene el color de su estatus.",
    "units": "Departamentos",
+   "units_privada": "Casas y lotes",
    "amenities": "Amenidades del edificio",
+   "amenities_privada": "Amenidades de la privada",
    "location": "Ubicación"
+  },
+  "plan": {
+   "imageAlt": "Plano de lotificación de {{name}}",
+   "whereAlt": "Ubicación del lote {{lot}} en el plano de {{name}}",
+   "whereAlt_block": "Ubicación del lote {{lot}} de la manzana {{block}} en el plano de {{name}}",
+   "whereTab": "Ubicación",
+   "whereNote": "El punto grande es este lote dentro de la privada; los demás tienen el color de su estatus.",
+   "scrollHint": "Desliza el plano de lado para verlo completo.",
+   "missing_one": "{{count}} lote todavía no está en el plano: búscalo en la vista «Por manzana».",
+   "missing_other": "{{count}} lotes todavía no están en el plano: búscalos en la vista «Por manzana».",
+   "viewLabel": "Cómo ver la disponibilidad",
+   "views": {
+    "plano": "En el plano",
+    "manzanas": "Por manzana"
+   }
   },
   "legend": {
    "disponible": "Disponible",
    "apartada": "Apartado",
-   "vendida": "Vendido"
+   "vendida": "Vendido",
+   "premium": "Esquina o frente a área verde"
   },
   "model": {
    "available": "{{count}} disponibles",
@@ -873,6 +922,12 @@
    "none": "Sin disponibilidad",
    "from": "Desde {{price}}",
    "see": "Ver deptos de este modelo",
+   "see_privada": "Ver lotes de este modelo",
+   "levels_one": "{{count}} planta",
+   "levels_other": "{{count}} plantas",
+   "landOnlyTitle": "Solo terreno",
+   "landOnlyText": "Lotes para construir a tu gusto dentro de la privada, con los mismos servicios y amenidades.",
+   "seeLand": "Ver los lotes",
    "bedrooms": "{{count}} rec.",
    "bathrooms_one": "{{count}} baño",
    "bathrooms_other": "{{count}} baños",
@@ -880,6 +935,8 @@
    "parking_other": "{{count}} cajones"
   },
   "floorLabel": "Piso {{floor}}",
+  "blockLabel": "Manzana {{block}}",
+  "blockLabelNone": "Lotes",
   "filters": {
    "model": "Modelo",
    "all": "Todos",
@@ -888,6 +945,12 @@
    "status": "Estatus",
    "onlyAvailable": "Solo disponibles",
    "floorFrom": "Desde el piso",
+   "block": "Manzana",
+   "section": "Etapa",
+   "minLand": "Terreno mínimo (m²)",
+   "anyLand": "Cualquiera",
+   "premium": "Solo esquinas o frente a área verde",
+   "landOnly": "Solo terreno",
    "maxPrice": "Presupuesto máximo",
    "anyPrice": "Sin límite",
    "sortBy": "Ordenar",
@@ -896,18 +959,32 @@
     "floor_desc": "Piso: de arriba hacia abajo",
     "floor_asc": "Piso: de abajo hacia arriba",
     "price_asc": "Precio: menor a mayor",
-    "price_desc": "Precio: mayor a menor"
+    "price_desc": "Precio: mayor a menor",
+    "lot_asc": "Manzana y lote",
+    "land_desc": "Terreno: mayor a menor"
    }
   },
   "results_one": "{{count}} departamento",
   "results_other": "{{count}} departamentos",
+  "results_one_privada": "{{count}} lote",
+  "results_other_privada": "{{count}} lotes",
   "noResults": "Ningún departamento cumple con esos filtros.",
+  "noResults_privada": "Ningún lote cumple con esos filtros.",
   "unit": {
    "title": "Depto. {{number}}",
    "floor": "Piso {{floor}}",
    "view": "Vista {{view}}",
    "details": "Ver ficha",
-   "perMonth": "Desde ≈ {{amount}} al mes"
+   "perMonth": "Desde ≈ {{amount}} al mes",
+   "lotTitle": "Lote {{lot}}",
+   "block": "Manzana {{block}}",
+   "land": "{{area}} de terreno",
+   "built": "{{area}} construidos",
+   "landOnly": "Solo terreno",
+   "corner": "Esquina",
+   "greenArea": "Frente a área verde",
+   "frontDepth": "{{front}} × {{depth}} m",
+   "orientation": "Orientación {{view}}"
   },
   "dialog": {
    "photos": "Fotos del modelo",
@@ -917,15 +994,22 @@
    "copied": "Enlace copiado",
    "whatsapp": "Preguntar por WhatsApp",
    "unavailable": "Este departamento ya no está disponible. Pregunta por otros del mismo modelo.",
+   "unavailable_privada": "Este lote ya no está disponible. Pregunta por otros del mismo modelo.",
    "otherInModel": "Otros disponibles de este modelo",
+   "otherInModel_privada": "Otros lotes disponibles de este modelo",
+   "otherLand": "Otros lotes sin casa disponibles",
+   "landPhoto": "Imagen de la privada",
+   "landOnlyNote": "Lote para construir: el precio es solo del terreno.",
    "specs": "Características",
-   "illustrative": "Fotos y plano del modelo; el departamento puede variar en acabados y vista."
+   "illustrative": "Fotos y plano del modelo; el departamento puede variar en acabados y vista.",
+   "illustrative_privada": "Fotos y plano del modelo; la casa puede variar en acabados y orientación."
   },
   "contact": {
    "formTitle": "O déjanos tus datos y te contactamos",
    "formMessage": "Me interesa el desarrollo {{name}}. Quisiera recibir más información.",
    "title": "¿Te interesa {{name}}?",
    "text": "Te decimos qué departamentos quedan, te mandamos la lista de precios y agendamos tu visita.",
+   "text_privada": "Te decimos qué lotes quedan, te mandamos la lista de precios y agendamos tu visita a la privada.",
    "whatsapp": "Escribir por WhatsApp",
    "schedule": "Contacto"
   },
@@ -937,7 +1021,16 @@
   "admin": {
    "navTitle": "Desarrollos y torres",
    "title": "Desarrollos y torres",
-   "subtitle": "Torres con muchos departamentos. Las fotos se suben una vez por torre y por modelo, no por departamento.",
+   "subtitle": "Torres de departamentos y privadas residenciales. Las fotos se suben una vez por desarrollo y por modelo, no por unidad.",
+   "unitsCount": "{{count}} deptos",
+   "unitsCount_privada": "{{count}} lotes",
+   "kind": "Tipo de desarrollo",
+   "kindHint": "Una torre se ordena por pisos y departamentos; una privada, por manzanas y lotes (con casa o solo terreno).",
+   "kindOptions": {
+    "torre": "Torre de departamentos",
+    "privada": "Privada o fraccionamiento residencial"
+   },
+   "kindChangeWarning": "Al cambiar el tipo se quitan las {{count}} unidades cargadas, porque la lista lleva otras columnas. Después vuelve a pegarla.",
    "new": "Nuevo desarrollo",
    "edit": "Editar desarrollo",
    "empty": "Aún no hay desarrollos.",
@@ -946,12 +1039,16 @@
    "viewPublic": "Ver en el sitio",
    "unitsSummary": "{{available}} disponibles · {{reserved}} apartados · {{sold}} vendidos",
    "deleteConfirm": "¿Eliminar este desarrollo y todos sus departamentos?",
+   "deleteConfirm_privada": "¿Eliminar esta privada y todos sus lotes?",
    "statusChange": "Cambiar estatus de un departamento",
    "sections": {
     "basics": "Datos del desarrollo",
     "photos": "Fotos de la torre",
+    "photos_privada": "Fotos de la privada",
     "models": "Modelos",
     "units": "Departamentos",
+    "units_privada": "Casas y lotes",
+    "sitePlan": "Plano de lotificación",
     "publish": "Publicación"
    },
    "fields": {
@@ -962,14 +1059,21 @@
     "address": "Dirección",
     "lat": "Latitud",
     "lng": "Longitud",
-    "stage": "Etapa",
+    "stage": "Fase de venta",
     "deliveryDate": "Fecha de entrega",
+    "maintenanceFee": "Cuota de mantenimiento",
+    "maintenanceFeeHint": "Al mes, en pesos. Opcional.",
+    "credits": "Créditos que acepta",
+    "creditsHint": "Se muestran en la página y en la ficha de cada unidad.",
+    "amenitySuggestions": "Sugerencias:",
     "developer": "Desarrollador (la empresa de la torre)",
+    "developer_privada": "Desarrollador (la empresa de la privada)",
     "developerHint": "Aparece como «Desarrollo de…». ACL siempre aparece como quien comercializa.",
     "logo": "Logo del desarrollador (opcional)",
     "hero": "Foto principal",
     "heroHint": "Si no subes una, se usa la primera de la galería.",
     "gallery": "Galería de la torre (fachada, amenidades, vistas)",
+    "gallery_privada": "Galería de la privada (acceso, áreas verdes, casa club)",
     "amenities": "Amenidades (una por línea)",
     "disclaimer": "Aviso legal (opcional)",
     "disclaimerHint": "Si lo dejas vacío se usa el aviso estándar.",
@@ -981,26 +1085,39 @@
     "remove": "Quitar modelo",
     "name": "Nombre del modelo",
     "area": "m²",
+    "area_privada": "m² de construcción",
+    "levels": "Plantas",
     "bedrooms": "Recámaras",
     "bathrooms": "Baños",
     "parking": "Cajones",
     "description": "Descripción corta",
     "photos": "Fotos del modelo",
     "plan": "Plano",
-    "unitsUsing": "{{count}} deptos con este modelo"
+    "unitsUsing": "{{count}} deptos con este modelo",
+    "unitsUsing_privada": "{{count}} lotes con este modelo"
    },
    "units": {
     "hint": "Pega la lista desde Excel o un CSV. Columnas: número, piso, modelo, precio, estatus, vista. El modelo es su nombre (por ejemplo «Modelo A»).",
+    "hint_privada": "Pega la lista desde Excel o un CSV. Columnas: manzana, lote, modelo, terreno (m²), precio, estatus, orientación. Con encabezados también se leen frente, fondo, esquina y área verde (sí o vacío). Para un lote sin casa deja el modelo vacío o escribe «terreno». Si el fraccionamiento va por etapas, agrega la columna etapa (por ejemplo «Etapa 2»).",
     "paste": "Pega aquí los departamentos",
+    "paste_privada": "Pega aquí los lotes",
     "apply": "Cargar departamentos",
+    "apply_privada": "Cargar lotes",
     "replaceWarning": "Esto reemplaza los {{count}} departamentos actuales.",
+    "replaceWarning_privada": "Esto reemplaza los {{count}} lotes actuales.",
     "loaded": "{{count}} departamentos cargados.",
+    "loaded_privada": "{{count}} lotes cargados.",
     "errorsTitle": "Revisa estas filas:",
     "line": "Línea {{line}}",
     "download": "Descargar CSV actual",
     "table": "Departamentos cargados ({{count}})",
+    "table_privada": "Lotes cargados ({{count}})",
     "number": "Depto.",
+    "number_privada": "Lote",
     "floor": "Piso",
+    "block": "Manzana",
+    "section": "Etapa",
+    "land": "Terreno",
     "model": "Modelo",
     "price": "Precio",
     "status": "Estatus"
@@ -1009,7 +1126,22 @@
     "required": "Este campo es obligatorio.",
     "modelIncomplete": "Cada modelo necesita nombre.",
     "modelDuplicate": "Hay dos modelos con el mismo nombre.",
-    "unitModelMissing": "Hay departamentos de un modelo que ya no existe. Vuelve a cargar la lista."
+    "unitModelMissing": "Hay departamentos de un modelo que ya no existe. Vuelve a cargar la lista.",
+    "unitModelMissing_privada": "Hay lotes de un modelo que ya no existe. Vuelve a cargar la lista.",
+    "maintenanceInvalid": "Escribe la cuota en pesos (un número de 0 en adelante) o déjala vacía."
+   },
+   "plan": {
+    "hint": "Sube la imagen del plano que te dio la constructora (JPG o PNG) y ubica cada lote: elige el lote y haz clic en su lugar del plano; después se elige solo el siguiente sin ubicar. Para mover uno, haz clic en su punto y luego en el lugar correcto. Con teclado: «Poner en el centro» y las flechas (Mayús + flecha da pasos grandes); Suprimir lo quita del plano. En el sitio, la privada se muestra sobre el plano en cuanto haya al menos un lote ubicado.",
+    "image": "Imagen del plano",
+    "removeImage": "Quitar el plano",
+    "needUnits": "Carga primero la lista de lotes para poder ubicarlos en el plano.",
+    "lot": "Lote a ubicar",
+    "placedSuffix": "ubicado",
+    "center": "Poner en el centro",
+    "remove": "Quitar del plano",
+    "count": "{{placed}} de {{total}} lotes ubicados",
+    "selected": "elegido",
+    "imageAlt": "Plano de lotificación: haz clic en el lugar del lote elegido"
    },
    "saveError": "No se pudo guardar el desarrollo."
   }
