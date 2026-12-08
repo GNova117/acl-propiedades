@@ -9,6 +9,7 @@ import DevelopmentProvenance from "../components/development/DevelopmentProvenan
 import AvailabilityMap from "../components/development/AvailabilityMap";
 import SitePlanMap from "../components/development/SitePlanMap";
 import UnitDialog from "../components/development/UnitDialog";
+import WhatsAppIcon from "../components/icons/WhatsAppIcon";
 import { db } from "../lib/dataStore";
 import {
   developmentStats,
@@ -22,6 +23,8 @@ import {
   acceptedCredits,
   emptyUnitFilters,
   hasSitePlan,
+  fitSeoText,
+  sellsLand,
   UNIT_SORT_OPTIONS,
   EMPTY_UNIT_FILTERS,
   LAND_ONLY,
@@ -33,6 +36,8 @@ import "../components/development/development.css";
 import "./Development.css";
 import LoadingState from "../components/LoadingState";
 import { siteOrigin } from "../lib/site";
+import { breadcrumbJsonLd, developmentJsonLd } from "../lib/structuredData";
+import DevelopmentSectionNav from "../components/development/DevelopmentSectionNav";
 
 const PAGE_SIZE = 12;
 // Parámetro de la URL que abre la ficha de una unidad: ?depto=801 en una torre, ?lote=3-12 en una privada.
@@ -88,6 +93,44 @@ function rangeLabel(t, min, max, format = (n) => n) {
   return min === max ? format(min) : t("developments.range", { min, max: format(max) });
 }
 
+// 526: descripción para Google con lo que busca la gente (qué es, dónde, desde cuánto, cuántos quedan y la entrega), no solo el lema.
+// La misma idea que developmentSeoDescription() de lib/developments.js (la que usa la vista previa de WhatsApp), con traducciones.
+function developmentDescription(t, development, stats, privada, deliveryText) {
+  const zone = String(development.zone || "").trim();
+  const what = t("developments.seo.what", { context: privada ? "privada" : undefined });
+  const intro = `${development.name}: ${what}${zone ? ` ${t("developments.seo.inZone", { zone })}` : ""}.`;
+  const offer =
+    stats.fromPrice != null
+      ? t("developments.seo.offer", {
+          context: privada ? (sellsLand(development) ? "privadaLand" : "privada") : undefined,
+          price: formatMXN(stats.fromPrice),
+          available: stats.available,
+          total: stats.total,
+        })
+      : null;
+  const delivery = deliveryText ? t("developments.seo.delivery", { date: deliveryText }) : null;
+  const tagline = String(development.tagline || "").trim();
+  return fitSeoText([intro, offer, delivery, tagline ? (/[.!?]$/.test(tagline) ? tagline : `${tagline}.`) : null]);
+}
+
+// 525: con la ficha de un lote o depto abierta (?lote=2-6), la pestaña y lo que se comparte dicen qué unidad es y cuánto cuesta.
+function unitSeo(t, development, unit, privada) {
+  const name = privada
+    ? [t("developments.unit.lotTitle", { lot: unit.lot ?? unit.number }), unit.block ? t("developments.unit.block", { block: unit.block }) : null]
+    : [t("developments.unit.title", { number: unit.number }), unit.floor != null ? t("developments.unit.floor", { floor: unit.floor }) : null];
+  const details = [
+    privada && unit.land_only ? t("developments.unit.landOnly") : unit.model_name || null,
+    privada && unit.land_m2 != null ? t("developments.unit.land", { area: formatArea(unit.land_m2) }) : null,
+    unit.area_m2 != null ? (privada ? t("developments.unit.built", { area: formatArea(unit.area_m2) }) : formatArea(unit.area_m2)) : null,
+    unit.bedrooms != null ? t("developments.model.bedrooms", { count: unit.bedrooms }) : null,
+    unit.status === "disponible" ? `${t("developments.legend.disponible")}: ${formatMXN(unit.price)}` : t(`developments.legend.${unit.status}`),
+  ].filter(Boolean);
+  return {
+    title: [...name.filter(Boolean), development.name].join(" · "),
+    description: fitSeoText([`${details.join(" · ")}.`, development.zone ? `${development.name}, ${development.zone}.` : null]),
+  };
+}
+
 export default function Development() {
   const { slug } = useParams();
   const { t, i18n } = useTranslation();
@@ -96,6 +139,8 @@ export default function Development() {
   const [loading, setLoading] = useState(true);
   const [filters, setFilters] = useState(EMPTY_UNIT_FILTERS);
   const [visible, setVisible] = useState(PAGE_SIZE);
+  // 527: en celular los filtros de lotes (hasta 7 campos) van plegados tras un botón.
+  const [filtersOpen, setFiltersOpen] = useState(false);
   // Privada con plano de lotificación: la disponibilidad se ve «en el plano» (por defecto) o «por manzana».
   const [mapView, setMapView] = useState("plano");
 
@@ -132,6 +177,25 @@ export default function Development() {
     return raw ? resolveUnit(development, raw) : null;
   }, [development, openNumber]);
 
+  // 526: descripción, datos estructurados y migas de pan; memorizados para que Seo no los reescriba en cada cambio de filtro.
+  const seo = useMemo(() => {
+    if (!development || !stats) return null;
+    const isPriv = developmentKind(development) === "privada";
+    const deliveryText = development.delivery_date ? formatDeliveryDate(development.delivery_date, i18n.language) : "";
+    const description = developmentDescription(t, development, stats, isPriv, deliveryText) || development.description?.slice(0, 155);
+    const origin = siteOrigin();
+    const url = `${origin}/desarrollos/${development.slug}`;
+    const jsonLd = [
+      developmentJsonLd({ development, stats, url, description }),
+      breadcrumbJsonLd([
+        { name: t("nav.home"), url: `${origin}/` },
+        { name: t("nav.developments"), url: `${origin}/desarrollos` },
+        { name: development.name, url },
+      ]),
+    ];
+    return { deliveryText, description, jsonLd };
+  }, [development, stats, t, i18n.language]);
+
   const showSitePlan = privada && hasSitePlan(development);
   const onPlan = showSitePlan && mapView === "plano";
 
@@ -149,7 +213,9 @@ export default function Development() {
     document.getElementById(listId)?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
-  if (loading) return <LoadingState />;
+  // 521: la ficha de un desarrollo es larga; con la silueta corta el pie quedaba a media pantalla y al llegar los datos
+  // saltaba hacia abajo (desplazamiento de diseño de 0.49 en computadora). `tall` la hace más alta que la pantalla.
+  if (loading) return <LoadingState tall />;
   if (!development) {
     return (
       <div className="container empty-state">
@@ -164,16 +230,18 @@ export default function Development() {
   const pageUrl = `${siteOrigin()}/desarrollos/${development.slug}`;
   const whatsappUrl = `https://wa.me/${OFFICE_WHATSAPP}?text=${encodeURIComponent(developmentWhatsappText(development, pageUrl))}`;
   const seoImage = development.hero_image?.startsWith("http") ? development.hero_image : undefined;
-  const filtersActive =
-    filters.model ||
-    filters.bedrooms !== "" ||
-    filters.floorFrom !== "" ||
-    filters.block !== "" ||
-    filters.section !== "" ||
-    filters.minLand !== "" ||
-    filters.premium ||
-    filters.maxPrice ||
-    filters.status !== "disponible";
+  const activeFilterCount = [
+    filters.model,
+    filters.bedrooms !== "",
+    filters.floorFrom !== "",
+    filters.block !== "",
+    filters.section !== "",
+    filters.minLand !== "",
+    filters.premium,
+    filters.maxPrice,
+    filters.status !== "disponible",
+  ].filter(Boolean).length;
+  const filtersActive = activeFilterCount > 0;
   const maxBedrooms = Math.max(0, ...development.models.map((m) => Number(m.bedrooms) || 0));
   const sizeLabel = rangeLabel(t, stats.minArea, stats.maxArea, formatArea);
   const landLabel = rangeLabel(t, stats.minLand, stats.maxLand, formatArea);
@@ -186,13 +254,26 @@ export default function Development() {
   const landOnlyUnits = privada ? development.units.filter((u) => !u.model) : [];
   const landOnlyAvailable = landOnlyUnits.filter((u) => u.status === "disponible");
   const landOnlyFrom = landOnlyAvailable.length ? Math.min(...landOnlyAvailable.map((u) => u.price)) : null;
+  const hasExtra = development.images?.length > 0 || development.amenities?.length > 0;
+  const navSections = [
+    { id: "modelos", label: t("developments.nav.models") },
+    { id: "disponibilidad", label: t("developments.nav.availability", { context: showSitePlan ? "plano" : undefined }) },
+    { id: listId, label: t("developments.nav.units", { context }) },
+    ...(hasExtra ? [{ id: "amenidades", label: t(development.amenities?.length ? "developments.nav.amenities" : "developments.nav.gallery") }] : []),
+    { id: "contacto", label: t("developments.nav.contact") },
+  ];
+
+  const { deliveryText, description, jsonLd } = seo;
+  const openSeo = openUnit ? unitSeo(t, development, openUnit, privada) : null;
+  const openImage = openUnit?.images?.[0]?.startsWith("http") ? openUnit.images[0] : seoImage;
 
   return (
     <>
       <Seo
-        title={`${development.name} — ${development.zone}`}
-        description={development.tagline || development.description?.slice(0, 155)}
-        image={seoImage}
+        title={openSeo ? openSeo.title : `${development.name} — ${development.zone}`}
+        description={openSeo ? openSeo.description : description}
+        image={openSeo ? openImage : seoImage}
+        jsonLd={jsonLd}
       />
 
       <header className="dev-hero" style={development.hero_image ? { backgroundImage: `url("${development.hero_image}")` } : undefined}>
@@ -211,6 +292,8 @@ export default function Development() {
         </div>
       </div>
 
+      <DevelopmentSectionNav sections={navSections} label={t("developments.nav.label")} />
+
       <section className="container dev-stats" aria-label={development.name}>
         <Stat label={t("developments.stats.from")} value={stats.fromPrice != null ? formatMXN(stats.fromPrice) : "—"} />
         <Stat
@@ -221,7 +304,7 @@ export default function Development() {
         <Stat label={t("developments.stats.bedrooms")} value={bedroomsLabel} />
         {privada && <Stat label={t("developments.stats.land")} value={landLabel} />}
         <Stat label={t("developments.stats.area", { context })} value={sizeLabel} />
-        {development.delivery_date && <Stat label={t("developments.stats.delivery")} value={formatDeliveryDate(development.delivery_date, i18n.language)} />}
+        {development.delivery_date && <Stat label={t("developments.stats.delivery")} value={deliveryText} />}
       </section>
 
       {(maintenanceFee != null || credits.length > 0) && (
@@ -256,7 +339,7 @@ export default function Development() {
         </section>
       )}
 
-      <section className="section dev-section">
+      <section className="section dev-section" id="modelos">
         <div className="container">
           <Reveal className="section-heading">
             <h2>{t("developments.sections.models", { context })}</h2>
@@ -329,7 +412,7 @@ export default function Development() {
         </div>
       </section>
 
-      <section className="section dev-section dev-section--alt">
+      <section className="section dev-section dev-section--alt" id="disponibilidad">
         <div className="container">
           <Reveal className="section-heading">
             <h2>{t("developments.sections.availability", { context: onPlan ? "plano" : context })}</h2>
@@ -358,7 +441,17 @@ export default function Development() {
             <h2>{t("developments.sections.units", { context })}</h2>
           </Reveal>
 
-          <div className="dev-filters card">
+          <button
+            type="button"
+            className="btn btn-primary btn-sm dev-filters__toggle"
+            aria-expanded={filtersOpen}
+            aria-controls="dev-filters"
+            onClick={() => setFiltersOpen((open) => !open)}
+          >
+            {filtersOpen ? t("developments.filters.hide") : t("developments.filters.show", { context })}
+            {activeFilterCount > 0 && <span className="dev-filters__count">{activeFilterCount}</span>}
+          </button>
+          <div id="dev-filters" className={`dev-filters card${filtersOpen ? " is-open" : ""}`}>
             <label>
               <span>{t("developments.filters.model")}</span>
               <select value={filters.model} onChange={(e) => updateFilters({ model: e.target.value })}>
@@ -497,8 +590,9 @@ export default function Development() {
               </div>
               {units.length > visible && (
                 <div className="dev-more">
+                  {/* 528: decía solo «+9»; ahora dice qué hace, también para lectores de pantalla. */}
                   <button type="button" className="btn btn-outline" onClick={() => setVisible((v) => v + PAGE_SIZE)}>
-                    +{Math.min(PAGE_SIZE, units.length - visible)}
+                    {t("developments.moreUnits", { count: Math.min(PAGE_SIZE, units.length - visible), context })}
                   </button>
                 </div>
               )}
@@ -507,8 +601,8 @@ export default function Development() {
         </div>
       </section>
 
-      {(development.images?.length > 0 || development.amenities?.length > 0) && (
-        <section className="section dev-section dev-section--alt">
+      {hasExtra && (
+        <section className="section dev-section dev-section--alt" id="amenidades">
           <div className="container dev-extra">
             {development.images?.length > 0 && (
               <div>
@@ -543,13 +637,14 @@ export default function Development() {
         </section>
       )}
 
-      <section className="section dev-cta">
+      <section className="section dev-cta" id="contacto">
         <div className="container dev-cta__inner">
           <div>
             <h2>{t("developments.contact.title", { name: development.name })}</h2>
             <p>{t("developments.contact.text", { context })}</p>
           </div>
           <a className="btn btn-primary" href={whatsappUrl} target="_blank" rel="noopener noreferrer">
+            <WhatsAppIcon size={18} />
             {t("developments.contact.whatsapp")}
           </a>
         </div>

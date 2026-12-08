@@ -42,7 +42,8 @@ export default function Calculator() {
 
   return (
     <>
-      <Seo title={t("nav.calculator")} description={t("calculator.subtitle")} />
+      {/* 518: «Calculadora» a secas no dice de qué; el título dice qué calcula y dónde. */}
+      <Seo title={t("calculator.seoTitle")} description={t("calculator.seoDescription")} />
 
       <div className="container calculator-page">
         <div className="section-heading m-section">

@@ -84,9 +84,12 @@ test.describe("Privadas en el sitio", () => {
     await expect(condiciones.getByRole("link", { name: "Comparar créditos" })).toHaveAttribute("href", "/comparar-creditos");
   });
 
-  test("filtros: etapa, solo terreno, manzana y esquinas o área verde", async ({ page, go }) => {
+  test("filtros: etapa, solo terreno, manzana y esquinas o área verde", async ({ page, go, press }) => {
     await go(PRIVADA);
     const lista = page.locator("#lotes");
+    await expect(lista.locator(".dev-results-bar > span")).toHaveText("21 lotes");
+    // 527: en celular los filtros van plegados tras «Filtrar lotes».
+    if (await lista.locator(".dev-filters__toggle").isVisible()) await press(lista.getByRole("button", { name: "Filtrar lotes" }));
     const conteo = lista.locator(".dev-results-bar > span");
     // El <label> envuelve al <select>, así que su nombre accesible incluye la opción elegida («Modelo Todos»):
     // se ubica el filtro por el texto visible de su etiqueta.

@@ -77,6 +77,60 @@
 @media (max-width: 980px) {
   .properties-page__layout {
     grid-template-columns: minmax(0, 1fr);
+    /* 524: entre el botón «Filtros» y el buscador basta un respiro (antes 2rem de hueco). */
+    gap: 0.9rem;
+  }
+}
+
+/* 524: en celular el conteo, el orden y Lista/Mapa van en un renglón (antes tres): la primera tarjeta queda ~150 px más arriba. */
+@media (max-width: 600px) {
+  .properties-page__toolbar {
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+    flex-wrap: nowrap;
+  }
+
+  .properties-page__toolbar > span {
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+
+  .properties-page__toolbar-actions {
+    flex: 1 1 0;
+    min-width: 0;
+    flex-wrap: nowrap;
+    justify-content: flex-end;
+    gap: 0.5rem;
+  }
+
+  .properties-page__toolbar-actions select {
+    min-width: 0;
+    max-width: 10.5rem;
+    flex: 1 1 auto;
+    padding-inline: 0.5rem 0.25rem;
+  }
+
+  .properties-page__view-toggle {
+    flex: 0 0 auto;
+  }
+
+  .properties-page__view-toggle button {
+    padding: 0.5rem 0.75rem;
+  }
+}
+
+/* En 320–374 px no cabe todo: el orden y Lista/Mapa bajan a su propio renglón, completo. */
+@media (max-width: 374px) {
+  .properties-page__toolbar {
+    flex-wrap: wrap;
+  }
+
+  .properties-page__toolbar-actions {
+    flex-basis: 100%;
+  }
+
+  .properties-page__toolbar-actions select {
+    max-width: none;
   }
 }
 

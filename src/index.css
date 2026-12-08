@@ -27,8 +27,8 @@
   --z-map-control: 1000;
   --z-map-fullscreen: 3000;
 
-  --font-heading: "Rajdhani", "Arial Narrow", sans-serif;
-  --font-body: "Inter", system-ui, -apple-system, sans-serif;
+  --font-heading: "Rajdhani", "Rajdhani Fallback", "Arial Narrow", sans-serif;
+  --font-body: "Inter", "Inter Fallback", system-ui, -apple-system, sans-serif;
 
   --color-primary: #1565c0;
   --color-primary-dark: #0d3b73;

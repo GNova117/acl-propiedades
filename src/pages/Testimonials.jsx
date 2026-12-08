@@ -79,7 +79,8 @@ export default function Testimonials() {
             <p>{t("testimonials.pageSubtitle")}</p>
           </Reveal>
           {loading ? (
-            <LoadingState variant="lines" />
+            // 531: siluetas del tamaño de las tarjetas; con tres renglones el pie de página saltaba hacia abajo al llegar los datos.
+            <LoadingState variant="cards" count={3} />
           ) : items.length === 0 ? (
             <EmptyState illustration="heart" title={t("testimonials.pageEmptyTitle")} text={t("testimonials.pageEmptyText")}>
               <Link to="/propiedades" className="btn btn-primary">{t("featured.cta")}</Link>

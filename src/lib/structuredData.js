@@ -117,3 +117,64 @@ export function articleJsonLd({ post, url, siteUrl }) {
     publisher: { "@type": "Organization", name: BUSINESS.name, logo: { "@type": "ImageObject", url: `${siteUrl}/icon-512.png` } },
   };
 }
+
+// ── Desarrollos (526) ──
+
+// Torre o privada como un anuncio (RealEstateListing) de UN conjunto: «about» es el conjunto (ApartmentComplex o
+// GatedResidenceCommunity, con domicilio, punto en el mapa y amenidades) y «offers» el rango de precios de lo disponible.
+// Solo fotos con dirección completa (las del modo de demostración son ilustraciones locales). `stats` es developmentStats() de
+// lib/developments.js: se recibe ya calculado para que este módulo (que usa el inicio) no cargue el de desarrollos.
+export function developmentJsonLd({ development, stats, url, description }) {
+  const privada = development.kind === "privada";
+  const lat = Number(development.lat);
+  const lng = Number(development.lng);
+  const hasGeo = development.lat != null && development.lng != null && development.lat !== "" && development.lng !== "" && Number.isFinite(lat) && Number.isFinite(lng);
+  const images = [development.hero_image, ...(development.images || [])].filter((src) => typeof src === "string" && /^https?:\/\//.test(src));
+  const amenities = (development.amenities || []).filter(Boolean);
+  return {
+    "@context": "https://schema.org",
+    "@type": "RealEstateListing",
+    name: development.name,
+    description: description || development.tagline || undefined,
+    url,
+    ...(images.length ? { image: images } : {}),
+    ...(stats.fromPrice != null
+      ? {
+          offers: {
+            "@type": "AggregateOffer",
+            priceCurrency: "MXN",
+            lowPrice: stats.fromPrice,
+            highPrice: stats.toPrice,
+            offerCount: stats.available,
+            availability: "https://schema.org/InStock",
+          },
+        }
+      : {}),
+    about: {
+      "@type": privada ? "GatedResidenceCommunity" : "ApartmentComplex",
+      name: development.name,
+      address: {
+        "@type": "PostalAddress",
+        ...(development.address ? { streetAddress: development.address } : {}),
+        addressLocality: cityOfZone(development.zone) || BUSINESS.city,
+        addressRegion: BUSINESS.region,
+        addressCountry: "MX",
+      },
+      ...(hasGeo ? { geo: { "@type": "GeoCoordinates", latitude: lat, longitude: lng } } : {}),
+      ...(amenities.length ? { amenityFeature: amenities.map((name) => ({ "@type": "LocationFeatureSpecification", name, value: true })) } : {}),
+      ...(privada ? {} : { numberOfAccommodationUnits: stats.total }),
+    },
+  };
+}
+
+// ── Listados (518) ──
+
+// Las propiedades que se ven en un listado, en orden: Google entiende la página como una lista de anuncios. `items`: [{ url, name }].
+export function itemListJsonLd(items) {
+  if (!items.length) return null;
+  return {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    itemListElement: items.map((item, index) => ({ "@type": "ListItem", position: index + 1, url: item.url, name: item.name })),
+  };
+}

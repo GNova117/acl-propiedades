@@ -54,7 +54,7 @@ export default function BlogPost() {
     return articleJsonLd({ post: { ...post, ...postText(post, i18n.language) }, url: `${siteOrigin()}/blog/${slug}`, siteUrl: siteOrigin() });
   }, [post, slug, i18n.language]);
 
-  if (loading) return <LoadingState />;
+  if (loading) return <LoadingState tall />; // 521: un artículo es largo; así el pie no queda a la vista mientras carga
   if (loadFailed) {
     return (
       <>

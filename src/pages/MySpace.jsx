@@ -32,7 +32,8 @@ export default function MySpace() {
       <Seo title={t("mySpace.title")} description={t("mySpace.subtitle")} noindex />
       <div className="container my-space">
         <div className="section-heading m-section">
-          <h2>{t("mySpace.title")}</h2>
+          {/* 531: el título de la página es h1 (antes h2: la página no tenía h1). */}
+          <h1>{t("mySpace.title")}</h1>
           <p>{t("mySpace.subtitle")}</p>
         </div>
 

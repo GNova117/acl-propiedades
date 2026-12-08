@@ -78,7 +78,7 @@
 }
 
 .dev-stat__label {
-  font-size: 0.72rem;
+  font-size: 0.75rem; /* 530: mínimo 12 px */
   font-weight: 600;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -114,7 +114,7 @@
 }
 
 .dev-terms__label {
-  font-size: 0.72rem;
+  font-size: 0.75rem; /* 530: mínimo 12 px */
   font-weight: 600;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -313,7 +313,7 @@
   right: 0.65rem;
   padding: 0.2rem 0.6rem;
   border-radius: 999px;
-  font-size: 0.72rem;
+  font-size: 0.75rem; /* 530: mínimo 12 px */
   font-weight: 700;
   letter-spacing: 0.03em;
   color: #fff;
@@ -427,7 +427,12 @@
   color: rgba(255, 255, 255, 0.85);
 }
 
-.dev-cta .btn-primary {
+/* 523: solo el botón de WhatsApp, que va sobre el fondo oscuro. Antes era `.dev-cta .btn-primary` y también pintaba de blanco el
+   «Enviar mensaje» del formulario, que va en una tarjeta blanca: quedaba blanco sobre blanco y parecía texto suelto. */
+.dev-cta__inner .btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
   background: #fff;
   color: var(--color-primary-dark);
   border-color: #fff;
@@ -477,5 +482,108 @@
   .dev-results-bar {
     flex-direction: column;
     align-items: flex-start;
+  }
+}
+
+/* 527: barra de secciones, fija bajo el encabezado (72 px). En celular se desliza de lado si no cabe. */
+.dev-section-nav {
+  position: sticky;
+  top: 72px;
+  z-index: var(--z-sticky);
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+  box-shadow: 0 6px 14px -12px rgba(13, 59, 115, 0.35);
+}
+
+.dev-section-nav ul {
+  display: flex;
+  gap: 0.25rem;
+  margin: 0 auto;
+  padding-block: 0.35rem;
+  list-style: none;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.dev-section-nav ul::-webkit-scrollbar {
+  display: none;
+}
+
+.dev-section-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 0.85rem;
+  border-radius: 999px;
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+  font-weight: 600;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.dev-section-nav a:hover {
+  color: var(--color-primary);
+}
+
+.dev-section-nav a[aria-current="true"] {
+  background: var(--color-primary-solid);
+  color: var(--color-on-primary);
+}
+
+/* Al saltar a una sección su título no queda tapado por el encabezado y la barra. */
+#modelos,
+#disponibilidad,
+#lotes,
+#departamentos,
+#amenidades,
+#contacto {
+  scroll-margin-top: 76px; /* encabezado + barra − parte del relleno de la sección: el título queda justo bajo la barra */
+}
+
+@media (max-width: 640px) {
+  #modelos,
+  #disponibilidad,
+  #lotes,
+  #departamentos,
+  #amenidades,
+  #contacto {
+    scroll-margin-top: 92px;
+  }
+}
+
+/* 527: el botón para mostrar los filtros de lotes solo existe en celular; en pantallas grandes los filtros siempre se ven. */
+.dev-filters__toggle {
+  display: none;
+  align-items: center;
+  gap: 0.4rem;
+  margin-bottom: 0.9rem;
+}
+
+.dev-filters__count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.2rem;
+  height: 1.2rem;
+  padding: 0 0.35rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.25);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+@media (max-width: 640px) {
+  .dev-filters__toggle {
+    display: inline-flex;
+  }
+
+  .dev-filters:not(.is-open) {
+    display: none;
+  }
+
+  .dev-section-nav a {
+    padding: 0 0.7rem;
+    font-size: 0.85rem;
   }
 }

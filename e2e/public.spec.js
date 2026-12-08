@@ -348,9 +348,12 @@ test.describe("Contenido", () => {
     await expect(page.locator("dialog[open], [role=dialog]")).toHaveCount(0);
   });
 
-  test("torre: la lista se filtra", async ({ page, go }) => {
+  test("torre: la lista se filtra", async ({ page, go, press }) => {
     await go("/desarrollos/torre-aurora");
     await expect(page.locator("h1")).toContainText("Torre Aurora");
+    // 527: en celular los filtros van plegados tras «Filtrar departamentos».
+    const abrir = page.locator(".dev-filters__toggle");
+    if (await abrir.isVisible()) await press(abrir);
     const antes = await page.locator("main").innerText();
     const filtro = page.locator("main select").nth(1);
     await filtro.selectOption({ index: 1 });
