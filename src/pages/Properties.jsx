@@ -146,7 +146,7 @@ function NotifyMeCta({ section }) {
 
 // Referencia estable para el default de `excludeTypes`: un `= []` inline en
 // la firma de la función crea un arreglo nuevo en cada render, lo que
-// invalidaba el useMemo de queryFilters en cada pasada y disparaba un
+// invalidaba el useMemo de la consulta (fetchFilters) en cada pasada y disparaba un
 // fetch en loop infinito en /naves-industriales y /terrenos (no se notaba
 // en modo demo local porque el backend local resuelve casi instantáneo;
 // contra Supabase real sí quedaba pegado en "Cargando...").
@@ -168,7 +168,7 @@ const NO_EXCLUDED_TYPES = [];
 // `zoneFilter`: nombre exacto de una zona/colonia («Torreón - Las Villas»), página de aterrizaje por colonia: va al
 // servidor como el filtro de zona normal. `noindex`: la página no debe indexarse (colonia sin propiedades).
 // `cityFilter`: filtro adicional por ciudad (ZoneLanding) aplicado en el
-// cliente sobre zona+dirección. No puede resolverse en queryFilters como el
+// cliente sobre zona+dirección. No puede resolverse en la consulta como el
 // resto de los filtros porque el filtro de `zone` del backend exige
 // coincidencia exacta contra el nombre de colonia (admin/zonas), no contra
 // el nombre de la ciudad.
@@ -375,15 +375,18 @@ export default function Properties({
     }),
     [fixedType, sectionTypes, zoneFilter, showOperation, rentOnly]
   );
-  const queryFilters = useMemo(() => buildQuery(filters), [buildQuery, filters]);
-
-  // Cada tecla en precio, superficie o zona cambia `queryFilters`; a la base solo se le pregunta cuando la persona hace una pausa.
-  const fetchFilters = useDebouncedValue(queryFilters, 300);
+  // Cada tecla en precio, superficie o zona cambia los filtros; a la base solo se le pregunta cuando la persona hace una pausa.
+  // Se retrasan los filtros, no la consulta: cuando llegan los tipos de propiedad la consulta se rehace al instante.
+  const debouncedFilters = useDebouncedValue(filters, 300);
+  const fetchFilters = useMemo(() => buildQuery(debouncedFilters), [buildQuery, debouncedFilters]);
+  // 533: mientras no llegan los tipos, `types` va vacío y la base contesta «ninguna»: el listado mostraba «0 resultados · Aún no
+  // hay propiedades aquí» y luego las tarjetas lo empujaban. Hasta tenerlos no se pregunta (se quedan las siluetas de carga).
+  const waitingForTypes = Array.isArray(fetchFilters.types) && !typesLoaded;
 
   // Mapa, vista dividida y filtro por ciudad piden el conjunto completo (cada
   // propiedad es un pin; la ciudad se resuelve en el cliente, ver `cityFilter`).
   useEffect(() => {
-    if (!needsFullSet) return undefined;
+    if (!needsFullSet || waitingForTypes) return undefined;
     let active = true;
     setLoading(true);
     setLoadFailed(false);
@@ -399,12 +402,12 @@ export default function Properties({
     return () => {
       active = false;
     };
-  }, [needsFullSet, fetchFilters, cityFilter, reloadKey]);
+  }, [needsFullSet, waitingForTypes, fetchFilters, cityFilter, reloadKey]);
 
   // La lista normal pide su página directo al servidor. Mientras llega la nueva
   // se siguen mostrando los resultados anteriores (atenuados): no brinca la página.
   useEffect(() => {
-    if (needsFullSet) return undefined;
+    if (needsFullSet || waitingForTypes) return undefined;
     let active = true;
     setLoading(true);
     setLoadFailed(false);
@@ -421,7 +424,7 @@ export default function Properties({
     return () => {
       active = false;
     };
-  }, [needsFullSet, fetchFilters, page, reloadKey]);
+  }, [needsFullSet, waitingForTypes, fetchFilters, page, reloadKey]);
 
   const pins = needsFullSet ? allMatches || EMPTY_LIST : pageData.data;
   const total = needsFullSet ? pins.length : pageData.total;

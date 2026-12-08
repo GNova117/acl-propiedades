@@ -39,10 +39,16 @@ test.describe("Auditoría 301–506", () => {
     await expect(borrar).toHaveCount(0);
   });
 
-  test("el botón «Limpiar» del listado está deshabilitado sin filtros", async ({ page, go, press }) => {
+  test("el botón «Limpiar» del listado está deshabilitado sin filtros", async ({ page, go, press, isMobile }) => {
     await go("/propiedades");
-    if (await page.locator(".property-filters__toggle").isVisible()) await press(page.locator(".property-filters__toggle"));
-    await expect(page.getByRole("button", { name: "Limpiar" }).first()).toBeDisabled();
+    const limpiar = page.locator(".property-filters__clear");
+    if (isMobile) {
+      // En celular (524) ni se muestra mientras no hay filtros, tampoco con el panel abierto.
+      await press(page.locator(".property-filters__toggle"));
+      await expect(limpiar).toBeHidden();
+    } else {
+      await expect(limpiar).toBeDisabled();
+    }
   });
 
   test("una comparación se abre desde un enlace y resalta el mejor valor", async ({ page, go }) => {
