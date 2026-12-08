@@ -4,9 +4,9 @@ import { describe, expect, it } from "vitest";
 // Migración «Aviso push cuando una propiedad le encaja a un prospecto». Estas pruebas vigilan que el SQL no pierda piezas; la lógica de
 // qué avisar se prueba en supabase/functions/_shared/prospectMatchPush.test.js.
 const dir = new URL("./migrations/", import.meta.url);
-const file = readFileSync(new URL("0160_aviso_push_cuando_una_propiedad_le_encaja_a_un_prospecto.sql", dir), "utf8");
+const file = readFileSync(new URL("0161_aviso_push_cuando_una_propiedad_le_encaja_a_un_prospecto.sql", dir), "utf8");
 
-describe("migración 0160: aviso push de «le encaja»", () => {
+describe("migración 0161: aviso push de «le encaja»", () => {
   it("recuerda qué novedad ya se avisó (una por propiedad, tipo e instante) y nadie más que la función la lee", () => {
     expect(file).toContain("create table if not exists property_match_pushes");
     expect(file).toContain("primary key (property_id, kind, event_at)");

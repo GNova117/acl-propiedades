@@ -1129,56 +1129,6 @@
   "lostTip": "Write the reason when you mark a prospect as lost so it shows up here.",
   "historyNote": "Prospects created before September 25, 2026 only have their current stage: their closing times may be approximate."
  },
- "monthly": {
-  "title": "Monthly report",
-  "subtitle": "What happened in the month and how it compares with the previous one: sales, visits, prospects, estimates, signatures and messages.",
-  "month": "Month",
-  "download": "Download PDF",
-  "loadError": "Could not load the report",
-  "pdfError": "Could not generate the PDF",
-  "kpiTitle": "Month indicators",
-  "colConcept": "Item",
-  "colThis": "This month",
-  "colPrev": "Previous month",
-  "colChange": "Change",
-  "scopeNote": "It only includes what your role can see. It does not include profits (they belong to the partners, in Settlements).",
-  "salesTitle": "Sales of the month",
-  "prospectsBySource": "New prospects by source",
-  "visitsByInterest": "Visits by interest",
-  "messagesByChannel": "Messages by channel",
-  "estimatesByZone": "Estimates by zone",
-  "metrics": {
-   "salesCount": "Properties sold",
-   "salesValue": "Value sold",
-   "propertiesAdded": "New properties",
-   "visits": "Visits made",
-   "visitsInterested": "Visits with interest",
-   "visitsOffers": "Offers during visits",
-   "prospectsCreated": "New prospects",
-   "prospectsClosed": "Prospects closed",
-   "prospectsLost": "Prospects lost",
-   "estimates": "Value estimates",
-   "signaturesSent": "Contracts sent to sign",
-   "signaturesSigned": "Contracts signed",
-   "messages": "Messages received",
-   "clientsAdded": "New clients"
-  },
-  "channels": {
-   "alerta": "Property alerts",
-   "formulario": "Contact form",
-   "solicitud": "Asked to be contacted",
-   "whatsapp": "WhatsApp",
-   "simulador": "Credit simulator",
-   "estimacion": "Sell your home",
-   "comparador": "Credit comparison",
-   "guia": "Buyer's guide"
-  },
-  "pdf": {
-   "title": "Monthly report",
-   "generated": "Generated on {{date}}",
-   "note": "It only includes the information the person generating the report has access to. It does not include profits or settlement data. The figures come from the panel's records at the time it is generated."
-  }
- },
  "installApp": {
   "button": "Install app"
  },
@@ -1858,7 +1808,12 @@
  },
  "holdsDue": {
   "title": "Holds about to expire",
-  "hint": "They expire in 3 days or less, or already did. Close them from “Offers & hold” in Properties.",
+  "hint": "They expire in 3 days or less, or already did. Close property holds from “Offers & hold” in Properties; development holds, right here.",
+  "development": "Development",
+  "release": "Release",
+  "confirmRelease": "Release the hold? The unit goes back to “available” on the site.",
+  "completed": "Done: the unit is now sold.",
+  "released": "Done: the unit is available again.",
   "property": "Property"
  },
  "agendaFeed": {

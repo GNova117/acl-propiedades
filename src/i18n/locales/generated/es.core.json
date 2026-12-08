@@ -1020,6 +1020,25 @@
    "default": "ACL Propiedades comercializa estas unidades y no es el desarrollador del proyecto. Las imágenes y planos son ilustrativos. Precios, medidas y disponibilidad pueden cambiar sin previo aviso y no constituyen una oferta vinculante hasta la firma del contrato correspondiente."
   },
   "map": "Abrir en Google Maps",
+  "plans": {
+   "title": "Formas de pago",
+   "intro": "Una parte se paga de enganche, otra en mensualidades durante la obra y el resto a la entrega, con crédito o recursos propios.",
+   "down": "Enganche",
+   "single": "Pago único",
+   "monthly_one": "{{count}} mensualidad",
+   "monthly_other": "{{count}} mensualidades",
+   "delivery": "A la entrega",
+   "each": "{{amount}} cada una",
+   "discount": "{{pct}} de descuento",
+   "example": "Montos de ejemplo con el precio desde {{price}}.",
+   "exampleDiscount": "Montos de ejemplo con el precio desde {{price}}; con el descuento pagas {{total}}.",
+   "totalWithDiscount": "Con el descuento pagas {{total}}.",
+   "reservation": "Apártalo con {{amount}}; se abona a tu enganche.",
+   "reservationDays_one": "Apártalo con {{amount}}; se abona a tu enganche y te lo guardamos {{count}} día.",
+   "reservationDays_other": "Apártalo con {{amount}}; se abona a tu enganche y te lo guardamos {{count}} días.",
+   "reservationAppliedSingle": "Lo apartas con {{amount}}, que se abona al pago: quedan {{rest}}.",
+   "reservationApplied": "Lo apartas con {{amount}}, que se abona al enganche: del enganche quedan {{rest}}."
+  },
   "admin": {
    "navTitle": "Desarrollos y torres",
    "title": "Desarrollos y torres",
@@ -1051,7 +1070,8 @@
     "units": "Departamentos",
     "units_privada": "Casas y lotes",
     "sitePlan": "Plano de lotificación",
-    "publish": "Publicación"
+    "publish": "Publicación",
+    "payment": "Formas de pago y apartado"
    },
    "fields": {
     "name": "Nombre del desarrollo",
@@ -1130,7 +1150,14 @@
     "modelDuplicate": "Hay dos modelos con el mismo nombre.",
     "unitModelMissing": "Hay departamentos de un modelo que ya no existe. Vuelve a cargar la lista.",
     "unitModelMissing_privada": "Hay lotes de un modelo que ya no existe. Vuelve a cargar la lista.",
-    "maintenanceInvalid": "Escribe la cuota en pesos (un número de 0 en adelante) o déjala vacía."
+    "maintenanceInvalid": "Escribe la cuota en pesos (un número de 0 en adelante) o déjala vacía.",
+    "planTooMany": "Son máximo 5 formas de pago.",
+    "planName": "Cada forma de pago necesita un nombre (hasta 60 letras).",
+    "planPercent": "Los porcentajes van de 0 a 100, y el enganche más las mensualidades no pueden pasar de 100 %.",
+    "planMonths": "Si hay mensualidades, escribe cuántas (de 1 a 120) y qué porcentaje se paga en ellas.",
+    "planDiscount": "El descuento va de 0 a 30 %.",
+    "reservationAmount": "Escribe el apartado en pesos (un número de 0 en adelante) o déjalo vacío.",
+    "reservationDays": "Los días del apartado van de 1 a 90."
    },
    "plan": {
     "hint": "Sube la imagen del plano que te dio la constructora (JPG o PNG) y ubica cada lote: elige el lote y haz clic en su lugar del plano; después se elige solo el siguiente sin ubicar. Para mover uno, haz clic en su punto y luego en el lugar correcto. Con teclado: «Poner en el centro» y las flechas (Mayús + flecha da pasos grandes); Suprimir lo quita del plano. En el sitio, la privada se muestra sobre el plano en cuanto haya al menos un lote ubicado.",
@@ -1144,6 +1171,46 @@
     "count": "{{placed}} de {{total}} lotes ubicados",
     "selected": "elegido",
     "imageAlt": "Plano de lotificación: haz clic en el lugar del lote elegido"
+   },
+   "payment": {
+    "hint": "Cómo se puede pagar en preventa. Se muestran en la página del desarrollo y en la ficha de cada unidad, con los montos calculados con su precio.",
+    "reservationAmount": "Monto del apartado",
+    "reservationAmountHint": "En pesos; se abona al enganche. Opcional.",
+    "reservationDays": "Días que dura el apartado",
+    "reservationDaysHint": "Con ellos se calcula la fecha límite de cada apartado (7 si lo dejas vacío).",
+    "plan": "Plan {{n}}",
+    "name": "Nombre del plan",
+    "down_pct": "% de enganche",
+    "months": "Mensualidades",
+    "monthly_pct": "% en mensualidades",
+    "discount_pct": "% de descuento",
+    "delivery": "A la entrega: {{pct}}",
+    "remove": "Quitar plan",
+    "add": "Agregar forma de pago",
+    "templates": "Plantillas:",
+    "max": "Hasta {{count}} formas de pago."
+   },
+   "holds": {
+    "column": "Apartado",
+    "add": "Apartar",
+    "until": "Hasta el {{date}}",
+    "statusLocked": "Tiene un apartado vigente: el estatus cambia al concretarlo o liberarlo.",
+    "dialogTitle": "Apartado · {{unit}}",
+    "subtitle": "{{name}} · {{price}} · {{status}}",
+    "hint": "Al apartar, la unidad queda «apartada» en el sitio. Al concretarlo queda «vendida»; al liberarlo vuelve a «disponible». Los datos de quien aparta no se publican.",
+    "release": "Liberar",
+    "confirmRelease": "¿Liberar el apartado? La unidad vuelve a «disponible» en el sitio.",
+    "sold": "Esta unidad ya está vendida.",
+    "history": "Apartados anteriores",
+    "count_one": "{{count}} apartado vigente",
+    "count_other": "{{count}} apartados vigentes",
+    "overdueCount_one": "{{count}} vencido",
+    "overdueCount_other": "{{count}} vencidos",
+    "errors": {
+     "exists": "Esa unidad ya tiene un apartado vigente.",
+     "unit": "Esa unidad ya no está en el desarrollo. Guarda los cambios y vuelve a intentarlo.",
+     "sold": "Esa unidad ya está vendida."
+    }
    },
    "saveError": "No se pudo guardar el desarrollo."
   }
@@ -2250,6 +2317,56 @@
   "disclaimer": "Son estimaciones informativas. El costo total suma lo que pones al inicio (con gastos de escrituración de {{closing}} %), tu ahorro SSV y todas las mensualidades. El ingreso recomendado supone que la cuota no pase del 35 % (banco) o del 30 % (Infonavit) de tu ingreso. Las condiciones reales las confirman el banco e Infonavit.",
   "leadTitle": "¿Quieres que te ayudemos a elegir?",
   "leadSubtitle": "Déjanos tu nombre y tu teléfono y un asesor te contacta para revisar tus opciones, sin costo ni compromiso."
+ },
+ "monthly": {
+  "title": "Reporte mensual",
+  "subtitle": "Qué pasó en el mes y cómo se compara con el anterior: ventas, visitas, prospectos, estimaciones, firmas y mensajes.",
+  "month": "Mes",
+  "download": "Descargar PDF",
+  "loadError": "No se pudo cargar el reporte",
+  "pdfError": "No se pudo generar el PDF",
+  "kpiTitle": "Indicadores del mes",
+  "colConcept": "Concepto",
+  "colThis": "Este mes",
+  "colPrev": "Mes anterior",
+  "colChange": "Cambio",
+  "scopeNote": "Incluye solo lo que tu rol puede ver. No incluye utilidades (son de los socios, en Liquidaciones).",
+  "salesTitle": "Ventas del mes",
+  "prospectsBySource": "Prospectos nuevos por origen",
+  "visitsByInterest": "Visitas por interés",
+  "messagesByChannel": "Mensajes por canal",
+  "estimatesByZone": "Estimaciones por zona",
+  "metrics": {
+   "salesCount": "Propiedades vendidas",
+   "salesValue": "Valor vendido",
+   "propertiesAdded": "Propiedades nuevas",
+   "visits": "Visitas realizadas",
+   "visitsInterested": "Visitas con interés",
+   "visitsOffers": "Ofertas en visitas",
+   "prospectsCreated": "Prospectos nuevos",
+   "prospectsClosed": "Prospectos cerrados",
+   "prospectsLost": "Prospectos perdidos",
+   "estimates": "Estimaciones de valor",
+   "signaturesSent": "Contratos enviados a firma",
+   "signaturesSigned": "Contratos firmados",
+   "messages": "Mensajes recibidos",
+   "clientsAdded": "Clientes nuevos"
+  },
+  "channels": {
+   "alerta": "Alertas de propiedades",
+   "formulario": "Formulario de contacto",
+   "solicitud": "Pidió que lo contactaran",
+   "whatsapp": "WhatsApp",
+   "simulador": "Simulador de crédito",
+   "estimacion": "Vende tu casa",
+   "comparador": "Comparador de créditos",
+   "guia": "Guía del comprador"
+  },
+  "pdf": {
+   "title": "Reporte mensual",
+   "generated": "Generado el {{date}}",
+   "note": "Incluye solo la información a la que tiene acceso quien genera el reporte. No incluye utilidades ni datos de liquidaciones. Las cifras salen de los registros del panel al momento de generarlo."
+  }
  },
  "alerts": {
   "whatsapp": "WhatsApp",
@@ -3772,6 +3889,7 @@
    "agenda_citas": "Citas",
    "property_visits": "Visitas",
    "property_holds": "Apartados",
+   "development_holds": "Apartados de desarrollos",
    "clients": "Clientes",
    "retenidos": "Clientes conservados"
   }

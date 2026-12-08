@@ -51,20 +51,20 @@ Un cambio más, **solo SQL** (no hay funciones ni variables nuevas; el aviso pus
 2. **Sitio:** al desplegar este PR aparece el botón **«Enlace de registro»** en Clientes y el aviso en la campana. Sin las migraciones, el botón sale pero al generar un enlace marcará error.
 3. Quien quiera recibir el aviso como notificación del dispositivo debe activarlas en la campana del panel (igual que con los mensajes de contacto).
 
-## 1F. «Página y tarjeta digital del asesor» (migración 0159) — agregado después
+## 1F. «Página y tarjeta digital del asesor» (migración 0160) — agregado después
 
 Otro cambio **solo SQL** (sin funciones ni variables nuevas; el push usa `enviar-push` y las llaves que ya tienes):
 
-1. Pega en el SQL Editor el archivo `supabase/migrations/0159_pagina_y_tarjeta_digital_del_asesor.sql` y ejecútalo (es re-ejecutable). Después anótalo:
+1. Pega en el SQL Editor el archivo `supabase/migrations/0160_pagina_y_tarjeta_digital_del_asesor.sql` y ejecútalo (es re-ejecutable). Después anótalo:
    ```sql
    insert into supabase_migrations.schema_migrations (version, name) values
-     ('0159', 'pagina_y_tarjeta_digital_del_asesor')
+     ('0160', 'pagina_y_tarjeta_digital_del_asesor')
    on conflict do nothing;
    ```
 2. **Sitio:** al desplegar este PR cada asesor activo y visible en el equipo tiene su página `/asesor/<nombre>` y, en **Mi perfil**, su enlace y su QR. Sin la migración la página no encuentra a nadie.
 3. Lo que escriban en esa página le llega al asesor por WhatsApp, por push (si activó las notificaciones) y como prospecto nuevo.
 
-## 1G. «Aviso push de “le encaja”» (migración 0160 y una función) — agregado después
+## 1G. «Aviso push de “le encaja”» (migración 0161 y una función) — agregado después
 
 Esta sí lleva una **función** (el SQL va después de desplegarla):
 
@@ -73,10 +73,10 @@ Esta sí lleva una **función** (el SQL va después de desplegarla):
    npx supabase@latest functions deploy prospecto-coincidencias --no-verify-jwt --remote=TU-CODIGO-DE-PROYECTO
    npx supabase@latest functions deploy enviar-push --no-verify-jwt --remote=TU-CODIGO-DE-PROYECTO
    ```
-2. Pega en el SQL Editor `supabase/migrations/0160_aviso_push_cuando_una_propiedad_le_encaja_a_un_prospecto.sql` y ejecútalo (es re-ejecutable). Después anótalo:
+2. Pega en el SQL Editor `supabase/migrations/0161_aviso_push_cuando_una_propiedad_le_encaja_a_un_prospecto.sql` y ejecútalo (es re-ejecutable). Después anótalo:
    ```sql
    insert into supabase_migrations.schema_migrations (version, name) values
-     ('0160', 'aviso_push_cuando_una_propiedad_le_encaja_a_un_prospecto')
+     ('0161', 'aviso_push_cuando_una_propiedad_le_encaja_a_un_prospecto')
    on conflict do nothing;
    ```
 3. Quien quiera recibir el aviso debe activar las notificaciones en la campana del panel. Sin eso (o sin este paso), «Propiedades nuevas para tus prospectos» en Mi día sigue funcionando.

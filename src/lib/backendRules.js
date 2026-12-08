@@ -74,6 +74,16 @@ export function propertyFields(data, media, { isNew = false } = {}) {
 export const propertyStatusAfterHoldAdded = (propertyStatus) => (propertyStatus === "disponible" ? "apartada" : null);
 export const propertyStatusAfterHoldChange = (holdStatus, propertyStatus) => (holdStatus === "cancelado" && propertyStatus === "apartada" ? "disponible" : null);
 
+// Apartado de una unidad de un desarrollo: al apartar, la unidad disponible queda «apartada»; al concretar, «vendida»; al
+// cancelar, si seguía apartada, vuelve a «disponible». En Supabase lo hace un trigger (migración 0159); el modo demo usa esto.
+// → el estatus nuevo de la unidad, o null si no cambia.
+export function unitStatusAfterHold(holdStatus, unitStatus) {
+  if (holdStatus === "vigente") return unitStatus === "disponible" ? "apartada" : null;
+  if (holdStatus === "concretado") return unitStatus === "vendida" ? null : "vendida";
+  if (holdStatus === "cancelado") return unitStatus === "apartada" ? "disponible" : null;
+  return null;
+}
+
 // ── Comisiones ───────────────────────────────────────────────────────────────────────────────────────────────────
 // Lo que se acepta para guardar una comisión. Lanza "commission:invalid" (mismo código que entiende el panel).
 export function commissionFields({ advisor_id, concept, amount } = {}) {

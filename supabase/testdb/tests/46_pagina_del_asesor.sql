@@ -1,4 +1,4 @@
--- Página y tarjeta digital del asesor (migración 0159): el slug se genera una vez y no cambia, es único, el asesor no lo puede
+-- Página y tarjeta digital del asesor (migración 0160): el slug se genera una vez y no cambia, es único, el asesor no lo puede
 -- editar pero la oficina sí; lo que escriben en la página llega a ESE asesor (WhatsApp, push directo y prospecto nuevo) y un mensaje
 -- normal no cambia de comportamiento.
 begin;

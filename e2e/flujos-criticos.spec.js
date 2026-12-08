@@ -211,11 +211,18 @@ test.describe("Mi día como inicio y barra de abajo en el teléfono", () => {
     await page.waitForURL("**/admin/mi-dia");
     await expect(page.locator(".admin-layout__backdrop")).toHaveCount(0);
 
-    // Nada de la página queda escondido detrás de la barra al llegar al final.
-    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
-    const ultimo = await page.locator(".admin-layout__content > *").last().boundingBox();
+    // Nada de la página queda escondido detrás de la barra al llegar al final. En el teléfono lo que se desplaza es
+    // `.admin-layout__content`, no la ventana: `window.scrollTo` no movía nada y la prueba solo pasaba mientras Mi día cabía en
+    // una pantalla. Con los apartados de desarrollos del demo ya no cabe, así que se espera ese panel y se baja el contenedor real.
+    await expect(page.getByRole("heading", { name: /Apartados por vencer/ })).toBeVisible();
+    const fin = await page.evaluate(() => {
+      const contenido = document.querySelector(".admin-layout__content");
+      contenido.scrollTop = contenido.scrollHeight;
+      return { sobra: contenido.scrollHeight - contenido.clientHeight - contenido.scrollTop, abajo: contenido.lastElementChild.getBoundingClientRect().bottom };
+    });
+    expect(fin.sobra, "el contenido llegó hasta el final").toBeLessThanOrEqual(1);
     const barraAbajo = await barra.boundingBox();
-    expect(ultimo.y + ultimo.height, "el final del contenido queda arriba de la barra").toBeLessThanOrEqual(barraAbajo.y + 1);
+    expect(fin.abajo, "el final del contenido queda arriba de la barra").toBeLessThanOrEqual(barraAbajo.y + 1);
   });
 });
 

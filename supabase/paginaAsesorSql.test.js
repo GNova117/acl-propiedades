@@ -1,13 +1,13 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
-// Migración «Página y tarjeta digital del asesor». Se probó contra un Postgres 16 real (supabase/testdb/tests/45_pagina_del_asesor.sql):
+// Migración «Página y tarjeta digital del asesor». Se probó contra un Postgres 16 real (supabase/testdb/tests/46_pagina_del_asesor.sql):
 // slug único y estable, el asesor no lo cambia pero la oficina sí, y lo que escriben en la página llega a ese asesor. Estas pruebas
 // vigilan que el SQL no pierda piezas.
 const dir = new URL("./migrations/", import.meta.url);
-const file = readFileSync(new URL("0159_pagina_y_tarjeta_digital_del_asesor.sql", dir), "utf8");
+const file = readFileSync(new URL("0160_pagina_y_tarjeta_digital_del_asesor.sql", dir), "utf8");
 
-describe("migración 0159: página y tarjeta digital del asesor", () => {
+describe("migración 0160: página y tarjeta digital del asesor", () => {
   it("agrega el slug único y se rellena a los asesores que ya existían", () => {
     expect(file).toContain("add column if not exists slug text");
     expect(file).toContain("create unique index if not exists advisors_slug_key on advisors (slug)");

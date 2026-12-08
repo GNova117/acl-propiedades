@@ -8,7 +8,7 @@ import "./admin.css";
 // Derechos ARCO (Acceso, Rectificación, Cancelación, Oposición): atender a quien pide ver o borrar sus datos. La persona se busca
 // por teléfono o correo completo (nunca por nombre). Todo vive en la base (migración 0127); aquí solo se pide y se muestra.
 // Rectificación y Oposición se atienden con las pantallas de siempre (editar el registro / quitar la alerta).
-const SOURCES = ["contact_messages", "prospectos", "property_alerts", "agenda_citas", "property_visits", "property_holds", "clients"];
+const SOURCES = ["contact_messages", "prospectos", "property_alerts", "agenda_citas", "property_visits", "property_holds", "development_holds", "clients"];
 
 // Un renglón corto para reconocer cada registro sin mostrar todo el expediente.
 function rowLabel(table, row) {

@@ -180,18 +180,39 @@ export const contentMethods = {
       payload.slug = `${payload.slug}-${Math.random().toString(36).slice(2, 6)}`;
       result = await write(payload);
     }
+    // Sin la migración 0159 la tabla aún no tiene `payment_plans`, `reservation_amount` ni `reservation_days`: si el
+    // desarrollo trae formas de pago o apartado se avisa (guardarlo sin ellas las perdería); si no, se guarda sin esas columnas.
+    if (result.error && isMissingColumn(result.error) && /payment_plans|reservation_(amount|days)/.test(result.error.message || "")) {
+      if (payload.payment_plans?.length > 0 || payload.reservation_amount != null || payload.reservation_days != null) {
+        await discardUploads(uploaded);
+        throw new Error("Para guardar las formas de pago y el apartado falta correr en Supabase el bloque «Formas de pago y apartados de desarrollos» (migración 0159).");
+      }
+      const { payment_plans: _plans, reservation_amount: _amount, reservation_days: _days, ...withoutPayment } = payload;
+      payload = withoutPayment;
+      result = await write(payload);
+    }
     // Sin la migración 0158 la tabla aún no tiene `kind`, `site_plan`, `maintenance_fee` ni `accepted_credits`. Una torre sin
     // cuota ni créditos se guarda igual (es lo que ya era); si el desarrollo usa algo nuevo (privada, plano, cuota o
     // créditos), guardarlo sin esas columnas lo perdería, así que se avisa en vez de guardarlo mal.
     if (result.error && isMissingColumn(result.error)) {
       const usesNewColumns = payload.kind === "privada" || payload.site_plan || payload.maintenance_fee != null || payload.accepted_credits?.length > 0;
-      if (usesNewColumns) {
+      const usesPayment = payload.payment_plans?.length > 0 || payload.reservation_amount != null || payload.reservation_days != null;
+      if (usesNewColumns || usesPayment) {
         await discardUploads(uploaded);
         throw new Error(
-          "Para guardar privadas, plano de lotificación, cuota de mantenimiento o créditos aceptados falta correr en Supabase el bloque «Privadas residenciales en desarrollos» (migración 0158)."
+          "Para guardar privadas, plano de lotificación, cuota de mantenimiento, créditos aceptados o formas de pago falta correr en Supabase los bloques «Privadas residenciales en desarrollos» (migración 0158) y «Formas de pago y apartados de desarrollos» (migración 0159)."
         );
       }
-      const { kind: _kind, site_plan: _sitePlan, maintenance_fee: _fee, accepted_credits: _credits, ...withoutNewColumns } = payload;
+      const {
+        kind: _kind,
+        site_plan: _sitePlan,
+        maintenance_fee: _fee,
+        accepted_credits: _credits,
+        payment_plans: _plans,
+        reservation_amount: _amount,
+        reservation_days: _days,
+        ...withoutNewColumns
+      } = payload;
       result = await write(withoutNewColumns);
     }
     if (result.error) {

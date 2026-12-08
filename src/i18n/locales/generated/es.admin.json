@@ -1129,56 +1129,6 @@
   "lostTip": "Anota el motivo al marcar un prospecto como perdido para que aparezca aquí.",
   "historyNote": "Los prospectos anteriores al 25 de septiembre de 2026 solo tienen su etapa actual: sus tiempos de cierre pueden ser aproximados."
  },
- "monthly": {
-  "title": "Reporte mensual",
-  "subtitle": "Qué pasó en el mes y cómo se compara con el anterior: ventas, visitas, prospectos, estimaciones, firmas y mensajes.",
-  "month": "Mes",
-  "download": "Descargar PDF",
-  "loadError": "No se pudo cargar el reporte",
-  "pdfError": "No se pudo generar el PDF",
-  "kpiTitle": "Indicadores del mes",
-  "colConcept": "Concepto",
-  "colThis": "Este mes",
-  "colPrev": "Mes anterior",
-  "colChange": "Cambio",
-  "scopeNote": "Incluye solo lo que tu rol puede ver. No incluye utilidades (son de los socios, en Liquidaciones).",
-  "salesTitle": "Ventas del mes",
-  "prospectsBySource": "Prospectos nuevos por origen",
-  "visitsByInterest": "Visitas por interés",
-  "messagesByChannel": "Mensajes por canal",
-  "estimatesByZone": "Estimaciones por zona",
-  "metrics": {
-   "salesCount": "Propiedades vendidas",
-   "salesValue": "Valor vendido",
-   "propertiesAdded": "Propiedades nuevas",
-   "visits": "Visitas realizadas",
-   "visitsInterested": "Visitas con interés",
-   "visitsOffers": "Ofertas en visitas",
-   "prospectsCreated": "Prospectos nuevos",
-   "prospectsClosed": "Prospectos cerrados",
-   "prospectsLost": "Prospectos perdidos",
-   "estimates": "Estimaciones de valor",
-   "signaturesSent": "Contratos enviados a firma",
-   "signaturesSigned": "Contratos firmados",
-   "messages": "Mensajes recibidos",
-   "clientsAdded": "Clientes nuevos"
-  },
-  "channels": {
-   "alerta": "Alertas de propiedades",
-   "formulario": "Formulario de contacto",
-   "solicitud": "Pidió que lo contactaran",
-   "whatsapp": "WhatsApp",
-   "simulador": "Simulador de crédito",
-   "estimacion": "Vende tu casa",
-   "comparador": "Comparador de créditos",
-   "guia": "Guía del comprador"
-  },
-  "pdf": {
-   "title": "Reporte mensual",
-   "generated": "Generado el {{date}}",
-   "note": "Incluye solo la información a la que tiene acceso quien genera el reporte. No incluye utilidades ni datos de liquidaciones. Las cifras salen de los registros del panel al momento de generarlo."
-  }
- },
  "installApp": {
   "button": "Instalar app"
  },
@@ -1858,7 +1808,12 @@
  },
  "holdsDue": {
   "title": "Apartados por vencer",
-  "hint": "Vencen en 3 días o menos, o ya vencieron. Se cierran desde «Ofertas y apartado» en Propiedades.",
+  "hint": "Vencen en 3 días o menos, o ya vencieron. Los de una propiedad se cierran desde «Ofertas y apartado» en Propiedades; los de un desarrollo, aquí mismo.",
+  "development": "Desarrollo",
+  "release": "Liberar",
+  "confirmRelease": "¿Liberar el apartado? La unidad vuelve a «disponible» en el sitio.",
+  "completed": "Listo: la unidad quedó vendida.",
+  "released": "Listo: la unidad volvió a disponible.",
   "property": "Propiedad"
  },
  "agendaFeed": {
