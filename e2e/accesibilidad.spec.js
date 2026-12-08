@@ -12,6 +12,9 @@ import { PANEL, PUBLICAS } from "./rutas.js";
 const EXCEPCIONES = {};
 
 async function revisar(page, ruta) {
+  // La página entra con un fundido de 0.35 s (.page-transition). Si axe mide a la mitad, el texto y su fondo salen mezclados
+  // con el fondo de la página y el contraste da de menos (p. ej. el párrafo del bloque azul de un desarrollo: 4.1 en vez de 4.6).
+  await page.evaluate(() => Promise.all(document.getAnimations().filter((a) => a.animationName === "page-fade-in").map((a) => a.finished.catch(() => {}))));
   const resultado = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
   const graves = resultado.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
   const permitidas = EXCEPCIONES[ruta] || {};
