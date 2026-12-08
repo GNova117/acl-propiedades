@@ -39,9 +39,11 @@
   margin-top: 0.75rem;
 }
 
+/* 514: la columna del precio medía lo que su fila de botones (estatus, favorito, comparar, compartir…) puesta en una sola
+   línea, y el título quedaba en 3 renglones angostos. Ahora el precio tiene un ancho máximo y sus botones bajan de renglón. */
 .property-detail__header {
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   gap: 1rem;
   align-items: start;
   margin: 1.5rem 0 1rem;
@@ -62,13 +64,15 @@
   flex-direction: column;
   align-items: flex-end;
   gap: 0.5rem;
+  max-width: 320px;
 }
 
 .property-detail__price-block-top {
   display: flex;
   flex-wrap: wrap;
+  justify-content: flex-end;
   align-items: center;
-  gap: 0.6rem;
+  gap: 0.5rem;
 }
 
 .property-detail__price {
@@ -134,6 +138,11 @@
 
   .property-detail__price-block {
     align-items: flex-start;
+    max-width: none;
+  }
+
+  .property-detail__price-block-top {
+    justify-content: flex-start;
   }
 
   .property-detail__was-price {
@@ -181,6 +190,23 @@
 .property-detail__features span {
   font-size: 0.8rem;
   color: var(--color-text-muted);
+}
+
+/* 514: las secciones de la ficha (Descripción, Amenidades, Ubicación…) iban pegadas una a la otra y al botón del PDF. */
+.property-detail__main > section:not(.card) {
+  margin-top: 2.25rem;
+}
+
+.property-detail__main > section:not(.card) > h2 {
+  margin-bottom: 0.9rem;
+}
+
+.property-detail__features + section:not(.card) {
+  margin-top: 1.75rem;
+}
+
+.property-detail .download-ficha {
+  margin-top: 1.25rem;
 }
 
 .property-detail__specs {
@@ -348,12 +374,38 @@
   scroll-snap-align: start;
 }
 
+/* 514: en escritorio, una rejilla que llena el ancho (con 1 o 2 tarjetas se veían sueltas en una tira con scroll). */
+@media (min-width: 981px) {
+  .property-detail__similar-row {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    overflow: visible;
+  }
+
+  .property-detail__similar-row--few {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* 507: con «Agendar visita» y el contacto, la barra lateral puede medir más que la pantalla: se desplaza por dentro para
+   que su parte de abajo no quede fuera de alcance mientras está fija. */
 .property-detail__sidebar {
   position: sticky;
-  top: 90px;
+  top: 104px; /* bajo el encabezado y la barra de precio fija, sin que esta tape el borde de la primera tarjeta */
   display: flex;
   flex-direction: column;
   gap: 1rem;
+  max-height: calc(100vh - 120px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  /* Que la sombra y el anillo de foco de las tarjetas no se corten en el borde del área con scroll. */
+  padding: 4px;
+  margin: -4px;
+}
+
+.property-detail__sidebar > .card {
+  flex-shrink: 0;
 }
 
 .property-detail__sidebar-title {
@@ -367,6 +419,8 @@
 
   .property-detail__sidebar {
     position: static;
+    max-height: none;
+    overflow: visible;
   }
 }
 

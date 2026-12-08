@@ -221,6 +221,13 @@ export function formatDeliveryDate(value, locale = "es-MX") {
 }
 
 // Días enteros desde una fecha hasta `now` (nunca negativo); null si la fecha no es válida.
+// 520: «Publicada hace X días» solo mientras la publicación es reciente. Pasado ese plazo, decirle al comprador que lleva meses
+// sin venderse le da fuerza para negociar contra el vendedor; el panel sigue mostrando los días completos.
+export const PUBLISHED_AGO_MAX_DAYS = 30;
+export function showsPublishedAgo(days) {
+  return days != null && days <= PUBLISHED_AGO_MAX_DAYS;
+}
+
 export function daysSince(value, now = new Date()) {
   if (value == null || value === "") return null;
   const time = new Date(value).getTime();

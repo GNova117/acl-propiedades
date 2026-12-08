@@ -5,9 +5,9 @@ import { describe, expect, it } from "vitest";
 // slug único y estable, el asesor no lo cambia pero la oficina sí, y lo que escriben en la página llega a ese asesor. Estas pruebas
 // vigilan que el SQL no pierda piezas.
 const dir = new URL("./migrations/", import.meta.url);
-const file = readFileSync(new URL("0158_pagina_y_tarjeta_digital_del_asesor.sql", dir), "utf8");
+const file = readFileSync(new URL("0159_pagina_y_tarjeta_digital_del_asesor.sql", dir), "utf8");
 
-describe("migración 0158: página y tarjeta digital del asesor", () => {
+describe("migración 0159: página y tarjeta digital del asesor", () => {
   it("agrega el slug único y se rellena a los asesores que ya existían", () => {
     expect(file).toContain("add column if not exists slug text");
     expect(file).toContain("create unique index if not exists advisors_slug_key on advisors (slug)");

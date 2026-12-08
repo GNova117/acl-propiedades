@@ -12,6 +12,7 @@ const PUBLIC_ROUTES = [
   "/propiedades/prop-1",
   "/propiedades/zona/torreon",
   "/desarrollos/torre-aurora",
+  "/desarrollos/privada-los-encinos",
   "/naves-industriales",
   "/terrenos",
   "/calculadora",

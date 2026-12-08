@@ -1,23 +1,27 @@
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { developmentStats } from "../lib/developments";
+import { developmentStats, isPrivada } from "../lib/developments";
 import { formatMXN, formatArea } from "../lib/format";
 import Logo from "./Logo";
 import "./DevelopmentCard.css";
 
-// Una torre completa como UNA sola tarjeta en el listado, en vez de una
-// tarjeta por departamento. Se distingue de una propiedad normal por la
-// insignia "Desarrollo", la etapa y el "Comercializa ACL" al pie.
+// Una torre (o una privada) completa como UNA sola tarjeta en el listado, en
+// vez de una tarjeta por departamento o por lote. Se distingue de una
+// propiedad normal por la insignia "Desarrollo" (o "Privada"), la etapa y el
+// "Comercializa ACL" al pie. En una privada el tamaño que importa es el del
+// terreno; los m² construidos van en la página de la privada.
 export default function DevelopmentCard({ development }) {
   const { t } = useTranslation();
   const stats = developmentStats(development);
+  const privada = isPrivada(development);
+  const context = privada ? "privada" : undefined;
   const to = `/desarrollos/${development.slug}`;
 
   return (
     <article className="development-card card">
       <Link to={to} className="development-card__image-link">
         {development.hero_image && <img src={development.hero_image} alt={development.name} loading="lazy" decoding="async" />}
-        <span className="development-card__badge">{t("developments.card.badge")}</span>
+        <span className={`development-card__badge ${privada ? "development-card__badge--privada" : ""}`.trim()}>{t("developments.card.badge", { context })}</span>
         <span className="development-card__stage">{t(`developments.stage.${development.stage}`)}</span>
       </Link>
       <div className="development-card__body">
@@ -27,7 +31,7 @@ export default function DevelopmentCard({ development }) {
         </h3>
         {development.tagline && <p className="development-card__tagline">{development.tagline}</p>}
         <p className="development-card__price">
-          {stats.fromPrice != null ? t("developments.card.from", { price: formatMXN(stats.fromPrice) }) : t("developments.card.soldOut")}
+          {stats.fromPrice != null ? t("developments.card.from", { price: formatMXN(stats.fromPrice) }) : t("developments.card.soldOut", { context })}
         </p>
         <ul className="development-card__meta">
           {stats.minBedrooms != null && (
@@ -35,13 +39,21 @@ export default function DevelopmentCard({ development }) {
               {stats.minBedrooms === stats.maxBedrooms
                 ? stats.minBedrooms
                 : t("developments.range", { min: stats.minBedrooms, max: stats.maxBedrooms })}{" "}
-              {t("properties.bedrooms")}
+              {t("properties.bedroomsWord", { count: Number(stats.maxBedrooms) })}
             </li>
           )}
-          {stats.minArea != null && (
+          {privada && stats.minLand != null ? (
             <li>
-              {stats.minArea === stats.maxArea ? formatArea(stats.minArea) : t("developments.range", { min: stats.minArea, max: formatArea(stats.maxArea) })}
+              {t("developments.card.land", {
+                area: stats.minLand === stats.maxLand ? formatArea(stats.minLand) : t("developments.range", { min: stats.minLand, max: formatArea(stats.maxLand) }),
+              })}
             </li>
+          ) : (
+            stats.minArea != null && (
+              <li>
+                {stats.minArea === stats.maxArea ? formatArea(stats.minArea) : t("developments.range", { min: stats.minArea, max: formatArea(stats.maxArea) })}
+              </li>
+            )
           )}
           <li>{t("developments.card.availability", { available: stats.available, total: stats.total })}</li>
         </ul>

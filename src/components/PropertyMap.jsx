@@ -170,7 +170,7 @@ function PropertyPopup({ property }) {
         <strong>{property.title}</strong>
         <span className="map-popup__price">{formatMXN(property.price)}</span>
         <span className="map-popup__area">
-          {[formatArea(property.area_m2), property.bedrooms != null && `${property.bedrooms} ${t("properties.bedrooms")}`, property.bathrooms != null && `${property.bathrooms} ${t("properties.bathrooms")}`].filter(Boolean).join(" · ")}
+          {[formatArea(property.area_m2), property.bedrooms != null && `${property.bedrooms} ${t("properties.bedroomsWord", { count: Number(property.bedrooms) })}`, property.bathrooms != null && `${property.bathrooms} ${t("properties.bathroomsWord", { count: Number(property.bathrooms) })}`].filter(Boolean).join(" · ")}
         </span>
         <Link to={propertyPath(property)} className="btn btn-primary btn-sm">
           {t("properties.viewDetail")}

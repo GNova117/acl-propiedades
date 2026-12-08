@@ -1,4 +1,4 @@
-// Se ejecuta cada hora (pg_cron, ver la migración 0159) y
+// Se ejecuta cada hora (pg_cron, ver la migración 0160) y
 // avisa por push a cada asesor cuando entró una propiedad nueva —o bajó de precio— que le encaja a alguno de sus prospectos
 // abiertos (los criterios de «qué busca» del prospecto). Lo que no tiene asesor va a la oficina. Solo de 8 am a 8 pm hora de México.
 //

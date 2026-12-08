@@ -170,16 +170,29 @@ export const contentMethods = {
       throw err;
     }
     payload.updated_at = new Date().toISOString();
-    let result;
-    if (existing) {
-      result = await supabase.from("developments").update(payload).eq("id", existing.id).select().single();
-    } else {
-      payload.slug = developmentSlug(payload.name);
-      result = await supabase.from("developments").insert(payload).select().single();
-      if (result.error?.code === "23505") {
-        payload.slug = `${payload.slug}-${Math.random().toString(36).slice(2, 6)}`;
-        result = await supabase.from("developments").insert(payload).select().single();
+    const write = (row) =>
+      existing
+        ? supabase.from("developments").update(row).eq("id", existing.id).select().single()
+        : supabase.from("developments").insert(row).select().single();
+    if (!existing) payload.slug = developmentSlug(payload.name);
+    let result = await write(payload);
+    if (!existing && result.error?.code === "23505") {
+      payload.slug = `${payload.slug}-${Math.random().toString(36).slice(2, 6)}`;
+      result = await write(payload);
+    }
+    // Sin la migración 0158 la tabla aún no tiene `kind`, `site_plan`, `maintenance_fee` ni `accepted_credits`. Una torre sin
+    // cuota ni créditos se guarda igual (es lo que ya era); si el desarrollo usa algo nuevo (privada, plano, cuota o
+    // créditos), guardarlo sin esas columnas lo perdería, así que se avisa en vez de guardarlo mal.
+    if (result.error && isMissingColumn(result.error)) {
+      const usesNewColumns = payload.kind === "privada" || payload.site_plan || payload.maintenance_fee != null || payload.accepted_credits?.length > 0;
+      if (usesNewColumns) {
+        await discardUploads(uploaded);
+        throw new Error(
+          "Para guardar privadas, plano de lotificación, cuota de mantenimiento o créditos aceptados falta correr en Supabase el bloque «Privadas residenciales en desarrollos» (migración 0158)."
+        );
       }
+      const { kind: _kind, site_plan: _sitePlan, maintenance_fee: _fee, accepted_credits: _credits, ...withoutNewColumns } = payload;
+      result = await write(withoutNewColumns);
     }
     if (result.error) {
       await discardUploads(uploaded);

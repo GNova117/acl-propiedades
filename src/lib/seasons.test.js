@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getActiveSeason, greetingYear, isSeasonActive, SEASONS } from "./seasons";
+import { getActiveSeason, greetingYear, isSeasonActive, SEASONS, splitGreeting } from "./seasons";
 
 const season = (id) => SEASONS.find((s) => s.id === id);
 
@@ -56,5 +56,18 @@ describe("getActiveSeason con el ajuste del panel (453)", () => {
 
   it("un id que ya no existe cae a la fecha", () => {
     expect(getActiveSeason(new Date(2026, 1, 10), "ya-no-existe")?.id).toBe("san-valentin");
+  });
+});
+
+// 510: en celular el saludo va en un renglón (solo la primera frase).
+describe("splitGreeting", () => {
+  it("separa la primera frase del resto", () => {
+    expect(splitGreeting("¡Feliz Navidad y próspero Año Nuevo! Les desea ACL Propiedades.")).toEqual(["¡Feliz Navidad y próspero Año Nuevo!", "Les desea ACL Propiedades."]);
+    expect(splitGreeting("Feliz Día del Amor y la Amistad. Enamórate de tu próximo hogar.")).toEqual(["Feliz Día del Amor y la Amistad.", "Enamórate de tu próximo hogar."]);
+  });
+
+  it("una sola frase queda entera", () => {
+    expect(splitGreeting("Día de Muertos: honramos a quienes hicieron de su casa un hogar.")).toEqual(["Día de Muertos: honramos a quienes hicieron de su casa un hogar.", ""]);
+    expect(splitGreeting(undefined)).toEqual(["", ""]);
   });
 });

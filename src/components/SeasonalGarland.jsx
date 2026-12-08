@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import SeasonalShape, { ShapeGraphic } from "./SeasonalShape";
-import { getActiveSeason, greetingYear } from "../lib/seasons";
+import { getActiveSeason, greetingYear, splitGreeting } from "../lib/seasons";
 import { useSeasonMode } from "../lib/useSeasonMode";
 import "./SeasonalGarland.css";
 
@@ -133,15 +133,40 @@ function renderItem(season, i) {
   return <Banderin key={i} color={color} motif={motif} motifColor={motifColor} />;
 }
 
+// 510: el saludo se puede cerrar (en celular ocupaba casi 100 px arriba del buscador). Se recuerda por temporada y año en este
+// navegador: la Navidad de este año ya no vuelve a salir, pero la de Halloween o la del año que entra, sí.
+const DISMISSED_KEY = "acl_season_greeting_dismissed";
+
+function readDismissed() {
+  try {
+    return localStorage.getItem(DISMISSED_KEY) || "";
+  } catch {
+    return "";
+  }
+}
+
 export default function SeasonalGarland() {
   const { t } = useTranslation();
   const { mode } = useSeasonMode();
   const season = getActiveSeason(new Date(), mode);
   const count = useItemCount(ITEM_WIDTH[season?.garland] || 50);
+  const [dismissed, setDismissed] = useState(readDismissed);
 
   if (!season) return null;
+  const dismissKey = `${season.id}:${greetingYear()}`;
+  if (dismissed === dismissKey) return null;
+
+  const dismiss = () => {
+    try {
+      localStorage.setItem(DISMISSED_KEY, dismissKey);
+    } catch {
+      /* sin almacenamiento: se oculta solo en esta visita */
+    }
+    setDismissed(dismissKey);
+  };
 
   const items = Array.from({ length: count }, (_, i) => renderItem(season, i));
+  const [lead, rest] = splitGreeting(t(`seasons.${season.id}.greeting`, { year: greetingYear() }));
 
   return (
     <div className={`seasonal-garland seasonal-garland--${season.garland}`} data-season={season.id}>
@@ -150,7 +175,13 @@ export default function SeasonalGarland() {
       </div>
       <p className="seasonal-garland__greeting">
         {season.icon && <SeasonalShape name={season.icon} color={season.iconColor} size={20} className="seasonal-garland__icon" />}
-        <span>{t(`seasons.${season.id}.greeting`, { year: greetingYear() })}</span>
+        <span>
+          {lead}
+          {rest && <span className="seasonal-garland__rest"> {rest}</span>}
+        </span>
+        <button type="button" className="seasonal-garland__close" onClick={dismiss} aria-label={t("seasons.dismiss")} title={t("seasons.dismiss")}>
+          <span aria-hidden="true">×</span>
+        </button>
       </p>
     </div>
   );

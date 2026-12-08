@@ -1,13 +1,14 @@
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import Seo from "../components/Seo";
+import { officeLegalVars } from "../lib/office";
 import "./Privacy.css";
 
 // Términos y condiciones de uso del sitio. Mismo formato que el aviso de privacidad (secciones en i18n). El texto es un borrador que
 // describe lo que hace el sitio: debe revisarlo quien lleve lo legal antes de darlo por definitivo.
 export default function Terms() {
   const { t } = useTranslation();
-  const sections = t("terms.sections", { returnObjects: true });
+  const sections = t("terms.sections", { returnObjects: true, ...officeLegalVars() }); // 516
 
   return (
     <>

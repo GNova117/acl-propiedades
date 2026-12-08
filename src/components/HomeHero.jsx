@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import SearchBar from "./SearchBar";
 import { browserVideoConditions, heroMedia, shouldPlayVideo } from "../lib/heroMedia";
-import { OFFICE } from "../lib/office.js";
+import { OFFICE, officePhoneNoBreak } from "../lib/office.js";
 
 // Foto o video propio de La Laguna (variables VITE_HERO_*, ver lib/heroMedia.js): reemplaza a la foto de stock del fondo.
 // Sin ellas, todo queda como siempre.
@@ -25,7 +25,7 @@ export default function HomeHero() {
         <SearchBar />
         <p className="hero__call">
           {t("hero.callPrompt")}{" "}
-          <a href={`tel:${OFFICE.phoneTel}`}>{OFFICE.phoneDisplay}</a> · <a href={OFFICE.whatsappUrl} target="_blank" rel="noopener noreferrer">WhatsApp</a>
+          <a href={`tel:${OFFICE.phoneTel}`}>{officePhoneNoBreak()}</a> · <a href={OFFICE.whatsappUrl} target="_blank" rel="noopener noreferrer">WhatsApp</a>
         </p>
       </div>
     </section>

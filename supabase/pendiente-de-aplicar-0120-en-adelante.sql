@@ -1,5 +1,5 @@
 -- ─────────────────────────────────────────────
--- SQL PENDIENTE DE APLICAR en Supabase — migraciones 0120 a 0159 (40 archivos), todo junto.
+-- SQL PENDIENTE DE APLICAR en Supabase — migraciones 0120 a 0160 (41 archivos), todo junto.
 -- Pégalo COMPLETO en el SQL Editor y ejecútalo UNA vez. Cada bloque es re-ejecutable y van en orden: lo que ya exista se respeta.
 -- Al final anota las migraciones como aplicadas y devuelve la cuenta. Se genera con `npm run sql:pendiente`; no lo edites a mano.
 -- ─────────────────────────────────────────────
@@ -2737,6 +2737,41 @@ $$;
 alter table site_settings drop constraint if exists site_settings_texts_check;
 alter table site_settings add constraint site_settings_texts_check check (key <> 'texts' or site_texts_valid(value));
 
+
+-- ─────────────────────────────────────────────
+-- Privadas residenciales en desarrollos (2026-12-07)
+-- Un desarrollo ahora puede ser una «torre» (edificio de departamentos, como hasta hoy) o una «privada» (fraccionamiento
+-- residencial con casas y lotes). Cambia solo cómo se presenta: en una privada cada unidad es un lote con manzana, número,
+-- m² de terreno, frente, fondo, orientación, esquina y área verde, y el modelo de casa que lleva (o ninguno: solo terreno).
+-- Esos datos van en el mismo `units` jsonb, así que no hace falta otra tabla ni tocar políticas: el rol de solo lectura y la
+-- lectura pública de desarrollos publicados siguen igual. Las filas que ya existían quedan como «torre».
+-- Una privada puede traer además su plano de lotificación (`site_plan`: la imagen que da la constructora, en el bucket
+-- `property-images` bajo `desarrollos/`); la posición de cada lote sobre esa imagen va en el mismo `units` (plan_x, plan_y,
+-- en % del ancho y alto), así que tampoco hace falta otra tabla.
+-- Cualquier desarrollo (torre o privada) puede traer también su cuota de mantenimiento mensual (`maintenance_fee`, en pesos)
+-- y los créditos que acepta (`accepted_credits`: infonavit, fovissste, bancario, cofinavit). La etapa o sección de cada
+-- lote («Etapa 1», «Etapa 2») va en el mismo `units` (section).
+-- Si este bloque no se ha corrido, el panel sigue guardando torres sin esos datos; una privada, un plano, una cuota o
+-- créditos piden correrlo primero.
+-- (bloque re-ejecutable: puede copiarse y pegarse solo en el SQL Editor)
+-- ─────────────────────────────────────────────
+
+alter table developments add column if not exists kind text not null default 'torre';
+
+alter table developments drop constraint if exists developments_kind_check;
+alter table developments add constraint developments_kind_check check (kind in ('torre', 'privada'));
+
+alter table developments add column if not exists site_plan text;
+
+alter table developments add column if not exists maintenance_fee numeric;
+alter table developments drop constraint if exists developments_maintenance_fee_check;
+alter table developments add constraint developments_maintenance_fee_check check (maintenance_fee is null or maintenance_fee >= 0);
+
+alter table developments add column if not exists accepted_credits text[] not null default '{}';
+alter table developments drop constraint if exists developments_accepted_credits_check;
+alter table developments add constraint developments_accepted_credits_check
+  check (accepted_credits <@ array['infonavit', 'fovissste', 'bancario', 'cofinavit']::text[]);
+
 -- ─────────────────────────────────────────────
 -- Página y tarjeta digital del asesor (2026-12-01)
 -- /asesor/<slug> es la página pública de cada asesor (foto, WhatsApp, guardar contacto, sus propiedades y un formulario).
@@ -2842,7 +2877,7 @@ begin
     end if;
   end if;
 
-  -- Mensajes que llegaron por la página de un asesor (0158): también va ese asesor.
+  -- Mensajes que llegaron por la página de un asesor (0159): también va ese asesor.
   if new.advisor_id is not null then
     cita_phone := null;
     select coalesce(nullif(btrim(a.whatsapp), ''), nullif(btrim(a.phone), '')) into cita_phone
@@ -3078,9 +3113,10 @@ insert into supabase_migrations.schema_migrations (version, name) values
   ('0155', 'datos_del_negocio_editables_validados_en_la_base'),
   ('0156', 'la_operacion_de_venta_se_llama_venta_y_no_compra'),
   ('0157', 'textos_del_sitio_editables_validados_en_la_base'),
-  ('0158', 'pagina_y_tarjeta_digital_del_asesor'),
-  ('0159', 'aviso_push_cuando_una_propiedad_le_encaja_a_un_prospecto')
+  ('0158', 'privadas_residenciales_en_desarrollos'),
+  ('0159', 'pagina_y_tarjeta_digital_del_asesor'),
+  ('0160', 'aviso_push_cuando_una_propiedad_le_encaja_a_un_prospecto')
 on conflict (version) do nothing;
 
--- Comprobación: debe devolver 0159 (la última versión anotada).
+-- Comprobación: debe devolver 0160 (la última versión anotada).
 select max(version) as ultima_migracion_anotada from supabase_migrations.schema_migrations;

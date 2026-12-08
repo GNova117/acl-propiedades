@@ -2,25 +2,33 @@ import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import ImageUploader from "../../components/ImageUploader";
+import SitePlanEditor from "./SitePlanEditor";
 import { db } from "../../lib/dataStore";
 import {
+  DEVELOPMENT_CREDITS,
+  DEVELOPMENT_KINDS,
   DEVELOPMENT_STAGES,
   UNIT_STATUSES,
+  developmentKind,
+  keepPlanPositions,
   parseUnitsCsv,
   unitsToCsv,
   validateDevelopment,
   modelKeyFromName,
+  pendingAmenitySuggestions,
+  appendAmenity,
 } from "../../lib/developments";
-import { formatMXN } from "../../lib/format";
+import { formatArea, formatMXN } from "../../lib/format";
 import "./admin.css";
 import "./AdminDevelopmentForm.css";
 import LoadingState from "../../components/LoadingState";
 import { confirmDialog, notify } from "../../lib/toast";
 import { notifyLoadError } from "../../lib/loadError";
 
-const EMPTY_MODEL = { name: "", area_m2: "", bedrooms: "", bathrooms: "", parking: "", description: "", existingImages: [], imageFiles: [], existingPlan: "", planFile: null };
+const EMPTY_MODEL = { name: "", area_m2: "", levels: "", bedrooms: "", bathrooms: "", parking: "", description: "", existingImages: [], imageFiles: [], existingPlan: "", planFile: null };
 
 const EMPTY = {
+  kind: "torre",
   name: "",
   tagline: "",
   description: "",
@@ -34,6 +42,8 @@ const EMPTY = {
   disclaimer: "",
   published: false,
   amenitiesText: "",
+  maintenance_fee: "",
+  accepted_credits: [],
 };
 
 // Una llave técnica por modelo, única dentro del desarrollo ("modelo-b",
@@ -72,6 +82,10 @@ export default function AdminDevelopmentForm() {
   const [loading, setLoading] = useState(isEdit);
   const [heroPreview, setHeroPreview] = useState("");
   const [logoPreview, setLogoPreview] = useState("");
+  // Plano de lotificación de una privada (imagen) — la posición de cada lote va en `units`.
+  const [existingSitePlan, setExistingSitePlan] = useState("");
+  const [sitePlanFile, setSitePlanFile] = useState(null);
+  const [sitePlanPreview, setSitePlanPreview] = useState("");
 
   useEffect(() => {
     if (!isEdit) return;
@@ -82,6 +96,7 @@ export default function AdminDevelopmentForm() {
       }
       setExisting(development);
       setForm({
+        kind: developmentKind(development),
         name: development.name,
         tagline: development.tagline || "",
         description: development.description || "",
@@ -95,15 +110,19 @@ export default function AdminDevelopmentForm() {
         disclaimer: development.disclaimer || "",
         published: development.published,
         amenitiesText: (development.amenities || []).join("\n"),
+        maintenance_fee: development.maintenance_fee ?? "",
+        accepted_credits: development.accepted_credits || [],
       });
       setExistingHero(development.hero_image || "");
       setExistingLogo(development.developer_logo || "");
       setExistingImages(development.images || []);
+      setExistingSitePlan(development.site_plan || "");
       setModels(
         (development.models || []).map((m) => ({
           ...EMPTY_MODEL,
           ...m,
           area_m2: m.area_m2 ?? "",
+          levels: m.levels ?? "",
           bedrooms: m.bedrooms ?? "",
           bathrooms: m.bathrooms ?? "",
           parking: m.parking ?? "",
@@ -137,9 +156,45 @@ export default function AdminDevelopmentForm() {
     return undefined;
   }, [logoFile, existingLogo]);
 
+  useEffect(() => {
+    if (sitePlanFile) {
+      const url = URL.createObjectURL(sitePlanFile);
+      setSitePlanPreview(url);
+      return () => URL.revokeObjectURL(url);
+    }
+    setSitePlanPreview(existingSitePlan);
+    return undefined;
+  }, [sitePlanFile, existingSitePlan]);
+
   const handleChange = (field) => (e) => {
     const value = e.target.type === "checkbox" ? e.target.checked : e.target.value;
     setForm((prev) => ({ ...prev, [field]: value }));
+  };
+
+  const privada = form.kind === "privada";
+  const context = privada ? "privada" : undefined;
+  const amenitySuggestions = pendingAmenitySuggestions(form.kind, form.amenitiesText);
+
+  const toggleCredit = (credit) => (e) => {
+    const { checked } = e.target;
+    setForm((prev) => {
+      const rest = prev.accepted_credits.filter((c) => c !== credit);
+      return { ...prev, accepted_credits: checked ? [...rest, credit] : rest };
+    });
+  };
+
+  const addAmenity = (amenity) => setForm((prev) => ({ ...prev, amenitiesText: appendAmenity(prev.amenitiesText, amenity) }));
+
+  // Torre y privada llevan columnas distintas en la lista de unidades: al cambiar de tipo con unidades ya cargadas se
+  // avisa y se vacía la lista, en vez de dejar departamentos sin manzana o lotes sin piso.
+  const changeKind = async (e) => {
+    const kind = e.target.value;
+    if (kind === form.kind) return;
+    if (units.length > 0 && !await confirmDialog(t("developments.admin.kindChangeWarning", { count: units.length }))) return;
+    setUnits([]);
+    setCsvErrors([]);
+    setCsvNotice("");
+    setForm((prev) => ({ ...prev, kind }));
   };
 
   const updateModel = (index, patch) => setModels((prev) => prev.map((m, i) => (i === index ? { ...m, ...patch } : m)));
@@ -153,33 +208,45 @@ export default function AdminDevelopmentForm() {
 
   const removeModel = async (index) => {
     const model = models[index];
-    if (units.some((u) => u.model === model.key) && !await confirmDialog(t("developments.admin.model.unitsUsing", { count: units.filter((u) => u.model === model.key).length }))) return;
+    if (units.some((u) => u.model === model.key) && !await confirmDialog(t("developments.admin.model.unitsUsing", { count: units.filter((u) => u.model === model.key).length, context }))) return;
     setModels((prev) => prev.filter((_, i) => i !== index));
     setUnits((prev) => prev.filter((u) => u.model !== model.key));
   };
 
   const applyCsv = async () => {
-    const { units: parsed, errors: parseErrors } = parseUnitsCsv(csvText, models);
+    const { units: parsed, errors: parseErrors } = parseUnitsCsv(csvText, models, form.kind);
     setCsvErrors(parseErrors);
     if (parseErrors.length > 0 || parsed.length === 0) {
       setCsvNotice("");
       return;
     }
-    if (units.length > 0 && !await confirmDialog(t("developments.admin.units.replaceWarning", { count: units.length }))) return;
-    setUnits(parsed);
-    setCsvNotice(t("developments.admin.units.loaded", { count: parsed.length }));
+    if (units.length > 0 && !await confirmDialog(t("developments.admin.units.replaceWarning", { count: units.length, context }))) return;
+    // Los lotes que ya estaban ubicados en el plano conservan su lugar.
+    setUnits(keepPlanPositions(parsed, units));
+    setCsvNotice(t("developments.admin.units.loaded", { count: parsed.length, context }));
   };
+
+  const placeLot = (number, position) =>
+    setUnits((prev) =>
+      prev.map((u) => {
+        if (u.number !== number) return u;
+        const { plan_x: _x, plan_y: _y, ...rest } = u;
+        return position ? { ...rest, ...position } : rest;
+      })
+    );
 
   const setUnitStatus = (number, status) => setUnits((prev) => prev.map((u) => (u.number === number ? { ...u, status } : u)));
 
   const downloadCsv = () => {
-    const blob = new Blob([unitsToCsv(units, models)], { type: "text/csv;charset=utf-8" });
+    const blob = new Blob([unitsToCsv(units, models, form.kind)], { type: "text/csv;charset=utf-8" });
     const link = document.createElement("a");
     link.href = URL.createObjectURL(blob);
-    link.download = `${existing?.slug || "desarrollo"}-departamentos.csv`;
+    link.download = `${existing?.slug || "desarrollo"}-${privada ? "lotes" : "departamentos"}.csv`;
     link.click();
     URL.revokeObjectURL(link.href);
   };
+
+  const hasSections = privada && units.some((unit) => unit.section);
 
   const unitsPerModel = useMemo(() => {
     const counts = new Map();
@@ -200,6 +267,8 @@ export default function AdminDevelopmentForm() {
       existingLogo,
       existingImages,
       imageFiles,
+      sitePlanFile,
+      existingSitePlan,
     };
     const found = validateDevelopment(payload);
     setErrors(found);
@@ -217,7 +286,7 @@ export default function AdminDevelopmentForm() {
 
   if (loading) return <LoadingState />;
 
-  const fieldError = (name) => errors[name] && <span className="form-error">{t(`developments.admin.errors.${errors[name]}`)}</span>;
+  const fieldError = (name) => errors[name] && <span className="form-error">{t(`developments.admin.errors.${errors[name]}`, { context })}</span>;
 
   return (
     <div>
@@ -228,6 +297,17 @@ export default function AdminDevelopmentForm() {
       <form className="card admin-form dev-admin-form" onSubmit={handleSubmit} noValidate>
         <h2>{t("developments.admin.sections.basics")}</h2>
         <div className="dev-admin-grid">
+          <div className="form-field dev-admin-grid__full">
+            <label htmlFor="dev-kind">{t("developments.admin.kind")}</label>
+            <select id="dev-kind" value={form.kind} onChange={changeKind}>
+              {DEVELOPMENT_KINDS.map((kind) => (
+                <option key={kind} value={kind}>
+                  {t(`developments.admin.kindOptions.${kind}`)}
+                </option>
+              ))}
+            </select>
+            <p className="form-hint">{t("developments.admin.kindHint")}</p>
+          </div>
           <div className="form-field dev-admin-grid__wide">
             <label htmlFor="dev-name">{t("developments.admin.fields.name")}</label>
             <input id="dev-name" value={form.name} onChange={handleChange("name")} />
@@ -238,7 +318,7 @@ export default function AdminDevelopmentForm() {
             <input id="dev-tagline" value={form.tagline} onChange={handleChange("tagline")} />
           </div>
           <div className="form-field dev-admin-grid__wide">
-            <label htmlFor="dev-developer">{t("developments.admin.fields.developer")}</label>
+            <label htmlFor="dev-developer">{t("developments.admin.fields.developer", { context })}</label>
             <input id="dev-developer" value={form.developer_name} onChange={handleChange("developer_name")} />
             <p className="form-hint">{t("developments.admin.fields.developerHint")}</p>
             {fieldError("developer_name")}
@@ -262,6 +342,24 @@ export default function AdminDevelopmentForm() {
             <label htmlFor="dev-delivery">{t("developments.admin.fields.deliveryDate")}</label>
             <input id="dev-delivery" value={form.delivery_date} onChange={handleChange("delivery_date")} placeholder="Diciembre 2027" />
           </div>
+          <div className="form-field">
+            <label htmlFor="dev-maintenance">{t("developments.admin.fields.maintenanceFee")}</label>
+            <input id="dev-maintenance" type="number" min="0" step="any" inputMode="decimal" value={form.maintenance_fee} onChange={handleChange("maintenance_fee")} aria-describedby="dev-maintenance-hint" />
+            <p className="form-hint" id="dev-maintenance-hint">{t("developments.admin.fields.maintenanceFeeHint")}</p>
+            {fieldError("maintenance_fee")}
+          </div>
+          <fieldset className="form-field dev-admin-grid__wide dev-admin-credits">
+            <legend>{t("developments.admin.fields.credits")}</legend>
+            <div className="dev-admin-credits__options">
+              {DEVELOPMENT_CREDITS.map((credit) => (
+                <label key={credit} className="dev-admin-credits__option">
+                  <input type="checkbox" checked={form.accepted_credits.includes(credit)} onChange={toggleCredit(credit)} />
+                  {t(`developments.credits.${credit}`)}
+                </label>
+              ))}
+            </div>
+            <p className="form-hint">{t("developments.admin.fields.creditsHint")}</p>
+          </fieldset>
           <div className="form-field dev-admin-grid__wide">
             <label htmlFor="dev-address">{t("developments.admin.fields.address")}</label>
             <input id="dev-address" value={form.address} onChange={handleChange("address")} />
@@ -281,20 +379,31 @@ export default function AdminDevelopmentForm() {
           <div className="form-field dev-admin-grid__full">
             <label htmlFor="dev-amenities">{t("developments.admin.fields.amenities")}</label>
             <textarea id="dev-amenities" rows={5} value={form.amenitiesText} onChange={handleChange("amenitiesText")} />
+            {amenitySuggestions.length > 0 && (
+              <div className="dev-admin-suggestions" role="group" aria-labelledby="dev-amenity-suggestions">
+                <span id="dev-amenity-suggestions" className="form-hint">{t("developments.admin.fields.amenitySuggestions")}</span>
+                {amenitySuggestions.map((amenity) => (
+                  <button key={amenity} type="button" className="dev-admin-suggestion" onClick={() => addAmenity(amenity)}>
+                    <span aria-hidden="true">+ </span>
+                    {amenity}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
         </div>
 
-        <h2>{t("developments.admin.sections.photos")}</h2>
+        <h2>{t("developments.admin.sections.photos", { context })}</h2>
         <div className="form-field">
-          <label>{t("developments.admin.fields.hero")}</label>
+          <label htmlFor="dev-hero">{t("developments.admin.fields.hero")}</label>
           {heroPreview && <img src={heroPreview} alt="" className="dev-admin-preview" />}
-          <input type="file" accept="image/*" onChange={(e) => setHeroFile(e.target.files?.[0] || null)} />
+          <input id="dev-hero" type="file" accept="image/*" onChange={(e) => setHeroFile(e.target.files?.[0] || null)} />
           <p className="form-hint">{t("developments.admin.fields.heroHint")}</p>
         </div>
         <div className="form-field">
-          <label>{t("developments.admin.fields.logo")}</label>
+          <label htmlFor="dev-logo">{t("developments.admin.fields.logo")}</label>
           {logoPreview && <img src={logoPreview} alt="" className="dev-admin-preview dev-admin-preview--logo" />}
-          <input type="file" accept="image/*" onChange={(e) => setLogoFile(e.target.files?.[0] || null)} />
+          <input id="dev-logo" type="file" accept="image/*" onChange={(e) => setLogoFile(e.target.files?.[0] || null)} />
           {existingLogo && !logoFile && (
             <button type="button" className="btn btn-outline btn-sm mt-2" onClick={() => setExistingLogo("")}>
               {t("common.delete")}
@@ -302,7 +411,7 @@ export default function AdminDevelopmentForm() {
           )}
         </div>
         <div className="form-field">
-          <label>{t("developments.admin.fields.gallery")}</label>
+          <label>{t("developments.admin.fields.gallery", { context })}</label>
           <ImageUploader
             existingImages={existingImages}
             files={imageFiles}
@@ -323,28 +432,34 @@ export default function AdminDevelopmentForm() {
               <legend>{model.name || model.key}</legend>
               <div className="dev-admin-grid">
                 <div className="form-field dev-admin-grid__wide">
-                  <label>{t("developments.admin.model.name")}</label>
-                  <input value={model.name} onChange={(e) => updateModel(index, { name: e.target.value })} />
+                  <label htmlFor={`dev-model-${model.key}-name`}>{t("developments.admin.model.name")}</label>
+                  <input id={`dev-model-${model.key}-name`} value={model.name} onChange={(e) => updateModel(index, { name: e.target.value })} />
                 </div>
                 <div className="form-field">
-                  <label>{t("developments.admin.model.area")}</label>
-                  <input type="number" min="0" step="any" value={model.area_m2} onChange={(e) => updateModel(index, { area_m2: e.target.value })} />
+                  <label htmlFor={`dev-model-${model.key}-area`}>{t("developments.admin.model.area", { context })}</label>
+                  <input id={`dev-model-${model.key}-area`} type="number" min="0" step="any" value={model.area_m2} onChange={(e) => updateModel(index, { area_m2: e.target.value })} />
+                </div>
+                {privada && (
+                  <div className="form-field">
+                    <label htmlFor={`dev-model-${model.key}-levels`}>{t("developments.admin.model.levels")}</label>
+                    <input id={`dev-model-${model.key}-levels`} type="number" min="1" max="4" value={model.levels} onChange={(e) => updateModel(index, { levels: e.target.value })} />
+                  </div>
+                )}
+                <div className="form-field">
+                  <label htmlFor={`dev-model-${model.key}-bedrooms`}>{t("developments.admin.model.bedrooms")}</label>
+                  <input id={`dev-model-${model.key}-bedrooms`} type="number" min="0" value={model.bedrooms} onChange={(e) => updateModel(index, { bedrooms: e.target.value })} />
                 </div>
                 <div className="form-field">
-                  <label>{t("developments.admin.model.bedrooms")}</label>
-                  <input type="number" min="0" value={model.bedrooms} onChange={(e) => updateModel(index, { bedrooms: e.target.value })} />
+                  <label htmlFor={`dev-model-${model.key}-bathrooms`}>{t("developments.admin.model.bathrooms")}</label>
+                  <input id={`dev-model-${model.key}-bathrooms`} type="number" min="0" step="0.5" value={model.bathrooms} onChange={(e) => updateModel(index, { bathrooms: e.target.value })} />
                 </div>
                 <div className="form-field">
-                  <label>{t("developments.admin.model.bathrooms")}</label>
-                  <input type="number" min="0" step="0.5" value={model.bathrooms} onChange={(e) => updateModel(index, { bathrooms: e.target.value })} />
-                </div>
-                <div className="form-field">
-                  <label>{t("developments.admin.model.parking")}</label>
-                  <input type="number" min="0" value={model.parking} onChange={(e) => updateModel(index, { parking: e.target.value })} />
+                  <label htmlFor={`dev-model-${model.key}-parking`}>{t("developments.admin.model.parking")}</label>
+                  <input id={`dev-model-${model.key}-parking`} type="number" min="0" value={model.parking} onChange={(e) => updateModel(index, { parking: e.target.value })} />
                 </div>
                 <div className="form-field dev-admin-grid__full">
-                  <label>{t("developments.admin.model.description")}</label>
-                  <input value={model.description} onChange={(e) => updateModel(index, { description: e.target.value })} />
+                  <label htmlFor={`dev-model-${model.key}-description`}>{t("developments.admin.model.description")}</label>
+                  <input id={`dev-model-${model.key}-description`} value={model.description} onChange={(e) => updateModel(index, { description: e.target.value })} />
                 </div>
               </div>
               <div className="form-field">
@@ -361,12 +476,12 @@ export default function AdminDevelopmentForm() {
                 />
               </div>
               <div className="form-field">
-                <label>{t("developments.admin.model.plan")}</label>
+                <label htmlFor={`dev-model-${model.key}-plan`}>{t("developments.admin.model.plan")}</label>
                 {model.existingPlan && !model.planFile && <img src={model.existingPlan} alt="" className="dev-admin-preview" />}
-                <input type="file" accept="image/*" onChange={(e) => updateModel(index, { planFile: e.target.files?.[0] || null })} />
+                <input id={`dev-model-${model.key}-plan`} type="file" accept="image/*" onChange={(e) => updateModel(index, { planFile: e.target.files?.[0] || null })} />
               </div>
               <div className="dev-admin-model__foot">
-                <span className="form-hint">{t("developments.admin.model.unitsUsing", { count: unitsPerModel.get(model.key) || 0 })}</span>
+                <span className="form-hint">{t("developments.admin.model.unitsUsing", { count: unitsPerModel.get(model.key) || 0, context })}</span>
                 <button type="button" className="btn btn-danger btn-sm" onClick={() => removeModel(index)}>
                   {t("developments.admin.model.remove")}
                 </button>
@@ -378,23 +493,28 @@ export default function AdminDevelopmentForm() {
           + {t("developments.admin.model.add")}
         </button>
 
-        <h2>{t("developments.admin.sections.units")}</h2>
-        {errors.units && <span className="form-error">{t(`developments.admin.errors.${errors.units}`)}</span>}
-        <p className="form-hint">{t("developments.admin.units.hint")}</p>
+        <h2>{t("developments.admin.sections.units", { context })}</h2>
+        {errors.units && <span className="form-error">{t(`developments.admin.errors.${errors.units}`, { context })}</span>}
+        <p className="form-hint">{t("developments.admin.units.hint", { context })}</p>
         <div className="form-field">
-          <label htmlFor="dev-csv">{t("developments.admin.units.paste")}</label>
+          <label htmlFor="dev-csv">{t("developments.admin.units.paste", { context })}</label>
           <textarea
             id="dev-csv"
             rows={7}
             className="dev-admin-csv"
             value={csvText}
             onChange={(e) => setCsvText(e.target.value)}
-            placeholder={"numero,piso,modelo,precio,estatus,vista\n101,1,Modelo A,1750000,disponible,Norte"}
+            placeholder={
+              privada
+                ? "manzana,lote,modelo,terreno,precio,estatus,orientacion,esquina\n1,1,Modelo Encino,126,2150000,disponible,Norte,si\n4,3,terreno,180,1150000,disponible,Sur,"
+                : "numero,piso,modelo,precio,estatus,vista\n101,1,Modelo A,1750000,disponible,Norte"
+            }
           />
         </div>
         <div className="dev-admin-csv-actions">
-          <button type="button" className="btn btn-primary btn-sm" onClick={applyCsv} disabled={!csvText.trim() || models.length === 0}>
-            {t("developments.admin.units.apply")}
+          {/* En una privada se pueden cargar lotes sin casa aunque todavía no haya modelos. */}
+          <button type="button" className="btn btn-primary btn-sm" onClick={applyCsv} disabled={!csvText.trim() || (!privada && models.length === 0)}>
+            {t("developments.admin.units.apply", { context })}
           </button>
           {units.length > 0 && (
             <button type="button" className="btn btn-outline btn-sm" onClick={downloadCsv}>
@@ -419,14 +539,26 @@ export default function AdminDevelopmentForm() {
 
         {units.length > 0 && (
           <details className="dev-admin-units" open={units.length <= 12}>
-            <summary>{t("developments.admin.units.table", { count: units.length })}</summary>
+            <summary>{t("developments.admin.units.table", { count: units.length, context })}</summary>
             <div className="dev-admin-units__scroll">
               <table className="dev-admin-table">
                 <thead>
                   <tr>
-                    <th>{t("developments.admin.units.number")}</th>
-                    <th>{t("developments.admin.units.floor")}</th>
-                    <th>{t("developments.admin.units.model")}</th>
+                    {privada ? (
+                      <>
+                        {hasSections && <th>{t("developments.admin.units.section")}</th>}
+                        <th>{t("developments.admin.units.block")}</th>
+                        <th>{t("developments.admin.units.number", { context })}</th>
+                        <th>{t("developments.admin.units.model")}</th>
+                        <th>{t("developments.admin.units.land")}</th>
+                      </>
+                    ) : (
+                      <>
+                        <th>{t("developments.admin.units.number")}</th>
+                        <th>{t("developments.admin.units.floor")}</th>
+                        <th>{t("developments.admin.units.model")}</th>
+                      </>
+                    )}
                     <th>{t("developments.admin.units.price")}</th>
                     <th>{t("developments.admin.units.status")}</th>
                   </tr>
@@ -434,12 +566,28 @@ export default function AdminDevelopmentForm() {
                 <tbody>
                   {units.map((unit) => (
                     <tr key={unit.number}>
-                      <td>{unit.number}</td>
-                      <td>{unit.floor}</td>
-                      <td>{models.find((m) => m.key === unit.model)?.name || unit.model}</td>
+                      {privada ? (
+                        <>
+                          {hasSections && <td>{unit.section || "—"}</td>}
+                          <td>{unit.block || "—"}</td>
+                          <td>{unit.lot}</td>
+                          <td>{unit.model ? models.find((m) => m.key === unit.model)?.name || unit.model : t("developments.unit.landOnly")}</td>
+                          <td>{unit.land_m2 != null ? formatArea(unit.land_m2) : "—"}</td>
+                        </>
+                      ) : (
+                        <>
+                          <td>{unit.number}</td>
+                          <td>{unit.floor}</td>
+                          <td>{models.find((m) => m.key === unit.model)?.name || unit.model}</td>
+                        </>
+                      )}
                       <td>{formatMXN(unit.price)}</td>
                       <td>
-                        <select value={unit.status} onChange={(e) => setUnitStatus(unit.number, e.target.value)} aria-label={`${unit.number}`}>
+                        <select
+                          value={unit.status}
+                          onChange={(e) => setUnitStatus(unit.number, e.target.value)}
+                          aria-label={privada ? `${t("developments.unit.lotTitle", { lot: unit.lot })}${unit.block ? `, ${t("developments.unit.block", { block: unit.block })}` : ""}` : `${unit.number}`}
+                        >
                           {UNIT_STATUSES.map((status) => (
                             <option key={status} value={status}>
                               {t(`developments.legend.${status}`)}
@@ -453,6 +601,35 @@ export default function AdminDevelopmentForm() {
               </table>
             </div>
           </details>
+        )}
+
+        {privada && (
+          <>
+            <h2>{t("developments.admin.sections.sitePlan")}</h2>
+            <p className="form-hint">{t("developments.admin.plan.hint")}</p>
+            <div className="form-field">
+              <label htmlFor="dev-site-plan">{t("developments.admin.plan.image")}</label>
+              <input id="dev-site-plan" type="file" accept="image/*" onChange={(e) => setSitePlanFile(e.target.files?.[0] || null)} />
+              {sitePlanPreview && (
+                <button
+                  type="button"
+                  className="btn btn-outline btn-sm mt-2 dev-admin-plan-remove"
+                  onClick={() => {
+                    setSitePlanFile(null);
+                    setExistingSitePlan("");
+                  }}
+                >
+                  {t("developments.admin.plan.removeImage")}
+                </button>
+              )}
+            </div>
+            {sitePlanPreview &&
+              (units.length > 0 ? (
+                <SitePlanEditor image={sitePlanPreview} units={units} onPlace={placeLot} />
+              ) : (
+                <p className="form-hint">{t("developments.admin.plan.needUnits")}</p>
+              ))}
+          </>
         )}
 
         <h2>{t("developments.admin.sections.publish")}</h2>

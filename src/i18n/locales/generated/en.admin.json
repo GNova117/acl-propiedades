@@ -2534,7 +2534,7 @@
   "email": "Office email",
   "addressShort": "Short address (site footer)",
   "addressShortHint": "Street, unit and plaza, without the city: the city goes separately.",
-  "streetAddress": "Full address (Contact and Google)",
+  "streetAddress": "Office address (whole site, privacy notice and Google)",
   "streetAddressHint": "With number and neighborhood; the postal code and {{city}} are added automatically.",
   "postalCode": "Postal code",
   "facebook": "Facebook page",

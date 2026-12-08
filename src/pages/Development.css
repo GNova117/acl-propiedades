@@ -96,6 +96,55 @@
   color: var(--color-text-muted);
 }
 
+.dev-terms {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 2rem;
+  align-items: baseline;
+  padding-top: 0.75rem;
+}
+
+.dev-terms__item {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.6rem;
+  align-items: baseline;
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.dev-terms__label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.dev-terms__credits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dev-terms__credits li {
+  padding: 0.15rem 0.6rem;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-surface);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.dev-terms__link {
+  font-size: 0.85rem;
+  color: var(--color-primary);
+  text-decoration: underline;
+}
+
 .dev-intro {
   max-width: 760px;
   padding-top: 1.75rem;
@@ -255,6 +304,20 @@
   position: absolute;
   top: 0.65rem;
   left: 0.65rem;
+}
+
+/* Privada: «Esquina» o «Frente a área verde» sobre la foto, del lado opuesto al estatus. */
+.dev-unit__tag {
+  position: absolute;
+  top: 0.65rem;
+  right: 0.65rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: #fff;
+  background: var(--color-primary-dark);
 }
 
 .dev-unit__body {

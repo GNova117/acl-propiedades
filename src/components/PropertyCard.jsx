@@ -106,9 +106,9 @@ export default function PropertyCard({ property, nextVisitSlot, soldInDays }) {
         )}
         <ul className="property-card__meta">
           <li><FactIcon name="area" />{formatArea(property.area_m2)}</li>
-          {property.bedrooms != null && <li><FactIcon name="bed" />{property.bedrooms} {t("properties.bedrooms")}</li>}
-          {property.bathrooms != null && <li><FactIcon name="bath" />{property.bathrooms} {t("properties.bathrooms")}</li>}
-          {property.parking != null && property.type !== "nave_industrial" && <li><FactIcon name="car" />{property.parking} {t("properties.parking")}</li>}
+          {property.bedrooms != null && <li><FactIcon name="bed" />{property.bedrooms} {t("properties.bedroomsWord", { count: Number(property.bedrooms) })}</li>}
+          {property.bathrooms != null && <li><FactIcon name="bath" />{property.bathrooms} {t("properties.bathroomsWord", { count: Number(property.bathrooms) })}</li>}
+          {property.parking != null && property.type !== "nave_industrial" && <li><FactIcon name="car" />{property.parking} {t("properties.parkingWord", { count: Number(property.parking) })}</li>}
         </ul>
         <div className="property-card__footer">
           {advisor ? (

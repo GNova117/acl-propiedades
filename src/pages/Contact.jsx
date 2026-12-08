@@ -8,7 +8,7 @@ import Seo from "../components/Seo";
 import ContactForm from "../components/ContactForm";
 import WhatsAppIcon from "../components/icons/WhatsAppIcon";
 import "./Contact.css";
-import { OFFICE, getOfficeVersion, subscribeOffice } from "../lib/office";
+import { OFFICE, getOfficeVersion, officeFullAddress, subscribeOffice } from "../lib/office";
 
 // Los datos de la oficina salen de lib/office.js (única fuente).
 
@@ -89,8 +89,8 @@ export default function Contact() {
               )}
             </div>
             <p className="contact-page__address">
-              <a href={mapsUrl(`${OFFICE.streetAddress}, ${OFFICE.postalCode} ${OFFICE.city}, ${OFFICE.regionShort}`)} target="_blank" rel="noopener noreferrer">
-                {OFFICE.streetAddress}, {OFFICE.postalCode} {OFFICE.city}, {OFFICE.regionShort}
+              <a href={mapsUrl(officeFullAddress())} target="_blank" rel="noopener noreferrer">
+                {officeFullAddress()}
               </a>
             </p>
           </div>

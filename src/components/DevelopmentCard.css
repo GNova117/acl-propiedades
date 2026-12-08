@@ -43,6 +43,12 @@
   color: var(--color-on-primary);
 }
 
+/* Privada: verde, para distinguirla de una torre de un vistazo (blanco sobre este verde pasa AA en claro y en oscuro). */
+.development-card__badge--privada {
+  background: #1f6b4a;
+  color: #fff;
+}
+
 .development-card__stage {
   right: 0.75rem;
   background: var(--color-surface);
