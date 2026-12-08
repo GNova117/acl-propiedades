@@ -375,18 +375,18 @@ export default function Properties({
     }),
     [fixedType, sectionTypes, zoneFilter, showOperation, rentOnly]
   );
-  // Cada tecla en precio, superficie o zona cambia los filtros; a la base solo se le pregunta cuando la persona hace una pausa.
-  // Se retrasan los filtros, no la consulta: cuando llegan los tipos de propiedad la consulta se rehace al instante.
+  // Cada tecla en precio, superficie o zona cambia `filters`; a la base solo se le pregunta cuando la persona hace una pausa. Lo
+  // que llega solo (los tipos de la sección) no espera esa pausa: antes la consulta buena salía 300 ms tarde y mientras tanto se
+  // veía «no hay propiedades», que luego brincaba al llegar la lista (CLS > 0.1 en /propiedades).
   const debouncedFilters = useDebouncedValue(filters, 300);
   const fetchFilters = useMemo(() => buildQuery(debouncedFilters), [buildQuery, debouncedFilters]);
-  // 533: mientras no llegan los tipos, `types` va vacío y la base contesta «ninguna»: el listado mostraba «0 resultados · Aún no
-  // hay propiedades aquí» y luego las tarjetas lo empujaban. Hasta tenerlos no se pregunta (se quedan las siluetas de carga).
-  const waitingForTypes = Array.isArray(fetchFilters.types) && !typesLoaded;
+  // Sin los tipos de la sección no hay consulta válida: con `types: []` las dos bases devuelven 0 y se mostraba el vacío.
+  const typesReady = Boolean(fixedType) || typesLoaded;
 
   // Mapa, vista dividida y filtro por ciudad piden el conjunto completo (cada
   // propiedad es un pin; la ciudad se resuelve en el cliente, ver `cityFilter`).
   useEffect(() => {
-    if (!needsFullSet || waitingForTypes) return undefined;
+    if (!needsFullSet || !typesReady) return undefined;
     let active = true;
     setLoading(true);
     setLoadFailed(false);
@@ -402,12 +402,12 @@ export default function Properties({
     return () => {
       active = false;
     };
-  }, [needsFullSet, waitingForTypes, fetchFilters, cityFilter, reloadKey]);
+  }, [needsFullSet, typesReady, fetchFilters, cityFilter, reloadKey]);
 
   // La lista normal pide su página directo al servidor. Mientras llega la nueva
   // se siguen mostrando los resultados anteriores (atenuados): no brinca la página.
   useEffect(() => {
-    if (needsFullSet || waitingForTypes) return undefined;
+    if (needsFullSet || !typesReady) return undefined;
     let active = true;
     setLoading(true);
     setLoadFailed(false);
@@ -424,7 +424,7 @@ export default function Properties({
     return () => {
       active = false;
     };
-  }, [needsFullSet, waitingForTypes, fetchFilters, page, reloadKey]);
+  }, [needsFullSet, typesReady, fetchFilters, page, reloadKey]);
 
   const pins = needsFullSet ? allMatches || EMPTY_LIST : pageData.data;
   const total = needsFullSet ? pins.length : pageData.total;

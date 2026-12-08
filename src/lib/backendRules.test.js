@@ -10,6 +10,7 @@ import {
   propertyStatusAfterHoldChange,
   siteUpdateFields,
   testimonialFields,
+  unitStatusAfterHold,
   zoneFields,
   zonePriceFields,
 } from "./backendRules";
@@ -57,6 +58,16 @@ describe("apartados", () => {
     expect(propertyStatusAfterHoldChange("cancelado", "apartada")).toBe("disponible");
     expect(propertyStatusAfterHoldChange("cancelado", "vendida")).toBeNull();
     expect(propertyStatusAfterHoldChange("concretado", "apartada")).toBeNull();
+  });
+  it("la unidad de un desarrollo sigue a su apartado (igual que el trigger de 0159)", () => {
+    expect(unitStatusAfterHold("vigente", "disponible")).toBe("apartada");
+    expect(unitStatusAfterHold("vigente", "apartada")).toBeNull();
+    expect(unitStatusAfterHold("concretado", "apartada")).toBe("vendida");
+    expect(unitStatusAfterHold("concretado", "disponible")).toBe("vendida");
+    expect(unitStatusAfterHold("concretado", "vendida")).toBeNull();
+    expect(unitStatusAfterHold("cancelado", "apartada")).toBe("disponible");
+    expect(unitStatusAfterHold("cancelado", "vendida")).toBeNull();
+    expect(unitStatusAfterHold("raro", "disponible")).toBeNull();
   });
 });
 

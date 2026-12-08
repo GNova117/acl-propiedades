@@ -1055,6 +1055,25 @@
       "default": "ACL Propiedades sells these units and is not the developer of the project. Images and plans are illustrative. Prices, sizes and availability may change without notice and are not a binding offer until the corresponding contract is signed."
     },
     "map": "Open in Google Maps",
+    "plans": {
+      "title": "Payment plans",
+      "intro": "Part is paid as a down payment, part in monthly installments during construction and the rest on delivery, with a mortgage or your own funds.",
+      "down": "Down payment",
+      "single": "Single payment",
+      "monthly_one": "{{count}} monthly installment",
+      "monthly_other": "{{count}} monthly installments",
+      "delivery": "On delivery",
+      "each": "{{amount}} each",
+      "discount": "{{pct}} off",
+      "example": "Example amounts with the starting price of {{price}}.",
+      "exampleDiscount": "Example amounts with the starting price of {{price}}; with the discount you pay {{total}}.",
+      "totalWithDiscount": "With the discount you pay {{total}}.",
+      "reservation": "Reserve it with {{amount}}; it counts toward your down payment.",
+      "reservationDays_one": "Reserve it with {{amount}}; it counts toward your down payment and we hold it for {{count}} day.",
+      "reservationDays_other": "Reserve it with {{amount}}; it counts toward your down payment and we hold it for {{count}} days.",
+      "reservationAppliedSingle": "You reserve it with {{amount}}, which counts toward the payment: {{rest}} remains.",
+      "reservationApplied": "You reserve it with {{amount}}, which counts toward the down payment: {{rest}} of the down payment remains."
+    },
     "admin": {
       "navTitle": "Developments and towers",
       "title": "Developments and towers",
@@ -1086,7 +1105,8 @@
         "units": "Apartments",
         "units_privada": "Houses and lots",
         "sitePlan": "Site plan",
-        "publish": "Publishing"
+        "publish": "Publishing",
+        "payment": "Payment plans and reservation"
       },
       "fields": {
         "name": "Development name",
@@ -1165,7 +1185,14 @@
         "modelDuplicate": "Two models have the same name.",
         "unitModelMissing": "Some apartments use a model that no longer exists. Load the list again.",
         "unitModelMissing_privada": "Some lots use a model that no longer exists. Load the list again.",
-        "maintenanceInvalid": "Enter the fee in pesos (a number from 0 up) or leave it empty."
+        "maintenanceInvalid": "Enter the fee in pesos (a number from 0 up) or leave it empty.",
+        "planTooMany": "At most 5 payment plans.",
+        "planName": "Each payment plan needs a name (up to 60 characters).",
+        "planPercent": "Percentages go from 0 to 100, and the down payment plus installments can't exceed 100%.",
+        "planMonths": "If there are installments, enter how many (1 to 120) and what percentage is paid in them.",
+        "planDiscount": "The discount goes from 0 to 30%.",
+        "reservationAmount": "Enter the reservation in pesos (a number from 0 up) or leave it empty.",
+        "reservationDays": "Reservation days go from 1 to 90."
       },
       "plan": {
         "hint": "Upload the site plan image the developer gave you (JPG or PNG) and place each lot: choose the lot and click its spot on the plan; the next unplaced lot is chosen for you. To move one, click its dot and then the right spot. With the keyboard: “Put in the center” and the arrow keys (Shift + arrow takes bigger steps); Delete removes it from the plan. On the site, the community is shown on the plan as soon as at least one lot is placed.",
@@ -1179,6 +1206,46 @@
         "count": "{{placed}} of {{total}} lots placed",
         "selected": "selected",
         "imageAlt": "Site plan: click where the selected lot goes"
+      },
+      "payment": {
+        "hint": "How buyers can pay during presale. Shown on the development page and on each unit's sheet, with amounts calculated from its price.",
+        "reservationAmount": "Reservation amount",
+        "reservationAmountHint": "In pesos; it counts toward the down payment. Optional.",
+        "reservationDays": "Days a reservation lasts",
+        "reservationDaysHint": "Used to set each reservation's deadline (7 if left empty).",
+        "plan": "Plan {{n}}",
+        "name": "Plan name",
+        "down_pct": "Down payment %",
+        "months": "Installments",
+        "monthly_pct": "% in installments",
+        "discount_pct": "Discount %",
+        "delivery": "On delivery: {{pct}}",
+        "remove": "Remove plan",
+        "add": "Add payment plan",
+        "templates": "Templates:",
+        "max": "Up to {{count}} payment plans."
+      },
+      "holds": {
+        "column": "Hold",
+        "add": "Hold",
+        "until": "Until {{date}}",
+        "statusLocked": "It has an active hold: the status changes when the hold is completed or released.",
+        "dialogTitle": "Hold · {{unit}}",
+        "subtitle": "{{name}} · {{price}} · {{status}}",
+        "hint": "Once held, the unit shows as “reserved” on the site. Completing the hold marks it “sold”; releasing it makes it “available” again. The buyer's details are never published.",
+        "release": "Release",
+        "confirmRelease": "Release the hold? The unit goes back to “available” on the site.",
+        "sold": "This unit is already sold.",
+        "history": "Previous holds",
+        "count_one": "{{count}} active hold",
+        "count_other": "{{count}} active holds",
+        "overdueCount_one": "{{count}} overdue",
+        "overdueCount_other": "{{count}} overdue",
+        "errors": {
+          "exists": "That unit already has an active hold.",
+          "unit": "That unit is no longer in the development. Save your changes and try again.",
+          "sold": "That unit is already sold."
+        }
       },
       "saveError": "The development could not be saved."
     },
@@ -5208,7 +5275,12 @@
   },
   "holdsDue": {
     "title": "Holds about to expire",
-    "hint": "They expire in 3 days or less, or already did. Close them from “Offers & hold” in Properties.",
+    "hint": "They expire in 3 days or less, or already did. Close property holds from “Offers & hold” in Properties; development holds, right here.",
+    "development": "Development",
+    "release": "Release",
+    "confirmRelease": "Release the hold? The unit goes back to “available” on the site.",
+    "completed": "Done: the unit is now sold.",
+    "released": "Done: the unit is available again.",
     "property": "Property"
   },
   "agendaFeed": {
@@ -5855,6 +5927,7 @@
       "agenda_citas": "Appointments",
       "property_visits": "Visits",
       "property_holds": "Holds",
+      "development_holds": "Development holds",
       "clients": "Clients",
       "retenidos": "Clients kept"
     }

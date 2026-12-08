@@ -5,6 +5,7 @@ import { useAuth } from "../../context/useAuth.js";
 import { db } from "../../lib/dataStore";
 import { developmentStats, isPrivada } from "../../lib/developments";
 import { formatMXN } from "../../lib/format";
+import { holdState } from "../../lib/offers";
 import "./admin.css";
 import LoadingState from "../../components/LoadingState";
 import { confirmDialog, notify } from "../../lib/toast";
@@ -14,6 +15,8 @@ export default function AdminDevelopments() {
   const { readOnly } = useAuth();
   const { t } = useTranslation();
   const [developments, setDevelopments] = useState([]);
+  // Apartados vigentes de unidades, para contar cuántos tiene cada desarrollo y cuántos ya vencieron.
+  const [holds, setHolds] = useState([]);
   const [loading, setLoading] = useState(true);
   const [deletingId, setDeletingId] = useState(null);
 
@@ -22,6 +25,7 @@ export default function AdminDevelopments() {
     db.getDevelopments()
       .then(setDevelopments)
       .catch(notifyLoadError).finally(() => setLoading(false));
+    db.getDevelopmentHolds().then(setHolds).catch(() => setHolds([]));
   };
 
   useEffect(load, []);
@@ -62,6 +66,8 @@ export default function AdminDevelopments() {
           {developments.map((development) => {
             const stats = developmentStats(development);
             const kind = isPrivada(development) ? "privada" : "torre";
+            const mine = holds.filter((h) => h.development_id === development.id);
+            const overdue = mine.filter((h) => holdState(h).state === "vencido").length;
             return (
               <div key={development.id} className="card admin-zone-card">
                 {development.hero_image && <img src={development.hero_image} alt="" className="admin-zone-card__thumb" />}
@@ -77,6 +83,12 @@ export default function AdminDevelopments() {
                   <br />
                   {t("developments.admin.unitsSummary", { available: stats.available, reserved: stats.reserved, sold: stats.sold })}
                 </p>
+                {mine.length > 0 && (
+                  <p className="admin-dev-holds">
+                    <span className="badge badge-reserved">{t("developments.admin.holds.count", { count: mine.length })}</span>
+                    {overdue > 0 && <span className="badge badge-sold">{t("developments.admin.holds.overdueCount", { count: overdue })}</span>}
+                  </p>
+                )}
                 <div className="admin-zone-card__row">
                   <Link to={`/admin/desarrollos/${development.id}`} className="btn btn-outline btn-sm">
                     {readOnly ? t("readOnly.view") : t("common.edit")}

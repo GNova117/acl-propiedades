@@ -1026,6 +1026,25 @@
    "default": "ACL Propiedades sells these units and is not the developer of the project. Images and plans are illustrative. Prices, sizes and availability may change without notice and are not a binding offer until the corresponding contract is signed."
   },
   "map": "Open in Google Maps",
+  "plans": {
+   "title": "Payment plans",
+   "intro": "Part is paid as a down payment, part in monthly installments during construction and the rest on delivery, with a mortgage or your own funds.",
+   "down": "Down payment",
+   "single": "Single payment",
+   "monthly_one": "{{count}} monthly installment",
+   "monthly_other": "{{count}} monthly installments",
+   "delivery": "On delivery",
+   "each": "{{amount}} each",
+   "discount": "{{pct}} off",
+   "example": "Example amounts with the starting price of {{price}}.",
+   "exampleDiscount": "Example amounts with the starting price of {{price}}; with the discount you pay {{total}}.",
+   "totalWithDiscount": "With the discount you pay {{total}}.",
+   "reservation": "Reserve it with {{amount}}; it counts toward your down payment.",
+   "reservationDays_one": "Reserve it with {{amount}}; it counts toward your down payment and we hold it for {{count}} day.",
+   "reservationDays_other": "Reserve it with {{amount}}; it counts toward your down payment and we hold it for {{count}} days.",
+   "reservationAppliedSingle": "You reserve it with {{amount}}, which counts toward the payment: {{rest}} remains.",
+   "reservationApplied": "You reserve it with {{amount}}, which counts toward the down payment: {{rest}} of the down payment remains."
+  },
   "admin": {
    "navTitle": "Developments and towers",
    "title": "Developments and towers",
@@ -1057,7 +1076,8 @@
     "units": "Apartments",
     "units_privada": "Houses and lots",
     "sitePlan": "Site plan",
-    "publish": "Publishing"
+    "publish": "Publishing",
+    "payment": "Payment plans and reservation"
    },
    "fields": {
     "name": "Development name",
@@ -1136,7 +1156,14 @@
     "modelDuplicate": "Two models have the same name.",
     "unitModelMissing": "Some apartments use a model that no longer exists. Load the list again.",
     "unitModelMissing_privada": "Some lots use a model that no longer exists. Load the list again.",
-    "maintenanceInvalid": "Enter the fee in pesos (a number from 0 up) or leave it empty."
+    "maintenanceInvalid": "Enter the fee in pesos (a number from 0 up) or leave it empty.",
+    "planTooMany": "At most 5 payment plans.",
+    "planName": "Each payment plan needs a name (up to 60 characters).",
+    "planPercent": "Percentages go from 0 to 100, and the down payment plus installments can't exceed 100%.",
+    "planMonths": "If there are installments, enter how many (1 to 120) and what percentage is paid in them.",
+    "planDiscount": "The discount goes from 0 to 30%.",
+    "reservationAmount": "Enter the reservation in pesos (a number from 0 up) or leave it empty.",
+    "reservationDays": "Reservation days go from 1 to 90."
    },
    "plan": {
     "hint": "Upload the site plan image the developer gave you (JPG or PNG) and place each lot: choose the lot and click its spot on the plan; the next unplaced lot is chosen for you. To move one, click its dot and then the right spot. With the keyboard: “Put in the center” and the arrow keys (Shift + arrow takes bigger steps); Delete removes it from the plan. On the site, the community is shown on the plan as soon as at least one lot is placed.",
@@ -1150,6 +1177,46 @@
     "count": "{{placed}} of {{total}} lots placed",
     "selected": "selected",
     "imageAlt": "Site plan: click where the selected lot goes"
+   },
+   "payment": {
+    "hint": "How buyers can pay during presale. Shown on the development page and on each unit's sheet, with amounts calculated from its price.",
+    "reservationAmount": "Reservation amount",
+    "reservationAmountHint": "In pesos; it counts toward the down payment. Optional.",
+    "reservationDays": "Days a reservation lasts",
+    "reservationDaysHint": "Used to set each reservation's deadline (7 if left empty).",
+    "plan": "Plan {{n}}",
+    "name": "Plan name",
+    "down_pct": "Down payment %",
+    "months": "Installments",
+    "monthly_pct": "% in installments",
+    "discount_pct": "Discount %",
+    "delivery": "On delivery: {{pct}}",
+    "remove": "Remove plan",
+    "add": "Add payment plan",
+    "templates": "Templates:",
+    "max": "Up to {{count}} payment plans."
+   },
+   "holds": {
+    "column": "Hold",
+    "add": "Hold",
+    "until": "Until {{date}}",
+    "statusLocked": "It has an active hold: the status changes when the hold is completed or released.",
+    "dialogTitle": "Hold · {{unit}}",
+    "subtitle": "{{name}} · {{price}} · {{status}}",
+    "hint": "Once held, the unit shows as “reserved” on the site. Completing the hold marks it “sold”; releasing it makes it “available” again. The buyer's details are never published.",
+    "release": "Release",
+    "confirmRelease": "Release the hold? The unit goes back to “available” on the site.",
+    "sold": "This unit is already sold.",
+    "history": "Previous holds",
+    "count_one": "{{count}} active hold",
+    "count_other": "{{count}} active holds",
+    "overdueCount_one": "{{count}} overdue",
+    "overdueCount_other": "{{count}} overdue",
+    "errors": {
+     "exists": "That unit already has an active hold.",
+     "unit": "That unit is no longer in the development. Save your changes and try again.",
+     "sold": "That unit is already sold."
+    }
    },
    "saveError": "The development could not be saved."
   },
@@ -2271,6 +2338,56 @@
   "disclaimer": "These are informational estimates. The total cost adds what you pay upfront (with closing costs of {{closing}} %), your SSV savings and all monthly payments. The recommended income assumes the payment does not exceed 35 % (bank) or 30 % (Infonavit) of your income. The real terms are confirmed by the bank and Infonavit.",
   "leadTitle": "Want us to help you choose?",
   "leadSubtitle": "Leave your name and phone and an advisor will contact you to review your options, at no cost and with no commitment."
+ },
+ "monthly": {
+  "title": "Monthly report",
+  "subtitle": "What happened in the month and how it compares with the previous one: sales, visits, prospects, estimates, signatures and messages.",
+  "month": "Month",
+  "download": "Download PDF",
+  "loadError": "Could not load the report",
+  "pdfError": "Could not generate the PDF",
+  "kpiTitle": "Month indicators",
+  "colConcept": "Item",
+  "colThis": "This month",
+  "colPrev": "Previous month",
+  "colChange": "Change",
+  "scopeNote": "It only includes what your role can see. It does not include profits (they belong to the partners, in Settlements).",
+  "salesTitle": "Sales of the month",
+  "prospectsBySource": "New prospects by source",
+  "visitsByInterest": "Visits by interest",
+  "messagesByChannel": "Messages by channel",
+  "estimatesByZone": "Estimates by zone",
+  "metrics": {
+   "salesCount": "Properties sold",
+   "salesValue": "Value sold",
+   "propertiesAdded": "New properties",
+   "visits": "Visits made",
+   "visitsInterested": "Visits with interest",
+   "visitsOffers": "Offers during visits",
+   "prospectsCreated": "New prospects",
+   "prospectsClosed": "Prospects closed",
+   "prospectsLost": "Prospects lost",
+   "estimates": "Value estimates",
+   "signaturesSent": "Contracts sent to sign",
+   "signaturesSigned": "Contracts signed",
+   "messages": "Messages received",
+   "clientsAdded": "New clients"
+  },
+  "channels": {
+   "alerta": "Property alerts",
+   "formulario": "Contact form",
+   "solicitud": "Asked to be contacted",
+   "whatsapp": "WhatsApp",
+   "simulador": "Credit simulator",
+   "estimacion": "Sell your home",
+   "comparador": "Credit comparison",
+   "guia": "Buyer's guide"
+  },
+  "pdf": {
+   "title": "Monthly report",
+   "generated": "Generated on {{date}}",
+   "note": "It only includes the information the person generating the report has access to. It does not include profits or settlement data. The figures come from the panel's records at the time it is generated."
+  }
  },
  "alerts": {
   "whatsapp": "WhatsApp",
@@ -3750,6 +3867,7 @@
    "agenda_citas": "Appointments",
    "property_visits": "Visits",
    "property_holds": "Holds",
+   "development_holds": "Development holds",
    "clients": "Clients",
    "retenidos": "Clients kept"
   }
