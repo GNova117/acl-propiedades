@@ -634,12 +634,13 @@ export default function Properties({
                     </option>
                   ))}
                 </select>
+                {/* 524: en celular dicen solo «Lista» y «Mapa». Sin aria-label: el nombre accesible debe contener el texto visible
+                    (axe, label-content-name-mismatch: «Lista» no está en «Ver listado»). */}
                 <div className="properties-page__view-toggle">
                   <button
                     type="button"
                     className={effectiveView === "list" ? "active" : ""}
                     aria-pressed={effectiveView === "list"}
-                    aria-label={phone ? t("properties.listView") : undefined}
                     onClick={() => setView("list")}
                   >
                     {t(phone ? "properties.listViewShort" : "properties.listView")}
@@ -648,7 +649,6 @@ export default function Properties({
                     type="button"
                     className={effectiveView === "map" ? "active" : ""}
                     aria-pressed={effectiveView === "map"}
-                    aria-label={phone ? t("properties.mapView") : undefined}
                     onClick={() => setView("map")}
                   >
                     {t(phone ? "properties.mapViewShort" : "properties.mapView")}

@@ -140,8 +140,8 @@ test.describe("Búsqueda y listado de propiedades", () => {
     expect(caja.width).toBeGreaterThan(200);
     expect(caja.height).toBeGreaterThan(200);
     await expect(page.locator(".leaflet-marker-icon").first()).toBeVisible();
-    // En celular el botón dice «Lista» (524); su nombre accesible sigue siendo «Ver listado».
-    await press(page.locator(".properties-page__view-toggle").getByRole("button", { name: "Ver listado" }));
+    // En celular el botón dice solo «Lista» (524).
+    await press(page.locator(".properties-page__view-toggle").getByRole("button", { name: /^(Ver listado|Lista)$/ }));
     await expect(page.locator(".property-card").first()).toBeVisible();
   });
 });

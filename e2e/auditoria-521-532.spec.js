@@ -52,8 +52,9 @@ test.describe("Auditoría 521–532", () => {
     await expect(page.locator(".property-card").first()).toBeVisible();
     await expect(page.locator(".property-filters__header h3")).toBeHidden();
     await expect(page.getByRole("button", { name: "Limpiar filtros" })).toBeHidden();
-    await expect(page.locator(".properties-page__view-toggle button").nth(1)).toHaveText("Mapa");
-    await expect(page.getByRole("button", { name: "Ver en mapa" })).toBeVisible();
+    // «Lista» y «Mapa»: el nombre accesible es el mismo texto visible (sin aria-label que no lo contenga).
+    await expect(page.locator(".properties-page__view-toggle").getByRole("button", { name: "Lista", exact: true })).toBeVisible();
+    await expect(page.locator(".properties-page__view-toggle").getByRole("button", { name: "Mapa", exact: true })).toBeVisible();
     await expect(page.locator("#properties-search")).toHaveAttribute("placeholder", "Colonia, calle o palabra clave");
     // El orden y Lista/Mapa en el mismo renglón que el conteo.
     const [conteo, orden] = await Promise.all([page.locator(".properties-page__toolbar > span").boundingBox(), page.locator(".properties-page__toolbar select").boundingBox()]);

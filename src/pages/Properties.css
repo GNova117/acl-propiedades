@@ -119,6 +119,18 @@
   }
 }
 
+/* 375–389 px (iPhone SE/mini): un poco menos de aire para que «Más recientes» no se corte. */
+@media (min-width: 375px) and (max-width: 389px) {
+  .properties-page__toolbar,
+  .properties-page__toolbar-actions {
+    gap: 0.375rem;
+  }
+
+  .properties-page__view-toggle button {
+    padding-inline: 0.6rem;
+  }
+}
+
 /* En 320–374 px no cabe todo: el orden y Lista/Mapa bajan a su propio renglón, completo. */
 @media (max-width: 374px) {
   .properties-page__toolbar {
