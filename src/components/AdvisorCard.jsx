@@ -26,7 +26,7 @@ export default function AdvisorCard({ advisor, property }) {
   return (
     <div className="advisor-card card">
       {advisor.photo_url && <img src={advisor.photo_url} alt="" className="advisor-card__photo" loading="lazy" decoding="async" />}
-      <h4>{advisor.name}</h4>
+      <h3>{advisor.name}</h3>
       {advisor.bio && <p className="advisor-card__bio">{advisor.bio}</p>}
       {advisor.slug && advisor.active !== false && advisor.show_in_team !== false && (
         <p className="advisor-card__profile">

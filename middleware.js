@@ -20,6 +20,7 @@ import { parsePropertyRef, propertyPath } from "./src/lib/propertyUrl.js";
 import { CITIES_SETTING_KEY, findCityBySlug, normalizeLandingCities } from "./src/lib/zoneLandingPages.js";
 import { HOME_DESCRIPTION, HOME_TITLE } from "./src/lib/siteCopy.js";
 import { developmentSeoDescription, isPrivada, unitFromParams, unitSeoText } from "./src/lib/developments.js";
+import { heroPhoto, heroPreloadLink } from "./src/lib/heroMedia.js";
 
 export const config = {
   matcher: [
@@ -105,7 +106,7 @@ const GENERIC_PAGES = {
   },
   "/desarrollos": {
     title: "Torres y desarrollos | ACL Propiedades",
-    description: "Proyectos completos con varios departamentos disponibles en La Comarca Lagunera, desde un mismo lugar.",
+    description: "Torres de departamentos y privadas residenciales en La Comarca Lagunera, con su disponibilidad al día. Elige tu departamento o tu lote.",
   },
   "/testimonios": {
     title: "Lo que dicen nuestros clientes | ACL Propiedades",
@@ -305,11 +306,18 @@ async function zonePreview(pathname, url) {
   });
 }
 
+// 547: en el inicio, el navegador pide la foto de la portada en cuanto llega el HTML (sin esperar a que la app la pinte). Solo
+// en «/»: en las demás páginas esa foto no se usa.
+const HOME_HEADERS = (() => {
+  const link = heroPreloadLink(heroPhoto(process.env));
+  return link ? { Link: link } : undefined;
+})();
+
 export default async function middleware(request) {
   const userAgent = request.headers.get("user-agent") || "";
-  if (!PREVIEW_BOT_PATTERN.test(userAgent)) return next();
-
   const { pathname, searchParams } = new URL(request.url);
+  if (!PREVIEW_BOT_PATTERN.test(userAgent)) return pathname === "/" && HOME_HEADERS ? next({ headers: HOME_HEADERS }) : next();
+
   const match = pathname.match(/^\/propiedades\/([^/]+)\/?$/);
 
   try {

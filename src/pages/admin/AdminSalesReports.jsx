@@ -162,7 +162,7 @@ function InventoryChart({ series, monthLabels, t }) {
               ))}
             </div>
           </div>
-          <div className="sr-chart__months">
+          <div className={`sr-chart__months${monthLabels.length > 8 ? " sr-chart__months--dense" : ""}`}>
             {monthLabels.map((label) => (
               <span key={label}>{label}</span>
             ))}

@@ -66,8 +66,15 @@ function shouldShowSplash() {
   return true;
 }
 
+// 538: la pantalla de arranque que trae el HTML (scripts/bootSplash.js) se quita en cuanto la app se monta.
+const hadBootSplash = typeof document !== "undefined" && Boolean(document.getElementById("boot-splash"));
+
 function Root() {
   const [showLoader, setShowLoader] = useState(shouldShowSplash);
+
+  useEffect(() => {
+    document.getElementById("boot-splash")?.remove();
+  }, []);
 
   useEffect(() => {
     if (!showLoader) return undefined;
@@ -80,7 +87,7 @@ function Root() {
       <FavoritesProvider>
         <CompareProvider>
           <BrowserRouter>
-            {showLoader && <LoadingScreen />}
+            {showLoader && <LoadingScreen continued={hadBootSplash} />}
             <App />
           </BrowserRouter>
         </CompareProvider>

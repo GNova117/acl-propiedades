@@ -62,8 +62,10 @@ export function describeOfficeDays(days, locale, range) {
   return new Intl.ListFormat(locale, { style: "long", type: "conjunction" }).format(sorted.map((d, i) => label(d, i === 0)));
 }
 
-// Un renglón por turno: [{ days, from, to }] (los días se repiten; la pantalla decide cómo juntarlos).
-export function officeHoursLines(locale, range, days = OFFICE_DAYS, shifts = OFFICE_SHIFTS) {
-  const text = describeOfficeDays(days, locale, range);
-  return shifts.map(([from, to]) => ({ days: text, from: formatClock(from), to: formatClock(to) }));
+// 555: todo el horario en un renglón → { days: «Lunes a viernes», hours: «8:00 AM – 2:00 PM y 4:00 PM – 6:00 PM» }. Antes era un
+// renglón por turno y los días se repetían («Lunes a viernes: …» dos veces seguidas).
+export function officeHoursSummary(locale, range, days = OFFICE_DAYS, shifts = OFFICE_SHIFTS) {
+  // Cada turno va con espacios de no separación: el renglón se parte entre turnos, nunca entre «4:00» y «PM».
+  const ranges = shifts.map(([from, to]) => `${formatClock(from)} – ${formatClock(to)}`.replace(/ /g, "\u00a0"));
+  return { days: describeOfficeDays(days, locale, range), hours: new Intl.ListFormat(locale, { style: "long", type: "conjunction" }).format(ranges) };
 }

@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { developmentPlans, formatPct, planBreakdown } from "../../lib/paymentPlans";
 import { formatMXN } from "../../lib/format";
@@ -48,10 +49,29 @@ export function PlanParts({ breakdown, showAmounts }) {
   );
 }
 
+// 536: en celular las tarjetas se deslizan de lado. Una lista que se desliza necesita poder recibir el foco para moverla
+// con el teclado, pero solo cuando de verdad se desliza: en pantallas grandes no debe ser una parada más del Tab.
+function useScrollsSideways(ref) {
+  const [scrolls, setScrolls] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof ResizeObserver === "undefined") return undefined;
+    const check = () => setScrolls(el.scrollWidth > el.clientWidth + 1);
+    const observer = new ResizeObserver(check);
+    observer.observe(el);
+    check();
+    return () => observer.disconnect();
+  }, [ref]);
+  return scrolls;
+}
+
 // Sección «Formas de pago» de la página del desarrollo: una tarjeta por plan, con montos de ejemplo sobre el precio
 // más bajo disponible, y cuánto cuesta apartar.
+// 536: el aviso «Montos de ejemplo con el precio desde…» se repetía en cada tarjeta; ahora va una vez, bajo la entrada.
 export default function PaymentPlans({ development, fromPrice }) {
   const { t, i18n } = useTranslation();
+  const gridRef = useRef(null);
+  const scrolls = useScrollsSideways(gridRef);
   const plans = developmentPlans(development);
   const reservation = Number(development.reservation_amount) > 0 ? Number(development.reservation_amount) : null;
   if (plans.length === 0 && reservation == null) return null;
@@ -59,16 +79,27 @@ export default function PaymentPlans({ development, fromPrice }) {
   const days = development.reservation_days;
 
   return (
-    <section className="container dev-payments" aria-labelledby="dev-payments-title">
+    <section className="container dev-payments" id="formas-de-pago" aria-labelledby="dev-payments-title">
       <h2 id="dev-payments-title" className="dev-payments__title">
         {t("developments.plans.title")}
       </h2>
       {plans.length > 0 && (
         <>
-          <p className="dev-payments__intro">{t("developments.plans.intro")}</p>
-          <div className="dev-payments__grid">
+          <p className="dev-payments__intro">
+            {t("developments.plans.intro")}
+            {example != null && <span className="dev-payments__example"> {t("developments.plans.example", { price: formatMXN(example) })}</span>}
+          </p>
+          <div
+            ref={gridRef}
+            className="dev-payments__grid"
+            tabIndex={scrolls ? 0 : undefined}
+            role={scrolls ? "group" : undefined}
+            aria-label={scrolls ? t("developments.plans.scrollHint", { count: plans.length }) : undefined}
+          >
             {plans.map((plan) => {
               const breakdown = planBreakdown(example ?? 0, plan);
+              // Con un solo pago el monto ya es el total con descuento; con varias partes se dice cuánto suma todo.
+              const showTotal = example != null && breakdown.discount > 0 && breakdown.downPct < 100;
               return (
                 <article key={plan.name} className="dev-pay">
                   <div className="dev-pay__head">
@@ -79,13 +110,7 @@ export default function PaymentPlans({ development, fromPrice }) {
                   </div>
                   <PlanBar breakdown={breakdown} />
                   <PlanParts breakdown={breakdown} showAmounts={example != null} />
-                  {example != null && (
-                    <p className="dev-pay__note">
-                      {breakdown.discount > 0
-                        ? t("developments.plans.exampleDiscount", { price: formatMXN(example), total: formatMXN(breakdown.total) })
-                        : t("developments.plans.example", { price: formatMXN(example) })}
-                    </p>
-                  )}
+                  {showTotal && <p className="dev-pay__note">{t("developments.plans.totalWithDiscount", { total: formatMXN(breakdown.total) })}</p>}
                 </article>
               );
             })}

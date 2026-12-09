@@ -274,7 +274,8 @@
     "creditFilter": "Accepts financing",
     "searchPlaceholderShort": "Neighborhood, street or keyword",
     "listViewShort": "List",
-    "mapViewShort": "Map"
+    "mapViewShort": "Map",
+    "resultsHeading": "Results"
   },
   "detail": {
     "presentationMode": "Presentation mode",
@@ -425,12 +426,13 @@
     "values": "Honesty, Responsibility, Professionalism, Transparency, Integrity, and Commitment.",
     "team": "Our team",
     "hoursTitle": "Business hours",
-    "hoursLine": "{{days}}: {{from}} - {{to}}",
+    "hoursLine": "{{days}}: {{hours}}",
     "daysRange": "{{from}} to {{to}}",
     "addressTitle": "Location",
     "viewOnMaps": "View on Google Maps",
     "paymentMethodsTitle": "Payment methods",
-    "paymentMethodsBody": "We accept cash payment, bank financing, INFONAVIT credit, and FOVISSSTE credit, subject to each institution's conditions and required documentation. Check with your advisor for the options available for each property."
+    "paymentMethodsBody": "We accept cash payment, bank financing, INFONAVIT credit, and FOVISSSTE credit, subject to each institution's conditions and required documentation. Check with your advisor for the options available for each property.",
+    "seoDescription": "Real estate agency in La Comarca Lagunera: buying and selling houses, apartments, land and industrial warehouses in Torreón, Gómez Palacio and Lerdo."
   },
   "contact": {
     "callCta": "Call",
@@ -853,7 +855,7 @@
   },
   "developments": {
     "listTitle": "Towers and developments",
-    "listSeoDescription": "ACL Propiedades apartment towers and gated residential communities in La Comarca Lagunera: complete projects with up-to-date availability, all in one place.",
+    "listSeoDescription": "Apartment towers and gated communities in La Comarca Lagunera with up-to-date availability. Choose your apartment or your lot.",
     "listEmptyTitle": "Developments coming soon",
     "listEmptyText": "There are no published developments right now. In the meantime, see all available properties.",
     "viewAll": "See all developments",
@@ -1041,7 +1043,13 @@
       "landOnlyNote": "Lot to build on: the price is for the land only.",
       "specs": "Features",
       "illustrative": "Photos and plan are of the model; the apartment may differ in finishes and view.",
-      "illustrative_privada": "Photos and plan are of the model; the house may differ in finishes and orientation."
+      "illustrative_privada": "Photos and plan are of the model; the house may differ in finishes and orientation.",
+      "callback": "Request a call",
+      "call": "Call",
+      "callLabel": "Call the office at {{phone}}",
+      "callbackMessage": "Please call me about {{unit}} ({{detail}}) at {{name}}.",
+      "callbackPlan": "I am interested in the «{{plan}}» payment option.",
+      "photoN": "Photo {{n}} of {{total}}"
     },
     "contact": {
       "formTitle": "Or leave your details and we will contact you",
@@ -1068,13 +1076,14 @@
       "each": "{{amount}} each",
       "discount": "{{pct}} off",
       "example": "Example amounts with the starting price of {{price}}.",
-      "exampleDiscount": "Example amounts with the starting price of {{price}}; with the discount you pay {{total}}.",
       "totalWithDiscount": "With the discount you pay {{total}}.",
       "reservation": "Reserve it with {{amount}}; it counts toward your down payment.",
       "reservationDays_one": "Reserve it with {{amount}}; it counts toward your down payment and we hold it for {{count}} day.",
       "reservationDays_other": "Reserve it with {{amount}}; it counts toward your down payment and we hold it for {{count}} days.",
       "reservationAppliedSingle": "You reserve it with {{amount}}, which counts toward the payment: {{rest}} remains.",
-      "reservationApplied": "You reserve it with {{amount}}, which counts toward the down payment: {{rest}} of the down payment remains."
+      "reservationApplied": "You reserve it with {{amount}}, which counts toward the down payment: {{rest}} of the down payment remains.",
+      "scrollHint_one": "{{count}} payment plan",
+      "scrollHint_other": "{{count}} payment plans; scroll sideways to see them all"
     },
     "admin": {
       "navTitle": "Developments and towers",
@@ -1273,7 +1282,8 @@
       "units_privada": "Lots",
       "amenities": "Amenities",
       "gallery": "Gallery",
-      "contact": "Contact"
+      "contact": "Contact",
+      "payments": "Payment plans"
     }
   },
   "admin": {
@@ -3368,7 +3378,7 @@
     "historyNote": "Prospects created before September 25, 2026 only have their current stage: their closing times may be approximate."
   },
   "creditCompare": {
-    "seoTitle": "Credit comparison: Infonavit, bank or cash",
+    "seoTitle": "Compare Infonavit, bank or cash",
     "title": "Compare how to buy your home",
     "subtitle": "See side by side how much you need upfront, what you would pay each month and the total cost with Infonavit, a bank or cash.",
     "forProperty": "For the property:",
@@ -3981,7 +3991,8 @@
         "title": "Changes to this notice",
         "body": "Any changes to this Privacy Notice will be published on this same page."
       }
-    ]
+    ],
+    "seoDescription": "How we protect and use your personal data under Mexico's LFPDPPP, and how to exercise your ARCO rights."
   },
   "rights": {
     "title": "Consumer Rights Notice",
@@ -4763,7 +4774,8 @@
     "navidad": {
       "greeting": "Merry Christmas and a Happy New Year from ACL Propiedades!"
     },
-    "dismiss": "Hide greeting"
+    "dismiss": "Hide greeting",
+    "regionLabel": "Seasonal greeting"
   },
   "priceRanges": {
     "upTo": "Up to {{max}}",
@@ -5685,7 +5697,10 @@
   },
   "propertyMap": {
     "label": "Property map. Use the arrow keys to move, plus and minus to zoom, and Tab to reach each property.",
-    "cluster": "{{count}} properties together: zoom in"
+    "cluster": "{{count}} properties together: zoom in",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "layers": "Map type: streets or satellite"
   },
   "charts": {
     "title": "Charts",

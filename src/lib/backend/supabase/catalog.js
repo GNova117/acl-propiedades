@@ -2,8 +2,7 @@
 // un método puede llamar a los de otros módulos como siempre.
 import { supabase } from "../../supabaseClient";
 import { slugify } from "../../format";
-import { uploadFiles, discardUploads, hasStaffSession, PUBLIC_ADVISOR_COLUMNS, shareBriefly, forgetShared } from "./shared.js";
-import { zoneFields, zonePriceFields } from "../../backendRules";
+import { uploadFiles, discardUploads, hasStaffSession, PUBLIC_ADVISOR_COLUMNS, shareBriefly, forgetShared, loadBackendRules } from "./shared.js";
 import { SLUG_PATTERN } from "../../advisorPage";
 
 export const catalogMethods = {
@@ -124,6 +123,7 @@ export const catalogMethods = {
   },
 
   async addZone(data) {
+    const { zoneFields } = await loadBackendRules();
     const { land_price_per_m2, ...payload } = zoneFields(data);
     // Solo se manda si trae valor: así agregar una zona sigue funcionando en
     // una base a la que aún no se le corrió la columna `land_price_per_m2`.
@@ -267,6 +267,7 @@ export const catalogMethods = {
   // UPDATE, así guardar solo el precio de construcción no depende de que la
   // columna de terreno ya exista en la base (ver schema.sql, "Valuación").
   async updateZonePrice(id, price_per_m2, land_price_per_m2) {
+    const { zonePriceFields } = await loadBackendRules();
     const patch = { ...zonePriceFields(price_per_m2, land_price_per_m2), updated_at: new Date().toISOString() };
     const { data, error } = await supabase
       .from("zones")

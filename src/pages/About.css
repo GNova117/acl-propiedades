@@ -17,11 +17,12 @@
   padding: 1.5rem;
 }
 
-.about-page__block h3 {
+.about-page__block h2 {
   font-size: 1.1rem;
 }
 
 .about-page__team-title {
+  font-size: 1.17em; /* 553: ahora es h2 (antes h3): se ve igual */
   text-align: center;
   margin-bottom: 1.5rem;
 }

@@ -283,7 +283,7 @@
   }
 
   .agenda-calendar__weekdays span:nth-child(n) {
-    font-size: 0.62rem;
+    font-size: 0.75rem; /* 556: mínimo 12 px (antes 10 px) */
   }
 
   .agenda-calendar__day {

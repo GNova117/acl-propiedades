@@ -3,7 +3,8 @@ import { useTranslation } from "react-i18next";
 import Logo from "./Logo";
 import "./LoadingScreen.css";
 
-export default function LoadingScreen() {
+// `continued`: ya se veía la pantalla de arranque del HTML (538) con el mismo logo; el logo no vuelve a aparecer desde cero.
+export default function LoadingScreen({ continued = false }) {
   const { t } = useTranslation();
   const [visible, setVisible] = useState(true);
   const [fadeOut, setFadeOut] = useState(false);
@@ -20,7 +21,7 @@ export default function LoadingScreen() {
   if (!visible) return null;
 
   return (
-    <div className={`loading-screen ${fadeOut ? "loading-screen--out" : ""}`} role="status" aria-live="polite">
+    <div className={`loading-screen ${continued ? "loading-screen--continued" : ""} ${fadeOut ? "loading-screen--out" : ""}`} role="status" aria-live="polite">
       <div className="loading-screen__content">
         <Logo size="lg" />
         <span className="visually-hidden">{t("a11y.loadingSite")}</span>

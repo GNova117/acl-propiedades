@@ -10,15 +10,15 @@
   position: absolute;
   top: -2px;
   right: -2px;
-  min-width: 18px;
-  height: 18px;
-  padding: 0 4px;
-  border-radius: 9px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 10px;
   background: var(--color-primary-solid);
   color: var(--color-on-primary);
-  font-size: 0.68rem;
+  font-size: 0.75rem; /* 556: mínimo 12 px */
   font-weight: 700;
-  line-height: 18px;
+  line-height: 20px;
   text-align: center;
 }
 

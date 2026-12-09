@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import Seo from "../components/Seo";
@@ -8,6 +8,8 @@ import LoadingState from "../components/LoadingState";
 import EmptyState from "../components/EmptyState";
 import { db } from "../lib/dataStore";
 import { developmentKind } from "../lib/developments";
+import { itemListJsonLd } from "../lib/structuredData";
+import { siteOrigin } from "../lib/site";
 import "./Developments.css";
 
 // ?tipo=torres / ?tipo=privadas en la URL, para poder compartir la lista ya filtrada.
@@ -40,9 +42,17 @@ export default function Developments() {
   const visible = activeKind ? developments.filter((d) => developmentKind(d) === activeKind) : developments;
   const chooseKind = (kind) => setSearchParams(kind ? { tipo: KIND_PARAM[kind] } : {}, { replace: true });
 
+  // 544: como en /propiedades, la lista de desarrollos (los que se ven) para que Google entienda la página como un listado.
+  // Depende de la lista y del tipo elegido, no de `visible` (un arreglo nuevo en cada render): así Seo no se reescribe de más.
+  const jsonLd = useMemo(() => {
+    const origin = siteOrigin();
+    const shown = activeKind ? developments.filter((d) => developmentKind(d) === activeKind) : developments;
+    return itemListJsonLd(shown.map((d) => ({ url: `${origin}/desarrollos/${d.slug}`, name: d.name }))) ?? undefined;
+  }, [developments, activeKind]);
+
   return (
     <>
-      <Seo title={t("developments.listTitle")} description={t("developments.listSeoDescription")} />
+      <Seo title={t("developments.listTitle")} description={t("developments.listSeoDescription")} jsonLd={jsonLd} />
       <section className="section">
         <div className="container">
           <Reveal className="section-heading">
@@ -71,7 +81,7 @@ export default function Developments() {
               )}
               <div className="developments-page__grid">
                 {visible.map((development) => (
-                  <DevelopmentCard key={development.id} development={development} />
+                  <DevelopmentCard key={development.id} development={development} headingLevel={2} />
                 ))}
               </div>
             </>

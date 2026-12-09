@@ -5,7 +5,7 @@ import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import "../i18n";
+import { ensurePagesLocale } from "../i18n";
 import { resetSharedContact } from "../lib/sharedContact";
 
 const submitContactMessage = vi.fn();
@@ -13,6 +13,8 @@ vi.mock("../lib/dataStore", () => ({ db: { submitContactMessage: (...args) => su
 vi.mock("../lib/conversions", () => ({ trackConversion: vi.fn() }));
 
 const { default: ContactRequestCard } = await import("./ContactRequestCard");
+// La tarjeta vive en la ficha (página diferida): sus textos van en la parte «páginas» de las traducciones (548).
+await ensurePagesLocale();
 
 const property = { id: "p1", code: "ACL-1001", title: "Casa en Senderos", slug: "casa-en-senderos" };
 

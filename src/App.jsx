@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from "react";
+import { lazyPage } from "./i18n/lazyPage";
 import { useFormErrorLinks } from "./lib/formErrorLinks";
 import { useTranslation } from "react-i18next";
 import { Routes, Route, useLocation } from "react-router-dom";
@@ -34,31 +35,31 @@ import { getConsent, subscribeConsent } from "./lib/consent";
 import Home from "./pages/Home";
 import LoadingState from "./components/LoadingState";
 import { installConversionClicks } from "./lib/conversions";
-const Properties = lazy(() => import("./pages/Properties"));
-const PropertyDetail = lazy(() => import("./pages/PropertyDetail"));
-const AdvisorPage = lazy(() => import("./pages/AdvisorPage"));
-const ZoneLanding = lazy(() => import("./pages/ZoneLanding"));
-const Development = lazy(() => import("./pages/Development"));
-const Developments = lazy(() => import("./pages/Developments"));
-const Testimonials = lazy(() => import("./pages/Testimonials"));
-const Calculator = lazy(() => import("./pages/Calculator"));
-const AuthShell = lazy(() => import("./context/AuthShell"));
-const SellYourHome = lazy(() => import("./pages/SellYourHome"));
-const CreditCompare = lazy(() => import("./pages/CreditCompare"));
-const CreditSimulator = lazy(() => import("./pages/CreditSimulator"));
-const BuyerGuide = lazy(() => import("./pages/BuyerGuide"));
-const AlertUnsubscribe = lazy(() => import("./pages/AlertUnsubscribe"));
-const About = lazy(() => import("./pages/About"));
-const Contact = lazy(() => import("./pages/Contact"));
-const Favorites = lazy(() => import("./pages/Favorites"));
-const MySpace = lazy(() => import("./pages/MySpace"));
-const Compare = lazy(() => import("./pages/Compare"));
-const Privacy = lazy(() => import("./pages/Privacy"));
-const Rights = lazy(() => import("./pages/Rights"));
-const Terms = lazy(() => import("./pages/Terms"));
-const Blog = lazy(() => import("./pages/Blog"));
-const BlogPost = lazy(() => import("./pages/BlogPost"));
-const NotFound = lazy(() => import("./pages/NotFound"));
+const Properties = lazyPage(() => import("./pages/Properties"));
+const PropertyDetail = lazyPage(() => import("./pages/PropertyDetail"));
+const AdvisorPage = lazyPage(() => import("./pages/AdvisorPage"));
+const ZoneLanding = lazyPage(() => import("./pages/ZoneLanding"));
+const Development = lazyPage(() => import("./pages/Development"));
+const Developments = lazyPage(() => import("./pages/Developments"));
+const Testimonials = lazyPage(() => import("./pages/Testimonials"));
+const Calculator = lazyPage(() => import("./pages/Calculator"));
+const AuthShell = lazyPage(() => import("./context/AuthShell"));
+const SellYourHome = lazyPage(() => import("./pages/SellYourHome"));
+const CreditCompare = lazyPage(() => import("./pages/CreditCompare"));
+const CreditSimulator = lazyPage(() => import("./pages/CreditSimulator"));
+const BuyerGuide = lazyPage(() => import("./pages/BuyerGuide"));
+const AlertUnsubscribe = lazyPage(() => import("./pages/AlertUnsubscribe"));
+const About = lazyPage(() => import("./pages/About"));
+const Contact = lazyPage(() => import("./pages/Contact"));
+const Favorites = lazyPage(() => import("./pages/Favorites"));
+const MySpace = lazyPage(() => import("./pages/MySpace"));
+const Compare = lazyPage(() => import("./pages/Compare"));
+const Privacy = lazyPage(() => import("./pages/Privacy"));
+const Rights = lazyPage(() => import("./pages/Rights"));
+const Terms = lazyPage(() => import("./pages/Terms"));
+const Blog = lazyPage(() => import("./pages/Blog"));
+const BlogPost = lazyPage(() => import("./pages/BlogPost"));
+const NotFound = lazyPage(() => import("./pages/NotFound"));
 
 // Todo /admin va en su propio chunk, separado del bundle público — un
 // visitante que solo ve propiedades nunca descarga el código del panel de
@@ -140,17 +141,17 @@ const AdminVisitForm = lazy(() => import("./pages/admin/AdminVisitForm"));
 const AdminPropertyVisits = lazy(() => import("./pages/admin/AdminPropertyVisits"));
 // Informe que recibe el vendedor por enlace privado. Es público (sin login) pero
 // no es una página del sitio: ver la ruta /informe/:token más abajo.
-const PublicVisitReport = lazy(() => import("./pages/PublicVisitReport"));
-const PublicRemodelProgress = lazy(() => import("./pages/PublicRemodelProgress"));
-const PublicSign = lazy(() => import("./pages/PublicSign"));
+const PublicVisitReport = lazyPage(() => import("./pages/PublicVisitReport"));
+const PublicRemodelProgress = lazyPage(() => import("./pages/PublicRemodelProgress"));
+const PublicSign = lazyPage(() => import("./pages/PublicSign"));
 // Portal de documentos del cliente (Constancia de Situación Fiscal + Acta de
 // nacimiento). Público (sin login) pero no es una página del sitio: ver la
 // ruta /documentos/:token más abajo, igual patrón que /informe/:token y /firmar/:token.
-const PortalDocuments = lazy(() => import("./pages/PortalDocuments"));
-const PublicVisit = lazy(() => import("./pages/PublicVisit"));
-const PublicSurvey = lazy(() => import("./pages/PublicSurvey"));
-const PublicSelection = lazy(() => import("./pages/PublicSelection"));
-const PublicClientIntake = lazy(() => import("./pages/PublicClientIntake"));
+const PortalDocuments = lazyPage(() => import("./pages/PortalDocuments"));
+const PublicVisit = lazyPage(() => import("./pages/PublicVisit"));
+const PublicSurvey = lazyPage(() => import("./pages/PublicSurvey"));
+const PublicSelection = lazyPage(() => import("./pages/PublicSelection"));
+const PublicClientIntake = lazyPage(() => import("./pages/PublicClientIntake"));
 const AdminSignatures = lazy(() => import("./pages/admin/AdminSignatures"));
 const AdminFunnel = lazy(() => import("./pages/admin/AdminFunnel"));
 const AdminMonthlyReport = lazy(() => import("./pages/admin/AdminMonthlyReport"));

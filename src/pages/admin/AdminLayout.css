@@ -332,7 +332,7 @@
     background: transparent;
     color: var(--color-text-muted);
     font: inherit;
-    font-size: 0.72rem;
+    font-size: 0.75rem; /* 556: mínimo 12 px en celular */
     line-height: 1.1;
     text-decoration: none;
     cursor: pointer;
@@ -458,7 +458,7 @@
 
 .admin-layout__shortcuts-title {
   padding: 0.2rem 0.9rem;
-  font-size: 0.7rem;
+  font-size: 0.75rem; /* 556 */
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;

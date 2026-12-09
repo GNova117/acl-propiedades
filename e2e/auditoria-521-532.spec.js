@@ -50,7 +50,7 @@ test.describe("Auditoría 521–532", () => {
     test.skip(!isMobile, "solo celular");
     await go("/propiedades");
     await expect(page.locator(".property-card").first()).toBeVisible();
-    await expect(page.locator(".property-filters__header h3")).toBeHidden();
+    await expect(page.locator(".property-filters__header h2")).toBeHidden();
     await expect(page.getByRole("button", { name: "Limpiar filtros" })).toBeHidden();
     // «Lista» y «Mapa»: el nombre accesible es el mismo texto visible (sin aria-label que no lo contenga).
     await expect(page.locator(".properties-page__view-toggle").getByRole("button", { name: "Lista", exact: true })).toBeVisible();
@@ -93,7 +93,8 @@ test.describe("Auditoría 521–532", () => {
   test("privada: barra de secciones fija que lleva a cada parte (527)", async ({ page, go, press }) => {
     await go(PRIVADA);
     const barra = page.getByRole("navigation", { name: "Secciones del desarrollo" });
-    await expect(barra.getByRole("link")).toHaveText(["Modelos", "Plano", "Lotes", "Amenidades", "Contacto"]);
+    // 536: «Formas de pago» se sumó al principio (va antes que Modelos en la página).
+    await expect(barra.getByRole("link")).toHaveText(["Formas de pago", "Modelos", "Plano", "Lotes", "Amenidades", "Contacto"]);
     await press(barra.getByRole("link", { name: "Lotes" }));
     // El desplazamiento es suave: se espera a que el título llegue arriba. Queda a la vista, debajo de la barra (no tapado).
     await expect.poll(async () => (await page.locator("#lotes h2").boundingBox()).y, { timeout: 5000 }).toBeLessThan(page.viewportSize().height / 2);

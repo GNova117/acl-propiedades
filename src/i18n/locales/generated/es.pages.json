@@ -1,0 +1,1858 @@
+{
+ "mobileBar": {
+  "chat": "Chat",
+  "schedule": "Agendar visita",
+  "whatsapp": "WhatsApp",
+  "whatsappText": "Hola, me interesa {{property}}."
+ },
+ "monthlyEstimate": {
+  "infoShort": "¿Cómo se calcula?",
+  "fromPerMonth": "Desde ≈ {{amount}} al mes",
+  "cta": "Ver opciones de crédito"
+ },
+ "zoneContext": {
+  "title": "La zona",
+  "pricePerM2": "Precio por m²",
+  "thisProperty": "Esta propiedad",
+  "typical": "Típico en {{label}}",
+  "verdict": {
+   "below": "{{pct}}% por debajo del precio típico de {{label}}",
+   "above": "{{pct}}% por encima del precio típico de {{label}}",
+   "similar": "En línea con el precio típico de {{label}}"
+  },
+  "basedOn_one": "Según {{count}} propiedad similar disponible en el sitio.",
+  "basedOn_other": "Según {{count}} propiedades similares disponibles en el sitio.",
+  "nearbyTitle": "A menos de {{distance}}",
+  "categories": {
+   "schools_one": "{{count}} escuela",
+   "schools_other": "{{count}} escuelas",
+   "health_one": "{{count}} hospital o clínica",
+   "health_other": "{{count}} hospitales y clínicas",
+   "shopping_one": "{{count}} supermercado o plaza comercial",
+   "shopping_other": "{{count}} supermercados y plazas comerciales",
+   "parks_one": "{{count}} parque",
+   "parks_other": "{{count}} parques"
+  },
+  "attribution": "Datos de lugares ©"
+ },
+ "zoneStats": {
+  "title": "Mercado en {{city}}",
+  "available_one": "propiedad disponible",
+  "available_other": "propiedades disponibles",
+  "medianPrice": "precio típico",
+  "casaPerM2": "casas, por m²",
+  "departamentoPerM2": "departamentos, por m²"
+ },
+ "buyerGuide": {
+  "seoTitle": "Guía del comprador (PDF gratis)",
+  "title": "Guía del comprador",
+  "subtitle": "Todo lo que conviene saber y revisar antes de comprar tu casa, en un PDF gratuito.",
+  "includesTitle": "Qué incluye",
+  "spanishNote": "La guía está en español.",
+  "formTitle": "Descárgala gratis",
+  "submit": "Descargar la guía",
+  "preparing": "Preparando tu guía...",
+  "success": "¡Listo! Tu guía se descargó. Un asesor de ACL puede contactarte para resolver tus dudas.",
+  "pdfError": "Recibimos tus datos, pero no pudimos generar el PDF. Inténtalo de nuevo.",
+  "downloadAgain": "Descargar de nuevo",
+  "nextStep": "Siguiente paso: compara Infonavit, banco y contado",
+  "bannerEyebrow": "Guía gratuita",
+  "bannerTitle": "¿Primera vez comprando casa?",
+  "bannerText": "Descarga la Guía del comprador: presupuesto, créditos, documentos y el paso a paso hasta la escritura.",
+  "bannerCta": "Descargar la guía"
+ },
+ "naveTipo": {
+  "A": "Tipo A",
+  "B": "Tipo B"
+ },
+ "detail": {
+  "presentationMode": "Modo presentación",
+  "presentationExit": "Salir de la presentación",
+  "reportError": "Reportar un error",
+  "reportErrorMessage": "Encontré un error en la publicación {{code}} ({{url}}): ",
+  "priceDropAgo_zero": "Bajó {{amount}} ({{percent}} %) hoy",
+  "priceDropAgo_one": "Bajó {{amount}} ({{percent}} %) hace {{count}} día",
+  "priceDropAgo_other": "Bajó {{amount}} ({{percent}} %) hace {{count}} días",
+  "priceDropAgo_nodate": "Bajó {{amount}} ({{percent}} %)",
+  "publishedAgo_zero": "Publicada hoy",
+  "publishedAgo_one": "Publicada hace {{count}} día",
+  "publishedAgo_other": "Publicada hace {{count}} días",
+  "updatedOn": "Actualizada el {{date}}",
+  "seoTitleSold": "Vendida · {{type}} en {{zone}}",
+  "seoTitleRented": "Rentada · {{type}} en {{zone}}",
+  "seoTitle": "{{type}} en {{operation}} — {{zone}} · {{price}}",
+  "seoLead": "{{facts}} en {{zone}}. ",
+  "codeLabel": "Código",
+  "rentedTitle": "Esta propiedad ya se rentó",
+  "soldTitle": "Esta propiedad ya se vendió",
+  "soldText": "Ya no se pueden agendar visitas. Mira otras propiedades parecidas o déjanos tus datos más abajo para avisarte de algo similar.",
+  "soldCta": "Ver propiedades disponibles",
+  "locationApproximate": "Ubicación aproximada: el vendedor prefiere no publicar el punto exacto. Tu asesor te da la dirección al agendar la visita.",
+  "compareCredits": {
+   "title": "¿Cómo la pagarías?",
+   "text": "Compara Infonavit, crédito bancario y contado para esta casa: cuánto necesitas al inicio y cuánto pagarías al mes.",
+   "cta": "Comparar opciones de crédito"
+  },
+  "back": "Volver a propiedades",
+  "recentViews_one": "{{count}} persona vio esta propiedad en los últimos 3 días",
+  "recentViews_other": "{{count}} personas vieron esta propiedad en los últimos 3 días",
+  "description": "Descripción",
+  "location": "Ubicación",
+  "call": "Llamar",
+  "whatsapp": "WhatsApp",
+  "email": "Correo",
+  "notFound": "Propiedad no encontrada.",
+  "creditNotice": "Precio en pesos mexicanos (MXN). En operaciones de crédito, el precio total se determinará en función de los montos variables de conceptos de crédito y gastos notariales, mismos que deben consultarse con nuestros promotores.",
+  "specsTitle": "Especificaciones del inmueble",
+  "amenitiesTitle": "Amenidades",
+  "videosTitle": "Videos",
+  "similarTitle": "Propiedades similares que podrían interesarte",
+  "faq": {
+   "title": "Preguntas frecuentes",
+   "saleQ": "¿Cuál es el precio de venta de esta propiedad?",
+   "saleA": "El precio de venta es de {{price}}.",
+   "rentQ": "¿Cuánto cuesta la renta mensual?",
+   "rentA": "La renta mensual es de {{price}}.",
+   "areaQ": "¿Cuál es la superficie de esta propiedad?",
+   "areaA": "Tiene una superficie de {{area}}.",
+   "areaWithMinA": "Tiene una superficie total de {{total}}, con un área mínima divisible de {{min}}.",
+   "locationQ": "¿Dónde se ubica esta propiedad?",
+   "locationA": "Se ubica en {{address}}, en la zona de {{zone}}.",
+   "docksQ": "¿Cuenta con andenes de carga?",
+   "docksA_one": "Sí, cuenta con {{count}} andén de carga.",
+   "docksA_other": "Sí, cuenta con {{count}} andenes de carga.",
+   "docksNone": "No, no cuenta con andenes de carga.",
+   "heightQ": "¿Cuál es la altura libre?",
+   "heightA": "La altura libre es de {{height}} m.",
+   "securityQ": "¿Qué tipo de seguridad tiene?",
+   "securityA": "Cuenta con: {{security}}.",
+   "fireQ": "¿Tiene sistema contra incendios?",
+   "fireA": "Sí, cuenta con {{system}}.",
+   "yearQ": "¿En qué año se construyó?",
+   "yearA": "Se construyó en {{year}}.",
+   "bedroomsQ": "¿Cuántas recámaras tiene?",
+   "bedroomsA_one": "Tiene {{count}} recámara.",
+   "bedroomsA_other": "Tiene {{count}} recámaras.",
+   "bathroomsQ": "¿Cuántos baños tiene?",
+   "bathroomsA_one": "Tiene {{count}} baño.",
+   "bathroomsA_other": "Tiene {{count}} baños.",
+   "parkingQ": "¿Tiene estacionamiento?",
+   "parkingA_one": "Sí, cuenta con {{count}} cajón de estacionamiento.",
+   "parkingA_other": "Sí, cuenta con {{count}} cajones de estacionamiento.",
+   "parkingNone": "No, no cuenta con estacionamiento propio."
+  },
+  "colindancias": "Colindancias",
+  "servicios": "Instalaciones de servicios",
+  "acabados": "Acabados",
+  "sistemaConstructivo": "Sistema constructivo",
+  "techumbre": "Techumbre",
+  "condicionPropiedad": "Condición de la propiedad",
+  "estatusConstruccion": "Estatus de construcción",
+  "alturaLibre": "Altura libre",
+  "anioConstruccion": "Año de construcción",
+  "areaMinimaDivisible": "Área mínima divisible",
+  "areaOficina": "Área de oficina",
+  "luzNatural": "Luz natural",
+  "sistemaContraIncendios": "Sistema contra incendios",
+  "tipoSeguridad": "Tipo de seguridad",
+  "andenesCarga": "Andenes de carga",
+  "rampasVehiculares": "Rampas vehiculares",
+  "mantenimiento": "Mantenimiento",
+  "fichaTecnica": {
+   "title": "Ficha técnica",
+   "classification": "Clasificación",
+   "dimensions": "Dimensiones",
+   "securityInfra": "Seguridad e infraestructura",
+   "priceDetail": "Precio detallado",
+   "propertyType": "Tipo de propiedad",
+   "totalArea": "Área total",
+   "operationType": "Tipo de operación",
+   "totalPrice": "Precio total",
+   "pricePerM2": "Precio por m²",
+   "maintenanceAmount": "Mantenimiento mensual estimado",
+   "totalMonthly": "Total mensual estimado",
+   "parkingSpaces": "Cajones de estacionamiento"
+  }
+ },
+ "testimonials": {
+  "pageTitle": "Lo que dicen nuestros clientes",
+  "pageSubtitle": "Opiniones de quienes ya compraron, vendieron o rentaron con nosotros.",
+  "pageSeoDescription": "Opiniones y testimonios de clientes de ACL Propiedades que compraron, vendieron o rentaron una propiedad en La Comarca Lagunera.",
+  "pageEmptyTitle": "Aún no hay testimonios",
+  "pageEmptyText": "Estamos reuniendo las opiniones de nuestros clientes. Mientras tanto, mira las propiedades disponibles.",
+  "bought": "Compró:",
+  "watchVideo": "Ver el video en {{host}}",
+  "videoOf": "Video de {{name}}",
+  "sources": {
+   "directo": "Directo",
+   "google": "Reseña de Google",
+   "whatsapp": "WhatsApp",
+   "facebook": "Facebook",
+   "instagram": "Instagram"
+  }
+ },
+ "contactRequest": {
+  "call": "Llamar",
+  "callLabel": "Llamar a la oficina: {{phone}}",
+  "title": "¿Te interesa esta propiedad?",
+  "subtitle": "¿Prefieres que te llamemos? Déjanos tu nombre y tu teléfono y un asesor te marca.",
+  "phonePlaceholder": "Ej. 871 123 4567",
+  "invalidPhone": "Escribe un teléfono de al menos 10 dígitos",
+  "submit": "Quiero que me contacten",
+  "success": "¡Listo! Un asesor te contactará muy pronto."
+ },
+ "scheduleVisit": {
+  "timePlaceholder": "Elige una hora",
+  "title": "¿Quieres visitarla?",
+  "subtitle": "Agenda una visita y conoce la propiedad con un asesor de ACL.",
+  "cta": "Agendar visita",
+  "date": "Fecha preferida",
+  "time": "Hora preferida",
+  "note": "Nota (opcional)",
+  "notePlaceholder": "Ej. Solo puedo por la tarde",
+  "submit": "Enviar solicitud",
+  "success": "¡Listo! Un asesor te contactará para confirmar la visita.",
+  "request": {
+   "intro": "Si ningún asesor está disponible a esa hora, tu solicitud le llega a todo el equipo y el primero que pueda la toma y te confirma por correo.",
+   "noSlots": "Por ahora esta propiedad no tiene horarios en línea. Deja el día y la hora que prefieres: tu solicitud le llega a todos nuestros asesores y el primero disponible la toma y te confirma por correo.",
+   "invalidSlot": "Elige una fecha y una hora al menos 1 hora adelante (y a menos de 90 días).",
+   "doneTitle": "¡Recibimos tu solicitud!",
+   "doneBody": "Pediste visitar el {{when}}. Ya está con todos nuestros asesores: el primero que pueda atenderte la toma y te confirma por correo.",
+   "manage": "Ver o cancelar mi solicitud"
+  },
+  "booking": {
+   "another": "Agendar otra visita",
+   "addToGoogle": "Agregar a Google Calendar",
+   "loading": "Buscando horarios disponibles…",
+   "chooseDay": "Elige el día",
+   "chooseTime": "Elige la hora",
+   "selected": "Tu visita: {{when}}",
+   "yourData": "Tus datos",
+   "notePlaceholder": "Ej. Voy con mi esposo y mis dos hijos",
+   "confirm": "Confirmar visita",
+   "confirming": "Agendando…",
+   "pickSlot": "Elige un día y una hora para continuar.",
+   "requestInstead": "¿Prefieres otro día u hora? Envía una solicitud",
+   "advisorsAvailable": "Asesores disponibles a esta hora: {{names}}",
+   "backToSlots": "← Ver horarios disponibles",
+   "eventPrefix": "Visita",
+   "doneTitle": "¡Tu visita está agendada!",
+   "withAdvisor": "Te atiende {{name}}.",
+   "addToCalendar": "Agregar a mi calendario",
+   "directions": "Cómo llegar",
+   "whatsapp": "Escribir por WhatsApp",
+   "changeHint": "Guarda el enlace de tu visita: desde ahí puedes confirmar tu asistencia, cambiar el horario o cancelarla.",
+   "manage": "Ver, cambiar o cancelar mi visita",
+   "copyLink": "Copiar enlace",
+   "copyLinkFallback": "Copia el enlace de tu visita:",
+   "linkCopied": "¡Enlace copiado!",
+   "whatsappText": "Hola, agendé una visita a {{property}} para {{when}}. Soy {{name}}.",
+   "errors": {
+    "slotTaken": "Ese horario se acaba de ocupar. Elige otro, por favor.",
+    "rateLimited": "Hiciste varios intentos seguidos. Espera un poco e inténtalo de nuevo.",
+    "tooManyActive": "Ya tienes 2 visitas agendadas con este teléfono. Cuando pase una podrás agendar otra, o escríbenos por WhatsApp.",
+    "propertyUnavailable": "Esta propiedad ya no está disponible para visitas.",
+    "invalidPhone": "Escribe un teléfono de 10 dígitos.",
+    "invalidNote": "La nota es demasiado larga (máximo 500 caracteres).",
+    "generic": "No se pudo agendar la visita. Intenta de nuevo."
+   }
+  }
+ },
+ "compare": {
+  "barCta": "Comparar ({{count}})",
+  "pricePerM2": "Precio por m²",
+  "monthly": "Pago mensual estimado",
+  "bestValue": "mejor valor",
+  "share": "Copiar enlace de la comparación",
+  "copied": "¡Enlace copiado!",
+  "copyManual": "Copia este enlace para compartir la comparación",
+  "subtitle": "Compara hasta 4 propiedades lado a lado antes de decidir.",
+  "empty": "No tienes propiedades para comparar todavía.",
+  "browseCta": "Ver propiedades",
+  "feature": "Característica",
+  "removeOne": "Quitar",
+  "clearAll": "Limpiar comparación",
+  "price": "Precio",
+  "parking": "Estacionamiento"
+ },
+ "common": {
+  "cancel": "Cancelar",
+  "actions": "Acciones",
+  "status": "Estado"
+ },
+ "developments": {
+  "listTitle": "Torres y desarrollos",
+  "listSeoDescription": "Torres de departamentos y privadas residenciales en La Comarca Lagunera, con su disponibilidad al día. Elige tu departamento o tu lote.",
+  "listEmptyTitle": "Pronto habrá desarrollos",
+  "listEmptyText": "Por ahora no hay desarrollos publicados. Mientras tanto, mira todas las propiedades disponibles.",
+  "kindFilter": "Tipo de desarrollo",
+  "kindAll": "Todos",
+  "kindTabs": {
+   "torre": "Torres",
+   "privada": "Privadas"
+  },
+  "notFound": "No encontramos este desarrollo.",
+  "backToProperties": "Ver todas las propiedades",
+  "terms": {
+   "label": "Cuota y créditos",
+   "maintenance": "Cuota de mantenimiento",
+   "perMonth": "{{amount}} al mes",
+   "credits": "Acepta",
+   "compare": "Comparar créditos",
+   "maintenanceLine": "Cuota de mantenimiento: {{amount}} al mes",
+   "creditsLine": "Créditos que acepta: {{list}}"
+  },
+  "credits": {
+   "infonavit": "Infonavit",
+   "fovissste": "Fovissste",
+   "bancario": "Bancario",
+   "cofinavit": "Cofinavit"
+  },
+  "provenance": {
+   "developedBy": "Desarrollo de",
+   "soldBy": "Comercializa",
+   "aria": "Quién desarrolla y quién comercializa este proyecto"
+  },
+  "stats": {
+   "from": "Desde",
+   "available": "Disponibles",
+   "availableOf": "de {{total}}",
+   "bedrooms": "Recámaras",
+   "area": "Superficie",
+   "area_privada": "Construcción",
+   "land": "Terreno",
+   "delivery": "Entrega",
+   "floors": "Niveles"
+  },
+  "sections": {
+   "models": "Modelos de departamento",
+   "models_privada": "Modelos de casa",
+   "modelsSubtitle": "Cada modelo comparte sus fotos y su plano; abajo ves cuántos quedan de cada uno.",
+   "availability": "Disponibilidad por piso",
+   "availability_privada": "Disponibilidad por manzana",
+   "availabilitySubtitle": "Toca un departamento para ver su ficha. El piso más alto está arriba, como en el edificio.",
+   "availabilitySubtitle_privada": "Toca un lote para ver su ficha. Cada renglón es una manzana de la privada.",
+   "availability_plano": "Plano de la privada",
+   "availabilitySubtitle_plano": "Toca un lote para ver su ficha. Cada punto está en su lugar dentro de la privada y tiene el color de su estatus.",
+   "units": "Departamentos",
+   "units_privada": "Casas y lotes",
+   "amenities": "Amenidades del edificio",
+   "amenities_privada": "Amenidades de la privada",
+   "location": "Ubicación"
+  },
+  "plan": {
+   "imageAlt": "Plano de lotificación de {{name}}",
+   "whereAlt": "Ubicación del lote {{lot}} en el plano de {{name}}",
+   "whereAlt_block": "Ubicación del lote {{lot}} de la manzana {{block}} en el plano de {{name}}",
+   "whereTab": "Ubicación",
+   "whereNote": "El punto grande es este lote dentro de la privada; los demás tienen el color de su estatus.",
+   "scrollHint": "Desliza el plano de lado para verlo completo.",
+   "missing_one": "{{count}} lote todavía no está en el plano: búscalo en la vista «Por manzana».",
+   "missing_other": "{{count}} lotes todavía no están en el plano: búscalos en la vista «Por manzana».",
+   "viewLabel": "Cómo ver la disponibilidad",
+   "views": {
+    "plano": "En el plano",
+    "manzanas": "Por manzana"
+   }
+  },
+  "legend": {
+   "disponible": "Disponible",
+   "apartada": "Apartado",
+   "vendida": "Vendido",
+   "premium": "Esquina o frente a área verde"
+  },
+  "model": {
+   "available": "{{count}} disponibles",
+   "availableOne": "1 disponible",
+   "none": "Sin disponibilidad",
+   "from": "Desde {{price}}",
+   "see": "Ver deptos de este modelo",
+   "see_privada": "Ver lotes de este modelo",
+   "levels_one": "{{count}} planta",
+   "levels_other": "{{count}} plantas",
+   "landOnlyTitle": "Solo terreno",
+   "landOnlyText": "Lotes para construir a tu gusto dentro de la privada, con los mismos servicios y amenidades.",
+   "seeLand": "Ver los lotes",
+   "bedrooms": "{{count}} rec.",
+   "bathrooms_one": "{{count}} baño",
+   "bathrooms_other": "{{count}} baños",
+   "parking_one": "{{count}} cajón",
+   "parking_other": "{{count}} cajones"
+  },
+  "floorLabel": "Piso {{floor}}",
+  "blockLabel": "Manzana {{block}}",
+  "blockLabelNone": "Lotes",
+  "filters": {
+   "model": "Modelo",
+   "all": "Todos",
+   "bedrooms": "Recámaras",
+   "bedroomsMin": "{{count}} o más",
+   "status": "Estatus",
+   "onlyAvailable": "Solo disponibles",
+   "floorFrom": "Desde el piso",
+   "block": "Manzana",
+   "section": "Etapa",
+   "minLand": "Terreno mínimo (m²)",
+   "anyLand": "Cualquiera",
+   "premium": "Solo esquinas o frente a área verde",
+   "landOnly": "Solo terreno",
+   "maxPrice": "Presupuesto máximo",
+   "anyPrice": "Sin límite",
+   "sortBy": "Ordenar",
+   "clear": "Quitar filtros",
+   "sort": {
+    "floor_desc": "Piso: de arriba hacia abajo",
+    "floor_asc": "Piso: de abajo hacia arriba",
+    "price_asc": "Precio: menor a mayor",
+    "price_desc": "Precio: mayor a menor",
+    "lot_asc": "Manzana y lote",
+    "land_desc": "Terreno: mayor a menor"
+   },
+   "show": "Filtrar departamentos",
+   "show_privada": "Filtrar lotes",
+   "hide": "Ocultar filtros"
+  },
+  "results_one": "{{count}} departamento",
+  "results_other": "{{count}} departamentos",
+  "results_one_privada": "{{count}} lote",
+  "results_other_privada": "{{count}} lotes",
+  "noResults": "Ningún departamento cumple con esos filtros.",
+  "noResults_privada": "Ningún lote cumple con esos filtros.",
+  "unit": {
+   "title": "Depto. {{number}}",
+   "floor": "Piso {{floor}}",
+   "view": "Vista {{view}}",
+   "details": "Ver ficha",
+   "perMonth": "Desde ≈ {{amount}} al mes",
+   "lotTitle": "Lote {{lot}}",
+   "block": "Manzana {{block}}",
+   "land": "{{area}} de terreno",
+   "built": "{{area}} construidos",
+   "landOnly": "Solo terreno",
+   "corner": "Esquina",
+   "greenArea": "Frente a área verde",
+   "frontDepth": "{{front}} × {{depth}} m",
+   "orientation": "Orientación {{view}}"
+  },
+  "dialog": {
+   "photos": "Fotos del modelo",
+   "plan": "Plano",
+   "close": "Cerrar",
+   "copyLink": "Copiar enlace",
+   "copied": "Enlace copiado",
+   "whatsapp": "Preguntar por WhatsApp",
+   "unavailable": "Este departamento ya no está disponible. Pregunta por otros del mismo modelo.",
+   "unavailable_privada": "Este lote ya no está disponible. Pregunta por otros del mismo modelo.",
+   "otherInModel": "Otros disponibles de este modelo",
+   "otherInModel_privada": "Otros lotes disponibles de este modelo",
+   "otherLand": "Otros lotes sin casa disponibles",
+   "landPhoto": "Imagen de la privada",
+   "landOnlyNote": "Lote para construir: el precio es solo del terreno.",
+   "specs": "Características",
+   "illustrative": "Fotos y plano del modelo; el departamento puede variar en acabados y vista.",
+   "illustrative_privada": "Fotos y plano del modelo; la casa puede variar en acabados y orientación.",
+   "callback": "Quiero que me llamen",
+   "call": "Llamar",
+   "callLabel": "Llamar a la oficina al {{phone}}",
+   "callbackMessage": "Quiero que me llamen para platicar del {{unit}} ({{detail}}) de {{name}}.",
+   "callbackPlan": "Me interesa la forma de pago «{{plan}}».",
+   "photoN": "Foto {{n}} de {{total}}"
+  },
+  "contact": {
+   "formTitle": "O déjanos tus datos y te contactamos",
+   "formMessage": "Me interesa el desarrollo {{name}}. Quisiera recibir más información.",
+   "title": "¿Te interesa {{name}}?",
+   "text": "Te decimos qué departamentos quedan, te mandamos la lista de precios y agendamos tu visita.",
+   "text_privada": "Te decimos qué lotes quedan, te mandamos la lista de precios y agendamos tu visita a la privada.",
+   "whatsapp": "Escribir por WhatsApp",
+   "schedule": "Contacto"
+  },
+  "disclaimer": {
+   "title": "Aviso importante",
+   "default": "ACL Propiedades comercializa estas unidades y no es el desarrollador del proyecto. Las imágenes y planos son ilustrativos. Precios, medidas y disponibilidad pueden cambiar sin previo aviso y no constituyen una oferta vinculante hasta la firma del contrato correspondiente."
+  },
+  "plans": {
+   "title": "Formas de pago",
+   "intro": "Una parte se paga de enganche, otra en mensualidades durante la obra y el resto a la entrega, con crédito o recursos propios.",
+   "down": "Enganche",
+   "single": "Pago único",
+   "monthly_one": "{{count}} mensualidad",
+   "monthly_other": "{{count}} mensualidades",
+   "delivery": "A la entrega",
+   "each": "{{amount}} cada una",
+   "discount": "{{pct}} de descuento",
+   "example": "Montos de ejemplo con el precio desde {{price}}.",
+   "totalWithDiscount": "Con el descuento pagas {{total}}.",
+   "reservation": "Apártalo con {{amount}}; se abona a tu enganche.",
+   "reservationDays_one": "Apártalo con {{amount}}; se abona a tu enganche y te lo guardamos {{count}} día.",
+   "reservationDays_other": "Apártalo con {{amount}}; se abona a tu enganche y te lo guardamos {{count}} días.",
+   "reservationAppliedSingle": "Lo apartas con {{amount}}, que se abona al pago: quedan {{rest}}.",
+   "reservationApplied": "Lo apartas con {{amount}}, que se abona al enganche: del enganche quedan {{rest}}.",
+   "scrollHint_one": "{{count}} forma de pago",
+   "scrollHint_other": "{{count}} formas de pago; desliza de lado para verlas todas"
+  },
+  "moreUnits_one": "Ver {{count}} departamento más",
+  "moreUnits_other": "Ver {{count}} departamentos más",
+  "moreUnits_privada_one": "Ver {{count}} lote más",
+  "moreUnits_privada_other": "Ver {{count}} lotes más",
+  "seo": {
+   "what": "torre de departamentos",
+   "what_privada": "privada residencial",
+   "inZone": "en {{zone}}",
+   "offer": "Departamentos desde {{price}}; {{available}} de {{total}} departamentos disponibles.",
+   "offer_privada": "Casas desde {{price}}; {{available}} de {{total}} lotes disponibles.",
+   "offer_privadaLand": "Casas y lotes desde {{price}}; {{available}} de {{total}} lotes disponibles.",
+   "delivery": "Entrega: {{date}}."
+  },
+  "nav": {
+   "label": "Secciones del desarrollo",
+   "models": "Modelos",
+   "availability": "Disponibilidad",
+   "availability_plano": "Plano",
+   "units": "Departamentos",
+   "units_privada": "Lotes",
+   "amenities": "Amenidades",
+   "gallery": "Galería",
+   "contact": "Contacto",
+   "payments": "Formas de pago"
+  }
+ },
+ "readOnly": {
+  "banner": "Modo visita: puedes ver el panel, pero no modificar nada.",
+  "view": "Ver"
+ },
+ "zones": {
+  "otherZones": "Otras zonas"
+ },
+ "documentCapture": {
+  "docTypes": {
+   "ine": "INE",
+   "curp": "CURP",
+   "cedula_fiscal": "RFC (Cédula fiscal)",
+   "acta_nacimiento": "Acta de nacimiento",
+   "solicitud_avaluo": "Solicitud de avalúo",
+   "escrituras": "Escrituras",
+   "predial": "Predial",
+   "agua": "Agua",
+   "luz": "Luz",
+   "cuenta_bancaria": "Cuenta bancaria",
+   "pago_avaluo": "Pago de avalúo",
+   "contrato": "Contrato",
+   "carta_deslindamiento": "Carta de deslindamiento",
+   "aviso_privacidad": "Aviso de privacidad",
+   "carta_derechos": "Carta de derechos"
+  }
+ },
+ "portal": {
+  "pageTitle": "Tus documentos",
+  "greeting": "Hola, {{name}}",
+  "greetingGeneric": "Hola",
+  "intro": "Aquí ves en qué va tu trámite y qué documentos te faltan. La Constancia de Situación Fiscal y el Acta de Nacimiento descárgalas tú mismo de los portales oficiales del gobierno; la INE, los recibos o las escrituras puedes subirlos en PDF o como foto. Nunca te pedimos tu contraseña del SAT ni de ningún trámite de gobierno.",
+  "invalidTitle": "Enlace no válido",
+  "invalidBody": "Este enlace no existe o ya no está disponible. Pide a tu asesor que te comparta uno nuevo.",
+  "revokedTitle": "Enlace desactivado",
+  "revokedBody": "Tu asesor desactivó este enlace. Pídele uno nuevo para continuar.",
+  "expiredTitle": "Enlace vencido",
+  "expiredBody": "Este enlace ya venció. Pide a tu asesor que te comparta uno nuevo.",
+  "errorTitle": "No se pudo cargar",
+  "errorBody": "Ocurrió un problema al cargar tu información. Intenta de nuevo en un momento.",
+  "consent": {
+   "title": "Aviso de privacidad",
+   "summary": "Vas a subir documentos con datos personales (RFC, CURP, domicilio). Los usamos únicamente para tu trámite con ACL Propiedades, se guardan cifrados y solo el personal autorizado puede verlos.",
+   "linkText": "Lee el aviso de privacidad completo",
+   "checkbox": "He leído el aviso de privacidad y acepto que ACL Propiedades trate mis datos personales para este trámite.",
+   "continue": "Aceptar y continuar",
+   "error": "No se pudo registrar tu aceptación. Intenta de nuevo."
+  },
+  "docTypes": {
+   "cedula_fiscal": {
+    "steps": [
+     "Entra al portal del SAT (botón de abajo) y busca \"Genera tu Constancia de Situación Fiscal\".",
+     "Inicia sesión con tu RFC y tu contraseña del SAT (CIEC), o con tu e.firma. Esa contraseña se queda en el sitio del SAT — nunca nos la compartas a nosotros.",
+     "Descarga el PDF de tu constancia.",
+     "Regresa aquí y súbelo con el botón \"Subir PDF\"."
+    ],
+    "officialUrlLabel": "Ir al portal del SAT"
+   },
+   "acta_nacimiento": {
+    "steps": [
+     "Entra a gob.mx/actas (botón de abajo).",
+     "Busca tu acta con tu CURP.",
+     "Descarga el PDF de tu acta certificada.",
+     "Regresa aquí y súbela con el botón \"Subir PDF\"."
+    ],
+    "officialUrlLabel": "Ir a gob.mx/actas"
+   },
+   "ine": {
+    "steps": [
+     "Ten a la mano tu credencial para votar vigente.",
+     "Toma una foto del frente sobre una mesa, con buena luz y sin reflejos; que se lean todos los datos.",
+     "Súbela con el botón de abajo y después agrega el reverso con «Subir reverso». También puedes subir un PDF con los dos lados."
+    ],
+    "backupLabel": "Subir reverso"
+   },
+   "curp": {
+    "steps": [
+     "Entra a gob.mx/curp (botón de abajo).",
+     "Escribe tu CURP o tus datos y descarga el PDF.",
+     "Regresa aquí y súbelo."
+    ],
+    "officialUrlLabel": "Ir a gob.mx/curp"
+   },
+   "escrituras": {
+    "steps": [
+     "Escanea o fotografía las escrituras de la propiedad, hoja por hoja, con buena luz.",
+     "Si son varias hojas, lo mejor es juntarlas en un solo PDF (puedes usar una app de escáner del celular).",
+     "Súbelo aquí. Si pesa más de 3 MB, pide ayuda a tu asesor por WhatsApp."
+    ]
+   },
+   "predial": {
+    "steps": [
+     "Busca tu último recibo de pago del predial.",
+     "Tómale una foto completa y clara (o sube el PDF si lo pagaste en línea).",
+     "Súbelo aquí."
+    ]
+   },
+   "agua": {
+    "steps": [
+     "Busca tu último recibo del agua.",
+     "Tómale una foto completa y clara (o sube el PDF del recibo digital).",
+     "Súbelo aquí."
+    ]
+   },
+   "luz": {
+    "steps": [
+     "Busca tu último recibo de luz (CFE).",
+     "Tómale una foto completa y clara (o sube el PDF del recibo digital).",
+     "Súbelo aquí."
+    ]
+   },
+   "cuenta_bancaria": {
+    "steps": [
+     "Descarga de tu banca en línea la carátula de tu estado de cuenta (la hoja con tu nombre y la CLABE).",
+     "Puedes tapar los movimientos: solo necesitamos el nombre del titular, el banco y la CLABE.",
+     "Súbela aquí."
+    ]
+   }
+  },
+  "guide": {
+   "show": "Ver instrucciones de nuevo",
+   "hide": "Ocultar instrucciones"
+  },
+  "missingField": "no se pudo leer, compruébalo",
+  "ageWarning": "Esta constancia tiene más de 3 meses. Es posible que tu asesor te pida una más reciente.",
+  "rejectedNote": "Tu asesor pidió corregir este documento: {{reason}}",
+  "confirm": "Confirmar estos datos",
+  "confirmed": "Datos confirmados ✓",
+  "saveChanges": "Guardar cambios",
+  "upload": {
+   "selectPdf": "Subir PDF",
+   "selectBackup": "Subir foto de respaldo",
+   "uploading": "Subiendo…",
+   "replace": "Reemplazar",
+   "backupAdded": "Foto de respaldo agregada ✓",
+   "helpWhatsapp": "Pedir ayuda por WhatsApp",
+   "helpWhatsappText": "Hola, necesito ayuda para obtener mi {{doc}} para mi trámite con ACL Propiedades.",
+   "selectPdfOrPhoto": "Subir PDF o foto",
+   "sendNew": "Enviar uno nuevo"
+  },
+  "status": {
+   "pendiente": "En revisión",
+   "valido": "Válido",
+   "requiere_revision": "Requiere revisión",
+   "rechazado": "Rechazado"
+  },
+  "summary": {
+   "done": "¡Listo! Ya enviaste todos tus documentos. Tu asesor los revisará.",
+   "notifyAdvisor": "Avisar a mi asesor por WhatsApp",
+   "whatsappText": "Hola, ya subí mis documentos al portal ({{docs}}).",
+   "allApproved": "¡Listo! Tu asesor ya aprobó todos tus documentos."
+  },
+  "documentsTitle": "Tus documentos",
+  "checklist": {
+   "title": "Tus pendientes",
+   "progress": "{{done}} de {{total}} listos",
+   "todo_one": "Te falta {{count}} documento por enviar.",
+   "todo_other": "Te faltan {{count}} documentos por enviar.",
+   "allSentInReview_one": "Ya enviaste todo. Tu asesor está revisando {{count}} documento.",
+   "allSentInReview_other": "Ya enviaste todo. Tu asesor está revisando {{count}} documentos.",
+   "allDone": "¡Todo listo! Tu asesor ya revisó todos tus documentos.",
+   "receivedHint": "Ya lo tenemos: lo entregaste en la oficina.",
+   "states": {
+    "pendiente": "Falta",
+    "corregir": "Corregir",
+    "en_revision": "En revisión",
+    "aprobado": "Aprobado",
+    "recibido": "Recibido"
+   }
+  },
+  "tramite": {
+   "title": "¿En qué va tu trámite?",
+   "stepOf": "Paso {{step}} de {{total}}",
+   "noteFromAdvisor": "Mensaje de tu asesor",
+   "updatedAt": "Actualizado el {{date}}",
+   "stages": {
+    "documentos": {
+     "title": "Documentos",
+     "body": "Estamos reuniendo tus documentos. Revisa tus pendientes abajo."
+    },
+    "revision": {
+     "title": "Revisión",
+     "body": "Tu asesor está revisando tus documentos y tu expediente."
+    },
+    "promocion": {
+     "title": "Promoción",
+     "body": "Tu propiedad ya se está anunciando y mostrando a compradores."
+    },
+    "oferta": {
+     "title": "Oferta",
+     "body": "Hay una oferta por tu propiedad y estamos negociando las condiciones."
+    },
+    "avaluo": {
+     "title": "Avalúo",
+     "body": "Se está haciendo el avalúo de la propiedad que pide el crédito."
+    },
+    "credito": {
+     "title": "Autorización del crédito",
+     "body": "Tu crédito está en trámite con la institución; te avisamos en cuanto lo autoricen."
+    },
+    "firma": {
+     "title": "Firma",
+     "body": "Estamos preparando la firma de escrituras. Tu asesor te confirmará el día y la notaría."
+    },
+    "entrega": {
+     "title": "Entrega",
+     "body": "¡Último paso! Entrega de llaves y cierre del trámite."
+    }
+   }
+  }
+ },
+ "visits": {
+  "interest": {
+   "muy_interesado": "Muy interesado",
+   "interesado": "Interesado",
+   "oferta_realizada": "Oferta realizada",
+   "descartado": "Descartado"
+  },
+  "report": {
+   "summary": "Resumen",
+   "daysOnMarket": "Días en el mercado",
+   "untilSale": "Hasta la venta",
+   "totalVisits": "Visitas realizadas",
+   "interested": "Interesados",
+   "withOffer": "{{count}} con oferta",
+   "discarded": "Descartados",
+   "reasonsTitle": "Motivos por los que no se ha concretado la compra",
+   "reasonsNote": "Porcentaje sobre el total de motivos mencionados; una visita puede mencionar más de uno.",
+   "reasonsEmpty": "Todavía no hay motivos registrados.",
+   "reasonTip": "mencionado en {{count}} de {{total}} visita(s)",
+   "viewChart": "Ver gráfica",
+   "viewTable": "Ver como tabla",
+   "reasonCol": "Motivo",
+   "mentionsCol": "Menciones",
+   "logTitle": "Historial de observaciones",
+   "logNote": "Comentarios de los visitantes, de la visita más reciente a la más antigua. No incluyen nombres.",
+   "logEmpty": "Todavía no hay visitas registradas.",
+   "showAll": "Ver las {{count}} visitas",
+   "showFewer": "Ver menos",
+   "downloadPdf": "Descargar PDF",
+   "pdfError": "No se pudo generar el PDF.",
+   "pdfTitle": "Informe de visitas",
+   "zoneLabel": "Zona",
+   "statusLabel": "Estatus",
+   "generatedOn": "Informe generado el {{date}}",
+   "reasonsPrefix": "Motivos"
+  },
+  "public": {
+   "pageTitle": "Informe de visitas",
+   "title": "Informe de visitas",
+   "intro": "Así va la venta de tu propiedad: cuántas personas la han visitado, cómo respondieron y qué observaciones dejaron. Los comentarios son anónimos.",
+   "updated": "Actualizado el {{date}}",
+   "invalidTitle": "Este enlace no es válido",
+   "invalidBody": "El enlace no existe o ya fue desactivado. Pide a tu asesor de ACL Propiedades uno nuevo.",
+   "errorTitle": "No pudimos cargar el informe",
+   "errorBody": "Revisa tu conexión e inténtalo de nuevo en unos minutos."
+  }
+ },
+ "prospects": {
+  "contact": {
+   "channel": "¿Cómo lo contactaste?",
+   "channels": {
+    "llamada": "Llamada",
+    "whatsapp": "WhatsApp",
+    "correo": "Correo",
+    "presencial": "En persona"
+   },
+   "note": "Nota (opcional)",
+   "notePlaceholder": "Ej. Quedó de ver la casa el sábado",
+   "errors": {
+    "channel": "Elige cómo lo contactaste.",
+    "followup": "Elige cuándo das el siguiente seguimiento.",
+    "pastDate": "La fecha no puede ser anterior a hoy."
+   },
+   "historyTitle": "Historial de contactos",
+   "historyEmpty": "Todavía no hay contactos registrados."
+  }
+ },
+ "signature": {
+  "hint": "Firma dentro del recuadro con el dedo, el lápiz o el mouse.",
+  "canvas": "Área de firma",
+  "clear": "Borrar",
+  "accept": "Usar esta firma"
+ },
+ "creditSim": {
+  "compare": "Comparar con banco y contado",
+  "ssvShort": "Ahorro SSV (opcional)",
+  "seoTitle": "Simulador de crédito Infonavit",
+  "title": "Simulador de crédito Infonavit",
+  "subtitle": "Calcula en segundos cuánto crédito podrías obtener, tu pago mensual y cuánto podrías gastar en una casa.",
+  "ssv": "Ahorro en tu Subcuenta de Vivienda (opcional)",
+  "ssvHint": "Lo consultas en la app Mi Cuenta Infonavit. Si no lo sabes, déjalo en 0.",
+  "term": "Plazo",
+  "seeProperties": "Ver propiedades dentro de mi presupuesto",
+  "disclaimer": "Es una estimación informativa con la UMA vigente ({{uma}}/mes) y una cuota de referencia del 20% de tu salario. El monto real lo confirma Infonavit al tramitar tu crédito.",
+  "leadTitle": "¿Quieres que te ayudemos con tu crédito?",
+  "leadSubtitle": "Déjanos tu nombre y tu teléfono y un asesor te contacta para orientarte, sin costo ni compromiso.",
+  "leadSubmit": "Quiero que me orienten",
+  "leadSuccess": "¡Listo! Un asesor te contactará muy pronto.",
+  "ssvCalc": {
+   "title": "Calcula tu Subcuenta de Vivienda",
+   "subtitle": "Si no conoces tu saldo, estímalo aquí: agrega cada empleo con su salario diario y los años que trabajaste ahí.",
+   "dailySalary": "Salario diario",
+   "yearsWorked": "Años trabajados",
+   "subtotal": "Aportación estimada",
+   "addJob": "+ Agregar empleo",
+   "removeJob": "Quitar este empleo",
+   "estimatedTotal": "Subcuenta de vivienda estimada",
+   "useInSimulator": "Usar este total en el simulador",
+   "disclaimer": "Estimación simple (salario diario × 30.4 = mes × 12 = año × 5%, por los años trabajados en cada empleo). No incluye intereses ni retiros; tu saldo real lo confirma la app Mi Cuenta Infonavit."
+  },
+  "years_one": "{{count}} año",
+  "years_other": "{{count}} años"
+ },
+ "sellHome": {
+  "rentInstead": "¿Prefieres rentarla en lugar de venderla? Cuéntanos.",
+  "seoTitle": "Vende tu casa o conoce cuánto vale",
+  "title": "¿Cuánto vale tu casa?",
+  "subtitle": "Cuéntanos de tu propiedad y un asesor te contacta con una estimación de valor, sin costo y sin compromiso.",
+  "type": "Tipo de propiedad",
+  "zone": "Zona",
+  "zoneUnknown": "No estoy seguro",
+  "address": "Dirección o colonia",
+  "addressPlaceholder": "Ej. Av. Hidalgo 123, col. Centro, Torreón",
+  "landArea": "Terreno (m²)",
+  "builtArea": "Construcción (m²)",
+  "expectedPrice": "Precio que esperas (opcional)",
+  "expectedPriceHint": "Si ya tienes una idea del precio, ayuda a orientarte mejor.",
+  "comments": "Algo más que debamos saber (opcional)",
+  "submit": "Quiero mi estimación",
+  "successTitle": "¡Recibimos tu solicitud!",
+  "success": "Un asesor revisará los datos de tu propiedad y te contactará muy pronto con tu estimación.",
+  "another": "Enviar otra propiedad"
+ },
+ "signing": {
+  "public": {
+   "tabTitle": "Firma de documento",
+   "title": "Firma de documento",
+   "codeIntro": "Vas a revisar y firmar «{{title}}». Escribe el código de 6 dígitos que te dio tu asesor.",
+   "codeLabel": "Código",
+   "open": "Abrir documento",
+   "errInvalidCode": "Código incorrecto. Revísalo con tu asesor.",
+   "errLocked": "Demasiados intentos. Pide a tu asesor un código nuevo.",
+   "errExpired": "Este enlace ya venció. Pide a tu asesor uno nuevo.",
+   "errNotPending": "Este documento ya no está disponible para firma.",
+   "errNotFound": "Este enlace no es válido.",
+   "errGeneric": "Algo salió mal. Inténtalo de nuevo o avisa a tu asesor.",
+   "err_name_required": "Escribe tu nombre completo.",
+   "err_bad_signature": "La firma no es válida. Vuelve a firmar.",
+   "readIntro": "Lee el documento completo y, al final, firma.",
+   "openPdf": "Abrir el PDF en pantalla completa",
+   "hash": "Huella digital del documento",
+   "agree": "Leí el documento completo y estoy de acuerdo con su contenido.",
+   "fullName": "Tu nombre completo",
+   "yourSignature": "Tu firma",
+   "noSignature": "Aún no has firmado.",
+   "sign": "Firmar",
+   "signAgain": "Firmar de nuevo",
+   "submit": "Firmar documento",
+   "evidenceNote": "Al firmar quedan registrados la fecha, la hora y tu dirección IP como evidencia de que tú firmaste este documento.",
+   "doneTitle": "¡Documento firmado!",
+   "doneText": "Recibimos tu firma en «{{title}}». Tu asesor se pondrá en contacto contigo.",
+   "downloadCopy": "Descargar mi copia firmada",
+   "notFoundTitle": "Enlace no válido",
+   "notFoundText": "Revisa que el enlace esté completo o pide uno nuevo a tu asesor.",
+   "alreadyTitle": "Documento ya firmado",
+   "alreadyText": "Este documento ya fue firmado. Si necesitas una copia, pídesela a tu asesor.",
+   "unavailableTitle": "Enlace no disponible",
+   "unavailable_expirado": "Este enlace venció",
+   "unavailable_bloqueado": "Enlace bloqueado",
+   "unavailable_cancelado": "Solicitud cancelada",
+   "unavailableText": "Comunícate con tu asesor de ACL Propiedades para que te genere uno nuevo."
+  }
+ },
+ "creditCompare": {
+  "seoTitle": "Compara Infonavit, banco o contado",
+  "title": "Compara cómo comprar tu casa",
+  "subtitle": "Mira lado a lado cuánto necesitas al inicio, cuánto pagarías al mes y cuánto te cuesta en total con Infonavit, con un banco o de contado.",
+  "forProperty": "Para la propiedad:",
+  "price": "Precio de la casa",
+  "advanced": "Condiciones del banco y gastos",
+  "advancedHint": "Cada banco ofrece condiciones distintas: cámbialas por las que te dieron. Los gastos de escrituración, impuestos y avalúo se estiman con el mismo porcentaje en las tres opciones.",
+  "referenceRate": "Tasa de referencia del mercado (TIIE 28 días): {{rate}}% al {{date}} — fuente: Banxico. La tasa de tu crédito normalmente es esta más el margen que cobra tu banco; ajusta \"Tasa bancaria\" abajo con la que te hayan dado a ti.",
+  "bankRate": "Tasa anual del banco (%)",
+  "bankDown": "Enganche (% del precio)",
+  "bankYears": "Plazo (años)",
+  "closing": "Gastos de escrituración (%)",
+  "years_one": "{{count}} año",
+  "years_other": "{{count}} años",
+  "options": {
+   "infonavit": "Infonavit",
+   "banco": "Crédito bancario",
+   "contado": "De contado"
+  },
+  "optionsHint": {
+   "infonavit": "Con tu salario, tu edad y tu ahorro en la Subcuenta de Vivienda.",
+   "banco": "Con enganche y una tasa de referencia que puedes cambiar.",
+   "contado": "Pagas todo de una vez, sin intereses."
+  },
+  "infonavitUnavailable": "Captura tu salario y tu edad para calcular tu crédito Infonavit.",
+  "coversAll": "Tu crédito y tu ahorro cubren toda la casa.",
+  "needsDown": "Te faltarían {{amount}} de enganche.",
+  "upfront": "Necesitas al inicio",
+  "ssvUsed": "De tu ahorro (SSV)",
+  "financed": "Crédito",
+  "payment": "Pago mensual",
+  "perMonth": "al mes",
+  "noPayment": "Sin pagos mensuales",
+  "term": "Plazo",
+  "interest": "Intereses totales",
+  "minIncome": "Ingreso mensual recomendado",
+  "totalCost": "Costo total",
+  "best": {
+   "totalCost": "Menor costo total",
+   "payment": "Menor pago mensual",
+   "upfront": "Menos dinero al inicio"
+  },
+  "disclaimer": "Son estimaciones informativas. El costo total suma lo que pones al inicio (con gastos de escrituración de {{closing}} %), tu ahorro SSV y todas las mensualidades. El ingreso recomendado supone que la cuota no pase del 35 % (banco) o del 30 % (Infonavit) de tu ingreso. Las condiciones reales las confirman el banco e Infonavit.",
+  "leadTitle": "¿Quieres que te ayudemos a elegir?",
+  "leadSubtitle": "Déjanos tu nombre y tu teléfono y un asesor te contacta para revisar tus opciones, sin costo ni compromiso."
+ },
+ "monthly": {
+  "title": "Reporte mensual",
+  "subtitle": "Qué pasó en el mes y cómo se compara con el anterior: ventas, visitas, prospectos, estimaciones, firmas y mensajes.",
+  "month": "Mes",
+  "download": "Descargar PDF",
+  "loadError": "No se pudo cargar el reporte",
+  "pdfError": "No se pudo generar el PDF",
+  "kpiTitle": "Indicadores del mes",
+  "colConcept": "Concepto",
+  "colThis": "Este mes",
+  "colPrev": "Mes anterior",
+  "colChange": "Cambio",
+  "scopeNote": "Incluye solo lo que tu rol puede ver. No incluye utilidades (son de los socios, en Liquidaciones).",
+  "salesTitle": "Ventas del mes",
+  "prospectsBySource": "Prospectos nuevos por origen",
+  "visitsByInterest": "Visitas por interés",
+  "messagesByChannel": "Mensajes por canal",
+  "estimatesByZone": "Estimaciones por zona",
+  "metrics": {
+   "salesCount": "Propiedades vendidas",
+   "salesValue": "Valor vendido",
+   "propertiesAdded": "Propiedades nuevas",
+   "visits": "Visitas realizadas",
+   "visitsInterested": "Visitas con interés",
+   "visitsOffers": "Ofertas en visitas",
+   "prospectsCreated": "Prospectos nuevos",
+   "prospectsClosed": "Prospectos cerrados",
+   "prospectsLost": "Prospectos perdidos",
+   "estimates": "Estimaciones de valor",
+   "signaturesSent": "Contratos enviados a firma",
+   "signaturesSigned": "Contratos firmados",
+   "messages": "Mensajes recibidos",
+   "clientsAdded": "Clientes nuevos"
+  },
+  "channels": {
+   "alerta": "Alertas de propiedades",
+   "formulario": "Formulario de contacto",
+   "solicitud": "Pidió que lo contactaran",
+   "whatsapp": "WhatsApp",
+   "simulador": "Simulador de crédito",
+   "estimacion": "Vende tu casa",
+   "comparador": "Comparador de créditos",
+   "guia": "Guía del comprador"
+  },
+  "pdf": {
+   "title": "Reporte mensual",
+   "generated": "Generado el {{date}}",
+   "note": "Incluye solo la información a la que tiene acceso quien genera el reporte. No incluye utilidades ni datos de liquidaciones. Las cifras salen de los registros del panel al momento de generarlo."
+  }
+ },
+ "alerts": {
+  "whatsapp": "WhatsApp",
+  "email": "Correo electrónico",
+  "contactMethod": "¿Cómo quieres recibir el aviso?",
+  "channelWhatsapp": "WhatsApp",
+  "channelEmail": "correo",
+  "anyProperty": "Cualquier propiedad",
+  "currentPrice": "Precio actual",
+  "todayMatches_one": "Hoy hay {{count}} propiedad con estos filtros.",
+  "todayMatches_other": "Hoy hay {{count}} propiedades con estos filtros.",
+  "consent": "Al suscribirte aceptas recibir estos avisos por {{channel}}; puedes darte de baja cuando quieras desde el enlace de cada mensaje. Tus datos se tratan conforme a nuestro",
+  "duplicate": "Ya tenías este aviso activo. Te escribiremos por {{channel}} en cuanto haya novedades.",
+  "search": {
+   "title": "Avísame cuando haya propiedades como estas",
+   "subtitle": "Guarda esta búsqueda y te mandamos un aviso cuando se publique una propiedad nueva que coincida.",
+   "submit": "Quiero recibir avisos",
+   "success": "¡Listo! Te escribiremos por {{channel}} cuando se publique una propiedad que coincida con tu búsqueda."
+  },
+  "price": {
+   "title": "Avísame si baja de precio",
+   "subtitle": "Déjanos tus datos y te avisamos si esta propiedad baja de precio.",
+   "submit": "Avísame si baja",
+   "success": "¡Listo! Te escribiremos por {{channel}} si esta propiedad baja de precio."
+  },
+  "similar": {
+   "title": "Esta propiedad ya no está disponible",
+   "subtitle": "Pero te avisamos en cuanto publiquemos algo similar (mismo tipo, zona y un precio parecido).",
+   "submit": "Avísame de propiedades similares",
+   "success": "¡Listo! Te escribiremos por {{channel}} en cuanto publiquemos algo similar a esta propiedad."
+  },
+  "criteria": {
+   "type": "Tipo",
+   "operation": "Operación",
+   "tipoNave": "Tipo de nave",
+   "zone": "Zona",
+   "price": "Precio",
+   "area": "Superficie",
+   "bedrooms": "Recámaras",
+   "bathrooms": "Baños",
+   "parking": "Estacionamiento",
+   "amenities": "Amenidades"
+  },
+  "errors": {
+   "badPhone": "Revisa el número de WhatsApp: debe tener 10 dígitos.",
+   "badEmail": "Revisa tu correo electrónico.",
+   "name": "Escribe tu nombre.",
+   "limit": "Ya tienes 5 avisos activos con este dato de contacto. Date de baja de alguno para agregar otro.",
+   "unavailable": "Esta propiedad ya no está disponible.",
+   "wait": "Espera unos segundos antes de intentarlo de nuevo.",
+   "generic": "No se pudo guardar tu aviso. Inténtalo de nuevo en un momento."
+  },
+  "unsubscribe": {
+   "title": "Dejar de recibir avisos",
+   "text": "Si confirmas, ya no te mandaremos este aviso por WhatsApp.",
+   "button": "Dejar de recibir este aviso",
+   "doneTitle": "Listo, ya no recibirás este aviso",
+   "doneText": "Cancelamos el aviso. Si cambias de opinión, puedes pedir uno nuevo cuando quieras desde el listado de propiedades.",
+   "browse": "Ver propiedades",
+   "notFoundTitle": "Enlace no válido",
+   "notFoundText": "Este enlace no corresponde a ningún aviso activo. Puede que ya te hayas dado de baja."
+  },
+  "admin": {
+   "title": "Alertas de clientes",
+   "subtitle": "Personas que pidieron en el sitio que les avisemos por WhatsApp de propiedades nuevas o de bajas de precio.",
+   "loadError": "No se pudieron cargar las alertas",
+   "actionError": "No se pudo completar la acción",
+   "filterKind": "Tipo",
+   "all": "Todas",
+   "kind_search": "Propiedades nuevas",
+   "kind_price": "Baja de precio",
+   "colPerson": "Persona",
+   "colType": "Tipo",
+   "colDetail": "Qué busca",
+   "colDates": "Fechas",
+   "created": "Creada",
+   "lastNotified": "Último aviso",
+   "active": "Activa",
+   "off": "Apagada",
+   "turnOff": "Apagar",
+   "turnOn": "Encender",
+   "makeProspect": "Pasar a prospecto",
+   "prospectExists": "Ya hay un prospecto con ese teléfono ({{name}}). ¿Crear otro de todos modos?",
+   "prospectNote": "Pidió avisos por WhatsApp desde el sitio ({{kind}}).",
+   "prospectCreated": "Prospecto creado.",
+   "priceThen": "Al suscribirse",
+   "priceNow": "Ahora",
+   "confirmDelete": "¿Eliminar esta alerta?",
+   "empty": "Aún no hay alertas.",
+   "kind_available": "Si se libera",
+   "availableNow": "Ahora está: {{status}}"
+  },
+  "available": {
+   "title": "Avísame si se libera",
+   "subtitle": "Esta propiedad está apartada. Déjanos tus datos y te avisamos si vuelve a estar disponible.",
+   "submit": "Avísame si se libera",
+   "success": "¡Listo! Te escribiremos por {{channel}} si esta propiedad se libera."
+  }
+ },
+ "valuation": {
+  "map": {
+   "searchPlaceholder": "Buscar dirección (ej. Av. Hidalgo 123, Torreón)",
+   "search": "Buscar",
+   "searching": "Buscando…",
+   "noResults": "Sin resultados para esa búsqueda.",
+   "searchError": "No se pudo buscar la dirección. Revisa tu conexión e inténtalo de nuevo.",
+   "drawLand": "Dibujar terreno",
+   "drawBuilt": "Dibujar construcción",
+   "finish": "Cerrar figura",
+   "undo": "Deshacer punto",
+   "cancel": "Cancelar",
+   "hintIdle": "Busca la dirección, acércate a la propiedad y elige qué vas a dibujar.",
+   "hintDrawing": "Haz clic en cada esquina del {{kind}}. Con 3 o más puntos, cierra la figura. Después puedes arrastrar los vértices para ajustar.",
+   "currentArea": "Área actual",
+   "satellite": "Satélite",
+   "label": "Mapa para marcar el terreno o la zona a valuar. Usa las flechas para moverte y más y menos para acercar o alejar.",
+   "streets": "Calles",
+   "attribution": "Imagen satelital: Esri, Maxar, Earthstar Geographics. Búsqueda: OpenStreetMap."
+  }
+ },
+ "gallery": {
+  "download": "Descargar esta foto",
+  "expand": "Ampliar",
+  "counter": "{{current}} / {{total}}",
+  "zoomHint": "Clic o doble toque para acercar (pellizca en el celular) · flechas o desliza para cambiar · Esc para cerrar",
+  "viewImage": "Ver imagen {{number}}",
+  "imageAlt": "{{alt}} - imagen {{number}}",
+  "moreCount": "+{{count}} fotos",
+  "seeAll": "Ver las {{count}} fotos"
+ },
+ "panorama360": {
+  "title": "Recorrido 360°",
+  "dragHint": "Arrastra para mirar alrededor; con la rueda o pellizcando acercas.",
+  "viewerLabel": "Foto 360°: usa las flechas para mirar alrededor y + o − para acercar",
+  "loading": "Cargando la foto…",
+  "loadError": "No se pudo cargar la foto 360°. Intenta de nuevo en un momento.",
+  "noWebgl": "Tu navegador no puede mostrar el recorrido 360°. Aquí está la foto completa.",
+  "flatAlt": "Foto 360° completa",
+  "choose": "Elegir foto 360°",
+  "viewButton": "Ver recorrido 360°"
+ },
+ "tokenLink": {
+  "validUntil": "Este enlace vence el {{date}}."
+ },
+ "privacy": {
+  "title": "Aviso de Privacidad",
+  "intro": "ACL Propiedades es responsable del tratamiento de tus datos personales conforme a la Ley Federal de Protección de Datos Personales en Posesión de los Particulares (LFPDPPP) y a la NOM-247-SE-2021.",
+  "updated": "Última actualización: noviembre de 2026",
+  "sections": [
+   {
+    "title": "Responsable del tratamiento",
+    "body": "ACL Propiedades, con domicilio en {{address}}, es responsable del uso y protección de tus datos personales. Puedes contactarnos en {{email}} o al teléfono {{phone}}."
+   },
+   {
+    "title": "Datos personales que recabamos",
+    "body": "A través de este sitio recabamos los datos que tú decides compartir: nombre, correo electrónico, teléfono o WhatsApp y el contenido de tu mensaje, ya sea en el formulario de contacto, al solicitar o agendar una visita, al pedir la estimación del valor de tu propiedad, al usar el comparador de créditos, al descargar la guía del comprador o al suscribirte a avisos de propiedades nuevas o de baja de precio. También conversas con nuestro asistente virtual (ver sección correspondiente) y, solo si lo aceptas, medimos el uso del sitio con Google Analytics. Si más adelante inicias un proceso de compra, venta, renta o asesoría con uno de nuestros asesores, podríamos solicitarte datos adicionales necesarios para ese trámite; esos datos se recaban directamente por el asesor, no a través de este sitio web, salvo que uses el portal de documentos descrito más abajo."
+   },
+   {
+    "title": "Finalidades del tratamiento",
+    "body": "Usamos tus datos para responder tus consultas, contactarte respecto a propiedades de tu interés y brindarte asesoría inmobiliaria. De forma adicional y opcional, podríamos usarlos para informarte sobre nuevas propiedades o promociones; puedes oponerte a este uso en cualquier momento sin que ello afecte la atención de tu solicitud original."
+   },
+   {
+    "title": "Transferencia de datos",
+    "body": "No vendemos tus datos personales. Para operar este sitio nos apoyamos en proveedores que tratan datos por cuenta de ACL Propiedades y solo para ese fin: alojamiento del sitio y base de datos (Vercel y Supabase), envío de correos (Resend), mensajes de WhatsApp (Meta), el asistente virtual (Anthropic) y, si lo aceptas, medición de uso (Google Analytics). Algunos de estos proveedores pueden almacenar o procesar información en servidores ubicados fuera de México. Fuera de esos casos, solo compartimos tus datos con terceros si es necesario para cumplir con una obligación legal o un requerimiento de autoridad competente."
+   },
+   {
+    "title": "Derechos ARCO",
+    "body": "Tienes derecho a Acceder, Rectificar y Cancelar tus datos personales, así como a Oponerte a su uso (derechos ARCO). Para ejercerlos, escríbenos a {{email}} indicando tu nombre y tu solicitud; te responderemos en un plazo razonable conforme a la LFPDPPP."
+   },
+   {
+    "title": "Cookies y tecnologías de rastreo",
+    "body": "Usamos Google Analytics para entender cómo se usa el sitio (páginas visitadas, tiempo de permanencia, origen del tráfico) solo si lo aceptas en el aviso de cookies que aparece al entrar; si lo rechazas, no se carga. Puedes cambiar tu decisión en cualquier momento desde «Preferencias de cookies», al pie de la página. Si lo aceptas, cierta información de tu navegación se comparte con Google. No usamos cookies con fines publicitarios ni vendemos tu información de navegación a terceros. También usamos el almacenamiento local de tu navegador para recordar tus preferencias (idioma, apariencia, favoritos, propiedades vistas) y un identificador anónimo para contar cuántas personas vieron una propiedad. Los mapas de Google (por ejemplo, en Contacto) solo se cargan cuando pulsas «Ver mapa»; los mapas de propiedades usan mosaicos de OpenStreetMap, que reciben tu dirección IP al cargarse."
+   },
+   {
+    "title": "Portal de documentos (Constancia Fiscal y Acta de Nacimiento)",
+    "body": "Si usas nuestro portal de documentos (/documentos/<enlace>) para subir tu Constancia de Situación Fiscal o tu Acta de Nacimiento, tratamos los datos que esos documentos contienen (RFC, CURP, nombre, domicilio fiscal, fecha de nacimiento) únicamente para el trámite por el que tu asesor te compartió el enlace. Los archivos se guardan cifrados en un almacenamiento privado, solo el personal autorizado de ACL Propiedades puede verlos mediante enlaces firmados y con vigencia limitada, y nunca te pedimos ni guardamos tu contraseña del SAT, tu e.firma ni tu CIEC — tú descargas esos documentos directamente del sitio oficial correspondiente. Conservamos estos documentos mientras dure tu trámite y, en adelante, conforme a la política de retención vigente de ACL Propiedades; puedes solicitar su eliminación anticipada ejerciendo tus derechos ARCO."
+   },
+   {
+    "title": "Asistente virtual (chat)",
+    "body": "El chat del sitio es un asistente con inteligencia artificial: el texto que escribes se envía a un proveedor externo (Anthropic) para generar la respuesta, y ninguna persona lo lee en ese momento. No escribas en él datos sensibles (contraseñas, datos bancarios, CURP, etc.). Si le compartes tu nombre y tu teléfono o correo para que te contacte un asesor, los guardamos como un prospecto de ACL Propiedades. La conversación se conserva solo en tu navegador mientras la pestaña esté abierta; en nuestro servidor únicamente registramos que se hizo una consulta (sin su contenido y con una huella cifrada de tu dirección IP) para limitar abusos, y ese registro se borra a la semana."
+   },
+   {
+    "title": "Firma electrónica de documentos",
+    "body": "Si firmas un documento a través de un enlace de firma de ACL Propiedades, guardamos tu nombre, el trazo de tu firma, la fecha y hora, la dirección IP desde la que firmas y una huella digital (hash) del documento, para poder acreditar que lo firmado es lo mismo que revisaste. Conservamos el documento enviado a firma, con su firma y huella, 6 meses; pasado ese plazo se elimina de nuestros sistemas (conserva tu copia)."
+   },
+   {
+    "title": "Cuánto tiempo conservamos tus datos",
+    "body": "Los mensajes que nos envías por el formulario de contacto se conservan 1 semana. Tus datos como prospecto (nombre, teléfono, correo y el seguimiento de tu consulta) se conservan 1 mes desde la última vez que estuvimos en contacto; si hay un seguimiento programado contigo, desde esa fecha. Los documentos enviados a firma, 6 meses. Si te registras como cliente, los documentos de tu expediente se conservan 3 años desde la última actividad contigo y después se eliminan. Puedes pedir que borremos tus datos antes ejerciendo tus derechos ARCO."
+   },
+   {
+    "title": "Cambios a este aviso",
+    "body": "Cualquier modificación a este Aviso de Privacidad será publicada en esta misma página."
+   }
+  ],
+  "seoDescription": "Cómo cuidamos y usamos tus datos personales conforme a la LFPDPPP y cómo ejercer tus derechos ARCO."
+ },
+ "rights": {
+  "title": "Carta de Derechos del Consumidor",
+  "intro": "En todas las transacciones comerciales de compraventa de casa habitación, ACL Propiedades se compromete a que éstas se lleven a cabo conforme a lo dispuesto en la Ley Federal de Protección al Consumidor (LFPC), su Reglamento y la NOM-247-SE-2021, por lo cual reconoce que, como consumidor, cuentas con los siguientes derechos:",
+  "items": [
+   "Recibir, respecto de los bienes inmuebles ofertados, información y publicidad veraz, clara y actualizada, sin importar el medio por el que se comunique —incluyendo medios digitales—, de forma que te permita tomar la mejor decisión de compra conociendo de manera veraz las características del inmueble que estás adquiriendo.",
+   "Conocer la información sobre las características del inmueble, entre ellas: la extensión del terreno, superficie construida, tipo de estructura, instalaciones, acabados, accesorios, lugar de estacionamiento, áreas de uso común, servicios con que cuenta y estado físico general del inmueble.",
+   "Elegir libremente el inmueble que mejor satisfaga tus necesidades y se ajuste a tu capacidad de compra.",
+   "No realizar pago alguno hasta que conste por escrito la relación contractual, exceptuando los referentes a anticipos y gastos operativos, en los términos previstos por la LFPC.",
+   "Firmar un contrato de adhesión bajo el modelo inscrito en la Procuraduría Federal del Consumidor (PROFECO), en el que consten los términos y condiciones de la compraventa. Posterior a su firma, el proveedor tiene la obligación de entregarte una copia del contrato firmado.",
+   "Adquirir un inmueble que cuente con las características de seguridad y calidad contenidas en la normatividad aplicable y plasmadas en la información y publicidad que hayas recibido.",
+   "Recibir el bien inmueble en el plazo y condiciones acordados en el contrato de adhesión respectivo.",
+   "En su caso, ejercer las garantías sobre bienes inmuebles previstas en la LFPC, considerando las especificaciones del contrato de adhesión respectivo.",
+   "Recibir la bonificación o compensación correspondiente en términos de la LFPC si, una vez ejercida la garantía, persisten defectos o fallas en el inmueble; así como a que se realicen las reparaciones necesarias, u optar por la sustitución del inmueble o la rescisión del contrato cuando proceda.",
+   "Contar con canales y mecanismos de atención gratuitos y accesibles para consultas, solicitudes, reclamaciones y sugerencias, y conocer el domicilio señalado por el proveedor para oír y recibir notificaciones.",
+   "Recibir protección por parte de las autoridades competentes conforme a las leyes aplicables, incluyendo el derecho a presentar denuncias y reclamaciones ante las mismas.",
+   "Tener a tu disposición un Aviso de Privacidad para conocer el tratamiento que se dará a tus datos personales y consentirlo, en su caso, así como conocer los mecanismos disponibles para ejercer tus derechos de Acceso, Rectificación, Cancelación y Oposición.",
+   "Recibir un trato libre de discriminación, sin que se te pueda negar o condicionar la atención o venta de una vivienda por razones de género, nacionalidad, origen étnico, preferencia sexual, religión o cualquier otra particularidad, en los términos de la legislación aplicable.",
+   "Elegir libremente al notario público para realizar el trámite de escrituración."
+  ],
+  "footnote": "Con base en el Apéndice A de la NOM-247-SE-2021 y la Ley Federal de Protección al Consumidor.",
+  "seoDescription": "Tus derechos como consumidor al comprar casa con ACL Propiedades, conforme a la Ley Federal de Protección al Consumidor y la NOM-247-SE-2021."
+ },
+ "selection": {
+  "builder": {
+   "title": "Armar selección",
+   "readyTitle": "Enlace listo",
+   "forProspect": "Para {{name}}. Las propiedades que le encajan ya vienen marcadas.",
+   "recipient": "¿A quién se la mandas?",
+   "titleLabel": "Título (lo ve el cliente)",
+   "noteLabel": "Mensaje para el cliente (opcional)",
+   "notePlaceholder": "Ej. Estas son las que mejor van con lo que platicamos. Dime cuál te gusta y la visitamos.",
+   "properties": "Propiedades",
+   "picked_one": "{{count}} de {{max}} propiedad elegida",
+   "picked_other": "{{count}} de {{max}} propiedades elegidas",
+   "remove": "Quitar {{title}}",
+   "pick": "Elegir {{title}}",
+   "searchProps": "Buscar propiedad por nombre, código o zona",
+   "fits": "Le encaja",
+   "noProps": "No hay propiedades disponibles con esa búsqueda.",
+   "refine": "Y {{count}} más: afina la búsqueda para verlas.",
+   "maxReached": "Máximo {{max}} propiedades por selección.",
+   "needOne": "Elige al menos una propiedad.",
+   "needOnline": "Necesitas conexión para crear el enlace.",
+   "createError": "No se pudo crear la selección.",
+   "create_one": "Crear enlace con {{count}} propiedad",
+   "create_other": "Crear enlace con {{count}} propiedades",
+   "creating": "Creando…",
+   "createHint": "Después eliges cómo mandarlo.",
+   "readyHint_one": "La selección con {{count}} propiedad está lista. Mándala por WhatsApp o copia el enlace.",
+   "readyHint_other": "La selección con {{count}} propiedades está lista. Mándala por WhatsApp o copia el enlace.",
+   "link": "Enlace",
+   "copyLink": "Copiar enlace",
+   "preview": "Ver como la verá el cliente",
+   "sendEmail": "Enviar por correo",
+   "emailSubject": "Selección de propiedades para ti — ACL Propiedades"
+  },
+  "list": {
+   "title": "Selecciones enviadas",
+   "new": "Armar selección",
+   "empty": "Todavía no le has mandado una selección.",
+   "properties_one": "{{count}} propiedad",
+   "properties_other": "{{count}} propiedades",
+   "sentOn": "Mandada {{date}}",
+   "state": {
+    "sent": "Sin abrir",
+    "opened": "La abrió {{ago}}",
+    "expired": "Vencida",
+    "revoked": "Desactivada"
+   },
+   "times_one": "{{count}} vez",
+   "times_other": "{{count}} veces",
+   "validUntil": "Vence el {{date}}",
+   "copyLink": "Copiar enlace",
+   "copied": "Copiado",
+   "resend": "Reenviar",
+   "view": "Ver",
+   "revoke": "Desactivar",
+   "confirmRevoke": "¿Desactivar este enlace? El cliente ya no podrá abrirlo.",
+   "revokeError": "No se pudo desactivar el enlace.",
+   "resendMessage": "Hola, te vuelvo a compartir la selección de propiedades: {{url}}"
+  },
+  "chip": {
+   "opened": "Abrió la selección {{ago}}"
+  },
+  "public": {
+   "pageTitle": "Selección de propiedades",
+   "defaultTitle": "Propiedades para ti",
+   "advisor": "Tu asesor",
+   "office": "Contacto",
+   "call": "Llamar",
+   "interested": "Me interesa",
+   "interestedAria": "Me interesa: {{title}}",
+   "unavailable": "Ya no está disponible",
+   "validUntil": "Enlace vigente hasta el {{date}}",
+   "preview": "Vista previa del asesor: esta visita no cuenta como apertura.",
+   "interestMessage": "Hola, vi la selección de propiedades que me compartiste y me interesa «{{title}}» ({{url}}). ¿Podemos coordinar una visita?",
+   "generalMessage": "Hola, vi la selección de propiedades que me compartiste ({{url}}). Tengo una duda.",
+   "invalidTitle": "Enlace no válido",
+   "invalidBody": "Revisa que el enlace esté completo o pídele a tu asesor que te mande uno nuevo.",
+   "errorTitle": "No pudimos abrir la selección",
+   "errorBody": "Revisa tu conexión e intenta de nuevo en un momento.",
+   "expiredTitle": "Esta selección ya venció",
+   "expiredBody": "Pídele a tu asesor que te mande una actualizada.",
+   "revokedTitle": "Esta selección ya no está disponible",
+   "revokedBody": "Tu asesor la desactivó. Escríbele y te manda una nueva.",
+   "noProperties": "Las propiedades de esta selección ya no están disponibles. Escríbele a tu asesor y te sugiere otras."
+  }
+ },
+ "visitPage": {
+  "addToGoogle": "Google Calendar",
+  "pageTitle": "Tu visita",
+  "invalidTitle": "Enlace no válido",
+  "invalidBody": "Este enlace no corresponde a ninguna visita. Revisa que esté completo o escríbenos por WhatsApp.",
+  "errorTitle": "No pudimos cargar tu visita",
+  "errorBody": "Intenta de nuevo en unos minutos.",
+  "greeting": "Hola, {{name}}",
+  "greetingGeneric": "Tu visita",
+  "status": {
+   "confirmada": "Visita agendada",
+   "solicitada": "Solicitud recibida",
+   "cancelada": "Visita cancelada",
+   "realizada": "Visita realizada",
+   "no_asistio": "Visita no realizada"
+  },
+  "statusNote": {
+   "solicitada": "Tu solicitud ya está con todos nuestros asesores. El primero que pueda atenderte la toma y te confirma por correo. Mientras tanto puedes cancelarla aquí.",
+   "cancelada": "Cancelamos esta visita y liberamos el horario. Si todavía quieres conocer la propiedad, agenda otra cuando gustes.",
+   "realizada": "¡Gracias por visitarnos! Si la propiedad te interesa, escríbenos y te ayudamos con los siguientes pasos.",
+   "no_asistio": "No pudimos registrar tu asistencia a esta visita. Si todavía quieres conocer la propiedad, agenda otra."
+  },
+  "pastNote": "La hora de esta visita ya pasó. Si todavía quieres conocer la propiedad, agenda otra.",
+  "duration_one": "Duración aproximada: {{count}} minuto",
+  "duration_other": "Duración aproximada: {{count}} minutos",
+  "viewProperty": "Ver propiedad",
+  "withAdvisor": "Te atiende {{name}}.",
+  "addToCalendar": "Agregar a mi calendario",
+  "directions": "Cómo llegar",
+  "actionsLabel": "Acciones de tu visita",
+  "confirm": "Confirmo que asistiré",
+  "attendanceConfirmed": "Ya confirmaste tu asistencia. ¡Te esperamos!",
+  "change": "Cambiar horario",
+  "cancelVisit": "Cancelar visita",
+  "changesLeft_one": "Puedes cambiar el horario {{count}} vez más.",
+  "changesLeft_other": "Puedes cambiar el horario {{count}} veces más.",
+  "cannotChange": "Ya no se puede cambiar el horario desde aquí (faltan menos de 2 horas o ya usaste los cambios permitidos). Si lo necesitas,",
+  "whatsapp": "escríbenos por WhatsApp",
+  "whatsappButton": "Escribir por WhatsApp",
+  "whatsappText": "Hola, sobre mi visita a {{property}} ({{when}}): ",
+  "bookAnother": "Agendar otra visita",
+  "back": "Volver",
+  "reschedule": {
+   "title": "Elige tu nuevo horario",
+   "noSlots": "No hay otros horarios disponibles por ahora. Escríbenos por WhatsApp y lo resolvemos.",
+   "selected": "Nuevo horario: {{when}}",
+   "confirm": "Confirmar nuevo horario",
+   "confirming": "Cambiando…"
+  },
+  "cancel": {
+   "title": "¿Cancelar tu visita?",
+   "body": "Liberaremos el horario y avisaremos a tu asesor.",
+   "bodyRequest": "Cancelaremos tu solicitud y avisaremos al equipo.",
+   "reasonLabel": "¿Quieres contarnos por qué? (opcional)",
+   "reasonPlaceholder": "Ej. Surgió un imprevisto",
+   "confirm": "Sí, cancelar mi visita",
+   "confirming": "Cancelando…",
+   "keep": "Mejor no"
+  },
+  "done": {
+   "confirmed": "¡Gracias! Registramos tu asistencia.",
+   "rescheduled": "Listo, cambiamos tu visita. Le avisamos a tu asesor y te esperamos en el nuevo horario.",
+   "cancelledRequest": "Cancelamos tu solicitud. Cuando quieras, agenda una visita.",
+   "cancelled": "Cancelamos tu visita y avisamos a tu asesor. Cuando quieras, agenda otra."
+  },
+  "errors": {
+   "slotTaken": "Ese horario se acaba de ocupar. Elige otro, por favor.",
+   "tooLate": "Ya no se puede cambiar el horario: faltan menos de 2 horas para la visita.",
+   "tooLateCancel": "La hora de esta visita ya pasó.",
+   "limitReached": "Ya usaste los 2 cambios de horario permitidos.",
+   "notActive": "Esta visita ya no está activa.",
+   "generic": "No pudimos completar la acción. Intenta de nuevo."
+  }
+ },
+ "priceRanges": {
+  "upTo": "Hasta {{max}}",
+  "from": "Más de {{min}}",
+  "between": "{{min}} – {{max}}"
+ },
+ "activeFilters": {
+  "furnished": "Amueblado",
+  "pets": "Acepta mascotas",
+  "deposit": "Depósito hasta {{max}}",
+  "lease": "Plazo mínimo hasta {{count}} meses",
+  "availableBy": "Disponible al {{date}}",
+  "label": "Filtros activos",
+  "remove": "Quitar filtro: {{filter}}",
+  "clearAll": "Limpiar todo",
+  "search": "«{{text}}»",
+  "priceBetween": "{{min}} – {{max}}",
+  "priceFrom": "Desde {{min}}",
+  "priceUpTo": "Hasta {{max}}",
+  "areaBetween": "{{min}}–{{max}} m²",
+  "areaFrom": "Desde {{min}} m²",
+  "areaUpTo": "Hasta {{max}} m²",
+  "bedrooms": "{{count}}+ recámaras",
+  "bathrooms": "{{count}}+ baños",
+  "parking": "{{count}}+ estacionamientos",
+  "mapArea": "Zona del mapa",
+  "gated": "Privada o fraccionamiento cerrado",
+  "dropped": "Precio rebajado",
+  "credit": "Acepta {{credit}}"
+ },
+ "mortgageCalc": {
+  "title": "Calcula tu mensualidad",
+  "reset": "Valores de referencia",
+  "adjust": "Personalizar",
+  "down": "Enganche",
+  "years": "Plazo",
+  "yearsValue": "{{count}} años",
+  "rate": "Tasa anual",
+  "monthly": "Mensualidad estimada",
+  "loan": "Monto del crédito",
+  "interest": "Intereses totales",
+  "totalPaid": "Total a pagar",
+  "note": "Cálculo de referencia con cuota fija. Cada banco ofrece condiciones distintas: no es una oferta ni una aprobación de crédito, y no incluye seguros, comisiones ni gastos de escrituración."
+ },
+ "mapLinks": {
+  "directions": "Cómo llegar",
+  "streetView": "Ver en Street View",
+  "waze": "Abrir en Waze"
+ },
+ "floorPlan": {
+  "title": "Plano",
+  "open": "Ampliar el plano",
+  "alt": "Plano de {{title}}",
+  "note": "Plano de referencia: las medidas son aproximadas y pueden variar."
+ },
+ "downloadFicha": {
+  "button": "Descargar ficha en PDF",
+  "error": "No se pudo generar el PDF. Intenta de nuevo."
+ },
+ "favoritesShare": {
+  "sharedTitle": "Lista compartida",
+  "sharedSubtitle": "Alguien te compartió estas propiedades.",
+  "sharedBanner_one": "Te compartieron {{count}} propiedad.",
+  "sharedBanner_other": "Te compartieron {{count}} propiedades.",
+  "saveAll": "Guardar en mis favoritos",
+  "saved": "Listo: ya están en tus favoritos.",
+  "viewMine": "Ver mi lista",
+  "sharedEmpty": "Esta lista ya no tiene propiedades disponibles.",
+  "shareText": "Mi lista de propiedades en ACL Propiedades:",
+  "shareHint": "Con el enlace se abre esta lista en cualquier dispositivo y se puede guardar."
+ },
+ "travelTime": {
+  "title": "¿A cuánto queda de tu trabajo o escuela?",
+  "prompt": "Escribe una dirección y te decimos cuánto tardas en auto hasta esta propiedad.",
+  "placeholder": "Ej. Blvd. Independencia 1200, Torreón",
+  "calculate": "Calcular",
+  "calculating": "Calculando…",
+  "from": "Desde: {{place}}",
+  "change": "Cambiar",
+  "minutes": "{{minutes}} min",
+  "hoursMinutes": "{{hours}} h {{minutes}} min",
+  "approx": "≈ {{duration}}",
+  "byCar": "en auto · {{km}} km",
+  "estimateNote": "Estimación a partir de la distancia: no pudimos consultar la ruta. El tiempo real depende del tráfico.",
+  "notFound": "No encontramos esa dirección. Prueba con la calle y la colonia.",
+  "error": "No se pudo calcular ahora. Intenta de nuevo en un momento.",
+  "privacy": "Al calcular, la dirección se envía a OpenStreetMap y a un servicio de rutas; no la guardamos en nuestros servidores. Se recuerda solo en este dispositivo."
+ },
+ "mySpace": {
+  "title": "Mi espacio",
+  "subtitle": "Tus visitas, documentos y listas en un solo lugar.",
+  "favorites": "Mis favoritos",
+  "favoritesCount_one": "Tienes {{count}} propiedad guardada.",
+  "favoritesCount_other": "Tienes {{count}} propiedades guardadas.",
+  "openFavorites": "Ver mis favoritos",
+  "kinds": {
+   "visit": "Mis visitas",
+   "portal": "Mis documentos",
+   "sign": "Documentos por firmar",
+   "selection": "Listas de mi asesor"
+  },
+  "defaultTitle": {
+   "visit": "Visita agendada",
+   "portal": "Documentos de mi trámite",
+   "sign": "Documento por firmar",
+   "selection": "Propiedades para ti"
+  },
+  "openedOn": "Abierto el {{date}}",
+  "forget": "Quitar",
+  "forgetOne": "Quitar «{{title}}» de Mi espacio",
+  "forgetAll": "Quitar todo",
+  "forgetAllConfirm": "¿Quitar todos los enlaces de Mi espacio en este dispositivo? Los enlaces siguen funcionando si los vuelves a abrir.",
+  "empty": "Todavía no hay nada aquí. Cuando abras el enlace de una visita, de tus documentos o de una lista que te mande tu asesor, aparecerá en este espacio.",
+  "privacy": "Esta lista vive solo en este dispositivo: no tiene cuenta ni se envía a ningún servidor. Guardamos únicamente el enlace y un título corto, nunca tu nombre ni lo que escribes.",
+  "portalDetail": "{{todo}} pendientes de {{total}}",
+  "selectionDetail_one": "{{count}} propiedad",
+  "selectionDetail_other": "{{count}} propiedades",
+  "signStatus": {
+   "pendiente": "Pendiente de firma",
+   "firmado": "Firmado",
+   "expirado": "Expirado",
+   "bloqueado": "Bloqueado"
+  }
+ },
+ "selectionReactions": {
+  "like": "Me gusta",
+  "dislike": "No es para mí",
+  "addComment": "Agregar comentario",
+  "editComment": "Editar comentario",
+  "groupLabel": "Tu opinión sobre {{title}}",
+  "commentLabel": "Comentario sobre {{title}}",
+  "commentPlaceholder": "Cuéntale a tu asesor qué te pareció…",
+  "saveComment": "Guardar comentario",
+  "saved": "Listo, tu asesor lo verá.",
+  "errors": {
+   "generic": "No se pudo guardar. Intenta de nuevo.",
+   "unavailable": "Este enlace ya no está disponible.",
+   "invalid_property": "Esa propiedad no está en tu lista.",
+   "invalid_reaction": "No se pudo guardar tu opinión.",
+   "invalid_comment": "El comentario es demasiado largo (máximo 300 caracteres)."
+  }
+ },
+ "onlineInterest": {
+  "title": "Interés en línea",
+  "note": "Personas que vieron la propiedad en el sitio. Las visitas en persona están arriba.",
+  "visitors": "Personas que vieron la ficha",
+  "week": "En los últimos 7 días",
+  "favorites": "La guardaron en favoritos",
+  "shares": "Veces compartida"
+ },
+ "sellEstimate": {
+  "title": "Tu estimado orientativo",
+  "range": "Entre {{low}} y {{high}}",
+  "note": "Es una referencia por zona y superficie, sin haber visto la propiedad. El valor real depende del estado, la ubicación exacta y el mercado; un asesor te da una valuación sin costo.",
+  "hint": "Elige tu zona y captura los metros de terreno y de construcción para ver un estimado al instante.",
+  "afterSend": "Tu estimado orientativo: entre {{low}} y {{high}}."
+ },
+ "intake": {
+  "pageTitle": "Tus datos",
+  "title": "Registra tus datos con ACL Propiedades",
+  "intro": "Llena este formulario para abrir tu expediente. Tarda unos 3 minutos y solo lo vemos tú y tu asesor.",
+  "contactTitle": "Tus datos de contacto",
+  "name": "Nombre completo",
+  "phone": "Teléfono (WhatsApp)",
+  "email": "Correo electrónico (opcional)",
+  "optionalHint": "Estos datos son opcionales: llena los que tengas a la mano, tu asesor te ayudará con el resto.",
+  "consentBefore": "Acepto que ACL Propiedades trate mis datos personales para atender mi operación inmobiliaria, según el",
+  "consentLink": "aviso de privacidad",
+  "submit": "Enviar mis datos",
+  "privacyNote": "Nunca te pediremos contraseñas ni datos de tu tarjeta por este medio.",
+  "thanksTitle": "¡Listo, recibimos tus datos!",
+  "thanksBody": "Tu asesor los revisará y se pondrá en contacto contigo muy pronto. Ya puedes cerrar esta página.",
+  "backHome": "Ir al sitio",
+  "tellAdvisor": "Avisar a {{name}} por WhatsApp",
+  "theOffice": "la oficina",
+  "notice": {
+   "invalido": {
+    "title": "Este enlace no es válido",
+    "body": "Revisa que lo hayas copiado completo o pide a tu asesor que te mande uno nuevo."
+   },
+   "revocado": {
+    "title": "Este enlace ya no está activo",
+    "body": "Tu asesor lo desactivó. Pídele que te mande uno nuevo."
+   },
+   "usado": {
+    "title": "Ya recibimos tus datos",
+    "body": "Este enlace ya se usó. Si necesitas corregir algo, avísale a tu asesor."
+   },
+   "expirado": {
+    "title": "Este enlace venció",
+    "body": "Por seguridad los enlaces duran pocos días. Pide a tu asesor que te mande uno nuevo."
+   },
+   "error": {
+    "title": "No pudimos abrir el formulario",
+    "body": "Revisa tu conexión e inténtalo de nuevo en unos minutos."
+   }
+  }
+ },
+ "survey": {
+  "pageTitle": "Tu opinión",
+  "title": "¿Cómo te fue en tu visita?",
+  "intro": "Son 30 segundos y nos ayuda a mejorar.",
+  "ratingLabel": "Tu calificación",
+  "starAria_one": "{{count}} estrella",
+  "starAria_other": "{{count}} estrellas",
+  "words": {
+   "1": "Mala experiencia",
+   "2": "Podría mejorar",
+   "3": "Regular",
+   "4": "Buena",
+   "5": "Excelente"
+  },
+  "commentLabel": "¿Quieres contarnos algo más? (opcional)",
+  "commentPlaceholder": "Qué te gustó, qué mejorarías…",
+  "privacy": "Solo lo ve el equipo de ACL Propiedades; no se publica.",
+  "submit": "Enviar mi opinión",
+  "pickRating": "Elige de 1 a 5 estrellas.",
+  "thanksTitle": "¡Gracias por tu opinión!",
+  "thanksHappy": "Nos da mucho gusto que tu visita haya salido bien. Si quieres, cuéntalo también en Google: ayuda a otras familias a encontrarnos.",
+  "thanksOther": "Gracias por la franqueza: la revisaremos para mejorar. Si quieres que un asesor te contacte, escríbenos por WhatsApp.",
+  "googleCta": "Dejar una reseña en Google",
+  "backHome": "Ir al inicio",
+  "errors": {
+   "generic": "No se pudo enviar. Intenta de nuevo.",
+   "invalid_rating": "Elige de 1 a 5 estrellas.",
+   "invalid_comment": "El comentario es demasiado largo (máximo 500 caracteres).",
+   "not_ready": "Esta visita todavía no se marca como realizada.",
+   "invalid": "Este enlace no es válido."
+  },
+  "notice": {
+   "invalido": {
+    "title": "Enlace no válido",
+    "body": "Revisa que sea el enlace completo del correo que te mandamos."
+   },
+   "error": {
+    "title": "No se pudo cargar",
+    "body": "Intenta de nuevo en un momento."
+   },
+   "no_disponible": {
+    "title": "Todavía no está disponible",
+    "body": "La encuesta se abre cuando tu visita se marca como realizada. Vuelve a intentarlo después."
+   },
+   "respondida": {
+    "title": "¡Ya recibimos tu opinión!",
+    "body": "Gracias por tomarte el tiempo."
+   }
+  }
+ },
+ "duplicate": {
+  "button": "Duplicar",
+  "titleSuffix": " (copia)",
+  "banner": "Estás creando una copia de «{{title}}»: se copiaron sus datos, pero no las fotos, videos ni el plano. Queda inactiva hasta que la publiques."
+ },
+ "breadcrumbs": {
+  "label": "Migas de pan"
+ },
+ "stickyBar": {
+  "label": "Precio y contacto"
+ },
+ "emptyState": {
+  "noResultsTitle": "No encontramos propiedades con esos filtros",
+  "emptySectionTitle": "Aún no hay propiedades aquí",
+  "comingSoonTitle": "Muy pronto",
+  "favoritesTitle": "Todavía no tienes favoritas",
+  "compareTitle": "Nada que comparar todavía",
+  "propertyGoneTitle": "Esta propiedad ya no está disponible",
+  "postGoneTitle": "No encontramos ese artículo",
+  "blogTitle": "Pronto habrá artículos",
+  "mySpaceTitle": "Aquí verás lo que tengas pendiente"
+ },
+ "notFound": {
+  "title": "Esta página no existe",
+  "text": "La página que buscas no existe o cambió de lugar.",
+  "home": "Volver al inicio",
+  "browse": "Ver propiedades",
+  "seoDescription": "Página no encontrada",
+  "searchLabel": "Buscar propiedades",
+  "searchPlaceholder": "Zona, colonia o código",
+  "search": "Buscar",
+  "featured": "Mientras tanto, mira estas propiedades"
+ },
+ "propertyMap": {
+  "label": "Mapa de propiedades. Usa las flechas para moverte, más y menos para acercar o alejar, y Tab para llegar a cada propiedad.",
+  "cluster": "{{count}} propiedades juntas: acercar el mapa",
+  "zoomIn": "Acercar",
+  "zoomOut": "Alejar",
+  "layers": "Tipo de mapa: calles o satélite"
+ },
+ "idle": {
+  "title": "¿Sigues ahí?",
+  "text_one": "Por seguridad, cerraremos tu sesión en {{count}} segundo por inactividad.",
+  "text_other": "Por seguridad, cerraremos tu sesión en {{count}} segundos por inactividad.",
+  "stay": "Seguir aquí",
+  "logoutNow": "Cerrar sesión ahora",
+  "expired": "Cerramos tu sesión por inactividad. Inicia sesión de nuevo.",
+  "sectionTitle": "Cierre por inactividad",
+  "sectionText": "La sesión se cierra sola tras {{minutes}} minutos sin actividad (con un aviso un minuto antes). No se cierra si hay capturas sin enviar guardadas en este dispositivo.",
+  "sectionOff": "El cierre por inactividad está desactivado."
+ },
+ "advisorPage": {
+  "defaultRole": "Asesor inmobiliario",
+  "seoDescription": "Conoce a {{name}}, asesor de ACL Propiedades: sus propiedades disponibles y cómo contactarle.",
+  "viewProfile": "Ver perfil",
+  "whatsapp": "WhatsApp",
+  "call": "Llamar",
+  "email": "Correo",
+  "saveContact": "Guardar contacto",
+  "share": "Compartir",
+  "copied": "Enlace copiado",
+  "copyManual": "Copia el enlace:",
+  "propertiesTitle": "Propiedades de {{name}}",
+  "noProperties": "Por ahora no hay propiedades publicadas a su nombre. Escríbele y te ayuda a encontrar la ideal.",
+  "viewAll": "Ver todas las propiedades",
+  "seeTeam": "Ver al equipo",
+  "notFoundTitle": "No encontramos esta página",
+  "notFoundBody": "El enlace puede estar mal escrito o la persona ya no está en el equipo.",
+  "errorTitle": "No pudimos cargar la página",
+  "errorBody": "Intenta de nuevo en un momento.",
+  "form": {
+   "title": "Escríbele a {{name}}",
+   "name": "Tu nombre",
+   "phone": "Tu teléfono",
+   "message": "¿En qué te ayuda?",
+   "messagePlaceholder": "Busco una casa en Torreón de hasta $1,800,000…",
+   "send": "Enviar mensaje",
+   "sending": "Enviando…",
+   "required": "Este campo es obligatorio.",
+   "invalidPhone": "Escribe un teléfono de 10 dígitos.",
+   "success": "¡Listo! {{name}} recibió tu mensaje y te contactará pronto.",
+   "another": "Enviar otro mensaje",
+   "rateLimited": "Ya enviaste un mensaje hace un momento. Espera un minuto para mandar otro.",
+   "error": "No se pudo enviar el mensaje. Intenta de nuevo."
+  }
+ },
+ "loadError": {
+  "title": "No pudimos cargar esta página",
+  "text": "Revisa tu conexión e inténtalo de nuevo.",
+  "retry": "Reintentar"
+ },
+ "terms": {
+  "title": "Términos y condiciones de uso",
+  "intro": "Al usar este sitio aceptas las siguientes condiciones. Si no estás de acuerdo con ellas, te pedimos no utilizarlo.",
+  "updated": "Última actualización: noviembre de 2026",
+  "sections": [
+   {
+    "title": "Quiénes somos y qué ofrece este sitio",
+    "body": "Este sitio es de ACL Propiedades, con domicilio en {{address}}. Sirve para consultar propiedades en venta y renta en La Comarca Lagunera, usar herramientas informativas y contactar a nuestros asesores. ACL Propiedades interviene como intermediario inmobiliario: las operaciones se formalizan por escrito con el asesor, nunca solo por medio de este sitio."
+   },
+   {
+    "title": "Información de las propiedades",
+    "body": "Procuramos que precios, medidas, fotografías y descripciones sean veraces y estén al día, pero pueden cambiar sin previo aviso (precio, disponibilidad, apartado o venta). Lo publicado en el sitio es informativo y no constituye una oferta vinculante. Las fotografías, planos y recorridos pueden ser ilustrativos. Antes de decidir, confirma los datos con tu asesor y revisa la documentación del inmueble."
+   },
+   {
+    "title": "Calculadoras, estimaciones y comparador de créditos",
+    "body": "Las herramientas del sitio (calculadora de valor, estimación de pago mensual, comparador de créditos, guía del comprador) son una referencia. No son un avalúo, una oferta, una cotización ni una aprobación de crédito; los resultados dependen de datos y tasas que cambian y de la decisión de cada institución. Para cifras definitivas consulta a un asesor y a la institución financiera."
+   },
+   {
+    "title": "Asistente virtual",
+    "body": "El chat del sitio es un asistente con inteligencia artificial. Puede equivocarse o no tener información actualizada, y sus respuestas no sustituyen la orientación de un asesor ni constituyen asesoría legal, fiscal o financiera. No escribas en él datos sensibles. Puedes pedir hablar con una persona en cualquier momento."
+   },
+   {
+    "title": "Uso aceptable",
+    "body": "Te comprometes a usar el sitio de buena fe y con datos verdaderos. No está permitido: copiar o extraer de forma masiva o automatizada el contenido, hacerse pasar por otra persona, enviar formularios de manera automatizada o con datos falsos, intentar acceder a áreas privadas o dañar la seguridad o el funcionamiento del sitio. Podemos bloquear el acceso a quien incumpla estas condiciones."
+   },
+   {
+    "title": "Propiedad intelectual",
+    "body": "La marca, el logotipo, los textos, las fotografías, los planos y el diseño del sitio pertenecen a ACL Propiedades o a quien nos autorizó a usarlos. Puedes compartir los enlaces de las propiedades con fines personales; cualquier otro uso, reproducción o explotación requiere nuestro permiso por escrito."
+   },
+   {
+    "title": "Servicios y enlaces de terceros",
+    "body": "El sitio se apoya en servicios de terceros (por ejemplo WhatsApp, Google Maps o los mapas de OpenStreetMap) y puede enlazar a otros sitios. No controlamos ni somos responsables de su contenido, disponibilidad o políticas; su uso se rige por sus propios términos."
+   },
+   {
+    "title": "Limitación de responsabilidad",
+    "body": "El sitio se ofrece tal como está y puede tener interrupciones o errores. En la medida que lo permita la ley, ACL Propiedades no responde por daños derivados de usar o no poder usar el sitio, ni de decisiones tomadas únicamente con la información publicada sin confirmarla con un asesor. Nada de lo anterior limita los derechos que la ley te reconoce como consumidor."
+   },
+   {
+    "title": "Datos personales",
+    "body": "El tratamiento de tus datos personales se rige por nuestro Aviso de Privacidad, que forma parte de estas condiciones."
+   },
+   {
+    "title": "Cambios a estas condiciones",
+    "body": "Podemos modificar estas condiciones; la versión vigente es la publicada en esta página, con su fecha de actualización. Si sigues usando el sitio después de un cambio, entendemos que lo aceptas."
+   },
+   {
+    "title": "Ley aplicable y jurisdicción",
+    "body": "Estas condiciones se rigen por las leyes de los Estados Unidos Mexicanos. Para cualquier controversia, las partes se someten a los tribunales competentes de Torreón, Coahuila, sin perjuicio de los derechos del consumidor ante la Procuraduría Federal del Consumidor (PROFECO)."
+   }
+  ]
+ },
+ "pdfViewer": {
+  "pages": "{{count}} páginas"
+ },
+ "zoneFaq": {
+  "title": "Preguntas frecuentes sobre {{place}}",
+  "whatQ": "¿Qué propiedades hay en {{place}}?",
+  "whatA": "Hoy tenemos {{count}} propiedades disponibles en {{place}}. Usa los filtros para afinar por tipo, precio, zona y tamaño.",
+  "whatANone": "Estamos actualizando las propiedades de {{place}}. Déjanos tus datos y te avisamos cuando haya algo de tu interés.",
+  "priceQ": "¿Cuánto cuesta una propiedad en {{place}}?",
+  "priceA": "El precio mediano de lo disponible hoy en {{place}} es {{price}}. Cada propiedad muestra su precio y, en las de venta, una mensualidad estimada.",
+  "priceANone": "El precio depende del tipo, la zona y la superficie de cada propiedad en {{place}}. Cada ficha muestra su precio y una mensualidad estimada.",
+  "creditQ": "¿Puedo comprar con crédito INFONAVIT, bancario o FOVISSSTE?",
+  "creditA": "Sí. Nuestros asesores te orientan con INFONAVIT, crédito bancario y FOVISSSTE, y puedes comparar opciones en la sección Comparar créditos.",
+  "visitQ": "¿Cómo agendo una visita?",
+  "visitA": "Abre la propiedad que te interese y elige día y hora en «Agendar visita», o escríbenos por WhatsApp y un asesor te acompaña."
+ },
+ "propertyExtras": {
+  "yes": "Sí",
+  "no": "No",
+  "landM2": "Terreno (m²)",
+  "builtM2": "Construcción (m²)",
+  "lotFront": "Frente (m)",
+  "lotDepth": "Fondo (m)",
+  "zoning": "Uso de suelo",
+  "topography": "Topografía",
+  "maintenanceFee": "Cuota de mantenimiento mensual (MXN)",
+  "floor": "Piso",
+  "elevator": "Elevador",
+  "powerKva": "Potencia eléctrica (kVA)",
+  "industrialPark": "Parque industrial",
+  "highwayKm": "Distancia a carretera (km)",
+  "customsKm": "Distancia a aduana (km)",
+  "rentDeposit": "Depósito (MXN)",
+  "minLease": "Plazo mínimo (meses)",
+  "availableFrom": "Disponible desde",
+  "pets": "Acepta mascotas",
+  "furnished": "Amueblado",
+  "credit": {
+   "infonavit": "Infonavit",
+   "fovissste": "Fovissste",
+   "bancario": "Crédito bancario",
+   "contado": "Contado"
+  },
+  "detailTitle": "Más datos",
+  "gatedShort": "Privada o fraccionamiento cerrado",
+  "parkingAssignmentShort": "Cajones asignados",
+  "creditsAccepted": "Acepta"
+ },
+ "amenityNames": {
+  "alberca": "Alberca",
+  "seguridad_24h": "Seguridad 24h",
+  "acepta_mascotas": "Acepta mascotas",
+  "amueblado": "Amueblado",
+  "estacionamiento_techado": "Estacionamiento techado",
+  "area_comun": "Área común / jardín",
+  "aire_acondicionado": "Aire acondicionado",
+  "bodega": "Bodega"
+ },
+ "photoMeta": {
+  "spaces": {
+   "fachada": "Fachada",
+   "sala": "Sala",
+   "comedor": "Comedor",
+   "cocina": "Cocina",
+   "recamara": "Recámara",
+   "bano": "Baño",
+   "patio": "Patio o jardín",
+   "cochera": "Cochera",
+   "vista_aerea": "Vista aérea",
+   "plano": "Plano",
+   "otro": "Otro"
+  }
+ },
+ "rentFilters": {
+  "title": "Datos de la renta",
+  "furnished": "Solo amuebladas",
+  "pets": "Aceptan mascotas",
+  "maxDeposit": "Depósito máximo",
+  "maxLease": "Plazo mínimo del contrato",
+  "leaseMonths_one": "Hasta {{count}} mes",
+  "leaseMonths_other": "Hasta {{count}} meses",
+  "availableBy": "Disponible a más tardar el"
+ },
+ "openHouses": {
+  "title": "Casa abierta",
+  "now": "En curso",
+  "addToCalendar": "Agregar a mi calendario",
+  "eventTitle": "Casa abierta: {{title}}"
+ },
+ "remodelPublic": {
+  "pageTitle": "Avance de tu obra",
+  "title": "Avance de tu obra",
+  "intro": "Así va tu obra. Las fotos se ordenan de la más antigua a la más reciente.",
+  "empty": "Todavía no hay fotos de avance. Vuelve pronto.",
+  "invalidTitle": "Este enlace ya no sirve",
+  "invalidBody": "Pudo haber vencido o haberse revocado. Pídele a tu asesor uno nuevo.",
+  "errorTitle": "No se pudo cargar el avance",
+  "errorBody": "Inténtalo de nuevo en unos minutos.",
+  "openPhoto": "Abrir la foto en grande",
+  "photoAlt": "Avance de obra del {{date}}",
+  "footer": "Enlace privado, solo para ti"
+ }
+}

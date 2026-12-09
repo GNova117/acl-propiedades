@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { db } from "../lib/dataStore";
 import { OFFICE_DEFAULTS, formatPhoneDisplay } from "../lib/office";
-import { describeOfficeDays, formatClock, weekdayName } from "../lib/officeHours";
+import { describeOfficeDays, officeHoursSummary, weekdayName } from "../lib/officeHours";
 import { MAX_OFFICE_SHIFTS, OFFICE_LIMITS, OFFICE_SETTING_KEY, clockToMinutes, normalizePhone, officeFormValues, validateOfficeSettings } from "../lib/officeSettings";
 import { applySavedOffice } from "../lib/useOfficeSettings";
 import { confirmDialog, notify } from "../lib/toast";
@@ -160,7 +160,7 @@ export default function OfficeSettingsForm() {
         <button type="button" className="btn btn-outline btn-sm" onClick={addShift} disabled={form.shifts.length >= MAX_OFFICE_SHIFTS}>{t("officeSettings.addShift")}</button>
         <p className="form-hint" data-testid="office-hours-preview">
           {previewDays && previewShifts.length
-            ? previewShifts.map(([from, to]) => `${previewDays}: ${formatClock(from)} - ${formatClock(to)}`).join(" · ")
+            ? t("about.hoursLine", officeHoursSummary(locale, (from, to) => t("about.daysRange", { from, to }), form.days, previewShifts)) // 555: como en el sitio
             : t("officeSettings.hoursEmpty")}
         </p>
       </fieldset>

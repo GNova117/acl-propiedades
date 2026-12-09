@@ -172,9 +172,15 @@ export default function SeasonalGarland() {
   // 529: el saludo solo en el inicio; en las demás páginas basta la hilera de adornos (en celular el saludo eran ~70 px antes
   // del contenido en cada página).
   const showGreeting = pathname === "/";
+  const Wrapper = showGreeting ? "aside" : "div";
 
   return (
-    <div className={`seasonal-garland seasonal-garland--${season.garland}${showGreeting ? "" : " seasonal-garland--bare"}`} data-season={season.id}>
+    // 553: con el saludo es una región complementaria con nombre (antes era texto suelto fuera de toda región de la página).
+    <Wrapper
+      className={`seasonal-garland seasonal-garland--${season.garland}${showGreeting ? "" : " seasonal-garland--bare"}`}
+      data-season={season.id}
+      aria-label={showGreeting ? t("seasons.regionLabel") : undefined}
+    >
       <div className="seasonal-garland__row" aria-hidden="true">
         {items}
       </div>
@@ -190,6 +196,6 @@ export default function SeasonalGarland() {
           </button>
         </p>
       )}
-    </div>
+    </Wrapper>
   );
 }

@@ -67,6 +67,7 @@
 }
 
 .dev-provenance--compact .dev-provenance__party--acl {
+  flex-shrink: 0; /* 542: con un nombre de desarrolladora largo, esta parte se encogía y «COMERCIALIZA» se salía del cuadro */
   margin-left: auto;
 }
 
@@ -229,8 +230,8 @@
 }
 
 .dev-map__model {
-  font-size: 0.62rem;
-  line-height: 1.1;
+  font-size: 0.75rem; /* 541: medía 9.9 px; 12 px como el resto del sitio (530) */
+  line-height: 1.15;
   text-align: center;
 }
 
@@ -251,7 +252,12 @@
 .dev-map__cell--vendida {
   background: var(--color-bg-alt);
   color: var(--color-text-muted);
-  border-color: var(--color-border);
+  /* 541: con el borde normal el cuadro de «Vendido» de la leyenda casi no se veía. */
+  border-color: color-mix(in srgb, var(--color-text-muted) 45%, var(--color-border));
+}
+
+/* 541: tachado solo el número; tachado, el nombre del modelo en letra chica no se alcanzaba a leer. */
+.dev-map__cell--vendida .dev-map__number {
   text-decoration: line-through;
 }
 
@@ -739,6 +745,31 @@
   flex-wrap: wrap;
   gap: 0.6rem;
   margin: 0.75rem 0 0.25rem;
+}
+
+/* 551: WhatsApp a todo lo ancho; «Quiero que me llamen» y «Llamar» lado a lado; copiar el enlace queda como enlace de texto. */
+.dev-dialog__actions .btn-primary {
+  flex: 1 1 100%;
+}
+
+.dev-dialog__actions .btn-outline {
+  flex: 1 1 0;
+  white-space: nowrap;
+}
+
+.dev-dialog__copy {
+  flex: 1 1 100%;
+  min-height: 32px;
+  padding: 0.25rem 0;
+  border: 0;
+  background: none;
+  color: var(--color-primary);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
 }
 
 .dev-siblings {

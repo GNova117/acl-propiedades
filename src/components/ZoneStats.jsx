@@ -5,8 +5,26 @@ import "./ZoneStats.css";
 // Franja de mercado de la página de una ciudad (/propiedades/zona/:ciudad):
 // cuántas propiedades hay y cuánto cuesta lo típico. Viene de
 // cityMarketSummary(); sin resumen (ciudad sin propiedades) no se pinta.
-export default function ZoneStats({ summary, city }) {
+// 554: mientras llegan los datos (`loading`) se pinta la franja vacía con su altura: antes aparecía después (82 px) y empujaba
+// hacia abajo el listado que ya se estaba viendo.
+const PLACEHOLDER_ITEMS = 4;
+
+export default function ZoneStats({ summary, city, loading = false }) {
   const { t } = useTranslation();
+  if (loading) {
+    return (
+      <div className="zone-stats zone-stats--loading" aria-hidden="true">
+        <ul>
+          {Array.from({ length: PLACEHOLDER_ITEMS }, (_, index) => (
+            <li key={index}>
+              <strong>&nbsp;</strong>
+              <span>&nbsp;</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    );
+  }
   if (!summary) return null;
 
   const items = [
