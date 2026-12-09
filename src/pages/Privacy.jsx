@@ -10,7 +10,7 @@ export default function Privacy() {
 
   return (
     <>
-      <Seo title={t("privacy.title")} description={t("privacy.intro")} />
+      <Seo title={t("privacy.title")} description={t("privacy.seoDescription")} />
 
       <div className="container privacy-page">
         <div className="section-heading" style={{ margin: "2.5rem auto 0.5rem" }}>

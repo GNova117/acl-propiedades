@@ -3,7 +3,6 @@
 import { propertyMediaPaths } from "../../propertyMediaCleanup.js";
 import { FEATURED_POOL, VIDEO_POOL, buildHomeData } from "../../homeData";
 import { supabase } from "../../supabaseClient";
-import { propertyFields } from "../../backendRules";
 import { normalizeOperation } from "../../operationType";
 import { getOrCreateVisitorId } from "../../visitorId";
 import { isValidBounds, supabaseSearchFilters } from "../../propertySearch";
@@ -11,7 +10,7 @@ import { saveWithExtrasFallback } from "../../propertyExtras";
 import { countByZone } from "../../zoneCounts";
 import { PRICE_DROP_DAYS } from "../../propertyBadges";
 import { archivePatch, restorePatch, trashPatch } from "../../propertyTrash";
-import { fetchAll, discardUploads, collectMedia, isMissingColumn, isMissingTable, mapPropertyRow, propertySelect, hasStaffSession, PROPERTY_SELECT_STAFF, PROPERTY_SELECT_PUBLIC, PROPERTY_SORTERS } from "./shared.js";
+import { fetchAll, discardUploads, collectMedia, isMissingColumn, isMissingTable, mapPropertyRow, propertySelect, hasStaffSession, PROPERTY_SELECT_STAFF, PROPERTY_SELECT_PUBLIC, PROPERTY_SORTERS, loadBackendRules } from "./shared.js";
 import { normalizePropertyCode } from "../../propertyUrl.js";
 
 const withExtrasFallback = (payload, run) => saveWithExtrasFallback(payload, run, isMissingColumn);
@@ -214,6 +213,7 @@ export const propertiesMethods = {
   },
 
   async addProperty(data) {
+    const { propertyFields } = await loadBackendRules();
     const uploaded = [];
     const { images, videos, tour_360_images } = await collectMedia(data, uploaded);
     const payload = propertyFields(data, { images, videos, tour_360_images }, { isNew: true });
@@ -238,6 +238,7 @@ export const propertiesMethods = {
   },
 
   async updateProperty(id, data) {
+    const { propertyFields } = await loadBackendRules();
     const uploaded = [];
     const { images, videos, tour_360_images } = await collectMedia(data, uploaded);
     const payload = { ...propertyFields(data, { images, videos, tour_360_images }), updated_at: new Date().toISOString() };

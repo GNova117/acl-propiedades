@@ -38,3 +38,35 @@
     transition: none;
   }
 }
+
+/* 538: la pantalla de arranque que viene en el HTML (scripts/bootSplash.js). El logo se ve desde el primer pintado (sin la
+   entrada de opacidad: lo que importa es que aparezca ya). Antes de que la app ponga data-theme, sigue al tema del sistema.
+   Si en 20 s la app no arrancó (sin red, un error), se quita sola para no dejar el logo encima de todo. */
+.loading-screen--boot .loading-screen__content {
+  animation: none;
+}
+
+.loading-screen--boot {
+  animation: boot-splash-give-up 0.3s ease 20s forwards;
+}
+
+@keyframes boot-splash-give-up {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme]) .loading-screen--boot {
+    background: #0a1120;
+  }
+  html:not([data-theme]) .loading-screen--boot .acl-logo__base {
+    fill: #eef2f8;
+  }
+}
+
+/* Cuando la pantalla de marca de React sigue a la de arranque, el logo ya estaba: no vuelve a entrar desde transparente. */
+.loading-screen--continued .loading-screen__content {
+  animation: none;
+}

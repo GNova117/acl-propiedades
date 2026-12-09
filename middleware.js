@@ -104,7 +104,7 @@ const GENERIC_PAGES = {
   },
   "/desarrollos": {
     title: "Torres y desarrollos | ACL Propiedades",
-    description: "Proyectos completos con varios departamentos disponibles en La Comarca Lagunera, desde un mismo lugar.",
+    description: "Torres de departamentos y privadas residenciales en La Comarca Lagunera, con su disponibilidad al día. Elige tu departamento o tu lote.",
   },
   "/testimonios": {
     title: "Lo que dicen nuestros clientes | ACL Propiedades",

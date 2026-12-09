@@ -138,3 +138,8 @@ export function withPlanKey(plan) {
   nextPlanKey += 1;
   return { ...plan, _key: `plan-${nextPlanKey}` };
 }
+
+// 536: si el desarrollo tiene algo que mostrar en «Formas de pago» (planes o monto de apartado); la barra de secciones lo usa.
+export function hasPaymentInfo(development) {
+  return developmentPlans(development).length > 0 || Number(development?.reservation_amount) > 0;
+}

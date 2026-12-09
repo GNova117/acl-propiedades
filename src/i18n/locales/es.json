@@ -430,7 +430,8 @@
     "addressTitle": "Ubicación",
     "viewOnMaps": "Ver en Google Maps",
     "paymentMethodsTitle": "Formas de pago",
-    "paymentMethodsBody": "Aceptamos pago de contado, crédito bancario, crédito INFONAVIT y crédito FOVISSSTE, sujetos a las condiciones y documentación que exija cada institución. Consulta con tu asesor las opciones disponibles para cada propiedad."
+    "paymentMethodsBody": "Aceptamos pago de contado, crédito bancario, crédito INFONAVIT y crédito FOVISSSTE, sujetos a las condiciones y documentación que exija cada institución. Consulta con tu asesor las opciones disponibles para cada propiedad.",
+    "seoDescription": "Inmobiliaria en La Comarca Lagunera: compra y venta de casas, departamentos, terrenos y naves industriales en Torreón, Gómez Palacio y Lerdo."
   },
   "contact": {
     "callCta": "Llamar",
@@ -851,7 +852,7 @@
   },
   "developments": {
     "listTitle": "Torres y desarrollos",
-    "listSeoDescription": "Torres de departamentos y privadas residenciales de ACL Propiedades en La Comarca Lagunera: proyectos completos con su disponibilidad al día, desde un mismo lugar.",
+    "listSeoDescription": "Torres de departamentos y privadas residenciales en La Comarca Lagunera, con su disponibilidad al día. Elige tu departamento o tu lote.",
     "listEmptyTitle": "Pronto habrá desarrollos",
     "listEmptyText": "Por ahora no hay desarrollos publicados. Mientras tanto, mira todas las propiedades disponibles.",
     "viewAll": "Ver todos los desarrollos",
@@ -1066,13 +1067,14 @@
       "each": "{{amount}} cada una",
       "discount": "{{pct}} de descuento",
       "example": "Montos de ejemplo con el precio desde {{price}}.",
-      "exampleDiscount": "Montos de ejemplo con el precio desde {{price}}; con el descuento pagas {{total}}.",
       "totalWithDiscount": "Con el descuento pagas {{total}}.",
       "reservation": "Apártalo con {{amount}}; se abona a tu enganche.",
       "reservationDays_one": "Apártalo con {{amount}}; se abona a tu enganche y te lo guardamos {{count}} día.",
       "reservationDays_other": "Apártalo con {{amount}}; se abona a tu enganche y te lo guardamos {{count}} días.",
       "reservationAppliedSingle": "Lo apartas con {{amount}}, que se abona al pago: quedan {{rest}}.",
-      "reservationApplied": "Lo apartas con {{amount}}, que se abona al enganche: del enganche quedan {{rest}}."
+      "reservationApplied": "Lo apartas con {{amount}}, que se abona al enganche: del enganche quedan {{rest}}.",
+      "scrollHint_one": "{{count}} forma de pago",
+      "scrollHint_other": "{{count}} formas de pago; desliza de lado para verlas todas"
     },
     "admin": {
       "navTitle": "Desarrollos y torres",
@@ -1271,7 +1273,8 @@
       "units_privada": "Lotes",
       "amenities": "Amenidades",
       "gallery": "Galería",
-      "contact": "Contacto"
+      "contact": "Contacto",
+      "payments": "Formas de pago"
     }
   },
   "admin": {
@@ -3357,7 +3360,7 @@
     "historyNote": "Los prospectos anteriores al 25 de septiembre de 2026 solo tienen su etapa actual: sus tiempos de cierre pueden ser aproximados."
   },
   "creditCompare": {
-    "seoTitle": "Comparador de créditos: Infonavit, banco o contado",
+    "seoTitle": "Compara Infonavit, banco o contado",
     "title": "Compara cómo comprar tu casa",
     "subtitle": "Mira lado a lado cuánto necesitas al inicio, cuánto pagarías al mes y cuánto te cuesta en total con Infonavit, con un banco o de contado.",
     "forProperty": "Para la propiedad:",
@@ -3970,7 +3973,8 @@
         "title": "Cambios a este aviso",
         "body": "Cualquier modificación a este Aviso de Privacidad será publicada en esta misma página."
       }
-    ]
+    ],
+    "seoDescription": "Cómo cuidamos y usamos tus datos personales conforme a la LFPDPPP y cómo ejercer tus derechos ARCO."
   },
   "rights": {
     "title": "Carta de Derechos del Consumidor",
@@ -5668,7 +5672,10 @@
   },
   "propertyMap": {
     "label": "Mapa de propiedades. Usa las flechas para moverte, más y menos para acercar o alejar, y Tab para llegar a cada propiedad.",
-    "cluster": "{{count}} propiedades juntas: acercar el mapa"
+    "cluster": "{{count}} propiedades juntas: acercar el mapa",
+    "zoomIn": "Acercar",
+    "zoomOut": "Alejar",
+    "layers": "Tipo de mapa: calles o satélite"
   },
   "charts": {
     "title": "Gráficas",

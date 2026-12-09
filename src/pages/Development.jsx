@@ -11,6 +11,7 @@ import SitePlanMap from "../components/development/SitePlanMap";
 import UnitDialog from "../components/development/UnitDialog";
 import WhatsAppIcon from "../components/icons/WhatsAppIcon";
 import PaymentPlans from "../components/development/PaymentPlans";
+import { hasPaymentInfo } from "../lib/paymentPlans";
 import { db } from "../lib/dataStore";
 import {
   developmentStats,
@@ -63,17 +64,21 @@ function UnitCard({ unit, privada, fallbackImage, onOpen, t }) {
         .filter(Boolean)
         .join(" · ")
     : `${unit.model_name} · ${t("developments.unit.floor", { floor: unit.floor })}${unit.view ? ` · ${unit.view}` : ""}`;
+  const tag = privada && (unit.corner || unit.green_area) ? t(unit.corner ? "developments.unit.corner" : "developments.unit.greenArea") : null;
+  // 535: en celular la tarjeta es una fila (foto chica a la izquierda); la etiqueta «Esquina»/«Frente a área verde» no cabe
+  // sobre la foto chica y se muestra junto al título. Solo una de las dos copias se ve a la vez (la otra va con display: none).
   return (
     <button type="button" className={`dev-unit card dev-unit--${unit.status}`} onClick={() => onOpen(unit.number)}>
       <span className="dev-unit__image">
         {image && <img src={image} alt="" loading="lazy" decoding="async" />}
         <span className={`dev-status dev-status--${unit.status}`}>{t(`developments.legend.${unit.status}`)}</span>
-        {privada && (unit.corner || unit.green_area) && (
-          <span className="dev-unit__tag">{unit.corner ? t("developments.unit.corner") : t("developments.unit.greenArea")}</span>
-        )}
+        {tag && <span className="dev-unit__tag">{tag}</span>}
       </span>
       <span className="dev-unit__body">
-        <span className="dev-unit__title">{title}</span>
+        <span className="dev-unit__title">
+          {title}
+          {tag && <span className="dev-unit__tag dev-unit__tag--inline">{tag}</span>}
+        </span>
         <span className="dev-unit__sub">{sub}</span>
         <span className="dev-unit__price">{formatMXN(unit.price)}</span>
         {monthly && <span className="dev-unit__monthly">{t("developments.unit.perMonth", { amount: formatMXN(monthly.payment) })}</span>}
@@ -257,6 +262,8 @@ export default function Development() {
   const landOnlyFrom = landOnlyAvailable.length ? Math.min(...landOnlyAvailable.map((u) => u.price)) : null;
   const hasExtra = development.images?.length > 0 || development.amenities?.length > 0;
   const navSections = [
+    // 536: «Formas de pago» va antes que «Modelos», en el mismo orden que en la página.
+    ...(hasPaymentInfo(development) ? [{ id: "formas-de-pago", label: t("developments.nav.payments") }] : []),
     { id: "modelos", label: t("developments.nav.models") },
     { id: "disponibilidad", label: t("developments.nav.availability", { context: showSitePlan ? "plano" : undefined }) },
     { id: listId, label: t("developments.nav.units", { context }) },

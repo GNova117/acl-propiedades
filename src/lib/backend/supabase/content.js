@@ -2,8 +2,7 @@
 // un método puede llamar a los de otros módulos como siempre.
 import { supabase } from "../../supabaseClient";
 import { developmentSlug, resolveDevelopmentMedia, buildDevelopmentPayload } from "../../developments";
-import { fetchAll, isMissingColumn, isMissingTable, uploadFiles, discardUploads } from "./shared.js";
-import { testimonialFields, siteUpdateFields } from "../../backendRules";
+import { fetchAll, isMissingColumn, isMissingTable, uploadFiles, discardUploads, loadBackendRules } from "./shared.js";
 import { saveTestimonialWithFallback } from "../../testimonialMedia";
 import { blogFields, blogSlug, isLive, resolvePublication, saveBlogWithFallback } from "../../blogPosts";
 
@@ -15,6 +14,7 @@ export const contentMethods = {
   },
 
   async addTestimonial(data) {
+    const { testimonialFields } = await loadBackendRules();
     const payload = testimonialFields(data);
     if (data.photoFile) [payload.photo_url] = await uploadFiles("testimonial-photos", [data.photoFile], []);
     const { data: inserted, error } = await saveTestimonialWithFallback(payload, (row) => supabase.from("testimonials").insert(row).select().single(), isMissingColumn);
@@ -23,6 +23,7 @@ export const contentMethods = {
   },
 
   async updateTestimonial(id, data) {
+    const { testimonialFields } = await loadBackendRules();
     const payload = testimonialFields(data);
     if (data.photoFile) [payload.photo_url] = await uploadFiles("testimonial-photos", [data.photoFile], []);
     else if (data.removePhoto) payload.photo_url = null;
@@ -243,6 +244,7 @@ export const contentMethods = {
   },
 
   async addSiteUpdate(data) {
+    const { siteUpdateFields } = await loadBackendRules();
     const { data: sessionData } = await supabase.auth.getSession();
     const payload = {
       ...siteUpdateFields(data),
@@ -254,6 +256,7 @@ export const contentMethods = {
   },
 
   async updateSiteUpdate(id, data) {
+    const { siteUpdateFields } = await loadBackendRules();
     const payload = { ...siteUpdateFields(data), updated_at: new Date().toISOString() };
     const { data: updated, error } = await supabase.from("site_updates").update(payload).eq("id", id).select().single();
     if (error) throw error;
