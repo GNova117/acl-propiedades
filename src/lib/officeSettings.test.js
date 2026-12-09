@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { OFFICE, OFFICE_DEFAULTS, OFFICE_WHATSAPP, getOfficeVersion, subscribeOffice } from "./office";
-import { OFFICE_DAYS, OFFICE_SHIFTS, describeOfficeDays, formatClock, isOfficeOpen, officeHoursLines, weekdayName } from "./officeHours";
+import { OFFICE_DAYS, OFFICE_SHIFTS, describeOfficeDays, formatClock, isOfficeOpen, officeHoursSummary, weekdayName } from "./officeHours";
 import { applyOfficeSettings, clockToMinutes, normalizeFacebook, normalizeOfficeSettings, normalizePhone, normalizeShifts, officeFormValues, validateOfficeSettings } from "./officeSettings";
 
 afterEach(() => applyOfficeSettings(null));
@@ -141,11 +141,12 @@ describe("officeFormValues", () => {
 describe("horario como texto", () => {
   const range = (a, b) => `${a} a ${b}`;
   it("el de fábrica dice lo mismo que decía el texto fijo", () => {
-    expect(officeHoursLines("es", range)).toEqual([
-      { days: "Lunes a viernes", from: "8:00 AM", to: "2:00 PM" },
-      { days: "Lunes a viernes", from: "4:00 PM", to: "6:00 PM" },
-    ]);
-    expect(officeHoursLines("en", (a, b) => `${a} to ${b}`)[0].days).toBe("Monday to Friday");
+    // 555: un solo renglón, sin repetir los días; cada turno no se parte (espacios de no separación).
+    const plain = ({ days, hours }) => ({ days, hours: hours.replace(/\u00a0/g, " ") });
+    expect(plain(officeHoursSummary("es", range))).toEqual({ days: "Lunes a viernes", hours: "8:00 AM – 2:00 PM y 4:00 PM – 6:00 PM" });
+    expect(plain(officeHoursSummary("en", (a, b) => `${a} to ${b}`))).toEqual({ days: "Monday to Friday", hours: "8:00 AM – 2:00 PM and 4:00 PM – 6:00 PM" });
+    expect(plain(officeHoursSummary("es", range, [6], [[600, 840]]))).toEqual({ days: "Sábado", hours: "10:00 AM – 2:00 PM" });
+    expect(officeHoursSummary("es", range).hours.split(" ")).toEqual(["8:00\u00a0AM\u00a0–\u00a02:00\u00a0PM", "y", "4:00\u00a0PM\u00a0–\u00a06:00\u00a0PM"]);
   });
   it("describe rangos, listas y un solo día", () => {
     expect(describeOfficeDays([1, 2, 3, 4, 5, 6], "es", range)).toBe("Lunes a sábado");

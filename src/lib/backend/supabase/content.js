@@ -2,8 +2,7 @@
 // un método puede llamar a los de otros módulos como siempre.
 import { supabase } from "../../supabaseClient";
 import { developmentSlug, resolveDevelopmentMedia, buildDevelopmentPayload } from "../../developments";
-import { fetchAll, isMissingColumn, isMissingTable, uploadFiles, discardUploads } from "./shared.js";
-import { testimonialFields, siteUpdateFields } from "../../backendRules";
+import { fetchAll, isMissingColumn, isMissingTable, uploadFiles, discardUploads, loadBackendRules } from "./shared.js";
 import { saveTestimonialWithFallback } from "../../testimonialMedia";
 import { blogFields, blogSlug, isLive, resolvePublication, saveBlogWithFallback } from "../../blogPosts";
 
@@ -15,6 +14,7 @@ export const contentMethods = {
   },
 
   async addTestimonial(data) {
+    const { testimonialFields } = await loadBackendRules();
     const payload = testimonialFields(data);
     if (data.photoFile) [payload.photo_url] = await uploadFiles("testimonial-photos", [data.photoFile], []);
     const { data: inserted, error } = await saveTestimonialWithFallback(payload, (row) => supabase.from("testimonials").insert(row).select().single(), isMissingColumn);
@@ -23,6 +23,7 @@ export const contentMethods = {
   },
 
   async updateTestimonial(id, data) {
+    const { testimonialFields } = await loadBackendRules();
     const payload = testimonialFields(data);
     if (data.photoFile) [payload.photo_url] = await uploadFiles("testimonial-photos", [data.photoFile], []);
     else if (data.removePhoto) payload.photo_url = null;
@@ -170,16 +171,50 @@ export const contentMethods = {
       throw err;
     }
     payload.updated_at = new Date().toISOString();
-    let result;
-    if (existing) {
-      result = await supabase.from("developments").update(payload).eq("id", existing.id).select().single();
-    } else {
-      payload.slug = developmentSlug(payload.name);
-      result = await supabase.from("developments").insert(payload).select().single();
-      if (result.error?.code === "23505") {
-        payload.slug = `${payload.slug}-${Math.random().toString(36).slice(2, 6)}`;
-        result = await supabase.from("developments").insert(payload).select().single();
+    const write = (row) =>
+      existing
+        ? supabase.from("developments").update(row).eq("id", existing.id).select().single()
+        : supabase.from("developments").insert(row).select().single();
+    if (!existing) payload.slug = developmentSlug(payload.name);
+    let result = await write(payload);
+    if (!existing && result.error?.code === "23505") {
+      payload.slug = `${payload.slug}-${Math.random().toString(36).slice(2, 6)}`;
+      result = await write(payload);
+    }
+    // Sin la migración 0159 la tabla aún no tiene `payment_plans`, `reservation_amount` ni `reservation_days`: si el
+    // desarrollo trae formas de pago o apartado se avisa (guardarlo sin ellas las perdería); si no, se guarda sin esas columnas.
+    if (result.error && isMissingColumn(result.error) && /payment_plans|reservation_(amount|days)/.test(result.error.message || "")) {
+      if (payload.payment_plans?.length > 0 || payload.reservation_amount != null || payload.reservation_days != null) {
+        await discardUploads(uploaded);
+        throw new Error("Para guardar las formas de pago y el apartado falta correr en Supabase el bloque «Formas de pago y apartados de desarrollos» (migración 0159).");
       }
+      const { payment_plans: _plans, reservation_amount: _amount, reservation_days: _days, ...withoutPayment } = payload;
+      payload = withoutPayment;
+      result = await write(payload);
+    }
+    // Sin la migración 0158 la tabla aún no tiene `kind`, `site_plan`, `maintenance_fee` ni `accepted_credits`. Una torre sin
+    // cuota ni créditos se guarda igual (es lo que ya era); si el desarrollo usa algo nuevo (privada, plano, cuota o
+    // créditos), guardarlo sin esas columnas lo perdería, así que se avisa en vez de guardarlo mal.
+    if (result.error && isMissingColumn(result.error)) {
+      const usesNewColumns = payload.kind === "privada" || payload.site_plan || payload.maintenance_fee != null || payload.accepted_credits?.length > 0;
+      const usesPayment = payload.payment_plans?.length > 0 || payload.reservation_amount != null || payload.reservation_days != null;
+      if (usesNewColumns || usesPayment) {
+        await discardUploads(uploaded);
+        throw new Error(
+          "Para guardar privadas, plano de lotificación, cuota de mantenimiento, créditos aceptados o formas de pago falta correr en Supabase los bloques «Privadas residenciales en desarrollos» (migración 0158) y «Formas de pago y apartados de desarrollos» (migración 0159)."
+        );
+      }
+      const {
+        kind: _kind,
+        site_plan: _sitePlan,
+        maintenance_fee: _fee,
+        accepted_credits: _credits,
+        payment_plans: _plans,
+        reservation_amount: _amount,
+        reservation_days: _days,
+        ...withoutNewColumns
+      } = payload;
+      result = await write(withoutNewColumns);
     }
     if (result.error) {
       await discardUploads(uploaded);
@@ -209,6 +244,7 @@ export const contentMethods = {
   },
 
   async addSiteUpdate(data) {
+    const { siteUpdateFields } = await loadBackendRules();
     const { data: sessionData } = await supabase.auth.getSession();
     const payload = {
       ...siteUpdateFields(data),
@@ -220,6 +256,7 @@ export const contentMethods = {
   },
 
   async updateSiteUpdate(id, data) {
+    const { siteUpdateFields } = await loadBackendRules();
     const payload = { ...siteUpdateFields(data), updated_at: new Date().toISOString() };
     const { data: updated, error } = await supabase.from("site_updates").update(payload).eq("id", id).select().single();
     if (error) throw error;

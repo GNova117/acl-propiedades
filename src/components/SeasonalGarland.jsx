@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useLocation } from "react-router-dom";
 import SeasonalShape, { ShapeGraphic } from "./SeasonalShape";
-import { getActiveSeason, greetingYear } from "../lib/seasons";
+import { getActiveSeason, greetingYear, splitGreeting } from "../lib/seasons";
 import { useSeasonMode } from "../lib/useSeasonMode";
 import "./SeasonalGarland.css";
 
@@ -133,25 +134,68 @@ function renderItem(season, i) {
   return <Banderin key={i} color={color} motif={motif} motifColor={motifColor} />;
 }
 
+// 510: el saludo se puede cerrar (en celular ocupaba casi 100 px arriba del buscador). Se recuerda por temporada y año en este
+// navegador: la Navidad de este año ya no vuelve a salir, pero la de Halloween o la del año que entra, sí.
+const DISMISSED_KEY = "acl_season_greeting_dismissed";
+
+function readDismissed() {
+  try {
+    return localStorage.getItem(DISMISSED_KEY) || "";
+  } catch {
+    return "";
+  }
+}
+
 export default function SeasonalGarland() {
   const { t } = useTranslation();
+  const { pathname } = useLocation();
   const { mode } = useSeasonMode();
   const season = getActiveSeason(new Date(), mode);
   const count = useItemCount(ITEM_WIDTH[season?.garland] || 50);
+  const [dismissed, setDismissed] = useState(readDismissed);
 
   if (!season) return null;
+  const dismissKey = `${season.id}:${greetingYear()}`;
+  if (dismissed === dismissKey) return null;
+
+  const dismiss = () => {
+    try {
+      localStorage.setItem(DISMISSED_KEY, dismissKey);
+    } catch {
+      /* sin almacenamiento: se oculta solo en esta visita */
+    }
+    setDismissed(dismissKey);
+  };
 
   const items = Array.from({ length: count }, (_, i) => renderItem(season, i));
+  const [lead, rest] = splitGreeting(t(`seasons.${season.id}.greeting`, { year: greetingYear() }));
+  // 529: el saludo solo en el inicio; en las demás páginas basta la hilera de adornos (en celular el saludo eran ~70 px antes
+  // del contenido en cada página).
+  const showGreeting = pathname === "/";
+  const Wrapper = showGreeting ? "aside" : "div";
 
   return (
-    <div className={`seasonal-garland seasonal-garland--${season.garland}`} data-season={season.id}>
+    // 553: con el saludo es una región complementaria con nombre (antes era texto suelto fuera de toda región de la página).
+    <Wrapper
+      className={`seasonal-garland seasonal-garland--${season.garland}${showGreeting ? "" : " seasonal-garland--bare"}`}
+      data-season={season.id}
+      aria-label={showGreeting ? t("seasons.regionLabel") : undefined}
+    >
       <div className="seasonal-garland__row" aria-hidden="true">
         {items}
       </div>
-      <p className="seasonal-garland__greeting">
-        {season.icon && <SeasonalShape name={season.icon} color={season.iconColor} size={20} className="seasonal-garland__icon" />}
-        <span>{t(`seasons.${season.id}.greeting`, { year: greetingYear() })}</span>
-      </p>
-    </div>
+      {showGreeting && (
+        <p className="seasonal-garland__greeting">
+          {season.icon && <SeasonalShape name={season.icon} color={season.iconColor} size={20} className="seasonal-garland__icon" />}
+          <span>
+            {lead}
+            {rest && <span className="seasonal-garland__rest"> {rest}</span>}
+          </span>
+          <button type="button" className="seasonal-garland__close" onClick={dismiss} aria-label={t("seasons.dismiss")} title={t("seasons.dismiss")}>
+            <span aria-hidden="true">×</span>
+          </button>
+        </p>
+      )}
+    </Wrapper>
   );
 }

@@ -19,6 +19,8 @@ import { resolveSiteUrl } from "./server/siteUrl.js";
 import { parsePropertyRef, propertyPath } from "./src/lib/propertyUrl.js";
 import { CITIES_SETTING_KEY, findCityBySlug, normalizeLandingCities } from "./src/lib/zoneLandingPages.js";
 import { HOME_DESCRIPTION, HOME_TITLE } from "./src/lib/siteCopy.js";
+import { developmentSeoDescription, isPrivada, unitFromParams, unitSeoText } from "./src/lib/developments.js";
+import { heroPhoto, heroPreloadLink } from "./src/lib/heroMedia.js";
 
 export const config = {
   matcher: [
@@ -103,7 +105,7 @@ const GENERIC_PAGES = {
   },
   "/desarrollos": {
     title: "Torres y desarrollos | ACL Propiedades",
-    description: "Proyectos completos con varios departamentos disponibles en La Comarca Lagunera, desde un mismo lugar.",
+    description: "Torres de departamentos y privadas residenciales en La Comarca Lagunera, con su disponibilidad al día. Elige tu departamento o tu lote.",
   },
   "/testimonios": {
     title: "Lo que dicen nuestros clientes | ACL Propiedades",
@@ -242,15 +244,35 @@ async function blogPreview(slug, url) {
   return renderPreviewHtml({ title: `${post.title} | ACL Propiedades`, description: cleanText(post.excerpt) || GENERIC_PAGES["/blog"].description, url, image: post.cover_image || DEFAULT_IMAGE });
 }
 
-// /desarrollos/<slug>: nombre, lema y foto del desarrollo publicado.
-async function developmentPreview(slug, url) {
-  const development = await fetchRow(`developments?slug=eq.${encodeURIComponent(slug)}&published=eq.true&select=name,tagline,description,hero_image`);
+// Una foto guardada como ruta del propio sitio («/fotos/…») se vuelve dirección completa: WhatsApp no resuelve rutas relativas.
+const absoluteImage = (src) => (!src ? "" : src.startsWith("/") ? `${SITE_URL}${src}` : src);
+
+// /desarrollos/<slug>: nombre, precio desde, disponibles y entrega del desarrollo publicado (526; antes, solo el lema y, sin él,
+// «Departamentos en desarrollo» también en una privada de casas).
+// 525: con ?lote=2-6 o ?depto=801 (el enlace que se comparte desde la ficha de una unidad), la vista previa es la de ESA unidad:
+// lote, manzana, modelo, medidas y precio, con la foto de su modelo.
+async function developmentPreview(slug, url, searchParams) {
+  const development = await fetchRow(
+    `developments?slug=eq.${encodeURIComponent(slug)}&published=eq.true&select=name,slug,kind,zone,tagline,description,hero_image,delivery_date,models,units`
+  );
   if (!development) return null;
+  const heroImage = absoluteImage(development.hero_image) || DEFAULT_IMAGE;
+  const unit = unitFromParams(development, searchParams);
+  if (unit) {
+    const { title, description } = unitSeoText(development, unit);
+    const param = isPrivada(development) ? "lote" : "depto";
+    return renderPreviewHtml({
+      title: `${title} | ACL Propiedades`,
+      description,
+      url: `${url}?${param}=${encodeURIComponent(unit.number)}`,
+      image: absoluteImage(unit.images[0]) || heroImage,
+    });
+  }
   return renderPreviewHtml({
     title: `${development.name} | ACL Propiedades`,
-    description: cleanText(development.tagline || development.description) || "Departamentos en desarrollo en La Comarca Lagunera.",
+    description: developmentSeoDescription(development) || cleanText(development.tagline || development.description),
     url,
-    image: development.hero_image || DEFAULT_IMAGE,
+    image: heroImage,
   });
 }
 
@@ -270,11 +292,18 @@ async function zonePreview(pathname, url) {
   });
 }
 
+// 547: en el inicio, el navegador pide la foto de la portada en cuanto llega el HTML (sin esperar a que la app la pinte). Solo
+// en «/»: en las demás páginas esa foto no se usa.
+const HOME_HEADERS = (() => {
+  const link = heroPreloadLink(heroPhoto(process.env));
+  return link ? { Link: link } : undefined;
+})();
+
 export default async function middleware(request) {
   const userAgent = request.headers.get("user-agent") || "";
-  if (!PREVIEW_BOT_PATTERN.test(userAgent)) return next();
+  const { pathname, searchParams } = new URL(request.url);
+  if (!PREVIEW_BOT_PATTERN.test(userAgent)) return pathname === "/" && HOME_HEADERS ? next({ headers: HOME_HEADERS }) : next();
 
-  const pathname = new URL(request.url).pathname;
   const match = pathname.match(/^\/propiedades\/([^/]+)\/?$/);
 
   try {
@@ -288,7 +317,7 @@ export default async function middleware(request) {
     const previewUrl = `${SITE_URL}${pathname}`;
     let dynamic = null;
     if (blogMatch) dynamic = await blogPreview(blogMatch[1], previewUrl);
-    else if (developmentMatch) dynamic = await developmentPreview(developmentMatch[1], previewUrl);
+    else if (developmentMatch) dynamic = await developmentPreview(developmentMatch[1], previewUrl, searchParams);
     else if (/^\/propiedades\/zona\//.test(pathname)) dynamic = await zonePreview(pathname, previewUrl);
     if (dynamic) return new Response(dynamic, { headers: PREVIEW_HEADERS });
     if (blogMatch || developmentMatch || pathname.startsWith("/propiedades/zona/")) return next();

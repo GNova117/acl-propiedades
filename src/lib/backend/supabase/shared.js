@@ -46,7 +46,11 @@ export function shareBriefly(key, load, ttlMs = 5000) {
 }
 export const forgetShared = (key) => shortLived.delete(key);
 
-export { clientExpedientePayload } from "../../backendRules";
+// 538: las reglas de guardado (backendRules) se bajan cuando alguien guarda desde el panel, no en cada página pública: en el
+// sitio público solo se leen datos, y cada método que guarda las pide con `await loadBackendRules()`. Antes este archivo
+// reexportaba clientExpedientePayload y con eso las reglas (y lo que importan: expedientes, comisiones, perfilamiento) iban
+// en la carga inicial de todas las páginas.
+export const loadBackendRules = () => import("../../backendRules");
 
 // Supabase Storage rechaza ciertos caracteres en la key del objeto (espacios,
 // acentos, "{"/"}", etc. — el nombre real del archivo que sube el usuario no

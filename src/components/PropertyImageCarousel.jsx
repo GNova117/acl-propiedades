@@ -10,7 +10,9 @@ const CARD_SIZES = "(max-width: 640px) 100vw, 400px";
 // engancha cada foto al deslizar) y con flechas en computadora. Solo se baja la
 // primera foto hasta que alguien toca, pasa el cursor o enfoca la tarjeta: con 24
 // tarjetas por página, bajar 6 fotos de cada una de golpe sería demasiado.
-export default function PropertyImageCarousel({ images, alt }) {
+// 549: `priority` (las primeras tarjetas del listado) baja la primera foto de inmediato y con prioridad alta: es lo más
+// grande que ve la persona al abrir /propiedades y antes esperaba a que el navegador decidiera que estaba en pantalla.
+export default function PropertyImageCarousel({ images, alt, priority = false }) {
   const { t } = useTranslation();
   const trackRef = useRef(null);
   const [index, setIndex] = useState(0);
@@ -18,7 +20,8 @@ export default function PropertyImageCarousel({ images, alt }) {
 
   // Sin fotos la tarjeta no deja un hueco: se muestra la imagen de reemplazo.
   if (images.length === 0) return <img src="/sin-foto.svg" alt="" loading="lazy" decoding="async" />;
-  if (images.length === 1) return <ResponsiveImg src={images[0]} sizes={CARD_SIZES} alt={alt} loading="lazy" decoding="async" />;
+  const first = priority ? { loading: "eager", fetchPriority: "high" } : { loading: "lazy" };
+  if (images.length === 1) return <ResponsiveImg src={images[0]} sizes={CARD_SIZES} alt={alt} {...first} decoding="async" />;
 
   const visible = activated ? images : images.slice(0, 1);
 
@@ -54,7 +57,7 @@ export default function PropertyImageCarousel({ images, alt }) {
             src={src}
             sizes={CARD_SIZES}
             alt={i === 0 ? alt : ""}
-            loading={i === 0 ? "lazy" : undefined}
+            {...(i === 0 ? first : {})}
             decoding="async"
             draggable="false"
           />

@@ -3,8 +3,9 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "../../context/useAuth.js";
 import { db } from "../../lib/dataStore";
-import { developmentStats } from "../../lib/developments";
+import { developmentStats, isPrivada } from "../../lib/developments";
 import { formatMXN } from "../../lib/format";
+import { holdState } from "../../lib/offers";
 import "./admin.css";
 import LoadingState from "../../components/LoadingState";
 import { confirmDialog, notify } from "../../lib/toast";
@@ -14,6 +15,8 @@ export default function AdminDevelopments() {
   const { readOnly } = useAuth();
   const { t } = useTranslation();
   const [developments, setDevelopments] = useState([]);
+  // Apartados vigentes de unidades, para contar cuántos tiene cada desarrollo y cuántos ya vencieron.
+  const [holds, setHolds] = useState([]);
   const [loading, setLoading] = useState(true);
   const [deletingId, setDeletingId] = useState(null);
 
@@ -22,12 +25,13 @@ export default function AdminDevelopments() {
     db.getDevelopments()
       .then(setDevelopments)
       .catch(notifyLoadError).finally(() => setLoading(false));
+    db.getDevelopmentHolds().then(setHolds).catch(() => setHolds([]));
   };
 
   useEffect(load, []);
 
   const handleDelete = async (development) => {
-    if (!await confirmDialog(t("developments.admin.deleteConfirm"))) return;
+    if (!await confirmDialog(t("developments.admin.deleteConfirm", { context: isPrivada(development) ? "privada" : undefined }))) return;
     setDeletingId(development.id);
     try {
       await db.deleteDevelopment(development.id);
@@ -61,6 +65,9 @@ export default function AdminDevelopments() {
         <div className="admin-zones-grid">
           {developments.map((development) => {
             const stats = developmentStats(development);
+            const kind = isPrivada(development) ? "privada" : "torre";
+            const mine = holds.filter((h) => h.development_id === development.id);
+            const overdue = mine.filter((h) => holdState(h).state === "vencido").length;
             return (
               <div key={development.id} className="card admin-zone-card">
                 {development.hero_image && <img src={development.hero_image} alt="" className="admin-zone-card__thumb" />}
@@ -69,11 +76,19 @@ export default function AdminDevelopments() {
                   {development.published ? t("developments.admin.published") : t("developments.admin.draft")}
                 </span>
                 <p className="form-hint mt-2">
-                  {development.zone} · {stats.total} deptos
+                  {t(`developments.admin.kindOptions.${kind}`)}
+                  <br />
+                  {development.zone} · {t("developments.admin.unitsCount", { count: stats.total, context: kind === "privada" ? "privada" : undefined })}
                   {stats.fromPrice != null && <> · {t("developments.card.from", { price: formatMXN(stats.fromPrice) })}</>}
                   <br />
                   {t("developments.admin.unitsSummary", { available: stats.available, reserved: stats.reserved, sold: stats.sold })}
                 </p>
+                {mine.length > 0 && (
+                  <p className="admin-dev-holds">
+                    <span className="badge badge-reserved">{t("developments.admin.holds.count", { count: mine.length })}</span>
+                    {overdue > 0 && <span className="badge badge-sold">{t("developments.admin.holds.overdueCount", { count: overdue })}</span>}
+                  </p>
+                )}
                 <div className="admin-zone-card__row">
                   <Link to={`/admin/desarrollos/${development.id}`} className="btn btn-outline btn-sm">
                     {readOnly ? t("readOnly.view") : t("common.edit")}

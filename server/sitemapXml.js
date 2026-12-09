@@ -18,6 +18,19 @@ export function sitemapImages(row) {
   return [...new Set(list)].slice(0, 10);
 }
 
+// 552: los desarrollos publicados. /desarrollos se lista solo si hay al menos uno (si no, la página está vacía), con la fecha
+// del más reciente; cada desarrollo lleva su portada y su galería como imágenes, igual que las propiedades.
+export function developmentSitemapUrls(siteUrl, rows) {
+  const list = (rows || []).filter((row) => row?.slug);
+  if (list.length === 0) return [];
+  const day = (row) => (row.updated_at ? String(row.updated_at).slice(0, 10) : undefined);
+  const latest = list.map(day).filter(Boolean).sort().pop();
+  return [
+    { loc: `${siteUrl}/desarrollos`, lastmod: latest },
+    ...list.map((row) => ({ loc: `${siteUrl}/desarrollos/${row.slug}`, lastmod: day(row), images: sitemapImages({ main_image: row.hero_image, images: row.images }) })),
+  ];
+}
+
 // urls: [{ loc, lastmod?, images?: [url] }]
 export function buildSitemapXml(urls) {
   const entry = (u) =>

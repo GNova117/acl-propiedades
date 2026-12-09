@@ -5,7 +5,7 @@ import Seo from "../components/Seo";
 import AdvisorCard from "../components/AdvisorCard";
 import { db } from "../lib/dataStore";
 import "./About.css";
-import { OFFICE } from "../lib/office";
+import { officeCityLine, officeStreetLine } from "../lib/office";
 import OfficeHoursLines from "../components/OfficeHoursLines";
 
 // Link corto de la ficha real de "ACL Propiedades" en Google Maps (Share
@@ -27,7 +27,7 @@ export default function About() {
 
   return (
     <>
-      <Seo title={t("nav.about")} description={t("about.intro")} jsonLd={businessJsonLd} />
+      <Seo title={t("nav.about")} description={t("about.seoDescription")} jsonLd={businessJsonLd} />
 
       <div className="container about-page">
         <div className="section-heading m-section">
@@ -37,28 +37,28 @@ export default function About() {
 
         <div className="about-page__grid">
           <div className="card about-page__block">
-            <h3>{t("about.missionTitle")}</h3>
+            <h2>{t("about.missionTitle")}</h2>
             <p>{t("about.mission")}</p>
           </div>
           <div className="card about-page__block">
-            <h3>{t("about.visionTitle")}</h3>
+            <h2>{t("about.visionTitle")}</h2>
             <p>{t("about.vision")}</p>
           </div>
           <div className="card about-page__block">
-            <h3>{t("about.valuesTitle")}</h3>
+            <h2>{t("about.valuesTitle")}</h2>
             <p>{t("about.values")}</p>
           </div>
         </div>
 
         <div className="about-page__grid about-page__grid--two">
           <div className="card about-page__block">
-            <h3>{t("about.hoursTitle")}</h3>
+            <h2>{t("about.hoursTitle")}</h2>
             <OfficeHoursLines />
           </div>
           <div className="card about-page__block">
-            <h3>{t("about.addressTitle")}</h3>
-            <p>{OFFICE.addressShort}</p>
-            <p>Torreón, Coahuila</p>
+            <h2>{t("about.addressTitle")}</h2>
+            <p>{officeStreetLine()}</p>
+            <p>{officeCityLine()}</p>
             <a href={GOOGLE_MAPS_BUSINESS_URL} target="_blank" rel="noreferrer" className="btn btn-outline btn-sm">
               {t("about.viewOnMaps")}
             </a>
@@ -66,11 +66,11 @@ export default function About() {
         </div>
 
         <div className="card about-page__block" style={{ marginBottom: "3rem" }}>
-          <h3>{t("about.paymentMethodsTitle")}</h3>
+          <h2>{t("about.paymentMethodsTitle")}</h2>
           <p>{t("about.paymentMethodsBody")}</p>
         </div>
 
-        <h3 className="about-page__team-title">{t("about.team")}</h3>
+        <h2 className="about-page__team-title">{t("about.team")}</h2>
         <div className="about-page__team">
           {advisors.map((advisor) => (
             <AdvisorCard key={advisor.id} advisor={advisor} />

@@ -3,7 +3,7 @@
 // necesita la llave de Anthropic ni Supabase vive aquí para poder probarse
 // con vitest; la llamada real a Claude (el loop de herramientas) vive en
 // server/chatbot.js, que importa estas mismas piezas.
-import { OFFICE, OFFICE_WHATSAPP } from "./office.js";
+import { OFFICE, OFFICE_WHATSAPP, officeFullAddress } from "./office.js";
 import { formatMXN } from "./format.js";
 import { normalizeOperation } from "./operationType.js";
 import { addDays, bookingFieldErrors, hhmm, mexicoParts, weekdayOf } from "./visitSlots.js";
@@ -15,7 +15,7 @@ export const OFFICE_INFO = {
   get phone() { return OFFICE.phoneDisplay; },
   get whatsapp() { return OFFICE_WHATSAPP; },
   get email() { return OFFICE.email; },
-  get address() { return `${OFFICE.addressShort}, ${OFFICE.addressCity}`; },
+  get address() { return officeFullAddress(); }, // 516: el mismo domicilio completo que el pie y Contacto
   zones: "Torreón, Gómez Palacio y Lerdo (La Comarca Lagunera)",
 };
 

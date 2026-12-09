@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { OFFICE, OFFICE_WHATSAPP } from "./office";
+import { OFFICE, OFFICE_WHATSAPP, officeFullAddress, officeLegalVars, officePhoneNoBreak } from "./office";
 
 describe("OFFICE", () => {
   it("los formatos del teléfono salen todos del mismo número", () => {
@@ -14,8 +14,8 @@ describe("OFFICE", () => {
 });
 
 // Que nadie vuelva a copiar el teléfono, el WhatsApp o el correo de la oficina: todo debe salir de src/lib/office.js.
-// (Los textos legales de los archivos de idiomas —el aviso de privacidad— llevan su propia copia a propósito: son texto
-// jurídico y se revisan completos, no por pedazos.)
+// (516: los textos legales —aviso de privacidad y términos— ya tampoco llevan copia: toman domicilio, correo y teléfono de aquí
+// con {{address}}, {{email}} y {{phone}}; el resto de su redacción sigue revisándose completa. Ver la prueba de abajo.)
 function sourceFiles(dir) {
   return readdirSync(dir).flatMap((name) => {
     const path = `${dir}/${name}`;
@@ -38,6 +38,30 @@ describe("una sola fuente de los datos de la oficina", () => {
     it(`nadie copia ${what}`, () => {
       const offenders = files.filter((f) => !ALLOWED.has(f) && pattern.test(readFileSync(f, "utf8")));
       expect(offenders, `usa src/lib/office.js en vez de copiar ${what}`).toEqual([]);
+    });
+  }
+});
+
+describe("516: domicilio completo y textos legales", () => {
+  it("el domicilio completo trae número y código postal", () => {
+    expect(officeFullAddress()).toBe("Blvd. Independencia 2600, Local 16, Plaza San Luciano, Estrella, 27010 Torreón, Coahuila");
+    expect(officeLegalVars()).toEqual({ address: officeFullAddress(), email: OFFICE.email, phone: officePhoneNoBreak() });
+  });
+
+  it("en los textos el teléfono no se parte entre renglones", () => {
+    expect(officePhoneNoBreak()).toBe("871\u00a0324\u00a03271");
+    expect(officePhoneNoBreak()).not.toMatch(/ /);
+  });
+
+  for (const lang of ["es", "en"]) {
+    it(`el aviso de privacidad y los términos (${lang}) no llevan una copia de los datos de la oficina`, () => {
+      const text = readFileSync(`src/i18n/locales/${lang}.json`, "utf8");
+      expect(text).not.toMatch(/Plaza San Luciano|inmobiliaria@aclpropiedades\.com|324 3271/);
+      const locale = JSON.parse(text);
+      const privacy = JSON.stringify(locale.privacy.sections);
+      expect(privacy).toContain("{{address}}");
+      expect(privacy).toContain("{{email}}");
+      expect(JSON.stringify(locale.terms.sections)).toContain("{{address}}");
     });
   }
 });

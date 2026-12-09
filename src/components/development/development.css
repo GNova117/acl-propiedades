@@ -18,7 +18,7 @@
 }
 
 .dev-provenance__role {
-  font-size: 0.7rem;
+  font-size: 0.75rem; /* 530: mínimo 12 px */
   font-weight: 600;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -67,12 +67,14 @@
 }
 
 .dev-provenance--compact .dev-provenance__party--acl {
+  flex-shrink: 0; /* 542: con un nombre de desarrolladora largo, esta parte se encogía y «COMERCIALIZA» se salía del cuadro */
   margin-left: auto;
 }
 
-/* El botón de cerrar flota en la esquina: la franja termina antes. */
+/* 528: en la ficha de una unidad la franja va después del precio y los botones (antes iba arriba y empujaba hacia abajo el
+   nombre del lote y su precio). */
 .dev-dialog__body .dev-provenance {
-  margin-right: 2.6rem;
+  margin-top: 1rem;
 }
 
 .dev-provenance--compact .acl-logo {
@@ -90,6 +92,16 @@
     height: 1px;
     align-self: auto;
   }
+  /* La versión compacta (ficha de una unidad) cabe a lo ancho: cada parte ya pone su rol arriba de su nombre. */
+  .dev-provenance--compact {
+    flex-direction: row;
+    align-items: center;
+  }
+  .dev-provenance--compact .dev-provenance__divider {
+    width: 1px;
+    height: auto;
+    align-self: stretch;
+  }
 }
 
 /* ── Estatus de un departamento ───────────────────────────────────────── */
@@ -98,7 +110,7 @@
   align-items: center;
   padding: 0.2rem 0.6rem;
   border-radius: 999px;
-  font-size: 0.72rem;
+  font-size: 0.75rem; /* 530: mínimo 12 px */
   font-weight: 700;
   letter-spacing: 0.03em;
   background: var(--color-surface);
@@ -218,8 +230,8 @@
 }
 
 .dev-map__model {
-  font-size: 0.62rem;
-  line-height: 1.1;
+  font-size: 0.75rem; /* 541: medía 9.9 px; 12 px como el resto del sitio (530) */
+  line-height: 1.15;
   text-align: center;
 }
 
@@ -240,7 +252,12 @@
 .dev-map__cell--vendida {
   background: var(--color-bg-alt);
   color: var(--color-text-muted);
-  border-color: var(--color-border);
+  /* 541: con el borde normal el cuadro de «Vendido» de la leyenda casi no se veía. */
+  border-color: color-mix(in srgb, var(--color-text-muted) 45%, var(--color-border));
+}
+
+/* 541: tachado solo el número; tachado, el nombre del modelo en letra chica no se alcanzaba a leer. */
+.dev-map__cell--vendida .dev-map__number {
   text-decoration: line-through;
 }
 
@@ -255,6 +272,287 @@
   }
   .dev-map__model {
     display: none;
+  }
+}
+
+/* Privada: una manzana por renglón; los lotes se acomodan solos al ancho (una manzana larga baja a otra línea en el
+   teléfono en vez de encoger cada cuadro). Sin el «techo» de la torre: es un terreno, no un edificio. */
+.dev-map--privada {
+  max-width: 1040px;
+}
+
+.dev-map--privada .dev-map__building {
+  border-top-width: 1px;
+  border-radius: var(--radius-md);
+  gap: 0.75rem;
+}
+
+.dev-map__section {
+  margin: 0.25rem 0 -0.25rem;
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-primary);
+}
+
+.dev-map__section:not(:first-child) {
+  margin-top: 0.5rem;
+}
+
+.dev-map--privada .dev-map__row {
+  grid-template-columns: 6rem 1fr;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px dashed var(--color-border);
+}
+
+.dev-map--privada .dev-map__row:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.dev-map--privada .dev-map__cells {
+  grid-template-columns: repeat(auto-fill, minmax(4.6rem, 1fr));
+}
+
+/* Esquina o frente a área verde: un triángulo en la esquina del cuadro (la leyenda lo explica y el nombre accesible lo dice). */
+.dev-map__cell--premium {
+  position: relative;
+}
+
+.dev-map__cell--premium::after,
+.dev-map__swatch--premium {
+  background: linear-gradient(225deg, var(--color-primary) 0 50%, transparent 50%);
+}
+
+.dev-map__cell--premium::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 0.9rem;
+  height: 0.9rem;
+  border-top-right-radius: 4px;
+}
+
+.dev-map__swatch--premium {
+  border-color: var(--color-border);
+}
+
+@media (max-width: 640px) {
+  .dev-map--privada .dev-map__row {
+    grid-template-columns: 1fr;
+    gap: 0.35rem;
+  }
+  .dev-map--privada .dev-map__cells {
+    grid-template-columns: repeat(auto-fill, minmax(3.1rem, 1fr));
+  }
+}
+
+/* ── Plano de lotificación (privada) ──────────────────────────────────── */
+/* Los puntos van encima de una imagen que no cambia con el tema (el plano de la constructora): sus colores son fijos y
+   sólidos, con texto blanco que pasa contraste AA, y un borde blanco para que se lean sobre cualquier plano. */
+.dev-plan {
+  --plan-disponible: #17734a;
+  --plan-apartada: #8a6100;
+  --plan-vendida: #5f6673;
+  width: 100%;
+  max-width: 1040px;
+  margin: 0 auto;
+}
+
+.dev-plan__scroll {
+  overflow-x: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.dev-plan__canvas {
+  position: relative;
+  line-height: 0;
+}
+
+.dev-plan__image {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+}
+
+.dev-plan__lot {
+  position: absolute;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.75rem;
+  height: 1.75rem;
+  padding: 0 0.3rem;
+  border: 2px solid #fff;
+  border-radius: 999px;
+  transform: translate(-50%, -50%);
+  font-family: var(--font-heading);
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1;
+  color: #fff;
+  background: var(--plan-disponible);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.dev-plan__lot--apartada {
+  background: var(--plan-apartada);
+}
+
+.dev-plan__lot--vendida {
+  background: var(--plan-vendida);
+}
+
+.dev-plan__lot:hover,
+.dev-plan__lot:focus-visible {
+  z-index: 2;
+  transform: translate(-50%, -50%) scale(1.18);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+}
+
+.dev-plan__lot:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.dev-plan__lot--selected {
+  z-index: 2;
+  border-color: #111;
+  transform: translate(-50%, -50%) scale(1.18);
+}
+
+/* Esquina o frente a área verde: un punto azul con borde blanco arriba a la derecha (la leyenda lo explica y el nombre
+   accesible lo dice). */
+.dev-plan__lot--premium::after,
+.dev-map__swatch--premium-dot {
+  background: var(--color-primary);
+}
+
+.dev-plan__lot--premium::after {
+  content: "";
+  position: absolute;
+  top: -0.45rem;
+  right: -0.5rem;
+  width: 0.65rem;
+  height: 0.65rem;
+  border: 2px solid #fff;
+  border-radius: 999px;
+}
+
+.dev-map__legend--plan .dev-map__swatch {
+  border-radius: 999px;
+}
+
+.dev-map__legend--plan .dev-map__swatch--disponible {
+  background: var(--plan-disponible);
+  border-color: var(--plan-disponible);
+}
+
+.dev-map__legend--plan .dev-map__swatch--apartada {
+  background: var(--plan-apartada);
+  border-color: var(--plan-apartada);
+}
+
+.dev-map__legend--plan .dev-map__swatch--vendida {
+  background: var(--plan-vendida);
+  border-color: var(--plan-vendida);
+}
+
+.dev-map__legend--plan .dev-map__swatch--premium-dot {
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--color-surface);
+  box-shadow: 0 0 0 1px var(--color-border);
+}
+
+.dev-plan__hint {
+  display: none;
+  margin: 0.5rem 0 0;
+  font-size: 0.8rem;
+  text-align: center;
+  color: var(--color-text-muted);
+}
+
+.dev-plan__missing {
+  margin: 0.75rem 0 0;
+  font-size: 0.85rem;
+  text-align: center;
+  color: var(--color-text-muted);
+}
+
+/* Selector «En el plano · Por manzana». */
+.dev-map-views {
+  display: flex;
+  justify-content: center;
+  gap: 0.4rem;
+  margin: -0.25rem 0 1.25rem;
+}
+
+.dev-map-views button {
+  padding: 0.45rem 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.dev-map-views button[aria-pressed="true"] {
+  background: var(--color-primary-dark);
+  border-color: var(--color-primary-dark);
+  color: var(--color-on-primary);
+}
+
+/* En la ficha del lote: el plano chico, solo de consulta, con el lote resaltado y los demás como puntos. Ocupa todo el
+   ancho de la columna (en un contenedor flex, el margen automático lo encogería al tamaño propio de la imagen). */
+.dev-plan--mini {
+  margin: 0;
+}
+
+.dev-plan--mini .dev-plan__canvas {
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: var(--color-surface);
+}
+
+.dev-plan__lot--dot {
+  min-width: 0.6rem;
+  width: 0.6rem;
+  height: 0.6rem;
+  padding: 0;
+  border-width: 1px;
+  box-shadow: none;
+  cursor: default;
+}
+
+.dev-plan__lot--here {
+  z-index: 2;
+  width: 1.4rem;
+  height: 1.4rem;
+  border: 3px solid #fff;
+  background: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-primary), 0 2px 8px rgba(0, 0, 0, 0.45);
+}
+
+@media (max-width: 640px) {
+  /* El plano conserva un ancho mínimo y se desliza de lado: así cada punto sigue siendo fácil de tocar. */
+  .dev-plan .dev-plan__scroll .dev-plan__canvas {
+    min-width: 680px;
+  }
+  .dev-plan__hint {
+    display: block;
   }
 }
 
@@ -423,6 +721,12 @@
   font-size: 0.9rem;
 }
 
+.dev-dialog__terms {
+  margin: -0.25rem 0 0.5rem;
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+}
+
 .dev-dialog__h3 {
   margin: 0.9rem 0 0.4rem;
   font-size: 1rem;
@@ -441,6 +745,31 @@
   flex-wrap: wrap;
   gap: 0.6rem;
   margin: 0.75rem 0 0.25rem;
+}
+
+/* 551: WhatsApp a todo lo ancho; «Quiero que me llamen» y «Llamar» lado a lado; copiar el enlace queda como enlace de texto. */
+.dev-dialog__actions .btn-primary {
+  flex: 1 1 100%;
+}
+
+.dev-dialog__actions .btn-outline {
+  flex: 1 1 0;
+  white-space: nowrap;
+}
+
+.dev-dialog__copy {
+  flex: 1 1 100%;
+  min-height: 32px;
+  padding: 0.25rem 0;
+  border: 0;
+  background: none;
+  color: var(--color-primary);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
 }
 
 .dev-siblings {
@@ -479,3 +808,148 @@
     border-radius: var(--radius-lg) var(--radius-lg) 0 0;
   }
 }
+
+/* Un plan de pago (página del desarrollo y ficha de la unidad). */
+.dev-pay {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.dev-pay__head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.6rem;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.dev-pay__head h3 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.dev-pay__discount {
+  padding: 0.1rem 0.55rem;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  color: var(--color-success);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.dev-pay__bar {
+  display: flex;
+  gap: 2px;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+}
+
+.dev-pay__bar-part {
+  flex-basis: 0;
+  min-width: 6px;
+}
+
+.dev-pay__bar-part--down {
+  background: var(--color-primary);
+}
+
+.dev-pay__bar-part--monthly {
+  background: var(--color-primary-light);
+}
+
+.dev-pay__bar-part--delivery {
+  background: var(--color-border);
+}
+
+.dev-pay__parts {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dev-pay__part {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0 0.75rem;
+  align-items: baseline;
+  font-size: 0.92rem;
+}
+
+.dev-pay__label {
+  display: inline-flex;
+  gap: 0.45rem;
+  align-items: center;
+}
+
+.dev-pay__label::before {
+  content: "";
+  flex: none;
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 2px;
+  background: var(--color-border);
+}
+
+.dev-pay__part--down .dev-pay__label::before {
+  background: var(--color-primary);
+}
+
+.dev-pay__part--monthly .dev-pay__label::before {
+  background: var(--color-primary-light);
+}
+
+.dev-pay__amount {
+  grid-column: 1 / -1;
+  padding-left: 1.05rem;
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+}
+
+.dev-pay__note {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.8rem;
+}
+
+/* En la ficha: un botón por plan y el desglose del elegido con el precio de la unidad. */
+.dev-dialog__payment {
+  margin-top: 0.25rem;
+}
+
+.dev-dialog__payment-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-bottom: 0.6rem;
+}
+
+.dev-dialog__payment-tabs button {
+  padding: 0.3rem 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.dev-dialog__payment-tabs button[aria-pressed="true"] {
+  border-color: var(--color-primary-dark);
+  background: var(--color-primary-dark);
+  color: var(--color-on-primary);
+  font-weight: 600;
+}
+
+.dev-dialog__payment .dev-pay {
+  padding: 0.85rem 0.95rem;
+}
+

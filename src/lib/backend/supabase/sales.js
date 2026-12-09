@@ -5,6 +5,8 @@ import { HOLD_STATUSES, OFFER_STATUSES, validateHold, validateOffer } from "../.
 import { validateContract } from "../../contracts";
 import { validatePayment } from "../../commissions";
 import { commissionFields, propertyStatusAfterHoldAdded, propertyStatusAfterHoldChange } from "../../backendRules";
+
+const DEVELOPMENT_HOLDS_MISSING = "Para apartar unidades de desarrollos falta correr en Supabase el bloque «Formas de pago y apartados de desarrollos» (migración 0159).";
 import { isMissingColumn, isMissingTable } from "./shared.js";
 import { saveVentaWithFallback } from "../../saleSource";
 
@@ -139,6 +141,45 @@ export const salesMethods = {
       const { data: property } = await supabase.from("properties").select("status").eq("id", data.property_id).maybeSingle();
       const freed = propertyStatusAfterHoldChange(status, property?.status);
       if (freed) await this.setPropertyStatus(data.property_id, freed);
+    }
+    return data;
+  },
+
+  // Apartados de unidades de desarrollos (tabla development_holds, solo para quien tiene Propiedades). El estatus de la
+  // unidad (dentro de developments.units, que es público) lo mueve un trigger: apartar → apartada, concretar → vendida,
+  // cancelar → disponible. Los datos del comprador nunca salen de esta tabla. Sin la migración 0159 la lista llega vacía.
+  async getDevelopmentHolds(developmentId = null) {
+    let query = supabase.from("development_holds").select("*");
+    query = developmentId ? query.eq("development_id", developmentId).order("created_at", { ascending: false }) : query.eq("status", "vigente").order("due_date", { ascending: true });
+    const { data, error } = await query;
+    if (error) {
+      if (isMissingTable(error)) return [];
+      throw error;
+    }
+    return data || [];
+  },
+
+  // Uno vigente por unidad; la unidad tiene que existir y no estar vendida (lo revisa la base).
+  async addDevelopmentHold(developmentId, unitNumber, fields) {
+    const checked = validateHold(fields);
+    if (checked.error) throw new Error(`hold:${checked.error}`);
+    const { data, error } = await supabase.from("development_holds").insert({ development_id: developmentId, unit_number: unitNumber, ...checked.value }).select().single();
+    if (error) {
+      if (error.code === "23505") throw new Error("hold:exists");
+      if (error.code === "23503") throw new Error("hold:unit");
+      if (error.code === "23514" && /vendida/i.test(error.message || "")) throw new Error("hold:sold");
+      if (isMissingTable(error)) throw new Error(DEVELOPMENT_HOLDS_MISSING);
+      throw error;
+    }
+    return data;
+  },
+
+  async setDevelopmentHoldStatus(id, status) {
+    if (!HOLD_STATUSES.includes(status) || status === "vigente") throw new Error("hold:status");
+    const { data, error } = await supabase.from("development_holds").update({ status }).eq("id", id).select().single();
+    if (error) {
+      if (isMissingTable(error)) throw new Error(DEVELOPMENT_HOLDS_MISSING);
+      throw error;
     }
     return data;
   },

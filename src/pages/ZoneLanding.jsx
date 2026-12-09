@@ -5,7 +5,8 @@ import Properties from "./Properties";
 import NotFound from "./NotFound";
 import ZoneStats from "../components/ZoneStats";
 import ZoneFaq, { buildZoneFaq } from "../components/ZoneFaq";
-import { faqJsonLd } from "../lib/structuredData";
+import { breadcrumbJsonLd, faqJsonLd } from "../lib/structuredData";
+import { siteOrigin } from "../lib/site";
 import { formatMXN } from "../lib/format";
 import { db } from "../lib/dataStore";
 import LoadingState from "../components/LoadingState";
@@ -52,7 +53,19 @@ export default function ZoneLanding() {
   const place = colonyZoneName ? splitColonyZone(colonyZoneName)?.colony : city;
   const faqSummary = list && city ? (colonyZoneName ? colonyMarketSummary(list, colonyZoneName) : cityMarketSummary(list, city)) : null;
   const faqPairs = useMemo(() => (place ? buildZoneFaq(t, { place, summary: faqSummary, formatPrice: formatMXN }) : []), [t, place, faqSummary]);
-  const faqLd = useMemo(() => (faqPairs.length ? faqJsonLd(faqPairs) : undefined), [faqPairs]);
+  // 518: además de las preguntas frecuentes, la ruta de migas (Inicio › Propiedades › Ciudad › Colonia) para que Google la
+  // muestre en el resultado en lugar de la dirección cruda.
+  const zoneLd = useMemo(() => {
+    if (!city) return undefined;
+    const origin = siteOrigin();
+    const crumbs = [
+      { name: t("nav.home"), url: `${origin}/` },
+      { name: t("nav.properties"), url: `${origin}/propiedades` },
+      { name: city, url: `${origin}/propiedades/zona/${zoneSlug}` },
+    ];
+    if (colonySlug && place && place !== city) crumbs.push({ name: place, url: `${origin}/propiedades/zona/${zoneSlug}/${colonySlug}` });
+    return [breadcrumbJsonLd(crumbs), ...(faqPairs.length ? [faqJsonLd(faqPairs)] : [])];
+  }, [t, city, place, zoneSlug, colonySlug, faqPairs]);
 
   if (!city) return ready ? <NotFound /> : <LoadingState />;
 
@@ -67,13 +80,13 @@ export default function ZoneLanding() {
         zoneFilter={zoneName}
         // Una colonia sin propiedades disponibles no se indexa: sería una página casi vacía.
         noindex={list !== null && !summary}
-        jsonLd={faqLd}
+        jsonLd={zoneLd}
         footerExtra={<ZoneFaq place={colony} pairs={faqPairs} />}
         title={t("properties.colonyTitle", { colony, city })}
         subtitle={t("properties.colonySubtitle", { colony, city })}
         headerExtra={
           <>
-            <ZoneStats summary={summary} city={colony} />
+            <ZoneStats summary={summary} city={colony} loading={list === null} />
             <p className="zone-landing__back">
               <Link to={`/propiedades/zona/${zoneSlug}`}>{t("properties.colonyBack", { city })}</Link>
             </p>
@@ -88,13 +101,13 @@ export default function ZoneLanding() {
   return (
     <Properties
       cityFilter={city}
-      jsonLd={faqLd}
+      jsonLd={zoneLd}
       footerExtra={<ZoneFaq place={city} pairs={faqPairs} />}
       title={t("properties.zoneTitle", { city })}
       subtitle={t("properties.zoneSubtitle", { city })}
       headerExtra={
         <>
-          <ZoneStats summary={summary} city={city} />
+          <ZoneStats summary={summary} city={city} loading={list === null} />
           {colonies.length > 0 && (
             <nav className="zone-landing__colonies" aria-label={t("properties.coloniesTitle", { city })}>
               <h3>{t("properties.coloniesTitle", { city })}</h3>

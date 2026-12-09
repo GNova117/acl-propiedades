@@ -1,14 +1,16 @@
 import { useTranslation } from "react-i18next";
 import Seo from "../components/Seo";
+import { officeLegalVars } from "../lib/office";
 import "./Privacy.css";
 
 export default function Privacy() {
   const { t } = useTranslation();
-  const sections = t("privacy.sections", { returnObjects: true });
+  // 516: domicilio, correo y teléfono salen de los datos de la oficina (editables en el panel), no de una copia en el texto.
+  const sections = t("privacy.sections", { returnObjects: true, ...officeLegalVars() });
 
   return (
     <>
-      <Seo title={t("privacy.title")} description={t("privacy.intro")} />
+      <Seo title={t("privacy.title")} description={t("privacy.seoDescription")} />
 
       <div className="container privacy-page">
         <div className="section-heading" style={{ margin: "2.5rem auto 0.5rem" }}>
@@ -20,7 +22,7 @@ export default function Privacy() {
         <div className="privacy-page__sections">
           {sections.map((section) => (
             <div className="card privacy-page__block" key={section.title}>
-              <h3>{section.title}</h3>
+              <h2>{section.title}</h2>
               <p>{section.body}</p>
             </div>
           ))}

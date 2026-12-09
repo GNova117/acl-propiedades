@@ -49,9 +49,63 @@
   }
 }
 
+/* 510: en celular eran 5 renglones (tipo, zona, mínimo, máximo, botón) y el botón quedaba bajo el pliegue. Ahora son 3:
+   tipo y zona a la par, los dos precios a la par, y el botón; con menos relleno. */
 @media (max-width: 640px) {
   .search-bar {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.6rem 0.65rem;
+    padding: 0.9rem;
+  }
+
+  .search-bar__field {
+    gap: 0.25rem;
+  }
+
+  .search-bar__field label {
+    font-size: 0.75rem; /* 530: mínimo 12 px (antes 10.9) */
+  }
+
+  .search-bar__field select,
+  .search-bar__field input {
+    padding: 0.55rem 0.6rem;
+    font-size: 16px; /* 16 px: iOS no hace zoom al enfocar el campo */
+  }
+
+  .search-bar__submit {
+    height: 44px;
+  }
+
+  .search-bar__code {
+    flex-wrap: nowrap;
+    margin-top: 0.6rem;
+    padding: 0.5rem 0.75rem;
+  }
+
+  .search-bar__code input {
+    flex: 1 1 6rem;
+    width: auto;
+    min-width: 0;
+    font-size: 16px;
+  }
+
+  .search-bar__code:has(.form-error) {
+    flex-wrap: wrap;
+  }
+}
+
+/* En teléfonos muy angostos (320 px), tipo y zona van cada uno en su renglón (a la par no se leen); los precios, a la par. */
+@media (max-width: 359px) {
+  .search-bar__field:nth-child(-n + 2) {
+    grid-column: 1 / -1;
+  }
+
+  .search-bar__code label {
+    flex-basis: 100%;
+  }
+
+  .search-bar__code {
+    flex-wrap: wrap;
   }
 }
 

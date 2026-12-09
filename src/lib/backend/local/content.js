@@ -2,7 +2,7 @@
 // un método puede llamar a los de otros módulos como siempre.
 import { DEMO_ADMIN } from "../../seedData";
 import { compressImageFiles } from "../../imageCompression";
-import { DEVELOPMENTS_SEED } from "../../developmentsSeed";
+import { DEVELOPMENTS_SEED, developmentHoldsSeed } from "../../developmentsSeed";
 import { developmentSlug, resolveDevelopmentMedia, buildDevelopmentPayload } from "../../developments";
 import { KEYS, BLOG_POSTS_SEED, readStore, writeStore, FILE_QUOTA_MESSAGE, writeStoreOrThrowFriendly, uid, fileToDataUrl, filesToDataUrls, getSession } from "./shared.js";
 import { testimonialFields, siteUpdateFields } from "../../backendRules";
@@ -185,6 +185,8 @@ export const contentMethods = {
   async deleteDevelopment(id) {
     const developments = readStore(KEYS.developments, DEVELOPMENTS_SEED);
     writeStore(KEYS.developments, developments.filter((d) => d.id !== id));
+    // Con el desarrollo se van sus apartados (en Supabase, `on delete cascade`).
+    writeStore(KEYS.developmentHolds, readStore(KEYS.developmentHolds, developmentHoldsSeed()).filter((h) => h.development_id !== id));
   },
 
   async setDevelopmentUnitStatus(id, unitNumber, status) {

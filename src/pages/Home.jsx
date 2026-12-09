@@ -35,7 +35,8 @@ export default function Home() {
   const businessJsonLd = useBusinessJsonLd();
   const [counts, setCounts] = useState(null);
   // Candidatos a destacadas y a recorridos en video (no todo el catálogo: ver lib/homeData.js).
-  const [featuredPool, setFeaturedPool] = useState([]);
+  // null = aún cargando: la sección se pinta con siluetas para que lo de abajo no brinque al llegar (522).
+  const [featuredPool, setFeaturedPool] = useState(null);
   const [videoPool, setVideoPool] = useState([]);
   const [availableCount, setAvailableCount] = useState(0);
   const [soldProperties, setSoldProperties] = useState([]);
@@ -57,7 +58,7 @@ export default function Home() {
         setAvailableCount(home.availableCount);
         setCounts({ casa: 0, departamento: 0, nave_industrial: 0, terreno: 0, ...home.counts });
       })
-      .catch(() => {});
+      .catch(() => active && setFeaturedPool([]));
     // Cifras de ventas: si la función SQL aún no existe, el bloque no se muestra. Solo se piden las propiedades vendidas
     // que se nombran en el bloque (las más recientes), no todo el catálogo.
     db.getPublicSalesStats()

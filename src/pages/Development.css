@@ -78,7 +78,7 @@
 }
 
 .dev-stat__label {
-  font-size: 0.72rem;
+  font-size: 0.75rem; /* 530: mínimo 12 px */
   font-weight: 600;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -94,6 +94,111 @@
 .dev-stat__sub {
   font-size: 0.8rem;
   color: var(--color-text-muted);
+}
+
+.dev-terms {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 2rem;
+  align-items: baseline;
+  padding-top: 0.75rem;
+}
+
+.dev-terms__item {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.6rem;
+  align-items: baseline;
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.dev-terms__label {
+  font-size: 0.75rem; /* 530: mínimo 12 px */
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.dev-terms__credits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dev-terms__credits li {
+  padding: 0.15rem 0.6rem;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-surface);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.dev-terms__link {
+  font-size: 0.85rem;
+  color: var(--color-primary);
+  text-decoration: underline;
+}
+
+/* Formas de pago: una tarjeta por plan, con la barra de enganche / mensualidades / entrega. */
+.dev-payments {
+  padding-top: 2rem;
+}
+
+.dev-payments__title {
+  margin: 0 0 0.35rem;
+  font-size: var(--text-2xl);
+}
+
+.dev-payments__intro {
+  max-width: 760px;
+  margin: 0 0 1rem;
+  color: var(--color-text-muted);
+}
+
+.dev-payments__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1rem;
+}
+
+/* 536: en celular las tres tarjetas apiladas medían ~840 px; ahora se deslizan de lado y se asoma la siguiente. */
+@media (max-width: 640px) {
+  .dev-payments__grid {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: min(84%, 320px);
+    gap: 0.75rem;
+    margin-inline: calc(-1 * var(--space-6)); /* hasta el borde de la pantalla: el relleno del .container */
+    padding: 0.25rem var(--space-6) 0.5rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--space-6);
+    scrollbar-width: thin;
+  }
+
+  .dev-payments__grid > .dev-pay {
+    scroll-snap-align: start;
+  }
+
+  .dev-payments__grid:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+}
+
+.dev-payments__reservation {
+  margin: 1rem 0 0;
+  padding: 0.75rem 1rem;
+  border-left: 3px solid var(--color-primary);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-alt);
 }
 
 .dev-intro {
@@ -257,6 +362,20 @@
   left: 0.65rem;
 }
 
+/* Privada: «Esquina» o «Frente a área verde» sobre la foto, del lado opuesto al estatus. */
+.dev-unit__tag {
+  position: absolute;
+  top: 0.65rem;
+  right: 0.65rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.75rem; /* 530: mínimo 12 px */
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: #fff;
+  background: var(--color-primary-dark);
+}
+
 .dev-unit__body {
   display: flex;
   flex-direction: column;
@@ -298,6 +417,85 @@
 
 .dev-unit--vendida {
   opacity: 0.7;
+}
+
+.dev-unit__tag--inline {
+  display: none;
+}
+
+/* 535: en celular cada lote o departamento ocupaba ~400 px (foto grande, la misma en todos los lotes de un modelo) y la
+   lista de una privada medía más de 5,000 px. Ahora es una fila: foto chica a la izquierda y los datos a la derecha. */
+@media (max-width: 640px) {
+  .dev-units {
+    grid-template-columns: 1fr;
+    gap: 0.65rem;
+  }
+
+  .dev-unit {
+    flex-direction: row;
+    align-items: stretch;
+  }
+
+  .dev-unit:hover,
+  .dev-unit:focus-visible {
+    transform: none;
+  }
+
+  .dev-unit:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  .dev-unit__image {
+    flex: 0 0 112px;
+    aspect-ratio: auto;
+    min-height: 112px;
+  }
+
+  .dev-unit__image img {
+    position: absolute;
+    inset: 0;
+  }
+
+  .dev-unit__image .dev-status {
+    top: 0.4rem;
+    left: 0.4rem;
+  }
+
+  .dev-unit__image .dev-unit__tag {
+    display: none;
+  }
+
+  .dev-unit__tag--inline {
+    position: static;
+    display: inline-block;
+    margin-left: 0.4rem;
+    padding: 0.1rem 0.5rem;
+    vertical-align: 0.15em;
+    font-family: var(--font-body, inherit);
+  }
+
+  .dev-unit__body {
+    flex: 1;
+    min-width: 0;
+    gap: 0.1rem;
+    padding: 0.6rem 0.75rem 0.7rem;
+  }
+
+  .dev-unit__title {
+    font-size: 1.05rem;
+  }
+
+  .dev-unit__price {
+    margin-top: 0.15rem;
+    font-size: 1.15rem;
+  }
+
+  .dev-unit__meta {
+    margin-top: 0.2rem;
+    gap: 0.1rem 0.6rem;
+    font-size: 0.78rem;
+  }
 }
 
 .dev-more {
@@ -364,7 +562,12 @@
   color: rgba(255, 255, 255, 0.85);
 }
 
-.dev-cta .btn-primary {
+/* 523: solo el botón de WhatsApp, que va sobre el fondo oscuro. Antes era `.dev-cta .btn-primary` y también pintaba de blanco el
+   «Enviar mensaje» del formulario, que va en una tarjeta blanca: quedaba blanco sobre blanco y parecía texto suelto. */
+.dev-cta__inner .btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
   background: #fff;
   color: var(--color-primary-dark);
   border-color: #fff;
@@ -414,5 +617,164 @@
   .dev-results-bar {
     flex-direction: column;
     align-items: flex-start;
+  }
+}
+
+/* 527: barra de secciones, fija bajo el encabezado (72 px). En celular se desliza de lado si no cabe. */
+.dev-section-nav {
+  position: sticky;
+  top: 72px;
+  z-index: var(--z-sticky);
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+  box-shadow: 0 6px 14px -12px rgba(13, 59, 115, 0.35);
+}
+
+.dev-section-nav ul {
+  display: flex;
+  gap: 0.25rem;
+  margin: 0 auto;
+  padding-block: 0.35rem;
+  list-style: none;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.dev-section-nav ul::-webkit-scrollbar {
+  display: none;
+}
+
+.dev-section-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 0.85rem;
+  border-radius: 999px;
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+  font-weight: 600;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.dev-section-nav a:hover {
+  color: var(--color-primary);
+}
+
+.dev-section-nav a[aria-current="true"] {
+  background: var(--color-primary-solid);
+  color: var(--color-on-primary);
+}
+
+/* Al saltar a una sección su título no queda tapado por el encabezado y la barra. */
+#formas-de-pago,
+#modelos,
+#disponibilidad,
+#lotes,
+#departamentos,
+#amenidades,
+#contacto {
+  scroll-margin-top: 76px; /* encabezado + barra − parte del relleno de la sección: el título queda justo bajo la barra */
+}
+
+@media (max-width: 640px) {
+  #formas-de-pago,
+  #modelos,
+  #disponibilidad,
+  #lotes,
+  #departamentos,
+  #amenidades,
+  #contacto {
+    scroll-margin-top: 92px;
+  }
+}
+
+/* 527: el botón para mostrar los filtros de lotes solo existe en celular; en pantallas grandes los filtros siempre se ven. */
+.dev-filters__toggle {
+  display: none;
+  align-items: center;
+  gap: 0.4rem;
+  margin-bottom: 0.9rem;
+}
+
+.dev-filters__count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.2rem;
+  height: 1.2rem;
+  padding: 0 0.35rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.25);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+@media (max-width: 640px) {
+  .dev-filters__toggle {
+    display: inline-flex;
+  }
+
+  .dev-filters:not(.is-open) {
+    display: none;
+  }
+
+  .dev-section-nav a {
+    padding: 0 0.7rem;
+    font-size: 0.85rem;
+  }
+}
+
+/* 550: en celular cada tarjeta de modelo medía ~470 px (foto 3:2 a todo lo ancho) y la sección de modelos más de 2,000 px
+   antes de llegar a los lotes. Igual que las filas de lotes (535): foto chica a la izquierda, datos a la derecha, y la
+   descripción en dos líneas (completa para lectores de pantalla y en la ficha del modelo). */
+@media (max-width: 640px) {
+  .dev-models {
+    grid-template-columns: 1fr;
+    gap: 0.65rem;
+  }
+
+  .dev-model {
+    flex-direction: row;
+    align-items: stretch;
+  }
+
+  .dev-model__image {
+    position: relative;
+    flex: 0 0 112px;
+    aspect-ratio: auto;
+    min-height: 112px;
+  }
+
+  .dev-model__image img {
+    position: absolute;
+    inset: 0;
+  }
+
+  .dev-model__body {
+    min-width: 0;
+    padding: 0.7rem 0.85rem 0.8rem;
+  }
+
+  .dev-model__body h3 {
+    font-size: 1.1rem;
+  }
+
+  .dev-model .dev-specs {
+    margin-bottom: 0.1rem;
+  }
+
+  .dev-model__text {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    margin-bottom: 0.2rem;
+    font-size: 0.85rem;
+  }
+
+  .dev-model__availability {
+    margin: 0.2rem 0 0.5rem;
+    padding-top: 0;
   }
 }

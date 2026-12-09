@@ -20,10 +20,12 @@
 }
 
 .map-fullscreen-btn {
+  /* 534: arriba a la derecha tapaba el selector Calles/Satélite de Leaflet (48 px + 10 de margen): va debajo de él. Un punto
+     menos de z-index para que, al abrir el selector, su lista quede encima del botón. */
   position: absolute;
-  top: 10px;
+  top: 66px;
   right: 10px;
-  z-index: var(--z-map-control);
+  z-index: calc(var(--z-map-control) - 1);
   min-height: 2.25rem; /* 258 */
   padding: 0.4rem 0.75rem;
   border-radius: 6px;

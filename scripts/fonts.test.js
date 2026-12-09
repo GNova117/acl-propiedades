@@ -13,4 +13,17 @@ describe("fuentes propias", () => {
   it("todas con font-display: swap (el texto se ve mientras carga la fuente)", () => {
     expect(css.match(/font-display: swap/g)).toHaveLength(4);
   });
+
+  it("522: respaldos con las medidas de cada fuente, detrás de ella en la lista", () => {
+    const fallbacks = [...css.matchAll(/font-family: "([^"]+ Fallback)";\s*font-weight: ([\d ]+);\s*src: (local\([^;]+);\s*size-adjust: ([\d.]+)%;/g)];
+    expect(fallbacks.map(([, family, weight]) => `${family} ${weight}`)).toEqual(["Inter Fallback 100 500", "Inter Fallback 600 900", "Rajdhani Fallback 100 500", "Rajdhani Fallback 600 900"]);
+    for (const [, , , src, size] of fallbacks) {
+      expect(src).toMatch(/Liberation Sans/); // gemela métrica de Arial en Linux
+      expect(Number(size)).toBeGreaterThan(80);
+      expect(Number(size)).toBeLessThan(110);
+    }
+    const root = readFileSync(new URL("../src/index.css", import.meta.url), "utf8");
+    expect(root).toMatch(/--font-body: "Inter", "Inter Fallback",/);
+    expect(root).toMatch(/--font-heading: "Rajdhani", "Rajdhani Fallback",/);
+  });
 });

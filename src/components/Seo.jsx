@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { alternateLinks, languageUrl, siteOrigin } from "../lib/site";
+import { clipDescription } from "../lib/seoText";
 
 const SITE_NAME = "ACL Propiedades";
 
@@ -72,7 +73,7 @@ export default function Seo({ title, absoluteTitle, description, image, jsonLd, 
     document.title = fullTitle;
 
     // Sin descripción propia vuelve la de index.html (antes se quedaba la de la página anterior).
-    const resolvedDescription = description || DEFAULT_DESCRIPTION;
+    const resolvedDescription = clipDescription(description || DEFAULT_DESCRIPTION);
     if (resolvedDescription) {
       let tag = document.querySelector('meta[name="description"]');
       if (!tag) {

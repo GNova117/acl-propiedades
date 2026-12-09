@@ -25,12 +25,17 @@ import LoadingState from "../components/LoadingState";
 import EmptyState from "../components/EmptyState";
 import { normalizeOperation } from "../lib/operationType";
 import { OFFICE_WHATSAPP } from "../lib/office";
+import { itemListJsonLd } from "../lib/structuredData";
+import { propertyPath } from "../lib/propertyUrl";
+import { siteOrigin } from "../lib/site";
 
 // Leaflet (react-leaflet + leaflet, ~150KB) pesa bastante para algo que
 // la mayoría de las visitas nunca activa (por default se ve la lista, no
 // el mapa) — cargarlo solo cuando alguien de verdad le da a "Ver en
 // mapa" saca ese peso del bundle principal del sitio público.
 const PropertyMap = lazy(() => import("../components/PropertyMap"));
+// 549: tarjetas cuya primera foto se pide de inmediato y con prioridad (las que se ven sin desplazarse).
+const PRIORITY_CARDS = 2;
 
 const EMPTY_FILTERS = {
   q: "",
@@ -86,6 +91,8 @@ const PAGE_SIZE = 24;
 const VIEW_PARAMS = { map: "mapa", split: "dividida" };
 const viewFromParam = (value) => (value === "mapa" ? "map" : value === "dividida" ? "split" : "list");
 const SPLIT_MEDIA = "(min-width: 981px)";
+// 524: en un celular el buscador y los botones de vista usan textos cortos para caber en un renglón.
+const PHONE_MEDIA = "(max-width: 600px)";
 const SEARCH_DEBOUNCE_MS = 350;
 
 // Referencia estable para "sin resultados todavía" (el mapa se reajusta si el arreglo cambia).
@@ -141,7 +148,7 @@ function NotifyMeCta({ section }) {
 
 // Referencia estable para el default de `excludeTypes`: un `= []` inline en
 // la firma de la función crea un arreglo nuevo en cada render, lo que
-// invalidaba el useMemo de queryFilters en cada pasada y disparaba un
+// invalidaba el useMemo de la consulta (fetchFilters) en cada pasada y disparaba un
 // fetch en loop infinito en /naves-industriales y /terrenos (no se notaba
 // en modo demo local porque el backend local resuelve casi instantáneo;
 // contra Supabase real sí quedaba pegado en "Cargando...").
@@ -163,7 +170,7 @@ const NO_EXCLUDED_TYPES = [];
 // `zoneFilter`: nombre exacto de una zona/colonia («Torreón - Las Villas»), página de aterrizaje por colonia: va al
 // servidor como el filtro de zona normal. `noindex`: la página no debe indexarse (colonia sin propiedades).
 // `cityFilter`: filtro adicional por ciudad (ZoneLanding) aplicado en el
-// cliente sobre zona+dirección. No puede resolverse en queryFilters como el
+// cliente sobre zona+dirección. No puede resolverse en la consulta como el
 // resto de los filtros porque el filtro de `zone` del backend exige
 // coincidencia exacta contra el nombre de colonia (admin/zonas), no contra
 // el nombre de la ciudad.
@@ -230,6 +237,7 @@ export default function Properties({
   const [developments, setDevelopments] = useState([]);
   const [searchText, setSearchText] = useState(() => searchParams.get("q") || "");
   const wide = useMediaQuery(SPLIT_MEDIA);
+  const phone = useMediaQuery(PHONE_MEDIA);
   // La vista dividida no cabe en pantallas angostas: ahí se ve la lista.
   const effectiveView = view === "split" && !wide ? "list" : view;
   const needsFullSet = effectiveView !== "list" || Boolean(cityFilter);
@@ -369,15 +377,18 @@ export default function Properties({
     }),
     [fixedType, sectionTypes, zoneFilter, showOperation, rentOnly]
   );
-  const queryFilters = useMemo(() => buildQuery(filters), [buildQuery, filters]);
-
-  // Cada tecla en precio, superficie o zona cambia `queryFilters`; a la base solo se le pregunta cuando la persona hace una pausa.
-  const fetchFilters = useDebouncedValue(queryFilters, 300);
+  // Cada tecla en precio, superficie o zona cambia `filters`; a la base solo se le pregunta cuando la persona hace una pausa. Lo
+  // que llega solo (los tipos de la sección) no espera esa pausa: antes la consulta buena salía 300 ms tarde y mientras tanto se
+  // veía «no hay propiedades», que luego brincaba al llegar la lista (CLS > 0.1 en /propiedades).
+  const debouncedFilters = useDebouncedValue(filters, 300);
+  const fetchFilters = useMemo(() => buildQuery(debouncedFilters), [buildQuery, debouncedFilters]);
+  // Sin los tipos de la sección no hay consulta válida: con `types: []` las dos bases devuelven 0 y se mostraba el vacío.
+  const typesReady = Boolean(fixedType) || typesLoaded;
 
   // Mapa, vista dividida y filtro por ciudad piden el conjunto completo (cada
   // propiedad es un pin; la ciudad se resuelve en el cliente, ver `cityFilter`).
   useEffect(() => {
-    if (!needsFullSet) return undefined;
+    if (!needsFullSet || !typesReady) return undefined;
     let active = true;
     setLoading(true);
     setLoadFailed(false);
@@ -393,12 +404,12 @@ export default function Properties({
     return () => {
       active = false;
     };
-  }, [needsFullSet, fetchFilters, cityFilter, reloadKey]);
+  }, [needsFullSet, typesReady, fetchFilters, cityFilter, reloadKey]);
 
   // La lista normal pide su página directo al servidor. Mientras llega la nueva
   // se siguen mostrando los resultados anteriores (atenuados): no brinca la página.
   useEffect(() => {
-    if (needsFullSet) return undefined;
+    if (needsFullSet || !typesReady) return undefined;
     let active = true;
     setLoading(true);
     setLoadFailed(false);
@@ -415,7 +426,7 @@ export default function Properties({
     return () => {
       active = false;
     };
-  }, [needsFullSet, fetchFilters, page, reloadKey]);
+  }, [needsFullSet, typesReady, fetchFilters, page, reloadKey]);
 
   const pins = needsFullSet ? allMatches || EMPTY_LIST : pageData.data;
   const total = needsFullSet ? pins.length : pageData.total;
@@ -424,6 +435,14 @@ export default function Properties({
     [needsFullSet, effectiveView, pins, page]
   );
   const lastPage = Math.max(0, Math.ceil(total / PAGE_SIZE) - 1);
+  // 518: las fichas que se ven, como lista de schema.org, junto con lo que mande la página (preguntas de la zona, migas).
+  // En el mapa `properties` trae todos los pines; a Google le basta con la primera página.
+  const pageLd = useMemo(() => {
+    const origin = siteOrigin();
+    const list = noindex ? null : itemListJsonLd(properties.slice(0, PAGE_SIZE).map((p) => ({ url: `${origin}${propertyPath(p)}`, name: p.title })));
+    const all = [...[].concat(jsonLd || []), ...(list ? [list] : [])];
+    return all.length ? all : undefined;
+  }, [jsonLd, properties, noindex]);
   const newSinceVisit = lastVisitRef.current ? properties.filter((p) => p.created_at && new Date(p.created_at).getTime() > lastVisitRef.current).length : 0;
 
   // «Visítala mañana»: el primer horario libre de las tarjetas que se ven (una sola consulta por página).
@@ -529,7 +548,7 @@ export default function Properties({
 
   return (
     <>
-      <Seo title={pageTitle} description={pageSubtitle} noindex={noindex} jsonLd={jsonLd} />
+      <Seo title={pageTitle} description={pageSubtitle} noindex={noindex} jsonLd={pageLd} />
 
       <div className="container properties-page" onClickCapture={rememberScroll}>
         <div className="section-heading m-section">
@@ -571,7 +590,7 @@ export default function Properties({
                 type="search"
                 value={searchText}
                 onChange={(e) => setSearchText(e.target.value)}
-                placeholder={t("properties.searchPlaceholder")}
+                placeholder={t(phone ? "properties.searchPlaceholderShort" : "properties.searchPlaceholder")}
                 autoComplete="off"
                 enterKeyHint="search"
                 maxLength={80}
@@ -603,6 +622,8 @@ export default function Properties({
               </ul>
             )}
 
+            {/* 553: en celular los filtros van plegados y las tarjetas (h3) quedaban justo debajo del h1. */}
+            <h2 className="visually-hidden">{t("properties.resultsHeading")}</h2>
             <div className="properties-page__toolbar">
               <span aria-live="polite">
                 {t(total === 1 ? "properties.results_one" : "properties.results_other", { count: total })}
@@ -620,12 +641,24 @@ export default function Properties({
                     </option>
                   ))}
                 </select>
+                {/* 524: en celular dicen solo «Lista» y «Mapa». Sin aria-label: el nombre accesible debe contener el texto visible
+                    (axe, label-content-name-mismatch: «Lista» no está en «Ver listado»). */}
                 <div className="properties-page__view-toggle">
-                  <button type="button" className={effectiveView === "list" ? "active" : ""} aria-pressed={effectiveView === "list"} onClick={() => setView("list")}>
-                    {t("properties.listView")}
+                  <button
+                    type="button"
+                    className={effectiveView === "list" ? "active" : ""}
+                    aria-pressed={effectiveView === "list"}
+                    onClick={() => setView("list")}
+                  >
+                    {t(phone ? "properties.listViewShort" : "properties.listView")}
                   </button>
-                  <button type="button" className={effectiveView === "map" ? "active" : ""} aria-pressed={effectiveView === "map"} onClick={() => setView("map")}>
-                    {t("properties.mapView")}
+                  <button
+                    type="button"
+                    className={effectiveView === "map" ? "active" : ""}
+                    aria-pressed={effectiveView === "map"}
+                    onClick={() => setView("map")}
+                  >
+                    {t(phone ? "properties.mapViewShort" : "properties.mapView")}
                   </button>
                   {wide && (
                     <button
@@ -679,7 +712,8 @@ export default function Properties({
                     {/* Sin Reveal: las tarjetas del listado arrancaban invisibles y al volver de una ficha (o al imprimir) salían vacías un momento. */}
                     {properties.map((property, index) => (
                       <Fragment key={property.id}>
-                        <PropertyCard property={property} nextVisitSlot={nextSlots[property.id]} />
+                        {/* 549: las dos primeras tarjetas son las que se ven al abrir el listado (en teléfono y en computadora). */}
+                        <PropertyCard property={property} nextVisitSlot={nextSlots[property.id]} priority={index < PRIORITY_CARDS} />
                         {/* 323: con muchos resultados el aviso va después de la primera tanda (casi nadie llega al final de 24 tarjetas). */}
                         {index === ALERT_AFTER - 1 && alertPlacement(properties.length) === "inline" && !loading && (
                           <div className="properties-grid__alert">

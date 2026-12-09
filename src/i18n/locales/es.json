@@ -230,6 +230,12 @@
     "listView": "Ver listado",
     "bedrooms": "Recámaras",
     "bathrooms": "Baños",
+    "bedroomsWord_one": "Recámara",
+    "bedroomsWord_other": "Recámaras",
+    "bathroomsWord_one": "Baño",
+    "bathroomsWord_other": "Baños",
+    "parkingWord_one": "Estacionamiento",
+    "parkingWord_other": "Estacionamientos",
     "area": "Superficie",
     "moreFilters": "Más filtros",
     "minBedrooms": "Recámaras mín.",
@@ -265,7 +271,11 @@
     "coloniesTitle": "Colonias de {{city}} con propiedades",
     "gatedOnly": "Solo en privada o fraccionamiento cerrado",
     "droppedOnly": "Solo con precio rebajado",
-    "creditFilter": "Acepta crédito"
+    "creditFilter": "Acepta crédito",
+    "searchPlaceholderShort": "Colonia, calle o palabra clave",
+    "listViewShort": "Lista",
+    "mapViewShort": "Mapa",
+    "resultsHeading": "Resultados"
   },
   "detail": {
     "presentationMode": "Modo presentación",
@@ -316,7 +326,7 @@
     "amenitiesTitle": "Amenidades",
     "code": "Código",
     "videosTitle": "Videos",
-    "similarTitle": "Espacios similares que podrían interesarte",
+    "similarTitle": "Propiedades similares que podrían interesarte",
     "faq": {
       "title": "Preguntas frecuentes",
       "saleQ": "¿Cuál es el precio de venta de esta propiedad?",
@@ -329,7 +339,9 @@
       "locationQ": "¿Dónde se ubica esta propiedad?",
       "locationA": "Se ubica en {{address}}, en la zona de {{zone}}.",
       "docksQ": "¿Cuenta con andenes de carga?",
-      "docksA": "Sí, cuenta con {{count}} andenes de carga.",
+      "docksA_one": "Sí, cuenta con {{count}} andén de carga.",
+      "docksA_other": "Sí, cuenta con {{count}} andenes de carga.",
+      "docksNone": "No, no cuenta con andenes de carga.",
       "heightQ": "¿Cuál es la altura libre?",
       "heightA": "La altura libre es de {{height}} m.",
       "securityQ": "¿Qué tipo de seguridad tiene?",
@@ -339,11 +351,15 @@
       "yearQ": "¿En qué año se construyó?",
       "yearA": "Se construyó en {{year}}.",
       "bedroomsQ": "¿Cuántas recámaras tiene?",
-      "bedroomsA": "Tiene {{count}} recámaras.",
+      "bedroomsA_one": "Tiene {{count}} recámara.",
+      "bedroomsA_other": "Tiene {{count}} recámaras.",
       "bathroomsQ": "¿Cuántos baños tiene?",
-      "bathroomsA": "Tiene {{count}} baños.",
+      "bathroomsA_one": "Tiene {{count}} baño.",
+      "bathroomsA_other": "Tiene {{count}} baños.",
       "parkingQ": "¿Tiene estacionamiento?",
-      "parkingA": "Sí, cuenta con {{count}} cajones de estacionamiento."
+      "parkingA_one": "Sí, cuenta con {{count}} cajón de estacionamiento.",
+      "parkingA_other": "Sí, cuenta con {{count}} cajones de estacionamiento.",
+      "parkingNone": "No, no cuenta con estacionamiento propio."
     },
     "colindancias": "Colindancias",
     "servicios": "Instalaciones de servicios",
@@ -395,7 +411,9 @@
     "result": "Valor estimado",
     "range": "Rango estimado",
     "disclaimer": "Este resultado es una estimación referencial y no constituye un avalúo formal. El valor real puede variar según condiciones específicas de la propiedad.",
-    "pricePerM2": "Precio de referencia por m² en esta zona"
+    "pricePerM2": "Precio de referencia por m² en esta zona",
+    "seoTitle": "Calculadora: ¿cuánto vale tu casa en Torreón?",
+    "seoDescription": "Calcula gratis un valor estimado de tu casa, terreno o local en Torreón, Gómez Palacio o Lerdo según el terreno, la construcción y la zona."
   },
   "about": {
     "title": "Sobre ACL Propiedades",
@@ -408,12 +426,13 @@
     "values": "Honestidad, Responsabilidad, Profesionalismo, Transparencia, Integridad y Compromiso.",
     "team": "Nuestro equipo",
     "hoursTitle": "Horarios de atención",
-    "hoursLine": "{{days}}: {{from}} - {{to}}",
+    "hoursLine": "{{days}}: {{hours}}",
     "daysRange": "{{from}} a {{to}}",
     "addressTitle": "Ubicación",
     "viewOnMaps": "Ver en Google Maps",
     "paymentMethodsTitle": "Formas de pago",
-    "paymentMethodsBody": "Aceptamos pago de contado, crédito bancario, crédito INFONAVIT y crédito FOVISSSTE, sujetos a las condiciones y documentación que exija cada institución. Consulta con tu asesor las opciones disponibles para cada propiedad."
+    "paymentMethodsBody": "Aceptamos pago de contado, crédito bancario, crédito INFONAVIT y crédito FOVISSSTE, sujetos a las condiciones y documentación que exija cada institución. Consulta con tu asesor las opciones disponibles para cada propiedad.",
+    "seoDescription": "Inmobiliaria en La Comarca Lagunera: compra y venta de casas, departamentos, terrenos y naves industriales en Torreón, Gómez Palacio y Lerdo."
   },
   "contact": {
     "callCta": "Llamar",
@@ -437,6 +456,11 @@
     "error": "Hubo un problema al enviar tu mensaje. Intenta de nuevo.",
     "rateLimited": "Ya enviaste un mensaje hace un momento. Espera un poco antes de enviar otro.",
     "required": "Este campo es obligatorio",
+    "phoneOrEmail": "Escribe tu teléfono o tu correo para poder responderte",
+    "phoneOrWhatsapp": "Teléfono o WhatsApp",
+    "messageOptional": "Mensaje (opcional)",
+    "reachHint": "Basta con uno de los dos: teléfono o correo.",
+    "noMessage": "Pidió que lo contacten (no dejó mensaje).",
     "invalidEmail": "Correo electrónico no válido",
     "privacyNotice": "Al enviar este formulario, tus datos serán tratados conforme a nuestro",
     "privacyLinkLabel": "Aviso de Privacidad",
@@ -689,10 +713,10 @@
     "remove": "Quitar de favoritos"
   },
   "contactRequest": {
-    "whatsapp": "Escribir por WhatsApp",
-    "whatsappSuccess": "¡Listo! Abrimos WhatsApp para que nos escribas; un asesor te atenderá muy pronto.",
+    "call": "Llamar",
+    "callLabel": "Llamar a la oficina: {{phone}}",
     "title": "¿Te interesa esta propiedad?",
-    "subtitle": "Déjanos tu nombre y tu teléfono y un asesor te llama o te escribe por WhatsApp.",
+    "subtitle": "¿Prefieres que te llamemos? Déjanos tu nombre y tu teléfono y un asesor te marca.",
     "phonePlaceholder": "Ej. 871 123 4567",
     "invalidPhone": "Escribe un teléfono de al menos 10 dígitos",
     "submit": "Quiero que me contacten",
@@ -829,21 +853,45 @@
   },
   "developments": {
     "listTitle": "Torres y desarrollos",
-    "listSeoDescription": "Torres y desarrollos de ACL Propiedades en La Comarca Lagunera: proyectos completos con varios departamentos disponibles, desde un mismo lugar.",
+    "listSeoDescription": "Torres de departamentos y privadas residenciales en La Comarca Lagunera, con su disponibilidad al día. Elige tu departamento o tu lote.",
     "listEmptyTitle": "Pronto habrá desarrollos",
     "listEmptyText": "Por ahora no hay desarrollos publicados. Mientras tanto, mira todas las propiedades disponibles.",
     "viewAll": "Ver todos los desarrollos",
     "eyebrow": "Desarrollos",
     "stripTitle": "Torres y desarrollos",
-    "stripSubtitle": "Proyectos completos con varios departamentos disponibles, desde un mismo lugar.",
+    "stripSubtitle": "Torres de departamentos y privadas residenciales, con su disponibilidad al día, desde un mismo lugar.",
+    "kindFilter": "Tipo de desarrollo",
+    "kindAll": "Todos",
+    "kindTabs": {
+      "torre": "Torres",
+      "privada": "Privadas"
+    },
     "notFound": "No encontramos este desarrollo.",
     "backToProperties": "Ver todas las propiedades",
     "card": {
       "from": "Desde {{price}}",
       "availability": "{{available}} de {{total}} disponibles",
       "soldOut": "Todos los departamentos vendidos",
+      "soldOut_privada": "Todos los lotes vendidos",
       "view": "Ver el desarrollo",
-      "badge": "Desarrollo"
+      "badge": "Desarrollo",
+      "badge_privada": "Privada",
+      "land": "Terreno {{area}}"
+    },
+    "terms": {
+      "label": "Cuota y créditos",
+      "maintenance": "Cuota de mantenimiento",
+      "perMonth": "{{amount}} al mes",
+      "credits": "Acepta",
+      "compare": "Comparar créditos",
+      "maintenanceLine": "Cuota de mantenimiento: {{amount}} al mes",
+      "creditsLine": "Créditos que acepta: {{list}}"
+    },
+    "credits": {
+      "infonavit": "Infonavit",
+      "fovissste": "Fovissste",
+      "bancario": "Bancario",
+      "cofinavit": "Cofinavit"
     },
     "stage": {
       "preventa": "Preventa",
@@ -861,23 +909,48 @@
       "availableOf": "de {{total}}",
       "bedrooms": "Recámaras",
       "area": "Superficie",
+      "area_privada": "Construcción",
+      "land": "Terreno",
       "delivery": "Entrega",
       "floors": "Niveles"
     },
     "range": "{{min}} a {{max}}",
     "sections": {
       "models": "Modelos de departamento",
+      "models_privada": "Modelos de casa",
       "modelsSubtitle": "Cada modelo comparte sus fotos y su plano; abajo ves cuántos quedan de cada uno.",
       "availability": "Disponibilidad por piso",
+      "availability_privada": "Disponibilidad por manzana",
       "availabilitySubtitle": "Toca un departamento para ver su ficha. El piso más alto está arriba, como en el edificio.",
+      "availabilitySubtitle_privada": "Toca un lote para ver su ficha. Cada renglón es una manzana de la privada.",
+      "availability_plano": "Plano de la privada",
+      "availabilitySubtitle_plano": "Toca un lote para ver su ficha. Cada punto está en su lugar dentro de la privada y tiene el color de su estatus.",
       "units": "Departamentos",
+      "units_privada": "Casas y lotes",
       "amenities": "Amenidades del edificio",
+      "amenities_privada": "Amenidades de la privada",
       "location": "Ubicación"
+    },
+    "plan": {
+      "imageAlt": "Plano de lotificación de {{name}}",
+      "whereAlt": "Ubicación del lote {{lot}} en el plano de {{name}}",
+      "whereAlt_block": "Ubicación del lote {{lot}} de la manzana {{block}} en el plano de {{name}}",
+      "whereTab": "Ubicación",
+      "whereNote": "El punto grande es este lote dentro de la privada; los demás tienen el color de su estatus.",
+      "scrollHint": "Desliza el plano de lado para verlo completo.",
+      "missing_one": "{{count}} lote todavía no está en el plano: búscalo en la vista «Por manzana».",
+      "missing_other": "{{count}} lotes todavía no están en el plano: búscalos en la vista «Por manzana».",
+      "viewLabel": "Cómo ver la disponibilidad",
+      "views": {
+        "plano": "En el plano",
+        "manzanas": "Por manzana"
+      }
     },
     "legend": {
       "disponible": "Disponible",
       "apartada": "Apartado",
-      "vendida": "Vendido"
+      "vendida": "Vendido",
+      "premium": "Esquina o frente a área verde"
     },
     "model": {
       "available": "{{count}} disponibles",
@@ -885,6 +958,12 @@
       "none": "Sin disponibilidad",
       "from": "Desde {{price}}",
       "see": "Ver deptos de este modelo",
+      "see_privada": "Ver lotes de este modelo",
+      "levels_one": "{{count}} planta",
+      "levels_other": "{{count}} plantas",
+      "landOnlyTitle": "Solo terreno",
+      "landOnlyText": "Lotes para construir a tu gusto dentro de la privada, con los mismos servicios y amenidades.",
+      "seeLand": "Ver los lotes",
       "bedrooms": "{{count}} rec.",
       "bathrooms_one": "{{count}} baño",
       "bathrooms_other": "{{count}} baños",
@@ -892,6 +971,8 @@
       "parking_other": "{{count}} cajones"
     },
     "floorLabel": "Piso {{floor}}",
+    "blockLabel": "Manzana {{block}}",
+    "blockLabelNone": "Lotes",
     "filters": {
       "model": "Modelo",
       "all": "Todos",
@@ -900,6 +981,12 @@
       "status": "Estatus",
       "onlyAvailable": "Solo disponibles",
       "floorFrom": "Desde el piso",
+      "block": "Manzana",
+      "section": "Etapa",
+      "minLand": "Terreno mínimo (m²)",
+      "anyLand": "Cualquiera",
+      "premium": "Solo esquinas o frente a área verde",
+      "landOnly": "Solo terreno",
       "maxPrice": "Presupuesto máximo",
       "anyPrice": "Sin límite",
       "sortBy": "Ordenar",
@@ -908,18 +995,35 @@
         "floor_desc": "Piso: de arriba hacia abajo",
         "floor_asc": "Piso: de abajo hacia arriba",
         "price_asc": "Precio: menor a mayor",
-        "price_desc": "Precio: mayor a menor"
-      }
+        "price_desc": "Precio: mayor a menor",
+        "lot_asc": "Manzana y lote",
+        "land_desc": "Terreno: mayor a menor"
+      },
+      "show": "Filtrar departamentos",
+      "show_privada": "Filtrar lotes",
+      "hide": "Ocultar filtros"
     },
     "results_one": "{{count}} departamento",
     "results_other": "{{count}} departamentos",
+    "results_one_privada": "{{count}} lote",
+    "results_other_privada": "{{count}} lotes",
     "noResults": "Ningún departamento cumple con esos filtros.",
+    "noResults_privada": "Ningún lote cumple con esos filtros.",
     "unit": {
       "title": "Depto. {{number}}",
       "floor": "Piso {{floor}}",
       "view": "Vista {{view}}",
       "details": "Ver ficha",
-      "perMonth": "Desde ≈ {{amount}} al mes"
+      "perMonth": "Desde ≈ {{amount}} al mes",
+      "lotTitle": "Lote {{lot}}",
+      "block": "Manzana {{block}}",
+      "land": "{{area}} de terreno",
+      "built": "{{area}} construidos",
+      "landOnly": "Solo terreno",
+      "corner": "Esquina",
+      "greenArea": "Frente a área verde",
+      "frontDepth": "{{front}} × {{depth}} m",
+      "orientation": "Orientación {{view}}"
     },
     "dialog": {
       "photos": "Fotos del modelo",
@@ -929,15 +1033,28 @@
       "copied": "Enlace copiado",
       "whatsapp": "Preguntar por WhatsApp",
       "unavailable": "Este departamento ya no está disponible. Pregunta por otros del mismo modelo.",
+      "unavailable_privada": "Este lote ya no está disponible. Pregunta por otros del mismo modelo.",
       "otherInModel": "Otros disponibles de este modelo",
+      "otherInModel_privada": "Otros lotes disponibles de este modelo",
+      "otherLand": "Otros lotes sin casa disponibles",
+      "landPhoto": "Imagen de la privada",
+      "landOnlyNote": "Lote para construir: el precio es solo del terreno.",
       "specs": "Características",
-      "illustrative": "Fotos y plano del modelo; el departamento puede variar en acabados y vista."
+      "illustrative": "Fotos y plano del modelo; el departamento puede variar en acabados y vista.",
+      "illustrative_privada": "Fotos y plano del modelo; la casa puede variar en acabados y orientación.",
+      "callback": "Quiero que me llamen",
+      "call": "Llamar",
+      "callLabel": "Llamar a la oficina al {{phone}}",
+      "callbackMessage": "Quiero que me llamen para platicar del {{unit}} ({{detail}}) de {{name}}.",
+      "callbackPlan": "Me interesa la forma de pago «{{plan}}».",
+      "photoN": "Foto {{n}} de {{total}}"
     },
     "contact": {
       "formTitle": "O déjanos tus datos y te contactamos",
       "formMessage": "Me interesa el desarrollo {{name}}. Quisiera recibir más información.",
       "title": "¿Te interesa {{name}}?",
       "text": "Te decimos qué departamentos quedan, te mandamos la lista de precios y agendamos tu visita.",
+      "text_privada": "Te decimos qué lotes quedan, te mandamos la lista de precios y agendamos tu visita a la privada.",
       "whatsapp": "Escribir por WhatsApp",
       "schedule": "Contacto"
     },
@@ -946,10 +1063,39 @@
       "default": "ACL Propiedades comercializa estas unidades y no es el desarrollador del proyecto. Las imágenes y planos son ilustrativos. Precios, medidas y disponibilidad pueden cambiar sin previo aviso y no constituyen una oferta vinculante hasta la firma del contrato correspondiente."
     },
     "map": "Abrir en Google Maps",
+    "plans": {
+      "title": "Formas de pago",
+      "intro": "Una parte se paga de enganche, otra en mensualidades durante la obra y el resto a la entrega, con crédito o recursos propios.",
+      "down": "Enganche",
+      "single": "Pago único",
+      "monthly_one": "{{count}} mensualidad",
+      "monthly_other": "{{count}} mensualidades",
+      "delivery": "A la entrega",
+      "each": "{{amount}} cada una",
+      "discount": "{{pct}} de descuento",
+      "example": "Montos de ejemplo con el precio desde {{price}}.",
+      "totalWithDiscount": "Con el descuento pagas {{total}}.",
+      "reservation": "Apártalo con {{amount}}; se abona a tu enganche.",
+      "reservationDays_one": "Apártalo con {{amount}}; se abona a tu enganche y te lo guardamos {{count}} día.",
+      "reservationDays_other": "Apártalo con {{amount}}; se abona a tu enganche y te lo guardamos {{count}} días.",
+      "reservationAppliedSingle": "Lo apartas con {{amount}}, que se abona al pago: quedan {{rest}}.",
+      "reservationApplied": "Lo apartas con {{amount}}, que se abona al enganche: del enganche quedan {{rest}}.",
+      "scrollHint_one": "{{count}} forma de pago",
+      "scrollHint_other": "{{count}} formas de pago; desliza de lado para verlas todas"
+    },
     "admin": {
       "navTitle": "Desarrollos y torres",
       "title": "Desarrollos y torres",
-      "subtitle": "Torres con muchos departamentos. Las fotos se suben una vez por torre y por modelo, no por departamento.",
+      "subtitle": "Torres de departamentos y privadas residenciales. Las fotos se suben una vez por desarrollo y por modelo, no por unidad.",
+      "unitsCount": "{{count}} deptos",
+      "unitsCount_privada": "{{count}} lotes",
+      "kind": "Tipo de desarrollo",
+      "kindHint": "Una torre se ordena por pisos y departamentos; una privada, por manzanas y lotes (con casa o solo terreno).",
+      "kindOptions": {
+        "torre": "Torre de departamentos",
+        "privada": "Privada o fraccionamiento residencial"
+      },
+      "kindChangeWarning": "Al cambiar el tipo se quitan las {{count}} unidades cargadas, porque la lista lleva otras columnas. Después vuelve a pegarla.",
       "new": "Nuevo desarrollo",
       "edit": "Editar desarrollo",
       "empty": "Aún no hay desarrollos.",
@@ -958,13 +1104,18 @@
       "viewPublic": "Ver en el sitio",
       "unitsSummary": "{{available}} disponibles · {{reserved}} apartados · {{sold}} vendidos",
       "deleteConfirm": "¿Eliminar este desarrollo y todos sus departamentos?",
+      "deleteConfirm_privada": "¿Eliminar esta privada y todos sus lotes?",
       "statusChange": "Cambiar estatus de un departamento",
       "sections": {
         "basics": "Datos del desarrollo",
         "photos": "Fotos de la torre",
+        "photos_privada": "Fotos de la privada",
         "models": "Modelos",
         "units": "Departamentos",
-        "publish": "Publicación"
+        "units_privada": "Casas y lotes",
+        "sitePlan": "Plano de lotificación",
+        "publish": "Publicación",
+        "payment": "Formas de pago y apartado"
       },
       "fields": {
         "name": "Nombre del desarrollo",
@@ -974,14 +1125,21 @@
         "address": "Dirección",
         "lat": "Latitud",
         "lng": "Longitud",
-        "stage": "Etapa",
+        "stage": "Fase de venta",
         "deliveryDate": "Fecha de entrega",
+        "maintenanceFee": "Cuota de mantenimiento",
+        "maintenanceFeeHint": "Al mes, en pesos. Opcional.",
+        "credits": "Créditos que acepta",
+        "creditsHint": "Se muestran en la página y en la ficha de cada unidad.",
+        "amenitySuggestions": "Sugerencias:",
         "developer": "Desarrollador (la empresa de la torre)",
+        "developer_privada": "Desarrollador (la empresa de la privada)",
         "developerHint": "Aparece como «Desarrollo de…». ACL siempre aparece como quien comercializa.",
         "logo": "Logo del desarrollador (opcional)",
         "hero": "Foto principal",
         "heroHint": "Si no subes una, se usa la primera de la galería.",
         "gallery": "Galería de la torre (fachada, amenidades, vistas)",
+        "gallery_privada": "Galería de la privada (acceso, áreas verdes, casa club)",
         "amenities": "Amenidades (una por línea)",
         "disclaimer": "Aviso legal (opcional)",
         "disclaimerHint": "Si lo dejas vacío se usa el aviso estándar.",
@@ -993,26 +1151,39 @@
         "remove": "Quitar modelo",
         "name": "Nombre del modelo",
         "area": "m²",
+        "area_privada": "m² de construcción",
+        "levels": "Plantas",
         "bedrooms": "Recámaras",
         "bathrooms": "Baños",
         "parking": "Cajones",
         "description": "Descripción corta",
         "photos": "Fotos del modelo",
         "plan": "Plano",
-        "unitsUsing": "{{count}} deptos con este modelo"
+        "unitsUsing": "{{count}} deptos con este modelo",
+        "unitsUsing_privada": "{{count}} lotes con este modelo"
       },
       "units": {
         "hint": "Pega la lista desde Excel o un CSV. Columnas: número, piso, modelo, precio, estatus, vista. El modelo es su nombre (por ejemplo «Modelo A»).",
+        "hint_privada": "Pega la lista desde Excel o un CSV. Columnas: manzana, lote, modelo, terreno (m²), precio, estatus, orientación. Con encabezados también se leen frente, fondo, esquina y área verde (sí o vacío). Para un lote sin casa deja el modelo vacío o escribe «terreno». Si el fraccionamiento va por etapas, agrega la columna etapa (por ejemplo «Etapa 2»).",
         "paste": "Pega aquí los departamentos",
+        "paste_privada": "Pega aquí los lotes",
         "apply": "Cargar departamentos",
+        "apply_privada": "Cargar lotes",
         "replaceWarning": "Esto reemplaza los {{count}} departamentos actuales.",
+        "replaceWarning_privada": "Esto reemplaza los {{count}} lotes actuales.",
         "loaded": "{{count}} departamentos cargados.",
+        "loaded_privada": "{{count}} lotes cargados.",
         "errorsTitle": "Revisa estas filas:",
         "line": "Línea {{line}}",
         "download": "Descargar CSV actual",
         "table": "Departamentos cargados ({{count}})",
+        "table_privada": "Lotes cargados ({{count}})",
         "number": "Depto.",
+        "number_privada": "Lote",
         "floor": "Piso",
+        "block": "Manzana",
+        "section": "Etapa",
+        "land": "Terreno",
         "model": "Modelo",
         "price": "Precio",
         "status": "Estatus"
@@ -1021,9 +1192,96 @@
         "required": "Este campo es obligatorio.",
         "modelIncomplete": "Cada modelo necesita nombre.",
         "modelDuplicate": "Hay dos modelos con el mismo nombre.",
-        "unitModelMissing": "Hay departamentos de un modelo que ya no existe. Vuelve a cargar la lista."
+        "unitModelMissing": "Hay departamentos de un modelo que ya no existe. Vuelve a cargar la lista.",
+        "unitModelMissing_privada": "Hay lotes de un modelo que ya no existe. Vuelve a cargar la lista.",
+        "maintenanceInvalid": "Escribe la cuota en pesos (un número de 0 en adelante) o déjala vacía.",
+        "planTooMany": "Son máximo 5 formas de pago.",
+        "planName": "Cada forma de pago necesita un nombre (hasta 60 letras).",
+        "planPercent": "Los porcentajes van de 0 a 100, y el enganche más las mensualidades no pueden pasar de 100 %.",
+        "planMonths": "Si hay mensualidades, escribe cuántas (de 1 a 120) y qué porcentaje se paga en ellas.",
+        "planDiscount": "El descuento va de 0 a 30 %.",
+        "reservationAmount": "Escribe el apartado en pesos (un número de 0 en adelante) o déjalo vacío.",
+        "reservationDays": "Los días del apartado van de 1 a 90."
+      },
+      "plan": {
+        "hint": "Sube la imagen del plano que te dio la constructora (JPG o PNG) y ubica cada lote: elige el lote y haz clic en su lugar del plano; después se elige solo el siguiente sin ubicar. Para mover uno, haz clic en su punto y luego en el lugar correcto. Con teclado: «Poner en el centro» y las flechas (Mayús + flecha da pasos grandes); Suprimir lo quita del plano. En el sitio, la privada se muestra sobre el plano en cuanto haya al menos un lote ubicado.",
+        "image": "Imagen del plano",
+        "removeImage": "Quitar el plano",
+        "needUnits": "Carga primero la lista de lotes para poder ubicarlos en el plano.",
+        "lot": "Lote a ubicar",
+        "placedSuffix": "ubicado",
+        "center": "Poner en el centro",
+        "remove": "Quitar del plano",
+        "count": "{{placed}} de {{total}} lotes ubicados",
+        "selected": "elegido",
+        "imageAlt": "Plano de lotificación: haz clic en el lugar del lote elegido"
+      },
+      "payment": {
+        "hint": "Cómo se puede pagar en preventa. Se muestran en la página del desarrollo y en la ficha de cada unidad, con los montos calculados con su precio.",
+        "reservationAmount": "Monto del apartado",
+        "reservationAmountHint": "En pesos; se abona al enganche. Opcional.",
+        "reservationDays": "Días que dura el apartado",
+        "reservationDaysHint": "Con ellos se calcula la fecha límite de cada apartado (7 si lo dejas vacío).",
+        "plan": "Plan {{n}}",
+        "name": "Nombre del plan",
+        "down_pct": "% de enganche",
+        "months": "Mensualidades",
+        "monthly_pct": "% en mensualidades",
+        "discount_pct": "% de descuento",
+        "delivery": "A la entrega: {{pct}}",
+        "remove": "Quitar plan",
+        "add": "Agregar forma de pago",
+        "templates": "Plantillas:",
+        "max": "Hasta {{count}} formas de pago."
+      },
+      "holds": {
+        "column": "Apartado",
+        "add": "Apartar",
+        "until": "Hasta el {{date}}",
+        "statusLocked": "Tiene un apartado vigente: el estatus cambia al concretarlo o liberarlo.",
+        "dialogTitle": "Apartado · {{unit}}",
+        "subtitle": "{{name}} · {{price}} · {{status}}",
+        "hint": "Al apartar, la unidad queda «apartada» en el sitio. Al concretarlo queda «vendida»; al liberarlo vuelve a «disponible». Los datos de quien aparta no se publican.",
+        "release": "Liberar",
+        "confirmRelease": "¿Liberar el apartado? La unidad vuelve a «disponible» en el sitio.",
+        "sold": "Esta unidad ya está vendida.",
+        "history": "Apartados anteriores",
+        "count_one": "{{count}} apartado vigente",
+        "count_other": "{{count}} apartados vigentes",
+        "overdueCount_one": "{{count}} vencido",
+        "overdueCount_other": "{{count}} vencidos",
+        "errors": {
+          "exists": "Esa unidad ya tiene un apartado vigente.",
+          "unit": "Esa unidad ya no está en el desarrollo. Guarda los cambios y vuelve a intentarlo.",
+          "sold": "Esa unidad ya está vendida."
+        }
       },
       "saveError": "No se pudo guardar el desarrollo."
+    },
+    "moreUnits_one": "Ver {{count}} departamento más",
+    "moreUnits_other": "Ver {{count}} departamentos más",
+    "moreUnits_privada_one": "Ver {{count}} lote más",
+    "moreUnits_privada_other": "Ver {{count}} lotes más",
+    "seo": {
+      "what": "torre de departamentos",
+      "what_privada": "privada residencial",
+      "inZone": "en {{zone}}",
+      "offer": "Departamentos desde {{price}}; {{available}} de {{total}} departamentos disponibles.",
+      "offer_privada": "Casas desde {{price}}; {{available}} de {{total}} lotes disponibles.",
+      "offer_privadaLand": "Casas y lotes desde {{price}}; {{available}} de {{total}} lotes disponibles.",
+      "delivery": "Entrega: {{date}}."
+    },
+    "nav": {
+      "label": "Secciones del desarrollo",
+      "models": "Modelos",
+      "availability": "Disponibilidad",
+      "availability_plano": "Plano",
+      "units": "Departamentos",
+      "units_privada": "Lotes",
+      "amenities": "Amenidades",
+      "gallery": "Galería",
+      "contact": "Contacto",
+      "payments": "Formas de pago"
     }
   },
   "admin": {
@@ -2824,10 +3082,10 @@
       "document": "Documento"
     },
     "events": {
-        "message_alerta": "Pidió avisos de propiedades",
-        "message_comparador": "Usó el comparador de créditos",
-        "signed": "Firmó: {{title}}",
-        "signingSent": "Enviado a firma: {{title}}",
+      "message_alerta": "Pidió avisos de propiedades",
+      "message_comparador": "Usó el comparador de créditos",
+      "signed": "Firmó: {{title}}",
+      "signingSent": "Enviado a firma: {{title}}",
       "client": "Cliente registrado",
       "message_formulario": "Escribió desde el formulario de contacto",
       "message_solicitud": "Pidió que lo contactaran",
@@ -2937,9 +3195,9 @@
       "whatsappNote": "El mensaje de WhatsApp lleva solo el enlace, nunca el código."
     },
     "admin": {
-        "waiting_one": "Sin firmar hace {{count}} día",
-        "waiting_other": "Sin firmar hace {{count}} días",
-        "remind": "Recordar por WhatsApp",
+      "waiting_one": "Sin firmar hace {{count}} día",
+      "waiting_other": "Sin firmar hace {{count}} días",
+      "remind": "Recordar por WhatsApp",
       "title": "Firmas de contratos",
       "subtitle": "Sube un contrato en PDF, dale al cliente un enlace y un código, y él lo firma desde su celular. Aquí ves quién ya firmó y agregas su huella.",
       "legalNote": "La firma queda registrada con fecha, hora, IP y la huella SHA-256 del PDF. Es una firma electrónica simple: consulta a tu abogado para qué contratos es suficiente.",
@@ -3109,7 +3367,7 @@
     "historyNote": "Los prospectos anteriores al 25 de septiembre de 2026 solo tienen su etapa actual: sus tiempos de cierre pueden ser aproximados."
   },
   "creditCompare": {
-    "seoTitle": "Comparador de créditos: Infonavit, banco o contado",
+    "seoTitle": "Compara Infonavit, banco o contado",
     "title": "Compara cómo comprar tu casa",
     "subtitle": "Mira lado a lado cuánto necesitas al inicio, cuánto pagarías al mes y cuánto te cuesta en total con Infonavit, con un banco o de contado.",
     "forProperty": "Para la propiedad:",
@@ -3680,7 +3938,7 @@
     "sections": [
       {
         "title": "Responsable del tratamiento",
-        "body": "ACL Propiedades, con domicilio en Blvd. Independencia, Local 16, Plaza San Luciano, Torreón, Coahuila, es responsable del uso y protección de tus datos personales. Puedes contactarnos en inmobiliaria@aclpropiedades.com o al teléfono 871 324 3271."
+        "body": "ACL Propiedades, con domicilio en {{address}}, es responsable del uso y protección de tus datos personales. Puedes contactarnos en {{email}} o al teléfono {{phone}}."
       },
       {
         "title": "Datos personales que recabamos",
@@ -3696,7 +3954,7 @@
       },
       {
         "title": "Derechos ARCO",
-        "body": "Tienes derecho a Acceder, Rectificar y Cancelar tus datos personales, así como a Oponerte a su uso (derechos ARCO). Para ejercerlos, escríbenos a inmobiliaria@aclpropiedades.com indicando tu nombre y tu solicitud; te responderemos en un plazo razonable conforme a la LFPDPPP."
+        "body": "Tienes derecho a Acceder, Rectificar y Cancelar tus datos personales, así como a Oponerte a su uso (derechos ARCO). Para ejercerlos, escríbenos a {{email}} indicando tu nombre y tu solicitud; te responderemos en un plazo razonable conforme a la LFPDPPP."
       },
       {
         "title": "Cookies y tecnologías de rastreo",
@@ -3722,7 +3980,8 @@
         "title": "Cambios a este aviso",
         "body": "Cualquier modificación a este Aviso de Privacidad será publicada en esta misma página."
       }
-    ]
+    ],
+    "seoDescription": "Cómo cuidamos y usamos tus datos personales conforme a la LFPDPPP y cómo ejercer tus derechos ARCO."
   },
   "rights": {
     "title": "Carta de Derechos del Consumidor",
@@ -3743,7 +4002,8 @@
       "Recibir un trato libre de discriminación, sin que se te pueda negar o condicionar la atención o venta de una vivienda por razones de género, nacionalidad, origen étnico, preferencia sexual, religión o cualquier otra particularidad, en los términos de la legislación aplicable.",
       "Elegir libremente al notario público para realizar el trámite de escrituración."
     ],
-    "footnote": "Con base en el Apéndice A de la NOM-247-SE-2021 y la Ley Federal de Protección al Consumidor."
+    "footnote": "Con base en el Apéndice A de la NOM-247-SE-2021 y la Ley Federal de Protección al Consumidor.",
+    "seoDescription": "Tus derechos como consumidor al comprar casa con ACL Propiedades, conforme a la Ley Federal de Protección al Consumidor y la NOM-247-SE-2021."
   },
   "remodelCalculator": {
     "button": "Remodelación",
@@ -4025,11 +4285,11 @@
       "pageTitle": "Selección de propiedades",
       "defaultTitle": "Propiedades para ti",
       "advisor": "Tu asesor",
-    "office": "Contacto",
+      "office": "Contacto",
       "call": "Llamar",
       "interested": "Me interesa",
       "interestedAria": "Me interesa: {{title}}",
-        "unavailable": "Ya no está disponible",
+      "unavailable": "Ya no está disponible",
       "validUntil": "Enlace vigente hasta el {{date}}",
       "preview": "Vista previa del asesor: esta visita no cuenta como apertura.",
       "interestMessage": "Hola, vi la selección de propiedades que me compartiste y me interesa «{{title}}» ({{url}}). ¿Podemos coordinar una visita?",
@@ -4500,7 +4760,9 @@
     },
     "navidad": {
       "greeting": "¡Feliz Navidad y próspero Año Nuevo! Les desea ACL Propiedades."
-    }
+    },
+    "dismiss": "Ocultar saludo",
+    "regionLabel": "Saludo de temporada"
   },
   "priceRanges": {
     "upTo": "Hasta {{max}}",
@@ -5025,7 +5287,12 @@
   },
   "holdsDue": {
     "title": "Apartados por vencer",
-    "hint": "Vencen en 3 días o menos, o ya vencieron. Se cierran desde «Ofertas y apartado» en Propiedades.",
+    "hint": "Vencen en 3 días o menos, o ya vencieron. Los de una propiedad se cierran desde «Ofertas y apartado» en Propiedades; los de un desarrollo, aquí mismo.",
+    "development": "Desarrollo",
+    "release": "Liberar",
+    "confirmRelease": "¿Liberar el apartado? La unidad vuelve a «disponible» en el sitio.",
+    "completed": "Listo: la unidad quedó vendida.",
+    "released": "Listo: la unidad volvió a disponible.",
     "property": "Propiedad"
   },
   "agendaFeed": {
@@ -5413,7 +5680,10 @@
   },
   "propertyMap": {
     "label": "Mapa de propiedades. Usa las flechas para moverte, más y menos para acercar o alejar, y Tab para llegar a cada propiedad.",
-    "cluster": "{{count}} propiedades juntas: acercar el mapa"
+    "cluster": "{{count}} propiedades juntas: acercar el mapa",
+    "zoomIn": "Acercar",
+    "zoomOut": "Alejar",
+    "layers": "Tipo de mapa: calles o satélite"
   },
   "charts": {
     "title": "Gráficas",
@@ -5586,7 +5856,7 @@
     "sections": [
       {
         "title": "Quiénes somos y qué ofrece este sitio",
-        "body": "Este sitio es de ACL Propiedades, con domicilio en Blvd. Independencia, Local 16, Plaza San Luciano, Torreón, Coahuila. Sirve para consultar propiedades en venta y renta en La Comarca Lagunera, usar herramientas informativas y contactar a nuestros asesores. ACL Propiedades interviene como intermediario inmobiliario: las operaciones se formalizan por escrito con el asesor, nunca solo por medio de este sitio."
+        "body": "Este sitio es de ACL Propiedades, con domicilio en {{address}}. Sirve para consultar propiedades en venta y renta en La Comarca Lagunera, usar herramientas informativas y contactar a nuestros asesores. ACL Propiedades interviene como intermediario inmobiliario: las operaciones se formalizan por escrito con el asesor, nunca solo por medio de este sitio."
       },
       {
         "title": "Información de las propiedades",
@@ -5672,6 +5942,7 @@
       "agenda_citas": "Citas",
       "property_visits": "Visitas",
       "property_holds": "Apartados",
+      "development_holds": "Apartados de desarrollos",
       "clients": "Clientes",
       "retenidos": "Clientes conservados"
     }
@@ -5935,7 +6206,7 @@
     "email": "Correo de la oficina",
     "addressShort": "Dirección corta (pie del sitio)",
     "addressShortHint": "Calle, local y plaza, sin ciudad: la ciudad va aparte.",
-    "streetAddress": "Dirección completa (Contacto y Google)",
+    "streetAddress": "Dirección de la oficina (todo el sitio, aviso de privacidad y Google)",
     "streetAddressHint": "Con número y colonia; el código postal y {{city}} se agregan solos.",
     "postalCode": "Código postal",
     "facebook": "Página de Facebook",

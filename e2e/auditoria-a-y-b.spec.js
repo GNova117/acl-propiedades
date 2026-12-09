@@ -128,7 +128,12 @@ test.describe("Tanda A y B", () => {
     expect(enviado.page.propertyCode).toBe(codigo);
   });
 
-  test("modo presentación: la ficha sin encabezado, pie ni formularios, con botón para salir", async ({ page, go, press }) => {
+  test("modo presentación: la ficha sin encabezado, pie ni formularios, con botón para salir", async ({ page, seedAdminSession, go, press }) => {
+    // 513: el visitante no ve el botón; el asesor con sesión del panel, sí.
+    await go("/propiedades/prop-1");
+    await expect(page.locator(".property-detail__price")).toBeVisible();
+    await expect(page.locator(".property-detail__present")).toHaveCount(0);
+    await seedAdminSession();
     await go("/propiedades/prop-1");
     await press(page.locator(".property-detail__present"));
     await expect(page).toHaveURL(/presentacion=1/);
@@ -658,7 +663,8 @@ test.describe("Tanda A y B", () => {
     await press(enlace);
     await expect(page).toHaveURL(/\/desarrollos$/);
     await expect(page.getByRole("heading", { level: 1, name: "Torres y desarrollos" })).toBeVisible();
-    expect(await page.locator(".developments-page__grid .development-card").count()).toBeGreaterThan(0);
+    // Los desarrollos llegan después del título (mientras, siluetas de carga): se espera a que aparezca el primero.
+    await expect(page.locator(".developments-page__grid .development-card").first()).toBeVisible();
     // «Ver todos los desarrollos» del inicio lleva ahí.
     await go("/");
     await press(page.getByRole("link", { name: "Ver todos los desarrollos" }));
@@ -678,7 +684,7 @@ test.describe("Tanda A y B", () => {
     await expect(page).toHaveURL(/\/testimonios$/);
     await expect(page.getByRole("heading", { level: 1, name: "Lo que dicen nuestros clientes" })).toBeVisible();
     // La página trae todos (el inicio en teléfono solo los primeros tres).
-    expect(await page.locator(".testimonials-page__grid .testimonial-card").count()).toBe(4);
+    await expect(page.locator(".testimonials-page__grid .testimonial-card")).toHaveCount(4);
   });
 
   test("listado de propiedades: filtros y resultados van antes que la tira de desarrollos (267)", async ({ page, go }) => {

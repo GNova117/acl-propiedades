@@ -8,7 +8,8 @@ export default function Rights() {
 
   return (
     <>
-      <Seo title={t("rights.title")} description={t("rights.intro")} />
+      {/* 531: la introducción completa (326 caracteres) se cortaba en Google; la descripción va resumida. */}
+      <Seo title={t("rights.title")} description={t("rights.seoDescription")} />
 
       <div className="container privacy-page">
         <div className="section-heading" style={{ margin: "2.5rem auto 0.5rem" }}>

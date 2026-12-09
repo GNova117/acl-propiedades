@@ -230,6 +230,12 @@
     "listView": "List view",
     "bedrooms": "Bedrooms",
     "bathrooms": "Bathrooms",
+    "bedroomsWord_one": "Bedroom",
+    "bedroomsWord_other": "Bedrooms",
+    "bathroomsWord_one": "Bathroom",
+    "bathroomsWord_other": "Bathrooms",
+    "parkingWord_one": "Parking space",
+    "parkingWord_other": "Parking spaces",
     "area": "Area",
     "moreFilters": "More filters",
     "minBedrooms": "Min. bedrooms",
@@ -265,7 +271,11 @@
     "coloniesTitle": "Neighborhoods in {{city}} with listings",
     "gatedOnly": "Gated community only",
     "droppedOnly": "Price reduced only",
-    "creditFilter": "Accepts financing"
+    "creditFilter": "Accepts financing",
+    "searchPlaceholderShort": "Neighborhood, street or keyword",
+    "listViewShort": "List",
+    "mapViewShort": "Map",
+    "resultsHeading": "Results"
   },
   "detail": {
     "presentationMode": "Presentation mode",
@@ -316,7 +326,7 @@
     "amenitiesTitle": "Amenities",
     "code": "Code",
     "videosTitle": "Videos",
-    "similarTitle": "Similar spaces you might be interested in",
+    "similarTitle": "Similar properties you might be interested in",
     "faq": {
       "title": "Frequently asked questions",
       "saleQ": "What is the sale price of this property?",
@@ -329,7 +339,9 @@
       "locationQ": "Where is this property located?",
       "locationA": "It is located at {{address}}, in the {{zone}} area.",
       "docksQ": "Does it have loading docks?",
-      "docksA": "Yes, it has {{count}} loading docks.",
+      "docksA_one": "Yes, it has {{count}} loading dock.",
+      "docksA_other": "Yes, it has {{count}} loading docks.",
+      "docksNone": "No, it has no loading docks.",
       "heightQ": "What is the clear height?",
       "heightA": "The clear height is {{height}} m.",
       "securityQ": "What type of security does it have?",
@@ -339,11 +351,15 @@
       "yearQ": "What year was it built?",
       "yearA": "It was built in {{year}}.",
       "bedroomsQ": "How many bedrooms does it have?",
-      "bedroomsA": "It has {{count}} bedrooms.",
+      "bedroomsA_one": "It has {{count}} bedroom.",
+      "bedroomsA_other": "It has {{count}} bedrooms.",
       "bathroomsQ": "How many bathrooms does it have?",
-      "bathroomsA": "It has {{count}} bathrooms.",
+      "bathroomsA_one": "It has {{count}} bathroom.",
+      "bathroomsA_other": "It has {{count}} bathrooms.",
       "parkingQ": "Does it have parking?",
-      "parkingA": "Yes, it has {{count}} parking spaces."
+      "parkingA_one": "Yes, it has {{count}} parking space.",
+      "parkingA_other": "Yes, it has {{count}} parking spaces.",
+      "parkingNone": "No, it has no parking of its own."
     },
     "colindancias": "Boundaries",
     "servicios": "Utility installations",
@@ -395,7 +411,9 @@
     "result": "Estimated value",
     "range": "Estimated range",
     "disclaimer": "This result is a reference estimate and does not constitute a formal appraisal. The actual value may vary depending on the property's specific conditions.",
-    "pricePerM2": "Reference price per sqm in this zone"
+    "pricePerM2": "Reference price per sqm in this zone",
+    "seoTitle": "Calculator: how much is your home worth in Torreón?",
+    "seoDescription": "Get a free estimated value for your house, lot or commercial space in Torreón, Gómez Palacio or Lerdo based on lot size, built area and zone."
   },
   "about": {
     "title": "About ACL Propiedades",
@@ -408,12 +426,13 @@
     "values": "Honesty, Responsibility, Professionalism, Transparency, Integrity, and Commitment.",
     "team": "Our team",
     "hoursTitle": "Business hours",
-    "hoursLine": "{{days}}: {{from}} - {{to}}",
+    "hoursLine": "{{days}}: {{hours}}",
     "daysRange": "{{from}} to {{to}}",
     "addressTitle": "Location",
     "viewOnMaps": "View on Google Maps",
     "paymentMethodsTitle": "Payment methods",
-    "paymentMethodsBody": "We accept cash payment, bank financing, INFONAVIT credit, and FOVISSSTE credit, subject to each institution's conditions and required documentation. Check with your advisor for the options available for each property."
+    "paymentMethodsBody": "We accept cash payment, bank financing, INFONAVIT credit, and FOVISSSTE credit, subject to each institution's conditions and required documentation. Check with your advisor for the options available for each property.",
+    "seoDescription": "Real estate agency in La Comarca Lagunera: buying and selling houses, apartments, land and industrial warehouses in Torreón, Gómez Palacio and Lerdo."
   },
   "contact": {
     "callCta": "Call",
@@ -437,6 +456,11 @@
     "error": "There was a problem sending your message. Please try again.",
     "rateLimited": "You already sent a message a moment ago. Please wait a bit before sending another.",
     "required": "This field is required",
+    "phoneOrEmail": "Enter your phone or your email so we can reply",
+    "phoneOrWhatsapp": "Phone or WhatsApp",
+    "messageOptional": "Message (optional)",
+    "reachHint": "Either one is enough: phone or email.",
+    "noMessage": "Asked to be contacted (left no message).",
     "invalidEmail": "Invalid email address",
     "privacyNotice": "By submitting this form, your data will be handled according to our",
     "privacyLinkLabel": "Privacy Notice",
@@ -689,10 +713,10 @@
     "remove": "Remove from favorites"
   },
   "contactRequest": {
-    "whatsapp": "Message us on WhatsApp",
-    "whatsappSuccess": "Done! We opened WhatsApp so you can message us; an advisor will assist you very soon.",
+    "call": "Call",
+    "callLabel": "Call the office: {{phone}}",
     "title": "Interested in this property?",
-    "subtitle": "Leave your name and phone number and an advisor will call or message you on WhatsApp.",
+    "subtitle": "Prefer that we call you? Leave your name and phone number and an advisor will call you.",
     "phonePlaceholder": "e.g. 871 123 4567",
     "invalidPhone": "Enter a phone number with at least 10 digits",
     "submit": "Have an advisor contact me",
@@ -829,21 +853,45 @@
   },
   "developments": {
     "listTitle": "Towers and developments",
-    "listSeoDescription": "ACL Propiedades towers and developments in La Comarca Lagunera: complete projects with several apartments available, all in one place.",
+    "listSeoDescription": "Apartment towers and gated communities in La Comarca Lagunera with up-to-date availability. Choose your apartment or your lot.",
     "listEmptyTitle": "Developments coming soon",
     "listEmptyText": "There are no published developments right now. In the meantime, see all available properties.",
     "viewAll": "See all developments",
     "eyebrow": "Developments",
     "stripTitle": "Towers and developments",
-    "stripSubtitle": "Full projects with several apartments available, all in one place.",
+    "stripSubtitle": "Apartment towers and gated residential communities, with up-to-date availability, all in one place.",
+    "kindFilter": "Development type",
+    "kindAll": "All",
+    "kindTabs": {
+      "torre": "Towers",
+      "privada": "Gated communities"
+    },
     "notFound": "We couldn't find this development.",
     "backToProperties": "See all properties",
     "card": {
       "from": "From {{price}}",
       "availability": "{{available}} of {{total}} available",
       "soldOut": "All apartments sold",
+      "soldOut_privada": "All lots sold",
       "view": "View development",
-      "badge": "Development"
+      "badge": "Development",
+      "badge_privada": "Gated community",
+      "land": "Lot {{area}}"
+    },
+    "terms": {
+      "label": "Fee and financing",
+      "maintenance": "HOA fee",
+      "perMonth": "{{amount}} a month",
+      "credits": "Accepts",
+      "compare": "Compare loans",
+      "maintenanceLine": "HOA fee: {{amount}} a month",
+      "creditsLine": "Accepted financing: {{list}}"
+    },
+    "credits": {
+      "infonavit": "Infonavit",
+      "fovissste": "Fovissste",
+      "bancario": "Bank loan",
+      "cofinavit": "Cofinavit"
     },
     "stage": {
       "preventa": "Pre-sale",
@@ -861,23 +909,48 @@
       "availableOf": "of {{total}}",
       "bedrooms": "Bedrooms",
       "area": "Size",
+      "area_privada": "Built area",
+      "land": "Lot size",
       "delivery": "Delivery",
       "floors": "Floors"
     },
     "range": "{{min}} to {{max}}",
     "sections": {
       "models": "Apartment models",
+      "models_privada": "House models",
       "modelsSubtitle": "Each model shares its photos and floor plan; below you can see how many are left of each.",
       "availability": "Availability by floor",
+      "availability_privada": "Availability by block",
       "availabilitySubtitle": "Tap an apartment to see its details. The highest floor is on top, like in the building.",
+      "availabilitySubtitle_privada": "Tap a lot to see its details. Each row is a block of the community.",
+      "availability_plano": "Community site plan",
+      "availabilitySubtitle_plano": "Tap a lot to see its details. Each dot sits where the lot is in the community and shows its status color.",
       "units": "Apartments",
+      "units_privada": "Houses and lots",
       "amenities": "Building amenities",
+      "amenities_privada": "Community amenities",
       "location": "Location"
+    },
+    "plan": {
+      "imageAlt": "Site plan of {{name}}",
+      "whereAlt": "Location of lot {{lot}} on the site plan of {{name}}",
+      "whereAlt_block": "Location of lot {{lot}} in block {{block}} on the site plan of {{name}}",
+      "whereTab": "Location",
+      "whereNote": "The big dot is this lot within the community; the others show their status color.",
+      "scrollHint": "Swipe the plan sideways to see all of it.",
+      "missing_one": "{{count}} lot is not on the plan yet: find it in the “By block” view.",
+      "missing_other": "{{count}} lots are not on the plan yet: find them in the “By block” view.",
+      "viewLabel": "How to view availability",
+      "views": {
+        "plano": "On the plan",
+        "manzanas": "By block"
+      }
     },
     "legend": {
       "disponible": "Available",
       "apartada": "Reserved",
-      "vendida": "Sold"
+      "vendida": "Sold",
+      "premium": "Corner or facing a green area"
     },
     "model": {
       "available": "{{count}} available",
@@ -885,6 +958,12 @@
       "none": "None available",
       "from": "From {{price}}",
       "see": "See apartments of this model",
+      "see_privada": "See lots of this model",
+      "levels_one": "{{count}} story",
+      "levels_other": "{{count}} stories",
+      "landOnlyTitle": "Lot only",
+      "landOnlyText": "Lots to build your own home inside the community, with the same services and amenities.",
+      "seeLand": "See the lots",
       "bedrooms": "{{count}} bd",
       "bathrooms_one": "{{count}} ba",
       "bathrooms_other": "{{count}} ba",
@@ -892,6 +971,8 @@
       "parking_other": "{{count}} parking spaces"
     },
     "floorLabel": "Floor {{floor}}",
+    "blockLabel": "Block {{block}}",
+    "blockLabelNone": "Lots",
     "filters": {
       "model": "Model",
       "all": "All",
@@ -900,6 +981,12 @@
       "status": "Status",
       "onlyAvailable": "Available only",
       "floorFrom": "From floor",
+      "block": "Block",
+      "section": "Phase",
+      "minLand": "Minimum lot size (m²)",
+      "anyLand": "Any",
+      "premium": "Corner or green-area lots only",
+      "landOnly": "Lot only",
       "maxPrice": "Maximum budget",
       "anyPrice": "No limit",
       "sortBy": "Sort",
@@ -908,18 +995,35 @@
         "floor_desc": "Floor: top to bottom",
         "floor_asc": "Floor: bottom to top",
         "price_asc": "Price: low to high",
-        "price_desc": "Price: high to low"
-      }
+        "price_desc": "Price: high to low",
+        "lot_asc": "Block and lot",
+        "land_desc": "Lot size: largest first"
+      },
+      "show": "Filter units",
+      "show_privada": "Filter lots",
+      "hide": "Hide filters"
     },
     "results_one": "{{count}} apartment",
     "results_other": "{{count}} apartments",
+    "results_one_privada": "{{count}} lot",
+    "results_other_privada": "{{count}} lots",
     "noResults": "No apartment matches those filters.",
+    "noResults_privada": "No lot matches those filters.",
     "unit": {
       "title": "Apt. {{number}}",
       "floor": "Floor {{floor}}",
       "view": "{{view}} view",
       "details": "View details",
-      "perMonth": "From ≈ {{amount}}/month"
+      "perMonth": "From ≈ {{amount}}/month",
+      "lotTitle": "Lot {{lot}}",
+      "block": "Block {{block}}",
+      "land": "{{area}} lot",
+      "built": "{{area}} built",
+      "landOnly": "Lot only",
+      "corner": "Corner",
+      "greenArea": "Facing a green area",
+      "frontDepth": "{{front}} × {{depth}} m",
+      "orientation": "Faces {{view}}"
     },
     "dialog": {
       "photos": "Model photos",
@@ -929,15 +1033,28 @@
       "copied": "Link copied",
       "whatsapp": "Ask on WhatsApp",
       "unavailable": "This apartment is no longer available. Ask about others of the same model.",
+      "unavailable_privada": "This lot is no longer available. Ask about others of the same model.",
       "otherInModel": "Other available apartments of this model",
+      "otherInModel_privada": "Other available lots of this model",
+      "otherLand": "Other available lots without a house",
+      "landPhoto": "Image of the community",
+      "landOnlyNote": "Lot to build on: the price is for the land only.",
       "specs": "Features",
-      "illustrative": "Photos and plan are of the model; the apartment may differ in finishes and view."
+      "illustrative": "Photos and plan are of the model; the apartment may differ in finishes and view.",
+      "illustrative_privada": "Photos and plan are of the model; the house may differ in finishes and orientation.",
+      "callback": "Request a call",
+      "call": "Call",
+      "callLabel": "Call the office at {{phone}}",
+      "callbackMessage": "Please call me about {{unit}} ({{detail}}) at {{name}}.",
+      "callbackPlan": "I am interested in the «{{plan}}» payment option.",
+      "photoN": "Photo {{n}} of {{total}}"
     },
     "contact": {
       "formTitle": "Or leave your details and we will contact you",
       "formMessage": "I am interested in the {{name}} development. I would like more information.",
       "title": "Interested in {{name}}?",
       "text": "We'll tell you which apartments are left, send you the price list and schedule your visit.",
+      "text_privada": "We'll tell you which lots are left, send you the price list and schedule your visit to the community.",
       "whatsapp": "Write on WhatsApp",
       "schedule": "Contact"
     },
@@ -946,10 +1063,39 @@
       "default": "ACL Propiedades sells these units and is not the developer of the project. Images and plans are illustrative. Prices, sizes and availability may change without notice and are not a binding offer until the corresponding contract is signed."
     },
     "map": "Open in Google Maps",
+    "plans": {
+      "title": "Payment plans",
+      "intro": "Part is paid as a down payment, part in monthly installments during construction and the rest on delivery, with a mortgage or your own funds.",
+      "down": "Down payment",
+      "single": "Single payment",
+      "monthly_one": "{{count}} monthly installment",
+      "monthly_other": "{{count}} monthly installments",
+      "delivery": "On delivery",
+      "each": "{{amount}} each",
+      "discount": "{{pct}} off",
+      "example": "Example amounts with the starting price of {{price}}.",
+      "totalWithDiscount": "With the discount you pay {{total}}.",
+      "reservation": "Reserve it with {{amount}}; it counts toward your down payment.",
+      "reservationDays_one": "Reserve it with {{amount}}; it counts toward your down payment and we hold it for {{count}} day.",
+      "reservationDays_other": "Reserve it with {{amount}}; it counts toward your down payment and we hold it for {{count}} days.",
+      "reservationAppliedSingle": "You reserve it with {{amount}}, which counts toward the payment: {{rest}} remains.",
+      "reservationApplied": "You reserve it with {{amount}}, which counts toward the down payment: {{rest}} of the down payment remains.",
+      "scrollHint_one": "{{count}} payment plan",
+      "scrollHint_other": "{{count}} payment plans; scroll sideways to see them all"
+    },
     "admin": {
       "navTitle": "Developments and towers",
       "title": "Developments and towers",
-      "subtitle": "Towers with many apartments. Photos are uploaded once per tower and per model, not per apartment.",
+      "subtitle": "Apartment towers and gated residential communities. Photos are uploaded once per development and per model, not per unit.",
+      "unitsCount": "{{count}} apts.",
+      "unitsCount_privada": "{{count}} lots",
+      "kind": "Development type",
+      "kindHint": "A tower is organized by floors and apartments; a gated community, by blocks and lots (with a house or land only).",
+      "kindOptions": {
+        "torre": "Apartment tower",
+        "privada": "Gated residential community"
+      },
+      "kindChangeWarning": "Changing the type removes the {{count}} loaded units, because the list uses other columns. Paste it again afterwards.",
       "new": "New development",
       "edit": "Edit development",
       "empty": "There are no developments yet.",
@@ -958,13 +1104,18 @@
       "viewPublic": "View on site",
       "unitsSummary": "{{available}} available · {{reserved}} reserved · {{sold}} sold",
       "deleteConfirm": "Delete this development and all its apartments?",
+      "deleteConfirm_privada": "Delete this community and all its lots?",
       "statusChange": "Change an apartment's status",
       "sections": {
         "basics": "Development details",
         "photos": "Tower photos",
+        "photos_privada": "Community photos",
         "models": "Models",
         "units": "Apartments",
-        "publish": "Publishing"
+        "units_privada": "Houses and lots",
+        "sitePlan": "Site plan",
+        "publish": "Publishing",
+        "payment": "Payment plans and reservation"
       },
       "fields": {
         "name": "Development name",
@@ -974,14 +1125,21 @@
         "address": "Address",
         "lat": "Latitude",
         "lng": "Longitude",
-        "stage": "Stage",
+        "stage": "Sales phase",
+        "maintenanceFee": "HOA fee",
+        "maintenanceFeeHint": "Per month, in pesos. Optional.",
+        "credits": "Accepted financing",
+        "creditsHint": "Shown on the page and on each unit's card.",
+        "amenitySuggestions": "Suggestions:",
         "deliveryDate": "Delivery date",
         "developer": "Developer (the tower's company)",
+        "developer_privada": "Developer (the community's company)",
         "developerHint": "Shown as “Developed by…”. ACL always appears as the one selling.",
         "logo": "Developer logo (optional)",
         "hero": "Main photo",
         "heroHint": "If you don't upload one, the first gallery photo is used.",
         "gallery": "Tower gallery (facade, amenities, views)",
+        "gallery_privada": "Community gallery (entrance, green areas, clubhouse)",
         "amenities": "Amenities (one per line)",
         "disclaimer": "Legal notice (optional)",
         "disclaimerHint": "If left empty the standard notice is used.",
@@ -993,26 +1151,39 @@
         "remove": "Remove model",
         "name": "Model name",
         "area": "m²",
+        "area_privada": "Built m²",
+        "levels": "Stories",
         "bedrooms": "Bedrooms",
         "bathrooms": "Bathrooms",
         "parking": "Parking",
         "description": "Short description",
         "photos": "Model photos",
         "plan": "Floor plan",
-        "unitsUsing": "{{count}} apartments with this model"
+        "unitsUsing": "{{count}} apartments with this model",
+        "unitsUsing_privada": "{{count}} lots with this model"
       },
       "units": {
         "hint": "Paste the list from Excel or a CSV. Columns: number, floor, model, price, status, view. The model is its name (for example “Modelo A”).",
+        "hint_privada": "Paste the list from Excel or a CSV. Columns: block (manzana), lot, model, lot size (m²), price, status, orientation. With headers, front, depth, corner and green area (yes or empty) are read too. For a lot without a house leave the model empty or write “terreno”. If the development is built in phases, add a phase (etapa) column, e.g. “Etapa 2”.",
         "paste": "Paste the apartments here",
+        "paste_privada": "Paste the lots here",
         "apply": "Load apartments",
+        "apply_privada": "Load lots",
         "replaceWarning": "This replaces the {{count}} current apartments.",
+        "replaceWarning_privada": "This replaces the {{count}} current lots.",
         "loaded": "{{count}} apartments loaded.",
+        "loaded_privada": "{{count}} lots loaded.",
         "errorsTitle": "Check these rows:",
         "line": "Line {{line}}",
         "download": "Download current CSV",
         "table": "Loaded apartments ({{count}})",
+        "table_privada": "Loaded lots ({{count}})",
         "number": "Apt.",
+        "number_privada": "Lot",
         "floor": "Floor",
+        "block": "Block",
+        "section": "Phase",
+        "land": "Lot size",
         "model": "Model",
         "price": "Price",
         "status": "Status"
@@ -1021,9 +1192,96 @@
         "required": "This field is required.",
         "modelIncomplete": "Every model needs a name.",
         "modelDuplicate": "Two models have the same name.",
-        "unitModelMissing": "Some apartments use a model that no longer exists. Load the list again."
+        "unitModelMissing": "Some apartments use a model that no longer exists. Load the list again.",
+        "unitModelMissing_privada": "Some lots use a model that no longer exists. Load the list again.",
+        "maintenanceInvalid": "Enter the fee in pesos (a number from 0 up) or leave it empty.",
+        "planTooMany": "At most 5 payment plans.",
+        "planName": "Each payment plan needs a name (up to 60 characters).",
+        "planPercent": "Percentages go from 0 to 100, and the down payment plus installments can't exceed 100%.",
+        "planMonths": "If there are installments, enter how many (1 to 120) and what percentage is paid in them.",
+        "planDiscount": "The discount goes from 0 to 30%.",
+        "reservationAmount": "Enter the reservation in pesos (a number from 0 up) or leave it empty.",
+        "reservationDays": "Reservation days go from 1 to 90."
+      },
+      "plan": {
+        "hint": "Upload the site plan image the developer gave you (JPG or PNG) and place each lot: choose the lot and click its spot on the plan; the next unplaced lot is chosen for you. To move one, click its dot and then the right spot. With the keyboard: “Put in the center” and the arrow keys (Shift + arrow takes bigger steps); Delete removes it from the plan. On the site, the community is shown on the plan as soon as at least one lot is placed.",
+        "image": "Site plan image",
+        "removeImage": "Remove the plan",
+        "needUnits": "Load the list of lots first so you can place them on the plan.",
+        "lot": "Lot to place",
+        "placedSuffix": "placed",
+        "center": "Put in the center",
+        "remove": "Remove from the plan",
+        "count": "{{placed}} of {{total}} lots placed",
+        "selected": "selected",
+        "imageAlt": "Site plan: click where the selected lot goes"
+      },
+      "payment": {
+        "hint": "How buyers can pay during presale. Shown on the development page and on each unit's sheet, with amounts calculated from its price.",
+        "reservationAmount": "Reservation amount",
+        "reservationAmountHint": "In pesos; it counts toward the down payment. Optional.",
+        "reservationDays": "Days a reservation lasts",
+        "reservationDaysHint": "Used to set each reservation's deadline (7 if left empty).",
+        "plan": "Plan {{n}}",
+        "name": "Plan name",
+        "down_pct": "Down payment %",
+        "months": "Installments",
+        "monthly_pct": "% in installments",
+        "discount_pct": "Discount %",
+        "delivery": "On delivery: {{pct}}",
+        "remove": "Remove plan",
+        "add": "Add payment plan",
+        "templates": "Templates:",
+        "max": "Up to {{count}} payment plans."
+      },
+      "holds": {
+        "column": "Hold",
+        "add": "Hold",
+        "until": "Until {{date}}",
+        "statusLocked": "It has an active hold: the status changes when the hold is completed or released.",
+        "dialogTitle": "Hold · {{unit}}",
+        "subtitle": "{{name}} · {{price}} · {{status}}",
+        "hint": "Once held, the unit shows as “reserved” on the site. Completing the hold marks it “sold”; releasing it makes it “available” again. The buyer's details are never published.",
+        "release": "Release",
+        "confirmRelease": "Release the hold? The unit goes back to “available” on the site.",
+        "sold": "This unit is already sold.",
+        "history": "Previous holds",
+        "count_one": "{{count}} active hold",
+        "count_other": "{{count}} active holds",
+        "overdueCount_one": "{{count}} overdue",
+        "overdueCount_other": "{{count}} overdue",
+        "errors": {
+          "exists": "That unit already has an active hold.",
+          "unit": "That unit is no longer in the development. Save your changes and try again.",
+          "sold": "That unit is already sold."
+        }
       },
       "saveError": "The development could not be saved."
+    },
+    "moreUnits_one": "Show {{count}} more unit",
+    "moreUnits_other": "Show {{count}} more units",
+    "moreUnits_privada_one": "Show {{count}} more lot",
+    "moreUnits_privada_other": "Show {{count}} more lots",
+    "seo": {
+      "what": "apartment tower",
+      "what_privada": "gated residential community",
+      "inZone": "in {{zone}}",
+      "offer": "Apartments from {{price}}; {{available}} of {{total}} units available.",
+      "offer_privada": "Homes from {{price}}; {{available}} of {{total}} lots available.",
+      "offer_privadaLand": "Homes and lots from {{price}}; {{available}} of {{total}} lots available.",
+      "delivery": "Delivery: {{date}}."
+    },
+    "nav": {
+      "label": "Development sections",
+      "models": "Models",
+      "availability": "Availability",
+      "availability_plano": "Site plan",
+      "units": "Units",
+      "units_privada": "Lots",
+      "amenities": "Amenities",
+      "gallery": "Gallery",
+      "contact": "Contact",
+      "payments": "Payment plans"
     }
   },
   "admin": {
@@ -2824,10 +3082,10 @@
       "document": "Document"
     },
     "events": {
-        "message_alerta": "Asked for property alerts",
-        "message_comparador": "Used the credit comparison",
-        "signed": "Signed: {{title}}",
-        "signingSent": "Sent to sign: {{title}}",
+      "message_alerta": "Asked for property alerts",
+      "message_comparador": "Used the credit comparison",
+      "signed": "Signed: {{title}}",
+      "signingSent": "Sent to sign: {{title}}",
       "client": "Client registered",
       "message_formulario": "Wrote from the contact form",
       "message_solicitud": "Asked to be contacted",
@@ -2937,9 +3195,9 @@
       "whatsappNote": "The WhatsApp message carries only the link, never the code."
     },
     "admin": {
-        "waiting_one": "Unsigned for {{count}} day",
-        "waiting_other": "Unsigned for {{count}} days",
-        "remind": "Remind on WhatsApp",
+      "waiting_one": "Unsigned for {{count}} day",
+      "waiting_other": "Unsigned for {{count}} days",
+      "remind": "Remind on WhatsApp",
       "title": "Contract signatures",
       "subtitle": "Upload a contract as a PDF, give the client a link and a code, and they sign it from their phone. Here you see who has signed and add their fingerprint.",
       "legalNote": "The signature is recorded with date, time, IP and the PDF's SHA-256 fingerprint. It is a simple electronic signature: ask your lawyer which contracts it is enough for.",
@@ -3109,7 +3367,7 @@
     "historyNote": "Prospects created before September 25, 2026 only have their current stage: their closing times may be approximate."
   },
   "creditCompare": {
-    "seoTitle": "Credit comparison: Infonavit, bank or cash",
+    "seoTitle": "Compare Infonavit, bank or cash",
     "title": "Compare how to buy your home",
     "subtitle": "See side by side how much you need upfront, what you would pay each month and the total cost with Infonavit, a bank or cash.",
     "forProperty": "For the property:",
@@ -3680,7 +3938,7 @@
     "sections": [
       {
         "title": "Data controller",
-        "body": "ACL Propiedades, located at Blvd. Independencia, Local 16, Plaza San Luciano, Torreón, Coahuila, is responsible for the use and protection of your personal data. You can reach us at inmobiliaria@aclpropiedades.com or by phone at 871 324 3271."
+        "body": "ACL Propiedades, located at {{address}}, is responsible for the use and protection of your personal data. You can reach us at {{email}} or by phone at {{phone}}."
       },
       {
         "title": "Personal data we collect",
@@ -3696,7 +3954,7 @@
       },
       {
         "title": "ARCO rights",
-        "body": "You have the right to Access, Rectify, and Cancel your personal data, as well as to Object to its use (ARCO rights). To exercise them, write to us at inmobiliaria@aclpropiedades.com stating your name and your request; we will respond within a reasonable time as required by the LFPDPPP."
+        "body": "You have the right to Access, Rectify, and Cancel your personal data, as well as to Object to its use (ARCO rights). To exercise them, write to us at {{email}} stating your name and your request; we will respond within a reasonable time as required by the LFPDPPP."
       },
       {
         "title": "Cookies and tracking technologies",
@@ -3722,7 +3980,8 @@
         "title": "Changes to this notice",
         "body": "Any changes to this Privacy Notice will be published on this same page."
       }
-    ]
+    ],
+    "seoDescription": "How we protect and use your personal data under Mexico's LFPDPPP, and how to exercise your ARCO rights."
   },
   "rights": {
     "title": "Consumer Rights Notice",
@@ -3743,7 +4002,8 @@
       "To receive treatment free of discrimination, without being denied or conditioned service or the sale of a home based on gender, nationality, ethnic origin, sexual orientation, religion, or any other characteristic, as provided by applicable law.",
       "To freely choose the notary public for the deed-signing process."
     ],
-    "footnote": "Based on Appendix A of NOM-247-SE-2021 and the Federal Consumer Protection Law."
+    "footnote": "Based on Appendix A of NOM-247-SE-2021 and the Federal Consumer Protection Law.",
+    "seoDescription": "Your rights as a consumer when buying a home with ACL Propiedades, under Mexico's Federal Consumer Protection Law and NOM-247-SE-2021."
   },
   "remodelCalculator": {
     "button": "Remodel",
@@ -4025,11 +4285,11 @@
       "pageTitle": "Property selection",
       "defaultTitle": "Properties for you",
       "advisor": "Your advisor",
-    "office": "Contact",
+      "office": "Contact",
       "call": "Call",
       "interested": "I'm interested",
       "interestedAria": "I'm interested: {{title}}",
-        "unavailable": "No longer available",
+      "unavailable": "No longer available",
       "validUntil": "Link valid until {{date}}",
       "preview": "Advisor preview: this visit does not count as an opening.",
       "interestMessage": "Hola, vi la selección de propiedades que me compartiste y me interesa «{{title}}» ({{url}}). ¿Podemos coordinar una visita?",
@@ -4500,7 +4760,9 @@
     },
     "navidad": {
       "greeting": "Merry Christmas and a Happy New Year from ACL Propiedades!"
-    }
+    },
+    "dismiss": "Hide greeting",
+    "regionLabel": "Seasonal greeting"
   },
   "priceRanges": {
     "upTo": "Up to {{max}}",
@@ -5025,7 +5287,12 @@
   },
   "holdsDue": {
     "title": "Holds about to expire",
-    "hint": "They expire in 3 days or less, or already did. Close them from “Offers & hold” in Properties.",
+    "hint": "They expire in 3 days or less, or already did. Close property holds from “Offers & hold” in Properties; development holds, right here.",
+    "development": "Development",
+    "release": "Release",
+    "confirmRelease": "Release the hold? The unit goes back to “available” on the site.",
+    "completed": "Done: the unit is now sold.",
+    "released": "Done: the unit is available again.",
     "property": "Property"
   },
   "agendaFeed": {
@@ -5413,7 +5680,10 @@
   },
   "propertyMap": {
     "label": "Property map. Use the arrow keys to move, plus and minus to zoom, and Tab to reach each property.",
-    "cluster": "{{count}} properties together: zoom in"
+    "cluster": "{{count}} properties together: zoom in",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "layers": "Map type: streets or satellite"
   },
   "charts": {
     "title": "Charts",
@@ -5586,7 +5856,7 @@
     "sections": [
       {
         "title": "Who we are and what this site offers",
-        "body": "This site belongs to ACL Propiedades, located at Blvd. Independencia, Local 16, Plaza San Luciano, Torreón, Coahuila. It lets you browse properties for sale and rent in La Comarca Lagunera, use informational tools and contact our advisors. ACL Propiedades acts as a real estate intermediary: transactions are formalized in writing with the advisor, never through this site alone."
+        "body": "This site belongs to ACL Propiedades, located at {{address}}. It lets you browse properties for sale and rent in La Comarca Lagunera, use informational tools and contact our advisors. ACL Propiedades acts as a real estate intermediary: transactions are formalized in writing with the advisor, never through this site alone."
       },
       {
         "title": "Property information",
@@ -5672,6 +5942,7 @@
       "agenda_citas": "Appointments",
       "property_visits": "Visits",
       "property_holds": "Holds",
+      "development_holds": "Development holds",
       "clients": "Clients",
       "retenidos": "Clients kept"
     }
@@ -5935,7 +6206,7 @@
     "email": "Office email",
     "addressShort": "Short address (site footer)",
     "addressShortHint": "Street, unit and plaza, without the city: the city goes separately.",
-    "streetAddress": "Full address (Contact and Google)",
+    "streetAddress": "Office address (whole site, privacy notice and Google)",
     "streetAddressHint": "With number and neighborhood; the postal code and {{city}} are added automatically.",
     "postalCode": "Postal code",
     "facebook": "Facebook page",

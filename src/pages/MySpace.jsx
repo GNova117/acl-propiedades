@@ -32,12 +32,13 @@ export default function MySpace() {
       <Seo title={t("mySpace.title")} description={t("mySpace.subtitle")} noindex />
       <div className="container my-space">
         <div className="section-heading m-section">
-          <h2>{t("mySpace.title")}</h2>
+          {/* 531: el título de la página es h1 (antes h2: la página no tenía h1). */}
+          <h1>{t("mySpace.title")}</h1>
           <p>{t("mySpace.subtitle")}</p>
         </div>
 
         <section className="card my-space__block" aria-labelledby="my-space-fav">
-          <h3 id="my-space-fav">{t("mySpace.favorites")}</h3>
+          <h2 id="my-space-fav">{t("mySpace.favorites")}</h2>
           <p>{t("mySpace.favoritesCount", { count: favorites.length })}</p>
           <Link to="/favoritos" className="btn btn-outline btn-sm">
             {t("mySpace.openFavorites")}
@@ -46,7 +47,7 @@ export default function MySpace() {
 
         {groups.map((group) => (
           <section className="card my-space__block" key={group.kind} aria-labelledby={`my-space-${group.kind}`}>
-            <h3 id={`my-space-${group.kind}`}>{t(`mySpace.kinds.${group.kind}`)}</h3>
+            <h2 id={`my-space-${group.kind}`}>{t(`mySpace.kinds.${group.kind}`)}</h2>
             <ul className="my-space__list">
               {group.items.map((item) => (
                 <li key={`${item.kind}-${item.token}`}>

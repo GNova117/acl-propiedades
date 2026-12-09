@@ -65,3 +65,15 @@ test("el sitio público no baja los textos del panel; entrar al panel sí los ba
   await esperarPantalla(page);
   expect(pedidos.filter((url) => /es\.admin-[A-Za-z0-9_-]+\.js/.test(url)).length, "el panel sí baja sus textos").toBeGreaterThan(0);
 });
+
+test("548 · el inicio no baja los textos de las demás páginas; abrir una página pública sí", async ({ page, go }) => {
+  const pedidos = [];
+  page.on("request", (request) => pedidos.push(request.url()));
+  await go("/");
+  await esperarPantalla(page);
+  expect(pedidos.filter((url) => /\.pages-[A-Za-z0-9_-]+\.js/.test(url)), "el inicio solo usa el núcleo").toEqual([]);
+  await go("/aviso-de-privacidad");
+  await esperarPantalla(page);
+  expect(pedidos.filter((url) => /es\.pages-[A-Za-z0-9_-]+\.js/.test(url)).length, "una página pública sí baja sus textos").toBeGreaterThan(0);
+  expect(await llavesCrudas(page)).toEqual([]);
+});
