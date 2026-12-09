@@ -1,4 +1,5 @@
-.loading-screen {
+.loading-screen,
+.boot-splash {
   position: fixed;
   inset: 0;
   z-index: var(--z-loading);
@@ -39,14 +40,10 @@
   }
 }
 
-/* 538: la pantalla de arranque que viene en el HTML (scripts/bootSplash.js). El logo se ve desde el primer pintado (sin la
-   entrada de opacidad: lo que importa es que aparezca ya). Antes de que la app ponga data-theme, sigue al tema del sistema.
-   Si en 20 s la app no arrancó (sin red, un error), se quita sola para no dejar el logo encima de todo. */
-.loading-screen--boot .loading-screen__content {
-  animation: none;
-}
-
-.loading-screen--boot {
+/* 538: la pantalla de arranque que viene en el HTML (scripts/bootSplash.js), con el mismo aspecto que .loading-screen. El
+   logo se ve desde el primer pintado, sin entrada de opacidad. Antes de que la app ponga data-theme, sigue al tema del
+   sistema. Si en 20 s la app no arrancó (sin red, un error), se quita sola para no dejar el logo encima de todo. */
+.boot-splash {
   animation: boot-splash-give-up 0.3s ease 20s forwards;
 }
 
@@ -58,10 +55,10 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  html:not([data-theme]) .loading-screen--boot {
+  html:not([data-theme]) .boot-splash {
     background: #0a1120;
   }
-  html:not([data-theme]) .loading-screen--boot .acl-logo__base {
+  html:not([data-theme]) .boot-splash .acl-logo__base {
     fill: #eef2f8;
   }
 }

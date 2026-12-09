@@ -5,7 +5,7 @@ import { ACL_LOGO_ACCENT_PATH, ACL_LOGO_BASE_PATH } from "../src/lib/aclLogoPath
 describe("pantalla de arranque en el HTML (538)", () => {
   it("pone el logo justo después de #root, oculto para lectores de pantalla", () => {
     const html = injectBootSplash('<body>\n    <div id="root"></div>\n  </body>');
-    expect(html).toMatch(/<div id="root"><\/div>\s+<div id="boot-splash" class="loading-screen loading-screen--boot" aria-hidden="true">/);
+    expect(html).toMatch(/<div id="root"><\/div>\s+<div id="boot-splash" class="boot-splash" aria-hidden="true">/);
     expect(html).toContain(ACL_LOGO_ACCENT_PATH);
     expect(html).toContain(ACL_LOGO_BASE_PATH);
   });
