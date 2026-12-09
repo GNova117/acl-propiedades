@@ -30,7 +30,13 @@ Solo hay que publicar el sitio (merge a `main`). **No hay migraciones ni secreto
 - Medición en celular, emulado con 4G lenta y el procesador 4 veces más lento, sobre el sitio sin comprimir:
   - **Primer pintado:** bajó de 4.0–4.6 s a **1.1 s** en inicio, listado, ficha y privada.
   - **El contenido completo (LCP):** sigue en 4–5.4 s. Depende del JavaScript, que solo bajó 2.6 kB. Lo que queda de la carga inicial (desarrollos, visitas, blog) lo usa el propio inicio, así que bajarlo más pide separar el inicio en partes. Eso queda para otra tanda.
-- Lighthouse en celular no se pudo correr aquí (su descarga está bloqueada en este entorno). Los umbrales de `lighthouserc.mobile.json` son una primera propuesta: el desplazamiento de diseño medido aquí fue de 0.003 como máximo.
+- Primera corrida de Lighthouse en celular (en GitHub, sobre este PR): accesibilidad y desplazamiento de diseño pasan en las cuatro páginas. La velocidad solo avisa:
+  - Rendimiento del inicio: **0.41**.
+  - LCP: 5.5 a 7.8 s.
+  - Bloqueo en el inicio: 1.3 s.
+  - Primer pintado: ~3.9 s.
+
+  El primer pintado de Lighthouse no refleja la pantalla de arranque. Lighthouse no espera de verdad con red lenta: calcula los tiempos a partir de una carga rápida. En esa carga rápida el JavaScript ya llegó cuando la página pinta, así que el cálculo lo cuenta antes del primer pintado. Medido con la red y el procesador frenados de verdad, el primer pintado es de 1.1 s (ver arriba). Los avisos de LCP y bloqueo sí son reales: son el siguiente paso (separar el inicio en partes).
 
 ## Pruebas
 
