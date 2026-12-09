@@ -219,7 +219,8 @@
   "creditFilter": "Accepts financing",
   "searchPlaceholderShort": "Neighborhood, street or keyword",
   "listViewShort": "List",
-  "mapViewShort": "Map"
+  "mapViewShort": "Map",
+  "resultsHeading": "Results"
  },
  "detail": {
   "share": "Share",
@@ -259,7 +260,7 @@
   "values": "Honesty, Responsibility, Professionalism, Transparency, Integrity, and Commitment.",
   "team": "Our team",
   "hoursTitle": "Business hours",
-  "hoursLine": "{{days}}: {{from}} - {{to}}",
+  "hoursLine": "{{days}}: {{hours}}",
   "daysRange": "{{from}} to {{to}}",
   "addressTitle": "Location",
   "viewOnMaps": "View on Google Maps",
@@ -863,7 +864,8 @@
   "navidad": {
    "greeting": "Merry Christmas and a Happy New Year from ACL Propiedades!"
   },
-  "dismiss": "Hide greeting"
+  "dismiss": "Hide greeting",
+  "regionLabel": "Seasonal greeting"
  },
  "nextVisit": {
   "today": "Visit it today",

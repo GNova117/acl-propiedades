@@ -219,7 +219,8 @@
   "creditFilter": "Acepta crédito",
   "searchPlaceholderShort": "Colonia, calle o palabra clave",
   "listViewShort": "Lista",
-  "mapViewShort": "Mapa"
+  "mapViewShort": "Mapa",
+  "resultsHeading": "Resultados"
  },
  "detail": {
   "share": "Compartir",
@@ -259,7 +260,7 @@
   "values": "Honestidad, Responsabilidad, Profesionalismo, Transparencia, Integridad y Compromiso.",
   "team": "Nuestro equipo",
   "hoursTitle": "Horarios de atención",
-  "hoursLine": "{{days}}: {{from}} - {{to}}",
+  "hoursLine": "{{days}}: {{hours}}",
   "daysRange": "{{from}} a {{to}}",
   "addressTitle": "Ubicación",
   "viewOnMaps": "Ver en Google Maps",
@@ -863,7 +864,8 @@
   "navidad": {
    "greeting": "¡Feliz Navidad y próspero Año Nuevo! Les desea ACL Propiedades."
   },
-  "dismiss": "Ocultar saludo"
+  "dismiss": "Ocultar saludo",
+  "regionLabel": "Saludo de temporada"
  },
  "nextVisit": {
   "today": "Visítala hoy",

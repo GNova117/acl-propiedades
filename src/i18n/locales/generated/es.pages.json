@@ -450,7 +450,13 @@
    "landOnlyNote": "Lote para construir: el precio es solo del terreno.",
    "specs": "Características",
    "illustrative": "Fotos y plano del modelo; el departamento puede variar en acabados y vista.",
-   "illustrative_privada": "Fotos y plano del modelo; la casa puede variar en acabados y orientación."
+   "illustrative_privada": "Fotos y plano del modelo; la casa puede variar en acabados y orientación.",
+   "callback": "Quiero que me llamen",
+   "call": "Llamar",
+   "callLabel": "Llamar a la oficina al {{phone}}",
+   "callbackMessage": "Quiero que me llamen para platicar del {{unit}} ({{detail}}) de {{name}}.",
+   "callbackPlan": "Me interesa la forma de pago «{{plan}}».",
+   "photoN": "Foto {{n}} de {{total}}"
   },
   "contact": {
    "formTitle": "O déjanos tus datos y te contactamos",
