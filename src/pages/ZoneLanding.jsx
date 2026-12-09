@@ -86,7 +86,7 @@ export default function ZoneLanding() {
         subtitle={t("properties.colonySubtitle", { colony, city })}
         headerExtra={
           <>
-            <ZoneStats summary={summary} city={colony} />
+            <ZoneStats summary={summary} city={colony} loading={list === null} />
             <p className="zone-landing__back">
               <Link to={`/propiedades/zona/${zoneSlug}`}>{t("properties.colonyBack", { city })}</Link>
             </p>
@@ -107,7 +107,7 @@ export default function ZoneLanding() {
       subtitle={t("properties.zoneSubtitle", { city })}
       headerExtra={
         <>
-          <ZoneStats summary={summary} city={city} />
+          <ZoneStats summary={summary} city={city} loading={list === null} />
           {colonies.length > 0 && (
             <nav className="zone-landing__colonies" aria-label={t("properties.coloniesTitle", { city })}>
               <h3>{t("properties.coloniesTitle", { city })}</h3>

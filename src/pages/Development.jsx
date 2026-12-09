@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import ContactForm from "../components/ContactForm";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -149,6 +149,11 @@ export default function Development() {
   const [filtersOpen, setFiltersOpen] = useState(false);
   // Privada con plano de lotificación: la disponibilidad se ve «en el plano» (por defecto) o «por manzana».
   const [mapView, setMapView] = useState("plano");
+  // 551: «Quiero que me llamen» desde la ficha de un lote o depto: el formulario de abajo se vuelve a montar (`formKey`) con el
+  // lote y la forma de pago ya escritos, y al cerrarse la ficha la página baja a él con el cursor en el primer dato que falte.
+  const [callbackMessage, setCallbackMessage] = useState(null);
+  const [formKey, setFormKey] = useState(0);
+  const callbackPending = useRef(false);
 
   useEffect(() => {
     let active = true;
@@ -207,6 +212,20 @@ export default function Development() {
 
   const openUnitDialog = (number) => setSearchParams({ [unitParam]: number }, { replace: true });
   const closeUnitDialog = () => setSearchParams({}, { replace: true });
+  const requestCallback = (message) => {
+    setCallbackMessage(message);
+    setFormKey((key) => key + 1);
+    callbackPending.current = true;
+    closeUnitDialog();
+  };
+
+  useEffect(() => {
+    if (!callbackPending.current || openUnit) return;
+    callbackPending.current = false;
+    document.getElementById("contacto")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    const field = ["contact-name", "contact-phone"].map((id) => document.getElementById(id)).find((input) => input && !input.value);
+    (field || document.getElementById("contact-message"))?.focus({ preventScroll: true });
+  }, [formKey, openUnit]);
 
   const updateFilters = (patch) => {
     setVisible(PAGE_SIZE);
@@ -660,7 +679,7 @@ export default function Development() {
         </div>
         <div className="container dev-cta__form">
           <h3>{t("developments.contact.formTitle")}</h3>
-          <ContactForm showTopic={false} initialMessage={t("developments.contact.formMessage", { name: development.name })} />
+          <ContactForm key={formKey} showTopic={false} initialMessage={callbackMessage ?? t("developments.contact.formMessage", { name: development.name })} />
         </div>
       </section>
 
@@ -669,7 +688,7 @@ export default function Development() {
         <p>{development.disclaimer || t("developments.disclaimer.default")}</p>
       </section>
 
-      {openUnit && <UnitDialog development={development} unit={openUnit} onSelect={openUnitDialog} onClose={closeUnitDialog} />}
+      {openUnit && <UnitDialog development={development} unit={openUnit} onSelect={openUnitDialog} onClose={closeUnitDialog} onCallback={requestCallback} />}
     </>
   );
 }

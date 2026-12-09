@@ -724,3 +724,57 @@
     font-size: 0.85rem;
   }
 }
+
+/* 550: en celular cada tarjeta de modelo medía ~470 px (foto 3:2 a todo lo ancho) y la sección de modelos más de 2,000 px
+   antes de llegar a los lotes. Igual que las filas de lotes (535): foto chica a la izquierda, datos a la derecha, y la
+   descripción en dos líneas (completa para lectores de pantalla y en la ficha del modelo). */
+@media (max-width: 640px) {
+  .dev-models {
+    grid-template-columns: 1fr;
+    gap: 0.65rem;
+  }
+
+  .dev-model {
+    flex-direction: row;
+    align-items: stretch;
+  }
+
+  .dev-model__image {
+    position: relative;
+    flex: 0 0 112px;
+    aspect-ratio: auto;
+    min-height: 112px;
+  }
+
+  .dev-model__image img {
+    position: absolute;
+    inset: 0;
+  }
+
+  .dev-model__body {
+    min-width: 0;
+    padding: 0.7rem 0.85rem 0.8rem;
+  }
+
+  .dev-model__body h3 {
+    font-size: 1.1rem;
+  }
+
+  .dev-model .dev-specs {
+    margin-bottom: 0.1rem;
+  }
+
+  .dev-model__text {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    margin-bottom: 0.2rem;
+    font-size: 0.85rem;
+  }
+
+  .dev-model__availability {
+    margin: 0.2rem 0 0.5rem;
+    padding-top: 0;
+  }
+}

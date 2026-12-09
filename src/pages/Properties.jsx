@@ -34,6 +34,8 @@ import { siteOrigin } from "../lib/site";
 // el mapa) — cargarlo solo cuando alguien de verdad le da a "Ver en
 // mapa" saca ese peso del bundle principal del sitio público.
 const PropertyMap = lazy(() => import("../components/PropertyMap"));
+// 549: tarjetas cuya primera foto se pide de inmediato y con prioridad (las que se ven sin desplazarse).
+const PRIORITY_CARDS = 2;
 
 const EMPTY_FILTERS = {
   q: "",
@@ -620,6 +622,8 @@ export default function Properties({
               </ul>
             )}
 
+            {/* 553: en celular los filtros van plegados y las tarjetas (h3) quedaban justo debajo del h1. */}
+            <h2 className="visually-hidden">{t("properties.resultsHeading")}</h2>
             <div className="properties-page__toolbar">
               <span aria-live="polite">
                 {t(total === 1 ? "properties.results_one" : "properties.results_other", { count: total })}
@@ -708,7 +712,8 @@ export default function Properties({
                     {/* Sin Reveal: las tarjetas del listado arrancaban invisibles y al volver de una ficha (o al imprimir) salían vacías un momento. */}
                     {properties.map((property, index) => (
                       <Fragment key={property.id}>
-                        <PropertyCard property={property} nextVisitSlot={nextSlots[property.id]} />
+                        {/* 549: las dos primeras tarjetas son las que se ven al abrir el listado (en teléfono y en computadora). */}
+                        <PropertyCard property={property} nextVisitSlot={nextSlots[property.id]} priority={index < PRIORITY_CARDS} />
                         {/* 323: con muchos resultados el aviso va después de la primera tanda (casi nadie llega al final de 24 tarjetas). */}
                         {index === ALERT_AFTER - 1 && alertPlacement(properties.length) === "inline" && !loading && (
                           <div className="properties-grid__alert">

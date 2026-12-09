@@ -81,7 +81,7 @@ export default function Developments() {
               )}
               <div className="developments-page__grid">
                 {visible.map((development) => (
-                  <DevelopmentCard key={development.id} development={development} />
+                  <DevelopmentCard key={development.id} development={development} headingLevel={2} />
                 ))}
               </div>
             </>

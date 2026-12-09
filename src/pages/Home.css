@@ -3,11 +3,14 @@
   min-height: 620px;
   display: flex;
   align-items: center;
-  background: url("https://images.unsplash.com/photo-1592595896616-c37162298647?w=1800&q=80") center/cover no-repeat;
+  /* 547: mientras llega la foto se ve el azul de la capa, no el blanco de la página. */
+  background: #0b2547;
   color: var(--color-on-primary);
 }
 
-/* Video propio de la portada (VITE_HERO_VIDEO_URL): cubre el fondo, debajo de la capa oscura. */
+/* 547: la foto de la portada (antes fondo CSS de 1,800 px para cualquier pantalla) y el video propio (VITE_HERO_VIDEO_URL)
+   cubren el bloque, debajo de la capa oscura. */
+.hero__photo,
 .hero__video {
   position: absolute;
   inset: 0;

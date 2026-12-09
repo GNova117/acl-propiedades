@@ -274,7 +274,8 @@
     "creditFilter": "Accepts financing",
     "searchPlaceholderShort": "Neighborhood, street or keyword",
     "listViewShort": "List",
-    "mapViewShort": "Map"
+    "mapViewShort": "Map",
+    "resultsHeading": "Results"
   },
   "detail": {
     "presentationMode": "Presentation mode",
@@ -425,7 +426,7 @@
     "values": "Honesty, Responsibility, Professionalism, Transparency, Integrity, and Commitment.",
     "team": "Our team",
     "hoursTitle": "Business hours",
-    "hoursLine": "{{days}}: {{from}} - {{to}}",
+    "hoursLine": "{{days}}: {{hours}}",
     "daysRange": "{{from}} to {{to}}",
     "addressTitle": "Location",
     "viewOnMaps": "View on Google Maps",
@@ -1040,7 +1041,13 @@
       "landOnlyNote": "Lot to build on: the price is for the land only.",
       "specs": "Features",
       "illustrative": "Photos and plan are of the model; the apartment may differ in finishes and view.",
-      "illustrative_privada": "Photos and plan are of the model; the house may differ in finishes and orientation."
+      "illustrative_privada": "Photos and plan are of the model; the house may differ in finishes and orientation.",
+      "callback": "Request a call",
+      "call": "Call",
+      "callLabel": "Call the office at {{phone}}",
+      "callbackMessage": "Please call me about {{unit}} ({{detail}}) at {{name}}.",
+      "callbackPlan": "I am interested in the «{{plan}}» payment option.",
+      "photoN": "Photo {{n}} of {{total}}"
     },
     "contact": {
       "formTitle": "Or leave your details and we will contact you",
@@ -4754,7 +4761,8 @@
     "navidad": {
       "greeting": "Merry Christmas and a Happy New Year from ACL Propiedades!"
     },
-    "dismiss": "Hide greeting"
+    "dismiss": "Hide greeting",
+    "regionLabel": "Seasonal greeting"
   },
   "priceRanges": {
     "upTo": "Up to {{max}}",

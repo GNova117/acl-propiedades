@@ -16,7 +16,7 @@
   margin-bottom: 1rem;
 }
 
-.property-filters__header h3 {
+.property-filters__header h2 {
   margin: 0;
   font-size: 1.05rem;
 }
@@ -70,7 +70,7 @@
     margin-bottom: 0;
   }
 
-  .property-filters__header h3,
+  .property-filters__header h2,
   .property-filters__clear.is-idle {
     display: none;
   }

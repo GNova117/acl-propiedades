@@ -274,7 +274,8 @@
     "creditFilter": "Acepta crédito",
     "searchPlaceholderShort": "Colonia, calle o palabra clave",
     "listViewShort": "Lista",
-    "mapViewShort": "Mapa"
+    "mapViewShort": "Mapa",
+    "resultsHeading": "Resultados"
   },
   "detail": {
     "presentationMode": "Modo presentación",
@@ -425,7 +426,7 @@
     "values": "Honestidad, Responsabilidad, Profesionalismo, Transparencia, Integridad y Compromiso.",
     "team": "Nuestro equipo",
     "hoursTitle": "Horarios de atención",
-    "hoursLine": "{{days}}: {{from}} - {{to}}",
+    "hoursLine": "{{days}}: {{hours}}",
     "daysRange": "{{from}} a {{to}}",
     "addressTitle": "Ubicación",
     "viewOnMaps": "Ver en Google Maps",
@@ -1040,7 +1041,13 @@
       "landOnlyNote": "Lote para construir: el precio es solo del terreno.",
       "specs": "Características",
       "illustrative": "Fotos y plano del modelo; el departamento puede variar en acabados y vista.",
-      "illustrative_privada": "Fotos y plano del modelo; la casa puede variar en acabados y orientación."
+      "illustrative_privada": "Fotos y plano del modelo; la casa puede variar en acabados y orientación.",
+      "callback": "Quiero que me llamen",
+      "call": "Llamar",
+      "callLabel": "Llamar a la oficina al {{phone}}",
+      "callbackMessage": "Quiero que me llamen para platicar del {{unit}} ({{detail}}) de {{name}}.",
+      "callbackPlan": "Me interesa la forma de pago «{{plan}}».",
+      "photoN": "Foto {{n}} de {{total}}"
     },
     "contact": {
       "formTitle": "O déjanos tus datos y te contactamos",
@@ -4754,7 +4761,8 @@
     "navidad": {
       "greeting": "¡Feliz Navidad y próspero Año Nuevo! Les desea ACL Propiedades."
     },
-    "dismiss": "Ocultar saludo"
+    "dismiss": "Ocultar saludo",
+    "regionLabel": "Saludo de temporada"
   },
   "priceRanges": {
     "upTo": "Hasta {{max}}",

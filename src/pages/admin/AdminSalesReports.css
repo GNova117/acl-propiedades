@@ -317,8 +317,13 @@
     height: 180px;
   }
 
+  /* 556: los meses en 12 px (antes 9.6 px); con 12 meses no caben todos: se nombra uno sí y uno no. */
   .sr-chart__months span {
-    font-size: 0.6rem;
-    letter-spacing: -0.03em;
+    font-size: 0.75rem;
+    letter-spacing: -0.02em;
+  }
+
+  .sr-chart__months--dense span:nth-child(even) {
+    visibility: hidden;
   }
 }

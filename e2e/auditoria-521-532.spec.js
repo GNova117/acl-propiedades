@@ -50,7 +50,7 @@ test.describe("Auditoría 521–532", () => {
     test.skip(!isMobile, "solo celular");
     await go("/propiedades");
     await expect(page.locator(".property-card").first()).toBeVisible();
-    await expect(page.locator(".property-filters__header h3")).toBeHidden();
+    await expect(page.locator(".property-filters__header h2")).toBeHidden();
     await expect(page.getByRole("button", { name: "Limpiar filtros" })).toBeHidden();
     // «Lista» y «Mapa»: el nombre accesible es el mismo texto visible (sin aria-label que no lo contenga).
     await expect(page.locator(".properties-page__view-toggle").getByRole("button", { name: "Lista", exact: true })).toBeVisible();

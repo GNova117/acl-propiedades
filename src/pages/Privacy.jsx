@@ -22,7 +22,7 @@ export default function Privacy() {
         <div className="privacy-page__sections">
           {sections.map((section) => (
             <div className="card privacy-page__block" key={section.title}>
-              <h3>{section.title}</h3>
+              <h2>{section.title}</h2>
               <p>{section.body}</p>
             </div>
           ))}
