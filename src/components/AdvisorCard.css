@@ -11,7 +11,7 @@
   margin: 0 auto 0.75rem;
 }
 
-.advisor-card h4 {
+.advisor-card h3 { /* 553: h3 bajo el título «Nuestro equipo» (h2) */
   margin-bottom: 0.35rem;
 }
 

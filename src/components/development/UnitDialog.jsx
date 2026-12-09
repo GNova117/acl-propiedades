@@ -9,7 +9,7 @@ import { filterUnits, unitWhatsappText, EMPTY_UNIT_FILTERS, isPrivada, LAND_ONLY
 import { estimateMonthlyPayment } from "../../lib/monthlyEstimate";
 import { developmentPlans, formatPct, planBreakdown } from "../../lib/paymentPlans";
 import { formatMXN, formatArea } from "../../lib/format";
-import { OFFICE_WHATSAPP } from "../../lib/office";
+import { OFFICE, OFFICE_WHATSAPP } from "../../lib/office";
 import "./development.css";
 import { copyFallback } from "../../lib/toast";
 import { siteOrigin } from "../../lib/site";
@@ -23,7 +23,9 @@ import { siteOrigin } from "../../lib/site";
 //   privada tiene plano de lotificación y el lote está ubicado en él, una pestaña
 //   «Ubicación» lo muestra resaltado sobre el plano.
 // Así el enlace se puede compartir.
-export default function UnitDialog({ development, unit, onSelect, onClose }) {
+// 551: además de WhatsApp, «Quiero que me llamen» (cierra la ficha y lleva al formulario de la página con el lote y la forma de
+// pago ya escritos; `onCallback` recibe ese mensaje) y «Llamar» (tel:), para quien no usa WhatsApp o prefiere que le marquen.
+export default function UnitDialog({ development, unit, onSelect, onClose, onCallback }) {
   const { t, i18n } = useTranslation();
   const privada = isPrivada(development);
   const context = privada ? "privada" : undefined;
@@ -68,6 +70,22 @@ export default function UnitDialog({ development, unit, onSelect, onClose }) {
   const chosenPlan = planIndex != null ? plans[planIndex]?.name : undefined;
 
   const title = privada ? t("developments.unit.lotTitle", { lot: unit.lot ?? unit.number }) : t("developments.unit.title", { number: unit.number });
+  const subtitle = privada
+    ? [
+        unit.land_only ? t("developments.unit.landOnly") : unit.model_name,
+        unit.block ? t("developments.unit.block", { block: unit.block }) : null,
+        unit.section || null,
+        unit.view ? t("developments.unit.orientation", { view: unit.view }) : null,
+      ]
+        .filter(Boolean)
+        .join(" · ")
+    : `${unit.model_name} · ${t("developments.unit.floor", { floor: unit.floor })}${unit.view ? ` · ${t("developments.unit.view", { view: unit.view })}` : ""}`;
+  const callbackMessage = [
+    t("developments.dialog.callbackMessage", { unit: title, detail: subtitle, name: development.name }),
+    chosenPlan ? t("developments.dialog.callbackPlan", { plan: chosenPlan }) : null,
+  ]
+    .filter(Boolean)
+    .join(" ");
   const url = `${siteOrigin()}/desarrollos/${development.slug}?${privada ? "lote" : "depto"}=${encodeURIComponent(unit.number)}`;
   const whatsappUrl = `https://wa.me/${OFFICE_WHATSAPP}?text=${encodeURIComponent(unitWhatsappText(development, unit, url, chosenPlan))}`;
   const gallery = unit.images;
@@ -118,7 +136,14 @@ export default function UnitDialog({ development, unit, onSelect, onClose }) {
           {showPhotos && gallery.length > 1 && (
             <div className="dev-dialog__thumbs">
               {gallery.map((src, index) => (
-                <button key={src + index} type="button" className={index === photo ? "active" : ""} onClick={() => setPhoto(index)} aria-label={`${index + 1}`}>
+                <button
+                  key={src + index}
+                  type="button"
+                  className={index === photo ? "active" : ""}
+                  onClick={() => setPhoto(index)}
+                  aria-label={t("developments.dialog.photoN", { n: index + 1, total: gallery.length })}
+                  aria-current={index === photo ? "true" : undefined}
+                >
                   <img src={src} alt="" />
                 </button>
               ))}
@@ -134,18 +159,7 @@ export default function UnitDialog({ development, unit, onSelect, onClose }) {
             <div>
               <p className="dev-dialog__eyebrow">{development.name}</p>
               <h2>{title}</h2>
-              <p className="dev-dialog__sub">
-                {privada
-                  ? [
-                      unit.land_only ? t("developments.unit.landOnly") : unit.model_name,
-                      unit.block ? t("developments.unit.block", { block: unit.block }) : null,
-                      unit.section || null,
-                      unit.view ? t("developments.unit.orientation", { view: unit.view }) : null,
-                    ]
-                      .filter(Boolean)
-                      .join(" · ")
-                  : `${unit.model_name} · ${t("developments.unit.floor", { floor: unit.floor })}${unit.view ? ` · ${t("developments.unit.view", { view: unit.view })}` : ""}`}
-              </p>
+              <p className="dev-dialog__sub">{subtitle}</p>
             </div>
             <span className={`dev-status dev-status--${unit.status}`}>{t(`developments.legend.${unit.status}`)}</span>
           </div>
@@ -211,7 +225,15 @@ export default function UnitDialog({ development, unit, onSelect, onClose }) {
               <WhatsAppIcon size={16} />
               {t("developments.dialog.whatsapp")}
             </a>
-            <button type="button" className="btn btn-outline" onClick={copyLink}>
+            {onCallback && (
+              <button type="button" className="btn btn-outline" onClick={() => onCallback(callbackMessage)}>
+                {t("developments.dialog.callback")}
+              </button>
+            )}
+            <a className="btn btn-outline" href={`tel:${OFFICE.phoneTel}`} aria-label={t("developments.dialog.callLabel", { phone: OFFICE.phoneDisplay })}>
+              {t("developments.dialog.call")}
+            </a>
+            <button type="button" className="dev-dialog__copy" onClick={copyLink}>
               {copied ? t("developments.dialog.copied") : t("developments.dialog.copyLink")}
             </button>
           </div>

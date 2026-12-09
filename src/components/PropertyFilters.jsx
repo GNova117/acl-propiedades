@@ -100,7 +100,7 @@ export default function PropertyFilters({ filters, zones, typeOptions = [], coun
     // el del botón) y «Limpiar filtros» aparece solo si hay algo que limpiar: antes eran ~90 px de tarjeta casi vacía.
     <div className={`property-filters card${mobileOpen ? " is-open" : ""}`}>
       <div className="property-filters__header">
-        <h3>{t("properties.filters")}</h3>
+        <h2>{t("properties.filters")}</h2>
         <div className="property-filters__header-actions">
           <button type="button" className={`btn btn-outline btn-sm property-filters__clear${activeCount === 0 ? " is-idle" : ""}`} onClick={onClear} disabled={activeCount === 0}>
             {t("properties.clear")}

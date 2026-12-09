@@ -10,7 +10,9 @@ import "./DevelopmentCard.css";
 // propiedad normal por la insignia "Desarrollo" (o "Privada"), la etapa y el
 // "Comercializa ACL" al pie. En una privada el tamaño que importa es el del
 // terreno; los m² construidos van en la página de la privada.
-export default function DevelopmentCard({ development }) {
+// 553: `headingLevel` 2 donde la tarjeta va justo debajo del título de la página (/desarrollos); 3 debajo de una sección.
+export default function DevelopmentCard({ development, headingLevel = 3 }) {
+  const Heading = `h${headingLevel}`;
   const { t } = useTranslation();
   const stats = developmentStats(development);
   const privada = isPrivada(development);
@@ -26,9 +28,9 @@ export default function DevelopmentCard({ development }) {
       </Link>
       <div className="development-card__body">
         <p className="development-card__zone">{development.zone}</p>
-        <h3 className="development-card__title">
+        <Heading className="development-card__title">
           <Link to={to}>{development.name}</Link>
-        </h3>
+        </Heading>
         {development.tagline && <p className="development-card__tagline">{development.tagline}</p>}
         <p className="development-card__price">
           {stats.fromPrice != null ? t("developments.card.from", { price: formatMXN(stats.fromPrice) }) : t("developments.card.soldOut", { context })}

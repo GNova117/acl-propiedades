@@ -14,8 +14,8 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
@@ -44,8 +44,8 @@ jobs:
   sql:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
@@ -72,8 +72,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
@@ -83,6 +83,26 @@ jobs:
         with:
           configPath: ./lighthouserc.json
           uploadArtifacts: true
+
+  # 539: lo mismo en celular (Lighthouse emula un teléfono de gama media con 4G lenta), que es como llega la mayoría de las
+  # visitas. Falla por accesibilidad < 0.9 o desplazamiento de diseño > 0.1; la velocidad (primer pintado, LCP, bloqueo) solo
+  # avisa, para ver la tendencia sin frenar cambios por el ruido de las máquinas de GitHub. Config: lighthouserc.mobile.json.
+  lighthouse-mobile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - uses: treosh/lighthouse-ci-action@v12
+        with:
+          configPath: ./lighthouserc.mobile.json
+          uploadArtifacts: true
+          artifactName: lighthouse-results-mobile
 
   # Pruebas de navegador en PC y móvil (ver e2e/README.md). Job aparte para no
   # alargar el de arriba; corren en modo demo, sin tocar ninguna base real.
@@ -98,8 +118,8 @@ jobs:
       matrix:
         shard: ["1/2", "2/2"]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
@@ -107,7 +127,7 @@ jobs:
       # Chromium de Playwright en caché (se baja una vez por versión y no en cada corrida); las dependencias del sistema sí se instalan siempre.
       - id: playwright-version
         run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
-      - uses: actions/cache@v4
+      - uses: actions/cache@v5
         id: playwright-cache
         with:
           path: ~/.cache/ms-playwright

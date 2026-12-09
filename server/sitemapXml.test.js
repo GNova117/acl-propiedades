@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildSitemapXml, propertyInSitemap, sitemapImages } from "./sitemapXml";
+import { buildSitemapXml, developmentSitemapUrls, propertyInSitemap, sitemapImages } from "./sitemapXml";
 
 const now = new Date("2026-11-26T12:00:00Z");
 
@@ -33,5 +33,26 @@ describe("buildSitemapXml", () => {
     expect(xml).toContain("<loc>https://x.mx/a?b=1&amp;c=2</loc>");
     expect(xml).toContain("<image:loc>https://x.mx/i.jpg?a=1&amp;b=2</image:loc>");
     expect(xml).toContain("<url><loc>https://x.mx/</loc></url>");
+  });
+});
+
+describe("developmentSitemapUrls (552)", () => {
+  const SITE = "https://aclpropiedades.com";
+
+  it("sin desarrollos publicados no se lista /desarrollos", () => {
+    expect(developmentSitemapUrls(SITE, [])).toEqual([]);
+    expect(developmentSitemapUrls(SITE, null)).toEqual([]);
+  });
+
+  it("lista /desarrollos con la fecha del más reciente y cada desarrollo con su portada y galería", () => {
+    const urls = developmentSitemapUrls(SITE, [
+      { slug: "torre-aurora", updated_at: "2026-11-02T10:00:00Z", hero_image: "https://cdn.x/aurora.jpg", images: ["https://cdn.x/a1.jpg", "https://cdn.x/aurora.jpg"] },
+      { slug: "privada-los-encinos", updated_at: "2026-12-01T08:00:00Z", hero_image: "/local.jpg", images: [] },
+    ]);
+    expect(urls[0]).toEqual({ loc: `${SITE}/desarrollos`, lastmod: "2026-12-01" });
+    expect(urls[1]).toEqual({ loc: `${SITE}/desarrollos/torre-aurora`, lastmod: "2026-11-02", images: ["https://cdn.x/aurora.jpg", "https://cdn.x/a1.jpg"] });
+    // Una portada que no es https (archivo local) no se manda a Google Imágenes.
+    expect(urls[2]).toEqual({ loc: `${SITE}/desarrollos/privada-los-encinos`, lastmod: "2026-12-01", images: [] });
+    expect(buildSitemapXml(urls)).toContain("<loc>https://aclpropiedades.com/desarrollos</loc>");
   });
 });

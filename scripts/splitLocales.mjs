@@ -1,4 +1,5 @@
-// Reparte es.json y en.json en «núcleo» (sitio público, carga inicial) y «panel» (solo /admin, se baja al entrar al panel).
+// Reparte es.json y en.json en «núcleo» (carga inicial), «páginas» (las demás páginas públicas, se bajan con cada una; 548) y
+// «panel» (solo /admin, se baja al entrar al panel).
 // Uso: npm run i18n:split   (regenera src/i18n/locales/generated/*)  ·  npm run i18n:split:check   (falla si están desactualizados)
 // Se corre solo antes de compilar. Ver scripts/localeSplitLib.js para cómo se decide qué es del panel.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -19,6 +20,7 @@ export function generate() {
   const files = {};
   for (const [lang, parts] of Object.entries(result)) {
     files[`${lang}.core.json`] = `${JSON.stringify(parts.core, null, 1)}\n`;
+    files[`${lang}.pages.json`] = `${JSON.stringify(parts.pages, null, 1)}\n`;
     files[`${lang}.admin.json`] = `${JSON.stringify(parts.admin, null, 1)}\n`;
   }
   return files;

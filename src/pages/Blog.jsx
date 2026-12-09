@@ -9,6 +9,8 @@ import "./Blog.css";
 import LoadingState from "../components/LoadingState";
 import EmptyState from "../components/EmptyState";
 import { categoriesOf, paginate, postText, readMinutesOf } from "../lib/blogPosts";
+import { itemListJsonLd } from "../lib/structuredData";
+import { siteOrigin } from "../lib/site";
 
 const formatDate = (iso, locale) => new Date(iso).toLocaleDateString(locale === "en" ? "en-US" : "es-MX", { dateStyle: "long" });
 
@@ -43,9 +45,17 @@ export default function Blog() {
   // En inglés, los artículos sin versión en inglés salen en español: se avisa solo si hay alguno así a la vista.
   const spanishOnlyShown = i18n.resolvedLanguage === "en" && view.items.some((p) => !postText(p, i18n.language).translated);
 
+  // 544: los artículos de la página que se ve, como lista para Google (igual que /propiedades y /desarrollos).
+  const pageParam = searchParams.get("pagina");
+  const jsonLd = useMemo(() => {
+    const origin = siteOrigin();
+    const items = paginate(filtered, pageParam).items;
+    return itemListJsonLd(items.map((p) => ({ url: `${origin}/blog/${p.slug}`, name: postText(p, i18n.language).title }))) ?? undefined;
+  }, [filtered, pageParam, i18n.language]);
+
   return (
     <>
-      <Seo title={t("blog.title")} description={t("blog.seoDescription")} />
+      <Seo title={t("blog.title")} description={t("blog.seoDescription")} jsonLd={jsonLd} />
 
       <section className="section">
         <div className="container">

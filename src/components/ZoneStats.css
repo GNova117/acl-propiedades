@@ -29,3 +29,20 @@
   font-size: 0.85rem;
   color: var(--color-text-muted);
 }
+
+/* 554: la franja vacía mientras llegan los datos (misma altura que la real). */
+.zone-stats--loading li {
+  animation: zone-stats-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes zone-stats-pulse {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zone-stats--loading li {
+    animation: none;
+  }
+}

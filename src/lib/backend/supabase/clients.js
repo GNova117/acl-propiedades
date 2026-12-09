@@ -5,7 +5,8 @@ import { PERFILAMIENTO_VENDEDOR_LIST_FIELDS } from "../../perfilamientoVendedor"
 import { PERFILAMIENTO_COMPRADOR_LIST_FIELDS } from "../../perfilamientoComprador";
 import { generatePortalToken, PORTAL_TOKEN_PATTERN, PORTAL_TOKEN_TTL_DAYS, PortalUploadError, blobToBase64 } from "../../clientPortal";
 import { generateIntakeToken, intakeExpiry, INTAKE_TOKEN_PATTERN } from "../../clientIntake";
-import { clientExpedientePayload, fetchAll, isMissingColumn } from "./shared.js";
+import { fetchAll, isMissingColumn } from "./shared.js";
+import { clientExpedientePayload } from "../../backendRules";
 import { clientExtraFields, saveClientWithFallback } from "../../clientFollowup";
 
 export const clientsMethods = {

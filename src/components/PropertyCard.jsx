@@ -20,7 +20,7 @@ import { siteOrigin } from "../lib/site";
 
 // `nextVisitSlot`: primer horario libre para visitarla ({ fecha, hora }); sale «Visítala hoy / mañana / el jueves».
 // `soldInDays`: en «Vendidas recientemente», cuántos días tardó en venderse.
-export default function PropertyCard({ property, nextVisitSlot, soldInDays }) {
+export default function PropertyCard({ property, nextVisitSlot, soldInDays, priority = false }) {
   const { t, i18n } = useTranslation();
   const location = useLocation();
   const navigate = useNavigate();
@@ -58,7 +58,7 @@ export default function PropertyCard({ property, nextVisitSlot, soldInDays }) {
   return (
     <article className="property-card card">
       <div className="property-card__image-link" onClick={goToDetail}>
-        <PropertyImageCarousel images={cardImages(property)} alt={property.title} />
+        <PropertyImageCarousel images={cardImages(property)} alt={property.title} priority={priority} />
         <span className={`badge ${statusBadgeClass(property.status)} property-card__badge`}>
           {t(`propertyStatus.${property.status}`)}
         </span>

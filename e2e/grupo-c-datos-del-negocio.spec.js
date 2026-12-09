@@ -32,7 +32,7 @@ test.describe("Grupo C · datos del negocio", () => {
     await form.getByLabel("Quitar el turno 2").click();
     await form.getByLabel("Turno 1: abre").fill("09:00");
     await form.getByLabel("Turno 1: cierra").fill("13:00");
-    await expect(page.getByTestId("office-hours-preview")).toContainText("Lunes a sábado: 9:00 AM - 1:00 PM");
+    await expect(page.getByTestId("office-hours-preview")).toContainText("Lunes a sábado: 9:00 AM – 1:00 PM");
     await press(form.getByRole("button", { name: "Guardar" }));
 
     const guardado = (await leer(page, "acl_local_site_settings")).office;
@@ -42,7 +42,7 @@ test.describe("Grupo C · datos del negocio", () => {
     await go("/contacto");
     await expect(page.locator(".contact-page").getByRole("link", { name: "871 555 0100" })).toBeVisible();
     await expect(page.locator(".contact-page").getByRole("link", { name: "nuevo@ejemplo.mx" })).toBeVisible();
-    await expect(page.locator(".contact-page__hours")).toHaveText(["Lunes a sábado: 9:00 AM - 1:00 PM"]);
+    await expect(page.locator(".contact-page__hours")).toHaveText(["Lunes a sábado: 9:00 AM – 1:00 PM"]);
     await expect(page.locator("footer").getByRole("link", { name: "871 555 0100" })).toBeVisible();
     await expect(page.locator("footer").getByRole("link", { name: "Facebook" })).toHaveCount(0);
 
@@ -54,13 +54,14 @@ test.describe("Grupo C · datos del negocio", () => {
     await expect(otra.getByLabel("Teléfono y WhatsApp de la oficina")).toHaveValue("8713243271");
     await go("/contacto");
     await expect(page.locator(".contact-page").getByRole("link", { name: "871 324 3271" }).first()).toBeVisible();
-    await expect(page.locator(".contact-page__hours")).toHaveText(["Lunes a viernes: 8:00 AM - 2:00 PM", "Lunes a viernes: 4:00 PM - 6:00 PM"]);
+    await expect(page.locator(".contact-page__hours")).toHaveText(["Lunes a viernes: 8:00 AM – 2:00 PM y 4:00 PM – 6:00 PM"]); // 555: un renglón
     await expect(page.locator("footer").getByRole("link", { name: "Facebook" })).toBeVisible();
   });
 
   test("el sitio abre con los datos de fábrica si no hay nada guardado (456)", async ({ go, page }) => {
     await go("/contacto");
     await expect(page.locator(".contact-page").getByRole("link", { name: "871 324 3271" }).first()).toBeVisible();
-    await expect(page.locator(".contact-page__hours")).toHaveCount(2);
+    // 555: el horario de fábrica en un solo renglón.
+    await expect(page.locator(".contact-page__hours")).toHaveText(["Lunes a viernes: 8:00 AM – 2:00 PM y 4:00 PM – 6:00 PM"]);
   });
 });

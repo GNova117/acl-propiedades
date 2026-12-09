@@ -10,7 +10,7 @@ export default function Privacy() {
 
   return (
     <>
-      <Seo title={t("privacy.title")} description={t("privacy.intro")} />
+      <Seo title={t("privacy.title")} description={t("privacy.seoDescription")} />
 
       <div className="container privacy-page">
         <div className="section-heading" style={{ margin: "2.5rem auto 0.5rem" }}>
@@ -22,7 +22,7 @@ export default function Privacy() {
         <div className="privacy-page__sections">
           {sections.map((section) => (
             <div className="card privacy-page__block" key={section.title}>
-              <h3>{section.title}</h3>
+              <h2>{section.title}</h2>
               <p>{section.body}</p>
             </div>
           ))}

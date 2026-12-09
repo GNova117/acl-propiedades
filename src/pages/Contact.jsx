@@ -40,7 +40,7 @@ export default function Contact() {
           <ContactForm />
           <div className="contact-page__map-block">
             <div className="card contact-page__info">
-              <h3>{t("contact.directTitle")}</h3>
+              <h2>{t("contact.directTitle")}</h2>
               {/* 300: llamar o escribir con un toque, en botones grandes. */}
               <div className="contact-page__actions">
                 <a className="btn btn-primary" href={`tel:${OFFICE.phoneTel}`}>

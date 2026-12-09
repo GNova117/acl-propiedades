@@ -9,7 +9,7 @@ import { createClient } from "@supabase/supabase-js";
 import { CITIES_SETTING_KEY, colonyPath, DEFAULT_LANDING_CITIES, normalizeLandingCities, slugify } from "../src/lib/zoneLandingPages.js";
 import { propertyPath } from "../src/lib/propertyUrl.js";
 import { resolveSiteUrl } from "../server/siteUrl.js";
-import { buildSitemapXml, propertyInSitemap, sitemapImages } from "../server/sitemapXml.js";
+import { buildSitemapXml, developmentSitemapUrls, propertyInSitemap, sitemapImages } from "../server/sitemapXml.js";
 
 // Dirección pública (variable SITE_URL / VITE_SITE_URL; ver server/siteUrl.js).
 const SITE_URL = resolveSiteUrl(process.env);
@@ -46,11 +46,10 @@ export default async function handler(req, res) {
         if (path) colonyPaths.add(path);
       }
       for (const path of [...colonyPaths].sort()) urls.push({ loc: `${SITE_URL}${path}` });
-      // Torres publicadas (si la tabla aún no existe, `data` llega nulo y no se agrega nada).
-      const { data: developments } = await supabase.from("developments").select("slug, updated_at").eq("published", true);
-      for (const row of developments || []) {
-        urls.push({ loc: `${SITE_URL}/desarrollos/${row.slug}`, lastmod: row.updated_at ? row.updated_at.slice(0, 10) : undefined });
-      }
+      // Desarrollos publicados (torres y privadas) y su listado /desarrollos, con sus fotos (552). Si la tabla aún no existe,
+      // `data` llega nulo y no se agrega nada.
+      const { data: developments } = await supabase.from("developments").select("slug, updated_at, hero_image, images").eq("published", true);
+      urls.push(...developmentSitemapUrls(SITE_URL, developments));
       const { data: posts } = await supabase.from("blog_posts").select("slug, updated_at").eq("published", true);
       for (const row of posts || []) {
         urls.push({ loc: `${SITE_URL}/blog/${row.slug}`, lastmod: row.updated_at ? row.updated_at.slice(0, 10) : undefined });
