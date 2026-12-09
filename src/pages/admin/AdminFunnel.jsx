@@ -8,6 +8,7 @@ import { computeFunnel } from "../../lib/funnelStats";
 import { computeVisitBookingStats } from "../../lib/visitBookingStats";
 import "./admin.css";
 import "./AdminFunnel.css";
+import { numberFormat } from "../../lib/numberFormat";
 
 const PERIODS = [30, 90, 365, 0];
 
@@ -50,7 +51,7 @@ export default function AdminFunnel() {
   const visitStats = useMemo(() => computeVisitBookingStats(citas, { periodDays: period || null, advisorId: advisorFilter || null }), [citas, period, advisorFilter]);
 
   const advisorName = (id) => advisors.find((a) => a.id === id)?.name || t("funnel.noAdvisor");
-  const num = (n) => new Intl.NumberFormat("es-MX", { maximumFractionDigits: 1 }).format(n);
+  const num = (n) => numberFormat("es-MX", { maximumFractionDigits: 1 }).format(n);
 
   const rateBar = (rate) => (
     <span className="funnel-bar funnel-bar--inline" role="img" aria-label={`${num(rate)} %`}>

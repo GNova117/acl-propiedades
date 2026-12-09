@@ -3,6 +3,7 @@ import { followUpState, unattendedAge, unattendedState } from "../lib/prospects"
 import { agoText, openedSelection } from "../lib/selections";
 import { sequenceMessage } from "../lib/prospectSequence";
 import { buysSoon } from "../lib/prospectProfile";
+import { numberFormat } from "../lib/numberFormat";
 
 // Prospecto que llegó solo y nadie ha contactado: amarillo desde la primera
 // hora, rojo desde las 4.
@@ -48,7 +49,7 @@ export function ProfileChips({ prospect }) {
       {prospect.credit_type && <span className="prospect-chip">{t(`prospects.profile.credits.${prospect.credit_type}`)}</span>}
       {amount != null && amount !== "" && (
         <span className="prospect-chip" title={t("prospects.profile.preapproved")}>
-          {t("prospects.profile.upTo", { amount: new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN", maximumFractionDigits: 0 }).format(Number(amount)) })}
+          {t("prospects.profile.upTo", { amount: numberFormat("es-MX", { style: "currency", currency: "MXN", maximumFractionDigits: 0 }).format(Number(amount)) })}
         </span>
       )}
       {prospect.purchase_urgency && (

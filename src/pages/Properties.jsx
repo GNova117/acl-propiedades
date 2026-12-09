@@ -575,8 +575,10 @@ export default function Properties({
           </aside>
 
           <div className={`properties-page__results${loading ? " is-loading" : ""}`} ref={resultsTopRef} aria-busy={loading}>
+            {/* 557: data-chat-avoid: la burbuja del chat se esconde mientras el buscador o la barra pasan por debajo de ella. */}
             <form
               className="properties-page__search"
+              data-chat-avoid
               role="search"
               onSubmit={(e) => {
                 e.preventDefault();
@@ -598,7 +600,7 @@ export default function Properties({
             </form>
 
             {chips.length > 0 && (
-              <ul className="properties-page__chips" aria-label={t("activeFilters.label")}>
+              <ul className="properties-page__chips" data-chat-avoid aria-label={t("activeFilters.label")}>
                 {chips.map((chip) => (
                   <li key={chip.key}>
                     <button
@@ -624,7 +626,7 @@ export default function Properties({
 
             {/* 553: en celular los filtros van plegados y las tarjetas (h3) quedaban justo debajo del h1. */}
             <h2 className="visually-hidden">{t("properties.resultsHeading")}</h2>
-            <div className="properties-page__toolbar">
+            <div className="properties-page__toolbar" data-chat-avoid>
               <span aria-live="polite">
                 {t(total === 1 ? "properties.results_one" : "properties.results_other", { count: total })}
                 {newSinceVisit > 0 && <strong className="properties-page__new"> · {t("properties.newSinceVisit", { count: newSinceVisit })}</strong>}

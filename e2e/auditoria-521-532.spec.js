@@ -87,7 +87,7 @@ test.describe("Auditoría 521–532", () => {
     await go("/propiedades/zona/torreon");
     await expect.poll(tipos).toEqual(expect.arrayContaining(["BreadcrumbList", "ItemList"]));
     await go("/calculadora");
-    await expect(page).toHaveTitle(/^Calculadora: ¿cuánto vale tu casa en Torreón\?/);
+    await expect(page).toHaveTitle(/^¿Cuánto vale tu casa en Torreón\?/);
   });
 
   test("privada: barra de secciones fija que lleva a cada parte (527)", async ({ page, go, press }) => {

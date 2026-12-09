@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { developmentStats, isPrivada } from "../lib/developments";
 import { formatMXN, formatArea } from "../lib/format";
 import Logo from "./Logo";
+import ResponsiveImg from "./ResponsiveImg";
 import "./DevelopmentCard.css";
 
 // Una torre (o una privada) completa como UNA sola tarjeta en el listado, en
@@ -22,7 +23,7 @@ export default function DevelopmentCard({ development, headingLevel = 3 }) {
   return (
     <article className="development-card card">
       <Link to={to} className="development-card__image-link">
-        {development.hero_image && <img src={development.hero_image} alt={development.name} loading="lazy" decoding="async" />}
+        {development.hero_image && <ResponsiveImg src={development.hero_image} sizes="(max-width: 640px) 100vw, 400px" alt={development.name} loading="lazy" decoding="async" />}
         <span className={`development-card__badge ${privada ? "development-card__badge--privada" : ""}`.trim()}>{t("developments.card.badge", { context })}</span>
         <span className="development-card__stage">{t(`developments.stage.${development.stage}`)}</span>
       </Link>
