@@ -18,7 +18,7 @@ import { next } from "@vercel/functions";
 import { resolveSiteUrl } from "./server/siteUrl.js";
 import { parsePropertyRef, propertyPath } from "./src/lib/propertyUrl.js";
 import { CITIES_SETTING_KEY, findCityBySlug, normalizeLandingCities } from "./src/lib/zoneLandingPages.js";
-import { HOME_DESCRIPTION, HOME_TITLE } from "./src/lib/siteCopy.js";
+import { HOME_DESCRIPTION, HOME_TITLE, PAGE_DESCRIPTIONS, cityDescription, colonyDescription } from "./src/lib/siteCopy.js";
 import { developmentSeoDescription, isPrivada, unitFromParams, unitSeoText } from "./src/lib/developments.js";
 import { heroPhoto, heroPreloadLink } from "./src/lib/heroMedia.js";
 
@@ -73,7 +73,7 @@ const GENERIC_PAGES = {
   "/": { title: HOME_TITLE, description: HOME_DESCRIPTION },
   "/propiedades": {
     title: "Propiedades disponibles | ACL Propiedades",
-    description: "Filtra por tipo, zona, precio y superficie para encontrar tu propiedad ideal.",
+    description: PAGE_DESCRIPTIONS["/propiedades"],
   },
   "/rentas": {
     title: "Propiedades en renta | ACL Propiedades",
@@ -81,7 +81,7 @@ const GENERIC_PAGES = {
   },
   "/terrenos": {
     title: "Terrenos disponibles | ACL Propiedades",
-    description: "Filtra por zona, precio y superficie para encontrar el terreno ideal para tu proyecto.",
+    description: PAGE_DESCRIPTIONS["/terrenos"],
   },
   "/naves-industriales": {
     title: "Naves industriales | ACL Propiedades",
@@ -134,11 +134,11 @@ const GENERIC_PAGES = {
   },
   "/guia-del-comprador": {
     title: "Guía del comprador (PDF gratis) | ACL Propiedades",
-    description: "Presupuesto, créditos, documentos y el paso a paso para comprar tu casa. Descárgala gratis.",
+    description: PAGE_DESCRIPTIONS["/guia-del-comprador"],
   },
   "/contacto": {
     title: "Contacto | ACL Propiedades",
-    description: "¿Tienes dudas o buscas una propiedad específica? Escríbenos y un asesor te contactará.",
+    description: PAGE_DESCRIPTIONS["/contacto"],
   },
 };
 
@@ -286,7 +286,8 @@ async function zonePreview(pathname, url) {
   const place = colonySlug ? `${titleCase(colonySlug)}, ${city}` : city;
   return renderPreviewHtml({
     title: `Propiedades en ${place} | ACL Propiedades`,
-    description: `Casas, departamentos y terrenos en ${place}. Mira fotos, precios y agenda tu visita.`,
+    // 566: el mismo texto que la página (lib/siteCopy.js).
+    description: colonySlug ? colonyDescription(titleCase(colonySlug), city) : cityDescription(city),
     url,
     image: DEFAULT_IMAGE,
   });

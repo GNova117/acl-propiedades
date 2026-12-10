@@ -84,6 +84,7 @@ export default function ZoneLanding() {
         footerExtra={<ZoneFaq place={colony} pairs={faqPairs} />}
         title={t("properties.colonyTitle", { colony, city })}
         subtitle={t("properties.colonySubtitle", { colony, city })}
+        seoDescription={t("properties.colonySeoDescription", { colony, city })}
         headerExtra={
           <>
             <ZoneStats summary={summary} city={colony} loading={list === null} />
@@ -105,6 +106,7 @@ export default function ZoneLanding() {
       footerExtra={<ZoneFaq place={city} pairs={faqPairs} />}
       title={t("properties.zoneTitle", { city })}
       subtitle={t("properties.zoneSubtitle", { city })}
+      seoDescription={t("properties.zoneSeoDescription", { city })}
       headerExtra={
         <>
           <ZoneStats summary={summary} city={city} loading={list === null} />

@@ -33,10 +33,22 @@ export function createLiveBus() {
 export const liveBus = createLiveBus();
 
 // Abre el canal del backend y reparte lo que llegue. Devuelve cómo cerrarlo. Sin soporte en el backend no hace nada.
-export function startLiveUpdates(db, bus = liveBus) {
+// `onEvent` corre antes de repartir cada cambio (566: AdminLayout olvida ahí las lecturas en camino, ver sharedReads.js, para
+// que lo que se vuelva a pedir por este aviso salga nuevo).
+/**
+ * @param {any} db
+ * @param {ReturnType<typeof createLiveBus>} [bus]
+ * @param {{ onEvent?: (event: any) => void }} [options]
+ */
+export function startLiveUpdates(db, bus = liveBus, { onEvent } = {}) {
   if (typeof db?.subscribeToChanges !== "function") return () => {};
   try {
-    return db.subscribeToChanges((event) => bus.emit(event)) || (() => {});
+    return (
+      db.subscribeToChanges((event) => {
+        onEvent?.(event);
+        bus.emit(event);
+      }) || (() => {})
+    );
   } catch {
     return () => {};
   }

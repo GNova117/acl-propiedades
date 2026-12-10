@@ -7,8 +7,30 @@ import { useEffect } from "react";
 export const SCROLLABLE_SELECTOR = ".admin-table-wrapper";
 const AUTO = "data-auto-scroll";
 
+// 566: el nombre de cada zona lleva lo que la distingue: el título de su tabla (<caption>) o, si no tiene, el encabezado que la
+// precede («Tabla con desplazamiento: Ventas por origen»). Antes todas se llamaban igual y, con dos en la misma pantalla
+// (Visitas, Materiales, Reportes), quien navega por zonas no sabía cuál era cuál. Si aun así se repite, se numera.
+const HEADINGS = "h1, h2, h3, h4, legend";
+
+function textOf(node) {
+  return (node?.textContent || "").replace(/\s+/g, " ").trim();
+}
+
+function regionTitle(root, el) {
+  const caption = textOf(el.querySelector("caption"));
+  if (caption) return caption;
+  let title = "";
+  for (const heading of root.querySelectorAll(HEADINGS)) {
+    if (el.contains(heading)) continue;
+    if (heading.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING) title = textOf(heading);
+    else break;
+  }
+  return title;
+}
+
 export function syncScrollableRegions(root, label) {
   if (!root) return;
+  const used = new Map();
   for (const el of root.querySelectorAll(SCROLLABLE_SELECTOR)) {
     const overflows = el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1;
     if (overflows) {
@@ -18,7 +40,12 @@ export function syncScrollableRegions(root, label) {
       }
       if (el.hasAttribute(AUTO)) {
         el.setAttribute("role", "region");
-        if (!el.hasAttribute("aria-label")) el.setAttribute("aria-label", label);
+        const title = regionTitle(root, el);
+        const base = title ? `${label}: ${title}` : label;
+        const count = (used.get(base) || 0) + 1;
+        used.set(base, count);
+        const name = count > 1 ? `${base} (${count})` : base;
+        if (el.getAttribute("aria-label") !== name) el.setAttribute("aria-label", name);
       }
     } else if (el.hasAttribute(AUTO)) {
       el.removeAttribute("tabindex");

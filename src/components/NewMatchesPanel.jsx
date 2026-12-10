@@ -6,6 +6,7 @@ import { dismissKey, loadDismissed, newMatches, saveDismissed } from "../lib/new
 import { sendLink, suggestPropertyMessage } from "../lib/prospectMessages";
 import "./MyDayPanels.css";
 import { siteOrigin } from "../lib/site";
+import { propertyPath } from "../lib/propertyUrl.js";
 
 // «Propiedades nuevas para tus prospectos» (Mi día): propiedades publicadas esta semana que encajan con lo que busca
 // un prospecto abierto. Avisar es decisión del asesor: «Avisarle» abre WhatsApp/correo con el mensaje armado y deja
@@ -40,10 +41,10 @@ export default function NewMatchesPanel({ prospects, properties, scope }) {
             </Link>
             <ul className="day-panel__list day-panel__list--plain">
               {found.slice(0, 3).map((property) => {
-                const link = sendLink(prospect, suggestPropertyMessage(prospect, property, `${siteOrigin()}/propiedades/${property.id}`), t("prospects.match.emailSubject"));
+                const link = sendLink(prospect, suggestPropertyMessage(prospect, property, `${siteOrigin()}${propertyPath(property)}`), t("prospects.match.emailSubject"));
                 return (
                   <li key={property.id} className="day-panel__match">
-                    <a href={`/propiedades/${property.id}`} target="_blank" rel="noopener noreferrer">
+                    <a href={propertyPath(property)} target="_blank" rel="noopener noreferrer">
                       {property.title}
                     </a>
                     <span className="form-hint">{[property.zone, formatMXN(property.price)].filter(Boolean).join(" · ")}</span>

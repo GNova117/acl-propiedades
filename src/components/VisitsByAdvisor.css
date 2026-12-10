@@ -1,0 +1,15 @@
+.visits-by-advisor {
+  padding: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+/* 566: la silueta mide lo que suele medir el resumen (unos cuantos asesores y motivos), para que al llegar no empuje la tabla. */
+.visits-by-advisor--loading {
+  min-height: 32.5rem;
+}
+
+@media (max-width: 600px) {
+  .visits-by-advisor--loading {
+    min-height: 38rem;
+  }
+}

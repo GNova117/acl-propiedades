@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { lazyPage } from "./i18n/lazyPage";
 import { lazyRoute } from "./lib/lazyRoute";
 import { registerPublicRoutes } from "./lib/publicRoutes";
@@ -27,6 +27,7 @@ import { showsSeasonalParticles } from "./lib/seasonalRoutes";
 import { SPECIAL_SECTION_TYPES } from "./lib/format";
 import CookieBanner from "./components/CookieBanner";
 import { initAnalytics, setAnalyticsConsent, trackPageview } from "./lib/analytics";
+import { pageKeyOf } from "./lib/pageKey";
 import { getConsent, subscribeConsent } from "./lib/consent";
 import LoadingState from "./components/LoadingState";
 import { installConversionClicks } from "./lib/conversions";
@@ -166,10 +167,15 @@ const SPECIAL_SECTION_KEYS = Object.keys(SPECIAL_SECTION_TYPES);
 
 function PublicLayout({ children }) {
   const { t } = useTranslation();
-  // key={pathname}, no location.search: cambiar de página desvanece el
+  // key={page}, no location.search: cambiar de página desvanece el
   // contenido de entrada, pero cambiar solo un filtro (?tipo=casa) en la
   // misma página no — eso ya lo maneja cada página por su cuenta.
-  const { pathname } = useLocation();
+  // 566: page es la ruta, salvo cuando una redirección solo corrige la dirección (ver lib/pageKey.js): ahí la página no se
+  // vuelve a montar (ni a pedir sus datos) y la visita se cuenta una vez.
+  const location = useLocation();
+  const { pathname } = location;
+  const page = pageKeyOf(location);
+  const trackedPage = useRef(null);
   // Google Analytics solo corre si la persona lo aceptó en el aviso de cookies (CookieBanner).
   const [consent, setConsentState] = useState(getConsent);
   useFormErrorLinks(); // 261: errores ligados a su campo y foco al primer error tras enviar
@@ -187,8 +193,10 @@ function PublicLayout({ children }) {
     // idempotente (guardia interna en analytics.js), así que llamarla en
     // cada cambio de ruta no reinicia nada.
     initAnalytics();
+    if (trackedPage.current === page) return;
+    trackedPage.current = page;
     trackPageview(pathname);
-  }, [pathname, consent]);
+  }, [page, pathname, consent]);
 
   // Toques a WhatsApp o al teléfono de la oficina, en cualquier parte del sitio público (lib/conversions.js).
   useEffect(() => installConversionClicks(), []);
@@ -200,7 +208,7 @@ function PublicLayout({ children }) {
           error en el encabezado, el pie o el chat dejaba todo en blanco). */}
       <ErrorBoundary fallback={null}><Header /></ErrorBoundary>
       <ErrorBoundary fallback={null}><SeasonalGarland /></ErrorBoundary>
-      <main id="main-content" key={pathname} className="page-transition" style={{ flex: 1 }}>
+      <main id="main-content" key={page} className="page-transition" style={{ flex: 1 }}>
         <ErrorBoundary>{children}</ErrorBoundary>
       </main>
       <ErrorBoundary fallback={null}><PublicInstallBanner /></ErrorBoundary>
@@ -221,7 +229,7 @@ function PublicLayout({ children }) {
 const PUBLIC_ROUTES = (
   <>
     <Route path="/" element={<PublicLayout><Home /></PublicLayout>} />
-    <Route path="/propiedades" element={<PublicLayout><Properties excludeTypes={SPECIAL_SECTION_KEYS} /></PublicLayout>} />
+    <Route path="/propiedades" element={<PublicLayout><Properties excludeTypes={SPECIAL_SECTION_KEYS} seoDescriptionKey="properties.seoDescription" /></PublicLayout>} />
     <Route path="/propiedades/zona/:zoneSlug" element={<PublicLayout><ZoneLanding /></PublicLayout>} />
     <Route path="/propiedades/zona/:zoneSlug/:colonySlug" element={<PublicLayout><ZoneLanding /></PublicLayout>} />
     <Route path="/propiedades/:id" element={<PublicLayout><PropertyDetail /></PublicLayout>} />
@@ -248,7 +256,7 @@ const PUBLIC_ROUTES = (
       path="/terrenos"
       element={
         <PublicLayout>
-          <Properties fixedType="terreno" titleKey="properties.landTitle" subtitleKey="properties.landSubtitle" />
+          <Properties fixedType="terreno" titleKey="properties.landTitle" subtitleKey="properties.landSubtitle" seoDescriptionKey="properties.landSeoDescription" />
         </PublicLayout>
       }
     />

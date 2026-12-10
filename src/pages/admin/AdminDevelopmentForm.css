@@ -213,7 +213,7 @@
   border: 2px solid #fff;
   border-radius: 999px;
   transform: translate(-50%, -50%);
-  font: 700 0.7rem/1 var(--font-heading);
+  font: 700 0.75rem/1 var(--font-heading); /* 566: 12 px como mínimo (era 11.2) */
   color: #fff;
   background: #17734a;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);

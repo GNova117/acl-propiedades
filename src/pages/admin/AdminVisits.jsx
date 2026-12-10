@@ -5,7 +5,7 @@ import { db } from "../../lib/dataStore";
 import { exportToCsv } from "../../lib/csvExport";
 import { useAuth } from "../../context/useAuth.js";
 import VisitProspect from "../../components/VisitProspect";
-import VisitsByAdvisor from "../../components/VisitsByAdvisor";
+import VisitsByAdvisor, { VisitsByAdvisorLoading } from "../../components/VisitsByAdvisor";
 import { VISIT_INTERESTS, formatVisitDateTime, reasonLabel } from "../../lib/visitReport";
 import "../../components/VisitReportView.css";
 import "./admin.css";
@@ -124,7 +124,9 @@ export default function AdminVisits() {
 
       {loadError && <p className="form-error" role="alert">{t("visits.loadError", { error: loadError })}</p>}
 
-      {seesAll && visits.length > 0 && <VisitsByAdvisor visits={visits} advisors={advisors} />}
+      {/* 566: mientras cargan, el resumen ya ocupa su lugar; antes aparecía después y empujaba filtros y tabla (0.22 / 0.49). */}
+      {seesAll && loading && <VisitsByAdvisorLoading />}
+      {seesAll && !loading && visits.length > 0 && <VisitsByAdvisor visits={visits} advisors={advisors} />}
 
       <div className="visits-filters">
         <div className="form-field">

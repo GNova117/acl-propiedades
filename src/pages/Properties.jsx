@@ -188,6 +188,9 @@ export default function Properties({
   subtitleKey = "properties.subtitle",
   title,
   subtitle,
+  // 566: descripción para Google y al compartir (sin ella se usa el subtítulo, que en varias páginas era muy corto).
+  seoDescription,
+  seoDescriptionKey,
   headerExtra,
   footerExtra,
   jsonLd,
@@ -541,11 +544,12 @@ export default function Properties({
 
   const pageTitle = title || t(titleKey);
   const pageSubtitle = subtitle || t(subtitleKey);
+  const pageDescription = seoDescription || (seoDescriptionKey ? t(seoDescriptionKey) : pageSubtitle);
 
   if (sectionDisabled) {
     return (
       <>
-        <Seo title={pageTitle} description={pageSubtitle} />
+        <Seo title={pageTitle} description={pageDescription} />
         <div className="container properties-page">
           <div className="section-heading m-section">
             <h1>{pageTitle}</h1>
@@ -560,7 +564,7 @@ export default function Properties({
 
   return (
     <>
-      <Seo title={pageTitle} description={pageSubtitle} noindex={noindex} jsonLd={pageLd} />
+      <Seo title={pageTitle} description={pageDescription} noindex={noindex} jsonLd={pageLd} />
 
       <div className="container properties-page" onClickCapture={rememberScroll}>
         <div className="section-heading m-section">

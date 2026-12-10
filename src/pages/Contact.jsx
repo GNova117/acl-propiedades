@@ -28,7 +28,7 @@ export default function Contact() {
 
   return (
     <>
-      <Seo title={t("nav.contact")} description={t("contact.subtitle")} jsonLd={businessJsonLd} />
+      <Seo title={t("nav.contact")} description={t("contact.seoDescription")} jsonLd={businessJsonLd} />
 
       <div className="container contact-page">
         <div className="section-heading m-section">

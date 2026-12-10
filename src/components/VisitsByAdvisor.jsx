@@ -2,6 +2,8 @@ import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { advisorVisitStats, inMonth, monthLabel, monthOptions, topReasons } from "../lib/visitMonthly";
 import { percentages, reasonLabel } from "../lib/visitReport";
+import LoadingState from "./LoadingState";
+import "./VisitsByAdvisor.css";
 
 // Resumen por asesor y motivos más comunes de no venta, por mes o de todo el
 // tiempo. Solo lo ve quien puede ver las visitas de todos (con un asesor
@@ -21,7 +23,7 @@ export default function VisitsByAdvisor({ visits, advisors }) {
   const name = (id) => advisors.find((a) => a.id === id)?.name || t("visits.byAdvisor.unassigned");
 
   return (
-    <section className="card" style={{ padding: "1rem", marginBottom: "1.25rem" }}>
+    <section className="card visits-by-advisor">
       <h2 className="mt-0">{t("visits.byAdvisor.title")}</h2>
       <div className="form-field" style={{ maxWidth: 280 }}>
         <label htmlFor="vba-period">{t("visits.monthly.period")}</label>
@@ -83,6 +85,17 @@ export default function VisitsByAdvisor({ visits, advisors }) {
           </ul>
         </>
       )}
+    </section>
+  );
+}
+
+// 566: el lugar del resumen mientras llegan las visitas, con su título y una altura parecida a la del resumen ya armado.
+export function VisitsByAdvisorLoading() {
+  const { t } = useTranslation();
+  return (
+    <section className="card visits-by-advisor visits-by-advisor--loading">
+      <h2 className="mt-0">{t("visits.byAdvisor.title")}</h2>
+      <LoadingState variant="rows" count={5} />
     </section>
   );
 }

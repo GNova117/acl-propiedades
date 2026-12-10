@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import LoadingState from "./LoadingState";
 import { db } from "../lib/dataStore";
 import { SITE_TEXTS_KEY, SITE_TEXT_FIELDS, SITE_TEXT_LANGS, defaultSiteText, hasSiteTexts, normalizeSiteTexts, validateSiteTexts } from "../lib/siteTexts";
 import { applySavedSiteTexts } from "../lib/useSiteTexts";
@@ -38,7 +39,15 @@ export default function SiteTextsForm() {
     };
   }, []);
 
-  if (!ready) return null;
+  // 566: mientras llegan los datos, una silueta del tamaño del formulario; antes no se pintaba nada y al llegar empujaba hacia
+  // abajo lo que seguía (desplazamiento de 0.24 en Ajustes del sitio).
+  if (!ready) {
+    return (
+      <div className="card admin-form site-settings site-settings--loading">
+        <LoadingState />
+      </div>
+    );
+  }
 
   const setText = (lang, key, text) => {
     setForm((f) => ({ ...f, [lang]: { ...f[lang], [key]: text } }));
@@ -90,7 +99,7 @@ export default function SiteTextsForm() {
         <p className="form-hint">{t("siteTexts.hint")}</p>
         {GROUPS.map((group) => (
           <div key={group} className="site-texts__group">
-            <h3>{t(`siteTexts.groups.${group}`)}</h3>
+            <h2>{t(`siteTexts.groups.${group}`)}</h2>
             {SITE_TEXT_FIELDS.filter((f) => f.group === group).map((field) => (
               <div key={field.key} className="form-field site-texts__field">
                 <span className="site-texts__label">{t(`siteTexts.fields.${slug(field.key)}`)}</span>

@@ -67,7 +67,7 @@ export default function BuyerGuide() {
 
   return (
     <>
-      <Seo title={t("buyerGuide.seoTitle")} description={t("buyerGuide.subtitle")} />
+      <Seo title={t("buyerGuide.seoTitle")} description={t("buyerGuide.seoDescription")} />
       <div className="container public-form-page">
         <div className="section-heading m-section">
           <h1 style={{ fontSize: "2rem" }}>{t("buyerGuide.title")}</h1>

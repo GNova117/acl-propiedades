@@ -232,7 +232,7 @@
   padding: 0.05rem 0.45rem;
   border-radius: 999px;
   border: 1px solid var(--color-border);
-  font-size: 0.72rem;
+  font-size: 0.75rem; /* 566: 12 px como mínimo (era 11.5) */
   color: var(--color-text-muted);
 }
 

@@ -62,7 +62,7 @@ export default function AdminBlog() {
           {posts.map((post) => (
             <div key={post.id} className="card admin-zone-card">
               {post.cover_image && <img src={post.cover_image} alt="" className="admin-zone-card__thumb" />}
-              <h3>{post.title}</h3>
+              <h2>{post.title}</h2>
               <span className={`badge ${post.published ? "badge-available" : "badge-sold"}`}>
                 {isScheduled(post) ? t("blog.admin.scheduled") : post.published ? t("blog.admin.published") : t("blog.admin.draft")}
               </span>

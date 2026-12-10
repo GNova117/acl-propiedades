@@ -19,7 +19,7 @@
   border-top: 1px solid var(--color-border);
 }
 
-.infonavit-params h3 {
+.infonavit-params h2 {
   font-size: 0.9rem;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -112,6 +112,7 @@
 
 .ssv-calc-table__row input {
   width: 100%;
+  min-width: 0;
 }
 
 .ssv-calc-table__subtotal {

@@ -5,6 +5,7 @@ import { criteriaSummary } from "../lib/prospectMatch";
 import { sendLink, suggestPropertyMessage } from "../lib/prospectMessages";
 import "./PropertyProspectsModal.css";
 import { siteOrigin } from "../lib/site";
+import { propertyPath } from "../lib/propertyUrl.js";
 
 // "Prospectos que encajan" con una propiedad (Propiedades del admin): lista los
 // prospectos abiertos cuyo "qué busca" coincide, con un botón para mandarles la
@@ -12,7 +13,7 @@ import { siteOrigin } from "../lib/site";
 // filtrado y ordenado (prospectMatch.matchingProspects).
 export default function PropertyProspectsModal({ property, prospects, onClose }) {
   const { t } = useTranslation();
-  const url = `${siteOrigin()}/propiedades/${property.id}`;
+  const url = `${siteOrigin()}${propertyPath(property)}`;
 
   useEffect(() => {
     const onKey = (e) => e.key === "Escape" && onClose();

@@ -82,10 +82,10 @@ export default function AdminMessageTemplates() {
           return (
             <section key={key} className="card" data-testid={`template-${key}`}>
               <div className="admin-header mb-2">
-                <h3 className="m-0">
+                <h2 className="admin-subheading m-0">
                   {t(`messages.templates.${key}Label`)}
                   <span className="form-hint" style={{ marginLeft: "0.5rem" }}>{custom ? t("messages.templatesPage.custom") : t("messages.templatesPage.original")}</span>
-                </h3>
+                </h2>
               </div>
               <div className="form-field">
                 <label htmlFor={`tpl-${key}`}>{t("messages.templatesPage.text")}</label>
