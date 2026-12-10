@@ -16,6 +16,10 @@ import { peek } from "../../lib/dataCache";
 import { queries } from "../../lib/queries";
 import { useQuery } from "../../lib/useQuery";
 import ProspectCard from "../../components/ProspectCard";
+import ProspectProfile from "../../components/ProspectProfile";
+import ProspectTimeline from "../../components/ProspectTimeline";
+import { FollowChip, UnattendedChip } from "../../components/ProspectChips";
+import { resolveSelected, splitOrder } from "../../lib/prospectBoard";
 import ProspectImportModal from "../../components/ProspectImportModal";
 import RowMore from "../../components/RowMore";
 import { useMediaQuery } from "../../lib/useMediaQuery";
@@ -39,6 +43,14 @@ const NONE = [];
 const normalize = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
 
 const NO_ADVISOR = "__none__"; // valor del filtro «Sin asesor»
+const SPLIT_KEY = "acl_prospects_split";
+const readSplit = () => {
+  try {
+    return localStorage.getItem(SPLIT_KEY) === "1";
+  } catch {
+    return false;
+  }
+};
 
 export default function AdminProspects() {
   const { t } = useTranslation();
@@ -82,6 +94,22 @@ export default function AdminProspects() {
   const [sequenceOnly, setSequenceOnly] = useState(filtro === "secuencia");
   const [sortBy, setSortBy] = useState("recent"); // recent | temperature
   // Arrastrar una tarjeta a otra columna cambia su etapa.
+  // Vista dividida (solo en pantalla ancha; la preferencia se recuerda en este dispositivo): la lista compacta a la izquierda y la
+  // ficha del elegido a la derecha, sin ir y volver (lib/prospectBoard.js).
+  const wide = useMediaQuery("(min-width: 1100px)");
+  const [splitPref, setSplitPref] = useState(readSplit);
+  const [pickedId, setPickedId] = useState(null);
+  const [splitKey, setSplitKey] = useState(0);
+  const splitActive = splitPref && wide;
+  const toggleSplit = () => {
+    const next = !splitPref;
+    setSplitPref(next);
+    try {
+      localStorage.setItem(SPLIT_KEY, next ? "1" : "0");
+    } catch {
+      /* sin almacenamiento: se recuerda solo mientras esta pantalla siga abierta */
+    }
+  };
   const [dragId, setDragId] = useState(null);
   const [dropStage, setDropStage] = useState(null);
   // Etapa visible en el teléfono (en pantalla ancha se ven todas). Abre en la primera
@@ -242,6 +270,8 @@ export default function AdminProspects() {
   };
 
   // Los elegidos que siguen a la vista (un filtro nuevo no deja acciones sobre prospectos escondidos).
+  const ordered = useMemo(() => (splitActive ? splitOrder(filtered) : NONE), [splitActive, filtered]);
+  const selectedProspect = splitActive ? resolveSelected(ordered, pickedId) : null;
   const picked = useMemo(() => filtered.filter((p) => selected.has(p.id)), [filtered, selected]);
 
   const toggleOne = (id) =>
@@ -337,7 +367,12 @@ export default function AdminProspects() {
           <Link to="/admin/prospectos/nuevo" className="btn btn-primary">
             {t("prospects.new")}
           </Link>
-          <button type="button" className={`btn btn-outline${selecting ? " is-active" : ""}`} onClick={toggleSelecting} aria-pressed={selecting}>
+          {wide && (
+            <button type="button" className={`btn btn-outline${splitActive ? " is-active" : ""}`} onClick={toggleSplit} aria-pressed={splitActive}>
+              {splitActive ? t("prospects.split.off") : t("prospects.split.on")}
+            </button>
+          )}
+          <button type="button" className={`btn btn-outline${selecting ? " is-active" : ""}`} onClick={toggleSelecting} aria-pressed={selecting} disabled={splitActive}>
             {selecting ? t("prospects.bulk.exit") : t("prospects.bulk.select")}
           </button>
           {narrow ? <RowMore label={`⋯ ${t("common.more")}`}>{secondary}</RowMore> : secondary}
@@ -410,13 +445,62 @@ export default function AdminProspects() {
           <option value="temperature">{t("prospectScore.sortTemperature")}</option>
         </select>
       </div>
-      <p className="form-hint prospect-board-hint">{t("prospects.dragHint")}</p>
+      {!splitActive && <p className="form-hint prospect-board-hint">{t("prospects.dragHint")}</p>}
 
       {loadError && <p className="form-error" role="alert">{loadError}</p>}
       {loading ? (
         <p className="form-hint">…</p>
       ) : (
         <>
+          {splitActive ? (
+            <div className="prospect-split">
+              <ul className="prospect-split__list" aria-label={t("prospects.split.list")}>
+                {ordered.length === 0 && <li className="form-hint">{t("prospects.split.noResults")}</li>}
+                {ordered.map((p) => (
+                  <li key={p.id}>
+                    <button
+                      type="button"
+                      className={`prospect-row prospect-row--${p.stage}${p.id === selectedProspect?.id ? " is-selected" : ""}`}
+                      aria-pressed={p.id === selectedProspect?.id}
+                      onClick={() => setPickedId(p.id)}
+                      data-prospect={p.id}
+                    >
+                      <span className="prospect-row__name">{p.name}</span>
+                      <span className="prospect-chip">{t(`prospects.stages.${p.stage}`)}</span>
+                      <span className="prospect-row__chips">
+                        <UnattendedChip prospect={p} />
+                        <FollowChip prospect={p} />
+                      </span>
+                      {seesAll && advisorName(p.advisor_id) && <span className="form-hint prospect-row__advisor">{advisorName(p.advisor_id)}</span>}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              <div className="prospect-split__detail">
+                {selectedProspect ? (
+                  <>
+                    <ProspectProfile
+                      key={selectedProspect.id}
+                      prospect={selectedProspect}
+                      properties={properties}
+                      advisors={advisors}
+                      onUpdated={(updated) => {
+                        setProspects((prev) => (prev || []).map((x) => (x.id === updated.id ? updated : x)));
+                        setSplitKey((k) => k + 1);
+                      }}
+                    />
+                    <ProspectTimeline prospect={selectedProspect} properties={properties} refreshKey={splitKey} />
+                    <p>
+                      <Link to={`/admin/prospectos/${selectedProspect.id}`}>{t("prospects.split.openFull")}</Link>
+                    </p>
+                  </>
+                ) : (
+                  <p className="card prospect-split__empty">{t("prospects.split.empty")}</p>
+                )}
+              </div>
+            </div>
+          ) : (
+            <>
           {/* Solo en el teléfono: una etapa a la vez en vez de seis columnas apiladas. */}
           <div className="prospect-tabs" role="group" aria-label={t("prospects.tabs.label")}>
             {PROSPECT_STAGES.map((stage) => (
@@ -502,6 +586,8 @@ export default function AdminProspects() {
               );
             })}
           </div>
+            </>
+          )}
 
           {selecting && (
             <div className="prospect-bulk" role="region" aria-label={t("prospects.bulk.label")}>

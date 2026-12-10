@@ -6,6 +6,7 @@ import { CITA_STATUSES } from "../../agendaCitas";
 import { findOpenProspect, mergeBookingIntoProspect, prospectFieldsFromBooking } from "../../visitProspect";
 import { BOOKING_TOKEN_PATTERN, DEFAULT_VISIT_SETTINGS, MAX_ACTIVE_BOOKINGS_PER_PHONE, activeBookingsForPhone, bookingPermissions, buildBookingChangeMessage, buildBookingMessage, buildRequestMessage, generateBookingToken, generateSlots, hhmm, mergeSlots, mexicoParts, normalizeVisitSchedule, addDays, phoneDigits, pickAdvisor, requestSlotError, validateBookingInput, MAX_RESCHEDULES } from "../../visitSlots";
 import { KEYS, readStore, writeStore, uid, duplicateKeyError, filesToDataUrls } from "./shared.js";
+import { cleanAbsences } from "../../absences";
 import { cleanKind } from "../../citaKinds";
 
 export const agendaMethods = {
@@ -565,9 +566,28 @@ export const agendaMethods = {
   async saveAdvisorVisitSchedule(advisorId, input) {
     const schedules = readStore(KEYS.visitSchedules, {});
     const normalized = normalizeVisitSchedule(input);
-    schedules[advisorId] = { ...normalized, timeOff: normalized.timeOff.map((o) => ({ id: uid("off"), ...o })) };
+    // Las ausencias se editan aparte (saveAdvisorTimeOff): si quien guarda el horario no las manda, se conservan.
+    const timeOff = input.timeOff === undefined ? schedules[advisorId]?.timeOff || [] : normalized.timeOff.map((o) => ({ id: uid("off"), ...o }));
+    schedules[advisorId] = { ...normalized, timeOff };
     writeStore(KEYS.visitSchedules, schedules);
     return schedules[advisorId];
+  },
+
+  // Ausencias del asesor (los días de descanso de su horario de visitas). Ver supabase/agenda.js getAdvisorTimeOff.
+  async getAdvisorTimeOff(advisorId) {
+    return (readStore(KEYS.visitSchedules, {})[advisorId]?.timeOff || []).map((o) => ({ ...o, advisor_id: advisorId }));
+  },
+
+  async getAllAdvisorTimeOff() {
+    return Object.entries(readStore(KEYS.visitSchedules, {})).flatMap(([advisorId, schedule]) => (schedule.timeOff || []).map((o) => ({ ...o, advisor_id: advisorId })));
+  },
+
+  async saveAdvisorTimeOff(advisorId, rows) {
+    const schedules = readStore(KEYS.visitSchedules, {});
+    const current = schedules[advisorId] || { settings: { ...DEFAULT_VISIT_SETTINGS, enabled: false }, weekly: [] };
+    schedules[advisorId] = { ...current, timeOff: cleanAbsences(rows).map((o) => ({ id: uid("off"), ...o })) };
+    writeStore(KEYS.visitSchedules, schedules);
+    return schedules[advisorId].timeOff.map((o) => ({ ...o, advisor_id: advisorId }));
   },
 
   async getAgendaExpedientes(citaId) {

@@ -952,6 +952,15 @@
   "reportedBy": "Reported by: {{email}}",
   "unknownPerson": "someone on the team"
  },
+ "absences": {
+  "errors": {
+   "required": "Enter the start and end dates.",
+   "order": "The end can't be before the start.",
+   "past": "That time off has already ended.",
+   "save": "The time off couldn't be saved.",
+   "load": "The time off couldn't be loaded."
+  }
+ },
  "arco": {
   "navTitle": "ARCO rights",
   "title": "ARCO rights: a person's data",

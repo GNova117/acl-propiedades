@@ -20,10 +20,13 @@ export const queries = {
   // Opiniones que dejaron los clientes tras su visita (encuesta de /opinion/<token>).
   visitFeedback: { key: "visit-feedback", fetch: orEmpty(() => db.getVisitFeedback()) },
   citas: { key: "agenda-citas", fetch: () => db.getAgendaCitas() },
+  // Ausencias de los asesores (las propias, o las de todos para la oficina según RLS); sin ellas las pantallas siguen igual.
+  timeOff: { key: "advisor-time-off", fetch: orEmpty(() => db.getAllAdvisorTimeOff()) },
   // Contratos de intermediación con su vencimiento y comisiones por asesor (RLS decide qué ve cada quien).
   propertyContracts: { key: "property-contracts", fetch: orEmpty(() => db.getPropertyContracts()) },
   openOffers: { key: "open-offers", fetch: orEmpty(() => db.getOpenOffers()) }, // 425: ofertas abiertas = «en negociación»
   teamLeaderboard: { key: "team-leaderboard", fetch: orEmpty(() => db.getTeamLeaderboard()) },
+  ventas: { key: "ventas", fetch: orEmpty(() => db.getVentas()) },
   commissions: { key: "commissions", fetch: orEmpty(() => db.getCommissions()) },
   sharedOperations: { key: "shared-operations", fetch: orEmpty(() => db.getSharedOperations()) }, // 466
   zones: { key: "zones", fetch: orEmpty(() => db.getZones()) },

@@ -41,6 +41,7 @@ import { installConversionClicks } from "./lib/conversions";
 const Home = lazyRoute(() => import("./pages/Home"));
 const Properties = lazyPage(() => import("./pages/Properties"));
 const PropertyDetail = lazyPage(() => import("./pages/PropertyDetail"));
+const AdvisorPage = lazyPage(() => import("./pages/AdvisorPage"));
 const ZoneLanding = lazyPage(() => import("./pages/ZoneLanding"));
 const Development = lazyPage(() => import("./pages/Development"));
 const Developments = lazyPage(() => import("./pages/Developments"));
@@ -91,6 +92,8 @@ const AdminPropertyHistory = lazy(() => import("./pages/admin/AdminPropertyHisto
 const AdminAdvisors = lazy(() => import("./pages/admin/AdminAdvisors"));
 const AdminAdvisorForm = lazy(() => import("./pages/admin/AdminAdvisorForm"));
 const AdminMyProfile = lazy(() => import("./pages/admin/AdminMyProfile"));
+const AdminShare = lazy(() => import("./pages/admin/AdminShare"));
+const AdminMySales = lazy(() => import("./pages/admin/AdminMySales"));
 const AdminMyDay = lazy(() => import("./pages/admin/AdminMyDay"));
 const AdminZones = lazy(() => import("./pages/admin/AdminZones"));
 const AdminClients = lazy(() => import("./pages/admin/AdminClients"));
@@ -225,6 +228,7 @@ const PUBLIC_ROUTES = (
     <Route path="/propiedades/zona/:zoneSlug" element={<PublicLayout><ZoneLanding /></PublicLayout>} />
     <Route path="/propiedades/zona/:zoneSlug/:colonySlug" element={<PublicLayout><ZoneLanding /></PublicLayout>} />
     <Route path="/propiedades/:id" element={<PublicLayout><PropertyDetail /></PublicLayout>} />
+    <Route path="/asesor/:slug" element={<PublicLayout><AdvisorPage /></PublicLayout>} />
     <Route path="/desarrollos" element={<PublicLayout><Developments /></PublicLayout>} />
     <Route path="/desarrollos/:slug" element={<PublicLayout><Development /></PublicLayout>} />
     <Route path="/testimonios" element={<PublicLayout><Testimonials /></PublicLayout>} />
@@ -431,6 +435,7 @@ export default function App() {
           <Route path="asesores/nuevo" element={<RequireSection section="asesores"><RequireWrite to="/admin/asesores"><AdminAdvisorForm /></RequireWrite></RequireSection>} />
           <Route path="asesores/:id" element={<RequireSection section="asesores"><ReadOnlyScope><AdminAdvisorForm /></ReadOnlyScope></RequireSection>} />
           <Route path="mi-perfil" element={<AdminMyProfile />} />
+          <Route path="mis-ventas" element={<AdminMySales />} />
           <Route path="mi-dia" element={<AdminMyDay />} />
           <Route path="ayuda" element={<AdminHelp />} />
           <Route path="seguridad" element={<AdminSecurity />} />
@@ -491,6 +496,7 @@ export default function App() {
           <Route path="blog" element={<RequireSection section="blog"><AdminBlog /></RequireSection>} />
           <Route path="blog/nuevo" element={<RequireSection section="blog"><RequireWrite to="/admin/blog"><AdminBlogForm /></RequireWrite></RequireSection>} />
           <Route path="blog/:id" element={<RequireSection section="blog"><ReadOnlyScope><AdminBlogForm /></ReadOnlyScope></RequireSection>} />
+          <Route path="compartir" element={<RequireSection section="prospectos"><RequireWrite to="/admin/prospectos"><AdminShare /></RequireWrite></RequireSection>} />
           <Route path="prospectos" element={<RequireSection section="prospectos"><AdminProspects /></RequireSection>} />
           <Route path="equipo" element={<RequireSection section="prospectos"><AdminTeamDay /></RequireSection>} />
           <Route path="prospectos/nuevo" element={<RequireSection section="prospectos"><RequireWrite to="/admin/prospectos"><AdminProspectForm /></RequireWrite></RequireSection>} />
