@@ -1,6 +1,6 @@
 import { Fragment, lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ALERT_AFTER, alertPlacement } from "../lib/listingAlert";
-import { useNavigationType, useSearchParams } from "react-router-dom";
+import { useLocation, useNavigationType, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import Seo from "../components/Seo";
 import PropertyFilters from "../components/PropertyFilters";
@@ -103,6 +103,13 @@ const EMPTY_LIST = [];
 const SCROLL_KEY = "acl_list_scroll";
 const currentUrl = () => window.location.pathname + window.location.search;
 
+// Los mismos parámetros en cualquier orden dan el mismo texto.
+const sortedQuery = (params) => {
+  const copy = new URLSearchParams(params);
+  copy.sort();
+  return copy.toString();
+};
+
 // Se usa una sola vez: al entrar al listado por cualquier otro camino que «Atrás» la
 // posición anotada se descarta, y tras restaurarla también (ver el efecto de abajo).
 function readSavedScroll(navigationType) {
@@ -191,6 +198,7 @@ export default function Properties({
 }) {
   const { t, i18n } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
+  const { pathname } = useLocation();
   const navigationType = useNavigationType();
   const restoreScrollY = useRef(undefined);
   if (restoreScrollY.current === undefined) restoreScrollY.current = readSavedScroll(navigationType);
@@ -299,8 +307,12 @@ export default function Properties({
     // ficha regresa a la misma página, y la dirección se puede compartir.
     if (page > 0) params.set("pagina", String(page + 1));
     if (view !== "list") params.set("vista", VIEW_PARAMS[view]);
+    // Si mientras el listado terminaba de montarse ya se fue a otra página (un clic en el menú), no se pisa esa navegación:
+    // antes la regresaba a /propiedades. Y si la dirección ya dice eso mismo, no se reescribe.
+    if (window.location.pathname !== pathname) return;
+    if (sortedQuery(params) === sortedQuery(window.location.search)) return;
     setSearchParams(params, { replace: true });
-  }, [filters, page, view, rentOnly, setSearchParams]);
+  }, [filters, page, view, rentOnly, setSearchParams, pathname]);
 
   // Búsqueda de texto: se aplica sola poco después de dejar de escribir.
   useEffect(() => {
