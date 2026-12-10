@@ -1,4 +1,4 @@
-import { test, expect, llenarDatosBasicosCliente } from "./fixtures.js";
+import { test, expect, llenarDatosObligatoriosCliente } from "./fixtures.js";
 
 // Tanda «A y B» de la lista maestra (pendientes sin SQL).
 
@@ -77,7 +77,7 @@ test.describe("Tanda A y B", () => {
     await go("/admin/clientes/nuevo");
     await page.fill("#c-name", "Cliente semáforo QA");
     await page.selectOption("#c-financiamiento", "contado");
-    await llenarDatosBasicosCliente(page);
+    await llenarDatosObligatoriosCliente(page);
     await press(page.getByRole("button", { name: "Guardar" }));
     await expect(page).toHaveURL(/\/admin\/clientes$/);
     await expect(page.locator(".admin-table tbody tr", { hasText: "Cliente semáforo QA" }).locator(".property-completeness")).toContainText("Expediente completo");
@@ -149,7 +149,7 @@ test.describe("Tanda A y B", () => {
     await go("/admin/clientes/nuevo");
     await page.fill("#c-name", "Cliente Excel QA");
     await page.selectOption("#c-financiamiento", "contado");
-    await llenarDatosBasicosCliente(page);
+    await llenarDatosObligatoriosCliente(page);
     await press(page.getByRole("button", { name: "Guardar" }));
     await expect(page).toHaveURL(/\/admin\/clientes$/);
     const [descarga] = await Promise.all([page.waitForEvent("download"), press(page.getByRole("button", { name: "Exportar Excel" }))]);
