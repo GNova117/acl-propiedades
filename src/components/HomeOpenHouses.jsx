@@ -5,6 +5,7 @@ import { db } from "../lib/dataStore";
 import { formatOpenHouse } from "../lib/openHouses";
 import { propertyPath } from "../lib/propertyUrl";
 import Reveal from "./Reveal";
+import ResponsiveImg from "./ResponsiveImg";
 import "./OpenHouses.css";
 
 // «Próximas casas abiertas» del inicio (371). Sin ninguna próxima no se pinta (ni su espacio).
@@ -36,7 +37,7 @@ export default function HomeOpenHouses() {
             return (
               <Reveal key={oh.id} delay={index * 80}>
                 <Link to={propertyPath(oh.property)} className="card open-house-card">
-                  {image && <img src={image} alt="" loading="lazy" decoding="async" />}
+                  {image && <ResponsiveImg src={image} sizes="(max-width: 640px) 100vw, 400px" alt="" loading="lazy" decoding="async" />}
                   <div className="open-house-card__body">
                     <strong>{formatOpenHouse(oh, locale)}</strong>
                     <span>{oh.property.title}</span>

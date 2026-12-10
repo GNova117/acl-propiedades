@@ -3,7 +3,7 @@
   flex-direction: column;
   gap: 0.5rem;
   padding: 1rem 1.25rem;
-  margin-top: 0.9rem;
+  margin: 0.9rem 0 1.25rem; /* 563: abajo deja el mismo aire que las demás tarjetas (antes quedaba pegada a «Calcula tu mensualidad») */
 }
 
 .travel-time__row {

@@ -1,0 +1,45 @@
+/* 562: las preguntas frecuentes se ven igual en la ficha y en las páginas de zona: tarjetas con borde y un «+» que se vuelve «–».
+   Toda la tarjeta de la pregunta se puede tocar (al menos 2 rem de alto, 561). */
+.faq-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.faq-item {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.faq-item summary {
+  display: flex;
+  align-items: center;
+  min-height: 2rem; /* 258 */
+  padding: 0.9rem 1.1rem;
+  cursor: pointer;
+  font-weight: 600;
+  list-style: none;
+}
+
+.faq-item summary::-webkit-details-marker {
+  display: none;
+}
+
+.faq-item summary::before {
+  content: "+";
+  flex: none;
+  display: inline-block;
+  width: 1.2em;
+  color: var(--color-primary);
+  font-weight: 700;
+}
+
+.faq-item[open] summary::before {
+  content: "–";
+}
+
+.faq-item p {
+  margin: -0.25rem 1.1rem 0.9rem calc(1.1rem + 1.2em);
+  color: var(--color-text-muted);
+}

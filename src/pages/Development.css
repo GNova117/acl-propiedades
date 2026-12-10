@@ -140,6 +140,9 @@
 }
 
 .dev-terms__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.5rem; /* 561: al menos 24 px de alto para el dedo */
   font-size: 0.85rem;
   color: var(--color-primary);
   text-decoration: underline;

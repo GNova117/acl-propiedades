@@ -9,6 +9,7 @@ import { installDialogFocus } from "./lib/dialogFocus";
 import { installErrorReporting } from "./lib/errorReporter";
 import { db } from "./lib/dataStore";
 import App from "./App.jsx";
+import { preloadRoute } from "./lib/publicRoutes";
 import { ThemeProvider } from "./context/ThemeContext";
 import { FavoritesProvider } from "./context/FavoritesContext";
 import { CompareProvider } from "./context/CompareContext";
@@ -69,8 +70,20 @@ function shouldShowSplash() {
 // 538: la pantalla de arranque que trae el HTML (scripts/bootSplash.js) se quita en cuanto la app se monta.
 const hadBootSplash = typeof document !== "undefined" && Boolean(document.getElementById("boot-splash"));
 
+// La pantalla de marca dura 1.5 s (los últimos 0.4 s se desvanece). 558: se cuentan desde que llegan las traducciones, que es
+// cuando antes se montaba la app, y no desde que se monta: esperar el código de la página no la alarga. Si la página tarda
+// más que eso, al montar solo se desvanece.
+const SPLASH_MS = 1500;
+const SPLASH_FADE_MS = 400;
+let splashFrom = null;
+const startSplashClock = () => {
+  splashFrom ??= performance.now();
+};
+i18nReady.then(startSplashClock, startSplashClock);
+
 function Root() {
   const [showLoader, setShowLoader] = useState(shouldShowSplash);
+  const [splashMs] = useState(() => Math.max(SPLASH_FADE_MS, SPLASH_MS - (performance.now() - (splashFrom ?? performance.now()))));
 
   useEffect(() => {
     document.getElementById("boot-splash")?.remove();
@@ -78,16 +91,16 @@ function Root() {
 
   useEffect(() => {
     if (!showLoader) return undefined;
-    const timer = setTimeout(() => setShowLoader(false), 1500);
+    const timer = setTimeout(() => setShowLoader(false), splashMs);
     return () => clearTimeout(timer);
-  }, [showLoader]);
+  }, [showLoader, splashMs]);
 
   return (
     <ThemeProvider>
       <FavoritesProvider>
         <CompareProvider>
           <BrowserRouter>
-            {showLoader && <LoadingScreen continued={hadBootSplash} />}
+            {showLoader && <LoadingScreen continued={hadBootSplash} duration={splashMs} fadeMs={SPLASH_FADE_MS} />}
             <App />
           </BrowserRouter>
         </CompareProvider>
@@ -102,7 +115,11 @@ installDialogFocus();
 if (!import.meta.env.DEV) installErrorReporting((payload) => db.reportClientError(payload));
 
 // El idioma activo ya debe estar cargado antes de pintar (el inglés se baja bajo demanda; ver src/i18n/index.js).
-i18nReady.finally(() => {
+// 558: y el código de la página pública que se abrió (ya lo venía bajando el HTML, ver scripts/routePreload.js): así la primera
+// pintada ya es la página y no «cargando». Mientras tanto se sigue viendo el logo de arranque. Tope de 8 s por si la red se
+// atora: entonces se pinta como antes y la página termina de bajar sola.
+const routeReady = Promise.race([preloadRoute(window.location.pathname), new Promise((resolve) => setTimeout(resolve, 8000))]);
+Promise.all([i18nReady.catch(() => {}), routeReady]).finally(() => {
   createRoot(document.getElementById("root")).render(
     <StrictMode>
       <Root />
