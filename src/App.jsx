@@ -1,5 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { lazyPage } from "./i18n/lazyPage";
+import { lazyRoute } from "./lib/lazyRoute";
+import { registerPublicRoutes } from "./lib/publicRoutes";
 import { useFormErrorLinks } from "./lib/formErrorLinks";
 import { useTranslation } from "react-i18next";
 import { Routes, Route, useLocation } from "react-router-dom";
@@ -26,15 +28,17 @@ import { SPECIAL_SECTION_TYPES } from "./lib/format";
 import CookieBanner from "./components/CookieBanner";
 import { initAnalytics, setAnalyticsConsent, trackPageview } from "./lib/analytics";
 import { getConsent, subscribeConsent } from "./lib/consent";
-
-// Cada página pública en su propio chunk: quien entra a /calculadora no
-// descarga el código de /blog, etc. Home se queda eager porque es la
-// entrada más común del sitio — lazy-loading ahí solo cambiaría una espera
-// de red por otra y de paso metería un parpadeo de "cargando" en la
-// primera impresión.
-import Home from "./pages/Home";
 import LoadingState from "./components/LoadingState";
 import { installConversionClicks } from "./lib/conversions";
+
+// Cada página pública en su propio chunk: quien entra a /calculadora no
+// descarga el código de /blog, etc. 558: el inicio también (antes iba en el
+// código inicial y lo bajaba cualquier página, con sus estilos). Ya no hay
+// espera de más: el HTML pide desde el principio el código de la página que
+// se abrió, sea cual sea (scripts/routePreload.js), y main.jsx lo espera antes
+// de pintar (preloadRoute). Va con `lazyRoute` y no con `lazyPage` porque sus
+// textos viajan en la carga inicial.
+const Home = lazyRoute(() => import("./pages/Home"));
 const Properties = lazyPage(() => import("./pages/Properties"));
 const PropertyDetail = lazyPage(() => import("./pages/PropertyDetail"));
 const AdvisorPage = lazyPage(() => import("./pages/AdvisorPage"));
@@ -211,6 +215,68 @@ function PublicLayout({ children }) {
   );
 }
 
+// 558: las páginas públicas (con su marco) van en una constante: <Routes> las usa tal cual y main.jsx, con preloadRoute()
+// (lib/publicRoutes.js), baja el código de la que se abrió ANTES de pintar por primera vez. Así React no pasa por «cargando»
+// (LoadingState) ni espera los 300 ms que se toma siempre para quitarlo: la página sale en cuanto su código llega, y mientras
+// tanto se ve el logo de arranque.
+// scripts/routePreload.js lee estas mismas líneas para saber qué archivos pedir desde el HTML: deben seguir con la forma
+// <Route path="/ruta" element={<PublicLayout><Pagina … />.
+const PUBLIC_ROUTES = (
+  <>
+    <Route path="/" element={<PublicLayout><Home /></PublicLayout>} />
+    <Route path="/propiedades" element={<PublicLayout><Properties excludeTypes={SPECIAL_SECTION_KEYS} /></PublicLayout>} />
+    <Route path="/propiedades/zona/:zoneSlug" element={<PublicLayout><ZoneLanding /></PublicLayout>} />
+    <Route path="/propiedades/zona/:zoneSlug/:colonySlug" element={<PublicLayout><ZoneLanding /></PublicLayout>} />
+    <Route path="/propiedades/:id" element={<PublicLayout><PropertyDetail /></PublicLayout>} />
+    <Route path="/asesor/:slug" element={<PublicLayout><AdvisorPage /></PublicLayout>} />
+    <Route path="/desarrollos" element={<PublicLayout><Developments /></PublicLayout>} />
+    <Route path="/desarrollos/:slug" element={<PublicLayout><Development /></PublicLayout>} />
+    <Route path="/testimonios" element={<PublicLayout><Testimonials /></PublicLayout>} />
+    <Route
+      path="/rentas"
+      element={
+        <PublicLayout>
+          <Properties rentOnly titleKey="properties.rentsTitle" subtitleKey="properties.rentsSubtitle" />
+        </PublicLayout>
+      }
+    />
+    <Route
+      path="/naves-industriales"
+      element={
+        <PublicLayout>
+          <Properties fixedType="nave_industrial" titleKey="properties.industrialTitle" subtitleKey="properties.industrialSubtitle" />
+        </PublicLayout>
+      }
+    />
+    <Route
+      path="/terrenos"
+      element={
+        <PublicLayout>
+          <Properties fixedType="terreno" titleKey="properties.landTitle" subtitleKey="properties.landSubtitle" />
+        </PublicLayout>
+      }
+    />
+    <Route path="/calculadora" element={<PublicLayout><Calculator /></PublicLayout>} />
+    <Route path="/vende-tu-casa" element={<PublicLayout><SellYourHome /></PublicLayout>} />
+    <Route path="/comparar-creditos" element={<PublicLayout><CreditCompare /></PublicLayout>} />
+    <Route path="/simulador-credito" element={<PublicLayout><CreditSimulator /></PublicLayout>} />
+    <Route path="/guia-del-comprador" element={<PublicLayout><BuyerGuide /></PublicLayout>} />
+    <Route path="/alertas/baja/:token" element={<PublicLayout><AlertUnsubscribe /></PublicLayout>} />
+    <Route path="/nosotros" element={<PublicLayout><About /></PublicLayout>} />
+    <Route path="/contacto" element={<PublicLayout><Contact /></PublicLayout>} />
+    <Route path="/favoritos" element={<PublicLayout><Favorites /></PublicLayout>} />
+    <Route path="/mi-espacio" element={<PublicLayout><MySpace /></PublicLayout>} />
+    <Route path="/comparar" element={<PublicLayout><Compare /></PublicLayout>} />
+    <Route path="/aviso-de-privacidad" element={<PublicLayout><Privacy /></PublicLayout>} />
+    <Route path="/carta-de-derechos" element={<PublicLayout><Rights /></PublicLayout>} />
+    <Route path="/terminos-y-condiciones" element={<PublicLayout><Terms /></PublicLayout>} />
+    <Route path="/blog" element={<PublicLayout><Blog /></PublicLayout>} />
+    <Route path="/blog/:slug" element={<PublicLayout><BlogPost /></PublicLayout>} />
+  </>
+);
+
+registerPublicRoutes(PUBLIC_ROUTES);
+
 export default function App() {
   const { pathname } = useLocation();
   useOfficeSettings(); // 456: teléfono, correo, dirección y horario de la oficina vienen del panel (se piden una vez por visita)
@@ -219,6 +285,21 @@ export default function App() {
 
   // Qué app instalable se ofrece según la zona (pública o panel): ver lib/manifest.js.
   useEffect(() => applyManifest(pathname), [pathname]);
+
+  // 558: el inicio ya no viene en la carga inicial. Si se entró por otra página pública, se baja con calma unos segundos después
+  // (cuando el navegador está desocupado), para que volver al inicio sea inmediato como antes. En el panel no hace falta.
+  useEffect(() => {
+    if (window.location.pathname.startsWith("/admin")) return undefined;
+    let idle = 0;
+    const timer = setTimeout(() => {
+      const load = () => Home.preload().catch(() => {});
+      idle = window.requestIdleCallback ? window.requestIdleCallback(load, { timeout: 5000 }) : setTimeout(load, 0);
+    }, 4000);
+    return () => {
+      clearTimeout(timer);
+      if (idle && window.cancelIdleCallback) window.cancelIdleCallback(idle);
+    };
+  }, []);
 
   // Nombres de tipos de propiedad editables desde /admin/zonas: se inyectan en
   // las traducciones para que se vean en todo el sitio (ver propertyTypeLabels.js).
@@ -231,55 +312,7 @@ export default function App() {
     <Suspense fallback={<LoadingState />}>
     {showsSeasonalParticles(pathname) && <SeasonalParticles />}
     <Routes>
-      <Route path="/" element={<PublicLayout><Home /></PublicLayout>} />
-      <Route path="/propiedades" element={<PublicLayout><Properties excludeTypes={SPECIAL_SECTION_KEYS} /></PublicLayout>} />
-      <Route path="/propiedades/zona/:zoneSlug" element={<PublicLayout><ZoneLanding /></PublicLayout>} />
-      <Route path="/propiedades/zona/:zoneSlug/:colonySlug" element={<PublicLayout><ZoneLanding /></PublicLayout>} />
-      <Route path="/propiedades/:id" element={<PublicLayout><PropertyDetail /></PublicLayout>} />
-      <Route path="/asesor/:slug" element={<PublicLayout><AdvisorPage /></PublicLayout>} />
-      <Route path="/desarrollos" element={<PublicLayout><Developments /></PublicLayout>} />
-      <Route path="/desarrollos/:slug" element={<PublicLayout><Development /></PublicLayout>} />
-      <Route path="/testimonios" element={<PublicLayout><Testimonials /></PublicLayout>} />
-      <Route
-        path="/rentas"
-        element={
-          <PublicLayout>
-            <Properties rentOnly titleKey="properties.rentsTitle" subtitleKey="properties.rentsSubtitle" />
-          </PublicLayout>
-        }
-      />
-      <Route
-        path="/naves-industriales"
-        element={
-          <PublicLayout>
-            <Properties fixedType="nave_industrial" titleKey="properties.industrialTitle" subtitleKey="properties.industrialSubtitle" />
-          </PublicLayout>
-        }
-      />
-      <Route
-        path="/terrenos"
-        element={
-          <PublicLayout>
-            <Properties fixedType="terreno" titleKey="properties.landTitle" subtitleKey="properties.landSubtitle" />
-          </PublicLayout>
-        }
-      />
-      <Route path="/calculadora" element={<PublicLayout><Calculator /></PublicLayout>} />
-      <Route path="/vende-tu-casa" element={<PublicLayout><SellYourHome /></PublicLayout>} />
-      <Route path="/comparar-creditos" element={<PublicLayout><CreditCompare /></PublicLayout>} />
-      <Route path="/simulador-credito" element={<PublicLayout><CreditSimulator /></PublicLayout>} />
-      <Route path="/guia-del-comprador" element={<PublicLayout><BuyerGuide /></PublicLayout>} />
-      <Route path="/alertas/baja/:token" element={<PublicLayout><AlertUnsubscribe /></PublicLayout>} />
-      <Route path="/nosotros" element={<PublicLayout><About /></PublicLayout>} />
-      <Route path="/contacto" element={<PublicLayout><Contact /></PublicLayout>} />
-      <Route path="/favoritos" element={<PublicLayout><Favorites /></PublicLayout>} />
-      <Route path="/mi-espacio" element={<PublicLayout><MySpace /></PublicLayout>} />
-      <Route path="/comparar" element={<PublicLayout><Compare /></PublicLayout>} />
-      <Route path="/aviso-de-privacidad" element={<PublicLayout><Privacy /></PublicLayout>} />
-      <Route path="/carta-de-derechos" element={<PublicLayout><Rights /></PublicLayout>} />
-      <Route path="/terminos-y-condiciones" element={<PublicLayout><Terms /></PublicLayout>} />
-      <Route path="/blog" element={<PublicLayout><Blog /></PublicLayout>} />
-      <Route path="/blog/:slug" element={<PublicLayout><BlogPost /></PublicLayout>} />
+      {PUBLIC_ROUTES}
       {/* Sin PublicLayout a propósito: ese layout manda cada ruta a Google
           Analytics y el token del enlace (que es lo que da acceso) no debe
           llegar ahí; tampoco necesita el menú ni las decoraciones del sitio. */}

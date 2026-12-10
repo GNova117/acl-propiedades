@@ -4,19 +4,20 @@ import Logo from "./Logo";
 import "./LoadingScreen.css";
 
 // `continued`: ya se veía la pantalla de arranque del HTML (538) con el mismo logo; el logo no vuelve a aparecer desde cero.
-export default function LoadingScreen({ continued = false }) {
+// `duration`: cuánto le queda en pantalla (ms), contando los `fadeMs` finales en que se desvanece (ver main.jsx).
+export default function LoadingScreen({ continued = false, duration = 1500, fadeMs = 400 }) {
   const { t } = useTranslation();
   const [visible, setVisible] = useState(true);
   const [fadeOut, setFadeOut] = useState(false);
 
   useEffect(() => {
-    const fadeTimer = setTimeout(() => setFadeOut(true), 1100);
-    const removeTimer = setTimeout(() => setVisible(false), 1500);
+    const fadeTimer = setTimeout(() => setFadeOut(true), Math.max(0, duration - fadeMs));
+    const removeTimer = setTimeout(() => setVisible(false), duration);
     return () => {
       clearTimeout(fadeTimer);
       clearTimeout(removeTimer);
     };
-  }, []);
+  }, [duration, fadeMs]);
 
   if (!visible) return null;
 

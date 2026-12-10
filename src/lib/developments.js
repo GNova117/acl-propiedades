@@ -8,6 +8,7 @@
 import { urlSlug } from "./slug.js";
 import { formatDeliveryDate } from "./format.js";
 import { paymentFields, paymentPlansProblem } from "./paymentPlans.js";
+import { numberFormat } from "./numberFormat.js";
 export const UNIT_STATUSES = ["disponible", "apartada", "vendida"];
 export const DEVELOPMENT_STAGES = ["preventa", "construccion", "entrega_inmediata"];
 export const DEVELOPMENT_KINDS = ["torre", "privada"];
@@ -653,7 +654,7 @@ export function developmentWhatsappText(development, url) {
 // arma los mismos textos con sus traducciones (Development.jsx).
 
 const SEO_MAX = 160;
-const pesos = (n) => new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN", maximumFractionDigits: 0 }).format(Number(n) || 0);
+const pesos = (n) => numberFormat("es-MX", { style: "currency", currency: "MXN", maximumFractionDigits: 0 }).format(Number(n) || 0);
 
 // Agrega frases mientras quepan en ~160 caracteres (lo que muestra Google); la primera siempre va.
 export function fitSeoText(parts, max = SEO_MAX) {

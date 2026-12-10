@@ -46,7 +46,10 @@
 
 .mortgage-calc__control input[type="range"] {
   width: 100%;
+  height: 2rem; /* 561: la barra se ve igual, pero el área que se puede tocar pasa de 16 a 32 px de alto */
+  margin: 0;
   accent-color: var(--color-primary);
+  cursor: pointer;
 }
 
 .mortgage-calc__result {

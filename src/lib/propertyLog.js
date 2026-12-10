@@ -5,6 +5,7 @@
 //
 // Una entrada es una `nota` (evento, sin dinero) o un `gasto` (con monto y,
 // idealmente, un comprobante adjunto). Solo los gastos suman.
+import { numberFormat } from "./numberFormat.js";
 
 export const LOG_CATEGORIES = ["predial", "agua", "luz", "gas", "mantenimiento", "remodelacion", "tramites", "otro"];
 
@@ -26,7 +27,7 @@ const ACCEPTED_EXTENSIONS = ["jpg", "jpeg", "png", "webp", "heic", "heif", "pdf"
 // Un recibo trae centavos ($1,250.50): a diferencia del resto del panel, aquí
 // no se redondea a pesos enteros.
 export function formatMoney(value) {
-  return new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN", minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Number(value) || 0);
+  return numberFormat("es-MX", { style: "currency", currency: "MXN", minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Number(value) || 0);
 }
 
 export function amount(value) {

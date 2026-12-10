@@ -4,6 +4,7 @@
 // revise un abogado antes de usarlos con clientes. Función pura (sin acceso a
 // datos ni al navegador): recibe cliente, propiedad, asesor y los valores
 // capturados, y devuelve el contenido que dibuja contractPdf.js.
+import { numberFormat } from "./numberFormat.js";
 
 export const CONTRACT_DOC_TYPES = ["recibo_apartado", "autorizacion_venta", "carta_oferta"];
 
@@ -72,7 +73,7 @@ export function validateContractValues(type, values) {
 }
 
 // ── Formato ──
-const mxn = (v) => new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN", maximumFractionDigits: 2 }).format(Number(v) || 0);
+const mxn = (v) => numberFormat("es-MX", { style: "currency", currency: "MXN", maximumFractionDigits: 2 }).format(Number(v) || 0);
 const longDate = (iso) => {
   const d = iso ? new Date(`${String(iso).slice(0, 10)}T00:00:00`) : new Date();
   return d.toLocaleDateString("es-MX", { day: "numeric", month: "long", year: "numeric" });

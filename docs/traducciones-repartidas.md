@@ -8,13 +8,13 @@
 
 - Los textos se siguen escribiendo en `src/i18n/locales/es.json` y `en.json`: son la **fuente**.
 - `npm run i18n:split` (se corre solo antes de `npm run dev` y `npm run build`, y en el servidor de pruebas e2e) genera `src/i18n/locales/generated/{es,en}.{core,pages,admin}.json`. Esos archivos **se suben al repositorio**; una prueba (`src/i18n/split.test.js`) falla si están desactualizados o si núcleo + páginas + panel no suman exactamente el archivo fuente, o si una llave queda en dos partes.
-- En el navegador: `src/i18n/index.js` carga el núcleo (español en la carga inicial; inglés cuando se pide). Las páginas públicas diferidas se declaran en `src/App.jsx` con `lazyPage(...)` (`src/i18n/lazyPage.js`) en vez de `lazy(...)`: el código de la página y `ensurePagesLocale()` se bajan a la vez, así que la página nunca se pinta con llaves crudas. Una página pública nueva **tiene que** usar `lazyPage`; las del panel siguen con `lazy` porque `AuthShell` ya espera sus textos. Al entrar a `/admin/*`, `AuthShell` espera `ensureAdminLocale()` (español + idioma activo del panel) antes de pintar nada: ninguna pantalla del panel muestra una llave cruda mientras se bajan. Si se cambia de idioma dentro del panel, el nuevo idioma trae también sus textos del panel.
+- En el navegador: `src/i18n/index.js` carga el núcleo (español en la carga inicial; inglés cuando se pide). Las páginas públicas diferidas se declaran en `src/App.jsx` con `lazyPage(...)` (`src/i18n/lazyPage.js`) en vez de `lazy(...)`: el código de la página y `ensurePagesLocale()` se bajan a la vez, así que la página nunca se pinta con llaves crudas. Una página pública nueva **tiene que** usar `lazyPage` (y, desde 558, ir dentro de `PUBLIC_ROUTES`; ver `docs/auditoria-557-565.md`); las del panel siguen con `lazy` porque `AuthShell` ya espera sus textos. El inicio se declara con `lazyRoute` (558): su código va aparte, pero sus textos siguen en el núcleo. Al entrar a `/admin/*`, `AuthShell` espera `ensureAdminLocale()` (español + idioma activo del panel) antes de pintar nada: ninguna pantalla del panel muestra una llave cruda mientras se bajan. Si se cambia de idioma dentro del panel, el nuevo idioma trae también sus textos del panel.
 
 ## Cómo se decide qué va en cada parte
 
 `scripts/localeSplitLib.js` parte de `src/main.jsx` y sigue las importaciones **sin entrar a `src/pages/admin`**:
 
-- **Núcleo:** lo que mencionan los archivos que se cargan sin abrir ninguna página diferida (sigue las importaciones dinámicas, salvo las de las páginas `lazyPage` de `src/App.jsx`).
+- **Núcleo:** lo que mencionan los archivos que se cargan sin abrir ninguna página diferida (sigue las importaciones dinámicas, salvo las de las páginas `lazyPage` de `src/App.jsx`; el inicio, con `lazyRoute`, sí cuenta).
 - **Páginas:** lo que mencionan los archivos que solo alcanzan esas páginas diferidas, y que el núcleo no tiene.
 - **Panel:** lo que no menciona ningún archivo público.
 
