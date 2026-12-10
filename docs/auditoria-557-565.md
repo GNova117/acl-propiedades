@@ -19,6 +19,7 @@ Solo hay que publicar el sitio (merge a `main`). **No hay migraciones, secretos 
 | 563 | **Ficha: «¿A cuánto queda…?» y «Calcula tu mensualidad» iban pegadas** (0 px entre ellas). Ahora hay 20 px. |
 | 564 | **Datos de una zona en celular.** Las tres cifras (disponibles, precio típico, $/m²) iban una debajo de otra y ocupaban media pantalla. Ahora van de dos en dos; si sobra una, ocupa el renglón completo. |
 | 565 | **Título de /calculadora** (en Google y en la pestaña). Medía 63 caracteres y Google lo cortaba. Ahora es «¿Cuánto vale tu casa en Torreón? \| ACL Propiedades», en inglés «How much is your home worth in Torreón? \| ACL Propiedades» (50 y 57 caracteres). |
+| Extra | **El menú a veces regresaba a /propiedades.** Al abrir Propiedades y tocar enseguida otro apartado (p. ej. «Vende tu casa»), el listado terminaba de montarse con la dirección vieja y, al escribir sus filtros en la dirección, pisaba la nueva: la persona volvía al listado. Pasaba también en `main` (la prueba «el menú lleva a cada apartado» fallaba ~1 de cada 10 veces; reproducido 12 de 60 veces). Ahora el listado solo reescribe la dirección si el navegador sigue en su página y si algo cambió: 0 de 60. |
 
 ## Notas
 
