@@ -7,7 +7,8 @@
   gap: 1rem;
 }
 
-.admin-header h1 {
+.admin-header h1,
+.admin-header h2.admin-header__section {
   font-size: 1.4rem;
   margin: 0;
 }
@@ -208,9 +209,22 @@
   padding: 1.25rem;
 }
 
+/* 566: también h2, para las tarjetas que van justo debajo del título de la pantalla (Desarrollos, Blog, Documentos legales):
+   un h3 ahí se saltaba un nivel de encabezado. */
+.admin-zone-card h2,
 .admin-zone-card h3 {
   margin-bottom: 1rem;
   font-size: 1.05rem;
+}
+
+/* 566: subtítulos dentro de un formulario o tarjeta del panel: con el nivel que les toca (sin saltarse uno) y del mismo tamaño
+   que tenían como h3/h4. */
+.admin-subheading {
+  font-size: 1.17rem;
+}
+.admin-subheading--sm {
+  font-size: 1rem;
+  margin: 0 0 0.5rem;
 }
 
 .admin-zone-card__row {
@@ -1308,6 +1322,17 @@ a.admin-stat-card:focus-visible {
   color: var(--color-text-muted);
 }
 
+/* 566: silueta de una cifra que aún carga (tarjetas por tipo de propiedad del panel). */
+.admin-stat-card--loading {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+.admin-stat-card__skeleton-value {
+  width: 3rem;
+  height: 2.1rem;
+}
+
 /* 444: precio por m² de una zona sin actualizar */
 .zone-price-stale {
   color: var(--color-warning);
@@ -1424,6 +1449,15 @@ a.admin-stat-card:focus-visible {
 }
 .site-settings__option input[type="radio"] {
   margin-top: 0.3rem;
+}
+.site-settings__pick {
+  display: block;
+  margin-top: 0.4rem;
+}
+/* 566: lugar de un formulario de ajustes que aún carga (oficina, textos): tan alto como el formulario más corto, para que lo
+   que sigue no salte a la vista al llegar los datos. */
+.site-settings--loading {
+  min-height: 60rem;
 }
 .site-settings__cities {
   list-style: none;
@@ -1577,7 +1611,7 @@ a.admin-stat-card:focus-visible {
 }
 
 /* 457: textos del sitio editables (español e inglés lado a lado). */
-.site-texts__group h3 {
+.site-texts__group h2 {
   margin: 1.25rem 0 0.25rem;
   font-size: 1rem;
 }

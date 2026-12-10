@@ -395,7 +395,7 @@ export default function AdminClientForm() {
           .filter((group) => group.key === "personal")
           .map((group) => (
             <div key={group.key}>
-              <h4 style={{ margin: "0 0 0.5rem" }}>{group.title}</h4>
+              <h2 className="admin-subheading admin-subheading--sm">{group.title}</h2>
               <div className="form-row">
                 {group.fields.map(renderExpedienteField)}
               </div>
@@ -404,14 +404,14 @@ export default function AdminClientForm() {
 
         {form.financiamiento === "infonavit" && (
           <>
-            <h3 style={{ margin: "0.5rem 0 0" }}>{t("clients.expedienteSection")}</h3>
+            <h2 className="admin-subheading" style={{ margin: "0.5rem 0 0" }}>{t("clients.expedienteSection")}</h2>
             <p className="form-hint mt-n2">{t("clients.expedienteSectionHint")}</p>
             <p className="form-hint mt-n2">{t("clients.requiredCreditHint")}</p>
             {clientExpedienteGroups(form.type)
               .filter((group) => group.key !== "personal")
               .map((group) => (
                 <div key={group.key}>
-                  <h4 style={{ margin: "0 0 0.5rem" }}>{group.title}</h4>
+                  <h3 className="admin-subheading admin-subheading--sm">{group.title}</h3>
                   <div className="form-row">
                     {group.fields.map(renderExpedienteField)}
                   </div>
@@ -440,7 +440,7 @@ export default function AdminClientForm() {
       </form>
 
       <div className="card admin-form mt-5">
-        <h3 className="mt-0">{t("clients.jointTitle")}</h3>
+        <h2 className="admin-subheading mt-0">{t("clients.jointTitle")}</h2>
         <p className="form-hint mt-n2">{t("clients.jointSubtitle")}</p>
 
         {link ? (

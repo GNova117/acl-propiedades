@@ -37,7 +37,7 @@ export default function AdminLegalDocs() {
 
       <div className="admin-zones-grid">
         <div className="card admin-zone-card">
-          <h3>{t("privacy.title")}</h3>
+          <h2>{t("privacy.title")}</h2>
           <p className="form-hint">{t("legalDocs.privacyHint")}</p>
           <button type="button" className="btn btn-primary btn-sm" onClick={() => handleDownload("privacy", "Aviso_Privacidad")} disabled={downloading === "privacy"}>
             {downloading === "privacy" ? <span className="spinner" /> : null}
@@ -45,7 +45,7 @@ export default function AdminLegalDocs() {
           </button>
         </div>
         <div className="card admin-zone-card">
-          <h3>{t("rights.title")}</h3>
+          <h2>{t("rights.title")}</h2>
           <p className="form-hint">{t("legalDocs.rightsHint")}</p>
           <button type="button" className="btn btn-primary btn-sm" onClick={() => handleDownload("rights", "Carta_Derechos")} disabled={downloading === "rights"}>
             {downloading === "rights" ? <span className="spinner" /> : null}

@@ -288,7 +288,7 @@ export default function AdminRoles() {
       </div>
 
       <div className="admin-header mt-10">
-        <h1>{t("accessControl.accessesTitle")}</h1>
+        <h2 className="admin-header__section">{t("accessControl.accessesTitle")}</h2>
       </div>
 
       <form className="card admin-form" onSubmit={handleAddAccess} style={{ maxWidth: 560, marginBottom: "1.5rem" }}>
@@ -361,7 +361,7 @@ export default function AdminRoles() {
               <tr key={row.id}>
                 <td>{row.email}</td>
                 <td>
-                  <select aria-label={`${t("accessControl.accessRole")}: ${row.email}`} value={row.role_id} onChange={(e) => handleChangeAccessRole(row, e.target.value)} disabled={changingAccessId === row.id}>
+                  <select className="field-control field-control--sm" aria-label={`${t("accessControl.accessRole")}: ${row.email}`} value={row.role_id} onChange={(e) => handleChangeAccessRole(row, e.target.value)} disabled={changingAccessId === row.id}>
                     {roles.map((role) => (
                       <option key={role.id} value={role.id}>
                         {role.name}
@@ -371,6 +371,7 @@ export default function AdminRoles() {
                 </td>
                 <td>
                   <select
+                    className="field-control field-control--sm"
                     aria-label={`${t("accessControl.accessAdvisor")}: ${row.email}`}
                     value={row.advisor_id || ""}
                     onChange={(e) => handleChangeAccessAdvisor(row, e.target.value)}

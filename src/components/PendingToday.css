@@ -13,6 +13,18 @@
   gap: 0.9rem;
 }
 
+/* 566: silueta de una tarjeta mientras se calculan los pendientes; en una sola columna (teléfono) basta con una. */
+.pending-today__skeleton {
+  height: 11.5rem;
+  border-radius: var(--radius-md);
+}
+
+@media (max-width: 600px) {
+  .pending-today__skeleton + .pending-today__skeleton {
+    display: none;
+  }
+}
+
 .pending-item {
   display: flex;
   flex-direction: column;

@@ -64,7 +64,7 @@ export default function AdminInfonavitSimulator() {
           </div>
 
           <div className="infonavit-params">
-            <h3>{t("infonavit.parametersTitle")}</h3>
+            <h2>{t("infonavit.parametersTitle")}</h2>
             <dl>
               <div>
                 <dt>{t("infonavit.umaMonthly")}</dt>
@@ -101,6 +101,7 @@ export default function AdminInfonavitSimulator() {
                     type="number"
                     min="0"
                     inputMode="decimal"
+                    className="field-control"
                     aria-label={t("creditSim.ssvCalc.dailySalary")}
                     value={empleo.salarioDiario}
                     onChange={changeEmpleo(index, "salarioDiario")}
@@ -110,6 +111,7 @@ export default function AdminInfonavitSimulator() {
                     min="0"
                     step="0.1"
                     inputMode="decimal"
+                    className="field-control"
                     aria-label={t("creditSim.ssvCalc.yearsWorked")}
                     value={empleo.aniosTrabajados}
                     onChange={changeEmpleo(index, "aniosTrabajados")}
