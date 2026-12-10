@@ -158,13 +158,22 @@ export default function AdminProspects() {
   }, [prospects, query, advisorFilter, overdueOnly, unattendedOnly, forgottenOnly, hotOnly, soonOnly, sequenceOnly, scores, sequences, activeAdvisorIds, properties]);
 
   // Si se llegó con filtros en la dirección (Equipo hoy), en el teléfono el tablero abre en la primera etapa que tenga algo de lo filtrado.
+  // Espera también a lo que el filtro usa: «Sin asesor» necesita la lista de asesores (sin ella todos
+  // pasan y abría en «Nuevo» aunque ahí no hubiera nadie sin asesor); «calientes», propiedades y
+  // selecciones; «secuencia», la bitácora de contactos.
   const filtersFromUrl = useRef(Boolean(params.get("asesor") || params.get("filtro")));
+  const settled = (q) => q.data != null || Boolean(q.error);
+  const filterInputsReady =
+    Boolean(prospectsQ.data) &&
+    (advisorFilter !== NO_ADVISOR || settled(advisorsQ)) &&
+    (!hotOnly || (settled(propertiesQ) && settled(selectionsQ))) &&
+    (!sequenceOnly || settled(contactLogQ));
   useEffect(() => {
-    if (filtersFromUrl.current && prospectsQ.data) {
+    if (filtersFromUrl.current && filterInputsReady) {
       filtersFromUrl.current = false;
       setActiveStage(firstStageWithProspects(filtered));
     }
-  }, [prospectsQ.data, filtered]);
+  }, [filterInputsReady, filtered]);
 
   const handleExport = (ext = "csv") => {
     exportToCsv(`prospectos.${ext}`, filtered, [
