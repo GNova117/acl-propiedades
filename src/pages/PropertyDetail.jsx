@@ -35,6 +35,7 @@ import { CALCULATOR_ANCHOR, canEstimateMonthly, estimateMonthlyPayment } from ".
 import { directionsUrl, streetViewUrl, wazeUrl } from "../lib/mapLinks";
 import { listingFrom } from "../lib/listNavigation";
 import { statusBadgeClass, formatMXN, formatArea, formatAreaFt2, propertyTypeLabel, propertyShareLines, publicPlace, propertyListPath, daysSince, showsPublishedAgo } from "../lib/format";
+import "../components/FaqList.css";
 import "./PropertyDetail.css";
 import LoadingState from "../components/LoadingState";
 import EmptyState from "../components/EmptyState";
@@ -663,9 +664,9 @@ export default function PropertyDetail() {
               return (
                 <section>
                   <h2>{t("detail.faq.title")}</h2>
-                  <div className="property-detail__faq">
+                  <div className="property-detail__faq faq-list">
                     {faq.map(([question, answer]) => (
-                      <details className="property-detail__faq-item" key={question}>
+                      <details className="faq-item" key={question}>
                         <summary>{question}</summary>
                         <p>{answer}</p>
                       </details>

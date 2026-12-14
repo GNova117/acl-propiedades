@@ -4,6 +4,7 @@
 // del formulario como string vacío cuando no se capturan.
 import { keySlug } from "./slug.js";
 import { operationLabel } from "./operationType.js";
+import { numberFormat } from "./numberFormat.js";
 // 276: clase de la etiqueta de estatus. Disponible = verde, apartada = ámbar, vendida o rentada = rojo; cualquier estatus que no se
 // conozca (uno nuevo) sale neutro, no con el rojo de «vendida».
 export function statusBadgeClass(status) {
@@ -56,18 +57,16 @@ export function isPdfDoc(doc) {
   return src.startsWith("data:application/pdf") || src.toLowerCase().endsWith(".pdf");
 }
 
+const MXN_OPTIONS = { style: "currency", currency: "MXN", maximumFractionDigits: 0 };
+
 export function formatMXN(value) {
   const number = Number(value) || 0;
-  return new Intl.NumberFormat("es-MX", {
-    style: "currency",
-    currency: "MXN",
-    maximumFractionDigits: 0,
-  }).format(number);
+  return numberFormat("es-MX", MXN_OPTIONS).format(number);
 }
 
 export function formatArea(value) {
   const number = Number(value) || 0;
-  return `${new Intl.NumberFormat("es-MX").format(number)} m²`;
+  return `${numberFormat("es-MX").format(number)} m²`;
 }
 
 // 376: pies cuadrados (los compradores e inversionistas de naves industriales suelen pensar en ft²). 1 m² = 10.7639 ft².
@@ -75,7 +74,7 @@ export const M2_TO_FT2 = 10.7639;
 export function formatAreaFt2(m2) {
   const number = Number(m2);
   if (!Number.isFinite(number) || number <= 0) return "";
-  return `${new Intl.NumberFormat("es-MX").format(Math.round(number * M2_TO_FT2))} ft²`;
+  return `${numberFormat("es-MX").format(Math.round(number * M2_TO_FT2))} ft²`;
 }
 
 // Tipos de propiedad: casa/departamento/nave_industrial/terreno vienen

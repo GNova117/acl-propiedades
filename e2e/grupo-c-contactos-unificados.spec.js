@@ -1,4 +1,4 @@
-import { test, expect, llenarDatosObligatoriosCliente } from "./fixtures.js";
+import { test, expect, llenarDatosBasicosCliente } from "./fixtures.js";
 
 // Grupo C, tanda 24 (sin SQL): un solo contacto con etapas — los prospectos sin convertir también se ven en Clientes y en el panel,
 // y al capturar un cliente que ya era prospecto se avisa y se liga (474).
@@ -52,9 +52,8 @@ test.describe("Grupo C · un solo contacto (474)", () => {
     await poner(page, "acl_local_prospectos", [prospecto("p9", { name: "Rosa Prospecto", phone: "871 555 0199", stage: "negociacion" })]);
 
     await go("/admin/clientes/nuevo");
-    await page.fill("#c-name", "Rosa Prospecto");
-    await llenarDatosObligatoriosCliente(page);
-    await page.fill("#c-phone", "+52 871 555 0199"); // otro formato del mismo teléfono
+    await llenarDatosBasicosCliente(page, { nombre: "Rosa Prospecto", telefono: "+52 871 555 0199" }); // otro formato del mismo teléfono
+    await press(page.getByRole("button", { name: /Datos básicos/ })); // el aviso de duplicado está en el primer paso
     await expect(page.locator(".duplicate-warning")).toContainText("Rosa Prospecto");
     await press(page.locator("form.admin-form button[type=submit]"));
     await page.waitForURL("**/admin/clientes");

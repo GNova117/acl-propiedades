@@ -1,4 +1,4 @@
-import { test, expect, llenarDatosObligatoriosCliente } from "./fixtures.js";
+import { test, expect, llenarDatosBasicosCliente } from "./fixtures.js";
 
 // Grupo C, tanda 2 (migración 0134): destacar a mano, papelera, archivo, propietario ligado y preguntas propias.
 
@@ -119,10 +119,7 @@ test.describe("Grupo C · gestión de propiedades", () => {
     await seedAdminSession();
     // Un cliente vendedor con teléfono (en el modo demo los clientes viven en localStorage).
     await go("/admin/clientes/nuevo");
-    await page.fill("#c-name", "Dueño QA Gestión");
-    await page.selectOption("#c-type", "vendedor");
-    await llenarDatosObligatoriosCliente(page, "vendedor"); // datos obligatorios del vendedor
-    await page.fill("#c-phone", "871 555 0101"); // el teléfono no es obligatorio para el vendedor, pero este caso lo necesita
+    await llenarDatosBasicosCliente(page, { nombre: "Dueño QA Gestión", tipo: "vendedor" }); // teléfono 871 555 0101 y demás datos obligatorios
     await press(page.locator("form button[type=submit]").last());
     await page.waitForURL((u) => u.pathname === "/admin/clientes");
 

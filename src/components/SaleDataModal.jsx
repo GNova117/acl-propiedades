@@ -6,6 +6,7 @@ import { SALE_SOURCES, saleExtraFields } from "../lib/saleSource";
 import { errorId, fieldErrorProps } from "../lib/formErrors";
 import "./PropertyProspectsModal.css";
 import "./SaleDataModal.css";
+import { numberFormat } from "../lib/numberFormat";
 
 const today = () => new Date().toISOString().slice(0, 10);
 
@@ -88,7 +89,7 @@ export default function SaleDataModal({ property, advisors, onDone }) {
           </div>
           <div className="form-field">
             <label htmlFor="sale-final-price">{t("saleData.finalPrice")}</label>
-            <input id="sale-final-price" name="final_price" type="text" inputMode="numeric" value={form.final_price} onChange={handleChange} placeholder={t("saleData.finalPricePlaceholder", { price: new Intl.NumberFormat("es-MX").format(Number(property.price) || 0) })} {...fieldErrorProps("sale-final-price", errors.final_price)} />
+            <input id="sale-final-price" name="final_price" type="text" inputMode="numeric" value={form.final_price} onChange={handleChange} placeholder={t("saleData.finalPricePlaceholder", { price: numberFormat("es-MX").format(Number(property.price) || 0) })} {...fieldErrorProps("sale-final-price", errors.final_price)} />
             {errors.final_price && (
               <span id={errorId("sale-final-price")} className="form-error">
                 {t(`saleData.errors.${errors.final_price}`)}

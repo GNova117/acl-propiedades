@@ -136,5 +136,28 @@ export const laborFields = (data) => ({
 });
 
 // ── Expediente del cliente ───────────────────────────────────────────────────────────────────────────────────────
-// NSS, contraseña del portal, número de crédito y las 2 referencias se guardan igual al crear y al editar.
-export const clientExpedientePayload = (data) => Object.fromEntries(CLIENT_EXPEDIENTE_KEYS.map((key) => [key, data[key] || null]));
+// NSS, número de crédito, domicilio, empresa y las 2 referencias se guardan igual al crear y al editar.
+// La contraseña del portal es aparte (0160): la pantalla ya no la recibe, así que solo viaja si quien guarda la escribió.
+// Sin la llave → no se toca; null → tampoco (la base conserva la que había); "" → se borra; otro texto → la nueva.
+export const clientExpedientePayload = (data) =>
+  Object.fromEntries(
+    CLIENT_EXPEDIENTE_KEYS.filter((key) => key !== "contrasena_portal" || key in data).map((key) => [
+      key,
+      key === "contrasena_portal" ? (data[key] ?? null) : data[key] || null,
+    ]),
+  );
+
+// La misma regla que el trigger de la base (_encrypt_portal_password_trigger), para el modo demo: con qué contraseña queda
+// un registro que ya tenía `previous` cuando llega `incoming`.
+export const mergePortalPassword = (previous, incoming) => {
+  if (incoming === undefined || incoming === null) return previous ?? null;
+  return incoming === "" ? null : incoming;
+};
+
+// Lo que la pantalla recibe de un cliente: todo menos la contraseña, más si tiene una guardada (igual que la vista
+// clients_decrypted). Para verla está db.getClientPortalPassword(id), que revisa el permiso «contrasenas_portal».
+export const withoutPortalPassword = (row) => {
+  if (!row) return row;
+  const { contrasena_portal, ...rest } = row;
+  return { ...rest, tiene_contrasena_portal: Boolean(contrasena_portal) || Boolean(row.tiene_contrasena_portal) };
+};

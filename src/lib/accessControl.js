@@ -32,6 +32,9 @@ export const SECTION_KEYS = [
   "membrete",
   "sitio",
   "arco",
+  // No es una pantalla: permiso para ver (descifrar) la contraseña del portal de crédito de los clientes. Necesita también
+  // «clientes». En la base: can_view_portal_passwords() (migración 0160).
+  "contrasenas_portal",
 ];
 
 // El rol con este slug es el único con permiso para crear/editar/borrar roles

@@ -12,6 +12,7 @@ import {
 import { downloadPerfilamientoPdf } from "../lib/perfilamientoPdf";
 import "../pages/admin/AdminClientProfiling.css";
 import LoadingState from "./LoadingState";
+import SecretInput from "./SecretInput";
 import { confirmDialog, notify } from "../lib/toast";
 
 function FieldInput({ field, value, error, revealed, onToggleReveal, onChange }) {
@@ -23,16 +24,9 @@ function FieldInput({ field, value, error, revealed, onToggleReveal, onChange })
     "aria-invalid": error ? "true" : undefined,
   };
 
-  if (field.sensitive) {
-    return (
-      <div className="profiling-sensitive-input">
-        <input {...common} type={revealed ? "text" : "password"} autoComplete="off" />
-        <button type="button" className="btn btn-outline btn-sm" onClick={onToggleReveal}>
-          {revealed ? "🙈" : "👁"}
-        </button>
-      </div>
-    );
-  }
+  // Contraseña del portal del cliente: SecretInput (no type="password", para que el navegador no ofrezca las contraseñas
+  // guardadas de ACL aquí adentro).
+  if (field.sensitive) return <SecretInput {...common} revealed={revealed} onToggle={onToggleReveal} />;
   if (field.type === "textarea") return <textarea {...common} rows={3} />;
   if (field.type === "select") {
     return (
@@ -128,6 +122,7 @@ export default function PerfilamientoManager({
   newLabelKey,
   backend,
   initialValues,
+  loadInitialValues,
 }) {
   const { t } = useTranslation();
 
@@ -140,6 +135,9 @@ export default function PerfilamientoManager({
   const [saving, setSaving] = useState(false);
   const [busyPdfId, setBusyPdfId] = useState(null);
   const [revealedKeys, setRevealedKeys] = useState(new Set());
+  // Campos sensibles que se escribieron en este formulario: si se dejaron vacíos se mandan como "" (bórralo), porque null
+  // le dice a la base que conserve la contraseña que ya tenía (quien no tiene permiso de verla la recibe vacía).
+  const [touchedSensitive, setTouchedSensitive] = useState(new Set());
 
   const load = () => {
     setLoading(true);
@@ -165,14 +163,19 @@ export default function PerfilamientoManager({
     let value = rawValue;
     if (field?.uppercase) value = value.toUpperCase();
     if (field?.format === "telefono" || field?.format === "nss") value = value.replace(/\D/g, "").slice(0, field.format === "nss" ? 11 : 10);
+    if (field?.sensitive) setTouchedSensitive((prev) => new Set(prev).add(key));
     setForm((prev) => ({ ...prev, [key]: value }));
   };
 
-  const startNew = () => {
+  // `loadInitialValues` (opcional): lo que hay que pedir aparte para precargar uno nuevo (p. ej. la contraseña del portal del
+  // cliente, que no viene con el cliente). Si falla, se empieza sin eso.
+  const startNew = async () => {
+    const extra = loadInitialValues ? await loadInitialValues().catch(() => ({})) : {};
     setCurrent(null);
-    setForm({ ...emptyForm(sections), ...initialValues });
+    setForm({ ...emptyForm(sections), ...initialValues, ...extra });
     setErrors({});
     setRevealedKeys(new Set());
+    setTouchedSensitive(new Set());
     setMode("form");
   };
 
@@ -187,6 +190,7 @@ export default function PerfilamientoManager({
   const startEdit = () => {
     setForm({ ...emptyForm(sections), ...toFormValues(current) });
     setErrors({});
+    setTouchedSensitive(new Set());
     setMode("form");
   };
 
@@ -200,6 +204,7 @@ export default function PerfilamientoManager({
     setSaving(true);
     try {
       const payload = toPayload(sections, form);
+      for (const key of touchedSensitive) if (payload[key] === null) payload[key] = "";
       const saved = current ? await backend.update(current.id, payload) : await backend.add(clienteId, payload);
       const full = (await backend.getById(saved.id)) || saved;
       setCurrent(full);
@@ -300,6 +305,7 @@ export default function PerfilamientoManager({
       {mode === "form" && (
         <form
           className="card admin-form profiling-form"
+          autoComplete="off"
           onSubmit={(e) => {
             e.preventDefault();
             save({ withPdf: false });

@@ -18,8 +18,10 @@
 
 .calculator-card__form input[type="range"] {
   width: 100%;
+  height: 2rem; /* 561 */
   margin-bottom: 0.5rem;
   accent-color: var(--color-primary);
+  cursor: pointer;
 }
 
 .calculator-card__result {

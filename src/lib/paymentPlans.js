@@ -2,6 +2,7 @@
 // mensualidades durante la obra y cuánto a la entrega (con crédito o recursos propios), y si tiene descuento. Se guarda
 // en `developments.payment_plans` (jsonb, migración 0159) y es información pública, igual que los precios.
 // El apartado (`reservation_amount`) es lo que se paga para separar la unidad; se abona al enganche.
+import { numberFormat } from "./numberFormat.js";
 
 export const MAX_PAYMENT_PLANS = 5;
 export const MAX_PLAN_MONTHS = 120;
@@ -128,7 +129,7 @@ export function reservationDueDate(development, today = new Date()) {
 // Un porcentaje con el formato del idioma del sitio (español de México o inglés de EE. UU.): «12.5%».
 export function formatPct(value, language = "es") {
   const locale = String(language).startsWith("en") ? "en-US" : "es-MX";
-  return new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 2 }).format((Number(value) || 0) / 100);
+  return numberFormat(locale, { style: "percent", maximumFractionDigits: 2 }).format((Number(value) || 0) / 100);
 }
 
 let nextPlanKey = 0;

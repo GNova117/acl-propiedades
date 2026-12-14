@@ -55,6 +55,42 @@ export default function ChatWidget() {
     window.addEventListener("acl:open-chat", onOpen);
     return () => window.removeEventListener("acl:open-chat", onOpen);
   }, []);
+  // 557: en el celular la burbuja caía encima del botón «Mapa» o de la búsqueda del listado al abrir la página. Mientras algo
+  // marcado con `data-chat-avoid` pasa por debajo de ella, se esconde; al seguir bajando reaparece. Con el chat abierto, nunca.
+  const toggleRef = useRef(null);
+  const [tucked, setTucked] = useState(false);
+  useEffect(() => {
+    if (open) {
+      setTucked(false);
+      return undefined;
+    }
+    let frame = 0;
+    const check = () => {
+      frame = 0;
+      const bubble = toggleRef.current?.getBoundingClientRect();
+      if (!bubble || bubble.width === 0) return;
+      const covered = [...document.querySelectorAll("[data-chat-avoid]")].some((el) => {
+        const r = el.getBoundingClientRect();
+        return r.width > 0 && r.bottom > bubble.top && r.top < bubble.bottom && r.right > bubble.left && r.left < bubble.right;
+      });
+      setTucked(covered);
+    };
+    const schedule = () => {
+      if (!frame) frame = window.requestAnimationFrame(check);
+    };
+    schedule();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    // El listado llega después que la página: cuando cambia el alto del contenido también se revisa.
+    const resize = typeof ResizeObserver === "function" ? new ResizeObserver(schedule) : null;
+    resize?.observe(document.body);
+    return () => {
+      if (frame) window.cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+      resize?.disconnect();
+    };
+  }, [open, pathname]);
   const [messages, setMessages] = useState(loadSavedMessages);
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
@@ -120,8 +156,9 @@ export default function ChatWidget() {
   return (
     <>
       <button
+        ref={toggleRef}
         type="button"
-        className="chat-widget__toggle"
+        className={`chat-widget__toggle${tucked ? " chat-widget__toggle--tucked" : ""}`}
         onClick={() => setOpen((v) => !v)}
         aria-label={open ? t("chatWidget.close") : t("chatWidget.open")}
         aria-expanded={open}

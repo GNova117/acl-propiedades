@@ -93,15 +93,6 @@
   border-bottom-color: var(--color-primary);
 }
 
-.profiling-sensitive-input {
-  display: flex;
-  gap: 0.5rem;
-}
-
-.profiling-sensitive-input input {
-  flex: 1;
-}
-
 .profiling-sensitive-value {
   display: inline-flex;
   align-items: center;

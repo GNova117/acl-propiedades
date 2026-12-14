@@ -3,6 +3,8 @@
 // (srcset/sizes): una miniatura o una tarjeta ya no descarga la foto completa.
 // No hace falta una columna nueva en la base: las fotos subidas CON copias llevan «_rs» antes de la extensión
 // (casa_rs.jpg → casa_rs.w480.webp, casa_rs.w960.webp). Las fotos anteriores (sin la marca) se siguen sirviendo tal cual.
+import { stockSrcSet } from "./imageSizes.js";
+
 export const VARIANT_WIDTHS = [480, 960];
 export const VARIANT_MARK = "_rs";
 
@@ -25,8 +27,12 @@ export function markVariantName(fileName) {
 
 // Atributos de <img> para una foto: con copias, `srcSet`+`sizes` (y una copia mediana como `src`); sin copias, solo `src`.
 // `sizes`: el ancho que ocupa en pantalla, p. ej. "(max-width: 640px) 100vw, 400px".
+// 559: una foto de muestra (Unsplash) no tiene copias pero acepta el ancho en la dirección: también lleva `srcSet`.
 export function responsiveProps(url, sizes) {
-  if (!hasVariants(url)) return { src: url };
+  if (!hasVariants(url)) {
+    const stock = stockSrcSet(url);
+    return stock ? { src: url, srcSet: stock, sizes: sizes || "100vw" } : { src: url };
+  }
   const [small, medium] = VARIANT_WIDTHS;
   return {
     src: variantUrl(url, medium),

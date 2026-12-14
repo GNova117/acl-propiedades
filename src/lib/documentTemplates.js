@@ -4,10 +4,11 @@
 // los datos reales y arma el mismo `content` que ya dibuja contractPdf.js
 // (buildContractPdf/downloadContractPdf), así se reutiliza el generador de PDF
 // ya existente sobre la hoja membretada en vez de duplicar esa lógica.
+import { numberFormat } from "./numberFormat.js";
 
 const PLACE = "Torreón, Coahuila";
 
-const mxn = (v) => new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN", maximumFractionDigits: 2 }).format(Number(v) || 0);
+const mxn = (v) => numberFormat("es-MX", { style: "currency", currency: "MXN", maximumFractionDigits: 2 }).format(Number(v) || 0);
 const longDate = () => new Date().toLocaleDateString("es-MX", { day: "numeric", month: "long", year: "numeric" });
 
 // Lista para mostrar como ayuda en el editor de plantillas: qué marcadores

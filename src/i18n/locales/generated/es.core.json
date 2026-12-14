@@ -246,7 +246,7 @@
   "range": "Rango estimado",
   "disclaimer": "Este resultado es una estimación referencial y no constituye un avalúo formal. El valor real puede variar según condiciones específicas de la propiedad.",
   "pricePerM2": "Precio de referencia por m² en esta zona",
-  "seoTitle": "Calculadora: ¿cuánto vale tu casa en Torreón?",
+  "seoTitle": "¿Cuánto vale tu casa en Torreón?",
   "seoDescription": "Calcula gratis un valor estimado de tu casa, terreno o local en Torreón, Gómez Palacio o Lerdo según el terreno, la construcción y la zona."
  },
  "about": {
@@ -881,6 +881,10 @@
    "curp_invalid": "La CURP no tiene el formato correcto (18 caracteres).",
    "date_invalid": "Revisa la fecha de nacimiento.",
    "civil_invalid": "Elige una opción de estado civil.",
+   "cp_invalid": "El código postal debe tener 5 dígitos.",
+   "nss_invalid": "El NSS debe tener 11 dígitos.",
+   "registro_patronal_invalid": "El registro patronal tiene 11 caracteres (p. ej. A4081503104). No es el RFC de la empresa.",
+   "tel_empresa_invalid": "Escribe el teléfono de la empresa con 10 dígitos (con lada).",
    "consent_required": "Para enviar tus datos debes aceptar el aviso de privacidad.",
    "rate_limited": "Se enviaron demasiados formularios desde tu conexión. Inténtalo de nuevo más tarde.",
    "generic": "No pudimos enviar tus datos. Inténtalo de nuevo."

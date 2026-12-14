@@ -49,6 +49,7 @@ src/lib/helpTopics.js
 src/lib/homeData.js
 src/lib/imageCompression.js
 src/lib/imageQuality.js
+src/lib/imageSizes.js
 src/lib/imageVariants.js
 src/lib/infonavitSimulator.js
 src/lib/lead.js
@@ -70,6 +71,7 @@ src/lib/navIcons.js
 src/lib/navShortcuts.js
 src/lib/newMatches.js
 src/lib/nextVisit.js
+src/lib/numberFormat.js
 src/lib/office.js
 src/lib/offlineAccess.js
 src/lib/offlineQueue.js
@@ -93,6 +95,7 @@ src/lib/prospectBulk.js
 src/lib/prospectImport.js
 src/lib/prospectMatch.js
 src/lib/prospectTimeline.js
+src/lib/publicRoutes.js
 src/lib/queries.js
 src/lib/quickProspect.js
 src/lib/quickSchedule.js

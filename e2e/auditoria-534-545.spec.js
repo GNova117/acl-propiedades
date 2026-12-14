@@ -15,6 +15,8 @@ test.describe("Auditoría 534–545", () => {
     await go(FICHA);
     const mapa = page.locator(".property-map").first();
     await mapa.scrollIntoViewIfNeeded();
+    // elementFromPoint ve la pantalla con el logo (1.5 s la primera vez) si aún está encima.
+    await expect(page.locator(".loading-screen")).toHaveCount(0);
     const capas = mapa.locator(".leaflet-control-layers-toggle");
     await expect(capas).toHaveAttribute("title", "Tipo de mapa: calles o satélite");
     await expect(mapa.locator(".leaflet-control-zoom-in")).toHaveAttribute("title", "Acercar");

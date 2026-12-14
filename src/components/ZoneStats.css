@@ -30,6 +30,32 @@
   color: var(--color-text-muted);
 }
 
+/* 564: en el celular las cifras van de dos en dos (antes una debajo de otra: dos cifras ocupaban ~180 px antes del listado).
+   Si quedan en número impar, la última ocupa el renglón completo. */
+@media (max-width: 640px) {
+  .zone-stats ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.6rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .zone-stats li {
+    padding: 0.75rem 0.5rem;
+  }
+
+  .zone-stats li:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
+  .zone-stats strong {
+    font-size: 1.15rem;
+  }
+
+  .zone-stats span {
+    font-size: 0.78rem;
+  }
+}
+
 /* 554: la franja vacía mientras llegan los datos (misma altura que la real). */
 .zone-stats--loading li {
   animation: zone-stats-pulse 1.4s ease-in-out infinite;

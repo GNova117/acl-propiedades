@@ -1,60 +1,26 @@
 import { describe, expect, it } from "vitest";
-import { CLIENT_ESTADOS_CIVILES, clientExpedienteGroups, clientSheetData, clientSheetSections, missingRequiredClient, requiredClientKeys } from "./clientExpedienteFields";
-
-const keys = (groups) => groups.map((g) => g.key);
-
-describe("clientExpedienteGroups", () => {
-  it("cualquier tipo ve datos personales, referencias y datos del crédito Infonavit", () => {
-    for (const type of ["comprador", "vendedor", "ambos"]) {
-      expect(keys(clientExpedienteGroups(type))).toEqual(expect.arrayContaining(["personal", "referencias", "credito"]));
-    }
-  });
-
-  it("un comprador ve además la empresa y la identificación del derechohabiente", () => {
-    expect(keys(clientExpedienteGroups("comprador"))).toEqual(["personal", "empresa", "referencias", "derechohabiente", "credito"]);
-    expect(keys(clientExpedienteGroups("ambos"))).toEqual(["personal", "empresa", "referencias", "derechohabiente", "credito"]);
-  });
-
-  it("un vendedor no ve la empresa ni la identificación del derechohabiente", () => {
-    expect(keys(clientExpedienteGroups("vendedor"))).toEqual(["personal", "referencias", "credito"]);
-  });
-
-  it("solo la identificación del derechohabiente y el crédito se piden únicamente con INFONAVIT", () => {
-    const soloInfonavit = clientExpedienteGroups("comprador").filter((g) => g.onlyInfonavit);
-    expect(keys(soloInfonavit)).toEqual(["derechohabiente", "credito"]);
-  });
-
-  it("el crédito trae número de crédito, NSS y contraseña de Mi Cuenta Infonavit para cualquier tipo", () => {
-    for (const type of ["comprador", "vendedor"]) {
-      const credito = clientExpedienteGroups(type).find((g) => g.key === "credito");
-      expect(credito.fields.map((f) => f.key)).toEqual(["numero_credito", "nss", "contrasena_portal"]);
-      expect(credito.fields[2].label).toBe("Contraseña de Mi Cuenta Infonavit");
-    }
-  });
-
-  it("el estado civil solo ofrece casado o soltero", () => {
-    expect(CLIENT_ESTADOS_CIVILES).toEqual(["Soltero", "Casado"]);
-    const personal = clientExpedienteGroups("comprador").find((g) => g.key === "personal");
-    expect(personal.fields.find((f) => f.key === "estado_civil").options).toEqual(["Soltero", "Casado"]);
-  });
-});
+import { clientSheetData, clientSheetSections, hasClientValue, missingRequiredClient, requiredClientKeys, requiredExpedienteKeys, CLIENT_BASIC_REQUIRED_KEYS, CLIENT_EXPEDIENTE_KEYS } from "./clientExpedienteFields";
 
 describe("clientSheetSections", () => {
-  it("un vendedor tiene la hoja de datos y las referencias (sin empresa ni derechohabiente)", () => {
-    expect(keys(clientSheetSections({ type: "vendedor" }))).toEqual(["cliente", "referencias"]);
+  it("un vendedor solo tiene la sección de datos del cliente (sin empresa ni referencias)", () => {
+    const sections = clientSheetSections({ type: "vendedor" });
+    expect(sections).toHaveLength(1);
+    expect(sections[0].key).toBe("cliente");
   });
 
-  it("un comprador incluye derechohabiente, empresa y referencias como secciones opcionales", () => {
+  it("un comprador incluye identificación del derechohabiente, empresa y referencias como secciones opcionales", () => {
     const sections = clientSheetSections({ type: "comprador" });
-    expect(keys(sections)).toEqual(["cliente", "derechohabiente", "empresa", "referencias"]);
-    for (const key of ["derechohabiente", "empresa", "referencias"]) expect(sections.find((s) => s.key === key).optional).toBe(true);
+    expect(sections.map((s) => s.key)).toEqual(["cliente", "derechohabiente", "empresa", "referencias"]);
+    expect(sections.find((s) => s.key === "empresa").optional).toBe(true);
+    expect(sections.find((s) => s.key === "derechohabiente").optional).toBe(true);
   });
 
-  it("la hoja de datos incluye los campos del crédito Infonavit con cualquier tipo", () => {
-    for (const type of ["comprador", "vendedor", "ambos"]) {
-      const fields = clientSheetSections({ type })[0].fields.map((f) => f.key);
-      expect(fields).toEqual(expect.arrayContaining(["numero_credito", "nss", "contrasena_portal"]));
-    }
+  it("la sección de datos del cliente incluye los campos de crédito solo si no es vendedor", () => {
+    const compradorFields = clientSheetSections({ type: "comprador" })[0].fields.map((f) => f.key);
+    expect(compradorFields).toContain("nss");
+    const vendedorFields = clientSheetSections({ type: "vendedor" })[0].fields.map((f) => f.key);
+    expect(vendedorFields).not.toContain("nss");
+    expect(vendedorFields).toContain("numero_credito");
   });
 });
 
@@ -65,68 +31,93 @@ describe("clientSheetData", () => {
   });
 
   it("conserva el resto de los datos del cliente intactos", () => {
-    expect(clientSheetData({ type: "vendedor", name: "Ana" }).name).toBe("Ana");
+    const data = clientSheetData({ type: "vendedor", name: "Ana" });
+    expect(data.name).toBe("Ana");
   });
 });
 
-const REFERENCIAS = ["referencia1_nombre", "referencia1_telefono", "referencia2_nombre", "referencia2_telefono"];
+const REFERENCIAS = ["referencia1_nombre", "referencia1_telefono", "referencia1_direccion", "referencia2_nombre", "referencia2_telefono", "referencia2_direccion"];
 
-describe("requiredClientKeys", () => {
-  it("comprador: nombre, teléfono, fecha de nacimiento, estado civil, domicilio, RFC, CURP, teléfono de su empresa y 2 referencias", () => {
-    expect(requiredClientKeys({ type: "comprador" })).toEqual(["name", "phone", "fecha_nacimiento", "estado_civil", "domicilio", "rfc", "curp", "tel_empresa", ...REFERENCIAS]);
+describe("requiredExpedienteKeys", () => {
+  it("de contado (o sin elegir) no se exige nada del expediente de crédito", () => {
+    expect(requiredExpedienteKeys({ type: "comprador", financiamiento: "" })).toEqual([]);
+    expect(requiredExpedienteKeys({ type: "ambos", financiamiento: "contado" })).toEqual([]);
   });
 
-  it("«ambos» pide lo mismo que el comprador", () => {
-    expect(requiredClientKeys({ type: "ambos" })).toEqual(requiredClientKeys({ type: "comprador" }));
+  it("con INFONAVIT el comprador debe dar NSS, contraseña del portal, la empresa completa y las referencias", () => {
+    expect(requiredExpedienteKeys({ type: "comprador", financiamiento: "infonavit" })).toEqual(["nss", "contrasena_portal", "razon_social", "registro_patronal", "tel_empresa", ...REFERENCIAS]);
   });
 
-  it("vendedor: nombre, fecha de nacimiento, domicilio, estado civil y 2 referencias", () => {
-    expect(requiredClientKeys({ type: "vendedor" })).toEqual(["name", "fecha_nacimiento", "estado_civil", "domicilio", ...REFERENCIAS]);
+  it("con otro crédito el comprador debe dar la empresa (sin registro patronal) y las referencias", () => {
+    expect(requiredExpedienteKeys({ type: "comprador", financiamiento: "fovissste" })).toEqual(["razon_social", "tel_empresa", ...REFERENCIAS]);
+    expect(requiredExpedienteKeys({ type: "comprador", financiamiento: "bancario" })).toEqual(["razon_social", "tel_empresa", ...REFERENCIAS]);
   });
 
-  it("no se exige el correo ni la identificación oficial", () => {
-    for (const type of ["comprador", "vendedor"]) {
-      const required = requiredClientKeys({ type, financiamiento: "infonavit" });
-      expect(required).not.toContain("email");
-      expect(required).not.toContain("identificacion_oficial");
-    }
+  it("con INFONAVIT el vendedor debe dar el número de crédito", () => {
+    expect(requiredExpedienteKeys({ type: "vendedor", financiamiento: "infonavit" })).toEqual(["numero_credito"]);
+    expect(requiredExpedienteKeys({ type: "vendedor", financiamiento: "bancario" })).toEqual([]);
   });
 
-  it("con INFONAVIT, comprador y vendedor suman número de crédito, NSS y contraseña de Mi Cuenta Infonavit", () => {
+  it("un cliente «ambos» con INFONAVIT debe dar lo del comprador y el número de crédito", () => {
+    expect(requiredExpedienteKeys({ type: "ambos", financiamiento: "infonavit" }).slice(0, 2)).toEqual(["nss", "contrasena_portal"]);
+    expect(requiredExpedienteKeys({ type: "ambos", financiamiento: "infonavit" }).at(-1)).toBe("numero_credito");
+  });
+});
+
+describe("datos básicos obligatorios", () => {
+  it("nombre, teléfono, correo, financiamiento, nombre separado, datos personales y domicilio por partes, con cualquier tipo", () => {
+    expect(CLIENT_BASIC_REQUIRED_KEYS).toEqual([
+      "name", "phone", "email", "financiamiento", "dh_apellido_paterno", "dh_nombres",
+      "fecha_nacimiento", "estado_civil", "rfc", "curp", "identificacion_oficial",
+      "dh_calle_numero", "dh_colonia", "dh_municipio", "dh_estado", "dh_codigo_postal",
+    ]);
     for (const type of ["comprador", "vendedor", "ambos"]) {
-      expect(requiredClientKeys({ type, financiamiento: "infonavit" }).slice(-3)).toEqual(["numero_credito", "nss", "contrasena_portal"]);
-      expect(requiredClientKeys({ type, financiamiento: "contado" })).not.toContain("nss");
-      expect(requiredClientKeys({ type, financiamiento: "" })).not.toContain("numero_credito");
+      expect(requiredClientKeys({ type, financiamiento: "contado" })).toEqual(CLIENT_BASIC_REQUIRED_KEYS);
     }
+  });
+
+  it("con INFONAVIT se suman los datos de crédito, después de los básicos", () => {
+    expect(requiredClientKeys({ type: "comprador", financiamiento: "infonavit" }).slice(0, CLIENT_BASIC_REQUIRED_KEYS.length + 2)).toEqual([...CLIENT_BASIC_REQUIRED_KEYS, "nss", "contrasena_portal"]);
   });
 });
 
 describe("missingRequiredClient", () => {
-  const referencias = { referencia1_nombre: "Ana", referencia1_telefono: "8711111111", referencia2_nombre: "Luis", referencia2_telefono: "8712222222" };
-  const vendedor = { type: "vendedor", name: "Rosa Pérez", fecha_nacimiento: "1980-02-03", estado_civil: "Casado", domicilio: "Calle 1", ...referencias };
-  const comprador = { ...vendedor, type: "comprador", phone: "8713333333", rfc: "XAXX010101000", curp: "XEXX010101HNEXXXA4", tel_empresa: "8714444444" };
+  const basicos = {
+    name: "Ana", phone: "8711234567", email: "a@b.mx", financiamiento: "contado", dh_apellido_paterno: "LÓPEZ", dh_nombres: "ANA",
+    fecha_nacimiento: "1990-01-01", estado_civil: "Soltero", rfc: "XAXX010101000", curp: "XEXX010101HNEXXXA4", identificacion_oficial: "123",
+    dh_calle_numero: "CALLE 1", dh_colonia: "CENTRO", dh_municipio: "TORREÓN", dh_estado: "COAHUILA", dh_codigo_postal: "27000",
+  };
 
   it("un cliente vacío debe todo, empezando por el nombre", () => {
-    expect(missingRequiredClient({ type: "comprador" })).toEqual(requiredClientKeys({ type: "comprador" }));
-  });
-
-  it("completo → nada falta", () => {
-    expect(missingRequiredClient(vendedor)).toEqual([]);
-    expect(missingRequiredClient(comprador)).toEqual([]);
-  });
-
-  it("un vendedor no necesita teléfono, RFC ni CURP; un comprador sí", () => {
-    expect(missingRequiredClient({ ...vendedor, phone: "", rfc: "", curp: "" })).toEqual([]);
-    expect(missingRequiredClient({ ...comprador, phone: "", rfc: "", curp: "", tel_empresa: "" })).toEqual(["phone", "rfc", "curp", "tel_empresa"]);
+    expect(missingRequiredClient({ type: "comprador" })).toEqual(CLIENT_BASIC_REQUIRED_KEYS);
   });
 
   it("lista lo que falta y no cuenta los espacios como dato", () => {
-    expect(missingRequiredClient({ ...comprador, domicilio: "   ", referencia2_telefono: "" })).toEqual(["domicilio", "referencia2_telefono"]);
+    expect(missingRequiredClient({ type: "comprador", ...basicos, email: "  ", curp: "" })).toEqual(["email", "curp"]);
   });
 
   it("con INFONAVIT también pide lo de crédito", () => {
-    const client = { ...comprador, financiamiento: "infonavit", nss: "12345678901", contrasena_portal: "  " };
-    expect(missingRequiredClient(client)).toEqual(["numero_credito", "contrasena_portal"]);
-    expect(missingRequiredClient({ ...vendedor, financiamiento: "infonavit" })).toEqual(["numero_credito", "nss", "contrasena_portal"]);
+    const client = { type: "vendedor", ...basicos, financiamiento: "infonavit", numero_credito: "" };
+    expect(missingRequiredClient(client)).toEqual(["numero_credito"]);
+  });
+
+  it("la contraseña guardada (cifrada, sin viajar a la pantalla) cuenta como capturada", () => {
+    const client = { type: "comprador", ...basicos, financiamiento: "infonavit", nss: "12345678901", razon_social: "X, S.A.", registro_patronal: "A4081503104", tel_empresa: "8711234567" };
+    for (const key of REFERENCIAS) client[key] = "x";
+    expect(missingRequiredClient(client)).toEqual(["contrasena_portal"]);
+    expect(missingRequiredClient({ ...client, tiene_contrasena_portal: true })).toEqual([]);
+    expect(hasClientValue({ contrasena_portal: "  " }, "contrasena_portal")).toBe(false);
+  });
+
+  it("completo → nada falta", () => {
+    expect(missingRequiredClient({ type: "vendedor", ...basicos })).toEqual([]);
+  });
+});
+
+describe("CLIENT_EXPEDIENTE_KEYS", () => {
+  it("guarda el domicilio de una línea, el domicilio por partes y la razón social completa (no sus dos partes)", () => {
+    expect(CLIENT_EXPEDIENTE_KEYS).toEqual(expect.arrayContaining(["domicilio", "dh_calle_numero", "dh_codigo_postal", "razon_social", "registro_patronal", "tel_empresa"]));
+    expect(CLIENT_EXPEDIENTE_KEYS).not.toContain("razon_social_nombre");
+    expect(new Set(CLIENT_EXPEDIENTE_KEYS).size).toBe(CLIENT_EXPEDIENTE_KEYS.length);
   });
 });

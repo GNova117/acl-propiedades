@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import "./FaqList.css";
 import "./ZoneFaq.css";
 
 // Preguntas frecuentes de una ciudad o colonia: texto propio (no solo el listado) para que la página tenga contenido que responder.
@@ -24,12 +25,14 @@ export default function ZoneFaq({ place, pairs }) {
   return (
     <section className="zone-faq" aria-labelledby="zone-faq-title">
       <h2 id="zone-faq-title">{t("zoneFaq.title", { place })}</h2>
-      {pairs.map(([question, answer]) => (
-        <details key={question}>
-          <summary>{question}</summary>
-          <p>{answer}</p>
-        </details>
-      ))}
+      <div className="faq-list">
+        {pairs.map(([question, answer]) => (
+          <details className="faq-item" key={question}>
+            <summary>{question}</summary>
+            <p>{answer}</p>
+          </details>
+        ))}
+      </div>
     </section>
   );
 }

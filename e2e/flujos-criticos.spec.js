@@ -1,4 +1,4 @@
-import { test, expect, abrirMas, llenarCreditoInfonavit, llenarDatosObligatoriosCliente } from "./fixtures.js";
+import { test, expect, abrirMas, llenarDatosBasicosCliente, llenarCreditoComprador } from "./fixtures.js";
 
 // Flujos críticos de punta a punta, como los vive cada persona:
 //  - el cliente en su portal (pendientes, subir un documento, ver el avance)
@@ -18,12 +18,11 @@ const PNG_1X1 = Buffer.from(
 
 async function crearCliente(page, go, press, { nombre, tipo = "comprador", financiamiento = "infonavit" }) {
   await go("/admin/clientes/nuevo");
-  await page.fill("#c-name", nombre);
-  await page.selectOption("#c-type", tipo);
-  await llenarDatosObligatoriosCliente(page, tipo);
-  if (await page.locator("#c-financiamiento").count()) await page.selectOption("#c-financiamiento", financiamiento);
-  // Con INFONAVIT el expediente de crédito es obligatorio (número de crédito, NSS y contraseña, de comprador o vendedor).
-  if (financiamiento === "infonavit") await llenarCreditoInfonavit(page);
+  await llenarDatosBasicosCliente(page, { nombre, tipo, financiamiento });
+  // Con crédito el comprador lleva empresa y referencias (y con INFONAVIT NSS y contraseña); el vendedor con INFONAVIT, el
+  // número de crédito.
+  if (tipo !== "vendedor" && financiamiento !== "contado") await llenarCreditoComprador(page, { infonavit: financiamiento === "infonavit" });
+  if (tipo !== "comprador" && financiamiento === "infonavit") await page.fill("#c-numero_credito", "1234567890");
   await press(page.locator("form button[type=submit]").first());
   await page.waitForURL("**/admin/clientes");
   const id = await page.evaluate(

@@ -48,32 +48,32 @@ describe("enlace y vigencia", () => {
 
 describe("qué se le pide según el tipo", () => {
   it("comprador: personales, crédito, empresa y referencias; sin número de crédito del vendedor", () => {
-    expect(intakeGroups("comprador").map((g) => g.key)).toEqual(["personal", "credito", "empresa", "referencias"]);
+    expect(intakeGroups("comprador").map((g) => g.key)).toEqual(["personal", "domicilio", "credito", "empresa", "referencias"]);
     expect(intakeFieldKeys("comprador")).toContain("nss");
     expect(intakeFieldKeys("comprador")).not.toContain("numero_credito");
   });
 
   it("vendedor: personales y datos de la venta, sin nada de comprador", () => {
-    expect(intakeGroups("vendedor").map((g) => g.key)).toEqual(["personal", "venta"]);
+    expect(intakeGroups("vendedor").map((g) => g.key)).toEqual(["personal", "domicilio", "venta"]);
     expect(intakeFieldKeys("vendedor")).toContain("numero_credito");
     expect(intakeFieldKeys("vendedor")).not.toContain("nss");
   });
 
   it("ambos: todo", () => {
-    expect(intakeGroups("ambos").map((g) => g.key)).toEqual(["personal", "credito", "empresa", "referencias", "venta"]);
+    expect(intakeGroups("ambos").map((g) => g.key)).toEqual(["personal", "domicilio", "credito", "empresa", "referencias", "venta"]);
   });
 
-  it("nunca se pide la contraseña del portal de crédito ni la identificación del derechohabiente", () => {
+  it("nunca se pide la contraseña del portal de crédito; de la identificación del derechohabiente solo el domicilio por partes", () => {
     for (const type of ["comprador", "vendedor", "ambos"]) {
       const keys = intakeFieldKeys(type);
       expect(keys).not.toContain("contrasena_portal");
-      expect(keys.some((k) => k.startsWith("dh_"))).toBe(false);
+      expect(keys.filter((k) => k.startsWith("dh_"))).toEqual(["dh_calle_numero", "dh_colonia", "dh_municipio", "dh_estado", "dh_codigo_postal", "dh_telefono_casa"]);
     }
   });
 
   it("el formulario vacío trae nombre, teléfono, correo y los campos del tipo", () => {
     const form = emptyIntakeForm("vendedor");
-    expect(Object.keys(form)).toEqual(expect.arrayContaining(["name", "phone", "email", "domicilio", "numero_credito"]));
+    expect(Object.keys(form)).toEqual(expect.arrayContaining(["name", "phone", "email", "dh_calle_numero", "dh_codigo_postal", "numero_credito"]));
     expect(form).not.toHaveProperty("nss");
   });
 });
@@ -115,6 +115,34 @@ describe("intakePayload", () => {
       "vendedor",
     );
     expect(payload).toEqual({ name: "Beto Ruiz", phone: "6189999999", rfc: "RUAB800101AB1", numero_credito: "C-77" });
+  });
+
+  it("arma la razón social completa y el domicilio de una línea con sus partes", () => {
+    const payload = intakePayload(
+      { name: "Ana", phone: "8711234567", dh_calle_numero: "av. juárez 12", dh_colonia: "centro", dh_codigo_postal: "27000", razon_social_nombre: "AUTOMOTRIZ ELFER", razon_social_tipo: "SA de CV", nss: "123 456 789 01" },
+      "comprador",
+    );
+    expect(payload).toEqual({
+      name: "Ana",
+      phone: "8711234567",
+      dh_calle_numero: "AV. JUÁREZ 12",
+      dh_colonia: "CENTRO",
+      dh_codigo_postal: "27000",
+      domicilio: "AV. JUÁREZ 12, CENTRO, C.P. 27000",
+      razon_social: "AUTOMOTRIZ ELFER, S.A. DE C.V.",
+      nss: "12345678901",
+    });
+  });
+});
+
+describe("validateIntake: datos del trámite", () => {
+  const base = { name: "Ana López", phone: "8711234567" };
+  it("revisa código postal, NSS, registro patronal y teléfono de la empresa si los llenó", () => {
+    expect(validateIntake({ ...base, dh_codigo_postal: "270" }, { consent: true })).toEqual({ field: "dh_codigo_postal", code: "cp_invalid" });
+    expect(validateIntake({ ...base, nss: "123" }, { consent: true })).toEqual({ field: "nss", code: "nss_invalid" });
+    expect(validateIntake({ ...base, registro_patronal: "AEL820331SD7" }, { consent: true })).toEqual({ field: "registro_patronal", code: "registro_patronal_invalid" });
+    expect(validateIntake({ ...base, tel_empresa: "2323" }, { consent: true })).toEqual({ field: "tel_empresa", code: "tel_empresa_invalid" });
+    expect(validateIntake({ ...base, dh_codigo_postal: "27000", nss: "12345678901", registro_patronal: "A4081503104", tel_empresa: "8717123456" }, { consent: true })).toBeNull();
   });
 });
 

@@ -8,6 +8,7 @@ import { KPI_ROWS, downloadMonthlyReportPdf, formatChange } from "../../lib/mont
 import "./admin.css";
 import "./AdminMonthlyReport.css";
 import { notify } from "../../lib/toast";
+import { numberFormat } from "../../lib/numberFormat";
 
 const MONTHS_BACK = 18;
 
@@ -100,7 +101,7 @@ export default function AdminMonthlyReport() {
     }
   };
 
-  const cell = (v, money) => (v == null ? "—" : money ? formatMXN(v) : new Intl.NumberFormat("es-MX").format(v));
+  const cell = (v, money) => (v == null ? "—" : money ? formatMXN(v) : numberFormat("es-MX").format(v));
   const Group = ({ title, rows, nameOf }) =>
     rows && rows.length > 0 ? (
       <div className="card monthly-card">

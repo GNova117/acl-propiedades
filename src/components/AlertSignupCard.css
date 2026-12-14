@@ -34,5 +34,7 @@
   display: flex;
   align-items: center;
   gap: 0.4rem;
+  min-height: 2.5rem; /* 561: la opción entera se toca fácil con el dedo (antes 16 px de alto) */
   font-weight: 400;
+  cursor: pointer;
 }

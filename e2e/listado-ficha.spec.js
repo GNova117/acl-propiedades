@@ -355,6 +355,8 @@ test.describe("Galería: gestos", () => {
     await go("/propiedades/prop-1"); // 3 fotos
     const principal = page.locator(".gallery__main");
     await expect(principal.locator(".gallery__counter")).toHaveText("1 / 3");
+    // Los gestos van por coordenadas: si la pantalla con el logo (1.5 s la primera vez) sigue encima, le llegan a ella.
+    await expect(page.locator(".loading-screen")).toHaveCount(0);
     const caja = await principal.boundingBox();
     const y = caja.y + caja.height / 2;
 
