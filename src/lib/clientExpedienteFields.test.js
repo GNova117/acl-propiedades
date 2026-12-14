@@ -1,27 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { clientExpedienteGroups, clientSheetData, clientSheetSections, missingRequiredClient, requiredClientKeys, requiredExpedienteKeys, CLIENT_BASIC_REQUIRED_KEYS } from "./clientExpedienteFields";
-
-describe("clientExpedienteGroups", () => {
-  it("cualquier tipo ve los datos personales", () => {
-    expect(clientExpedienteGroups("comprador").map((g) => g.key)).toContain("personal");
-    expect(clientExpedienteGroups("vendedor").map((g) => g.key)).toContain("personal");
-  });
-
-  it("un comprador ve datos personales, identificación del derechohabiente, crédito, empresa y referencias, pero no los datos de venta", () => {
-    const groups = clientExpedienteGroups("comprador").map((g) => g.key);
-    expect(groups).toEqual(["personal", "derechohabiente", "credito", "empresa", "referencias"]);
-  });
-
-  it("un vendedor solo ve, además de los personales, los datos de venta", () => {
-    const groups = clientExpedienteGroups("vendedor").map((g) => g.key);
-    expect(groups).toEqual(["personal", "venta"]);
-  });
-
-  it("un cliente 'ambos' ve todos los bloques", () => {
-    const groups = clientExpedienteGroups("ambos").map((g) => g.key);
-    expect(groups).toEqual(["personal", "derechohabiente", "credito", "empresa", "referencias", "venta"]);
-  });
-});
+import { clientSheetData, clientSheetSections, hasClientValue, missingRequiredClient, requiredClientKeys, requiredExpedienteKeys, CLIENT_BASIC_REQUIRED_KEYS, CLIENT_EXPEDIENTE_KEYS } from "./clientExpedienteFields";
 
 describe("clientSheetSections", () => {
   it("un vendedor solo tiene la sección de datos del cliente (sin empresa ni referencias)", () => {
@@ -58,40 +36,57 @@ describe("clientSheetData", () => {
   });
 });
 
+const REFERENCIAS = ["referencia1_nombre", "referencia1_telefono", "referencia1_direccion", "referencia2_nombre", "referencia2_telefono", "referencia2_direccion"];
+
 describe("requiredExpedienteKeys", () => {
-  it("sin INFONAVIT no se exige nada del expediente de crédito", () => {
+  it("de contado (o sin elegir) no se exige nada del expediente de crédito", () => {
     expect(requiredExpedienteKeys({ type: "comprador", financiamiento: "" })).toEqual([]);
     expect(requiredExpedienteKeys({ type: "ambos", financiamiento: "contado" })).toEqual([]);
   });
 
-  it("con INFONAVIT el comprador debe dar NSS y contraseña del portal", () => {
-    expect(requiredExpedienteKeys({ type: "comprador", financiamiento: "infonavit" })).toEqual(["nss", "contrasena_portal"]);
+  it("con INFONAVIT el comprador debe dar NSS, contraseña del portal, la empresa completa y las referencias", () => {
+    expect(requiredExpedienteKeys({ type: "comprador", financiamiento: "infonavit" })).toEqual(["nss", "contrasena_portal", "razon_social", "registro_patronal", "tel_empresa", ...REFERENCIAS]);
+  });
+
+  it("con otro crédito el comprador debe dar la empresa (sin registro patronal) y las referencias", () => {
+    expect(requiredExpedienteKeys({ type: "comprador", financiamiento: "fovissste" })).toEqual(["razon_social", "tel_empresa", ...REFERENCIAS]);
+    expect(requiredExpedienteKeys({ type: "comprador", financiamiento: "bancario" })).toEqual(["razon_social", "tel_empresa", ...REFERENCIAS]);
   });
 
   it("con INFONAVIT el vendedor debe dar el número de crédito", () => {
     expect(requiredExpedienteKeys({ type: "vendedor", financiamiento: "infonavit" })).toEqual(["numero_credito"]);
+    expect(requiredExpedienteKeys({ type: "vendedor", financiamiento: "bancario" })).toEqual([]);
   });
 
-  it("un cliente «ambos» con INFONAVIT debe dar los tres", () => {
-    expect(requiredExpedienteKeys({ type: "ambos", financiamiento: "infonavit" })).toEqual(["nss", "contrasena_portal", "numero_credito"]);
+  it("un cliente «ambos» con INFONAVIT debe dar lo del comprador y el número de crédito", () => {
+    expect(requiredExpedienteKeys({ type: "ambos", financiamiento: "infonavit" }).slice(0, 2)).toEqual(["nss", "contrasena_portal"]);
+    expect(requiredExpedienteKeys({ type: "ambos", financiamiento: "infonavit" }).at(-1)).toBe("numero_credito");
   });
 });
 
 describe("datos básicos obligatorios", () => {
-  it("nombre, teléfono, correo y todos los datos personales, con cualquier tipo de cliente", () => {
-    expect(CLIENT_BASIC_REQUIRED_KEYS).toEqual(["name", "phone", "email", "fecha_nacimiento", "estado_civil", "domicilio", "rfc", "curp", "identificacion_oficial"]);
+  it("nombre, teléfono, correo, financiamiento, nombre separado, datos personales y domicilio por partes, con cualquier tipo", () => {
+    expect(CLIENT_BASIC_REQUIRED_KEYS).toEqual([
+      "name", "phone", "email", "financiamiento", "dh_apellido_paterno", "dh_nombres",
+      "fecha_nacimiento", "estado_civil", "rfc", "curp", "identificacion_oficial",
+      "dh_calle_numero", "dh_colonia", "dh_municipio", "dh_estado", "dh_codigo_postal",
+    ]);
     for (const type of ["comprador", "vendedor", "ambos"]) {
       expect(requiredClientKeys({ type, financiamiento: "contado" })).toEqual(CLIENT_BASIC_REQUIRED_KEYS);
     }
   });
 
   it("con INFONAVIT se suman los datos de crédito, después de los básicos", () => {
-    expect(requiredClientKeys({ type: "comprador", financiamiento: "infonavit" })).toEqual([...CLIENT_BASIC_REQUIRED_KEYS, "nss", "contrasena_portal"]);
+    expect(requiredClientKeys({ type: "comprador", financiamiento: "infonavit" }).slice(0, CLIENT_BASIC_REQUIRED_KEYS.length + 2)).toEqual([...CLIENT_BASIC_REQUIRED_KEYS, "nss", "contrasena_portal"]);
   });
 });
 
 describe("missingRequiredClient", () => {
-  const basicos = { name: "Ana", phone: "8711234567", email: "a@b.mx", fecha_nacimiento: "1990-01-01", estado_civil: "Soltero", domicilio: "Calle 1", rfc: "XAXX010101000", curp: "XEXX010101HNEXXXA4", identificacion_oficial: "123" };
+  const basicos = {
+    name: "Ana", phone: "8711234567", email: "a@b.mx", financiamiento: "contado", dh_apellido_paterno: "LÓPEZ", dh_nombres: "ANA",
+    fecha_nacimiento: "1990-01-01", estado_civil: "Soltero", rfc: "XAXX010101000", curp: "XEXX010101HNEXXXA4", identificacion_oficial: "123",
+    dh_calle_numero: "CALLE 1", dh_colonia: "CENTRO", dh_municipio: "TORREÓN", dh_estado: "COAHUILA", dh_codigo_postal: "27000",
+  };
 
   it("un cliente vacío debe todo, empezando por el nombre", () => {
     expect(missingRequiredClient({ type: "comprador" })).toEqual(CLIENT_BASIC_REQUIRED_KEYS);
@@ -102,12 +97,27 @@ describe("missingRequiredClient", () => {
   });
 
   it("con INFONAVIT también pide lo de crédito", () => {
-    const client = { type: "ambos", financiamiento: "infonavit", ...basicos, nss: "12345678901", contrasena_portal: "   ", numero_credito: "" };
-    expect(missingRequiredClient(client)).toEqual(["contrasena_portal", "numero_credito"]);
+    const client = { type: "vendedor", ...basicos, financiamiento: "infonavit", numero_credito: "" };
+    expect(missingRequiredClient(client)).toEqual(["numero_credito"]);
+  });
+
+  it("la contraseña guardada (cifrada, sin viajar a la pantalla) cuenta como capturada", () => {
+    const client = { type: "comprador", ...basicos, financiamiento: "infonavit", nss: "12345678901", razon_social: "X, S.A.", registro_patronal: "A4081503104", tel_empresa: "8711234567" };
+    for (const key of REFERENCIAS) client[key] = "x";
+    expect(missingRequiredClient(client)).toEqual(["contrasena_portal"]);
+    expect(missingRequiredClient({ ...client, tiene_contrasena_portal: true })).toEqual([]);
+    expect(hasClientValue({ contrasena_portal: "  " }, "contrasena_portal")).toBe(false);
   });
 
   it("completo → nada falta", () => {
-    expect(missingRequiredClient({ type: "comprador", financiamiento: "infonavit", ...basicos, nss: "1", contrasena_portal: "x" })).toEqual([]);
     expect(missingRequiredClient({ type: "vendedor", ...basicos })).toEqual([]);
+  });
+});
+
+describe("CLIENT_EXPEDIENTE_KEYS", () => {
+  it("guarda el domicilio de una línea, el domicilio por partes y la razón social completa (no sus dos partes)", () => {
+    expect(CLIENT_EXPEDIENTE_KEYS).toEqual(expect.arrayContaining(["domicilio", "dh_calle_numero", "dh_codigo_postal", "razon_social", "registro_patronal", "tel_empresa"]));
+    expect(CLIENT_EXPEDIENTE_KEYS).not.toContain("razon_social_nombre");
+    expect(new Set(CLIENT_EXPEDIENTE_KEYS).size).toBe(CLIENT_EXPEDIENTE_KEYS.length);
   });
 });

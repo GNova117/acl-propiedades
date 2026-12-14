@@ -17,7 +17,8 @@
 
 const READ_NAME = /^get[A-Z]/;
 // Lo de la sesión y los permisos se lee siempre directo: cambia al entrar o salir y lo consultan los guardias de las rutas.
-const NEVER_SHARED = new Set(["getCurrentSession", "getMfaStatus", "getMyAccess", "getAccess"]);
+// La contraseña del portal tampoco: depende del permiso de quien la pide y cada consulta queda registrada.
+const NEVER_SHARED = new Set(["getCurrentSession", "getMfaStatus", "getMyAccess", "getAccess", "getClientPortalPassword"]);
 
 const isPlainObject = (value) => value !== null && typeof value === "object" && Object.getPrototypeOf(value) === Object.prototype;
 

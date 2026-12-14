@@ -13,7 +13,7 @@ export const PANEL_METHOD_NAMES = [
   "setClientErrorStatus", "deleteClientError", "signOut", "getCurrentSession", "savePushSubscription", "deletePushSubscription",
   "getNotificationPrefs", "saveNotificationPrefs",
   // clients.js
-  "getClients", "getClientById", "addClient", "updateClient", "deleteClient", "getClientDocuments", "getClientDocumentUrl",
+  "getClients", "getClientById", "addClient", "updateClient", "getClientPortalPassword", "deleteClient", "getClientDocuments", "getClientDocumentUrl",
   "addClientDocument", "deleteClientDocument", "getClientLink", "getAllClientLinks", "linkClients", "unlinkClients",
   "getClientPortalToken", "saveClientPortalToken", "revokeClientPortalToken", "getClientIntakeLinks", "createClientIntakeLink",
   "revokeClientIntakeLink", "markClientIntakesSeen", "getClientIntakeStatus", "submitClientIntake", "getClientTramite",

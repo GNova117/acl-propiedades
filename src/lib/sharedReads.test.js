@@ -131,6 +131,13 @@ describe("shareReads", () => {
     expect(calls.getProperties).toBe(2);
   });
 
+  it("la contraseña del portal se pide cada vez (cada consulta queda registrada)", async () => {
+    const getClientPortalPassword = vi.fn(async () => "secreta");
+    const { backend: db } = shareReads({ getClientPortalPassword }, { isWrite: isWriteMethod });
+    await Promise.all([db.getClientPortalPassword("c-1"), db.getClientPortalPassword("c-1")]);
+    expect(getClientPortalPassword).toHaveBeenCalledTimes(2);
+  });
+
   it("los métodos que usan `this` pasan por las lecturas compartidas y lo demás queda igual", async () => {
     const { backend, calls } = fakeBackend();
     const { backend: db } = shareReads(backend, { isWrite: isWriteMethod });
