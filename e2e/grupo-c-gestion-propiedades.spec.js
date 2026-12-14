@@ -119,9 +119,7 @@ test.describe("Grupo C · gestión de propiedades", () => {
     await seedAdminSession();
     // Un cliente vendedor con teléfono (en el modo demo los clientes viven en localStorage).
     await go("/admin/clientes/nuevo");
-    await page.fill("#c-name", "Dueño QA Gestión");
-    await page.selectOption("#c-type", "vendedor");
-    await llenarDatosBasicosCliente(page); // teléfono 871 555 0101 y demás datos obligatorios
+    await llenarDatosBasicosCliente(page, { nombre: "Dueño QA Gestión", tipo: "vendedor" }); // teléfono 871 555 0101 y demás datos obligatorios
     await press(page.locator("form button[type=submit]").last());
     await page.waitForURL((u) => u.pathname === "/admin/clientes");
 

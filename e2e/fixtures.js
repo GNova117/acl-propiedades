@@ -96,17 +96,53 @@ export const test = base.extend({
 // Fecha ISO (YYYY-MM-DD) a `days` días de hoy; negativo = pasado.
 export const isoDate = (days = 0) => new Date(Date.now() + days * 864e5).toISOString().slice(0, 10);
 
-// Datos básicos que el formulario de cliente exige siempre (teléfono, correo y los «Datos personales»). El nombre y el
-// tipo los pone cada prueba; con INFONAVIT además se piden los datos de crédito (NSS, contraseña, número de crédito).
-export async function llenarDatosBasicosCliente(page) {
-  await page.fill("#c-phone", "8715550101");
+// Formulario de cliente por pasos (/admin/clientes/nuevo y /admin/clientes/:id): «Siguiente» solo avanza si el paso está
+// completo y los pasos ocultos no se pueden llenar, así que se captura paso por paso. «Guardar» está en todos los pasos.
+export const siguientePaso = (page) => page.getByRole("button", { name: "Siguiente", exact: true }).click();
+
+// Los 3 pasos que todo cliente exige (básicos, datos personales y domicilio); deja el formulario en el paso que sigue (el NSS
+// en un comprador, el número de crédito en un vendedor). Con `nombre`/`tipo` los escribe; si no, los deja como estén.
+export async function llenarDatosBasicosCliente(page, { nombre, tipo, financiamiento = "contado", telefono = "8715550101" } = {}) {
+  if (nombre) await page.fill("#c-name", nombre);
+  if (tipo) await page.selectOption("#c-type", tipo);
+  await page.fill("#c-phone", telefono);
   await page.fill("#c-email", "cliente.qa@example.com");
+  await page.selectOption("#c-financiamiento", financiamiento);
+  await siguientePaso(page);
+  await page.fill("#c-dh_apellido_paterno", "PRUEBA");
+  await page.fill("#c-dh_nombres", "CLIENTE QA");
   await page.fill("#c-fecha_nacimiento", "1990-05-17");
   await page.selectOption("#c-estado_civil", { index: 1 });
-  await page.fill("#c-domicilio", "Calle QA 123, Torreón");
   await page.fill("#c-rfc", "XAXX010101000");
   await page.fill("#c-curp", "XEXX010101HNEXXXA4");
   await page.fill("#c-identificacion_oficial", "1234567890123");
+  await siguientePaso(page);
+  await page.fill("#c-dh_calle_numero", "Calle QA 123");
+  await page.fill("#c-dh_colonia", "Centro");
+  await page.fill("#c-dh_municipio", "Torreón");
+  await page.fill("#c-dh_estado", "Coahuila");
+  await page.fill("#c-dh_codigo_postal", "27000");
+  await siguientePaso(page);
+}
+
+// Comprador con crédito (después de llenarDatosBasicosCliente): NSS y contraseña del portal (INFONAVIT), empresa y las 2
+// referencias. Deja el formulario en el paso que sigue.
+export async function llenarCreditoComprador(page, { infonavit = true } = {}) {
+  if (infonavit) await page.fill("#c-nss", "12345678901");
+  await siguientePaso(page);
+  if (infonavit) await page.fill("#c-contrasena_portal", "Clave-QA-1");
+  await siguientePaso(page);
+  await page.fill("#c-razon_social_nombre", "AUTOMOTRIZ ELFER");
+  await page.fill("#c-razon_social_tipo", "S.A. de C.V.");
+  if (infonavit) await page.fill("#c-registro_patronal", "A4081503104");
+  await page.fill("#c-tel_empresa", "8717771234");
+  await siguientePaso(page);
+  for (const n of [1, 2]) {
+    await page.fill(`#c-referencia${n}_nombre`, `Referencia ${n} QA`);
+    await page.fill(`#c-referencia${n}_telefono`, `871555020${n}`);
+    await page.fill(`#c-referencia${n}_direccion`, `Calle Referencia ${n}`);
+  }
+  await siguientePaso(page);
 }
 
 // Revisión de salud común: la pantalla cargó de verdad y no está rota.

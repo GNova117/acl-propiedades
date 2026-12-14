@@ -15,10 +15,12 @@ const hoyMenosAnios = (years, days = 0) => {
 
 const crearCliente = async (page, press, { nombre, tags = "", compra = "", nacimiento = "" }) => {
   await page.goto("/admin/clientes/nuevo");
-  await page.fill("#c-name", nombre);
-  await page.selectOption("#c-financiamiento", "contado");
-  await llenarDatosBasicosCliente(page);
-  if (nacimiento) await page.fill("#c-fecha_nacimiento", nacimiento);
+  await llenarDatosBasicosCliente(page, { nombre, financiamiento: "contado" });
+  if (nacimiento) {
+    await press(page.getByRole("button", { name: /Datos personales/ }));
+    await page.fill("#c-fecha_nacimiento", nacimiento);
+  }
+  if (tags || compra) await press(page.getByRole("button", { name: /Notas y seguimiento/ }));
   if (tags) await page.fill("#c-tags", tags);
   if (compra) await page.fill("#c-purchase-date", compra);
   await press(page.getByRole("button", { name: "Guardar" }));

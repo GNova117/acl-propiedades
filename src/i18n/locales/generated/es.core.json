@@ -881,6 +881,10 @@
    "curp_invalid": "La CURP no tiene el formato correcto (18 caracteres).",
    "date_invalid": "Revisa la fecha de nacimiento.",
    "civil_invalid": "Elige una opción de estado civil.",
+   "cp_invalid": "El código postal debe tener 5 dígitos.",
+   "nss_invalid": "El NSS debe tener 11 dígitos.",
+   "registro_patronal_invalid": "El registro patronal tiene 11 caracteres (p. ej. A4081503104). No es el RFC de la empresa.",
+   "tel_empresa_invalid": "Escribe el teléfono de la empresa con 10 dígitos (con lada).",
    "consent_required": "Para enviar tus datos debes aceptar el aviso de privacidad.",
    "rate_limited": "Se enviaron demasiados formularios desde tu conexión. Inténtalo de nuevo más tarde.",
    "generic": "No pudimos enviar tus datos. Inténtalo de nuevo."

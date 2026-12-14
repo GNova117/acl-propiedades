@@ -1,4 +1,4 @@
-// Backend con Supabase: métodos de «clients» (33). Se juntan en supabaseBackend.js; `this` es el objeto completo, así que
+// Backend con Supabase: métodos de «clients» (34). Se juntan en supabaseBackend.js; `this` es el objeto completo, así que
 // un método puede llamar a los de otros módulos como siempre.
 import { supabase } from "../../supabaseClient";
 import { PERFILAMIENTO_VENDEDOR_LIST_FIELDS } from "../../perfilamientoVendedor";
@@ -6,17 +6,15 @@ import { PERFILAMIENTO_COMPRADOR_LIST_FIELDS } from "../../perfilamientoComprado
 import { generatePortalToken, PORTAL_TOKEN_PATTERN, PORTAL_TOKEN_TTL_DAYS, PortalUploadError, blobToBase64 } from "../../clientPortal";
 import { generateIntakeToken, intakeExpiry, INTAKE_TOKEN_PATTERN } from "../../clientIntake";
 import { fetchAll, isMissingColumn } from "./shared.js";
-import { clientExpedientePayload } from "../../backendRules";
+import { clientExpedientePayload, withoutPortalPassword } from "../../backendRules";
 import { clientExtraFields, saveClientWithFallback } from "../../clientFollowup";
 
 export const clientsMethods = {
-  // Las dos de abajo leen de `clients_decrypted` (vista, ver supabase/schema.sql
-  // "Cifrado de la contraseña del portal de crédito"), no de la tabla: la
-  // tabla guarda `contrasena_portal` cifrada y esta vista la descifra al
-  // vuelo para quien tenga el apartado 'clientes' — la app recibe el mismo
-  // shape de siempre, en claro, sin ningún cambio aparte de estas dos líneas.
-  // Insert/update/delete sí van contra la tabla real: el trigger de ese mismo
-  // bloque cifra automáticamente lo que llegue en `contrasena_portal`.
+  // Las dos de abajo leen de `clients_decrypted` (vista), no de la tabla. Desde 0160 esa vista ya NO trae la contraseña del
+  // portal (el nombre se quedó): trae `tiene_contrasena_portal`. La contraseña se pide una por una con
+  // getClientPortalPassword, que revisa el permiso «contrasenas_portal» y deja constancia de quién la vio.
+  // Insert/update/delete sí van contra la tabla real: el trigger cifra lo que llegue en `contrasena_portal` (null = no la
+  // toques, "" = bórrala); lo que regresan pasa por withoutPortalPassword para no traer el cifrado a la pantalla.
   async getClients(filters = {}) {
     return fetchAll(() => {
       let query = supabase.from("clients_decrypted").select("*").order("created_at", { ascending: false }).order("id");
@@ -45,7 +43,7 @@ export const clientsMethods = {
     };
     const { data: inserted, error } = await saveClientWithFallback(payload, (row) => supabase.from("clients").insert(row).select().single(), isMissingColumn);
     if (error) throw error;
-    return inserted;
+    return withoutPortalPassword(inserted);
   },
 
   async updateClient(id, data) {
@@ -63,7 +61,15 @@ export const clientsMethods = {
     };
     const { data: updated, error } = await saveClientWithFallback(payload, (row) => supabase.from("clients").update(row).eq("id", id).select().single(), isMissingColumn);
     if (error) throw error;
-    return updated;
+    return withoutPortalPassword(updated);
+  },
+
+  // La contraseña del portal de UN cliente, en claro (null si no tiene). La base revisa el permiso «contrasenas_portal» (el
+  // rol de solo lectura nunca la ve) y registra quién la consultó (client_portal_password_views).
+  async getClientPortalPassword(id) {
+    const { data, error } = await supabase.rpc("client_portal_password", { p_client_id: id });
+    if (error) throw error;
+    return data ?? null;
   },
 
   async deleteClient(id) {

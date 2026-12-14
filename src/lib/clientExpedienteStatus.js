@@ -1,7 +1,7 @@
 // Semáforo del expediente de un cliente en la lista: qué datos obligatorios le faltan (los mismos que exige el formulario).
 import * as fields from "./clientExpedienteFields";
 
-const BASIC_LABELS = { name: "Nombre", phone: "Teléfono", email: "Correo" };
+const BASIC_LABELS = { name: "Nombre", phone: "Teléfono", email: "Correo", financiamiento: "Tipo de financiamiento" };
 
 // llave → etiqueta legible (los datos básicos y todos los campos del expediente).
 function labelFor(key) {
@@ -15,12 +15,10 @@ function labelFor(key) {
   return key;
 }
 
-const isEmpty = (value) => value == null || String(value).trim() === "";
-
 // → { level: "ok" | "mid" | "low", missing: [{ key, label }], filled, total }
 export function expedienteStatus(client) {
   const required = fields.requiredClientKeys(client || {});
-  const missing = required.filter((key) => isEmpty(client?.[key])).map((key) => ({ key, label: labelFor(key) }));
+  const missing = required.filter((key) => !fields.hasClientValue(client, key)).map((key) => ({ key, label: labelFor(key) }));
   const total = required.length;
   const filled = total - missing.length;
   const level = missing.length === 0 ? "ok" : missing.length <= 2 ? "mid" : "low";

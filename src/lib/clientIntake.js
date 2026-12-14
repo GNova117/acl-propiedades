@@ -4,7 +4,9 @@
 //
 // El TIPO (comprador / vendedor / ambos) lo elige el asesor al crear el enlace; el cliente no lo ve ni lo cambia. Según el tipo se
 // le piden unos datos u otros, igual que en el expediente del cliente (clientExpedienteFields.js).
-import { CLIENT_BUYER_FIELDS, CLIENT_COMPANY_FIELDS, CLIENT_PERSONAL_FIELDS, CLIENT_REFERENCE_FIELDS, CLIENT_SELLER_FIELDS } from "./clientExpedienteFields";
+import { CLIENT_ADDRESS_FIELDS, CLIENT_COMPANY_FIELDS, CLIENT_NSS_FIELDS, CLIENT_PERSONAL_FIELDS, CLIENT_REFERENCE_FIELDS, CLIENT_SELLER_FIELDS } from "./clientExpedienteFields";
+import { composeDomicilio, isValidCodigoPostal, isValidNss, isValidPhone, isValidRegistroPatronal, normalizeNss, normalizeRegistroPatronal } from "./clientFormSteps";
+import { composeRazonSocial } from "./razonSocial";
 import { generatePortalToken, PORTAL_TOKEN_PATTERN } from "./clientPortal";
 import { whatsappDigits, whatsappUrl } from "./format";
 import { OFFICE } from "./office";
@@ -38,13 +40,18 @@ export function intakeMessage(url, { name = "" } = {}) {
   return `Hola${first ? ` ${first}` : ""}, soy de ACL Propiedades. Para abrir tu expediente, llena tus datos en este enlace (es seguro, tarda 3 minutos y vence en ${INTAKE_VALID_DAYS} días): ${url}`;
 }
 
-// Qué se le pide al cliente según el tipo. NO se pide la contraseña del portal de crédito (eso lo captura el equipo) ni la
-// identificación del derechohabiente: son del trámite, no del registro. Los campos de comprador (NSS, empresa, referencias) solo
+// Qué se le pide al cliente según el tipo. NO se pide la contraseña del portal de crédito (eso lo captura el equipo) ni el nombre
+// separado en apellidos (lo precarga el formulario del asesor). El domicilio va por partes (calle y número, colonia, municipio,
+// estado y C.P.: las mismas columnas `dh_*` que usa la Solicitud de avalúo/crédito), y la razón social de la empresa en dos
+// (nombre y tipo de sociedad), igual que en el formulario del asesor. Los campos de comprador (NSS, empresa, referencias) solo
 // salen si el cliente es comprador o ambos; el número de crédito, si es vendedor o ambos.
 export function intakeGroups(type) {
-  const groups = [{ key: "personal", title: "Datos personales", fields: CLIENT_PERSONAL_FIELDS }];
+  const groups = [
+    { key: "personal", title: "Datos personales", fields: CLIENT_PERSONAL_FIELDS },
+    { key: "domicilio", title: "Tu domicilio", fields: CLIENT_ADDRESS_FIELDS },
+  ];
   if (type !== "vendedor") {
-    groups.push({ key: "credito", title: "Datos del crédito", fields: CLIENT_BUYER_FIELDS.filter((f) => !f.sensitive) });
+    groups.push({ key: "credito", title: "Datos del crédito", fields: CLIENT_NSS_FIELDS });
     groups.push({ key: "empresa", title: "Datos de la empresa donde trabajas", fields: CLIENT_COMPANY_FIELDS });
     groups.push({ key: "referencias", title: "Referencias personales", fields: CLIENT_REFERENCE_FIELDS });
   }
@@ -65,6 +72,10 @@ export const INTAKE_ERROR_FIELDS = {
   curp_invalid: "curp",
   date_invalid: "fecha_nacimiento",
   civil_invalid: "estado_civil",
+  cp_invalid: "dh_codigo_postal",
+  nss_invalid: "nss",
+  registro_patronal_invalid: "registro_patronal",
+  tel_empresa_invalid: "tel_empresa",
   consent_required: "consent",
 };
 
@@ -87,20 +98,43 @@ export function validateIntake(form, { consent = false, now = new Date() } = {})
   if (rfc && !RFC.test(rfc)) return { field: "rfc", code: "rfc_invalid" };
   const curp = String(form.curp || "").trim().toUpperCase();
   if (curp && !CURP.test(curp)) return { field: "curp", code: "curp_invalid" };
+  // Estos solo se revisan aquí (la base los recorta, no los rechaza): son para que el cliente no mande un dato que el asesor tendría que
+  // pedirle de nuevo.
+  const cp = String(form.dh_codigo_postal || "").trim();
+  if (cp && !isValidCodigoPostal(cp)) return { field: "dh_codigo_postal", code: "cp_invalid" };
+  const nss = String(form.nss || "").trim();
+  if (nss && !isValidNss(nss)) return { field: "nss", code: "nss_invalid" };
+  const registro = String(form.registro_patronal || "").trim();
+  if (registro && !isValidRegistroPatronal(registro)) return { field: "registro_patronal", code: "registro_patronal_invalid" };
+  const telEmpresa = String(form.tel_empresa || "").trim();
+  if (telEmpresa && !isValidPhone(telEmpresa)) return { field: "tel_empresa", code: "tel_empresa_invalid" };
   if (!consent) return { field: "consent", code: "consent_required" };
   return null;
 }
 
-// Lo que se manda al servidor: solo los campos de la lista del tipo, recortados y sin vacíos (el servidor también filtra).
+// Lo que se manda al servidor: solo los campos de la lista del tipo, recortados y sin vacíos (el servidor también filtra). La razón
+// social va ya completa (nombre + tipo de sociedad) y el domicilio también en una línea, armado con sus partes.
+const INTAKE_UPPERCASE = new Set(["rfc", "curp", "dh_calle_numero", "dh_colonia", "dh_municipio", "dh_estado"]);
+
 export function intakePayload(form, type) {
   const keys = ["name", "phone", "email", ...intakeFieldKeys(type)];
   const out = {};
   for (const key of keys) {
     let value = String(form[key] ?? "").trim();
     if (!value) continue;
-    if (key === "rfc" || key === "curp") value = value.toUpperCase();
+    if (INTAKE_UPPERCASE.has(key)) value = value.toUpperCase();
+    if (key === "nss") value = normalizeNss(value);
+    if (key === "registro_patronal") value = normalizeRegistroPatronal(value);
     out[key] = value;
   }
+  if ("razon_social_nombre" in out || "razon_social_tipo" in out) {
+    const razon = composeRazonSocial(out.razon_social_nombre, out.razon_social_tipo);
+    delete out.razon_social_nombre;
+    delete out.razon_social_tipo;
+    if (razon) out.razon_social = razon;
+  }
+  const domicilio = composeDomicilio(out);
+  if (domicilio) out.domicilio = domicilio;
   return out;
 }
 

@@ -107,5 +107,22 @@ Bandeja de WhatsApp en el panel (29) · Publicación en portales (43) · Página
 
 ## 1D. SQL de la rama de la auditoría (migraciones 0120 en adelante) — TODO JUNTO
 
-Si tu base ya tiene hasta la migración **0117**, este es **el único SQL que falta**: pega **completo** `supabase/pendiente-de-aplicar-0120-en-adelante.sql` en el SQL Editor y ejecútalo **una vez** (es re-ejecutable; al final anota las migraciones y devuelve la última, hoy `0132`). Se regenera con `npm run sql:pendiente` cada vez que se agrega SQL nuevo, así que siempre es un solo archivo. Qué trae y qué hay que hacer después de cada parte: `docs/auditoria-seguridad-101-121.md`, `docs/auditoria-122-141.md`, `docs/retencion-de-datos.md` y los documentos de cada tanda.
+Si tu base ya tiene hasta la migración **0117**, este es **el único SQL que falta**: pega **completo** `supabase/pendiente-de-aplicar-0120-en-adelante.sql` en el SQL Editor y ejecútalo **una vez** (es re-ejecutable; al final anota las migraciones y devuelve la última, hoy `0160`). Se regenera con `npm run sql:pendiente` cada vez que se agrega SQL nuevo, así que siempre es un solo archivo. Qué trae y qué hay que hacer después de cada parte: `docs/auditoria-seguridad-101-121.md`, `docs/auditoria-122-141.md`, `docs/retencion-de-datos.md` y los documentos de cada tanda.
+
+## 1E. Formulario de cliente por pasos y contraseña del portal con permiso (migración 0160)
+
+Va dentro del mismo `supabase/pendiente-de-aplicar-0120-en-adelante.sql` (sección 1D). **Aplica el SQL antes de desplegar el
+sitio**: la pantalla nueva pide la contraseña a la base con `client_portal_password`, que no existe sin la migración.
+
+1. **Quién ve las contraseñas del portal de los clientes:** de entrada **solo el rol «admin»**. A cualquier otro rol que deba
+   verlas (p. ej. quien hace los trámites de crédito) dale en **/admin/roles** el apartado nuevo **«Ver contraseñas del portal de
+   los clientes»** (además de «Clientes»). Los demás pueden seguir capturándola y cambiándola, pero no verla; el rol de solo
+   lectura nunca la ve. Cada vez que alguien la muestra queda registrado (tabla `client_portal_password_views`, la ve quien
+   tiene «Roles»).
+2. **Por confirmar con el cliente:** la regla del **registro patronal** quedó como 11 caracteres, el primero letra o número y los
+   otros 10 dígitos (A4081503104, 32…). Si él confirma que siempre empieza con letra, se cambia en `isValidRegistroPatronal`
+   (`src/lib/clientFormSteps.js`).
+3. **Clientes que ya existían:** los capturados con el domicilio en un renglón muestran un aviso en el paso «Domicilio» para
+   separarlo en calle, colonia, municipio, estado y C.P. Los que llegaron del enlace de registro sin apellidos separados los
+   traen ya precargados del nombre completo (revísalos antes de guardar).
 
