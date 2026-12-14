@@ -1598,11 +1598,11 @@
       "basicos": "Nombre, contacto y con qué va a comprar. El tipo de financiamiento decide qué datos del crédito son obligatorios (con Infonavit, todos).",
       "personales": "El nombre separado se llena solo con el nombre completo: revisa que los apellidos hayan quedado bien. Se usa tal cual en la Solicitud de avalúo y la de crédito.",
       "domicilio": "El domicilio por partes, como lo piden las solicitudes de Infonavit.",
-      "nss": "Obligatorio con Infonavit; con otro financiamiento, captúralo si lo tiene.",
+      "nss": "Obligatorio con Infonavit (comprador o vendedor); con otro financiamiento, captúralo si lo tiene.",
       "contrasena": "La del portal de crédito del cliente (Infonavit, Fovissste o banco), no la del sistema. Se guarda cifrada y solo la ve quien tenga permiso.",
-      "empresa": "Donde trabaja, como aparece en su recibo de nómina. Con pago de contado es opcional.",
-      "referencias": "Dos personas que lo conozcan. El correo es opcional; con pago de contado, todo.",
-      "venta": "Número de crédito de la vivienda que vende (obligatorio con Infonavit).",
+      "empresa": "Donde trabaja, como aparece en su recibo de nómina. Con pago de contado solo se pide el teléfono de la empresa.",
+      "referencias": "Dos personas que lo conozcan, del comprador y del vendedor. El correo es opcional; lo demás es obligatorio.",
+      "venta": "Número de crédito de la vivienda que vende (obligatorio con Infonavit, junto con el NSS y la contraseña del portal).",
       "seguimiento": "Opcional: etiquetas, fecha de compra y notas."
     },
     "errors": {

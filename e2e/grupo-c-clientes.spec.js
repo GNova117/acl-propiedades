@@ -1,4 +1,4 @@
-import { test, expect, llenarDatosBasicosCliente } from "./fixtures.js";
+import { test, expect, llenarDatosBasicosCliente, llenarExpediente } from "./fixtures.js";
 
 // Grupo C, tanda 7 (migración 0139): etiquetas de cliente con búsqueda y filtro (435), y cumpleaños y aniversario de compra en «Mi día» (436).
 
@@ -16,6 +16,7 @@ const hoyMenosAnios = (years, days = 0) => {
 const crearCliente = async (page, press, { nombre, tags = "", compra = "", nacimiento = "" }) => {
   await page.goto("/admin/clientes/nuevo");
   await llenarDatosBasicosCliente(page, { nombre, financiamiento: "contado" });
+  await llenarExpediente(page, { financiamiento: "contado" });
   if (nacimiento) {
     await press(page.getByRole("button", { name: /Datos personales/ }));
     await page.fill("#c-fecha_nacimiento", nacimiento);
