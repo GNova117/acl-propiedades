@@ -1,8 +1,9 @@
 // Datos del expediente que se capturan junto con el cliente: los datos
-// personales (fecha de nacimiento, estado civil, domicilio, RFC, CURP,
-// identificación oficial) de cualquier cliente; del comprador además el
-// NSS, la contraseña del portal de crédito, los datos de la empresa donde
-// trabaja y 2 referencias personales; del vendedor el número de crédito.
+// personales (nombre separado en apellidos, fecha de nacimiento, estado civil,
+// RFC, CURP, identificación oficial y domicilio por partes) de cualquier
+// cliente; del comprador además el NSS, la contraseña del portal de crédito,
+// los datos de la empresa donde trabaja y 2 referencias personales; del
+// vendedor el número de crédito.
 //
 // Estos mismos datos también se capturan en el perfilamiento (a petición
 // explícita del negocio se piden en los dos lados). Para no hacer que el
@@ -12,59 +13,99 @@
 // llaves que aquí. Aun así cada perfilamiento guarda su propia copia, para
 // no romper si luego se corrige el cliente.
 //
+// Cada dato se captura UNA sola vez: el nombre separado y el domicilio por
+// partes son los mismos campos `dh_*` que pide la Solicitud de avalúo / de
+// crédito INFONAVIT («identificación del derechohabiente»), y el CURP, RFC y
+// teléfonos de esa sección se copian de los datos personales al guardar
+// (clientFormToRecord en clientFormSteps.js). Antes se pedían dos veces y la
+// segunda casi siempre se quedaba en blanco.
+//
 // Las etiquetas van en español directo, igual que perfilamientoComprador.js
 // /perfilamientoVendedor.js: son definiciones que se usan tanto para pintar
 // el formulario como para imprimir la hoja membretada.
 
 import { ESTADOS_CIVILES } from "./perfilamientoShared";
+import { TIPOS_SOCIEDAD } from "./razonSocial";
+
+// Nombre separado como en la identificación (lo pide el formato INFONAVIT).
+// Se precarga partiendo el nombre completo; se puede corregir.
+export const CLIENT_NAME_FIELDS = [
+  { key: "dh_apellido_paterno", label: "Apellido paterno", type: "text", uppercase: true },
+  { key: "dh_apellido_materno", label: "Apellido materno", type: "text", uppercase: true },
+  { key: "dh_nombres", label: "Nombre(s)", type: "text", uppercase: true },
+];
 
 // Comunes a comprador y vendedor — mismas llaves que la sección de datos
 // generales de cada perfilamiento, para que la precarga sea directa.
 export const CLIENT_PERSONAL_FIELDS = [
   { key: "fecha_nacimiento", label: "Fecha de nacimiento", type: "date" },
   { key: "estado_civil", label: "Estado civil", type: "select", options: ESTADOS_CIVILES },
-  { key: "domicilio", label: "Domicilio", type: "textarea", full: true },
-  { key: "rfc", label: "RFC", type: "text" },
-  { key: "curp", label: "CURP", type: "text" },
+  { key: "rfc", label: "RFC", type: "text", uppercase: true, maxLength: 13 },
+  { key: "curp", label: "CURP", type: "text", uppercase: true, maxLength: 18 },
   { key: "identificacion_oficial", label: "Número de identificación oficial", type: "text" },
 ];
 
-export const CLIENT_BUYER_FIELDS = [
-  { key: "nss", label: "Número de seguro social (NSS)", type: "text" },
-  // Contraseña del portal de crédito (INFONAVIT/FOVISSSTE/banco), no del
-  // sistema — mismo riesgo aceptado que en el perfilamiento, ver README.
+// Domicilio por partes (antes era un solo cuadro de texto y la Solicitud de
+// avalúo/crédito, que lo pide separado, quedaba sin calle ni colonia). Con
+// estas partes se arma `domicilio` (el texto de una línea que usan el
+// perfilamiento y la hoja del cliente).
+export const CLIENT_ADDRESS_FIELDS = [
+  { key: "dh_calle_numero", label: "Calle y número", type: "text", full: true, uppercase: true },
+  { key: "dh_colonia", label: "Colonia o fraccionamiento", type: "text", uppercase: true },
+  { key: "dh_municipio", label: "Municipio", type: "text", uppercase: true },
+  { key: "dh_estado", label: "Estado", type: "text", uppercase: true },
+  { key: "dh_codigo_postal", label: "Código postal", type: "text", inputMode: "numeric", maxLength: 5 },
+  { key: "dh_telefono_casa", label: "Teléfono de casa", type: "tel" },
+];
+
+export const CLIENT_NSS_FIELDS = [
+  { key: "nss", label: "Número de seguro social (NSS)", type: "text", inputMode: "numeric", maxLength: 14, hint: "11 dígitos." },
+];
+
+// Contraseña del portal de crédito (INFONAVIT/FOVISSSTE/banco), no del
+// sistema. Se guarda cifrada y solo la ve quien tenga el apartado
+// «Contraseñas del portal» (ver README, «Contraseña del portal»).
+export const CLIENT_PASSWORD_FIELDS = [
   { key: "contrasena_portal", label: "Contraseña del portal (INFONAVIT/FOVISSSTE/banco)", type: "text", sensitive: true },
 ];
+
+export const CLIENT_BUYER_FIELDS = [...CLIENT_NSS_FIELDS, ...CLIENT_PASSWORD_FIELDS];
 
 // Sección 1 ("Datos de identificación del derechohabiente") de la Solicitud
 // de avalúo y de la Solicitud de crédito INFONAVIT — mismas claves `dh_*`
 // que usa solicitudAvaluo.js (clienteToDerechohabiente las toma de aquí
 // antes de recurrir al perfilamiento o de partir el nombre completo).
 // Nombre, apellidos, CURP, RFC y domicilio van en mayúsculas porque así los
-// pide el formato oficial impreso.
+// pide el formato oficial impreso. En el formulario ya no se piden aparte:
+// salen de los datos personales y del domicilio (ver arriba).
 export const CLIENT_DERECHOHABIENTE_FIELDS = [
-  { key: "dh_apellido_paterno", label: "Apellido paterno", type: "text", uppercase: true },
-  { key: "dh_apellido_materno", label: "Apellido materno", type: "text", uppercase: true },
-  { key: "dh_nombres", label: "Nombre(s)", type: "text", uppercase: true },
+  ...CLIENT_NAME_FIELDS,
   { key: "dh_curp", label: "CURP", type: "text", uppercase: true },
   { key: "dh_rfc", label: "RFC", type: "text", uppercase: true },
-  { key: "dh_calle_numero", label: "Calle y número", type: "text", full: true, uppercase: true },
-  { key: "dh_colonia", label: "Colonia o fraccionamiento", type: "text", uppercase: true },
-  { key: "dh_municipio", label: "Municipio o delegación", type: "text", uppercase: true },
-  { key: "dh_estado", label: "Estado (entidad)", type: "text", uppercase: true },
-  { key: "dh_codigo_postal", label: "Código postal", type: "text" },
+  ...CLIENT_ADDRESS_FIELDS.filter((f) => f.key !== "dh_telefono_casa"),
   { key: "dh_telefono_casa", label: "Teléfono casa", type: "tel" },
   { key: "dh_telefono_trabajo", label: "Teléfono trabajo", type: "tel" },
   { key: "dh_telefono_celular", label: "Teléfono celular", type: "tel" },
 ];
 
 // Empresa donde trabaja el comprador: es lo que pide el trámite de crédito
-// para comprobar la relación laboral. Mismas llaves que en el perfilamiento
-// del comprador (`tel_empresa` es el número de la empresa).
+// para comprobar la relación laboral. En la base es `razon_social` (completa,
+// con el tipo de sociedad), `registro_patronal` y `tel_empresa` — mismas
+// llaves que en el perfilamiento del comprador. En pantalla la razón social
+// se captura en dos partes (nombre + tipo de sociedad, que se elige de la
+// lista o se escribe) y se juntan al guardar (ver razonSocial.js).
 export const CLIENT_COMPANY_FIELDS = [
+  { key: "razon_social_nombre", label: "Nombre de la empresa", type: "text", full: true, hint: "Como aparece en el recibo de nómina, sin el tipo de sociedad." },
+  { key: "razon_social_tipo", label: "Tipo de sociedad", type: "combo", options: TIPOS_SOCIEDAD, hint: "Elige de la lista o escríbelo; p. ej. S.A. de C.V. o S. de R.L. de C.V." },
+  { key: "registro_patronal", label: "Registro patronal (IMSS)", type: "text", uppercase: true, maxLength: 13, hint: "11 caracteres, p. ej. A4081503104. No es el RFC de la empresa." },
+  { key: "tel_empresa", label: "Teléfono de la empresa", type: "tel", hint: "10 dígitos, con lada." },
+];
+
+// Lo que se guarda e imprime de la empresa (la razón social ya completa).
+export const CLIENT_COMPANY_SHEET_FIELDS = [
   { key: "razon_social", label: "Razón social", type: "text", full: true },
   { key: "registro_patronal", label: "Registro patronal", type: "text" },
-  { key: "tel_empresa", label: "Número de la empresa", type: "tel" },
+  { key: "tel_empresa", label: "Teléfono de la empresa", type: "tel" },
 ];
 
 export const CLIENT_SELLER_FIELDS = [{ key: "numero_credito", label: "Número de crédito", type: "text" }];
@@ -76,66 +117,87 @@ export const CLIENT_REFERENCE_FIELDS = [1, 2].flatMap((n) => [
   { key: `referencia${n}_direccion`, label: `Referencia ${n} — dirección`, type: "text", full: true },
 ]);
 
+// Columnas del expediente que se guardan en `clients` (las que manda el
+// formulario y lee la hoja del cliente). `domicilio` ya no se captura a mano:
+// se arma con el domicilio por partes, pero sigue siendo columna.
 export const CLIENT_EXPEDIENTE_KEYS = [
-  ...CLIENT_PERSONAL_FIELDS,
-  ...CLIENT_DERECHOHABIENTE_FIELDS,
-  ...CLIENT_BUYER_FIELDS,
-  ...CLIENT_COMPANY_FIELDS,
-  ...CLIENT_SELLER_FIELDS,
-  ...CLIENT_REFERENCE_FIELDS,
-].map((f) => f.key);
+  ...new Set(
+    [
+      ...CLIENT_PERSONAL_FIELDS,
+      { key: "domicilio" },
+      ...CLIENT_DERECHOHABIENTE_FIELDS,
+      ...CLIENT_BUYER_FIELDS,
+      ...CLIENT_COMPANY_SHEET_FIELDS,
+      ...CLIENT_SELLER_FIELDS,
+      ...CLIENT_REFERENCE_FIELDS,
+    ].map((f) => f.key),
+  ),
+];
 
-const PERSONAL_TITLE = "Datos personales";
 const DERECHOHABIENTE_TITLE = "Datos de identificación del derechohabiente";
 const COMPANY_TITLE = "Datos de la empresa";
 const REFERENCES_TITLE = "Referencias personales";
 
-// Qué se le pide a un cliente según su tipo: los datos personales a
-// cualquiera; al comprador además la identificación del derechohabiente,
-// el crédito, la empresa y las referencias; al vendedor el número de
-// crédito. Un cliente "ambos" ve todo. Se devuelve por bloques para que el
-// formulario y la hoja membretada muestren los mismos encabezados.
-export function clientExpedienteGroups(clientType) {
-  const groups = [{ key: "personal", title: PERSONAL_TITLE, fields: CLIENT_PERSONAL_FIELDS }];
-  if (clientType !== "vendedor") {
-    groups.push({ key: "derechohabiente", title: DERECHOHABIENTE_TITLE, fields: CLIENT_DERECHOHABIENTE_FIELDS });
-    groups.push({ key: "credito", title: "Datos del crédito", fields: CLIENT_BUYER_FIELDS });
-    groups.push({ key: "empresa", title: COMPANY_TITLE, fields: CLIENT_COMPANY_FIELDS });
-    groups.push({ key: "referencias", title: REFERENCES_TITLE, fields: CLIENT_REFERENCE_FIELDS });
-  }
-  if (clientType !== "comprador") {
-    groups.push({ key: "venta", title: "Datos de la venta", fields: CLIENT_SELLER_FIELDS });
-  }
-  return groups;
-}
+// ── Datos obligatorios ─────────────────────────────────────────────────────────────────────────────────────────────
+// Siempre (cualquier tipo de cliente y de financiamiento): nombre, teléfono, correo, tipo de financiamiento, el nombre separado
+// (apellido paterno y nombre(s); el materno no, hay quien tiene uno solo), los datos personales y el domicilio por partes (el
+// teléfono de casa no). Del comprador, según con qué va a comprar:
+//  · INFONAVIT: NSS, contraseña del portal, la empresa completa (con registro patronal) y las 2 referencias.
+//  · Otro crédito (FOVISSSTE, bancario): la empresa (sin registro patronal, que es del IMSS) y las 2 referencias; NSS y contraseña
+//    se muestran y se pueden capturar, pero no se exigen.
+//  · Contado: lo del crédito se muestra pero nada se exige.
+// Del vendedor con INFONAVIT, el número de crédito. Las llaves son las de la base (`razon_social` completa); el formulario
+// las traduce a sus dos campos de razón social (clientFormSteps.js).
+export const CLIENT_BASIC_REQUIRED_KEYS = [
+  "name",
+  "phone",
+  "email",
+  "financiamiento",
+  "dh_apellido_paterno",
+  "dh_nombres",
+  ...CLIENT_PERSONAL_FIELDS.map((f) => f.key),
+  ...CLIENT_ADDRESS_FIELDS.filter((f) => f.key !== "dh_telefono_casa").map((f) => f.key),
+];
 
-// Datos que NO se pueden dejar vacíos al guardar un cliente. Siempre (con cualquier tipo de cliente y de
-// financiamiento): los datos básicos — nombre, teléfono, correo y todos los «Datos personales» (fecha de nacimiento,
-// estado civil, domicilio, RFC, CURP e identificación oficial). Además, con financiamiento INFONAVIT (que es cuando el
-// formulario pide el expediente de crédito): el comprador debe dar su NSS y la contraseña del portal de crédito, y el
-// vendedor el número de crédito (un cliente «ambos» los tres). Sin INFONAVIT esos datos de crédito no se piden, así
-// que no se exigen. Devuelven llaves de campos; el formulario las marca con * y las valida.
-export const CLIENT_BASIC_REQUIRED_KEYS = ["name", "phone", "email", ...CLIENT_PERSONAL_FIELDS.map((f) => f.key)];
+const REFERENCE_REQUIRED_KEYS = CLIENT_REFERENCE_FIELDS.filter((f) => !f.key.endsWith("_correo")).map((f) => f.key);
 
 export function requiredExpedienteKeys(client) {
-  if (client?.financiamiento !== "infonavit") return [];
+  const financiamiento = client?.financiamiento || "";
+  const infonavit = financiamiento === "infonavit";
+  const credit = financiamiento !== "" && financiamiento !== "contado";
   const keys = [];
-  if (client.type !== "vendedor") keys.push(...CLIENT_BUYER_FIELDS.map((f) => f.key));
-  if (client.type !== "comprador") keys.push(...CLIENT_SELLER_FIELDS.map((f) => f.key));
+  if (client?.type !== "vendedor") {
+    if (infonavit) keys.push("nss", "contrasena_portal");
+    if (credit) {
+      keys.push("razon_social");
+      if (infonavit) keys.push("registro_patronal");
+      keys.push("tel_empresa", ...REFERENCE_REQUIRED_KEYS);
+    }
+  }
+  if (client?.type !== "comprador" && infonavit) keys.push("numero_credito");
   return keys;
 }
 
 // Todo lo obligatorio para este cliente, en el orden en que aparece en el formulario.
 export const requiredClientKeys = (client) => [...CLIENT_BASIC_REQUIRED_KEYS, ...requiredExpedienteKeys(client)];
 
-// Llaves obligatorias que siguen vacías (espacios no cuentan).
-export const missingRequiredClient = (client) => requiredClientKeys(client).filter((key) => !String(client?.[key] ?? "").trim());
+// ¿Tiene dato? Los espacios no cuentan. La contraseña del portal ya no viaja con el cliente (se guarda cifrada y solo se
+// descifra a pedido): basta con que la base diga que hay una guardada.
+export function hasClientValue(client, key) {
+  if (key === "contrasena_portal" && client?.tiene_contrasena_portal) return true;
+  return String(client?.[key] ?? "").trim() !== "";
+}
+
+// Llaves obligatorias que siguen vacías.
+export const missingRequiredClient = (client) => requiredClientKeys(client).filter((key) => !hasClientValue(client, key));
 
 const ROL_LABELS = { comprador: "Comprador", vendedor: "Vendedor", ambos: "Comprador y vendedor" };
 
 // Secciones de la hoja de datos del cliente en el expediente — mismo formato
 // que consumen buildPerfilamientoPdf/PerfilamientoManager (los campos vacíos
-// no se imprimen y una sección `optional` sin nada se omite completa).
+// no se imprimen y una sección `optional` sin nada se omite completa). La
+// contraseña del portal solo se imprime si ya se mostró en pantalla (quien
+// no tiene permiso de verla nunca la recibe).
 export function clientSheetSections(client) {
   const datos = {
     key: "cliente",
@@ -146,6 +208,7 @@ export function clientSheetSections(client) {
       { key: "phone", label: "Número de teléfono", type: "tel" },
       { key: "email", label: "Correo", type: "email" },
       ...CLIENT_PERSONAL_FIELDS,
+      { key: "domicilio", label: "Domicilio", type: "textarea", full: true },
       ...(client.type !== "vendedor" ? CLIENT_BUYER_FIELDS : []),
       ...(client.type !== "comprador" ? CLIENT_SELLER_FIELDS : []),
       { key: "notes", label: "Notas", type: "textarea", full: true },
@@ -156,7 +219,7 @@ export function clientSheetSections(client) {
   return [
     datos,
     { key: "derechohabiente", title: DERECHOHABIENTE_TITLE, optional: true, fields: CLIENT_DERECHOHABIENTE_FIELDS },
-    { key: "empresa", title: COMPANY_TITLE, optional: true, fields: CLIENT_COMPANY_FIELDS },
+    { key: "empresa", title: COMPANY_TITLE, optional: true, fields: CLIENT_COMPANY_SHEET_FIELDS },
     { key: "referencias", title: REFERENCES_TITLE, optional: true, fields: CLIENT_REFERENCE_FIELDS },
   ];
 }

@@ -36,7 +36,7 @@ test.describe("Registro del cliente por enlace", () => {
       await expect(page.getByText("Cerrar sesión")).toHaveCount(0);
       await expect(page.getByRole("heading", { level: 1 })).toHaveText("Registra tus datos con ACL Propiedades");
       await expect(page.getByLabel("Número de crédito")).toBeVisible();
-      await expect(page.getByLabel("Domicilio")).toBeVisible();
+      await expect(page.getByLabel("Calle y número")).toBeVisible(); // el domicilio va por partes, como lo pide el formato del crédito
       await expect(page.getByLabel("Número de seguro social (NSS)")).toHaveCount(0);
       await expect(page.getByLabel("Contraseña del portal (INFONAVIT/FOVISSSTE/banco)")).toHaveCount(0);
       await expect(page.getByText("Tipo de cliente")).toHaveCount(0);

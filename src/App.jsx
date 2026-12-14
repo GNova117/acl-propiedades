@@ -446,7 +446,7 @@ export default function App() {
           <Route path="zonas" element={<RequireSection section="zonas"><ReadOnlyScope><AdminZones /></ReadOnlyScope></RequireSection>} />
           <Route path="clientes" element={<RequireSection section="clientes"><AdminClients /></RequireSection>} />
           <Route path="clientes/nuevo" element={<RequireSection section="clientes"><RequireWrite to="/admin/clientes"><AdminClientForm /></RequireWrite></RequireSection>} />
-          <Route path="clientes/:id" element={<RequireSection section="clientes"><ReadOnlyScope><AdminClientForm /></ReadOnlyScope></RequireSection>} />
+          <Route path="clientes/:id" element={<RequireSection section="clientes"><AdminClientForm /></RequireSection>} />
           <Route path="clientes/:id/documentos" element={<RequireSection section="clientes"><AdminClientDocuments /></RequireSection>} />
           <Route path="clientes/:id/historial" element={<RequireSection section="clientes"><AdminClientHistory /></RequireSection>} />
           <Route path="clientes/:id/perfilamiento" element={<RequireSection section="clientes"><AdminClientProfiling /></RequireSection>} />

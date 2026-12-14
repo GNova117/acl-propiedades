@@ -11,6 +11,14 @@ const full = {
   rfc: "AAAA900101AAA",
   curp: "AAAA900101HCOXXX00",
   identificacion_oficial: "123",
+  financiamiento: "contado",
+  dh_apellido_paterno: "LÓPEZ",
+  dh_nombres: "ANA",
+  dh_calle_numero: "CALLE 1",
+  dh_colonia: "CENTRO",
+  dh_municipio: "TORREÓN",
+  dh_estado: "COAHUILA",
+  dh_codigo_postal: "27000",
   type: "vendedor",
 };
 
@@ -32,6 +40,13 @@ describe("expedienteStatus", () => {
   it("con INFONAVIT también se exige el NSS del comprador", () => {
     const s = expedienteStatus({ ...full, type: "comprador", financiamiento: "infonavit" });
     expect(s.missing.map((m) => m.key)).toContain("nss");
+  });
+  it("con INFONAVIT la contraseña guardada cuenta aunque no venga en el cliente", () => {
+    const s = expedienteStatus({ ...full, type: "comprador", financiamiento: "infonavit", tiene_contrasena_portal: true });
+    expect(s.missing.map((m) => m.key)).not.toContain("contrasena_portal");
+  });
+  it("el tipo de financiamiento sin elegir sale con su nombre", () => {
+    expect(expedienteStatus({ ...full, financiamiento: "" }).missing).toEqual([{ key: "financiamiento", label: "Tipo de financiamiento" }]);
   });
   it("sin datos del cliente no truena", () => {
     expect(expedienteStatus(null).level).toBe("low");

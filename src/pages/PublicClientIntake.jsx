@@ -12,10 +12,12 @@ import "./PublicVisitReport.css";
 import "./PublicClientIntake.css";
 import LinkExpiry from "../components/LinkExpiry";
 
-// Un campo del expediente: mismos tipos que ExpedienteFieldInput del panel (texto, teléfono, correo, fecha, lista, área de texto).
+// Un campo del expediente: mismos tipos que el formulario del panel (texto, teléfono, correo, fecha, lista, lista con texto libre,
+// área de texto). Las ayudas cortas (p. ej. «11 dígitos») salen debajo del campo.
 function IntakeField({ field, value, onChange, error }) {
   const id = `intake-${field.key}`;
-  const common = { id, value, onChange, "aria-invalid": error ? true : undefined, "aria-describedby": error ? `${id}-error` : undefined };
+  const describedBy = [field.hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(" ") || undefined;
+  const common = { id, value, onChange, "aria-invalid": error ? true : undefined, "aria-describedby": describedBy };
   let control;
   if (field.type === "textarea") control = <textarea {...common} rows={3} />;
   else if (field.type === "select") {
@@ -29,11 +31,30 @@ function IntakeField({ field, value, onChange, error }) {
         ))}
       </select>
     );
-  } else control = <input {...common} type={field.type === "date" ? "date" : field.type || "text"} autoComplete="off" />;
+  } else if (field.type === "combo") {
+    control = (
+      <>
+        <input {...common} type="text" list={`${id}-options`} autoComplete="off" />
+        <datalist id={`${id}-options`}>
+          {field.options.map((option) => (
+            <option key={option} value={option} />
+          ))}
+        </datalist>
+      </>
+    );
+  } else {
+    const type = field.type === "date" ? "date" : field.type || "text";
+    control = <input {...common} type={type} inputMode={field.inputMode} maxLength={field.maxLength} autoComplete="off" />;
+  }
   return (
     <div className={`form-field${field.full ? " public-intake__full" : ""}`}>
       <label htmlFor={id}>{field.label}</label>
       {control}
+      {field.hint && (
+        <span className="form-hint" id={`${id}-hint`}>
+          {field.hint}
+        </span>
+      )}
       {error && (
         <span className="form-error" id={`${id}-error`} role="alert">
           {error}

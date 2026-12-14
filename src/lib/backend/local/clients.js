@@ -1,4 +1,4 @@
-// Backend de modo demo (localStorage): métodos de «clients» (33). Se juntan en localBackend.js; `this` es el objeto completo, así que
+// Backend de modo demo (localStorage): métodos de «clients» (34). Se juntan en localBackend.js; `this` es el objeto completo, así que
 // un método puede llamar a los de otros módulos como siempre.
 import { ADVISORS, DEMO_ADMIN } from "../../seedData";
 import { generateIntakeToken, intakeExpiry, intakeState, INTAKE_TOKEN_PATTERN, validateIntake, intakePayload } from "../../clientIntake";
@@ -7,18 +7,31 @@ import { PERFILAMIENTO_VENDEDOR_LIST_FIELDS } from "../../perfilamientoVendedor"
 import { PERFILAMIENTO_COMPRADOR_LIST_FIELDS } from "../../perfilamientoComprador";
 import { clientExpedientePayload, KEYS, readStore, writeStore, uid, fileToDataUrl } from "./shared.js";
 import { clientExtraFields } from "../../clientFollowup";
+import { mergePortalPassword, withoutPortalPassword } from "../../backendRules";
 
 export const clientsMethods = {
   async getClients(filters = {}) {
     const clients = readStore(KEYS.clients, []);
     return clients
       .filter((c) => !filters.type || c.type === filters.type)
-      .sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+      .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
+      .map(withoutPortalPassword);
   },
 
+  // Como la vista clients_decrypted (0160): sin la contraseña del portal, solo si tiene una (getClientPortalPassword).
   async getClientById(id) {
     const clients = readStore(KEYS.clients, []);
-    return clients.find((c) => c.id === id) || null;
+    return withoutPortalPassword(clients.find((c) => c.id === id) || null);
+  },
+
+  // Como client_portal_password (0160): el rol de solo lectura no la ve. En demo cualquier otra cuenta es administrador.
+  async getClientPortalPassword(id) {
+    const email = (await this.getCurrentSession())?.user?.email;
+    if (!email) throw new Error("Inicia sesión para ver la contraseña");
+    const access = await this.getMyAccess(email);
+    if (access?.role?.read_only) throw new Error("Tu rol es de solo lectura");
+    const client = readStore(KEYS.clients, []).find((c) => c.id === id);
+    return client?.contrasena_portal || null;
   },
 
   async addClient(data) {
@@ -33,6 +46,7 @@ export const clientsMethods = {
       active: data.active !== false,
       financiamiento: data.financiamiento || null,
       ...clientExpedientePayload(data),
+      contrasena_portal: mergePortalPassword(null, data.contrasena_portal),
       tags: [],
       purchase_date: null,
       ...clientExtraFields(data),
@@ -41,7 +55,7 @@ export const clientsMethods = {
     };
     clients.push(record);
     writeStore(KEYS.clients, clients);
-    return record;
+    return withoutPortalPassword(record);
   },
 
   async updateClient(id, data) {
@@ -58,12 +72,14 @@ export const clientsMethods = {
       active: data.active !== false,
       financiamiento: data.financiamiento || null,
       ...clientExpedientePayload(data),
+      // Igual que el trigger de la base: sin contraseña (o null) se conserva la que había; "" la borra.
+      contrasena_portal: mergePortalPassword(clients[idx].contrasena_portal, data.contrasena_portal),
       ...clientExtraFields(data),
       updated_at: new Date().toISOString(),
     };
     clients[idx] = updated;
     writeStore(KEYS.clients, clients);
-    return updated;
+    return withoutPortalPassword(updated);
   },
 
   async deleteClient(id) {
@@ -467,7 +483,12 @@ export const clientsMethods = {
     const items = readStore(KEYS.perfilamientosComprador, []);
     const idx = items.findIndex((p) => p.id === id);
     if (idx === -1) throw new Error("Perfilamiento no encontrado");
-    const updated = { ...items[idx], ...payload, fecha_modificacion: new Date().toISOString() };
+    const updated = {
+      ...items[idx],
+      ...payload,
+      contrasena_portal: mergePortalPassword(items[idx].contrasena_portal, payload.contrasena_portal),
+      fecha_modificacion: new Date().toISOString(),
+    };
     items[idx] = updated;
     writeStore(KEYS.perfilamientosComprador, items);
     return updated;

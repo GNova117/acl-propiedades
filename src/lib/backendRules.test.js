@@ -3,6 +3,8 @@ import { imageKey } from "./photoMeta";
 import {
   clientExpedientePayload,
   commissionFields,
+  mergePortalPassword,
+  withoutPortalPassword,
   laborFields,
   materialFields,
   propertyFields,
@@ -106,5 +108,24 @@ describe("contenido, zonas y catálogos", () => {
     const payload = clientExpedientePayload({ nss: "123", intruso: "x" });
     expect(payload.nss).toBe("123");
     expect(payload).not.toHaveProperty("intruso");
+  });
+  it("contraseña del portal: solo viaja si se escribió; vacía se manda como \"\" para borrarla", () => {
+    expect(clientExpedientePayload({ nss: "1" })).not.toHaveProperty("contrasena_portal");
+    expect(clientExpedientePayload({ contrasena_portal: "" }).contrasena_portal).toBe("");
+    expect(clientExpedientePayload({ contrasena_portal: "abc" }).contrasena_portal).toBe("abc");
+    expect(clientExpedientePayload({ contrasena_portal: null }).contrasena_portal).toBeNull();
+  });
+  it("contraseña del portal en el modo demo: null conserva, \"\" borra, texto reemplaza", () => {
+    expect(mergePortalPassword("vieja", undefined)).toBe("vieja");
+    expect(mergePortalPassword("vieja", null)).toBe("vieja");
+    expect(mergePortalPassword("vieja", "")).toBeNull();
+    expect(mergePortalPassword("vieja", "nueva")).toBe("nueva");
+    expect(mergePortalPassword(undefined, null)).toBeNull();
+  });
+  it("lo que recibe la pantalla no trae la contraseña, solo si hay una", () => {
+    expect(withoutPortalPassword({ id: "1", contrasena_portal: "x" })).toEqual({ id: "1", tiene_contrasena_portal: true });
+    expect(withoutPortalPassword({ id: "1", contrasena_portal: null })).toEqual({ id: "1", tiene_contrasena_portal: false });
+    expect(withoutPortalPassword({ id: "1", tiene_contrasena_portal: true })).toEqual({ id: "1", tiene_contrasena_portal: true });
+    expect(withoutPortalPassword(null)).toBeNull();
   });
 });
