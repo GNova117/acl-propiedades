@@ -3079,12 +3079,13 @@ grant execute on function client_portal_password(uuid) to authenticated;
 
 -- La vista que lee la app: todas las columnas de `clients` menos la contraseña, más si tiene una guardada. `drop` porque
 -- `create or replace view` no deja quitar columnas. Si se agrega una columna a `clients`, agrégala aquí también (la prueba
--- 46 de supabase/testdb falla si falta).
+-- 46 de supabase/testdb falla si falta). Va sin `profile` (el jsonb de 0005): la tabla de producción es anterior a 0005 y
+-- no la tiene, y la app nunca la ha leído de aquí.
 drop view if exists clients_decrypted;
 create view clients_decrypted
 with (security_invoker = true) as
 select
-  id, name, type, email, phone, notes, active, created_at, updated_at, profile,
+  id, name, type, email, phone, notes, active, created_at, updated_at,
   nss, (contrasena_portal is not null) as tiene_contrasena_portal, numero_credito,
   referencia1_nombre, referencia1_telefono, referencia1_correo, referencia1_direccion,
   referencia2_nombre, referencia2_telefono, referencia2_correo, referencia2_direccion,

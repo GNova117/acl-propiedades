@@ -26,10 +26,11 @@ begin
   assert (select left(contrasena_portal, 6) = 'encv1:' from clients where id = '00000000-0000-0000-0000-000000004601'), 'se guarda cifrada';
 
   -- La vista trae TODAS las columnas de clients menos la contraseña (si no, al editar se pierden datos, como pasó con
-  -- las etiquetas y la fecha de compra), y no la trae a ella.
+  -- las etiquetas y la fecha de compra), y no la trae a ella. `profile` (jsonb de 0005) queda fuera: la base de producción
+  -- no la tiene (su tabla es anterior a 0005) y la vista fallaría allí.
   select string_agg(c.column_name, ', ') into missing
   from information_schema.columns c
-  where c.table_schema = 'public' and c.table_name = 'clients' and c.column_name <> 'contrasena_portal'
+  where c.table_schema = 'public' and c.table_name = 'clients' and c.column_name not in ('contrasena_portal', 'profile')
     and not exists (
       select 1 from information_schema.columns v
       where v.table_schema = 'public' and v.table_name = 'clients_decrypted' and v.column_name = c.column_name
