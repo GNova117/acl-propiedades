@@ -481,6 +481,7 @@
    "secretaria": "Secretaría",
    "prospectos": "Prospectos",
    "blog": "Blog",
+   "novedades": "Novedades del sitio",
    "arco": "Derechos ARCO (consultar y borrar datos de una persona)",
    "membrete": "Plantilla membretada (PDF con logotipo)",
    "sitio": "Ajustes del sitio (temporada)",
@@ -690,7 +691,7 @@
    "date": "Revisa la fecha.",
    "cp": "El código postal tiene 5 dígitos.",
    "nss": "El NSS tiene 11 dígitos.",
-   "registroPatronal": "El registro patronal tiene 11 caracteres: el primero letra o número y los demás dígitos (p. ej. A4081503104). No es el RFC de la empresa."
+   "registroPatronal": "Revisa el registro patronal: no tiene el formato correcto."
   },
   "legacyAddress": "Domicilio capturado antes en un solo renglón: «{{address}}». Sepáralo en los campos de abajo.",
   "passwordSavedPlaceholder": "Hay una contraseña guardada (oculta)",

@@ -481,6 +481,7 @@
    "secretaria": "Front desk",
    "prospectos": "Prospects",
    "blog": "Blog",
+   "novedades": "Site updates",
    "arco": "ARCO rights (look up and erase a person's data)",
    "membrete": "Letterhead template (PDF with logo)",
    "sitio": "Site settings (season)",
@@ -690,7 +691,7 @@
    "date": "Check the date.",
    "cp": "The postal code has 5 digits.",
    "nss": "The NSS has 11 digits.",
-   "registroPatronal": "The employer registration has 11 characters: the first a letter or digit and the rest digits (e.g. A4081503104). It is not the company's RFC."
+   "registroPatronal": "Check the employer registration: the format isn't right."
   },
   "legacyAddress": "Address captured before on a single line: “{{address}}”. Split it into the fields below.",
   "passwordSavedPlaceholder": "A password is saved (hidden)",

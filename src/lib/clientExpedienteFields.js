@@ -96,7 +96,7 @@ export const CLIENT_DERECHOHABIENTE_FIELDS = [
 // lista o se escribe) y se juntan al guardar (ver razonSocial.js).
 export const CLIENT_COMPANY_FIELDS = [
   { key: "razon_social_nombre", label: "Nombre de la empresa", type: "text", full: true, hint: "Como aparece en el recibo de nómina, sin el tipo de sociedad." },
-  { key: "razon_social_tipo", label: "Tipo de sociedad", type: "combo", options: TIPOS_SOCIEDAD, hint: "Elige de la lista o escríbelo (S.A. de C.V., S. de R.L.…)." },
+  { key: "razon_social_tipo", label: "Tipo de sociedad", type: "combo", options: TIPOS_SOCIEDAD, hint: "Elige de la lista o escríbelo; p. ej. S.A. de C.V. o S. de R.L. de C.V." },
   { key: "registro_patronal", label: "Registro patronal (IMSS)", type: "text", uppercase: true, maxLength: 13, hint: "11 caracteres, p. ej. A4081503104. No es el RFC de la empresa." },
   { key: "tel_empresa", label: "Teléfono de la empresa", type: "tel", hint: "10 dígitos, con lada." },
 ];

@@ -88,7 +88,8 @@ test("comprador con INFONAVIT: NSS y contraseña en pasos aparte, razón social 
   await page.fill("#c-registro_patronal", "AEL820331SD7");
   await page.fill("#c-tel_empresa", "2323");
   await siguientePaso(page);
-  await expect(page.locator("#c-registro_patronal-error")).toContainText("No es el RFC de la empresa");
+  await expect(page.locator("#c-registro_patronal-error")).toHaveText("Revisa el registro patronal: no tiene el formato correcto.");
+  await expect(page.locator("#c-registro_patronal-hint")).toContainText("No es el RFC de la empresa");
   await expect(page.locator("#c-tel_empresa-error")).toHaveText("Escribe un teléfono de 10 dígitos (con lada).");
   await page.fill("#c-registro_patronal", "A4081503104");
   await page.fill("#c-tel_empresa", "871 777 1234");
