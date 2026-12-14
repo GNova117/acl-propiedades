@@ -59,7 +59,7 @@ export function compradorInitialValues(client) {
     rfc: client.rfc || "",
     curp: client.curp || "",
     nss: client.nss || "",
-    contrasena_portal: client.contrasena_portal || "",
+    contrasena_portal: client.contrasena_portal || "", // ya no viene con el cliente (0160): AdminClientProfiling la pide aparte
     razon_social: client.razon_social || "",
     registro_patronal: client.registro_patronal || "",
     tel_empresa: client.tel_empresa || "",

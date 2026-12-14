@@ -9,6 +9,7 @@ import "./AdminClientProfiling.css";
 import "./admin.css";
 import LoadingState from "../../components/LoadingState";
 import { notifyLoadError } from "../../lib/loadError";
+import { useAuth } from "../../context/useAuth.js";
 
 export default function AdminClientProfiling() {
   const { id } = useParams();
@@ -19,6 +20,13 @@ export default function AdminClientProfiling() {
   const [tab, setTab] = useState(tabParam === "comprador" ? "comprador" : "vendedor");
   const [client, setClient] = useState(null);
   const [loading, setLoading] = useState(true);
+  const { hasSection, readOnly } = useAuth();
+  // La contraseña del portal ya no viene con el cliente (0160): para precargarla en un perfilamiento nuevo se pide aparte,
+  // solo si el rol puede verla (la consulta queda registrada).
+  const loadBuyerPassword =
+    client?.tiene_contrasena_portal && hasSection("contrasenas_portal") && !readOnly
+      ? async () => ({ contrasena_portal: (await db.getClientPortalPassword(id)) || "" })
+      : undefined;
 
   useEffect(() => {
     db.getClientById(id).then((data) => {
@@ -99,6 +107,7 @@ export default function AdminClientProfiling() {
           emptyMessageKey="profiling.noResultsBuyer"
           newLabelKey="profiling.newBuyer"
           initialValues={compradorInitialValues(client)}
+          loadInitialValues={loadBuyerPassword}
           listColumns={[
             { key: "nombre", label: t("profiling.buyer") },
             { key: "telefono", label: t("clients.phone") },

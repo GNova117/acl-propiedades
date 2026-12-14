@@ -27,7 +27,8 @@ const FORMULARIOS = [
 // Llena todos los campos visibles y editables del formulario con un valor
 // válido según su tipo. `marca` identifica el registro en el listado.
 async function rellenar(form, marca) {
-  // Los formularios por pasos (propiedades y naves) muestran un paso a la vez: se recorren todos.
+  // Los formularios por pasos (propiedades, naves y clientes) muestran un paso a la vez: se recorren todos. En el de clientes
+  // una pestaña se abre hasta que el paso anterior está completo, por eso se llena cada paso antes de pasar al siguiente.
   const pasos = form.locator(".form-steps__tab");
   const totalPasos = await pasos.count();
   for (let paso = 0; paso < Math.max(totalPasos, 1); paso++) {
@@ -35,6 +36,16 @@ async function rellenar(form, marca) {
     await rellenarVisibles(form, marca);
   }
 }
+
+// Campos cuyo formato se revisa al capturar (formulario de cliente): un valor válido de cada uno.
+const VALORES_CON_FORMATO = {
+  "c-rfc": "XAXX010101000",
+  "c-curp": "XEXX010101HNEXXXA4",
+  "c-fecha_nacimiento": "1990-05-17",
+  "c-dh_codigo_postal": "27000",
+  "c-nss": "12345678901",
+  "c-registro_patronal": "A4081503104",
+};
 
 async function rellenarVisibles(form, marca) {
   const campos = form.locator("input, select, textarea");
@@ -45,8 +56,12 @@ async function rellenarVisibles(form, marca) {
     const tipo = (await campo.getAttribute("type")) || "";
     const id = (await campo.getAttribute("id")) || (await campo.getAttribute("name")) || "";
     if (["file", "checkbox", "radio", "hidden", "submit", "button", "range", "color"].includes(tipo)) continue;
-    if (/empresa/i.test(id) || (await campo.getAttribute("tabindex")) === "-1") continue; // campo trampa anti-spam
+    if (/-empresa$/i.test(id) || (await campo.getAttribute("tabindex")) === "-1") continue; // campo trampa anti-spam
     if (id.startsWith("cita-repeat")) continue; // «Repetir» (434) es opcional: el alta de una cita normal no se repite
+    if (VALORES_CON_FORMATO[id]) {
+      await campo.fill(VALORES_CON_FORMATO[id]);
+      continue;
+    }
 
     if (tag === "select") {
       const valores = await campo.locator("option").evaluateAll((os) => os.map((o) => o.value));
