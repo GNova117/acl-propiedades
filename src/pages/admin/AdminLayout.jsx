@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useUnreadNews } from "../../lib/siteUpdatesUnread";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -26,7 +26,7 @@ import { startPrecache } from "../../lib/offlineShell";
 import { useAuth } from "../../context/useAuth.js";
 import { useScrollableRegions } from "../../lib/scrollableRegions";
 import { useFormErrorLinks } from "../../lib/formErrorLinks";
-import { db } from "../../lib/dataStore";
+import { db, forgetSharedReads } from "../../lib/dataStore";
 import { liveBus, startLiveUpdates, useLiveRefresh } from "../../lib/liveUpdates";
 import { queries } from "../../lib/queries";
 import { revalidate } from "../../lib/dataCache";
@@ -199,7 +199,9 @@ export default function AdminLayout() {
 
   // La carpeta de la página actual siempre se abre, aunque el usuario la
   // hubiera cerrado antes (así nunca se "pierde" dónde está).
-  useEffect(() => {
+  // 566: antes de pintar (useLayoutEffect): con useEffect el menú salía un instante con la carpeta cerrada y luego se abría,
+  // y todo lo de abajo brincaba.
+  useLayoutEffect(() => {
     const current = visibleNav.find((g) => g.items?.some((item) => isInside(pathname, item.to)));
     if (current) setOpenGroups((prev) => (prev.includes(current.key) ? prev : [...prev, current.key]));
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -251,7 +253,7 @@ export default function AdminLayout() {
 
   // Tiempo real (lib/liveUpdates.js): un solo canal mientras el panel está abierto. Los mensajes y prospectos nuevos llegan
   // solos; antes el contador bajaba TODOS los mensajes en cada cambio de pantalla.
-  useEffect(() => startLiveUpdates(db), []);
+  useEffect(() => startLiveUpdates(db, liveBus, { onEvent: forgetSharedReads }), []);
 
   // El contador del menú pide solo el número: al abrir, cuando llega un cambio y al volver a la pestaña (por si el canal se
   // cortó mientras estaba en segundo plano).

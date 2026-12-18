@@ -19,6 +19,7 @@ import "./AdminAgenda.css";
 import LoadingState from "../../components/LoadingState";
 import { confirmDialog, notify, promptDialog } from "../../lib/toast";
 import { siteOrigin } from "../../lib/site";
+import { propertyPath } from "../../lib/propertyUrl.js";
 import { CITA_KINDS, citaKind } from "../../lib/citaKinds";
 
 const pad2 = (n) => String(n).padStart(2, "0");
@@ -399,7 +400,7 @@ export default function AdminAgenda() {
                       {property && (
                         <div className="form-hint">
                           🏠{" "}
-                          <a href={`/propiedades/${property.id}`} target="_blank" rel="noopener noreferrer">
+                          <a href={propertyPath(property)} target="_blank" rel="noopener noreferrer">
                             {property.title}
                           </a>
                         </div>

@@ -57,4 +57,27 @@ describe("syncScrollableRegions", () => {
     expect(auto.hasAttribute("aria-label")).toBe(false);
     expect(manual.getAttribute("tabindex")).toBe("0"); // lo puso la pantalla, no este efecto
   });
+
+  it("566: cada zona lleva el título de su tabla o el encabezado que la precede, y las que se repiten se numeran", () => {
+    const root = document.createElement("div");
+    const h2 = document.createElement("h2");
+    h2.textContent = "Ventas por origen";
+    const first = wrapper({ scroll: 900, client: 400 });
+    const second = wrapper({ scroll: 900, client: 400 });
+    const withCaption = wrapper({ scroll: 900, client: 400 });
+    const table = document.createElement("table");
+    const caption = document.createElement("caption");
+    caption.textContent = "Mano de obra";
+    table.append(caption);
+    withCaption.append(table);
+    const lonely = wrapper({ scroll: 900, client: 400 });
+    const bare = document.createElement("div");
+    bare.append(lonely);
+    root.append(bare, h2, first, second, withCaption);
+    syncScrollableRegions(root, "Tabla");
+    expect(lonely.getAttribute("aria-label")).toBe("Tabla");
+    expect(first.getAttribute("aria-label")).toBe("Tabla: Ventas por origen");
+    expect(second.getAttribute("aria-label")).toBe("Tabla: Ventas por origen (2)");
+    expect(withCaption.getAttribute("aria-label")).toBe("Tabla: Mano de obra");
+  });
 });

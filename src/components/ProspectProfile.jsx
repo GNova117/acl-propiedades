@@ -16,6 +16,7 @@ import SelectionBuilder from "./SelectionBuilder";
 import { FollowChip, ProfileChips, UnattendedChip } from "./ProspectChips";
 import { confirmDialog } from "../lib/toast";
 import { siteOrigin } from "../lib/site";
+import { propertyPath } from "../lib/propertyUrl.js";
 
 // Ficha de un prospecto: lo que hay que saber de él y lo que se le hace, sin
 // pasar por el formulario de edición (que queda plegado debajo). Resumen
@@ -110,7 +111,7 @@ export default function ProspectProfile({ prospect: p, properties, advisors, onU
         {fact(
           t("prospects.profile.property"),
           property && (
-            <a href={`/propiedades/${property.id}`} target="_blank" rel="noopener noreferrer">
+            <a href={propertyPath(property)} target="_blank" rel="noopener noreferrer">
               {property.title}
             </a>
           )

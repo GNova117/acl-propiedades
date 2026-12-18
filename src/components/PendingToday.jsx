@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "../context/useAuth.js";
 import { usePendingToday } from "../lib/usePendingToday";
+import "./LoadingState.css";
 import "./PendingToday.css";
 
 // "Pendientes de hoy" del Panel principal: junta en un solo lugar lo que pide
@@ -12,7 +13,30 @@ export default function PendingToday() {
   const { items, sectionsKey } = usePendingToday();
   const { hasSection } = useAuth();
 
-  if (items === null || (items.length === 0 && sectionsKey === "false,false,false,false,false,false,false,false")) return null;
+  // Sin ninguno de los apartados que se revisan no hay nada que mostrar. (Antes se comparaba con una lista de 8 «false» y ya
+  // eran 9 apartados: no coincidía nunca y a esos roles les salía «todo al día».)
+  if (!sectionsKey.split(",").includes("true")) return null;
+
+  // 566: mientras llegan los datos, el bloque ya ocupa su lugar (título y una fila de tarjetas en silueta). Antes no se pintaba
+  // nada y al llegar empujaba hacia abajo las cifras del panel (desplazamiento de 0.27 en escritorio y 0.66 en el teléfono).
+  if (items === null) {
+    return (
+      <section className="pending-today" aria-label={t("pending.title")}>
+        <h2 className="pending-today__title">{t("pending.title")}</h2>
+        {(hasSection("agenda") || hasSection("prospectos")) && (
+          <p className="form-hint">
+            <Link to="/admin/mi-dia">{t("pending.openMyDay")}</Link>
+          </p>
+        )}
+        <div className="pending-today__grid" role="status" aria-busy="true">
+          <span className="visually-hidden">{t("common.loading")}</span>
+          {[0, 1, 2].map((i) => (
+            <span key={i} aria-hidden="true" className="skeleton pending-today__skeleton" />
+          ))}
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section className="pending-today" aria-label={t("pending.title")}>

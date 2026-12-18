@@ -29,7 +29,7 @@ export default function AdminHelp() {
         </div>
       </div>
       <p className="form-hint">{t("help.hint")}</p>
-      <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t("help.search")} aria-label={t("help.search")} style={{ maxWidth: 420, marginBottom: "1rem" }} />
+      <input type="search" className="field-control" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t("help.search")} aria-label={t("help.search")} style={{ maxWidth: 420, marginBottom: "1rem" }} />
 
       {shown.length === 0 ? (
         <p className="card empty-state">{t("help.empty")}</p>

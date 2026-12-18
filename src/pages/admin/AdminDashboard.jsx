@@ -11,6 +11,7 @@ import { activeCitas } from "../../lib/agendaCitas";
 import PendingToday from "../../components/PendingToday";
 import DashboardCharts from "../../components/DashboardCharts";
 import { monthTrend } from "../../lib/monthTrend";
+import "../../components/LoadingState.css";
 import "./admin.css";
 import { notifyLoadError } from "../../lib/loadError";
 
@@ -18,6 +19,8 @@ export default function AdminDashboard() {
   const { t } = useTranslation();
   const { sections, hasSection, advisorId, session } = useAuth();
   const [properties, setProperties] = useState([]);
+  // 566: hasta que llegan las propiedades, las cifras guardan el lugar de lo que falta (ver admin-stat-card--loading).
+  const [propertiesLoaded, setPropertiesLoaded] = useState(false);
   const [advisors, setAdvisors] = useState([]);
   const [clients, setClients] = useState([]);
   const [remodelProjects, setRemodelProjects] = useState([]);
@@ -34,7 +37,10 @@ export default function AdminDashboard() {
 
   useEffect(() => {
     if (hasSection("propiedades")) {
-      db.getProperties({}).then(setProperties).catch(notifyLoadError);
+      db.getProperties({})
+        .then(setProperties)
+        .catch(notifyLoadError)
+        .finally(() => setPropertiesLoaded(true));
       db.getPropertyTypes().then(setPropertyTypes).catch(notifyLoadError);
     }
     if (hasSection("asesores") || hasSection("agenda")) db.getAdvisors().then(setAdvisors);
@@ -187,7 +193,7 @@ export default function AdminDashboard() {
           <Link to="/admin/propiedades" className="card admin-stat-card">
             <span className="admin-stat-card__value">{properties.length}</span>
             <span className="admin-stat-card__label">{t("admin.totalProperties")}</span>
-            <MonthTrend items={properties} />
+            <MonthTrend items={properties} pending={!propertiesLoaded} />
           </Link>
         )}
         {hasSection("asesores") && (
@@ -217,6 +223,16 @@ export default function AdminDashboard() {
             <span className="admin-stat-card__label">{t("admin.newMessages")}</span>
           </Link>
         )}
+        {/* 566: una tarjeta por tipo de propiedad; mientras no llegan, unas en silueta en su lugar (antes aparecía otro renglón de
+            tarjetas de golpe y empujaba todo lo de abajo). */}
+        {hasSection("propiedades") &&
+          !propertiesLoaded &&
+          [0, 1, 2, 3].map((i) => (
+            <span key={i} className="card admin-stat-card admin-stat-card--loading" aria-hidden="true">
+              <span className="skeleton admin-stat-card__skeleton-value" />
+              <span className="skeleton skeleton--line" />
+            </span>
+          ))}
         {hasSection("propiedades") &&
           byType.map(({ type, count }) => (
             <Link to="/admin/propiedades" className="card admin-stat-card" key={type}>
@@ -385,9 +401,11 @@ export default function AdminDashboard() {
 }
 
 // 331: «+N este mes» (y cuántos fueron el mes pasado) bajo una cifra del inicio; no sale si no hay fechas o no hubo altas.
-function MonthTrend({ items }) {
+function MonthTrend({ items, pending = false }) {
   const { t } = useTranslation();
   const { thisMonth, lastMonth, dated } = monthTrend(items);
+  // 566: mientras cargan, el renglón ya ocupa su lugar (vacío) para que la tarjeta no crezca al llegar los datos.
+  if (pending) return <span className="admin-stat-card__trend" aria-hidden="true">&nbsp;</span>;
   if (dated === 0 || (thisMonth === 0 && lastMonth === 0)) return null;
   return (
     <span className="admin-stat-card__trend">

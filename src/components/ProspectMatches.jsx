@@ -6,6 +6,7 @@ import { sendLink, suggestPropertyMessage } from "../lib/prospectMessages";
 import { propertiesShareMessage } from "../lib/propertyShare";
 import SelectionBuilder from "./SelectionBuilder";
 import { siteOrigin } from "../lib/site";
+import { propertyPath } from "../lib/propertyUrl.js";
 
 // Cuántas propiedades que le encajan se listan (el resto se cuenta).
 const MAX_MATCHES = 5;
@@ -23,7 +24,7 @@ export default function ProspectMatches({ prospect, matches, advisorName = "", o
   if (matches.length === 0) return null;
 
   const suggestionLink = (property) =>
-    sendLink(prospect, suggestPropertyMessage(prospect, property, `${siteOrigin()}/propiedades/${property.id}`), t("prospects.match.emailSubject"));
+    sendLink(prospect, suggestPropertyMessage(prospect, property, `${siteOrigin()}${propertyPath(property)}`), t("prospects.match.emailSubject"));
 
   // Las primeras coincidencias en un solo mensaje (una sola ida a WhatsApp en
   // vez de una por propiedad). null si el prospecto no tiene teléfono ni correo.
@@ -48,7 +49,7 @@ export default function ProspectMatches({ prospect, matches, advisorName = "", o
               const link = suggestionLink(property);
               return (
                 <li key={property.id} className="prospect-matches__item">
-                  <a href={`/propiedades/${property.id}`} target="_blank" rel="noopener noreferrer" className="prospect-matches__title">
+                  <a href={propertyPath(property)} target="_blank" rel="noopener noreferrer" className="prospect-matches__title">
                     {property.title}
                   </a>
                   <span className="form-hint">{[property.zone, formatMXN(property.price)].filter(Boolean).join(" · ")}</span>
