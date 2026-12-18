@@ -1294,7 +1294,7 @@
       "back": "Go to the panel"
     },
     "tabSuffix": "ACL Panel",
-    "loginTitle": "Administrator access",
+    "loginTitle": "Advisor and office access",
     "email": "Email",
     "password": "Password",
     "login": "Sign in",
@@ -1307,7 +1307,6 @@
       "oficina": "Office",
       "sitio": "Website"
     },
-    "menu": "Menu",
     "logout": "Sign out",
     "notifications": "Notifications",
     "pushEnable": "Enable notifications on this device",
@@ -2968,7 +2967,10 @@
     "fieldPhone": "Phone",
     "fieldEmail": "Email",
     "fieldBio": "Title / short description",
-    "bioHint": "Shown under your name on the About page."
+    "bioHint": "Shown under your name on the About page.",
+    "accountTitle": "Your account",
+    "accountSecurityHint": "Two-step verification, idle sign-out and devices signed in to your account.",
+    "accountNoticesHint": "Which notices you get and where."
   },
   "advisorsUi": {
     "colName": "Name",
@@ -5484,7 +5486,14 @@
     "goalsMet": "Goals met",
     "points_one": "{{count}} point",
     "points_other": "{{count}} points",
-    "detail": "{{contacts}} contacts · {{visits}} visits · {{prospects}} prospects · {{sales}} sales"
+    "detailContacts_one": "{{count}} contact",
+    "detailContacts_other": "{{count}} contacts",
+    "detailVisits_one": "{{count}} visit",
+    "detailVisits_other": "{{count}} visits",
+    "detailProspects_one": "{{count}} prospect",
+    "detailProspects_other": "{{count}} prospects",
+    "detailSales_one": "{{count}} sale",
+    "detailSales_other": "{{count}} sales"
   },
   "help": {
     "navTitle": "Help",

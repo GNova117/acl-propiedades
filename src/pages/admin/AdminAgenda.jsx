@@ -12,6 +12,7 @@ import CopyVisitLinkButton from "../../components/CopyVisitLinkButton";
 import AgendaTimeGrid from "../../components/AgendaTimeGrid";
 import AgendaFeedCard from "../../components/AgendaFeedCard";
 import { shiftIso, weekDays } from "../../lib/agendaWeek";
+import { loadAgendaView, saveAgendaView } from "../../lib/agendaViewPreference";
 import { queries } from "../../lib/queries";
 import { useQuery } from "../../lib/useQuery";
 import "./admin.css";
@@ -80,11 +81,15 @@ export default function AdminAgenda() {
   const [busyId, setBusyId] = useState(null);
   const [assignPick, setAssignPick] = useState({}); // cita.id → asesor elegido por administración para una solicitud sin asesor
   // El calendario es la vista de entrada; la lista (con todas las acciones) queda a un toque y se recuerda en
-  // la dirección (?vista=lista) para que «atrás» desde una cita regrese a la misma vista.
+  // la dirección (?vista=lista) para que «atrás» desde una cita regrese a la misma vista. La última vista elegida
+  // también se recuerda en el dispositivo: quien prefiere «Día» o «Lista» en el teléfono ya no tiene que cambiarla cada vez.
   const [searchParams, setSearchParams] = useSearchParams();
   const VIEW_PARAM = { list: "lista", week: "semana", day: "dia" };
-  const view = { lista: "list", semana: "week", dia: "day" }[searchParams.get("vista")] || "calendar";
-  const setView = (next) =>
+  const [savedView, setSavedView] = useState(loadAgendaView);
+  const view = { lista: "list", semana: "week", dia: "day" }[searchParams.get("vista")] || savedView;
+  const setView = (next) => {
+    setSavedView(next);
+    saveAgendaView(next);
     setSearchParams(
       (prev) => {
         const params = new URLSearchParams(prev);
@@ -94,6 +99,7 @@ export default function AdminAgenda() {
       },
       { replace: true },
     );
+  };
   const [cursor, setCursor] = useState(() => {
     const now = new Date();
     return { year: now.getFullYear(), month: now.getMonth() };

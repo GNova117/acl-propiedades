@@ -395,12 +395,6 @@ export default function AdminMyDay() {
         </div>
       </div>
 
-      {advisorId && (
-        <div className="my-day__goals">
-          <MonthGoals advisorId={advisorId} />
-        </div>
-      )}
-
       {plan.isEmpty ? (
         <p className="card my-day__clear">{t("myDay.allClear")}</p>
       ) : (
@@ -429,9 +423,15 @@ export default function AdminMyDay() {
         )}
       {canProspects && section("today", plan.today, (e) => renderProspect(e, <span className="prospect-chip prospect-chip--today">{t("prospects.followToday")}</span>))}
 
-      {/* Lo de consulta (no urgente) va al final, para que la primera cita se vea sin deslizar. */}
+      {/* Lo de consulta (no urgente) va al final, para que la primera cita se vea sin deslizar. «Mi mes» (las metas) también:
+          antes encabezaba la pantalla en computadora y, vacío, empujaba las citas del día hacia abajo. */}
       <MyCommissionsPanel advisorId={advisorId} />
       <TeamLeaderboard advisorId={advisorId} />
+      {advisorId && (
+        <div className="my-day__goals">
+          <MonthGoals advisorId={advisorId} />
+        </div>
+      )}
 
       {/* Preferencia de este dispositivo: va al final, para que la primera cita se vea sin deslizar. */}
       <label className="my-day__home-toggle">

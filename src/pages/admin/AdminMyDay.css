@@ -122,7 +122,7 @@
 }
 
 /* Teléfono: lo que hay que atender hoy va primero. Los enlaces a Agenda y Prospectos ya
-   están en la barra de abajo, y «Mi mes» (las metas) pasa tras las listas del día. */
+   están en la barra de abajo. «Mi mes» (las metas) va al final en todas las pantallas (ver el JSX). */
 @media (max-width: 860px) {
   .my-day {
     display: flex;
@@ -138,10 +138,6 @@
     font-size: 0.95rem;
     font-weight: 500;
     color: var(--color-text-muted);
-  }
-
-  .my-day__goals {
-    order: 90;
   }
 
   .my-day__home-toggle {

@@ -10,7 +10,7 @@ const leer = (page, clave) => page.evaluate((k) => JSON.parse(localStorage.getIt
 const prospecto = (id, name) => ({ id, name, phone: "8715550101", email: null, source: "manual", stage: "contactado", advisor_id: "advisor-1", property_id: null, looking_for: null, notes: null, last_contact_at: null, next_followup_at: null, lost_reason: null, created_at: ahora(), updated_at: ahora() });
 
 const abrirMenu = async (page, press, isMobile) => {
-  if (isMobile && !(await page.locator(".admin-layout__sidebar.is-open").count())) await press(page.locator(".admin-layout__menu-btn"));
+  if (isMobile && !(await page.locator(".admin-layout__sidebar.is-open").count())) await press(page.locator(".admin-tabbar__more"));
 };
 
 test.describe("Menú del panel", () => {

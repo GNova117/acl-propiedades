@@ -23,7 +23,7 @@ test.describe("Verificación en dos pasos", () => {
     const secret = await activarDosPasos(page, go, press);
 
     // Cerrar sesión y entrar de nuevo: contraseña correcta → falta el código.
-    if (isMobile) await press(page.locator(".admin-layout__menu-btn"));
+    if (isMobile) await press(page.locator(".admin-tabbar__more"));
     await press(page.locator(".admin-layout__logout"));
     await page.waitForURL("**/admin/login");
     await page.fill("#admin-email", ADMIN.email);

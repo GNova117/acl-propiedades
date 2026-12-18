@@ -27,7 +27,7 @@ test.describe("Acceso", () => {
 
   test("cerrar sesión vuelve al login y deja el panel protegido", async ({ page, go, press, isMobile, loginAdmin }) => {
     await loginAdmin(); // por el formulario real: no deja sesión sembrada que se reaplique al navegar
-    if (isMobile) await press(page.locator(".admin-layout__menu-btn"));
+    if (isMobile) await press(page.locator(".admin-tabbar__more"));
     await press(page.locator(".admin-layout__logout"));
     await page.waitForURL("**/admin/login");
     await go("/admin/clientes");
@@ -46,7 +46,7 @@ test.describe("Menú y búsqueda", () => {
 
     const abrirMenu = async () => {
       if (!isMobile) return;
-      const boton = page.locator(".admin-layout__menu-btn");
+      const boton = page.locator(".admin-tabbar__more");
       if ((await boton.getAttribute("aria-expanded")) !== "true") await press(boton);
       await expect(page.locator(".admin-layout__backdrop")).toBeVisible();
     };
@@ -96,7 +96,7 @@ test.describe("Propiedades", () => {
     expect(await page.locator("form .form-error").count()).toBeGreaterThanOrEqual(4);
   });
 
-  test("ciclo completo: crear, publicar, editar, filtrar, exportar y eliminar", async ({ page, go, press }) => {
+  test("ciclo completo: crear, publicar, editar, filtrar, exportar y eliminar", async ({ page, go, press, isMobile }) => {
     test.setTimeout(60_000);
     const titulo = `Casa de prueba ${Date.now() % 100000}`;
     const fila = () => page.locator(".admin-table tbody tr", { hasText: titulo });
@@ -146,6 +146,8 @@ test.describe("Propiedades", () => {
     });
 
     await test.step("exportar CSV", async () => {
+      // En el teléfono exportar va tras «⋯ Más» (la lista queda a la vista).
+      if (isMobile) await press(page.locator(".admin-header summary.btn", { hasText: "⋯ Más" }));
       const [descarga] = await Promise.all([page.waitForEvent("download"), press(page.getByRole("button", { name: /Exportar CSV/ }))]);
       expect(descarga.suggestedFilename()).toMatch(/\.csv$/);
     });
