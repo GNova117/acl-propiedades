@@ -14,6 +14,7 @@
     "calculator": "Calculator",
     "industrial": "Industrial Warehouses",
     "land": "Land",
+    "commercial": "Commercial spaces",
     "about": "About",
     "contact": "Contact",
     "admin": "Admin Panel",
@@ -150,7 +151,8 @@
     "casa": { "title": "Houses", "desc": "Homes for your family in the best areas of the Comarca." },
     "departamento": { "title": "Apartments", "desc": "Comfort and location in vertical developments." },
     "nave_industrial": { "title": "Industrial Warehouses", "desc": "Spaces for your growing business." },
-    "terreno": { "title": "Land", "desc": "Lots and land ready for your next project." }
+    "terreno": { "title": "Land", "desc": "Lots and land ready for your next project." },
+    "local_comercial": { "title": "Commercial spaces", "desc": "Retail spaces for sale and rent to open or move your business." }
   },
   "propertyType": {
     "casa": "House",
@@ -201,6 +203,9 @@
     "landTitle": "Available land",
     "landSubtitle": "Filter by zone, price and area to find the right lot for your project.",
     "landSeoDescription": "Land available in Torreón, Gómez Palacio and Lerdo to build your home or your project. Filter by area, price and size, and book a visit.",
+    "commercialTitle": "Available commercial spaces",
+    "commercialSubtitle": "Filter by operation, zone, price and area to find the right space for your business.",
+    "commercialSeoDescription": "Commercial spaces for sale and rent in Torreón, Gómez Palacio and Lerdo for your business. Filter by operation, area, price and size, and book a visit.",
     "zoneTitle": "Properties in {{city}}",
     "zoneSubtitle": "Houses, apartments, industrial warehouses and land available in {{city}}.",
     "zoneSeoDescription": "Houses, apartments and land for sale and rent in {{city}}: photos, prices and the neighborhoods with available listings. Book your visit with an advisor.",

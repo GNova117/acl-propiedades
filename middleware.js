@@ -31,6 +31,7 @@ export const config = {
     "/terrenos",
     "/rentas",
     "/naves-industriales",
+    "/locales-comerciales",
     "/nosotros",
     "/contacto",
     "/guia-del-comprador",
@@ -82,6 +83,10 @@ const GENERIC_PAGES = {
   "/terrenos": {
     title: "Terrenos disponibles | ACL Propiedades",
     description: PAGE_DESCRIPTIONS["/terrenos"],
+  },
+  "/locales-comerciales": {
+    title: "Locales comerciales | ACL Propiedades",
+    description: PAGE_DESCRIPTIONS["/locales-comerciales"],
   },
   "/naves-industriales": {
     title: "Naves industriales | ACL Propiedades",

@@ -23,6 +23,7 @@ const NAV_ITEMS = [
   { to: "/rentas", key: "nav.rents" }, // 338
   { to: "/naves-industriales", key: "nav.industrial", typeKey: "nave_industrial" },
   { to: "/terrenos", key: "nav.land", typeKey: "terreno" },
+  { to: "/locales-comerciales", key: "nav.commercial", typeKey: "local_comercial" },
   // «Desarrollos» solo aparece si hay al menos uno publicado (si no, llevaría a una página vacía).
   { to: "/desarrollos", key: "nav.developments", needsDevelopments: true },
   { to: "/vende-tu-casa", key: "nav.sellHome" },

@@ -31,6 +31,7 @@ describe("pageGroup", () => {
   it("dice dónde ocurrió sin mandar la dirección completa", () => {
     expect(pageGroup("/")).toBe("home");
     expect(pageGroup("/propiedades")).toBe("listing");
+    expect(pageGroup("/locales-comerciales")).toBe("listing");
     expect(pageGroup("/propiedades/casa-en-senderos-ACL-1001")).toBe("property_detail");
     expect(pageGroup("/propiedades/zona/torreon/las-villas")).toBe("zone_landing");
     expect(pageGroup("/contacto")).toBe("contacto");

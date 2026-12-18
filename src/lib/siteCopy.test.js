@@ -24,6 +24,7 @@ describe("566: las descripciones propias de las páginas son las mismas en la p�
   it("el español de cada página dice lo mismo que siteCopy", () => {
     expect(es.properties.seoDescription).toBe(PAGE_DESCRIPTIONS["/propiedades"]);
     expect(es.properties.landSeoDescription).toBe(PAGE_DESCRIPTIONS["/terrenos"]);
+    expect(es.properties.commercialSeoDescription).toBe(PAGE_DESCRIPTIONS["/locales-comerciales"]);
     expect(es.contact.seoDescription).toBe(PAGE_DESCRIPTIONS["/contacto"]);
     expect(es.buyerGuide.seoDescription).toBe(PAGE_DESCRIPTIONS["/guia-del-comprador"]);
     expect(fill(es.properties.zoneSeoDescription, { city: "Torreón" })).toBe(cityDescription("Torreón"));

@@ -14,6 +14,7 @@
     "calculator": "Calculadora",
     "industrial": "Naves Industriales",
     "land": "Terrenos",
+    "commercial": "Locales comerciales",
     "about": "Nosotros",
     "contact": "Contacto",
     "admin": "Panel Admin",
@@ -150,7 +151,8 @@
     "casa": { "title": "Casas", "desc": "Hogares para tu familia en las mejores zonas de la Comarca." },
     "departamento": { "title": "Departamentos", "desc": "Comodidad y ubicación en desarrollos verticales." },
     "nave_industrial": { "title": "Naves Industriales", "desc": "Espacios para tu empresa o negocio en crecimiento." },
-    "terreno": { "title": "Terrenos", "desc": "Lotes y terrenos listos para tu próximo proyecto." }
+    "terreno": { "title": "Terrenos", "desc": "Lotes y terrenos listos para tu próximo proyecto." },
+    "local_comercial": { "title": "Locales comerciales", "desc": "Locales en venta y renta para abrir o mudar tu negocio." }
   },
   "propertyType": {
     "casa": "Casa",
@@ -201,6 +203,9 @@
     "landTitle": "Terrenos disponibles",
     "landSubtitle": "Filtra por zona, precio y superficie para encontrar el terreno ideal para tu proyecto.",
     "landSeoDescription": "Terrenos disponibles en Torreón, Gómez Palacio y Lerdo para construir tu casa o tu proyecto. Filtra por zona, precio y superficie, y agenda una visita.",
+    "commercialTitle": "Locales comerciales disponibles",
+    "commercialSubtitle": "Filtra por operación, zona, precio y superficie para encontrar el local ideal para tu negocio.",
+    "commercialSeoDescription": "Locales comerciales en venta y renta en Torreón, Gómez Palacio y Lerdo para tu negocio. Filtra por operación, zona, precio y superficie, y agenda una visita.",
     "zoneTitle": "Propiedades en {{city}}",
     "zoneSubtitle": "Casas, departamentos, naves industriales y terrenos disponibles en {{city}}.",
     "zoneSeoDescription": "Casas, departamentos y terrenos en venta y renta en {{city}}: fotos, precios y las colonias con propiedades disponibles. Agenda tu visita con un asesor.",

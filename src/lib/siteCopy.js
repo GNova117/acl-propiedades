@@ -11,6 +11,7 @@ export const HOME_DESCRIPTION =
 export const PAGE_DESCRIPTIONS = {
   "/propiedades": "Casas, departamentos y terrenos en venta y renta en Torreón, Gómez Palacio y Lerdo. Filtra por zona, precio y superficie, mira fotos y agenda tu visita.",
   "/terrenos": "Terrenos disponibles en Torreón, Gómez Palacio y Lerdo para construir tu casa o tu proyecto. Filtra por zona, precio y superficie, y agenda una visita.",
+  "/locales-comerciales": "Locales comerciales en venta y renta en Torreón, Gómez Palacio y Lerdo para tu negocio. Filtra por operación, zona, precio y superficie, y agenda una visita.",
   "/contacto": "Escríbenos, llámanos o mándanos WhatsApp: un asesor de ACL Propiedades te ayuda a comprar, vender o rentar en Torreón, Gómez Palacio y Lerdo.",
   "/guia-del-comprador": "Presupuesto, créditos, documentos y el paso a paso para comprar tu casa en La Comarca Lagunera, en una guía en PDF que puedes descargar gratis.",
 };

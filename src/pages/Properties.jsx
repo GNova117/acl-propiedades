@@ -161,7 +161,7 @@ function NotifyMeCta({ section }) {
 // contra Supabase real sí quedaba pegado en "Cargando...").
 const NO_EXCLUDED_TYPES = [];
 
-// `fixedType`: apartado de un solo tipo (naves industriales, terrenos) — el
+// `fixedType`: apartado de un solo tipo (naves industriales, terrenos, locales comerciales) — el
 // filtro de Tipo no se muestra, ya está implícito en la sección, y el
 // filtro de Operación tampoco (solo aplica en Propiedades, por ahora).
 // `excludeTypes`: apartado general "/propiedades" — la lista de tipos
@@ -360,7 +360,8 @@ export default function Properties({
   const alertCriteria = useMemo(() => filtersToCriteria(rentOnly ? { ...filters, operationType: "renta" } : filters, { fixedType }), [filters, fixedType, rentOnly]);
 
   // Renta o venta: en Propiedades y también en Naves Industriales (muchas se rentan); Terrenos casi no se rentan, ahí no se ofrece.
-  const showOperation = !rentOnly && (!fixedType || fixedType === "nave_industrial");
+  // Naves y locales comerciales se venden o se rentan: llevan el filtro de Operación.
+  const showOperation = !rentOnly && (!fixedType || fixedType === "nave_industrial" || fixedType === "local_comercial");
 
   // Los filtros del listado → lo que se le pide a la base. Es una función para poder probar «¿y si quito este filtro?» (ver abajo).
   const buildQuery = useCallback(
@@ -584,7 +585,7 @@ export default function Properties({
               showOperation={showOperation}
               rentOnly={rentOnly}
               showNaveTipo={fixedType === "nave_industrial"}
-              showHomeFilters={fixedType !== "terreno"}
+              showHomeFilters={fixedType !== "terreno" && fixedType !== "local_comercial"}
               onChange={goToFilters}
               onClear={() => goToFilters(EMPTY_FILTERS)}
             />
