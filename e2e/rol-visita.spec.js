@@ -22,7 +22,7 @@ test.describe("Rol de visita (solo lectura)", () => {
     await page.waitForURL("**/admin");
 
     await expect(page.locator(".readonly-banner")).toContainText("Modo visita");
-    if (isMobile) await press(page.locator(".admin-layout__menu-btn")); // en el teléfono el menú es un cajón
+    if (isMobile) await press(page.locator(".admin-tabbar__more")); // en el teléfono el menú es un cajón
     const menu = page.locator("#admin-sidebar");
     // abre las carpetas para ver todo lo que hay
     for (const toggle of await menu.locator(".admin-layout__group-toggle").all()) {

@@ -368,7 +368,7 @@
    "back": "Ir al panel"
   },
   "tabSuffix": "Panel ACL",
-  "loginTitle": "Acceso administrador",
+  "loginTitle": "Acceso para asesores y oficina",
   "email": "Correo",
   "password": "Contraseña",
   "login": "Iniciar sesión",
@@ -381,7 +381,6 @@
    "oficina": "Oficina",
    "sitio": "Sitio web"
   },
-  "menu": "Menú",
   "logout": "Cerrar sesión",
   "notifications": "Notificaciones",
   "pushEnable": "Activar notificaciones en este dispositivo",
@@ -1667,7 +1666,10 @@
   "fieldPhone": "Teléfono",
   "fieldEmail": "Correo",
   "fieldBio": "Puesto / descripción breve",
-  "bioHint": "Aparece debajo de tu nombre en la página de Nosotros."
+  "bioHint": "Aparece debajo de tu nombre en la página de Nosotros.",
+  "accountTitle": "Tu cuenta",
+  "accountSecurityHint": "Verificación en dos pasos, cierre por inactividad y dispositivos con tu sesión.",
+  "accountNoticesHint": "Qué avisos recibes y por dónde."
  },
  "advisorsUi": {
   "colName": "Nombre",
@@ -3129,7 +3131,14 @@
   "goalsMet": "Metas cumplidas",
   "points_one": "{{count}} punto",
   "points_other": "{{count}} puntos",
-  "detail": "{{contacts}} contactos · {{visits}} visitas · {{prospects}} prospectos · {{sales}} ventas"
+  "detailContacts_one": "{{count}} contacto",
+  "detailContacts_other": "{{count}} contactos",
+  "detailVisits_one": "{{count}} visita",
+  "detailVisits_other": "{{count}} visitas",
+  "detailProspects_one": "{{count}} prospecto",
+  "detailProspects_other": "{{count}} prospectos",
+  "detailSales_one": "{{count}} venta",
+  "detailSales_other": "{{count}} ventas"
  },
  "help": {
   "navTitle": "Ayuda",
