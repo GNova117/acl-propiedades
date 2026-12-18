@@ -344,17 +344,18 @@ export default function AdminLayout() {
               </div>
             );
           })}
+          {/* Teléfono: instalar, tema e idioma viven aquí (en «Más») para que la barra de arriba solo lleve buscar y avisos.
+              Van al final de la lista que se desliza, para no quitarle espacio fijo a los apartados. */}
+          <div className="admin-layout__drawer-prefs">
+            <InstallAppButton inlineHint />
+            <ThemeToggle />
+            <LanguageToggle />
+          </div>
         </nav>
         <button type="button" className="admin-layout__compact-toggle" aria-pressed={compact} onClick={toggleCompact} title={compact ? t("adminNav.expand") : t("adminNav.compact")}>
           <span aria-hidden="true">{compact ? "»" : "«"}</span>
           <span className="admin-layout__nav-label">{compact ? t("adminNav.expand") : t("adminNav.compact")}</span>
         </button>
-        {/* Teléfono: instalar, tema e idioma viven aquí (en «Más») para que la barra de arriba solo lleve buscar y avisos. */}
-        <div className="admin-layout__drawer-prefs">
-          <InstallAppButton inlineHint />
-          <ThemeToggle />
-          <LanguageToggle />
-        </div>
         {!readOnly && <ReportProblem compact={compact} />}
         {email && (
           <p className="admin-layout__user" title={t("adminNav.signedInAs", { email })}>

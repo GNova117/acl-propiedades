@@ -325,6 +325,7 @@ test.describe("Prospectos: arrastrar, calificación y secuencia", () => {
     await go("/admin/prospectos");
     await irAEtapa(page, press, "Contactado");
     const nombres = async () => page.locator(".prospect-col--contactado .prospect-card__name").allInnerTexts();
+    await abrirFiltrosProspectos(page, press);
     await page.getByLabel("Ordenar prospectos").selectOption("temperature");
     expect(await nombres()).toEqual(["Segundo Caliente", "Primero Frío"]);
   });
