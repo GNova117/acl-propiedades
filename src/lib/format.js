@@ -84,7 +84,8 @@ export function formatAreaFt2(m2) {
 // en código porque tienen apartado propio del sitio (menú, ruta y filtros
 // independientes) — cualquier tipo nuevo que se agregue cae por default en
 // el listado general "/propiedades".
-export const SPECIAL_SECTION_TYPES = { nave_industrial: "/naves-industriales", terreno: "/terrenos" };
+// Locales comerciales (local_comercial) también tienen apartado propio: ya no se mezclan con casas y departamentos.
+export const SPECIAL_SECTION_TYPES = { nave_industrial: "/naves-industriales", terreno: "/terrenos", local_comercial: "/locales-comerciales" };
 
 export function propertyListPath(type) {
   return SPECIAL_SECTION_TYPES[type] || "/propiedades";

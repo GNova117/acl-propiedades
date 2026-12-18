@@ -21,7 +21,7 @@ export const OFFICE_INFO = {
 
 export const PROPERTY_SEARCH_TYPES = ["casa", "departamento", "terreno", "nave_industrial"];
 export const PROPERTY_SEARCH_OPERATIONS = ["venta", "renta"];
-const TYPE_LABELS = { casa: "casas", departamento: "departamentos", terreno: "terrenos", nave_industrial: "naves industriales" };
+const TYPE_LABELS = { casa: "casas", departamento: "departamentos", terreno: "terrenos", nave_industrial: "naves industriales", local_comercial: "locales comerciales" };
 
 // Topes defensivos contra un payload armado a mano para gastar de más en una
 // sola llamada (la conversación se reenvía completa en cada turno porque no

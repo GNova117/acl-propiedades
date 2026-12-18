@@ -1,5 +1,5 @@
 -- ─────────────────────────────────────────────
--- SQL PENDIENTE DE APLICAR en Supabase — migraciones 0120 a 0160 (41 archivos), todo junto.
+-- SQL PENDIENTE DE APLICAR en Supabase — migraciones 0120 a 0161 (42 archivos), todo junto.
 -- Pégalo COMPLETO en el SQL Editor y ejecútalo UNA vez. Cada bloque es re-ejecutable y van en orden: lo que ya exista se respeta.
 -- Al final anota las migraciones como aplicadas y devuelve la cuenta. Se genera con `npm run sql:pendiente`; no lo edites a mano.
 -- ─────────────────────────────────────────────
@@ -3217,6 +3217,28 @@ grant execute on function client_intake_submit(text, jsonb, text) to anon, authe
 -- Que PostgREST vea la vista y las funciones nuevas sin esperar.
 notify pgrst, 'reload schema';
 
+
+-- ─────────────────────────────────────────────
+-- Locales comerciales con apartado propio (2026-12-18)
+-- Los locales comerciales (tipo `local_comercial`) ya no se listan en /propiedades junto con casas y departamentos:
+-- tienen su propio apartado público, /locales-comerciales (como /terrenos y /naves-industriales). El apartado filtra por
+-- `properties.type = 'local_comercial'`, así que los locales ya publicados pasan solos, sin tocarlos.
+-- 1. El tipo se asegura en el catálogo (si alguien lo había borrado o el proyecto es nuevo).
+-- 2. Por si algún local se dio de alta con otra clave parecida (p. ej. «Locales» → `locales`), se pasa a
+--    `local_comercial` y esa clave, ya sin propiedades, se quita del catálogo para que no quede un tipo duplicado vacío.
+-- (bloque re-ejecutable)
+-- ─────────────────────────────────────────────
+
+insert into property_types (key, label) values ('local_comercial', 'Local Comercial')
+on conflict (key) do nothing;
+
+update properties set type = 'local_comercial'
+where type in ('local', 'locales', 'locales_comerciales', 'local_comerciales', 'localcomercial');
+
+delete from property_types pt
+where pt.key in ('local', 'locales', 'locales_comerciales', 'local_comerciales', 'localcomercial')
+  and not exists (select 1 from properties p where p.type = pt.key);
+
 -- ── Anotar como aplicadas (para llevar la cuenta con `npm run db:migrate`) ──
 create schema if not exists supabase_migrations;
 create table if not exists supabase_migrations.schema_migrations (version text primary key, statements text[], name text);
@@ -3261,8 +3283,9 @@ insert into supabase_migrations.schema_migrations (version, name) values
   ('0157', 'textos_del_sitio_editables_validados_en_la_base'),
   ('0158', 'privadas_residenciales_en_desarrollos'),
   ('0159', 'formas_de_pago_y_apartados_de_desarrollos'),
-  ('0160', 'contrasena_del_portal_solo_con_permiso_y_domicilio_por_parte')
+  ('0160', 'contrasena_del_portal_solo_con_permiso_y_domicilio_por_parte'),
+  ('0161', 'locales_comerciales_con_apartado_propio')
 on conflict (version) do nothing;
 
--- Comprobación: debe devolver 0160 (la última versión anotada).
+-- Comprobación: debe devolver 0161 (la última versión anotada).
 select max(version) as ultima_migracion_anotada from supabase_migrations.schema_migrations;
