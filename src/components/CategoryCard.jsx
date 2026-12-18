@@ -24,16 +24,19 @@ export default function CategoryCard({ type, count, active = true, imageUrl }) {
 
   const content = (
     <>
-      {/* 222: <img> con carga diferida y varios anchos (antes un background-image de 900 px que siempre se bajaba completo). */}
-      <img
-        className="category-card__image"
-        src={image}
-        srcSet={unsplashSrcSet(image) || undefined}
-        sizes="(max-width: 980px) 100vw, 33vw"
-        alt=""
-        loading="lazy"
-        decoding="async"
-      />
+      {/* 222: <img> con carga diferida y varios anchos (antes un background-image de 900 px que siempre se bajaba completo).
+          Sin foto (p. ej. locales comerciales mientras no se sube una en /admin/zonas) queda el fondo de color, no una imagen rota. */}
+      {image && (
+        <img
+          className="category-card__image"
+          src={image}
+          srcSet={unsplashSrcSet(image) || undefined}
+          sizes="(max-width: 980px) 100vw, 33vw"
+          alt=""
+          loading="lazy"
+          decoding="async"
+        />
+      )}
       <div className="category-card__overlay" />
       <div className="category-card__content">
         <span className="category-card__icon">

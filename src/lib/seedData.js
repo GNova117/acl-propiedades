@@ -312,6 +312,7 @@ export const PROPERTY_TYPES_SEED = [
   { id: "type-departamento", key: "departamento", label: "Departamento" },
   { id: "type-nave_industrial", key: "nave_industrial", label: "Nave Industrial" },
   { id: "type-terreno", key: "terreno", label: "Terreno" },
+  { id: "type-local_comercial", key: "local_comercial", label: "Local Comercial" },
 ];
 
 export const ADVISORS = [

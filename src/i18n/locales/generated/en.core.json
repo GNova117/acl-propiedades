@@ -14,6 +14,7 @@
   "calculator": "Calculator",
   "industrial": "Industrial Warehouses",
   "land": "Land",
+  "commercial": "Commercial spaces",
   "about": "About",
   "contact": "Contact",
   "admin": "Admin Panel",
@@ -98,6 +99,10 @@
   "terreno": {
    "title": "Land",
    "desc": "Lots and land ready for your next project."
+  },
+  "local_comercial": {
+   "title": "Commercial spaces",
+   "desc": "Retail spaces for sale and rent to open or move your business."
   }
  },
  "propertyType": {
@@ -143,6 +148,8 @@
   "industrialSubtitle": "Filter by zone, price and area to find the right warehouse for your business.",
   "landTitle": "Available land",
   "landSubtitle": "Filter by zone, price and area to find the right lot for your project.",
+  "commercialTitle": "Available commercial spaces",
+  "commercialSubtitle": "Filter by operation, zone, price and area to find the right space for your business.",
   "zoneTitle": "Properties in {{city}}",
   "zoneSubtitle": "Houses, apartments, industrial warehouses and land available in {{city}}.",
   "filters": "Filters",

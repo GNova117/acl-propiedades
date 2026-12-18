@@ -66,6 +66,7 @@ export default function Footer() {
             <li><NavLink to="/">{t("nav.home")}</NavLink></li>
             <li><NavLink to="/propiedades">{t("nav.properties")}</NavLink></li>
             <li><NavLink to="/terrenos">{t("nav.land")}</NavLink></li>
+            <li><NavLink to="/locales-comerciales">{t("nav.commercial")}</NavLink></li>
             <li><NavLink to="/favoritos">{t("favorites.title")}</NavLink></li>
             <li><NavLink to="/blog">{t("nav.blog")}</NavLink></li>
             <li><NavLink to="/calculadora">{t("nav.calculator")}</NavLink></li>
