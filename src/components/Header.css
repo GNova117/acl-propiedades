@@ -223,3 +223,153 @@
     gap: 1.25rem;
   }
 }
+
+/* «Propiedades ▾»: todos los apartados de propiedades en un solo lugar (antes eran 6 enlaces sueltos y el menú no cabía). */
+.site-nav__group {
+  position: relative;
+}
+
+.site-nav__group-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font: inherit;
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: var(--color-text-muted);
+  background: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  padding: 0.4rem 0;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.site-nav__group-toggle:hover,
+.site-nav__group-toggle[aria-expanded="true"] {
+  color: var(--color-text);
+}
+
+.site-nav__group-toggle.active {
+  color: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+.site-nav__group-toggle svg {
+  transition: transform 0.15s ease;
+}
+
+.site-nav__group-toggle[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+
+.site-nav__panel {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  /* El hueco entre el botón y el panel queda dentro del área del menú: el mouse puede bajar sin que se cierre. */
+  padding-top: 0.75rem;
+  z-index: 1;
+}
+
+.site-nav__panel[hidden] {
+  display: none;
+}
+
+.site-nav .site-nav__panel ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(16.5rem, 1fr));
+  gap: 0.25rem;
+  padding: 0.6rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+}
+
+.site-nav .site-nav__group-link {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.6rem 0.7rem;
+  border: 0;
+  border-radius: var(--radius-sm);
+  white-space: normal;
+}
+
+.site-nav .site-nav__group-link:hover,
+.site-nav .site-nav__group-link:focus-visible {
+  background: var(--color-bg-alt);
+}
+
+.site-nav__group-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  color: var(--color-primary);
+  background: rgba(21, 101, 192, 0.08);
+}
+
+.site-nav__group-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.site-nav__group-label {
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.site-nav__group-desc {
+  color: var(--color-text-muted);
+  font-weight: 400;
+  font-size: 0.82rem;
+}
+
+.site-nav .site-nav__group-link.active .site-nav__group-label {
+  color: var(--color-primary);
+}
+
+.site-nav .site-nav__group-link.active .site-nav__group-icon {
+  color: var(--color-on-primary);
+  background: var(--color-primary-solid);
+}
+
+/* Teléfono: los apartados van ya abiertos bajo el título «Propiedades», con su ícono y sin descripción. */
+@media (max-width: 1180px) {
+  .site-nav__group-title {
+    display: block;
+    padding: 0.9rem 0 0.35rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+
+  .site-nav .site-nav__group-list {
+    padding: 0 0 0.25rem;
+  }
+
+  .site-nav .site-nav__group-link {
+    padding: 0.55rem 0;
+    border-radius: 0;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .site-nav__group-icon {
+    width: 32px;
+    height: 32px;
+  }
+
+  .site-nav__group-desc {
+    display: none;
+  }
+}
