@@ -11865,12 +11865,13 @@ grant execute on function client_portal_password(uuid) to authenticated;
 
 -- La vista que lee la app: todas las columnas de `clients` menos la contraseña, más si tiene una guardada. `drop` porque
 -- `create or replace view` no deja quitar columnas. Si se agrega una columna a `clients`, agrégala aquí también (la prueba
--- 46 de supabase/testdb falla si falta).
+-- 46 de supabase/testdb falla si falta). Va sin `profile` (el jsonb de 0005): la tabla de producción es anterior a 0005 y
+-- no la tiene, y la app nunca la ha leído de aquí.
 drop view if exists clients_decrypted;
 create view clients_decrypted
 with (security_invoker = true) as
 select
-  id, name, type, email, phone, notes, active, created_at, updated_at, profile,
+  id, name, type, email, phone, notes, active, created_at, updated_at,
   nss, (contrasena_portal is not null) as tiene_contrasena_portal, numero_credito,
   referencia1_nombre, referencia1_telefono, referencia1_correo, referencia1_direccion,
   referencia2_nombre, referencia2_telefono, referencia2_correo, referencia2_direccion,
@@ -12001,6 +12002,27 @@ grant execute on function client_intake_submit(text, jsonb, text) to anon, authe
 
 -- Que PostgREST vea la vista y las funciones nuevas sin esperar.
 notify pgrst, 'reload schema';
+
+-- ─────────────────────────────────────────────
+-- Locales comerciales con apartado propio (2026-12-18)
+-- Los locales comerciales (tipo `local_comercial`) ya no se listan en /propiedades junto con casas y departamentos:
+-- tienen su propio apartado público, /locales-comerciales (como /terrenos y /naves-industriales). El apartado filtra por
+-- `properties.type = 'local_comercial'`, así que los locales ya publicados pasan solos, sin tocarlos.
+-- 1. El tipo se asegura en el catálogo (si alguien lo había borrado o el proyecto es nuevo).
+-- 2. Por si algún local se dio de alta con otra clave parecida (p. ej. «Locales» → `locales`), se pasa a
+--    `local_comercial` y esa clave, ya sin propiedades, se quita del catálogo para que no quede un tipo duplicado vacío.
+-- (bloque re-ejecutable)
+-- ─────────────────────────────────────────────
+
+insert into property_types (key, label) values ('local_comercial', 'Local Comercial')
+on conflict (key) do nothing;
+
+update properties set type = 'local_comercial'
+where type in ('local', 'locales', 'locales_comerciales', 'local_comerciales', 'localcomercial');
+
+delete from property_types pt
+where pt.key in ('local', 'locales', 'locales_comerciales', 'local_comerciales', 'localcomercial')
+  and not exists (select 1 from properties p where p.type = pt.key);
 -- ─────────────────────────────────────────────
 -- Página y tarjeta digital del asesor (2026-12-01)
 -- /asesor/<slug> es la página pública de cada asesor (foto, WhatsApp, guardar contacto, sus propiedades y un formulario).
@@ -12106,7 +12128,7 @@ begin
     end if;
   end if;
 
-  -- Mensajes que llegaron por la página de un asesor (0161): también va ese asesor.
+  -- Mensajes que llegaron por la página de un asesor (0162): también va ese asesor.
   if new.advisor_id is not null then
     cita_phone := null;
     select coalesce(nullif(btrim(a.whatsapp), ''), nullif(btrim(a.phone), '')) into cita_phone

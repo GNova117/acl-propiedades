@@ -15,6 +15,7 @@ const PUBLIC_ROUTES = [
   "/desarrollos/privada-los-encinos",
   "/naves-industriales",
   "/terrenos",
+  "/locales-comerciales",
   "/calculadora",
   "/vende-tu-casa",
   "/comparar-creditos",

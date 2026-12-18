@@ -256,6 +256,14 @@ const PUBLIC_ROUTES = (
         </PublicLayout>
       }
     />
+    <Route
+      path="/locales-comerciales"
+      element={
+        <PublicLayout>
+          <Properties fixedType="local_comercial" titleKey="properties.commercialTitle" subtitleKey="properties.commercialSubtitle" />
+        </PublicLayout>
+      }
+    />
     <Route path="/calculadora" element={<PublicLayout><Calculator /></PublicLayout>} />
     <Route path="/vende-tu-casa" element={<PublicLayout><SellYourHome /></PublicLayout>} />
     <Route path="/comparar-creditos" element={<PublicLayout><CreditCompare /></PublicLayout>} />
