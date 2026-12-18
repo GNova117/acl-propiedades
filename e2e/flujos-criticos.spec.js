@@ -1,4 +1,4 @@
-import { test, expect, abrirMas, llenarDatosBasicosCliente, llenarCreditoComprador } from "./fixtures.js";
+import { test, expect, abrirMas, llenarDatosBasicosCliente, llenarExpediente } from "./fixtures.js";
 
 // Flujos críticos de punta a punta, como los vive cada persona:
 //  - el cliente en su portal (pendientes, subir un documento, ver el avance)
@@ -19,10 +19,9 @@ const PNG_1X1 = Buffer.from(
 async function crearCliente(page, go, press, { nombre, tipo = "comprador", financiamiento = "infonavit" }) {
   await go("/admin/clientes/nuevo");
   await llenarDatosBasicosCliente(page, { nombre, tipo, financiamiento });
-  // Con crédito el comprador lleva empresa y referencias (y con INFONAVIT NSS y contraseña); el vendedor con INFONAVIT, el
-  // número de crédito.
-  if (tipo !== "vendedor" && financiamiento !== "contado") await llenarCreditoComprador(page, { infonavit: financiamiento === "infonavit" });
-  if (tipo !== "comprador" && financiamiento === "infonavit") await page.fill("#c-numero_credito", "1234567890");
+  // Todos llevan sus 2 referencias; el comprador, el teléfono de su empresa (y con crédito la empresa); con INFONAVIT, NSS y
+  // contraseña, y el vendedor además su número de crédito.
+  await llenarExpediente(page, { tipo, financiamiento });
   await press(page.locator("form button[type=submit]").first());
   await page.waitForURL("**/admin/clientes");
   const id = await page.evaluate(

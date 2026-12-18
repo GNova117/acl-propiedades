@@ -1,4 +1,4 @@
-import { test, expect, llenarDatosBasicosCliente } from "./fixtures.js";
+import { test, expect, llenarDatosBasicosCliente, llenarExpediente } from "./fixtures.js";
 
 // Grupo C, tanda 2 (migración 0134): destacar a mano, papelera, archivo, propietario ligado y preguntas propias.
 
@@ -120,6 +120,7 @@ test.describe("Grupo C · gestión de propiedades", () => {
     // Un cliente vendedor con teléfono (en el modo demo los clientes viven en localStorage).
     await go("/admin/clientes/nuevo");
     await llenarDatosBasicosCliente(page, { nombre: "Dueño QA Gestión", tipo: "vendedor" }); // teléfono 871 555 0101 y demás datos obligatorios
+    await llenarExpediente(page, { tipo: "vendedor" });
     await press(page.locator("form button[type=submit]").last());
     await page.waitForURL((u) => u.pathname === "/admin/clientes");
 

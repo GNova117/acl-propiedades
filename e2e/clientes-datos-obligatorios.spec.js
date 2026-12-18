@@ -1,11 +1,11 @@
-import { test, expect, llenarDatosBasicosCliente, siguientePaso } from "./fixtures.js";
+import { test, expect, llenarDatosBasicosCliente, llenarExpediente, siguientePaso } from "./fixtures.js";
 
 // El formulario de cliente va por pasos, como el de propiedades: datos básicos, datos personales, domicilio y, según el tipo y
 // el financiamiento, NSS, contraseña del portal, empresa, referencias, venta y seguimiento. «Siguiente» no avanza con el paso
 // incompleto (ni las pestañas de más adelante se abren), y «Guardar» revisa todo y lleva al primer paso con algo pendiente.
-// Lo que se exige sale de requiredClientKeys (clientExpedienteFields.js): siempre los básicos, los personales y el domicilio;
-// con crédito (no contado) la empresa y las referencias; con INFONAVIT además el NSS, la contraseña y el registro patronal
-// (comprador) o el número de crédito (vendedor).
+// Lo que se exige sale de requiredClientKeys (clientExpedienteFields.js): siempre los básicos, los personales, el domicilio y las
+// 2 referencias; al comprador además el teléfono de su empresa (y con crédito la empresa); con INFONAVIT, comprador o vendedor,
+// el NSS y la contraseña (y el registro patronal del comprador o el número de crédito del vendedor).
 
 test.beforeEach(async ({ seedAdminSession }) => {
   await seedAdminSession();
@@ -34,7 +34,7 @@ test("un formulario vacío no avanza ni guarda: señala lo que falta y lleva el 
   await expect(page.locator('label[for="c-dh_apellido_materno"]')).toContainText("(opcional)");
 });
 
-test("contado: basta con los 3 primeros pasos; un dato con solo espacios no cuenta y Guardar lleva a su paso", async ({ page, go, press }) => {
+test("contado: además de los 3 primeros pasos se piden el teléfono de la empresa y las referencias; un dato con solo espacios no cuenta y Guardar lleva a su paso", async ({ page, go, press }) => {
   await go("/admin/clientes/nuevo");
   await llenarDatosBasicosCliente(page, { nombre: "Cliente contado QA", financiamiento: "contado" });
   await expect(page.locator(".form-steps__summary")).toContainText("Número de seguro social");
@@ -48,7 +48,25 @@ test("contado: basta con los 3 primeros pasos; un dato con solo espacios no cuen
   await expect(page.locator("#c-rfc-error")).toBeVisible();
   await expect(page.locator("#c-rfc")).toBeFocused();
 
+  // Con eso corregido, aún faltan el teléfono de la empresa (sin pedir su razón social) y las 2 referencias.
   await page.fill("#c-rfc", "XAXX010101000");
+  await press(page.getByRole("button", { name: "Guardar" }));
+  await expect(page).toHaveURL(/\/admin\/clientes\/nuevo$/);
+  await expect(page.locator("#c-tel_empresa-error")).toHaveText("Este campo es obligatorio");
+  await expect(page.locator("#c-tel_empresa")).toBeFocused();
+  await expect(page.locator('label[for="c-razon_social_nombre"]')).toContainText("(opcional)");
+  await page.fill("#c-tel_empresa", "8717771234");
+  await siguientePaso(page);
+  await press(page.getByRole("button", { name: "Guardar" }));
+  await expect(page).toHaveURL(/\/admin\/clientes\/nuevo$/);
+  for (const clave of ["referencia1_nombre", "referencia1_telefono", "referencia2_nombre", "referencia2_telefono"]) {
+    await expect(page.locator(`#c-${clave}-error`), clave).toHaveText("Este campo es obligatorio");
+  }
+  for (const n of [1, 2]) {
+    await page.fill(`#c-referencia${n}_nombre`, `Referencia ${n} QA`);
+    await page.fill(`#c-referencia${n}_telefono`, `871555020${n}`);
+    await page.fill(`#c-referencia${n}_direccion`, `Calle Referencia ${n}`);
+  }
   await press(page.getByRole("button", { name: "Guardar" }));
   await expect(page).toHaveURL(/\/admin\/clientes$/);
 });
@@ -146,17 +164,39 @@ test("con otro crédito (no INFONAVIT) también se piden la empresa y las refere
   await expect(page.locator("#c-tel_empresa-error")).toHaveText("Este campo es obligatorio");
 });
 
-test("vendedor con INFONAVIT: el número de crédito es obligatorio", async ({ page, go, press }) => {
+test("vendedor de contado: se piden sus 2 referencias, sin NSS, contraseña ni empresa", async ({ page, go, press }) => {
   await go("/admin/clientes/nuevo");
-  await llenarDatosBasicosCliente(page, { nombre: "Vendedor Infonavit QA", tipo: "vendedor", financiamiento: "infonavit" });
-  await expect(page.locator(".form-steps__summary")).toContainText("Datos de la venta");
-  await expect(page.locator("#c-nss")).toHaveCount(0);
+  await llenarDatosBasicosCliente(page, { nombre: "Vendedor Contado QA", tipo: "vendedor", financiamiento: "contado" });
+  await expect(page.locator('label[for="c-nss"]')).toContainText("(opcional)");
+  await expect(page.getByRole("button", { name: /Empresa donde trabaja/ })).toHaveCount(0);
 
   await press(page.getByRole("button", { name: "Guardar" }));
-  await expect(page.locator("#c-numero_credito-error")).toBeVisible();
-  await expect(page.locator("#c-numero_credito")).toBeFocused();
+  await expect(page).toHaveURL(/\/admin\/clientes\/nuevo$/);
+  await expect(page.locator("#c-referencia1_nombre-error")).toHaveText("Este campo es obligatorio");
+  await expect(page.locator("#c-referencia1_nombre")).toBeFocused();
 
-  await page.fill("#c-numero_credito", "1234567890");
+  await press(page.getByRole("button", { name: /Número de seguro social/ })); // llenarExpediente arranca en el paso del NSS
+  await llenarExpediente(page, { tipo: "vendedor", financiamiento: "contado" });
   await press(page.getByRole("button", { name: "Guardar" }));
   await expect(page).toHaveURL(/\/admin\/clientes$/);
+});
+
+test("vendedor con INFONAVIT: NSS, contraseña, 2 referencias y número de crédito son obligatorios; no se pide la empresa", async ({ page, go, press }) => {
+  await go("/admin/clientes/nuevo");
+  await llenarDatosBasicosCliente(page, { nombre: "Vendedor Infonavit QA", tipo: "vendedor", financiamiento: "infonavit" });
+  await expect(page.locator('label[for="c-nss"]')).toContainText("*");
+  await expect(page.getByRole("button", { name: /Empresa donde trabaja/ })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /Datos de la venta/ })).toBeVisible();
+
+  await press(page.getByRole("button", { name: "Guardar" }));
+  await expect(page).toHaveURL(/\/admin\/clientes\/nuevo$/);
+  await expect(page.locator("#c-nss-error")).toBeVisible();
+  await expect(page.locator("#c-nss")).toBeFocused();
+
+  await llenarExpediente(page, { tipo: "vendedor", financiamiento: "infonavit" });
+  await press(page.getByRole("button", { name: "Guardar" }));
+  await expect(page).toHaveURL(/\/admin\/clientes$/);
+
+  const guardado = await page.evaluate(() => JSON.parse(localStorage.getItem("acl_local_clients") || "[]").find((c) => c.name === "Vendedor Infonavit QA"));
+  expect(guardado).toMatchObject({ nss: "12345678901", numero_credito: "1234567890", referencia1_nombre: "Referencia 1 QA", referencia2_telefono: "8715550202" });
 });
