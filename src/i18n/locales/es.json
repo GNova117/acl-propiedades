@@ -15,6 +15,15 @@
     "industrial": "Naves Industriales",
     "land": "Terrenos",
     "commercial": "Locales comerciales",
+    "allProperties": "Todas las propiedades",
+    "groupDesc": {
+      "all": "Casas y departamentos",
+      "rents": "Todo lo que está en renta",
+      "developments": "Torres y privadas nuevas",
+      "land": "Lotes para construir o invertir",
+      "commercial": "Espacios para tu negocio",
+      "industrial": "Bodegas para tu empresa"
+    },
     "about": "Nosotros",
     "contact": "Contacto",
     "admin": "Panel Admin",

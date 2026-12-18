@@ -15,6 +15,15 @@
   "industrial": "Industrial Warehouses",
   "land": "Land",
   "commercial": "Commercial spaces",
+  "allProperties": "All properties",
+  "groupDesc": {
+   "all": "Houses and apartments",
+   "rents": "Everything for rent",
+   "developments": "New towers and gated communities",
+   "land": "Lots to build on or invest in",
+   "commercial": "Spaces for your business",
+   "industrial": "Warehouses for your company"
+  },
   "about": "About",
   "contact": "Contact",
   "admin": "Admin Panel",

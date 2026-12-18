@@ -654,7 +654,8 @@ test.describe("Tanda A y B", () => {
     for (const href of ["/comparar-creditos", "/guia-del-comprador", "/calculadora"]) await expect(page.locator(`.home-tools__card[href='${href}']`)).toHaveCount(1);
     // El menú trae «Desarrollos» (en teléfono, dentro del menú abierto).
     if (isMobile) await abrirMenuSitio();
-    const enlace = page.locator(".site-nav").getByRole("link", { name: "Desarrollos" });
+    else await press(page.locator(".site-nav").getByRole("button", { name: "Propiedades" }));
+    const enlace = page.locator(".site-nav").getByRole("link", { name: /^Desarrollos/ });
     await expect(enlace).toBeVisible();
     await press(enlace);
     await expect(page).toHaveURL(/\/desarrollos$/);

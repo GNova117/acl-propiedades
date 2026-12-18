@@ -1,11 +1,12 @@
-import { useEffect, useState } from "react";
-import { NavLink } from "react-router-dom";
+import { useEffect, useId, useRef, useState } from "react";
+import { NavLink, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import Logo from "./Logo";
 import ThemeToggle from "./ThemeToggle";
 import LanguageToggle from "./LanguageToggle";
 import FavoritesLink from "./FavoritesLink";
 import CompareLink from "./CompareLink";
+import PropertyTypeIcon from "./PropertyTypeIcon";
 import { db } from "../lib/dataStore";
 import { OFFICE } from "../lib/office.js";
 import { useMediaQuery } from "../lib/useMediaQuery";
@@ -17,15 +18,23 @@ import "./Header.css";
 // llevar a un apartado sin nada — reaparece solo en cuanto se publica una.
 // Inicio/Propiedades/Nosotros/Contacto no dependen de un tipo, siempre se
 // muestran.
+//
+// Los apartados de propiedades van juntos bajo «Propiedades ▾» (PROPERTY_GROUP): con cada tipo en su propio enlace el
+// menú llegó a 11 y ya no cabía en una laptop. En pantalla grande se abren en un panel con ícono y una línea de
+// descripción; en el menú del teléfono se listan ya abiertos bajo el título «Propiedades».
+const PROPERTY_GROUP = [
+  { to: "/propiedades", key: "nav.allProperties", descKey: "nav.groupDesc.all", icon: "casa" },
+  { to: "/rentas", key: "nav.rents", descKey: "nav.groupDesc.rents", icon: "renta" }, // 338
+  // «Desarrollos» solo aparece si hay al menos uno publicado (si no, llevaría a una página vacía).
+  { to: "/desarrollos", key: "nav.developments", descKey: "nav.groupDesc.developments", icon: "departamento", needsDevelopments: true },
+  { to: "/terrenos", key: "nav.land", descKey: "nav.groupDesc.land", icon: "terreno", typeKey: "terreno" },
+  { to: "/locales-comerciales", key: "nav.commercial", descKey: "nav.groupDesc.commercial", icon: "local_comercial", typeKey: "local_comercial" },
+  { to: "/naves-industriales", key: "nav.industrial", descKey: "nav.groupDesc.industrial", icon: "nave_industrial", typeKey: "nave_industrial" },
+];
+
 const NAV_ITEMS = [
   { to: "/", key: "nav.home", end: true },
-  { to: "/propiedades", key: "nav.properties" },
-  { to: "/rentas", key: "nav.rents" }, // 338
-  { to: "/naves-industriales", key: "nav.industrial", typeKey: "nave_industrial" },
-  { to: "/terrenos", key: "nav.land", typeKey: "terreno" },
-  { to: "/locales-comerciales", key: "nav.commercial", typeKey: "local_comercial" },
-  // «Desarrollos» solo aparece si hay al menos uno publicado (si no, llevaría a una página vacía).
-  { to: "/desarrollos", key: "nav.developments", needsDevelopments: true },
+  { group: true, key: "nav.properties" },
   { to: "/vende-tu-casa", key: "nav.sellHome" },
   { to: "/blog", key: "nav.blog" },
   { to: "/nosotros", key: "nav.about" },
@@ -34,7 +43,128 @@ const NAV_ITEMS = [
   { to: "/favoritos", key: "nav.favorites", mobileOnly: true },
 ];
 
-const NAV_TYPE_KEYS = NAV_ITEMS.filter((item) => item.typeKey).map((item) => item.typeKey);
+const NAV_TYPE_KEYS = PROPERTY_GROUP.filter((item) => item.typeKey).map((item) => item.typeKey);
+
+// ¿La página abierta es de algún apartado de propiedades? (para marcar «Propiedades ▾» como activo, fichas incluidas).
+const inPropertyGroup = (pathname) => PROPERTY_GROUP.some(({ to }) => pathname === to || pathname.startsWith(`${to}/`));
+
+// Llave para «Rentas» (los demás íconos son los de cada tipo de propiedad).
+function GroupIcon({ icon }) {
+  if (icon === "renta") {
+    return (
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+        <circle cx="7.5" cy="15.5" r="4.5" />
+        <path d="m10.7 12.3 9.8-9.8M17 6l3 3M14.5 8.5l2 2" />
+      </svg>
+    );
+  }
+  return <PropertyTypeIcon type={icon} size={22} />;
+}
+
+function GroupLink({ item, onNavigate, t }) {
+  return (
+    <NavLink to={item.to} end onClick={onNavigate} className={({ isActive }) => `site-nav__group-link${isActive ? " active" : ""}`}>
+      <span className="site-nav__group-icon" aria-hidden="true">
+        <GroupIcon icon={item.icon} />
+      </span>
+      <span className="site-nav__group-text">
+        <span className="site-nav__group-label">{t(item.key)}</span>
+        <span className="site-nav__group-desc">{t(item.descKey)}</span>
+      </span>
+    </NavLink>
+  );
+}
+
+// «Propiedades ▾» en pantalla grande: se abre con clic (o al pasar el mouse), se cierra con Escape, al hacer clic fuera,
+// al salir el mouse o al cambiar de página. En el teléfono los enlaces van ya abiertos dentro del menú.
+function PropertyMenu({ items, narrow, onNavigate, t }) {
+  const { pathname } = useLocation();
+  const [open, setOpen] = useState(false);
+  const rootRef = useRef(null);
+  const buttonRef = useRef(null);
+  const closeTimer = useRef(null);
+  const hoverOpenedAt = useRef(0);
+  const panelId = useId();
+
+  useEffect(() => setOpen(false), [pathname, narrow]);
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const onPointerDown = (e) => {
+      if (!rootRef.current?.contains(e.target)) setOpen(false);
+    };
+    const onKey = (e) => {
+      if (e.key !== "Escape") return;
+      setOpen(false);
+      buttonRef.current?.focus();
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  useEffect(() => () => clearTimeout(closeTimer.current), []);
+
+  if (narrow) {
+    return (
+      <>
+        <span className="site-nav__group-title">{t("nav.properties")}</span>
+        <ul className="site-nav__group-list">
+          {items.map((item) => (
+            <li key={item.to}>
+              <GroupLink item={item} onNavigate={onNavigate} t={t} />
+            </li>
+          ))}
+        </ul>
+      </>
+    );
+  }
+
+  // Solo el mouse abre y cierra al pasar: en pantallas táctiles grandes el toque ya hace clic.
+  const onPointerEnter = (e) => {
+    if (e.pointerType !== "mouse") return;
+    clearTimeout(closeTimer.current);
+    if (!open) hoverOpenedAt.current = Date.now();
+    setOpen(true);
+  };
+  // Al llegar con el mouse el panel ya se abrió: el clic que suele venir justo después no debe cerrarlo.
+  const onToggle = () => setOpen((v) => (v && Date.now() - hoverOpenedAt.current < 600 ? true : !v));
+  const onPointerLeave = (e) => {
+    if (e.pointerType !== "mouse") return;
+    clearTimeout(closeTimer.current);
+    closeTimer.current = setTimeout(() => setOpen(false), 180);
+  };
+
+  return (
+    <div className="site-nav__group" ref={rootRef} onPointerEnter={onPointerEnter} onPointerLeave={onPointerLeave}>
+      <button
+        ref={buttonRef}
+        type="button"
+        className={`site-nav__group-toggle${inPropertyGroup(pathname) ? " active" : ""}`}
+        aria-expanded={open}
+        aria-controls={panelId}
+        onClick={onToggle}
+      >
+        {t("nav.properties")}
+        <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="m6 9 6 6 6-6" />
+        </svg>
+      </button>
+      <div id={panelId} className="site-nav__panel" hidden={!open}>
+        <ul>
+          {items.map((item) => (
+            <li key={item.to}>
+              <GroupLink item={item} onNavigate={() => { setOpen(false); onNavigate(); }} t={t} />
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  );
+}
 
 export default function Header() {
   const { t } = useTranslation();
@@ -76,9 +206,11 @@ export default function Header() {
 
   const hasListings = (key) => !typeCounts || typeCounts[key] > 0;
 
-  const visibleNavItems = NAV_ITEMS.filter(
-    (item) => (!item.mobileOnly || narrow) && (!item.needsDevelopments || hasDevelopments) && (!item.typeKey || (isTypeActive(item.typeKey) && hasListings(item.typeKey))),
-  );
+  const isVisible = (item) =>
+    (!item.mobileOnly || narrow) && (!item.needsDevelopments || hasDevelopments) && (!item.typeKey || (isTypeActive(item.typeKey) && hasListings(item.typeKey)));
+  const visibleNavItems = NAV_ITEMS.filter(isVisible);
+  const visibleGroup = PROPERTY_GROUP.filter(isVisible);
+  const closeMenu = () => setOpen(false);
 
   return (
     <header className="site-header">
@@ -89,13 +221,19 @@ export default function Header() {
 
         <nav className={`site-nav ${open ? "site-nav--open" : ""}`} aria-label={t("a11y.mainNav")}>
           <ul>
-            {visibleNavItems.map((item) => (
-              <li key={item.to}>
-                <NavLink to={item.to} end={item.end} onClick={() => setOpen(false)} className={({ isActive }) => (isActive ? "active" : "")}>
-                  {t(item.key)}
-                </NavLink>
-              </li>
-            ))}
+            {visibleNavItems.map((item) =>
+              item.group ? (
+                <li key="property-group" className="site-nav__group-item">
+                  <PropertyMenu items={visibleGroup} narrow={narrow} onNavigate={closeMenu} t={t} />
+                </li>
+              ) : (
+                <li key={item.to}>
+                  <NavLink to={item.to} end={item.end} onClick={closeMenu} className={({ isActive }) => (isActive ? "active" : "")}>
+                    {t(item.key)}
+                  </NavLink>
+                </li>
+              ),
+            )}
           </ul>
           {narrow && (
             <div className="site-nav__extras">
