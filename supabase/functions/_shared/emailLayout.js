@@ -4,7 +4,7 @@
 export const BRAND = "#1565c0";
 export const TEXT = "#12161c";
 export const MUTED = "#5a6472";
-export const BUSINESS_FOOTER = "ACL Propiedades · Torreón, Gómez Palacio y Lerdo";
+export const BUSINESS_FOOTER = "ACL Propiedades · Torreón, Gómez Palacio, Lerdo, Matamoros, Francisco I. Madero y San Pedro";
 
 export const escapeHtml = (value) =>
   String(value ?? "")

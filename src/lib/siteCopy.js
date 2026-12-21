@@ -3,4 +3,4 @@
 // No menciona naves industriales: mientras ese apartado esté en «Próximamente» no se anuncia.
 export const HOME_TITLE = "ACL Propiedades | Inmobiliaria en La Comarca Lagunera";
 export const HOME_DESCRIPTION =
-  "ACL Propiedades: compra, venta y asesoría inmobiliaria certificada de casas, departamentos y terrenos en Torreón, Gómez Palacio y Lerdo.";
+  "ACL Propiedades: compra, venta y asesoría inmobiliaria certificada de casas, departamentos y terrenos en Torreón, Gómez Palacio, Lerdo, Matamoros, Francisco I. Madero y San Pedro.";

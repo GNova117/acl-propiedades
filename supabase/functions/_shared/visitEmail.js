@@ -305,7 +305,7 @@ export function buildVisitEmail(kind, cita, { siteUrl = DEFAULT_SITE_URL, now = 
     ...spec.buttons.map((b) => `${b.label}: ${b.href}`),
     "",
     spec.footnote,
-    "ACL Propiedades · Torreón, Gómez Palacio y Lerdo",
+    "ACL Propiedades · Torreón, Gómez Palacio, Lerdo, Matamoros, Francisco I. Madero y San Pedro",
   ].join("\n");
 
   return { subject: spec.subject, html, text, attachments };

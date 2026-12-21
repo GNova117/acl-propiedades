@@ -23,7 +23,7 @@ export const OFFICE = {
   region: "Coahuila",
   regionShort: "Coah.",
   country: "MX",
-  areaServed: ["Torreón", "Gómez Palacio", "Lerdo"],
+  areaServed: ["Torreón", "Gómez Palacio", "Lerdo", "Matamoros", "Francisco I. Madero", "San Pedro"],
   facebook: "https://www.facebook.com/Aclpropiedadess/",
 };
 
