@@ -67,9 +67,15 @@ test("recorre los resultados con flechas y al elegir uno cambia de pantalla", as
   await expect(page.getByRole("dialog")).toHaveCount(0);
 });
 
-test("funciona en inglés", async ({ page, go, press }) => {
+test("funciona en inglés", async ({ page, go, press, isMobile }) => {
   await go("/admin");
+  // En el teléfono el idioma está dentro del menú «Más»; se cierra antes de usar la lupa.
+  if (isMobile) await press(page.locator(".admin-tabbar__more"));
   await press(page.getByRole("button", { name: /EN · / }));
+  if (isMobile) {
+    await page.keyboard.press("Escape");
+    await expect(page.locator(".admin-layout__backdrop")).toHaveCount(0);
+  }
   await press(page.getByRole("button", { name: "Search panel sections" }));
   const campo = page.getByRole("dialog", { name: "Search the panel" }).getByRole("combobox");
   await campo.fill("mortgage");

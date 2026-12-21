@@ -174,12 +174,14 @@ test.describe("Tanda A y B", () => {
     await expect(page.locator(".photo-warnings")).toContainText("parece repetida");
   });
 
-  test("el listado del panel muestra el inventario en un mapa", async ({ page, seedAdminSession, go, press }) => {
+  test("el listado del panel muestra el inventario en un mapa", async ({ page, seedAdminSession, go, press, isMobile }) => {
     await seedAdminSession();
     await go("/admin/propiedades");
+    if (isMobile) await press(page.locator(".admin-header summary.btn", { hasText: "⋯ Más" })); // en el teléfono va tras «⋯ Más»
     await press(page.getByRole("button", { name: "Ver en mapa" }));
     await expect(page.locator(".leaflet-container")).toBeVisible();
     await expect(page.locator(".leaflet-marker-icon").first()).toBeVisible();
+    if (isMobile && !(await page.getByRole("button", { name: "Ocultar mapa" }).isVisible())) await press(page.locator(".admin-header summary.btn", { hasText: "⋯ Más" }));
     await press(page.getByRole("button", { name: "Ocultar mapa" }));
     await expect(page.locator(".leaflet-container")).toHaveCount(0);
   });
@@ -303,7 +305,7 @@ test.describe("Tanda A y B", () => {
   test("panel: el menú lateral muestra el correo y el rol, y la carpeta «Sitio web» agrupa blog, testimonios y novedades", async ({ page, seedAdminSession, go, press, isMobile }) => {
     await seedAdminSession();
     await go("/admin");
-    if (isMobile) await press(page.locator(".admin-layout__menu-btn"));
+    if (isMobile) await press(page.locator(".admin-tabbar__more"));
     await expect(page.locator(".admin-layout__user-email")).toBeVisible();
     await expect(page.locator(".admin-layout__user-role")).not.toHaveText("");
     const carpeta = page.locator(".admin-layout__group-toggle", { hasText: "Sitio web" });

@@ -17,7 +17,7 @@ import MfaNudge from "../../components/MfaNudge";
 import TourBanner from "../../components/TourBanner";
 import NavIcon from "../../components/NavIcon";
 import { ICON_BY_GROUP, ICON_BY_PATH } from "../../lib/navIcons";
-import { NAV } from "../../lib/adminNav";
+import { NAV, shownInMenu } from "../../lib/adminNav";
 import { isTypingTarget, nextShortcutState } from "../../lib/adminShortcuts";
 import AdminSectionSearch from "../../components/AdminSectionSearch";
 import { itemForPath, loadPins, loadRecents, pushRecent, resolveShortcuts, savePins, saveRecents, togglePin } from "../../lib/navShortcuts";
@@ -88,11 +88,19 @@ export default function AdminLayout() {
   });
   // En pantallas chicas el menú es un cajón que se abre con el botón ☰.
   const [menuOpen, setMenuOpen] = useState(false);
+  // Dirección (la de la barra del navegador) en la que se abrió el cajón. Al tocar un enlace la dirección cambia al instante,
+  // pero la página nueva puede tardar en pintarse (se descarga aparte); si mientras tanto se vuelve a abrir «Más», el cajón
+  // ya es de la página nueva y no debe cerrarse solo cuando esta termine de llegar.
+  const menuOpenedAt = useRef(null);
+  const toggleMenu = () => {
+    if (!menuOpen) menuOpenedAt.current = window.location.pathname;
+    setMenuOpen(!menuOpen);
+  };
   const { home } = useAdminHome();
   const myDayIsHome = home === HOME_MY_DAY;
 
   useEffect(() => {
-    setMenuOpen(false);
+    if (menuOpenedAt.current !== pathname) setMenuOpen(false);
   }, [pathname]);
 
   // Con señal, el panel se guarda en el dispositivo para que abra aunque se recargue sin conexión (lib/offlineShell.js).
@@ -161,7 +169,10 @@ export default function AdminLayout() {
   }, [currentLabel, t]);
   const pinnedSet = new Set(pins.filter((to) => itemPaths.includes(to)));
   // Un elemento fijado se mueve arriba: ya no se repite en su carpeta (ni como enlace suelto).
+  // Con «Mi perfil» (asesor), Seguridad y Mis avisos se abren desde ahí: no se dibujan en el menú (pero cuentan para el
+  // título de la pestaña y los recientes).
   const navWithoutPinned = visibleNav
+    .filter((entry) => shownInMenu(entry, advisorId))
     .map((entry) => (entry.items ? { ...entry, items: entry.items.filter((i) => !pinnedSet.has(i.to)) } : entry))
     .filter((entry) => (entry.items ? entry.items.length > 0 : !pinnedSet.has(entry.to)));
 
@@ -341,6 +352,13 @@ export default function AdminLayout() {
               </div>
             );
           })}
+          {/* Teléfono: instalar, tema e idioma viven aquí (en «Más») para que la barra de arriba solo lleve buscar y avisos.
+              Van al final de la lista que se desliza, para no quitarle espacio fijo a los apartados. */}
+          <div className="admin-layout__drawer-prefs">
+            <InstallAppButton inlineHint />
+            <ThemeToggle />
+            <LanguageToggle />
+          </div>
         </nav>
         <button type="button" className="admin-layout__compact-toggle" aria-pressed={compact} onClick={toggleCompact} title={compact ? t("adminNav.expand") : t("adminNav.compact")}>
           <span aria-hidden="true">{compact ? "»" : "«"}</span>
@@ -362,24 +380,18 @@ export default function AdminLayout() {
       {menuOpen && <div className="admin-layout__backdrop" onClick={() => setMenuOpen(false)} aria-hidden="true" />}
 
       <div className="admin-layout__main">
+        {/* En el teléfono el menú se abre con «Más» de la barra de abajo (antes también había un ☰ arriba que hacía lo mismo
+            y le quitaba espacio al buscador); instalar, tema e idioma pasan al menú. */}
         <header className="admin-layout__topbar">
-          <button
-            type="button"
-            className="admin-layout__menu-btn"
-            aria-label={t("admin.menu")}
-            aria-expanded={menuOpen}
-            aria-controls="admin-sidebar"
-            onClick={() => setMenuOpen((v) => !v)}
-          >
-            <span aria-hidden="true" />
-          </button>
           <AdminGlobalSearch />
           <div className="admin-layout__topbar-actions">
             <AdminSectionSearch />
             {!readOnly && <NotificationBell />}
-            <InstallAppButton />
-            <ThemeToggle />
-            <LanguageToggle />
+            <span className="admin-layout__topbar-prefs">
+              <InstallAppButton />
+              <ThemeToggle />
+              <LanguageToggle />
+            </span>
           </div>
         </header>
         {/* Con todo desactivado (rol de visita) no queda nada enfocable dentro: el área se enfoca para poder desplazarla con el teclado. */}
@@ -419,7 +431,7 @@ export default function AdminLayout() {
           className={`admin-tabbar__item admin-tabbar__more${menuOpen ? " active" : ""}`}
           aria-expanded={menuOpen}
           aria-controls="admin-sidebar"
-          onClick={() => setMenuOpen((v) => !v)}
+          onClick={toggleMenu}
         >
           <span className="admin-tabbar__icon" aria-hidden="true">☰</span>
           <span className="admin-tabbar__label">{t("adminTabs.more")}</span>

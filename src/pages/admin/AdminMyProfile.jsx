@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router-dom";
+import NavIcon from "../../components/NavIcon";
 import { db } from "../../lib/dataStore";
 import { normalizeMxWhatsapp } from "../../lib/format";
 import { useAuth } from "../../context/useAuth.js";
@@ -160,6 +162,31 @@ export default function AdminMyProfile() {
 
       {/* Mismo permiso que la Agenda: las políticas de horarios en Supabase piden el apartado 'agenda'. */}
       {hasSection("agenda") && <VisitScheduleEditor advisorId={advisorId} />}
+
+      {/* Tu cuenta: para un asesor, Seguridad y Mis avisos viven aquí y no en el menú (ver `inProfile` en lib/adminNav.js). */}
+      <section className="card my-profile__account" aria-labelledby="mp-account">
+        <h2 id="mp-account">{t("profileUi.accountTitle")}</h2>
+        <ul className="my-profile__account-list">
+          <li>
+            <Link to="/admin/seguridad" className="my-profile__account-link">
+              <NavIcon name="shield" />
+              <span>
+                <strong>{t("security.navTitle")}</strong>
+                <small>{t("profileUi.accountSecurityHint")}</small>
+              </span>
+            </Link>
+          </li>
+          <li>
+            <Link to="/admin/mis-avisos" className="my-profile__account-link">
+              <NavIcon name="bell" />
+              <span>
+                <strong>{t("notificationPrefs.navTitle")}</strong>
+                <small>{t("profileUi.accountNoticesHint")}</small>
+              </span>
+            </Link>
+          </li>
+        </ul>
+      </section>
     </div>
   );
 }

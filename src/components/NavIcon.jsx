@@ -31,6 +31,7 @@ const PATHS = {
   bell: "M6 8a6 6 0 0112 0c0 7 3 9 3 9H3s3-2 3-9M10 21h4",
   help: "M12 2a10 10 0 100 20 10 10 0 000-20zM9.5 9a2.5 2.5 0 114 2c-1 .8-1.5 1.2-1.5 2.5M12 17h.01",
   pin: "M12 17v5M8 3h8l-1 7 3 4H6l3-4z",
+  target: "M12 3a9 9 0 100 18 9 9 0 000-18zM12 8a4 4 0 100 8 4 4 0 000-8zM12 11.5a.5.5 0 100 1 .5.5 0 000-1z",
 };
 
 export default function NavIcon({ name, className = "" }) {

@@ -142,11 +142,11 @@ test.describe("Móvil y tableta", () => {
     // donde ya estás lo dejaba abierto tapando la pantalla.
     test("el cajón del menú se cierra al tocar el enlace de la página actual", async ({ page, go, press }) => {
       await go("/admin");
-      await press(page.locator(".admin-layout__menu-btn"));
+      await press(page.locator(".admin-tabbar__more"));
       await expect(page.locator(".admin-layout__backdrop")).toBeVisible();
       await press(page.locator('.admin-layout__sidebar a[href="/admin"]'));
       await expect(page.locator(".admin-layout__backdrop")).toHaveCount(0);
-      await expect(page.locator(".admin-layout__menu-btn")).toHaveAttribute("aria-expanded", "false");
+      await expect(page.locator(".admin-tabbar__more")).toHaveAttribute("aria-expanded", "false");
     });
 
     // La Agenda abría en la lista y, en el calendario, el título largo de una cita
