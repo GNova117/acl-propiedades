@@ -28,7 +28,7 @@ describe("findCityBySlug", () => {
   });
 
   it("solo contiene las ciudades esperadas", () => {
-    expect(DEFAULT_LANDING_CITIES).toEqual(["Torreón", "Gómez Palacio", "Lerdo"]);
+    expect(DEFAULT_LANDING_CITIES).toEqual(["Torreón", "Gómez Palacio", "Lerdo", "Matamoros", "Francisco I. Madero", "San Pedro"]);
   });
 });
 

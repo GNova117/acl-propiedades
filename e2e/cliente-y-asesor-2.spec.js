@@ -234,6 +234,12 @@ test.describe("«Vende tu casa»: estimado al instante", () => {
   });
 });
 
+// En el teléfono los filtros de Prospectos van plegados tras «Filtros».
+async function abrirFiltrosProspectos(page, press) {
+  const boton = page.locator(".prospect-filters__toggle");
+  if ((await boton.isVisible()) && (await boton.getAttribute("aria-expanded")) !== "true") await press(boton);
+}
+
 test.describe("Prospectos: arrastrar, calificación y secuencia", () => {
   test.beforeEach(async ({ seedAdminSession }) => {
     await seedAdminSession();
@@ -293,6 +299,7 @@ test.describe("Prospectos: arrastrar, calificación y secuencia", () => {
     await expect(chip("Frío QA")).toContainText("Frío");
 
     // Solo calientes: el frío desaparece.
+    await abrirFiltrosProspectos(page, press);
     await press(page.getByLabel("Solo calientes"));
     await irAEtapa(page, press, "Nuevo");
     await expect(page.locator(".prospect-card", { hasText: "Frío QA" })).toHaveCount(0);
@@ -318,6 +325,7 @@ test.describe("Prospectos: arrastrar, calificación y secuencia", () => {
     await go("/admin/prospectos");
     await irAEtapa(page, press, "Contactado");
     const nombres = async () => page.locator(".prospect-col--contactado .prospect-card__name").allInnerTexts();
+    await abrirFiltrosProspectos(page, press);
     await page.getByLabel("Ordenar prospectos").selectOption("temperature");
     expect(await nombres()).toEqual(["Segundo Caliente", "Primero Frío"]);
   });
@@ -360,6 +368,7 @@ test.describe("Prospectos: arrastrar, calificación y secuencia", () => {
     ]);
     await poner(page, "acl_local_prospect_contacts", [{ id: "c1", prospecto_id: "f2", channel: "llamada", note: null, at: ahora() }]);
     await go("/admin/prospectos");
+    await abrirFiltrosProspectos(page, press);
     await press(page.getByLabel("Secuencia que toca hoy"));
     await expect(page.locator(".prospect-card", { hasText: "Toca Hoy QA" })).toBeVisible();
     await expect(page.locator(".prospect-card", { hasText: "Ya Contactado QA" })).toHaveCount(0);

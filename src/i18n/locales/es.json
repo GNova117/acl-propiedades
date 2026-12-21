@@ -15,6 +15,15 @@
     "industrial": "Naves Industriales",
     "land": "Terrenos",
     "commercial": "Locales comerciales",
+    "allProperties": "Todas las propiedades",
+    "groupDesc": {
+      "all": "Casas y departamentos",
+      "rents": "Todo lo que está en renta",
+      "developments": "Torres y privadas nuevas",
+      "land": "Lotes para construir o invertir",
+      "commercial": "Espacios para tu negocio",
+      "industrial": "Bodegas para tu empresa"
+    },
     "about": "Nosotros",
     "contact": "Contacto",
     "admin": "Panel Admin",
@@ -24,7 +33,7 @@
     "callPrompt": "¿Prefieres hablar con alguien? Llámanos al",
     "maxPricePlaceholder": "Sin límite",
     "title": "Encuentra tu próxima propiedad en La Comarca Lagunera",
-    "subtitle": "Casas, departamentos y naves industriales en Torreón, Gómez Palacio y Lerdo, con asesoría certificada en INFONAVIT, bancario y FOVISSSTE.",
+    "subtitle": "Casas, departamentos y naves industriales en Torreón, Gómez Palacio, Lerdo, Matamoros, Francisco I. Madero y San Pedro, con asesoría certificada en INFONAVIT, bancario y FOVISSSTE.",
     "searchType": "Tipo de propiedad",
     "searchZone": "Zona",
     "searchMin": "Precio mínimo",
@@ -197,15 +206,15 @@
     "statusAll": "Incluir vendidas y rentadas",
     "title": "Propiedades disponibles",
     "subtitle": "Filtra por tipo, zona, precio y superficie para encontrar tu propiedad ideal.",
-    "seoDescription": "Casas, departamentos y terrenos en venta y renta en Torreón, Gómez Palacio y Lerdo. Filtra por zona, precio y superficie, mira fotos y agenda tu visita.",
+    "seoDescription": "Casas, departamentos y terrenos en venta y renta en Torreón, Gómez Palacio, Lerdo, Matamoros, Francisco I. Madero y San Pedro. Filtra y agenda tu visita.",
     "industrialTitle": "Naves industriales disponibles",
     "industrialSubtitle": "Filtra por zona, precio y superficie para encontrar la nave ideal para tu negocio.",
     "landTitle": "Terrenos disponibles",
     "landSubtitle": "Filtra por zona, precio y superficie para encontrar el terreno ideal para tu proyecto.",
-    "landSeoDescription": "Terrenos disponibles en Torreón, Gómez Palacio y Lerdo para construir tu casa o tu proyecto. Filtra por zona, precio y superficie, y agenda una visita.",
+    "landSeoDescription": "Terrenos en Torreón, Gómez Palacio, Lerdo, Matamoros, Francisco I. Madero y San Pedro para construir tu casa o tu proyecto. Filtra y agenda una visita.",
     "commercialTitle": "Locales comerciales disponibles",
     "commercialSubtitle": "Filtra por operación, zona, precio y superficie para encontrar el local ideal para tu negocio.",
-    "commercialSeoDescription": "Locales comerciales en venta y renta en Torreón, Gómez Palacio y Lerdo para tu negocio. Filtra por operación, zona, precio y superficie, y agenda una visita.",
+    "commercialSeoDescription": "Locales comerciales en venta y renta en La Comarca Lagunera para tu negocio. Filtra por operación, zona, precio y superficie, y agenda una visita.",
     "zoneTitle": "Propiedades en {{city}}",
     "zoneSubtitle": "Casas, departamentos, naves industriales y terrenos disponibles en {{city}}.",
     "zoneSeoDescription": "Casas, departamentos y terrenos en venta y renta en {{city}}: fotos, precios y las colonias con propiedades disponibles. Agenda tu visita con un asesor.",
@@ -423,11 +432,11 @@
     "disclaimer": "Este resultado es una estimación referencial y no constituye un avalúo formal. El valor real puede variar según condiciones específicas de la propiedad.",
     "pricePerM2": "Precio de referencia por m² en esta zona",
     "seoTitle": "¿Cuánto vale tu casa en Torreón?",
-    "seoDescription": "Calcula gratis un valor estimado de tu casa, terreno o local en Torreón, Gómez Palacio o Lerdo según el terreno, la construcción y la zona."
+    "seoDescription": "Calcula gratis un valor estimado de tu casa, terreno o local en Torreón, Gómez Palacio, Lerdo, Matamoros, Francisco I. Madero o San Pedro según el terreno, la construcción y la zona."
   },
   "about": {
     "title": "Sobre ACL Propiedades",
-    "intro": "Somos una inmobiliaria especializada en la compra y venta de casas, departamentos, terrenos y naves industriales en La Comarca Lagunera (Torreón, Gómez Palacio y Lerdo).",
+    "intro": "Somos una inmobiliaria especializada en la compra y venta de casas, departamentos, terrenos y naves industriales en La Comarca Lagunera (Torreón, Gómez Palacio, Lerdo, Matamoros, Francisco I. Madero y San Pedro).",
     "missionTitle": "Misión",
     "mission": "Brindar el mejor asesoramiento inmobiliario de la región lagunera, siempre destacando nuestros valores y buen servicio.",
     "visionTitle": "Visión",
@@ -442,7 +451,7 @@
     "viewOnMaps": "Ver en Google Maps",
     "paymentMethodsTitle": "Formas de pago",
     "paymentMethodsBody": "Aceptamos pago de contado, crédito bancario, crédito INFONAVIT y crédito FOVISSSTE, sujetos a las condiciones y documentación que exija cada institución. Consulta con tu asesor las opciones disponibles para cada propiedad.",
-    "seoDescription": "Inmobiliaria en La Comarca Lagunera: compra y venta de casas, departamentos, terrenos y naves industriales en Torreón, Gómez Palacio y Lerdo."
+    "seoDescription": "Inmobiliaria en La Comarca Lagunera: compra y venta de casas, departamentos, terrenos y naves industriales en Torreón, Gómez Palacio, Lerdo, Matamoros, Francisco I. Madero y San Pedro."
   },
   "contact": {
     "callCta": "Llamar",
@@ -455,7 +464,7 @@
     "sendAnother": "Enviar otro mensaje",
     "title": "Contáctanos",
     "subtitle": "¿Tienes dudas o buscas una propiedad específica? Escríbenos y un asesor te contactará.",
-    "seoDescription": "Escríbenos, llámanos o mándanos WhatsApp: un asesor de ACL Propiedades te ayuda a comprar, vender o rentar en Torreón, Gómez Palacio y Lerdo.",
+    "seoDescription": "Escríbenos, llámanos o mándanos WhatsApp: un asesor de ACL Propiedades te ayuda a comprar, vender o rentar tu casa, terreno o local en La Comarca Lagunera.",
     "directTitle": "Contacto directo",
     "name": "Nombre completo",
     "email": "Correo electrónico",
@@ -635,7 +644,7 @@
     "eyebrow": "Blog",
     "title": "Blog de ACL Propiedades",
     "subtitle": "Guías y consejos sobre compra, venta y renta de propiedades en La Comarca Lagunera.",
-    "seoDescription": "Artículos y guías sobre compra, venta, crédito y naves industriales en Torreón, Gómez Palacio y Lerdo.",
+    "seoDescription": "Artículos y guías sobre compra, venta, crédito y naves industriales en Torreón, Gómez Palacio, Lerdo, Matamoros, Francisco I. Madero y San Pedro.",
     "empty": "Aún no hay artículos publicados.",
     "notFound": "No encontramos este artículo.",
     "back": "Volver al blog",
@@ -1305,7 +1314,7 @@
       "back": "Ir al panel"
     },
     "tabSuffix": "Panel ACL",
-    "loginTitle": "Acceso administrador",
+    "loginTitle": "Acceso para asesores y oficina",
     "email": "Correo",
     "password": "Contraseña",
     "login": "Iniciar sesión",
@@ -1318,7 +1327,6 @@
       "oficina": "Oficina",
       "sitio": "Sitio web"
     },
-    "menu": "Menú",
     "logout": "Cerrar sesión",
     "notifications": "Notificaciones",
     "pushEnable": "Activar notificaciones en este dispositivo",
@@ -2347,10 +2355,16 @@
     },
     "form": {
       "fromCita": "Esta visita viene de una cita de la Agenda. Al guardarla, la cita se marca como realizada y se actualiza al prospecto.",
+      "todayCitas": "¿Es de una cita de hoy?",
+      "todayCitasHint": "Tócala y se llenan la propiedad, la hora y quién visitó.",
+      "allDay": "Todo el día",
       "newTitle": "Registrar visita",
       "editTitle": "Editar visita",
       "property": "Propiedad visitada",
-      "chooseProperty": "Elige una propiedad",
+      "propertyPlaceholder": "Escribe código, colonia o calle",
+      "propertyList": "Propiedades",
+      "noPropertyMatch": "Ninguna propiedad coincide. Prueba con el código o la colonia.",
+      "ownProperty": "Tuya",
       "when": "Fecha y hora de la visita",
       "futureDate": "La visita no puede ser en el futuro.",
       "advisor": "Asesor que hizo el recorrido",
@@ -2979,7 +2993,10 @@
     "fieldPhone": "Teléfono",
     "fieldEmail": "Correo",
     "fieldBio": "Puesto / descripción breve",
-    "bioHint": "Aparece debajo de tu nombre en la página de Nosotros."
+    "bioHint": "Aparece debajo de tu nombre en la página de Nosotros.",
+    "accountTitle": "Tu cuenta",
+    "accountSecurityHint": "Verificación en dos pasos, cierre por inactividad y dispositivos con tu sesión.",
+    "accountNoticesHint": "Qué avisos recibes y por dónde."
   },
   "advisorsUi": {
     "colName": "Nombre",
@@ -4531,6 +4548,20 @@
     "title": "Mi día",
     "summary": "Hoy: {{appointments}} citas por atender y {{contacts}} contactos por hacer.",
     "allClear": "Día libre: no hay citas ni contactos pendientes para hoy. 🎉",
+    "freeDay": {
+      "title": "Si te sobra tiempo:",
+      "forgotten_one": "1 prospecto lleva 7 días o más sin contacto",
+      "forgotten_other": "{{count}} prospectos llevan 7 días o más sin contacto",
+      "forgottenAction": "Ver prospectos",
+      "incompleteOwn_one": "1 ficha tuya está incompleta",
+      "incompleteOwn_other": "{{count}} fichas tuyas están incompletas",
+      "incomplete_one": "1 ficha disponible está incompleta",
+      "incomplete_other": "{{count}} fichas disponibles están incompletas",
+      "incompleteHint": "con fotos y buena descripción reciben más contactos",
+      "incompleteAction_one": "Completar ficha",
+      "incompleteAction_other": "Completar fichas",
+      "andMore": "{{names}} y {{count}} más"
+    },
     "fullAgenda": "Agenda completa",
     "allProspects": "Todos los prospectos",
     "call": "Llamar",
@@ -5495,7 +5526,14 @@
     "goalsMet": "Metas cumplidas",
     "points_one": "{{count}} punto",
     "points_other": "{{count}} puntos",
-    "detail": "{{contacts}} contactos · {{visits}} visitas · {{prospects}} prospectos · {{sales}} ventas"
+    "detailContacts_one": "{{count}} contacto",
+    "detailContacts_other": "{{count}} contactos",
+    "detailVisits_one": "{{count}} visita",
+    "detailVisits_other": "{{count}} visitas",
+    "detailProspects_one": "{{count}} prospecto",
+    "detailProspects_other": "{{count}} prospectos",
+    "detailSales_one": "{{count}} venta",
+    "detailSales_other": "{{count}} ventas"
   },
   "help": {
     "navTitle": "Ayuda",
@@ -6048,7 +6086,7 @@
       "ctaSecondary": "Hablar con un asesor"
     },
     "seoTitle": "ACL Propiedades | Inmobiliaria en La Comarca Lagunera",
-    "seoDescription": "ACL Propiedades: compra, venta y asesoría inmobiliaria certificada de casas, departamentos y terrenos en Torreón, Gómez Palacio y Lerdo."
+    "seoDescription": "ACL Propiedades: compra, venta y asesoría inmobiliaria certificada de casas, departamentos y terrenos en Torreón, Gómez Palacio, Lerdo, Matamoros, Francisco I. Madero y San Pedro."
   },
   "zoneFaq": {
     "title": "Preguntas frecuentes sobre {{place}}",

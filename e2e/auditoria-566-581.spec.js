@@ -149,9 +149,9 @@ test.describe("Auditoría 566–581", () => {
 
   test("descripciones para Google: propias y de 120 a 160 caracteres en el listado, terrenos, locales, zonas, contacto y la guía (581)", async ({ page, go }) => {
     for (const [ruta, empieza] of [
-      ["/propiedades", "Casas, departamentos y terrenos en venta y renta en Torreón, Gómez Palacio y Lerdo."],
-      ["/terrenos", "Terrenos disponibles en Torreón, Gómez Palacio y Lerdo"],
-      ["/locales-comerciales", "Locales comerciales en venta y renta en Torreón, Gómez Palacio y Lerdo"],
+      ["/propiedades", "Casas, departamentos y terrenos en venta y renta en Torreón, Gómez Palacio, Lerdo, Matamoros, Francisco I. Madero y San Pedro."],
+      ["/terrenos", "Terrenos en Torreón, Gómez Palacio, Lerdo, Matamoros, Francisco I. Madero y San Pedro"],
+      ["/locales-comerciales", "Locales comerciales en venta y renta en La Comarca Lagunera"],
       ["/propiedades/zona/torreon", "Casas, departamentos y terrenos en venta y renta en Torreón:"],
       ["/propiedades/zona/torreon/las-villas", "Casas, departamentos y terrenos en venta y renta en la colonia Las Villas, Torreón:"],
       ["/contacto", "Escríbenos, llámanos o mándanos WhatsApp"],

@@ -368,7 +368,7 @@
    "back": "Go to the panel"
   },
   "tabSuffix": "ACL Panel",
-  "loginTitle": "Administrator access",
+  "loginTitle": "Advisor and office access",
   "email": "Email",
   "password": "Password",
   "login": "Sign in",
@@ -381,7 +381,6 @@
    "oficina": "Office",
    "sitio": "Website"
   },
-  "menu": "Menu",
   "logout": "Sign out",
   "notifications": "Notifications",
   "pushEnable": "Enable notifications on this device",
@@ -1173,10 +1172,16 @@
   },
   "form": {
    "fromCita": "This visit comes from an appointment in the Agenda. Saving it marks the appointment as done and updates the prospect.",
+   "todayCitas": "Is it from one of today’s appointments?",
+   "todayCitasHint": "Tap it to fill in the property, the time and who visited.",
+   "allDay": "All day",
    "newTitle": "Log a visit",
    "editTitle": "Edit visit",
    "property": "Property visited",
-   "chooseProperty": "Choose a property",
+   "propertyPlaceholder": "Type the code, neighborhood or street",
+   "propertyList": "Properties",
+   "noPropertyMatch": "No property matches. Try the code or the neighborhood.",
+   "ownProperty": "Yours",
    "when": "Date and time of the visit",
    "futureDate": "A visit can't be in the future.",
    "advisor": "Advisor who gave the tour",
@@ -1667,7 +1672,10 @@
   "fieldPhone": "Phone",
   "fieldEmail": "Email",
   "fieldBio": "Title / short description",
-  "bioHint": "Shown under your name on the About page."
+  "bioHint": "Shown under your name on the About page.",
+  "accountTitle": "Your account",
+  "accountSecurityHint": "Two-step verification, idle sign-out and devices signed in to your account.",
+  "accountNoticesHint": "Which notices you get and where."
  },
  "advisorsUi": {
   "colName": "Name",
@@ -2514,6 +2522,20 @@
   "title": "My day",
   "summary": "Today: {{appointments}} appointments to attend and {{contacts}} contacts to make.",
   "allClear": "Free day: no appointments or pending contacts for today. 🎉",
+  "freeDay": {
+   "title": "If you have some time:",
+   "forgotten_one": "1 prospect hasn't been contacted in 7+ days",
+   "forgotten_other": "{{count}} prospects haven't been contacted in 7+ days",
+   "forgottenAction": "See prospects",
+   "incompleteOwn_one": "1 of your listings is incomplete",
+   "incompleteOwn_other": "{{count}} of your listings are incomplete",
+   "incomplete_one": "1 available listing is incomplete",
+   "incomplete_other": "{{count}} available listings are incomplete",
+   "incompleteHint": "listings with photos and a good description get more inquiries",
+   "incompleteAction_one": "Complete listing",
+   "incompleteAction_other": "Complete listings",
+   "andMore": "{{names}} and {{count}} more"
+  },
   "fullAgenda": "Full agenda",
   "allProspects": "All prospects",
   "call": "Call",
@@ -3129,7 +3151,14 @@
   "goalsMet": "Goals met",
   "points_one": "{{count}} point",
   "points_other": "{{count}} points",
-  "detail": "{{contacts}} contacts · {{visits}} visits · {{prospects}} prospects · {{sales}} sales"
+  "detailContacts_one": "{{count}} contact",
+  "detailContacts_other": "{{count}} contacts",
+  "detailVisits_one": "{{count}} visit",
+  "detailVisits_other": "{{count}} visits",
+  "detailProspects_one": "{{count}} prospect",
+  "detailProspects_other": "{{count}} prospects",
+  "detailSales_one": "{{count}} sale",
+  "detailSales_other": "{{count}} sales"
  },
  "help": {
   "navTitle": "Help",

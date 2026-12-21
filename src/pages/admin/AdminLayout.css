@@ -177,8 +177,16 @@
   font-size: 0.88rem;
 }
 
-.admin-layout__menu-btn,
 .admin-layout__backdrop {
+  display: none;
+}
+
+.admin-layout__topbar-prefs {
+  display: contents;
+}
+
+/* Instalar, tema e idioma dentro del menú: solo en el teléfono (en computadora están en la barra de arriba). */
+.admin-layout__drawer-prefs {
   display: none;
 }
 
@@ -230,63 +238,58 @@
     overflow: hidden;
   }
 
-  /* Barra superior fija con el botón ☰ (área táctil de 44 px). */
+  /* Barra superior fija: solo el buscador de datos, la lupa de apartados y la campana. El menú se abre con «Más» abajo;
+     instalar, tema e idioma están dentro del menú (.admin-layout__drawer-prefs). */
   .admin-layout__topbar {
     position: sticky;
     top: 0;
     z-index: var(--z-overlay);
     height: 56px;
-    padding: 0 0.5rem;
-    gap: 0.25rem;
+    padding: 0 0.75rem;
+    gap: 0.5rem;
   }
 
-  /* Con la lupa de apartados hay un botón más a la derecha: se compactan para que la caja de búsqueda de datos
-     conserve un área tocable (al enfocarla se extiende sobre toda la barra). */
   .admin-layout__topbar-actions {
-    gap: 0.25rem;
+    gap: 0.35rem;
   }
 
   .admin-layout__topbar-actions .icon-toggle {
-    width: 36px;
-    height: 36px;
+    width: 40px;
+    height: 40px;
   }
 
-  .admin-layout__topbar-actions .btn {
-    padding-inline: 0.45rem;
+  .admin-layout__topbar-prefs {
+    display: none;
   }
 
-  .admin-layout__menu-btn {
-    display: inline-flex;
+  .admin-layout__drawer-prefs {
+    display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    justify-content: center;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+    padding: 0.75rem 0.25rem 0.25rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+  }
+
+  .admin-layout__drawer-prefs .icon-toggle {
     width: 44px;
     height: 44px;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-sm);
+    border-color: rgba(255, 255, 255, 0.2);
+    color: #c9d3e2;
+  }
+
+  .admin-layout__drawer-prefs .icon-toggle:hover,
+  .admin-layout__drawer-prefs .btn:hover {
+    border-color: #fff;
+    color: var(--color-on-primary);
+  }
+
+  .admin-layout__drawer-prefs .btn {
+    min-height: 44px;
+    border-color: rgba(255, 255, 255, 0.2);
     background: transparent;
-    cursor: pointer;
-  }
-
-  .admin-layout__menu-btn span,
-  .admin-layout__menu-btn span::before,
-  .admin-layout__menu-btn span::after {
-    display: block;
-    width: 20px;
-    height: 2px;
-    border-radius: 2px;
-    background: var(--color-text, currentColor);
-    content: "";
-    position: relative;
-  }
-
-  .admin-layout__menu-btn span::before {
-    position: absolute;
-    top: -6px;
-  }
-
-  .admin-layout__menu-btn span::after {
-    position: absolute;
-    top: 6px;
+    color: #c9d3e2;
   }
 
   .admin-layout__sidebar nav a,

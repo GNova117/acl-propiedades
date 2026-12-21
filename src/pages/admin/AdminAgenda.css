@@ -20,10 +20,15 @@
   margin-bottom: 1rem;
 }
 
+/* Solo la primera letra en mayúscula («Diciembre de 2026», no «Diciembre De 2026»). Es un elemento flexible, así que
+   ::first-letter sí aplica aunque sea un <strong>. */
 .agenda-calendar__title {
   flex: 1;
   min-width: 0;
-  text-transform: capitalize;
+}
+
+.agenda-calendar__title::first-letter {
+  text-transform: uppercase;
 }
 
 .agenda-calendar__today {

@@ -161,7 +161,7 @@ test.describe("Mi día como inicio y barra de abajo en el teléfono", () => {
     await expect(page.locator(".admin-layout__content h1").first()).toHaveText("Mi día");
 
     // En el menú, Mi día va primero y el Panel principal se movió a /admin/panel.
-    if (isMobile) await press(page.locator(".admin-layout__menu-btn"));
+    if (isMobile) await press(page.locator(".admin-tabbar__more"));
     const enlaces = page.locator(".admin-layout__sidebar nav a");
     await expect(enlaces.first()).toHaveAttribute("href", "/admin/mi-dia");
     await press(page.locator('.admin-layout__sidebar a[href="/admin/panel"]'));

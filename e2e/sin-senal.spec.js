@@ -168,7 +168,7 @@ test.describe("Captura sin señal", () => {
     await page.evaluate(() => {
       window.__ACL_AUTO_CONFIRM__ = false;
     });
-    if (isMobile) await press(page.locator(".admin-layout__menu-btn"));
+    if (isMobile) await press(page.locator(".admin-tabbar__more"));
     await press(page.locator(".admin-layout__logout"));
     const confirmacion = page.getByRole("alertdialog");
     await expect(confirmacion).toContainText("1 cambio sin enviar");

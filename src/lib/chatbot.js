@@ -16,7 +16,7 @@ export const OFFICE_INFO = {
   get whatsapp() { return OFFICE_WHATSAPP; },
   get email() { return OFFICE.email; },
   get address() { return officeFullAddress(); }, // 516: el mismo domicilio completo que el pie y Contacto
-  zones: "Torreón, Gómez Palacio y Lerdo (La Comarca Lagunera)",
+  zones: "Torreón, Gómez Palacio, Lerdo, Matamoros, Francisco I. Madero y San Pedro (La Comarca Lagunera)",
 };
 
 export const PROPERTY_SEARCH_TYPES = ["casa", "departamento", "terreno", "nave_industrial"];

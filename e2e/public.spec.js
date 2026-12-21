@@ -7,7 +7,7 @@ test.describe("Navegación y preferencias", () => {
   test("el menú lleva a cada apartado", async ({ page, go, press, isMobile }) => {
     await go("/");
     const destinos = [
-      ["Propiedades", "/propiedades"],
+      ["Todas las propiedades", "/propiedades"],
       ["Vende tu casa", "/vende-tu-casa"],
       ["Blog", "/blog"],
       ["Nosotros", "/nosotros"],
@@ -16,10 +16,31 @@ test.describe("Navegación y preferencias", () => {
     ];
     for (const [etiqueta, url] of destinos) {
       if (isMobile) await press(page.getByRole("button", { name: "Abrir menú" }));
-      await press(page.locator(".site-nav a", { hasText: new RegExp(`^${etiqueta}$`) }));
+      // Los apartados de propiedades viven en «Propiedades ▾» (en el teléfono ya van abiertos dentro del menú).
+      else if (etiqueta === "Todas las propiedades") await press(page.locator(".site-nav").getByRole("button", { name: "Propiedades" }));
+      await press(page.locator(".site-nav a", { hasText: new RegExp(`^${etiqueta}`) }));
       await page.waitForURL((u) => u.pathname === url);
       if (isMobile) await expect(page.locator(".site-nav--open")).toHaveCount(0);
     }
+  });
+
+  test("pantalla grande: «Propiedades ▾» agrupa los apartados y se cierra con Escape o al elegir uno", async ({ page, go, isMobile }) => {
+    test.skip(isMobile, "solo pantalla grande");
+    await go("/");
+    const boton = page.locator(".site-nav").getByRole("button", { name: "Propiedades" });
+    const rentas = page.locator(".site-nav").getByRole("link", { name: /^Rentas/ });
+    await expect(rentas).toBeHidden();
+    await boton.click();
+    await expect(boton).toHaveAttribute("aria-expanded", "true");
+    await expect(rentas).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(rentas).toBeHidden();
+    await expect(boton).toBeFocused();
+    await boton.click();
+    await rentas.click();
+    await page.waitForURL("**/rentas");
+    await expect(rentas).toBeHidden();
+    await expect(boton).toHaveClass(/active/);
   });
 
   test("móvil: el menú abre, no recorta enlaces y vuelve a cerrar", async ({ page, go, press, isMobile }) => {

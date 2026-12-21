@@ -1,6 +1,6 @@
 # ACL Propiedades
 
-Sitio web inmobiliario para **ACL Propiedades**, agencia ubicada en La Comarca Lagunera (Torreón, Gómez Palacio y Lerdo). Incluye sitio público (propiedades, mapa interactivo, calculadora de valor estimado) y un panel de administrador protegido para gestionar propiedades, asesores y precios por zona.
+Sitio web inmobiliario para **ACL Propiedades**, agencia ubicada en La Comarca Lagunera (Torreón, Gómez Palacio, Lerdo, Matamoros, Francisco I. Madero y San Pedro). Incluye sitio público (propiedades, mapa interactivo, calculadora de valor estimado) y un panel de administrador protegido para gestionar propiedades, asesores y precios por zona.
 
 ## Stack técnico
 
