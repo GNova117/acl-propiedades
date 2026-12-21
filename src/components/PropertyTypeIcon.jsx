@@ -11,6 +11,10 @@ const ICONS = {
   terreno: (
     <path d="M3 20h18M5 20V8h14v12M9 8V4h2v4M13 8V4h2v4" />
   ),
+  // Local comercial: fachada con toldo (antes caía en el ícono de casa).
+  local_comercial: (
+    <path d="M4 4h16l1 5H3l1-5ZM3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0M5 12v8h14v-8M10 20v-5h4v5" />
+  ),
 };
 
 export default function PropertyTypeIcon({ type, size = 22, className = "" }) {

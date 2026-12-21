@@ -61,6 +61,9 @@ describe("listPathForMissingProperty", () => {
   it("adivina el listado por el título de la dirección", () => {
     expect(listPathForMissingProperty("terreno-en-torreon-ACL-1004")).toBe("/terrenos");
     expect(listPathForMissingProperty("nave-industrial-en-lerdo-ACL-1005")).toBe("/naves-industriales");
+    expect(listPathForMissingProperty("local-comercial-en-torreon-ACL-1010")).toBe("/locales-comerciales");
+    expect(listPathForMissingProperty("locales-en-plaza-ACL-1011")).toBe("/locales-comerciales");
+    expect(listPathForMissingProperty("localidad-ACL-1012")).toBe("/propiedades");
     expect(listPathForMissingProperty("casa-en-venta-ACL-1001")).toBe("/propiedades");
     expect(listPathForMissingProperty("5f0c")).toBe("/propiedades");
     expect(listPathForMissingProperty(undefined)).toBe("/propiedades");
@@ -71,6 +74,7 @@ describe("suggestedTypeForMissing", () => {
   it("adivina el tipo por el título de la dirección", () => {
     expect(suggestedTypeForMissing("terreno-en-torreon-ACL-1004")).toBe("terreno");
     expect(suggestedTypeForMissing("nave-industrial-en-lerdo-ACL-1005")).toBe("nave_industrial");
+    expect(suggestedTypeForMissing("local-comercial-en-torreon-ACL-1010")).toBe("local_comercial");
     expect(suggestedTypeForMissing("casa-en-venta-ACL-1001")).toBe("casa");
     expect(suggestedTypeForMissing("departamento-en-renta-ACL-1002")).toBe("departamento");
     expect(suggestedTypeForMissing("5f0c")).toBeUndefined();

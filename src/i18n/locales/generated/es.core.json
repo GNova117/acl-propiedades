@@ -14,6 +14,16 @@
   "calculator": "Calculadora",
   "industrial": "Naves Industriales",
   "land": "Terrenos",
+  "commercial": "Locales comerciales",
+  "allProperties": "Todas las propiedades",
+  "groupDesc": {
+   "all": "Casas y departamentos",
+   "rents": "Todo lo que está en renta",
+   "developments": "Torres y privadas nuevas",
+   "land": "Lotes para construir o invertir",
+   "commercial": "Espacios para tu negocio",
+   "industrial": "Bodegas para tu empresa"
+  },
   "about": "Nosotros",
   "contact": "Contacto",
   "admin": "Panel Admin",
@@ -98,6 +108,10 @@
   "terreno": {
    "title": "Terrenos",
    "desc": "Lotes y terrenos listos para tu próximo proyecto."
+  },
+  "local_comercial": {
+   "title": "Locales comerciales",
+   "desc": "Locales en venta y renta para abrir o mudar tu negocio."
   }
  },
  "propertyType": {
@@ -143,6 +157,8 @@
   "industrialSubtitle": "Filtra por zona, precio y superficie para encontrar la nave ideal para tu negocio.",
   "landTitle": "Terrenos disponibles",
   "landSubtitle": "Filtra por zona, precio y superficie para encontrar el terreno ideal para tu proyecto.",
+  "commercialTitle": "Locales comerciales disponibles",
+  "commercialSubtitle": "Filtra por operación, zona, precio y superficie para encontrar el local ideal para tu negocio.",
   "zoneTitle": "Propiedades en {{city}}",
   "zoneSubtitle": "Casas, departamentos, naves industriales y terrenos disponibles en {{city}}.",
   "filters": "Filtros",

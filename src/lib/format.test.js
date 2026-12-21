@@ -84,9 +84,10 @@ describe("formatMXN / formatArea", () => {
 });
 
 describe("propertyListPath", () => {
-  it("manda nave_industrial y terreno a su apartado dedicado", () => {
+  it("manda nave_industrial, terreno y local_comercial a su apartado dedicado", () => {
     expect(propertyListPath("nave_industrial")).toBe("/naves-industriales");
     expect(propertyListPath("terreno")).toBe("/terrenos");
+    expect(propertyListPath("local_comercial")).toBe("/locales-comerciales");
   });
 
   it("cualquier otro tipo (incluido uno agregado por el admin) cae al listado general", () => {
