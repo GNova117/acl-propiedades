@@ -2,7 +2,7 @@
   "id": "/",
   "name": "ACL Propiedades",
   "short_name": "ACL",
-  "description": "Casas, departamentos, terrenos y naves industriales en Torreón, Gómez Palacio y Lerdo. Busca, guarda tus favoritos y agenda tu visita.",
+  "description": "Casas, departamentos, terrenos y naves industriales en Torreón, Gómez Palacio, Lerdo, Matamoros, Francisco I. Madero y San Pedro. Busca, guarda tus favoritos y agenda tu visita.",
   "start_url": "/?origen=app",
   "scope": "/",
   "display": "standalone",

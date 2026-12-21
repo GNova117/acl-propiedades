@@ -33,7 +33,7 @@
     "callPrompt": "Prefer to talk to someone? Call us at",
     "maxPricePlaceholder": "No limit",
     "title": "Find your next property in La Comarca Lagunera",
-    "subtitle": "Houses, apartments and industrial warehouses in Torreón, Gómez Palacio and Lerdo, with certified INFONAVIT, bank and FOVISSSTE financing advice.",
+    "subtitle": "Houses, apartments and industrial warehouses in Torreón, Gómez Palacio, Lerdo, Matamoros, Francisco I. Madero and San Pedro, with certified INFONAVIT, bank and FOVISSSTE financing advice.",
     "searchType": "Property type",
     "searchZone": "Zone",
     "searchMin": "Min price",
@@ -426,11 +426,11 @@
     "disclaimer": "This result is a reference estimate and does not constitute a formal appraisal. The actual value may vary depending on the property's specific conditions.",
     "pricePerM2": "Reference price per sqm in this zone",
     "seoTitle": "How much is your home worth in Torreón?",
-    "seoDescription": "Get a free estimated value for your house, lot or commercial space in Torreón, Gómez Palacio or Lerdo based on lot size, built area and zone."
+    "seoDescription": "Get a free estimated value for your house, lot or commercial space in Torreón, Gómez Palacio, Lerdo, Matamoros, Francisco I. Madero or San Pedro based on lot size, built area and zone."
   },
   "about": {
     "title": "About ACL Propiedades",
-    "intro": "We are a real estate agency specialized in buying and selling houses, apartments, land and industrial warehouses in La Comarca Lagunera (Torreón, Gómez Palacio and Lerdo).",
+    "intro": "We are a real estate agency specialized in buying and selling houses, apartments, land and industrial warehouses in La Comarca Lagunera (Torreón, Gómez Palacio, Lerdo, Matamoros, Francisco I. Madero and San Pedro).",
     "missionTitle": "Mission",
     "mission": "To provide the best real estate advice in the Laguna region, always highlighting our values and quality service.",
     "visionTitle": "Vision",
@@ -445,7 +445,7 @@
     "viewOnMaps": "View on Google Maps",
     "paymentMethodsTitle": "Payment methods",
     "paymentMethodsBody": "We accept cash payment, bank financing, INFONAVIT credit, and FOVISSSTE credit, subject to each institution's conditions and required documentation. Check with your advisor for the options available for each property.",
-    "seoDescription": "Real estate agency in La Comarca Lagunera: buying and selling houses, apartments, land and industrial warehouses in Torreón, Gómez Palacio and Lerdo."
+    "seoDescription": "Real estate agency in La Comarca Lagunera: buying and selling houses, apartments, land and industrial warehouses in Torreón, Gómez Palacio, Lerdo, Matamoros, Francisco I. Madero and San Pedro."
   },
   "contact": {
     "callCta": "Call",
@@ -637,7 +637,7 @@
     "eyebrow": "Blog",
     "title": "ACL Propiedades Blog",
     "subtitle": "Guides and tips on buying, selling and renting property in La Comarca Lagunera.",
-    "seoDescription": "Articles and guides on buying, selling, credit and industrial warehouses in Torreón, Gómez Palacio and Lerdo.",
+    "seoDescription": "Articles and guides on buying, selling, credit and industrial warehouses in Torreón, Gómez Palacio, Lerdo, Matamoros, Francisco I. Madero and San Pedro.",
     "empty": "No articles published yet.",
     "notFound": "We couldn't find this article.",
     "back": "Back to blog",
@@ -6079,7 +6079,7 @@
       "ctaSecondary": "Talk to an advisor"
     },
     "seoTitle": "ACL Propiedades | Real estate in La Comarca Lagunera",
-    "seoDescription": "ACL Propiedades: certified real estate advice for buying and selling houses, apartments and land in Torreón, Gómez Palacio and Lerdo."
+    "seoDescription": "ACL Propiedades: certified real estate advice for buying and selling houses, apartments and land in Torreón, Gómez Palacio, Lerdo, Matamoros, Francisco I. Madero and San Pedro."
   },
   "zoneFaq": {
     "title": "Frequently asked questions about {{place}}",
