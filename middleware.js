@@ -115,11 +115,11 @@ const GENERIC_PAGES = {
   },
   "/testimonios": {
     title: "Lo que dicen nuestros clientes | ACL Propiedades",
-    description: "Opiniones de quienes ya compraron, vendieron o rentaron con ACL Propiedades en Torreón, Gómez Palacio y Lerdo.",
+    description: "Opiniones de quienes ya compraron, vendieron o rentaron con ACL Propiedades en Torreón, Gómez Palacio, Lerdo, Matamoros, Francisco I. Madero y San Pedro.",
   },
   "/blog": {
     title: "Blog | ACL Propiedades",
-    description: "Artículos y guías sobre compra, venta, crédito y naves industriales en Torreón, Gómez Palacio y Lerdo.",
+    description: "Artículos y guías sobre compra, venta, crédito y naves industriales en Torreón, Gómez Palacio, Lerdo, Matamoros, Francisco I. Madero y San Pedro.",
   },
   "/aviso-de-privacidad": {
     title: "Aviso de privacidad | ACL Propiedades",

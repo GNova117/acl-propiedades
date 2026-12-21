@@ -99,7 +99,7 @@ export const BLOG_POSTS_SEED = [
     id: "blog-demo-1",
     title: "Guía para comprar casa por primera vez en La Comarca Lagunera",
     slug: "guia-comprar-casa-primera-vez-comarca-lagunera",
-    excerpt: "Los pasos, documentos y errores comunes a la hora de comprar tu primera casa en Torreón, Gómez Palacio o Lerdo.",
+    excerpt: "Los pasos, documentos y errores comunes a la hora de comprar tu primera casa en Torreón, Gómez Palacio, Lerdo, Matamoros, Francisco I. Madero o San Pedro.",
     body: "Comprar tu primera casa puede parecer complicado, pero con la guía correcta el proceso es mucho más sencillo...\n\n1. Define tu presupuesto real, incluyendo gastos notariales y de escrituración.\n2. Revisa tu historial crediticio si piensas usar un crédito INFONAVIT o bancario.\n3. Visita varias propiedades antes de decidir.\n4. Pide siempre el estado legal del inmueble (libre de gravamen).\n\nEn ACL Propiedades te acompañamos en cada paso.",
     cover_image: null,
     published: true,

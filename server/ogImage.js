@@ -84,8 +84,8 @@ export function drawBrandCard(ctx, Path2D) {
   const lines = wrapText(ctx, "Casas, departamentos, terrenos y naves industriales", 960, 2);
   lines.forEach((line, i) => ctx.fillText(line, 90, 420 + i * 50));
   ctx.fillStyle = "#8fc9ee";
-  ctx.font = `500 30px ${FONT}`;
-  ctx.fillText("Torreón · Gómez Palacio · Lerdo", 90, 420 + lines.length * 50 + 24);
+  ctx.font = `500 26px ${FONT}`;
+  ctx.fillText("Torreón · Gómez Palacio · Lerdo · Matamoros · Fco. I. Madero · San Pedro", 90, 420 + lines.length * 50 + 24, 1020);
   ctx.fillStyle = LIGHT_BLUE;
   ctx.fillRect(90, 580, 120, 6);
 }
