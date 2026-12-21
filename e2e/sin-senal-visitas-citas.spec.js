@@ -1,4 +1,4 @@
-import { test, expect, ADMIN, isoDate } from "./fixtures.js";
+import { test, expect, ADMIN, isoDate, elegirPropiedadVisita } from "./fixtures.js";
 
 // Registrar una visita y agendar una cita sin señal: no se pierden ni hacen esperar. Quedan en la cola de este dispositivo
 // (la misma de «Prospecto rápido» y «Registrar contacto»; ver sin-senal.spec.js) y se envían solas al volver la señal, sin
@@ -164,7 +164,7 @@ test.describe("Visitas y citas sin señal", () => {
   test("una visita suelta sin señal también se guarda; y una futura sigue sin admitirse", async ({ page, go, press }) => {
     await go("/admin/visitas/nueva");
     await sinSenal(page, true);
-    await page.selectOption("#visit-property", { index: 1 });
+    await elegirPropiedadVisita(page, press);
     await page.fill("#visit-when", `${isoDate(30)}T09:00`);
     await page.fill("#visit-prospect", "Futura QA");
     await press(page.locator("form button[type=submit]").last());

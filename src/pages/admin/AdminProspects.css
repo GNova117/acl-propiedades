@@ -36,6 +36,42 @@
   font-size: 0.9rem;
 }
 
+/* En pantalla ancha todos los filtros a la vista (el contenedor no cuenta para el acomodo); en el teléfono, solo la
+   búsqueda y «Filtros (N)», que despliega el resto en una columna. */
+.prospect-filters__toggle {
+  display: none;
+}
+
+.prospect-filters__more {
+  display: contents;
+}
+
+@media (max-width: 860px) {
+  .prospect-filters input[type="search"] {
+    flex: 1 1 10rem;
+  }
+
+  .prospect-filters__toggle {
+    display: inline-flex;
+  }
+
+  .prospect-filters__more {
+    display: none;
+  }
+
+  .prospect-filters.is-open .prospect-filters__more {
+    display: flex;
+    flex: 1 1 100%;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
+
+  .prospect-filters__check {
+    min-height: 32px;
+  }
+}
+
 /* Una columna por etapa; en pantalla ancha se desplazan de lado, en celular
    se apilan una debajo de otra. */
 .prospect-board {

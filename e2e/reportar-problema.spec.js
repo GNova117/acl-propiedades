@@ -8,7 +8,7 @@ test.describe("Reportar un problema", () => {
 
   test("se escribe, se envía y aparece en Errores del sitio con quién lo mandó", async ({ page, go, press, isMobile }) => {
     await go("/admin/propiedades");
-    if (isMobile) await press(page.locator(".admin-layout__menu-btn"));
+    if (isMobile) await press(page.locator(".admin-tabbar__more"));
     await press(page.getByRole("button", { name: "Reportar un problema" }));
     const ventana = page.getByRole("dialog", { name: "Reportar un problema" });
     await expect(ventana).toBeVisible();
@@ -42,7 +42,7 @@ test.describe("Reportar un problema", () => {
 
   test("Escape cierra la ventana sin mandar nada", async ({ page, go, press, isMobile }) => {
     await go("/admin/propiedades");
-    if (isMobile) await press(page.locator(".admin-layout__menu-btn"));
+    if (isMobile) await press(page.locator(".admin-tabbar__more"));
     await press(page.getByRole("button", { name: "Reportar un problema" }));
     await expect(page.getByRole("dialog")).toBeVisible();
     await page.keyboard.press("Escape");

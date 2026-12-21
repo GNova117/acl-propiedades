@@ -157,7 +157,7 @@ test.describe("Equipo hoy (oficina)", () => {
     // En el teléfono los enlaces del encabezado de Mi día se esconden (están en la barra de abajo): basta con que existan.
     await expect(page.locator('.my-day__links a[href="/admin/equipo"]')).toBeAttached();
 
-    if (isMobile) await press(page.locator(".admin-layout__menu-btn"));
+    if (isMobile) await press(page.locator(".admin-tabbar__more"));
     const carpeta = page.locator(".admin-layout__group-toggle", { hasText: "Clientes" });
     if ((await carpeta.getAttribute("aria-expanded")) !== "true") await press(carpeta);
     await press(page.locator('.admin-layout__sidebar a[href="/admin/equipo"]'));

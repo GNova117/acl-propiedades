@@ -76,6 +76,7 @@ test.describe("Grupo C · rentas", () => {
   test("el menú del sitio tiene «Rentas» (338)", async ({ page, go, press, isMobile }) => {
     await go("/");
     if (isMobile) await press(page.getByRole("button", { name: "Abrir menú" }));
+    else await press(page.locator(".site-nav").getByRole("button", { name: "Propiedades" })); // vive en «Propiedades ▾»
     await expect(page.locator(".site-nav").getByRole("link", { name: "Rentas" })).toHaveAttribute("href", "/rentas");
   });
 });

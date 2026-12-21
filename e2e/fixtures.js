@@ -174,3 +174,15 @@ export async function abrirMas(contenedor, press) {
   }
   await expect(mas).toHaveJSProperty("open", true);
 }
+
+// «Registrar visita»: la propiedad se elige en un buscador (components/PropertyCombobox.jsx), ya no en una lista desplegable.
+// Con `texto` se escribe primero; se toca la primera coincidencia y el campo queda con «código · título».
+export async function elegirPropiedadVisita(page, press, texto = "") {
+  const campo = page.locator("#visit-property");
+  await press(campo);
+  if (texto) await campo.fill(texto);
+  const lista = page.getByRole("listbox", { name: "Propiedades" });
+  await press(lista.getByRole("option").first());
+  await expect(lista).toHaveCount(0);
+  await expect(campo).not.toHaveValue("");
+}

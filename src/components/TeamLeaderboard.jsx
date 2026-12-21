@@ -34,7 +34,13 @@ export default function TeamLeaderboard({ advisorId }) {
             </span>
             <span className="leaderboard__points">{t("leaderboard.points", { count: row.points })}</span>
             <span className="form-hint leaderboard__detail">
-              {t("leaderboard.detail", { contacts: row.contacts, visits: row.visits, prospects: row.new_prospects, sales: row.sales })}
+              {/* Cada número con su singular o plural («1 venta», no «1 ventas»). */}
+              {[
+                t("leaderboard.detailContacts", { count: row.contacts }),
+                t("leaderboard.detailVisits", { count: row.visits }),
+                t("leaderboard.detailProspects", { count: row.new_prospects }),
+                t("leaderboard.detailSales", { count: row.sales }),
+              ].join(" · ")}
             </span>
           </li>
         ))}

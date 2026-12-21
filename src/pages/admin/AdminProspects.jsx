@@ -93,6 +93,9 @@ export default function AdminProspects() {
   const [soonOnly, setSoonOnly] = useState(false); // 413: compra inmediata o en 1–3 meses
   const [sequenceOnly, setSequenceOnly] = useState(filtro === "secuencia");
   const [sortBy, setSortBy] = useState("recent"); // recent | temperature
+  // En el teléfono los filtros se pliegan tras «Filtros (N)» para que el tablero quede en la primera pantalla; si se llegó
+  // con filtros en la dirección (Equipo hoy, Mi día) abren desplegados, para que se vea por qué la lista viene filtrada.
+  const [filtersOpen, setFiltersOpen] = useState(() => Boolean(params.get("asesor") || params.get("filtro")));
   // Arrastrar una tarjeta a otra columna cambia su etapa.
   // Vista dividida (solo en pantalla ancha; la preferencia se recuerda en este dispositivo): la lista compacta a la izquierda y la
   // ficha del elegido a la derecha, sin ir y volver (lib/prospectBoard.js).
@@ -336,6 +339,7 @@ export default function AdminProspects() {
 
   // 325: en teléfono, lo de menor uso (pegar/importar y exportar) va tras un «⋯» para que la lista quede a la vista.
   const narrow = useMediaQuery("(max-width: 640px)");
+  const activeFilterCount = [advisorFilter, overdueOnly, unattendedOnly, forgottenOnly, hotOnly, soonOnly, sequenceOnly, sortBy !== "recent"].filter(Boolean).length;
   const secondary = (
     <>
     <button type="button" className="btn btn-outline" onClick={() => setPasteOpen(true)}>
@@ -397,7 +401,7 @@ export default function AdminProspects() {
         }}
       />
 
-      <div className="prospect-filters">
+      <div className={`prospect-filters${filtersOpen ? " is-open" : ""}`}>
         <input
           type="search"
           value={query}
@@ -405,6 +409,11 @@ export default function AdminProspects() {
           placeholder={t("prospects.searchPlaceholder")}
           aria-label={t("prospects.searchPlaceholder")}
         />
+        <button type="button" className="btn btn-outline prospect-filters__toggle" aria-expanded={filtersOpen} onClick={() => setFiltersOpen((v) => !v)}>
+          {t("properties.filters")}
+          {activeFilterCount > 0 ? ` (${activeFilterCount})` : ""}
+        </button>
+        <div className="prospect-filters__more">
         {seesAll && (
           <select value={advisorFilter} onChange={(e) => setAdvisorFilter(e.target.value)} aria-label={t("prospects.form.advisor")}>
             <option value="">{t("prospects.allAdvisors")}</option>
@@ -444,6 +453,7 @@ export default function AdminProspects() {
           <option value="recent">{t("prospectScore.sortRecent")}</option>
           <option value="temperature">{t("prospectScore.sortTemperature")}</option>
         </select>
+        </div>
       </div>
       {!splitActive && <p className="form-hint prospect-board-hint">{t("prospects.dragHint")}</p>}
 

@@ -370,7 +370,7 @@
    "back": "Ir al panel"
   },
   "tabSuffix": "Panel ACL",
-  "loginTitle": "Acceso administrador",
+  "loginTitle": "Acceso para asesores y oficina",
   "email": "Correo",
   "password": "Contraseña",
   "login": "Iniciar sesión",
@@ -383,7 +383,6 @@
    "oficina": "Oficina",
    "sitio": "Sitio web"
   },
-  "menu": "Menú",
   "logout": "Cerrar sesión",
   "notifications": "Notificaciones",
   "pushEnable": "Activar notificaciones en este dispositivo",
@@ -1176,10 +1175,16 @@
   },
   "form": {
    "fromCita": "Esta visita viene de una cita de la Agenda. Al guardarla, la cita se marca como realizada y se actualiza al prospecto.",
+   "todayCitas": "¿Es de una cita de hoy?",
+   "todayCitasHint": "Tócala y se llenan la propiedad, la hora y quién visitó.",
+   "allDay": "Todo el día",
    "newTitle": "Registrar visita",
    "editTitle": "Editar visita",
    "property": "Propiedad visitada",
-   "chooseProperty": "Elige una propiedad",
+   "propertyPlaceholder": "Escribe código, colonia o calle",
+   "propertyList": "Propiedades",
+   "noPropertyMatch": "Ninguna propiedad coincide. Prueba con el código o la colonia.",
+   "ownProperty": "Tuya",
    "when": "Fecha y hora de la visita",
    "futureDate": "La visita no puede ser en el futuro.",
    "advisor": "Asesor que hizo el recorrido",
@@ -1678,7 +1683,10 @@
   "fieldPhone": "Teléfono",
   "fieldEmail": "Correo",
   "fieldBio": "Puesto / descripción breve",
-  "bioHint": "Aparece debajo de tu nombre en la página de Nosotros."
+  "bioHint": "Aparece debajo de tu nombre en la página de Nosotros.",
+  "accountTitle": "Tu cuenta",
+  "accountSecurityHint": "Verificación en dos pasos, cierre por inactividad y dispositivos con tu sesión.",
+  "accountNoticesHint": "Qué avisos recibes y por dónde."
  },
  "advisorsUi": {
   "colName": "Nombre",
@@ -2526,6 +2534,20 @@
   "title": "Mi día",
   "summary": "Hoy: {{appointments}} citas por atender y {{contacts}} contactos por hacer.",
   "allClear": "Día libre: no hay citas ni contactos pendientes para hoy. 🎉",
+  "freeDay": {
+   "title": "Si te sobra tiempo:",
+   "forgotten_one": "1 prospecto lleva 7 días o más sin contacto",
+   "forgotten_other": "{{count}} prospectos llevan 7 días o más sin contacto",
+   "forgottenAction": "Ver prospectos",
+   "incompleteOwn_one": "1 ficha tuya está incompleta",
+   "incompleteOwn_other": "{{count}} fichas tuyas están incompletas",
+   "incomplete_one": "1 ficha disponible está incompleta",
+   "incomplete_other": "{{count}} fichas disponibles están incompletas",
+   "incompleteHint": "con fotos y buena descripción reciben más contactos",
+   "incompleteAction_one": "Completar ficha",
+   "incompleteAction_other": "Completar fichas",
+   "andMore": "{{names}} y {{count}} más"
+  },
   "fullAgenda": "Agenda completa",
   "allProspects": "Todos los prospectos",
   "call": "Llamar",
@@ -3146,7 +3168,14 @@
   "goalsMet": "Metas cumplidas",
   "points_one": "{{count}} punto",
   "points_other": "{{count}} puntos",
-  "detail": "{{contacts}} contactos · {{visits}} visitas · {{prospects}} prospectos · {{sales}} ventas"
+  "detailContacts_one": "{{count}} contacto",
+  "detailContacts_other": "{{count}} contactos",
+  "detailVisits_one": "{{count}} visita",
+  "detailVisits_other": "{{count}} visitas",
+  "detailProspects_one": "{{count}} prospecto",
+  "detailProspects_other": "{{count}} prospectos",
+  "detailSales_one": "{{count}} venta",
+  "detailSales_other": "{{count}} ventas"
  },
  "help": {
   "navTitle": "Ayuda",
