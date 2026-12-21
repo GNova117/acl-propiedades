@@ -88,11 +88,19 @@ export default function AdminLayout() {
   });
   // En pantallas chicas el menú es un cajón que se abre con el botón ☰.
   const [menuOpen, setMenuOpen] = useState(false);
+  // Dirección (la de la barra del navegador) en la que se abrió el cajón. Al tocar un enlace la dirección cambia al instante,
+  // pero la página nueva puede tardar en pintarse (se descarga aparte); si mientras tanto se vuelve a abrir «Más», el cajón
+  // ya es de la página nueva y no debe cerrarse solo cuando esta termine de llegar.
+  const menuOpenedAt = useRef(null);
+  const toggleMenu = () => {
+    if (!menuOpen) menuOpenedAt.current = window.location.pathname;
+    setMenuOpen(!menuOpen);
+  };
   const { home } = useAdminHome();
   const myDayIsHome = home === HOME_MY_DAY;
 
   useEffect(() => {
-    setMenuOpen(false);
+    if (menuOpenedAt.current !== pathname) setMenuOpen(false);
   }, [pathname]);
 
   // Con señal, el panel se guarda en el dispositivo para que abra aunque se recargue sin conexión (lib/offlineShell.js).
@@ -423,7 +431,7 @@ export default function AdminLayout() {
           className={`admin-tabbar__item admin-tabbar__more${menuOpen ? " active" : ""}`}
           aria-expanded={menuOpen}
           aria-controls="admin-sidebar"
-          onClick={() => setMenuOpen((v) => !v)}
+          onClick={toggleMenu}
         >
           <span className="admin-tabbar__icon" aria-hidden="true">☰</span>
           <span className="admin-tabbar__label">{t("adminTabs.more")}</span>
