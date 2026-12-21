@@ -6,6 +6,7 @@ import { useAuth } from "../../context/useAuth.js";
 import { whatsappDigits } from "../../lib/format";
 import { mapsUrl } from "../../lib/calendarEvent";
 import { buildDayPlan } from "../../lib/dayPlan";
+import { freeDaySuggestions, namesPreview } from "../../lib/freeDaySuggestions";
 import { canRegisterVisit, citaContact, citaToVisitPrefill, isFromSite, isPending, visitLink } from "../../lib/agendaCitas";
 import { isOpenStage, unattendedAge } from "../../lib/prospects";
 import { quickTemplates, telHref } from "../../lib/prospectActions";
@@ -48,6 +49,7 @@ export default function AdminMyDay() {
   const canAgenda = hasSection("agenda");
   const canProspects = hasSection("prospectos");
   const canVisits = hasSection("visitas");
+  const canProperties = hasSection("propiedades");
   const { home, setHome } = useAdminHome();
 
   // Las listas salen del caché (ver dataCache.js): si ya se pidieron en otra pantalla, Mi día se
@@ -55,7 +57,7 @@ export default function AdminMyDay() {
   const citasQ = useQuery(queries.citas, { enabled: canAgenda });
   const prospectsQ = useQuery(queries.prospects, { enabled: canProspects });
   const clientsQ = useQuery(queries.clients(), { enabled: canAgenda });
-  const propertiesQ = useQuery(queries.properties, { enabled: canProspects || canAgenda });
+  const propertiesQ = useQuery(queries.properties, { enabled: canProspects || canAgenda || canProperties });
   const advisorsQ = useQuery(queries.advisors);
   const citas = citasQ.data ?? NONE;
   const prospects = prospectsQ.data ?? NONE;
@@ -77,6 +79,14 @@ export default function AdminMyDay() {
   }, []);
 
   const plan = useMemo(() => buildDayPlan({ citas, prospects, now }), [citas, prospects, now]);
+  // «Día libre»: en qué usar el tiempo (prospectos olvidados y fichas incompletas). Solo se calcula si no hay nada pendiente.
+  const ideas = useMemo(
+    () =>
+      plan.isEmpty
+        ? freeDaySuggestions({ prospects: canProspects ? prospects : NONE, properties: canProperties ? properties : NONE, advisorId, now })
+        : null,
+    [plan.isEmpty, canProspects, prospects, canProperties, properties, advisorId, now]
+  );
 
   // Cerrar una visita pasada: realizada o "no asistió". Vuelve a leer las citas para que salga de la lista.
   const [closeError, setCloseError] = useState("");
@@ -366,6 +376,50 @@ export default function AdminMyDay() {
       </section>
     );
 
+  // Lista corta de nombres: «Ana López, Beto Ruiz y 3 más».
+  const preview = (names) => {
+    const { shown, rest } = namesPreview(names);
+    return rest > 0 ? t("myDay.freeDay.andMore", { names: shown.join(", "), count: rest }) : shown.join(", ");
+  };
+
+  const renderIdeas = ({ forgotten, incomplete }) => {
+    const single = incomplete.length === 1 ? incomplete[0].property : null;
+    return (
+      <div className="my-day__ideas">
+        <p className="my-day__ideas-title">{t("myDay.freeDay.title")}</p>
+        <ul>
+          {forgotten.length > 0 && (
+            <li>
+              <div>
+                <strong>{t("myDay.freeDay.forgotten", { count: forgotten.length })}</strong>
+                <p className="form-hint">{preview(forgotten.map((p) => p.name))}</p>
+              </div>
+              <Link to="/admin/prospectos?filtro=olvidados" className="btn btn-outline btn-sm">
+                {t("myDay.freeDay.forgottenAction")}
+              </Link>
+            </li>
+          )}
+          {incomplete.length > 0 && (
+            <li>
+              <div>
+                <strong>{t(advisorId ? "myDay.freeDay.incompleteOwn" : "myDay.freeDay.incomplete", { count: incomplete.length })}</strong>
+                <p className="form-hint">
+                  {preview(incomplete.map((e) => e.property.title))} · {t("myDay.freeDay.incompleteHint")}
+                </p>
+              </div>
+              <Link
+                to={single ? `/admin/propiedades/${single.id}` : `/admin/propiedades?filtro=incompletas&estatus=disponible${advisorId ? "&mias=1" : ""}`}
+                className="btn btn-outline btn-sm"
+              >
+                {t("myDay.freeDay.incompleteAction", { count: incomplete.length })}
+              </Link>
+            </li>
+          )}
+        </ul>
+      </div>
+    );
+  };
+
   if (!canAgenda && !canProspects) return <div className="empty-state">{t("accessControl.restricted")}</div>;
   if (loading) return <LoadingState />;
 
@@ -396,7 +450,10 @@ export default function AdminMyDay() {
       </div>
 
       {plan.isEmpty ? (
-        <p className="card my-day__clear">{t("myDay.allClear")}</p>
+        <div className="card my-day__clear">
+          <p>{t("myDay.allClear")}</p>
+          {ideas && !ideas.isEmpty && renderIdeas(ideas)}
+        </div>
       ) : (
         <p className="my-day__summary">{t("myDay.summary", { appointments: plan.pendingAgenda, contacts: plan.toContact })}</p>
       )}

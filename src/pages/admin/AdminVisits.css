@@ -95,6 +95,30 @@
   color: var(--color-primary);
 }
 
+/* «¿Es de una cita de hoy?»: cada cita es una píldora-botón; la elegida se marca igual que una opción marcada. */
+.visit-form .visit-form__cita {
+  gap: 0.5rem;
+  font: inherit;
+  font-size: 0.92rem;
+  text-align: left;
+}
+
+.visit-form .visit-form__cita[aria-pressed="true"] {
+  border-color: var(--color-primary);
+  background: color-mix(in srgb, var(--color-primary) 14%, transparent);
+  font-weight: 600;
+}
+
+.visit-form .visit-form__cita[aria-pressed="true"]::before {
+  content: "✓";
+  color: var(--color-primary);
+}
+
+.visit-form .visit-form__cita:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
 .visit-form__advisor-fixed {
   margin: 0;
   padding: 0.6rem 0.8rem;

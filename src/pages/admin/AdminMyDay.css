@@ -27,6 +27,47 @@
   padding: 1.25rem;
 }
 
+.my-day__clear > p {
+  margin: 0;
+}
+
+/* «Día libre»: sugerencias de en qué usar el tiempo (prospectos olvidados, fichas incompletas). */
+.my-day__ideas {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.my-day__ideas-title {
+  margin: 0 0 0.5rem;
+  font-weight: 600;
+}
+
+.my-day__ideas ul {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.my-day__ideas li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+
+.my-day__ideas li > div {
+  flex: 1 1 16rem;
+  min-width: 0;
+}
+
+.my-day__ideas .form-hint {
+  margin: 0.15rem 0 0;
+}
+
 .my-day__section {
   margin-bottom: 1.75rem;
 }

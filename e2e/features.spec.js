@@ -1,5 +1,5 @@
 import { statSync } from "node:fs";
-import { test, expect, isoDate, abrirMas } from "./fixtures.js";
+import { test, expect, isoDate, abrirMas, elegirPropiedadVisita } from "./fixtures.js";
 
 // Funciones puntuales del panel con reglas propias (cálculos, PDFs, modales,
 // validaciones de negocio). En PC y en móvil.
@@ -72,7 +72,7 @@ test.describe("Panel: funciones", () => {
   test("visitas: registrar una visita (fecha pasada) y verla en el listado", async ({ page, go, press }) => {
     const marca = `VisitaQA${Date.now() % 10000}`;
     await go("/admin/visitas/nueva");
-    await page.selectOption("#visit-property", { index: 1 });
+    await elegirPropiedadVisita(page, press);
     await page.fill("#visit-when", `${isoDate(-1)}T09:00`); // ayer: la app no admite visitas en el futuro
     await page.selectOption("#visit-advisor", { index: 1 });
     await page.fill("#visit-prospect", marca);
@@ -85,7 +85,7 @@ test.describe("Panel: funciones", () => {
 
   test("visitas: no admite una visita en el futuro", async ({ page, go, press }) => {
     await go("/admin/visitas/nueva");
-    await page.selectOption("#visit-property", { index: 1 });
+    await elegirPropiedadVisita(page, press);
     await page.fill("#visit-when", `${isoDate(30)}T09:00`);
     await page.fill("#visit-prospect", "Futuro QA");
     await press(page.locator("form button[type=submit]").last());

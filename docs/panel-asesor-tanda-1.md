@@ -32,9 +32,7 @@ preferencias nuevas («Solo mis propiedades» y la vista de la Agenda) se guarda
 - El modo demo entra como administrador sin asesor ligado: lo que depende de tener asesor (Mi perfil, «Solo mis
   propiedades», metas) se cubre con las pruebas unitarias.
 
-## Pendiente (segunda tanda)
+## Segunda tanda
 
-- **Registrar visita**: buscar la propiedad por código o colonia en lugar de una lista desplegable larga, y llenarla sola si
-  la visita viene de una cita de hoy.
-- **Mi día sin pendientes**: en lugar de solo «Día libre 🎉», sugerir algo útil (prospectos con 7 días o más sin contacto,
-  fichas incompletas).
+El buscador de propiedad en «Registrar visita» (con las citas de hoy a un toque) y las sugerencias de Mi día cuando el día
+está libre están en `docs/panel-asesor-tanda-2.md`.

@@ -120,11 +120,13 @@ export default function AdminProperties({
   const [selected, setSelected] = useState(() => new Set());
   const [bulkBusy, setBulkBusy] = useState(false);
   const [bulkStatus, setBulkStatus] = useState("disponible");
-  const [onlyIncomplete, setOnlyIncomplete] = useState(false);
+  // Mi día («Día libre») enlaza aquí con ?filtro=incompletas&estatus=disponible&mias=1.
+  const [onlyIncomplete, setOnlyIncomplete] = useState(() => urlParams.get("filtro") === "incompletas");
   const [showMap, setShowMap] = useState(false); // 427: inventario en el mapa
   // 461: solo las propiedades asignadas a quien tiene la sesión. Un asesor con propiedades asignadas la ve encendida de
   // entrada (lo suyo primero); lo que elija se recuerda en este dispositivo (ver lib/onlyMinePreference.js).
-  const [onlyMinePref, setOnlyMinePref] = useState(() => loadOnlyMine(advisorId));
+  // ?mias=1 (desde Mi día) la enciende solo esta vez, sin cambiar lo que el asesor dejó elegido.
+  const [onlyMinePref, setOnlyMinePref] = useState(() => (urlParams.get("mias") === "1" && advisorId ? true : loadOnlyMine(advisorId)));
   const narrow = useMediaQuery("(max-width: 640px)");
   const [priceMode, setPriceMode] = useState("percentDown");
   const [priceAmount, setPriceAmount] = useState("");
@@ -198,7 +200,7 @@ export default function AdminProperties({
       if (term && !p.title?.toLowerCase().includes(term) && !p.code?.toLowerCase().includes(term) && !p.address?.toLowerCase().includes(term)) return false;
       if (zoneFilter && p.zone !== zoneFilter) return false;
       if (operationFilter && normalizeOperation(p.operation_type) !== operationFilter) return false;
-      if (statusFilter === "negociacion" ? !inNegotiation(p, negotiation) : statusFilter && p.status !== statusFilter) return false;
+      if (statusFilter === "negociacion" ? !inNegotiation(p, negotiation) : statusFilter && (p.status ?? "disponible") !== statusFilter) return false;
       if (minPrice && Number(p.price) < Number(minPrice)) return false;
       if (maxPrice && Number(p.price) > Number(maxPrice)) return false;
       return true;
