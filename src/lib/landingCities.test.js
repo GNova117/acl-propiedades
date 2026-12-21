@@ -24,7 +24,7 @@ describe("normalizeLandingCities", () => {
     expect(normalizeLandingCities("Torreón")).toBe(DEFAULT_LANDING_CITIES);
   });
   it("acepta { list } o un arreglo y limpia espacios", () => {
-    expect(normalizeLandingCities({ list: ["  Matamoros ", "Torreón"] })).toEqual(["Matamoros", "Torreón"]);
+    expect(normalizeLandingCities({ list: ["  Viesca ", "Torreón"] })).toEqual(["Viesca", "Torreón"]);
     expect(normalizeLandingCities(["Lerdo"])).toEqual(["Lerdo"]);
   });
   it("quita repetidos (aunque cambien mayúsculas o acentos) y nombres con « - » o demasiado largos", () => {
@@ -40,12 +40,12 @@ describe("lista vigente", () => {
   it("setLandingCities cambia lo que ven las funciones sin lista explícita y avisa a quien se suscribió", () => {
     const listener = vi.fn();
     const off = subscribeLandingCities(listener);
-    expect(findCityBySlug("matamoros")).toBeNull();
-    expect(setLandingCities({ list: ["Torreón", "Matamoros"] })).toBe(true);
-    expect(findCityBySlug("matamoros")).toBe("Matamoros");
-    expect(getLandingCities()).toEqual(["Torreón", "Matamoros"]);
+    expect(findCityBySlug("viesca")).toBeNull();
+    expect(setLandingCities({ list: ["Torreón", "Viesca"] })).toBe(true);
+    expect(findCityBySlug("viesca")).toBe("Viesca");
+    expect(getLandingCities()).toEqual(["Torreón", "Viesca"]);
     expect(listener).toHaveBeenCalledTimes(1);
-    expect(setLandingCities({ list: ["Torreón", "Matamoros"] })).toBe(false); // igual: no avisa
+    expect(setLandingCities({ list: ["Torreón", "Viesca"] })).toBe(false); // igual: no avisa
     expect(listener).toHaveBeenCalledTimes(1);
     off();
   });
@@ -55,26 +55,26 @@ describe("lista vigente", () => {
     expect(colonyPath("Lerdo - Centro")).toBeNull();
   });
   it("las funciones puras aceptan la lista explícita (el servidor no comparte estado)", () => {
-    const cities = ["Matamoros"];
-    expect(findCityBySlug("matamoros", cities)).toBe("Matamoros");
-    expect(splitColonyZone("Matamoros - Centro", cities)).toEqual({ city: "Matamoros", colony: "Centro" });
-    expect(colonyPath("Matamoros - Centro", cities)).toBe("/propiedades/zona/matamoros/centro");
-    expect(findColonyZone(["Matamoros - Centro"], "matamoros", "centro", cities)).toBe("Matamoros - Centro");
-    const properties = [{ status: "disponible", active: true, zone: "Matamoros - Centro" }];
-    expect(coloniesWithListings(properties, "Matamoros", cities)).toHaveLength(1);
+    const cities = ["Viesca"];
+    expect(findCityBySlug("viesca", cities)).toBe("Viesca");
+    expect(splitColonyZone("Viesca - Centro", cities)).toEqual({ city: "Viesca", colony: "Centro" });
+    expect(colonyPath("Viesca - Centro", cities)).toBe("/propiedades/zona/viesca/centro");
+    expect(findColonyZone(["Viesca - Centro"], "viesca", "centro", cities)).toBe("Viesca - Centro");
+    const properties = [{ status: "disponible", active: true, zone: "Viesca - Centro" }];
+    expect(coloniesWithListings(properties, "Viesca", cities)).toHaveLength(1);
     expect(getLandingCities()).toBe(DEFAULT_LANDING_CITIES); // no cambió la vigente
   });
 });
 
 describe("zonas agrupadas por las ciudades vigentes", () => {
-  const zones = [{ name: "Torreón - Centro" }, { name: "Matamoros - Centro" }, { name: "Matamoros" }, { name: "Otra" }];
+  const zones = [{ name: "Torreón - Centro" }, { name: "Viesca - Centro" }, { name: "Viesca" }, { name: "Otra" }];
   it("antes de agregar la ciudad, sus zonas caen en «sin ciudad»", () => {
-    expect(cityOfZone("Matamoros - Centro")).toBeNull();
+    expect(cityOfZone("Viesca - Centro")).toBeNull();
     expect(groupZonesByCity(zones).map((g) => g.city)).toEqual(["Torreón", null]);
   });
   it("al agregarla, tienen su propio grupo, en el orden de la lista", () => {
-    setLandingCities({ list: ["Matamoros", "Torreón"] });
-    expect(cityOfZone("Matamoros - Centro")).toBe("Matamoros");
-    expect(groupZonesByCity(zones).map((g) => [g.city, g.zones.length])).toEqual([["Matamoros", 2], ["Torreón", 1], [null, 1]]);
+    setLandingCities({ list: ["Viesca", "Torreón"] });
+    expect(cityOfZone("Viesca - Centro")).toBe("Viesca");
+    expect(groupZonesByCity(zones).map((g) => [g.city, g.zones.length])).toEqual([["Viesca", 2], ["Torreón", 1], [null, 1]]);
   });
 });
