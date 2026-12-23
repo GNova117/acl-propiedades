@@ -522,7 +522,12 @@
   "view": "View"
  },
  "zones": {
-  "otherZones": "Other zones"
+  "search": "Search zone or neighborhood…",
+  "otherZones": "Other zones",
+  "searchLabel": "Search the zone list",
+  "matchCount_one": "{{count}} zone matches in the list.",
+  "matchCount_other": "{{count}} zones match in the list.",
+  "noMatches": "No zone matches “{{query}}”."
  },
  "documentCapture": {
   "docTypes": {

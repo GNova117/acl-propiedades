@@ -522,7 +522,12 @@
   "view": "Ver"
  },
  "zones": {
-  "otherZones": "Otras zonas"
+  "search": "Buscar colonia o zona…",
+  "otherZones": "Otras zonas",
+  "searchLabel": "Buscar en la lista de zonas",
+  "matchCount_one": "{{count}} zona coincide en la lista.",
+  "matchCount_other": "{{count}} zonas coinciden en la lista.",
+  "noMatches": "Ninguna zona coincide con «{{query}}»."
  },
  "documentCapture": {
   "docTypes": {
