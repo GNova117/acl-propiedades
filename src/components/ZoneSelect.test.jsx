@@ -76,7 +76,8 @@ describe("ZoneSelect", () => {
   it("sin coincidencias lo dice", () => {
     render(<Harness />);
     fireEvent.change(screen.getByRole("searchbox"), { target: { value: "zzz" } });
-    expect(screen.getAllByText("Ninguna zona coincide con «zzz».").length).toBeGreaterThan(0);
+    expect(screen.getByText("Ninguna zona coincide con «zzz».")).toBeInTheDocument();
+    expect(optionTexts()).toEqual(["—"]); // el aviso va debajo, no como opción que no se puede elegir
   });
 
   it("clearOnPick limpia el buscador al elegir con Enter", () => {

@@ -89,11 +89,6 @@ export default function ZoneSelect({
               </optgroup>
             ))
           : shown.map((zone) => option(zone, zoneDisplayName(zone)))}
-        {searching && matches.length === 0 && (
-          <option value="__none__" disabled>
-            {t("zones.noMatches", { query: query.trim() })}
-          </option>
-        )}
       </select>
       {searching && (
         <span id={hintId} className="zone-select__hint" aria-live="polite">
