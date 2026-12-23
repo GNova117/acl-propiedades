@@ -537,7 +537,6 @@
   "inUse_one": "{{count}} property uses this zone.",
   "inUse_other": "{{count}} properties use this zone.",
   "cannotDelete": "Can't delete: there are properties registered in this zone.",
-  "search": "Search zone or neighborhood…",
   "allCities": "All cities",
   "showingCount_one": "{{count}} zone",
   "showingCount_other": "{{count}} zones",

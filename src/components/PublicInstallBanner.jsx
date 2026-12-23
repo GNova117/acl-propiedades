@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { DISMISS_KEY, VIEWS_KEY, dismissUntil, shouldShowInstallBanner } from "../lib/installBanner";
+import { pageKeyOf } from "../lib/pageKey";
 import "./PublicInstallBanner.css";
 
 const isStandalone = () => window.matchMedia?.("(display-mode: standalone)").matches || window.navigator.standalone === true;
@@ -19,14 +20,14 @@ const readNumber = (storage, key) => {
 // lib/installBanner.js para cuándo se muestra. No es fija: va en la página, arriba del pie, para no tapar nada.
 export default function PublicInstallBanner() {
   const { t } = useTranslation();
-  const { pathname } = useLocation();
+  const page = pageKeyOf(useLocation());
   const [prompt, setPrompt] = useState(null);
   const [views, setViews] = useState(() => readNumber(window.sessionStorage, VIEWS_KEY));
   const [dismissedUntil, setDismissedUntil] = useState(() => readNumber(window.localStorage, DISMISS_KEY));
   const [hint, setHint] = useState(false);
   const [installed, setInstalled] = useState(() => isStandalone());
 
-  // Cuenta las páginas vistas en esta visita.
+  // Cuenta las páginas vistas en esta visita (566: la redirección a la dirección canónica de una ficha no cuenta como otra).
   useEffect(() => {
     setViews((previous) => {
       const next = previous + 1;
@@ -37,7 +38,7 @@ export default function PublicInstallBanner() {
       }
       return next;
     });
-  }, [pathname]);
+  }, [page]);
 
   useEffect(() => {
     const onPrompt = (event) => {

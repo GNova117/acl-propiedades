@@ -171,7 +171,7 @@ export default function AdminSiteSettings() {
             <input type="radio" name="season" value="pin" checked={choice === "pin"} onChange={() => setChoice("pin")} />
             <span>
               <strong>{t("siteSettings.season.pin")}</strong>
-              <select aria-label={t("siteSettings.season.pinWhich")} value={pinned} onChange={(e) => { setPinned(e.target.value); setChoice("pin"); }}>
+              <select className="field-control site-settings__pick" aria-label={t("siteSettings.season.pinWhich")} value={pinned} onChange={(e) => { setPinned(e.target.value); setChoice("pin"); }}>
                 {SEASONS.map((s) => (
                   <option key={s.id} value={s.id}>{t(`siteSettings.seasonNames.${s.id}`)}</option>
                 ))}

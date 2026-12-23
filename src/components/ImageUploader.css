@@ -50,8 +50,9 @@
   position: absolute;
   top: 4px;
   right: 4px;
-  width: 22px;
-  height: 22px;
+  /* 566: 28 px para tocarlo sin atinarle a la foto (era 22; el mínimo es 24). */
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
   border: none;
   background: rgba(10, 14, 20, 0.7);
@@ -67,7 +68,7 @@
   bottom: 0;
   left: 0;
   right: 0;
-  font-size: 0.68rem;
+  font-size: 0.75rem; /* 566: 12 px como mínimo (era 10.9) */
   text-align: center;
   padding: 0.25rem;
   border: none;

@@ -122,7 +122,8 @@ acl-propiedades/
 │  │  ├─ supabaseClient.js   # cliente Supabase (o null si no hay credenciales)
 │  │  ├─ supabaseBackend.js  # implementación real sobre Supabase
 │  │  ├─ localBackend.js     # implementación demo sobre localStorage
-│  │  ├─ dataStore.js        # elige backend automáticamente (db)
+│  │  ├─ dataStore.js        # elige backend automáticamente (db); dbReady en modo demo
+│  │  ├─ sharedReads.js      # lecturas iguales en camino → una sola petición (no es caché)
 │  │  ├─ seedData.js         # datos de ejemplo compartidos con seed.sql
 │  │  ├─ imageQuality.js     # validación de nitidez/exposición/alineación de documentos
 │  │  ├─ perfilamientoShared.js    # motor genérico de perfilamiento (validación, PDF, lectura)

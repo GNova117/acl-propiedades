@@ -1,0 +1,15 @@
+.zone-select {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.zone-select > input,
+.zone-select > select {
+  width: 100%;
+}
+
+.zone-select__hint {
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+}

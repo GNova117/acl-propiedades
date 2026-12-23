@@ -4,7 +4,8 @@ import { useTranslation } from "react-i18next";
 import Seo from "../components/Seo";
 import { db } from "../lib/dataStore";
 import { formatMXN, propertyTypeLabel } from "../lib/format";
-import { groupZonesByCity, zoneDisplayName } from "../lib/zones";
+import { zoneDisplayName } from "../lib/zones";
+import ZoneSelect from "../components/ZoneSelect";
 import { OFFICE_WHATSAPP } from "../lib/office";
 import { sellEstimate } from "../lib/sellEstimate";
 import { sellPrefillQuery } from "../lib/sellPrefill";
@@ -67,17 +68,7 @@ export default function Calculator() {
 
             <div className="form-field">
               <label htmlFor="calc-zone">{t("calculator.zone")}</label>
-              <select id="calc-zone" value={zoneId} onChange={(e) => setZoneId(e.target.value)}>
-                {groupZonesByCity(zones).map(({ city, zones: groupZones }) => (
-                  <optgroup key={city ?? "other"} label={city ?? t("zones.otherZones")}>
-                    {groupZones.map((zone) => (
-                      <option key={zone.id} value={zone.id}>
-                        {zoneDisplayName(zone)}
-                      </option>
-                    ))}
-                  </optgroup>
-                ))}
-              </select>
+              <ZoneSelect id="calc-zone" value={zoneId} onChange={(e) => setZoneId(e.target.value)} zones={zones} valueKey="id" />
               {selectedZone && (
                 <span className="form-hint">
                   {t("calculator.pricePerM2")}: {formatMXN(selectedZone.price_per_m2)}
