@@ -3,7 +3,7 @@
 import { supabase } from "../../supabaseClient";
 import { SOLICITUD_AVALUO_LIST_FIELDS } from "../../solicitudAvaluo";
 import { SOLICITUD_CREDITO_LIST_FIELDS } from "../../solicitudCredito";
-import { isMissingColumn } from "./shared.js";
+import { fetchAll, isMissingColumn } from "./shared.js";
 
 export const documentsMethods = {
   async getDocumentTemplates() {
@@ -52,10 +52,13 @@ export const documentsMethods = {
       "id,token,client_id,property_id,title,signer_name,doc_sha256,failed_attempts,status,expires_at,created_by,created_at,signed_at,signed_name,signer_ip,fingerprint_at,fingerprint_by,sealed_at";
     // Visto / abierto y recordatorios llegan con la migración 0143; sin ella se pide lo de antes.
     const withProgress = `${cols},viewed_at,opened_at,last_reminder_at,reminder_count`;
-    let res = await supabase.from("signing_requests").select(withProgress).order("created_at", { ascending: false });
-    if (res.error && isMissingColumn(res.error)) res = await supabase.from("signing_requests").select(cols).order("created_at", { ascending: false });
-    if (res.error) throw res.error;
-    return res.data || [];
+    const load = (select) => fetchAll(() => supabase.from("signing_requests").select(select).order("created_at", { ascending: false }).order("id"));
+    try {
+      return await load(withProgress);
+    } catch (error) {
+      if (!isMissingColumn(error)) throw error;
+      return load(cols);
+    }
   },
 
   // Con el PDF, la firma y la huella (pesado): solo al abrir o descargar uno.
@@ -114,12 +117,9 @@ export const documentsMethods = {
 
   // Solicitudes de avalúo (formato INFONAVIT). RLS: apartado 'valuacion'.
   async getSolicitudesAvaluo() {
-    const { data, error } = await supabase
-      .from("solicitudes_avaluo")
-      .select(SOLICITUD_AVALUO_LIST_FIELDS.join(", "))
-      .order("fecha_creacion", { ascending: false });
-    if (error) throw error;
-    return data || [];
+    return fetchAll(() =>
+      supabase.from("solicitudes_avaluo").select(SOLICITUD_AVALUO_LIST_FIELDS.join(", ")).order("fecha_creacion", { ascending: false }).order("id"),
+    );
   },
 
   async getSolicitudAvaluoById(id) {
@@ -150,12 +150,9 @@ export const documentsMethods = {
 
   // Solicitudes de inscripción de crédito (formato INFONAVIT). RLS: apartado 'credito_infonavit'.
   async getSolicitudesCredito() {
-    const { data, error } = await supabase
-      .from("solicitudes_credito")
-      .select(SOLICITUD_CREDITO_LIST_FIELDS.join(", "))
-      .order("fecha_creacion", { ascending: false });
-    if (error) throw error;
-    return data || [];
+    return fetchAll(() =>
+      supabase.from("solicitudes_credito").select(SOLICITUD_CREDITO_LIST_FIELDS.join(", ")).order("fecha_creacion", { ascending: false }).order("id"),
+    );
   },
 
   async getSolicitudCreditoById(id) {

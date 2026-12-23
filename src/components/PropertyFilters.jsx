@@ -25,7 +25,7 @@ function countActiveFilters(filters, showHomeFilters, rentOnly) {
   return fields.filter((field) => filters[field]).length + (showHomeFilters ? filters.amenities?.length || 0 : 0) + rentActiveCount(filters, rentOnly);
 }
 
-export default function PropertyFilters({ filters, zones, typeOptions = [], countTypes = null, showOperation = true, showNaveTipo = false, showHomeFilters = true, rentOnly = false, onChange, onClear }) {
+export default function PropertyFilters({ filters, zones, onNeedZones, typeOptions = [], countTypes = null, showOperation = true, showNaveTipo = false, showHomeFilters = true, rentOnly = false, onChange, onClear }) {
   const { t, i18n } = useTranslation();
   const zoneCounts = useZoneCounts();
   // El número de cada zona cuenta solo los tipos que esta sección lista (y el tipo elegido, si hay uno).
@@ -219,7 +219,7 @@ export default function PropertyFilters({ filters, zones, typeOptions = [], coun
 
       <div className="form-field">
         <label htmlFor="filter-zone">{t("properties.zone")}</label>
-        <ZoneCombobox id="filter-zone" name="zone" value={filters.zone} onChange={handle("zone")} zones={zones} counts={zoneTotalsByType} placeholder={t("hero.allZones")} />
+        <ZoneCombobox id="filter-zone" name="zone" value={filters.zone} onChange={handle("zone")} zones={zones} onNeedZones={onNeedZones} counts={zoneTotalsByType} placeholder={t("hero.allZones")} />
       </div>
 
       <div className="form-field">

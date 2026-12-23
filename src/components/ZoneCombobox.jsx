@@ -9,7 +9,8 @@ import "./ZoneCombobox.css";
 // busca sin importar acentos y se maneja con teclado (↑ ↓ Enter Esc). El valor sigue siendo el texto del campo: se puede
 // escribir una zona que no esté en la lista (los filtros la buscan como texto).
 // `counts` (opcional): { zona: n } con las propiedades ofrecidas por zona; sale «Senderos (4)» para no buscar en zonas vacías.
-export default function ZoneCombobox({ id, name = "zone", value, onChange, zones, placeholder, counts = null }) {
+// `onNeedZones` (opcional): se llama al enfocar el campo o escribir en él, para pedir la lista hasta que hace falta (useZoneNames).
+export default function ZoneCombobox({ id, name = "zone", value, onChange, zones, placeholder, counts = null, onNeedZones }) {
   const { t } = useTranslation();
   const listId = useId();
   const boxRef = useRef(null);
@@ -82,10 +83,14 @@ export default function ZoneCombobox({ id, name = "zone", value, onChange, zones
         placeholder={placeholder}
         onChange={(e) => {
           onChange(e);
+          onNeedZones?.();
           setOpen(true);
           setActive(-1);
         }}
-        onFocus={() => setOpen(true)}
+        onFocus={() => {
+          onNeedZones?.();
+          setOpen(true);
+        }}
         onKeyDown={onKeyDown}
       />
       {showList && (

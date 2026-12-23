@@ -3,16 +3,15 @@
 import { supabase } from "../../supabaseClient";
 import { isRemodelToken, newRemodelToken, remodelShareExpiry } from "../../remodelShare";
 import { compressImageFile } from "../../imageCompression";
-import { sanitizeFileName, discardUploads, isMissingTable, SECRETARIA_TABLES, signInspectionChecklist, uploadInspectionChecklistPhotos } from "./shared.js";
+import { fetchAll, sanitizeFileName, discardUploads, isMissingTable, SECRETARIA_TABLES, signInspectionChecklist, uploadInspectionChecklistPhotos } from "./shared.js";
 import { materialFields, laborFields } from "../../backendRules";
 
 export const operationsMethods = {
   async getRemodelProjects(filters = {}) {
-    let query = supabase.from("remodel_projects").select("*").order("created_at", { ascending: false });
-    if (filters.client_id) query = query.eq("client_id", filters.client_id);
-    const { data, error } = await query;
-    if (error) throw error;
-    return data || [];
+    return fetchAll(() => {
+      const query = supabase.from("remodel_projects").select("*").order("created_at", { ascending: false }).order("id");
+      return filters.client_id ? query.eq("client_id", filters.client_id) : query;
+    });
   },
 
   async getRemodelProjectById(id) {
@@ -137,11 +136,10 @@ export const operationsMethods = {
   },
 
   async getMaterialsCatalog(filters = {}) {
-    let query = supabase.from("materials_catalog").select("*").order("name");
-    if (filters.activeOnly) query = query.eq("active", true);
-    const { data, error } = await query;
-    if (error) throw error;
-    return data || [];
+    return fetchAll(() => {
+      const query = supabase.from("materials_catalog").select("*").order("name").order("id");
+      return filters.activeOnly ? query.eq("active", true) : query;
+    });
   },
 
   async getMaterialCatalogItemById(id) {
@@ -181,9 +179,7 @@ export const operationsMethods = {
   },
 
   async getLaborCatalog() {
-    const { data, error } = await supabase.from("labor_catalog").select("*").order("concepto");
-    if (error) throw error;
-    return data || [];
+    return fetchAll(() => supabase.from("labor_catalog").select("*").order("concepto").order("id"));
   },
 
   async addLaborCatalogItem(data) {
@@ -237,11 +233,10 @@ export const operationsMethods = {
   // Solo los gastos, sin URLs firmadas: lo usan la Utilidad de una casa y el
   // reporte de Ganancias (todas las casas cuando no se pasa propertyId).
   async getExpenses(propertyId = null) {
-    let query = supabase.from("property_log").select("id, property_id, entry_date, categoria, monto").eq("kind", "gasto");
-    if (propertyId) query = query.eq("property_id", propertyId);
-    const { data, error } = await query;
-    if (error) throw error;
-    return data || [];
+    return fetchAll(() => {
+      const query = supabase.from("property_log").select("id, property_id, entry_date, categoria, monto").eq("kind", "gasto").order("id");
+      return propertyId ? query.eq("property_id", propertyId) : query;
+    });
   },
 
   async addPropertyLogEntry({ property_id, file, ...fields }) {
@@ -314,9 +309,7 @@ export const operationsMethods = {
   // firma (createSignedUrls) solo al leer un registro puntual — la lista no
   // necesita ver las fotos, así que ahí no se paga ese costo.
   async getInspections() {
-    const { data, error } = await supabase.from("property_inspections").select("*").order("visited_at", { ascending: false });
-    if (error) throw error;
-    return data || [];
+    return fetchAll(() => supabase.from("property_inspections").select("*").order("visited_at", { ascending: false }).order("id"));
   },
 
   async getInspectionById(id) {
@@ -386,12 +379,13 @@ export const operationsMethods = {
   // Cada registro es una copia congelada: si después cambia la tarifa de un
   // rubro en expense_concepts, este registro no se toca.
   async getExpenseReports({ propertyId, houseName } = {}) {
-    let query = supabase.from("expense_reports").select("*, items:expense_report_items(*)").order("created_at", { ascending: false });
-    if (propertyId) query = query.eq("property_id", propertyId);
-    if (houseName) query = query.ilike("house_name", houseName);
-    const { data, error } = await query;
-    if (error) throw error;
-    return (data || []).map((r) => ({ ...r, items: (r.items || []).sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0)) }));
+    const reports = await fetchAll(() => {
+      let query = supabase.from("expense_reports").select("*, items:expense_report_items(*)").order("created_at", { ascending: false }).order("id");
+      if (propertyId) query = query.eq("property_id", propertyId);
+      if (houseName) query = query.ilike("house_name", houseName);
+      return query;
+    });
+    return reports.map((r) => ({ ...r, items: (r.items || []).sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0)) }));
   },
 
   async saveExpenseReport({ items, ...fields }) {
@@ -437,9 +431,7 @@ export const operationsMethods = {
 
   // Historial de Estimación de valor. RLS: apartado 'valuacion' (ver schema.sql).
   async getValuationEstimates() {
-    const { data, error } = await supabase.from("valuation_estimates").select("*").order("created_at", { ascending: false });
-    if (error) throw error;
-    return data || [];
+    return fetchAll(() => supabase.from("valuation_estimates").select("*").order("created_at", { ascending: false }).order("id"));
   },
 
   async addValuationEstimate(fields) {
@@ -549,9 +541,7 @@ export const operationsMethods = {
   // Bitácoras de Secretaría (llaves y documentos). RLS: solo quien tenga el
   // apartado 'secretaria' (ver schema.sql).
   async getSecretariaLog(kind) {
-    const { data, error } = await supabase.from(SECRETARIA_TABLES[kind]).select("*").order("logged_at", { ascending: false });
-    if (error) throw error;
-    return data || [];
+    return fetchAll(() => supabase.from(SECRETARIA_TABLES[kind]).select("*").order("logged_at", { ascending: false }).order("id"));
   },
 
   async addSecretariaLog(kind, fields) {

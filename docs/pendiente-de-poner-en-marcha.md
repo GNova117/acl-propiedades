@@ -58,14 +58,14 @@ Un cambio más, **solo SQL** (no hay funciones ni variables nuevas; el aviso pus
    - **Nuevas** (con la verificación de JWT **desactivada**, `--no-verify-jwt`): `errores-aviso`, `portal-avisos`.
    - **Nueva** (con JWT activado, la llama el panel): `invitar-usuario`.
    - **Volver a desplegar** (cambió la plantilla de correo): `visita-correo`, `visita-recordatorios`, `alertas-propiedades`, `reporte-semanal`, `enviar-correo`.
-3. **Secretos de las funciones:** ya deben existir `CRON_SECRET`, `RESEND_API_KEY`. Agregar/revisar: `SITE_URL` (`supabase secrets set SITE_URL=https://tu-dominio`), opcional `RESEND_FROM` (con el dominio verificado en Resend) y `ERRORS_REPORT_TO` (a quién avisar de errores; por omisión, los administradores).
+3. **Secretos de las funciones:** ya deben existir `CRON_SECRET`, `RESEND_API_KEY`. Agregar/revisar: `SITE_URL` (`supabase secrets set SITE_URL=https://tu-dominio`; **obligatoria**: la dirección por omisión, `acl-propiedades.vercel.app`, ya no existe y los enlaces de los correos no abrirían), opcional `RESEND_FROM` (con el dominio verificado en Resend) y `ERRORS_REPORT_TO` (a quién avisar de errores; por omisión, los administradores).
 4. **Vault** (para los crons nuevos): deben existir `project_url`, `publishable_key` y `agenda_cron_secret` (ya los usan los avisos anteriores).
 
 ## 3. Vercel (variables de entorno)
 
 | Variable | Para qué | ¿Obligatoria? |
 |---|---|---|
-| `SITE_URL` y `VITE_SITE_URL` | Dirección pública (sitemap, vistas previas, canonical). Solo cambian cuando compres el dominio propio. | No (usa la de Vercel) |
+| `SITE_URL` y `VITE_SITE_URL` | Dirección pública (sitemap, vistas previas, canonical). Sin ellas se usa la dirección de producción que Vercel anuncia sola. | No |
 | `VITE_LINKEDIN_URL`, `VITE_INSTAGRAM_URL` | Iconos del pie del sitio | No (sin ellas no aparecen) |
 | `VITE_GOOGLE_REVIEW_URL` | Invitar a reseñar en Google a quien califica 4 o 5 | No |
 | `VITE_HERO_IMAGE_URL`, `VITE_HERO_VIDEO_URL`, `VITE_HERO_POSTER_URL` | Foto o video propio en la portada | No (necesita material tuyo) |

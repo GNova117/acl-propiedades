@@ -334,9 +334,7 @@ export const agendaMethods = {
 
   // Opiniones de las visitas (RLS: cada asesor las suyas, la oficina todas). Sin la tabla devuelve [].
   async getVisitFeedback() {
-    const { data, error } = await supabase.from("visit_feedback").select("*").order("created_at", { ascending: false });
-    if (error) return [];
-    return data || [];
+    return fetchAll(() => supabase.from("visit_feedback").select("*").order("created_at", { ascending: false }).order("id")).catch(() => []);
   },
 
   async getVisitBooking(token) {

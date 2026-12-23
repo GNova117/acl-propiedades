@@ -62,6 +62,10 @@ export const catalogMethods = {
     return readStore(KEYS.zones, ZONES);
   },
 
+  async getZoneNames() {
+    return readStore(KEYS.zones, ZONES).map(({ name }) => ({ name }));
+  },
+
   async addZone(data) {
     const zones = readStore(KEYS.zones, ZONES);
     const name = data.name.trim();
