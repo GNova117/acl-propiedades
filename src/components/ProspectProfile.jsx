@@ -96,13 +96,11 @@ export default function ProspectProfile({ prospect: p, properties, advisors, onU
             <span className="prospect-chip">{t(`prospects.stages.${p.stage}`)}</span>
             {p.source && p.source !== "manual" && <span className="prospect-chip">{t(`prospects.sources.${p.source}`)}</span>}
             <UnattendedChip prospect={p} />
-            <FollowChip prospect={p} />
+            {/* La fecha ya va en «Seguimiento» de los datos: aquí solo el aviso de hoy o vencido. */}
+            <FollowChip prospect={p} showDate={false} />
             <ProfileChips prospect={p} />
           </div>
         </div>
-        <Link to="/admin/prospectos" className="btn btn-outline btn-sm">
-          {t("prospects.profile.back")}
-        </Link>
       </div>
 
       <dl className="prospect-profile__facts">
@@ -117,7 +115,7 @@ export default function ProspectProfile({ prospect: p, properties, advisors, onU
           )
         )}
         {fact(t("prospects.profile.lookingFor"), looking)}
-        {fact(t("prospects.profile.lastContact"), contactAgoText(p, t))}
+        {fact(t("prospects.profile.lastContact"), contactAgoText(p, t, { short: true }))}
         {fact(
           t("prospects.profile.nextFollowup"),
           p.next_followup_at && new Date(`${p.next_followup_at}T00:00:00`).toLocaleDateString("es-MX", { weekday: "short", day: "numeric", month: "short" })
@@ -177,7 +175,11 @@ export default function ProspectProfile({ prospect: p, properties, advisors, onU
             </button>
           )
         )}
-        <select value={p.stage} onChange={(e) => changeStage(e.target.value)} disabled={busy} aria-label={t("prospects.form.stage")}>
+      </div>
+
+      <div className="prospect-profile__stage">
+        <label htmlFor={`prospect-stage-${p.id}`}>{t("prospects.form.stage")}</label>
+        <select id={`prospect-stage-${p.id}`} className="field-control" value={p.stage} onChange={(e) => changeStage(e.target.value)} disabled={busy}>
           {PROSPECT_STAGES.map((s) => (
             <option key={s} value={s}>
               {t(`prospects.stages.${s}`)}

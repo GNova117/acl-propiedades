@@ -29,11 +29,12 @@ export const quickTemplates = (prospect, { propertyTitle = "", advisorName = "",
   }).map((tpl) => ({ ...tpl, label: t(`prospects.templates.${tpl.key}`) }));
 
 // "Último contacto: hace 3 días" (o "Sin contacto aún").
-export function contactAgoText(prospect, t) {
+// `short`: sin el «Último contacto:» del principio, para donde la etiqueta ya lo dice (la ficha: «Último contacto · Hace 3 días»).
+export function contactAgoText(prospect, t, { short = false } = {}) {
   const days = daysSince(prospect.last_contact_at);
   if (days == null) return t("prospects.noContact");
-  if (days <= 0) return t("prospects.contactToday");
-  return t("prospects.contactAgo", { count: days });
+  if (days <= 0) return t(short ? "prospects.contactTodayShort" : "prospects.contactToday");
+  return t(short ? "prospects.contactAgoShort" : "prospects.contactAgo", { count: days });
 }
 
 // El cliente que ya existe con el mismo teléfono (últimos 10 dígitos) o correo.

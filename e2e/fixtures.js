@@ -175,6 +175,13 @@ export async function abrirMas(contenedor, press) {
   await expect(mas).toHaveJSProperty("open", true);
 }
 
+// En el teléfono los filtros de una lista van plegados tras «Filtros (N)» (components/AdminFilters.jsx): los abre si hace
+// falta. En pantalla ancha el botón no se ve y todos los filtros ya están a la vista, así que no hace nada.
+export async function abrirFiltros(page, press) {
+  const boton = page.getByRole("button", { name: /^Filtros/ });
+  if ((await boton.isVisible()) && (await boton.getAttribute("aria-expanded")) !== "true") await press(boton);
+}
+
 // «Registrar visita»: la propiedad se elige en un buscador (components/PropertyCombobox.jsx), ya no en una lista desplegable.
 // Con `texto` se escribe primero; se toca la primera coincidencia y el campo queda con «código · título».
 export async function elegirPropiedadVisita(page, press, texto = "") {

@@ -372,6 +372,21 @@
   flex: 1 1 100%;
 }
 
+/* Cambiar de etapa: renglón propio con su etiqueta, debajo de los botones (antes era una lista suelta sin nombre). */
+.prospect-profile__stage {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.prospect-profile__stage select {
+  flex: 1 1 auto;
+  max-width: 20rem;
+  font-weight: 400;
+}
+
 .prospect-edit {
   margin-top: 1.25rem;
 }

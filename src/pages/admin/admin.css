@@ -150,8 +150,11 @@
   font-size: 1.2rem;
 }
 
+/* Con wrap: en el celular «Anterior · Siguiente · Guardar · Cancelar» no caben en un renglón y sin él «Guardar» quedaba
+   cortado y «Cancelar» fuera de la tarjeta. */
 .admin-form__actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.75rem;
   margin-top: 1.5rem;
 }
@@ -609,8 +612,19 @@
   .admin-filters.is-open .admin-filters__more {
     display: grid;
     grid-column: 1 / -1;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.75rem;
+  }
+
+  /* Una lista con opciones largas («ACL-1001 · Casa en Residencial Senderos») no ensancha su columna más allá de la
+     pantalla: se ajusta al ancho y el texto elegido se recorta. */
+  .admin-filters__more .form-field {
+    min-width: 0;
+  }
+
+  .admin-filters__more select {
+    width: 100%;
+    min-width: 0;
   }
 
   .btn.show-on-phone {
@@ -1688,6 +1702,212 @@ a.admin-stat-card:focus-visible {
 .prospects-as-contacts__head h2 {
   margin: 0;
   font-size: 1.05rem;
+}
+
+/* Gastos: los botones van por grupos (mandar al cliente · armar rubros · historial); cada grupo en su renglón. */
+.expenses-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.6rem;
+  margin-bottom: 1.25rem;
+}
+
+.expenses-actions__group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.expenses-actions__email {
+  flex-wrap: nowrap;
+  width: 100%;
+  max-width: 28rem;
+}
+
+.expenses-actions__email input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.expenses-actions__email .btn {
+  flex: 0 0 auto;
+}
+
+/* En el teléfono, una tarjeta por rubro: concepto y monto arriba, la tarifa y las acciones; el total al final. */
+@media (max-width: 860px) {
+  .admin-table--expenses thead {
+    display: none;
+  }
+
+  .admin-table--expenses tbody tr.admin-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "name amount"
+      "rate rate"
+      "actions actions";
+  }
+
+  .admin-table--expenses td.cell-name {
+    grid-area: name;
+    font-weight: 600;
+  }
+
+  .admin-table--expenses td.cell-amount {
+    grid-area: amount;
+    font-weight: 600;
+  }
+
+  .admin-table--expenses td.cell-rate {
+    grid-area: rate;
+    font-size: 0.85rem;
+    color: var(--color-text-muted);
+  }
+
+  .admin-table--expenses td.cell-actions {
+    margin-top: 0.4rem;
+  }
+
+  .admin-table--expenses tfoot {
+    display: block;
+  }
+
+  .admin-table--expenses tfoot tr {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.9rem;
+  }
+
+  .admin-table--expenses tfoot th {
+    padding: 0;
+    border: 0;
+  }
+}
+
+/* Mensajes: el texto y la propiedad se parten en renglones (la tabla pone nowrap en cada celda). */
+.admin-table--messages td.cell-message {
+  white-space: normal;
+  max-width: 280px;
+}
+
+.admin-table--messages td.cell-property {
+  white-space: normal;
+  max-width: 200px;
+}
+
+/* En el teléfono, una tarjeta por mensaje: quién y el estado arriba, la fecha, cómo contactarlo, el mensaje, la
+   propiedad y las acciones. Lo vacío («—») no ocupa renglón. */
+@media (max-width: 860px) {
+  .admin-table--messages thead {
+    display: none;
+  }
+
+  .admin-table--messages tbody tr.admin-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "name status"
+      "date date"
+      "phone phone"
+      "email email"
+      "message message"
+      "property property"
+      "actions actions";
+  }
+
+  .admin-table--messages td.cell-name {
+    grid-area: name;
+    font-weight: 600;
+  }
+
+  .admin-table--messages td.cell-name .form-hint {
+    font-weight: 400;
+  }
+
+  .admin-table--messages td.cell-status {
+    grid-area: status;
+    justify-self: end;
+    text-align: right;
+  }
+
+  .admin-table--messages td.cell-date {
+    grid-area: date;
+    font-size: 0.85rem;
+    color: var(--color-text-muted);
+  }
+
+  .admin-table--messages td.cell-phone {
+    grid-area: phone;
+  }
+
+  .admin-table--messages td.cell-email {
+    grid-area: email;
+    font-size: 0.85rem;
+  }
+
+  .admin-table--messages td.cell-message {
+    grid-area: message;
+    max-width: none;
+    margin-top: 0.3rem;
+  }
+
+  .admin-table--messages td.cell-property {
+    grid-area: property;
+    max-width: none;
+    font-size: 0.85rem;
+  }
+
+  .admin-table--messages td.cell-actions {
+    margin-top: 0.4rem;
+  }
+
+  .admin-table--messages td.cell-empty {
+    display: none;
+  }
+}
+
+/* En el teléfono, una tarjeta por persona: nombre y etapa arriba, teléfono y correo, y las acciones. */
+@media (max-width: 860px) {
+  .admin-table--pac thead {
+    display: none;
+  }
+
+  .admin-table--pac tbody tr.pac-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "name stage"
+      "phone phone"
+      "email email"
+      "actions actions";
+  }
+
+  .admin-table--pac .cell-name {
+    grid-area: name;
+    font-weight: 600;
+  }
+
+  .admin-table--pac .cell-stage {
+    grid-area: stage;
+    justify-self: end;
+  }
+
+  .admin-table--pac .cell-phone {
+    grid-area: phone;
+  }
+
+  .admin-table--pac .cell-email {
+    grid-area: email;
+    font-size: 0.85rem;
+    color: var(--color-text-muted);
+  }
+
+  .admin-table--pac td.cell-actions {
+    margin-top: 0.4rem;
+  }
+
+  .admin-table--pac td.cell-empty {
+    display: none;
+  }
 }
 
 .admin-stat-card__note {

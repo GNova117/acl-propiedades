@@ -283,8 +283,9 @@ export default function AdminExpenses() {
         </div>
       </div>
 
-      <div className="card admin-table-wrapper mb-2">
-        <table className="admin-table">
+      {/* En el teléfono cada rubro es una tarjeta (admin-table--cards; acomodo en admin.css, .admin-table--expenses). */}
+      <div className="card admin-table-wrapper admin-table-wrapper--cards mb-2">
+        <table className="admin-table admin-table--cards admin-table--expenses">
           <thead>
             <tr>
               <th>{t("expenses.concept")}</th>
@@ -304,11 +305,11 @@ export default function AdminExpenses() {
               </tr>
             ) : (
               breakdown.rows.map((r) => (
-                <tr key={r.id}>
-                  <td>{r.name}</td>
-                  <td>{rateText(r, t)}</td>
-                  <td>{formatMXN(r.amount)}</td>
-                  <td className="admin-table__actions">
+                <tr key={r.id} className="admin-row">
+                  <td className="cell-name">{r.name}</td>
+                  <td className="cell-rate">{rateText(r, t)}</td>
+                  <td className="cell-amount">{formatMXN(r.amount)}</td>
+                  <td className="admin-table__actions cell-actions">
                     <button type="button" className="btn btn-outline btn-sm" onClick={() => setForm({ ...r, value: String(r.value) })}>
                       {t("common.edit")}
                     </button>
@@ -356,41 +357,53 @@ export default function AdminExpenses() {
       )}
       <p className="form-hint">{t("expenses.note")}</p>
 
-      <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem", marginBottom: "1.25rem" }}>
-        <button type="button" className="btn btn-primary" onClick={() => setForm(emptyForm(municipality, profile))}>
-          {t("expenses.add")}
-        </button>
-        <button type="button" className="btn btn-outline" onClick={copyText} disabled={breakdown.rows.length === 0}>
-          {copied ? `✓ ${t("expenses.copied")}` : t("expenses.copy")}
-        </button>
-        <button type="button" className="btn btn-outline" onClick={downloadPdf} disabled={breakdown.rows.length === 0 || pdfBusy}>
-          {pdfBusy ? <span className="spinner" /> : null}
-          {t("expenses.pdf.download")}
-        </button>
-        <input
-          type="email"
-          value={emailTo}
-          onChange={(e) => {
-            setEmailTo(e.target.value);
-            setEmailStatus("idle");
-          }}
-          placeholder={t("expenses.pdf.emailPlaceholder")}
-          style={{ maxWidth: 220 }}
-        />
-        <button type="button" className="btn btn-outline" onClick={sendPdfByEmail} disabled={breakdown.rows.length === 0 || !emailTo.trim() || emailStatus === "sending"}>
-          {emailStatus === "sending" ? <span className="spinner" /> : null}
-          {emailStatus === "sent" ? `✓ ${t("expenses.pdf.emailSent")}` : t("expenses.pdf.emailSend")}
-        </button>
-        <button type="button" className="btn btn-outline" onClick={loadTemplate} title={t("expenses.templateHint")}>
-          {t("expenses.loadTemplate", { municipality })}
-        </button>
-        <button type="button" className="btn btn-outline" onClick={saveReport} disabled={breakdown.rows.length === 0 || savingReport} title={t("expenses.history.saveHint")}>
-          {savingReport ? <span className="spinner" /> : null}
-          {t("expenses.history.save")}
-        </button>
-        <Link to="/admin/gastos/historial" className="btn btn-outline">
-          {t("expenses.history.view")}
-        </Link>
+      {/* Por grupos: primero lo que se le manda al cliente (copiar, PDF y el correo junto a su botón), luego armar los
+          rubros y al final el historial. Antes eran siete botones sueltos y el correo quedaba separado de «Enviar». */}
+      <div className="expenses-actions">
+        <div className="expenses-actions__group">
+          {/* Sin rubros aún no hay nada que mandar: el botón principal pasa a «Cargar rubros base». */}
+          <button type="button" className={`btn ${breakdown.rows.length === 0 ? "btn-outline" : "btn-primary"}`} onClick={copyText} disabled={breakdown.rows.length === 0}>
+            {copied ? `✓ ${t("expenses.copied")}` : t("expenses.copy")}
+          </button>
+          <button type="button" className="btn btn-outline" onClick={downloadPdf} disabled={breakdown.rows.length === 0 || pdfBusy}>
+            {pdfBusy ? <span className="spinner" /> : null}
+            {t("expenses.pdf.download")}
+          </button>
+        </div>
+        <div className="expenses-actions__group expenses-actions__email">
+          <input
+            type="email"
+            className="field-control"
+            value={emailTo}
+            onChange={(e) => {
+              setEmailTo(e.target.value);
+              setEmailStatus("idle");
+            }}
+            placeholder={t("expenses.pdf.emailPlaceholder")}
+            aria-label={t("expenses.pdf.emailPlaceholder")}
+          />
+          <button type="button" className="btn btn-outline" onClick={sendPdfByEmail} disabled={breakdown.rows.length === 0 || !emailTo.trim() || emailStatus === "sending"}>
+            {emailStatus === "sending" ? <span className="spinner" /> : null}
+            {emailStatus === "sent" ? `✓ ${t("expenses.pdf.emailSent")}` : t("expenses.pdf.emailSend")}
+          </button>
+        </div>
+        <div className="expenses-actions__group">
+          <button type="button" className={`btn ${breakdown.rows.length === 0 ? "btn-primary" : "btn-outline"}`} onClick={loadTemplate} title={t("expenses.templateHint")}>
+            {t("expenses.loadTemplate", { municipality })}
+          </button>
+          <button type="button" className="btn btn-outline" onClick={() => setForm(emptyForm(municipality, profile))}>
+            {t("expenses.add")}
+          </button>
+        </div>
+        <div className="expenses-actions__group">
+          <button type="button" className="btn btn-outline" onClick={saveReport} disabled={breakdown.rows.length === 0 || savingReport} title={t("expenses.history.saveHint")}>
+            {savingReport ? <span className="spinner" /> : null}
+            {t("expenses.history.save")}
+          </button>
+          <Link to="/admin/gastos/historial" className="btn btn-outline">
+            {t("expenses.history.view")}
+          </Link>
+        </div>
       </div>
 
       {saveMessage && <p className={saveMessage.error ? "form-error" : "form-hint"}>{saveMessage.text}</p>}

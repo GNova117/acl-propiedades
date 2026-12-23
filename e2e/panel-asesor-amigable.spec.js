@@ -1,13 +1,18 @@
-import { test, expect, isoDate } from "./fixtures.js";
+import { test, expect, isoDate, abrirFiltros } from "./fixtures.js";
 
 // Panel más cómodo para los asesores (primera tanda): barra de arriba limpia en el teléfono, Propiedades y Prospectos con la
 // lista en la primera pantalla, la Agenda recuerda la vista y textos corregidos. En pruebas unitarias: «Solo mis
 // propiedades» (src/lib/onlyMinePreference.test.js), la vista de la Agenda (src/lib/agendaViewPreference.test.js) y
 // Seguridad / Mis avisos dentro de Mi perfil para un asesor (src/lib/adminNav.test.js).
 //
-// Segunda tanda (al final): «Registrar visita» con buscador de propiedad y las citas de hoy a un toque, y Mi día con
+// Segunda tanda: «Registrar visita» con buscador de propiedad y las citas de hoy a un toque, y Mi día con
 // sugerencias cuando el día está libre. En pruebas unitarias: src/lib/visitPropertyPicker.test.js y
 // src/lib/freeDaySuggestions.test.js.
+//
+// Tercera tanda (al final): lo que en el teléfono se salía o se repetía. «Guardar» del formulario por pasos, el singular
+// del resumen de Mi día, la ficha de prospecto sin repetidos, y Mis visitas, Clientes, Mensajes y Gastos como tarjetas,
+// con filtros plegados y lo de menor uso tras «⋯ Más». En pruebas unitarias: src/lib/visitSearch.test.js y
+// src/lib/prospectActions.test.js (último contacto en corto).
 
 const MAS_DEL_ENCABEZADO = ".admin-header summary.btn";
 
@@ -227,5 +232,166 @@ test.describe("Panel del asesor más amigable (segunda tanda)", () => {
     await expect(page.locator("main")).toContainText("ACL-1002");
     await expect(page.locator("main")).not.toContainText("ACL-1001");
     await expect(page.locator("main")).not.toContainText("ACL-1003");
+  });
+});
+
+const sinDesborde = async (page) =>
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), "la página se desborda de lado").toBeLessThanOrEqual(1);
+
+// Que se vea entero: el borde derecho dentro de la pantalla (antes «Guardar» quedaba cortado sin que la página se desbordara).
+const dentroDeLaPantalla = async (page, locator) => {
+  await locator.scrollIntoViewIfNeeded();
+  const caja = await locator.boundingBox();
+  expect(caja, "no se ve").not.toBeNull();
+  expect(caja.x + caja.width, "se sale por la derecha").toBeLessThanOrEqual(page.viewportSize().width);
+};
+
+const poner = (page, clave, valor) => page.evaluate(([k, v]) => localStorage.setItem(k, JSON.stringify(v)), [clave, valor]);
+
+test.describe("Panel del asesor más amigable (tercera tanda)", () => {
+  test.beforeEach(async ({ seedAdminSession }) => {
+    await seedAdminSession();
+  });
+
+  test("Editar propiedad: «Anterior», «Siguiente», «Guardar» y «Cancelar» caben en la pantalla", async ({ page, go }) => {
+    await go("/admin/propiedades/prop-1");
+    const acciones = page.locator("form .admin-form__actions").first();
+    for (const nombre of ["Anterior", "Siguiente", "Guardar", "Cancelar"]) {
+      await dentroDeLaPantalla(page, acciones.getByRole("button", { name: nombre, exact: true }));
+    }
+  });
+
+  test("Mi día: el resumen dice «1 contacto», no «1 contactos»", async ({ page, go }) => {
+    await go("/admin/visitas");
+    await poner(page, "acl_local_agenda_citas", []);
+    await poner(page, "acl_local_prospectos", [
+      { id: "uno-qa", name: "Uno QA", stage: "contactado", advisor_id: "advisor-1", phone: "8710000002", next_followup_at: isoDate(0), last_contact_at: new Date().toISOString(), created_at: new Date().toISOString() },
+    ]);
+    await go("/admin/mi-dia");
+    await expect(page.locator(".my-day__summary")).toHaveText("Hoy: 0 citas por atender y 1 contacto por hacer.");
+  });
+
+  test("Ficha de prospecto: un solo «Volver a Prospectos», sin datos repetidos y la etapa con su etiqueta", async ({ page, go }) => {
+    await go("/admin/visitas");
+    await poner(page, "acl_local_prospectos", [
+      {
+        id: "ficha-qa",
+        name: "Ficha QA",
+        stage: "contactado",
+        advisor_id: "advisor-1",
+        phone: "8710000003",
+        next_followup_at: isoDate(3),
+        last_contact_at: new Date(Date.now() - 2 * 864e5).toISOString(),
+        created_at: new Date(Date.now() - 5 * 864e5).toISOString(),
+      },
+    ]);
+    await go("/admin/prospectos/ficha-qa");
+    const ficha = page.locator(".prospect-profile");
+    await expect(ficha.locator("h1")).toHaveText("Ficha QA");
+    await expect(page.getByRole("link", { name: /Volver a Prospectos/ })).toHaveCount(1);
+    // La fecha del seguimiento va en los datos; la etiqueta «Seguimiento: …» la repetía.
+    await expect(ficha.locator(".prospect-chip", { hasText: "Seguimiento:" })).toHaveCount(0);
+    await expect(ficha.locator(".prospect-profile__facts dd", { hasText: /^Hace 2 días$/ })).toBeVisible();
+    await expect(ficha).not.toContainText("Último contacto: hace");
+    await ficha.getByLabel("Etapa", { exact: true }).selectOption("interesado");
+    await expect(ficha.locator(".prospect-chip", { hasText: "Interesado" })).toBeVisible();
+  });
+
+  test("Mis visitas: se busca por persona o propiedad; en el teléfono tarjetas, filtros plegados y exportar tras «⋯ Más»", async ({ page, go, press, isMobile }) => {
+    await go("/admin/visitas");
+    const filas = page.locator(".visits-table tbody tr.admin-row");
+    await expect(filas.first()).toBeVisible();
+    const total = await filas.count();
+    await page.fill("#visits-search", "senderos");
+    await expect(filas.first()).toContainText("Senderos");
+    expect(await filas.count()).toBeLessThan(total);
+    await expect(filas.filter({ hasNotText: /senderos/i })).toHaveCount(0);
+
+    const exportar = page.getByRole("button", { name: "Exportar CSV" });
+    if (!isMobile) {
+      await expect(exportar).toBeVisible();
+      await expect(page.locator("#visits-interest")).toBeVisible();
+      return;
+    }
+    await expect(page.locator("#visits-interest")).toBeHidden();
+    await abrirFiltros(page, press);
+    await expect(page.locator("#visits-interest")).toBeVisible();
+    const caja = await filas.first().boundingBox();
+    expect(caja.width).toBeGreaterThan(page.viewportSize().width * 0.85);
+    await dentroDeLaPantalla(page, filas.first().getByRole("link", { name: "Editar" }));
+    await expect(exportar).toBeHidden();
+    await press(page.locator(MAS_DEL_ENCABEZADO, { hasText: "⋯ Más" }));
+    await expect(exportar).toBeVisible();
+    await sinDesborde(page);
+  });
+
+  test("Clientes: en el teléfono columnas, exportar y PDF tras «⋯ Más»; los prospectos sin convertir, en tarjetas", async ({ page, go, press, isMobile }) => {
+    await go("/admin/visitas");
+    await poner(page, "acl_local_prospectos", [
+      { id: "pac-qa", name: "Prospecto Tarjeta QA", stage: "interesado", advisor_id: "advisor-1", phone: "8710000004", email: "pac.qa@example.com", created_at: new Date().toISOString() },
+    ]);
+    await go("/admin/clientes");
+    await expect(page.getByRole("link", { name: "Nuevo cliente" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Enlace de registro" })).toBeVisible();
+    const bloque = page.getByTestId("prospects-as-contacts");
+    const abrir = bloque.locator(".prospects-as-contacts__head button");
+    if ((await abrir.getAttribute("aria-expanded")) !== "true") await press(abrir);
+    const tarjeta = bloque.locator("tr.pac-row", { hasText: "Prospecto Tarjeta QA" });
+    await dentroDeLaPantalla(page, tarjeta.getByRole("button", { name: "Convertir en cliente" }));
+
+    const pdf = page.getByRole("button", { name: "Descargar PDF" });
+    if (!isMobile) {
+      await expect(pdf).toBeVisible();
+      await expect(page.locator(MAS_DEL_ENCABEZADO, { hasText: "⋯ Más" })).toHaveCount(0);
+      return;
+    }
+    await expect(pdf).toBeHidden();
+    await press(page.locator(MAS_DEL_ENCABEZADO, { hasText: "⋯ Más" }));
+    await expect(pdf).toBeVisible();
+    await expect(page.getByRole("button", { name: "Exportar CSV" })).toBeVisible();
+    await sinDesborde(page);
+  });
+
+  test("Mensajes: en el teléfono solo el buscador a la vista y cada mensaje es una tarjeta con sus botones", async ({ page, go, press, isMobile }) => {
+    await go("/admin/visitas");
+    await poner(page, "acl_local_messages", [
+      { id: "tarjeta-qa", name: "Mensaje Tarjeta QA", email: "tarjeta.qa@example.com", phone: "8715550199", message: "¿Sigue disponible la casa?", status: "nuevo", channel: "formulario", created_at: new Date().toISOString() },
+    ]);
+    await go("/admin/mensajes");
+    await expect(page.locator("#message-search")).toBeVisible();
+    const fila = page.locator("tbody tr.admin-row", { hasText: "Mensaje Tarjeta QA" });
+    await expect(fila).toBeVisible();
+    await dentroDeLaPantalla(page, fila.getByRole("link", { name: "WhatsApp" }));
+    if (!isMobile) {
+      await expect(page.locator("#message-status-filter")).toBeVisible();
+      return;
+    }
+    await expect(page.locator("#message-status-filter")).toBeHidden();
+    await abrirFiltros(page, press);
+    await expect(page.locator("#message-status-filter")).toBeVisible();
+    const caja = await fila.boundingBox();
+    expect(caja.width).toBeGreaterThan(page.viewportSize().width * 0.85);
+    await sinDesborde(page);
+  });
+
+  test("Gastos: el correo va junto a «Enviar por correo», sin rubros el botón principal es «Cargar rubros base» y nada se sale", async ({ page, go, press }) => {
+    await go("/admin/gastos");
+    const correo = page.locator(".expenses-actions__email");
+    await expect(correo.getByLabel("Correo del cliente")).toBeVisible();
+    await expect(correo.getByRole("button", { name: "Enviar por correo" })).toBeVisible();
+    await dentroDeLaPantalla(page, correo.getByRole("button", { name: "Enviar por correo" }));
+
+    const copiar = page.getByRole("button", { name: "Copiar para WhatsApp" });
+    const base = page.getByRole("button", { name: /^Cargar rubros base/ });
+    if (await copiar.isDisabled()) {
+      await expect(base).toHaveClass(/btn-primary/);
+      await expect(copiar).not.toHaveClass(/btn-primary/);
+      await press(base); // la confirmación se acepta sola en las pruebas (fixtures.js)
+    }
+    await expect(copiar).toBeEnabled();
+    await expect(copiar).toHaveClass(/btn-primary/);
+    await expect(base).not.toHaveClass(/btn-primary/);
+    await dentroDeLaPantalla(page, page.locator(".admin-table--expenses tbody tr.admin-row").first().getByRole("button", { name: "Eliminar" }));
+    await sinDesborde(page);
   });
 });

@@ -51,8 +51,9 @@ export default function ProspectsAsContacts({ clients, search, onConverted }) {
       </div>
       <p className="form-hint">{clients.length === 0 ? t("contacts.noClientsHint") : t("contacts.pendingHint")}</p>
       {expanded && (
-        <div className="admin-table-wrapper">
-          <table className="admin-table">
+        // En el teléfono cada persona es una tarjeta (admin-table--cards): antes la tabla se cortaba y no se veían las acciones.
+        <div className="admin-table-wrapper admin-table-wrapper--cards">
+          <table className="admin-table admin-table--cards admin-table--pac">
             <thead>
               <tr>
                 <th>{t("clients.name")}</th>
@@ -67,12 +68,12 @@ export default function ProspectsAsContacts({ clients, search, onConverted }) {
                 <tr><td colSpan={5}>{t("contacts.noMatches")}</td></tr>
               ) : (
                 visible.map((p) => (
-                  <tr key={p.id}>
-                    <td>{p.name}</td>
-                    <td><span className="badge badge-neutral">{t(`prospects.stages.${p.stage}`)}</span></td>
-                    <td>{p.phone ? <a href={telHref(p.phone)}>{p.phone}</a> : "—"}</td>
-                    <td>{p.email || "—"}</td>
-                    <td className="admin-table__actions">
+                  <tr key={p.id} className="pac-row">
+                    <td className="cell-name">{p.name}</td>
+                    <td className="cell-stage"><span className="badge badge-neutral">{t(`prospects.stages.${p.stage}`)}</span></td>
+                    <td className={`cell-phone${p.phone ? "" : " cell-empty"}`}>{p.phone ? <a href={telHref(p.phone)}>{p.phone}</a> : "—"}</td>
+                    <td className={`cell-email${p.email ? "" : " cell-empty"}`}>{p.email || "—"}</td>
+                    <td className="admin-table__actions cell-actions">
                       <Link to={`/admin/prospectos/${p.id}`} className="btn btn-outline btn-sm">{t("contacts.openProspect")}</Link>
                       <button type="button" className="btn btn-primary btn-sm" onClick={() => convert(p)} disabled={busy === p.id}>{t("contacts.convert")}</button>
                     </td>

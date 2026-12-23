@@ -1168,7 +1168,8 @@
    "allAdvisors": "All advisors",
    "followUp": "Follow-up",
    "allVisits": "All visits",
-   "onlyPotential": "Potential clients only ({{count}})"
+   "onlyPotential": "Potential clients only ({{count}})",
+   "searchPlaceholder": "Name, phone, property or comment"
   },
   "form": {
    "fromCita": "This visit comes from an appointment in the Agenda. Saving it marks the appointment as done and updates the prospect.",
@@ -1480,7 +1481,6 @@
    "lostReason": "Reason",
    "notes": "Notes",
    "summary": "Prospect summary",
-   "back": "Back to Prospects",
    "edit": "Edit prospect details",
    "lastContact": "Last contact",
    "created": "Added",
@@ -1552,6 +1552,9 @@
   "contactToday": "Last contact: today",
   "contactAgo_one": "Last contact: {{count}} day ago",
   "contactAgo_other": "Last contact: {{count}} days ago",
+  "contactTodayShort": "Today",
+  "contactAgoShort_one": "{{count}} day ago",
+  "contactAgoShort_other": "{{count}} days ago",
   "followOverdue": "Follow-up overdue",
   "followToday": "Follow-up today",
   "followOn": "Follow-up: {{date}}",
@@ -2520,7 +2523,11 @@
  },
  "myDay": {
   "title": "My day",
-  "summary": "Today: {{appointments}} appointments to attend and {{contacts}} contacts to make.",
+  "summary": "Today: {{appointments}} and {{contacts}}.",
+  "summaryAppointments_one": "{{count}} appointment to attend",
+  "summaryAppointments_other": "{{count}} appointments to attend",
+  "summaryContacts_one": "{{count}} contact to make",
+  "summaryContacts_other": "{{count}} contacts to make",
   "allClear": "Free day: no appointments or pending contacts for today. 🎉",
   "freeDay": {
    "title": "If you have some time:",

@@ -100,7 +100,7 @@ test.describe("Captura sin señal", () => {
 
     await test.step("la ficha ya muestra el avance (sin esperar al servidor)", async () => {
       await expect(ficha.locator("form.contact-form")).toHaveCount(0);
-      await expect(ficha.locator("select[aria-label='Etapa']")).toHaveValue("contactado");
+      await expect(ficha.locator(".prospect-profile__stage select")).toHaveValue("contactado");
       await expect(aviso(page)).toContainText("1 cambio por enviar");
     });
 

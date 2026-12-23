@@ -455,7 +455,10 @@ export default function AdminMyDay() {
           {ideas && !ideas.isEmpty && renderIdeas(ideas)}
         </div>
       ) : (
-        <p className="my-day__summary">{t("myDay.summary", { appointments: plan.pendingAgenda, contacts: plan.toContact })}</p>
+        <p className="my-day__summary">{t("myDay.summary", {
+            appointments: t("myDay.summaryAppointments", { count: plan.pendingAgenda }),
+            contacts: t("myDay.summaryContacts", { count: plan.toContact }),
+          })}</p>
       )}
 
       {canAgenda && section("agenda", plan.agenda, renderCita, plan.pendingAgenda)}

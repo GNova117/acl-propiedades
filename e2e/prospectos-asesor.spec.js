@@ -134,9 +134,9 @@ test.describe("Prospectos: acciones del día a día", () => {
       await press(formulario.getByRole("button", { name: "En 3 días" }));
       await press(formulario.locator("button[type=submit]"));
       await expect(formulario).toHaveCount(0);
-      await expect(ficha).toContainText("Último contacto: hoy");
+      await expect(ficha.locator(".prospect-profile__facts dd", { hasText: /^Hoy$/ })).toBeVisible();
       await expect(ficha.locator(".prospect-chip", { hasText: /Sin atender/ })).toHaveCount(0);
-      await expect(ficha.locator("select[aria-label='Etapa']")).toHaveValue("contactado");
+      await expect(ficha.locator(".prospect-profile__stage select")).toHaveValue("contactado");
       await expect(page.locator(".prospect-timeline__item[data-kind=contact]")).toHaveCount(1);
       const [guardado] = await leer(page, "acl_local_prospectos");
       expect(guardado).toMatchObject({ stage: "contactado" });
@@ -144,7 +144,7 @@ test.describe("Prospectos: acciones del día a día", () => {
     });
 
     await test.step("cambiar de etapa desde la ficha", async () => {
-      await page.locator(".prospect-profile select[aria-label='Etapa']").selectOption("interesado");
+      await page.locator(".prospect-profile__stage select").selectOption("interesado");
       await expect(page.locator(".prospect-profile .prospect-chip", { hasText: "Interesado" })).toBeVisible();
       const [guardado] = await leer(page, "acl_local_prospectos");
       expect(guardado.stage).toBe("interesado");

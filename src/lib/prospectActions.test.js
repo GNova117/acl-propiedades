@@ -46,6 +46,13 @@ describe("contactAgoText", () => {
     const old = new Date(Date.now() - 3 * 864e5).toISOString();
     expect(contactAgoText({ last_contact_at: old }, t)).toBe('prospects.contactAgo:{"count":3}');
   });
+
+  it("en corto (la ficha ya tiene la etiqueta «Último contacto») no repite el prefijo", () => {
+    expect(contactAgoText({ last_contact_at: null }, t, { short: true })).toBe("prospects.noContact");
+    expect(contactAgoText({ last_contact_at: new Date().toISOString() }, t, { short: true })).toBe("prospects.contactTodayShort");
+    const old = new Date(Date.now() - 3 * 864e5).toISOString();
+    expect(contactAgoText({ last_contact_at: old }, t, { short: true })).toBe('prospects.contactAgoShort:{"count":3}');
+  });
 });
 
 describe("findExistingClient", () => {
