@@ -434,7 +434,38 @@
     "seoTitle": "¿Cuánto vale tu casa en Torreón?",
     "seoDescription": "Calcula gratis un valor estimado de tu casa, terreno o local en Torreón, Gómez Palacio, Lerdo, Matamoros, Francisco I. Madero o San Pedro según el terreno, la construcción y la zona."
   },
+  "aboutPage": {
+    "areaTitle": "Dónde trabajamos",
+    "areaHint": "Elige un municipio para ver sus propiedades disponibles.",
+    "officeHere": "Nuestra oficina",
+    "sold_one": "Hemos vendido {{count}} propiedad.",
+    "sold_other": "Hemos vendido {{count}} propiedades.",
+    "soldLastYear_one": "En el último año, {{count}}.",
+    "soldLastYear_other": "En el último año, {{count}}.",
+    "avgDays_one": "En promedio, una propiedad se vende en {{count}} día.",
+    "avgDays_other": "En promedio, una propiedad se vende en {{count}} días.",
+    "photoAlt": "Foto de ACL Propiedades",
+    "historyTitle": "Nuestra historia",
+    "teamHint": "Llama o escribe directamente a quien te va a atender.",
+    "howTitle": "Cómo trabajamos",
+    "credentialsTitle": "Certificaciones",
+    "visitTitle": "Visítanos",
+    "writeUs": "Enviar un mensaje"
+  },
+  "aboutPhoto": {
+    "title": "Foto de «Nosotros»",
+    "hint": "Una foto real de tu equipo o de la oficina. Mientras no haya una, el sitio no muestra ese espacio. Mejor horizontal. El texto al pie se escribe arriba, en «Textos del sitio».",
+    "label": "Elegir foto",
+    "current": "Foto actual de Nosotros",
+    "remove": "Quitar foto",
+    "removeConfirm": "¿Quitar la foto de la página «Nosotros»?",
+    "saved": "Foto de Nosotros guardada",
+    "removed": "Foto de Nosotros quitada"
+  },
   "about": {
+    "history": "",
+    "credentials": "",
+    "photoCaption": "",
     "title": "Sobre ACL Propiedades",
     "intro": "Somos una inmobiliaria especializada en la compra y venta de casas, departamentos, terrenos y naves industriales en La Comarca Lagunera (Torreón, Gómez Palacio, Lerdo, Matamoros, Francisco I. Madero y San Pedro).",
     "missionTitle": "Misión",
@@ -6829,7 +6860,10 @@
       "about_mission": "Misión",
       "about_vision": "Visión",
       "about_values": "Valores",
-      "about_paymentMethodsBody": "Formas de pago"
+      "about_paymentMethodsBody": "Formas de pago",
+      "about_history": "Nuestra historia (opcional: vacía no se muestra)",
+      "about_credentials": "Certificaciones, una por renglón (opcional: vacías no se muestran)",
+      "about_photoCaption": "Texto al pie de la foto (opcional)"
     },
     "errors": {
       "tooLong": "Es más largo de lo permitido.",

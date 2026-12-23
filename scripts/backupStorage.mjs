@@ -1,14 +1,17 @@
 // Respalda los archivos de Supabase Storage (fotos, INE, PDFs…) a una carpeta local. Uso:
 //   SUPABASE_URL=… SUPABASE_SERVICE_ROLE_KEY=… node scripts/backupStorage.mjs [carpeta-de-salida]
-// Opcionales: BACKUP_BUCKETS (lista separada por comas; por omisión todos los de la app), BACKUP_MAX_GB (tope total, 2 por omisión).
+// Opcionales: BACKUP_BUCKETS (lista separada por comas; por omisión todos los del proyecto), BACKUP_MAX_GB (tope total, 2 por omisión).
 // La llave de servicio lee TODO el Storage: úsala solo en el servidor de respaldos (secreto de GitHub), nunca en el navegador.
 import { mkdirSync, writeFileSync, createWriteStream } from "node:fs";
 import { dirname, join } from "node:path";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
-import { listBucketFiles, planDownloads, safeRelativePath } from "./storageBackupLib.js";
+import { bucketNames, listBucketFiles, planDownloads, safeRelativePath } from "./storageBackupLib.js";
 
-const BUCKETS = ["client-documents", "agenda-expedientes", "construccion-fondos", "construccion-fotos", "inspection-photos", "property-log-files", "property-images", "property-videos", "property-360", "advisor-photos", "blog-images"];
+process.on("uncaughtException", (err) => {
+  console.error(err.message); // en una línea: es lo que se lee en el registro del trabajo
+  process.exit(1);
+});
 
 const base = process.env.SUPABASE_URL?.replace(/\/$/, "");
 const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -17,9 +20,16 @@ if (!base || !key) {
   process.exit(2);
 }
 const out = process.argv[2] || "backup/storage";
-const buckets = (process.env.BACKUP_BUCKETS || BUCKETS.join(",")).split(",").map((b) => b.trim()).filter(Boolean);
 const maxBytes = Math.round(Number(process.env.BACKUP_MAX_GB || 2) * 1024 ** 3);
 const headers = { Authorization: `Bearer ${key}`, apikey: key };
+
+async function allBuckets() {
+  const res = await fetch(`${base}/storage/v1/bucket`, { headers });
+  if (!res.ok) throw new Error(`Supabase rechazó la lista de buckets (HTTP ${res.status}): revisa SUPABASE_URL y SUPABASE_SERVICE_ROLE_KEY.`);
+  return bucketNames(await res.json());
+}
+const chosenBuckets = (process.env.BACKUP_BUCKETS || "").split(",").map((b) => b.trim()).filter(Boolean);
+const buckets = chosenBuckets.length ? chosenBuckets : await allBuckets();
 
 const listPageFor = (bucket) => async (prefix, offset) => {
   const res = await fetch(`${base}/storage/v1/object/list/${bucket}`, {
@@ -32,6 +42,19 @@ const listPageFor = (bucket) => async (prefix, offset) => {
   return res.json();
 };
 
+// Un tropiezo de red en un archivo entre miles no debe tirar el respaldo de la semana.
+async function fetchWithRetry(url, options, tries = 3) {
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      const res = await fetch(url, options);
+      if (res.status < 500 || attempt >= tries) return res;
+    } catch (err) {
+      if (attempt >= tries) throw err;
+    }
+    await new Promise((resolve) => setTimeout(resolve, attempt * 1000));
+  }
+}
+
 const manifest = { startedAt: new Date().toISOString(), buckets: {} };
 let remaining = maxBytes;
 let failures = 0;
@@ -43,7 +66,7 @@ for (const bucket of buckets) {
   const entry = { files: files.length, downloaded: 0, bytes: 0, skippedForSize: skipped.length, failed: [] };
   for (const file of chosen) {
     try {
-      const res = await fetch(`${base}/storage/v1/object/${bucket}/${file.path.split("/").map(encodeURIComponent).join("/")}`, { headers });
+      const res = await fetchWithRetry(`${base}/storage/v1/object/${bucket}/${file.path.split("/").map(encodeURIComponent).join("/")}`, { headers });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const target = join(out, bucket, safeRelativePath(file.path));
       mkdirSync(dirname(target), { recursive: true });

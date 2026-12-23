@@ -16,7 +16,8 @@ export function isMissingTable(error) {
 
 // PostgREST corta cualquier consulta en 1000 filas (el `max-rows` del proyecto) sin avisar: una lista del panel con más
 // registros se vería "completa" pero le faltarían los más viejos. `fetchAll` pide por páginas hasta traerlo todo.
-// `build` recibe la consulta base ya con su orden y devuelve la consulta lista; se vuelve a llamar por página.
+// `buildQuery` devuelve la consulta lista, con un orden que no empate (terminar en `.order("id")`: sin eso, una fila puede salir en
+// dos páginas y otra en ninguna); se vuelve a llamar por página.
 export const PAGE_SIZE = 1000;
 export const MAX_PAGES = 50; // tope de seguridad: 50 000 filas
 export async function fetchAll(buildQuery) {
@@ -30,6 +31,16 @@ export async function fetchAll(buildQuery) {
     if (chunk.length < PAGE_SIZE) break;
   }
   return rows;
+}
+
+// Lo mismo, pero si la base todavía no tiene la tabla (migración sin correr) la lista llega vacía en vez de romper la pantalla.
+export async function fetchAllOrEmpty(buildQuery) {
+  try {
+    return await fetchAll(buildQuery);
+  } catch (error) {
+    if (isMissingTable(error)) return [];
+    throw error;
+  }
 }
 
 // Varias piezas de una misma pantalla piden la misma lista casi a la vez (el encabezado, el buscador, el inicio y el listado pedían los

@@ -88,14 +88,14 @@ Esta sí lleva una **función** (el SQL va después de desplegarla):
    - **Nuevas** (con la verificación de JWT **desactivada**, `--no-verify-jwt`): `errores-aviso`, `portal-avisos`.
    - **Nueva** (con JWT activado, la llama el panel): `invitar-usuario`.
    - **Volver a desplegar** (cambió la plantilla de correo): `visita-correo`, `visita-recordatorios`, `alertas-propiedades`, `reporte-semanal`, `enviar-correo`.
-3. **Secretos de las funciones:** ya deben existir `CRON_SECRET`, `RESEND_API_KEY`. Agregar/revisar: `SITE_URL` (`supabase secrets set SITE_URL=https://tu-dominio`), opcional `RESEND_FROM` (con el dominio verificado en Resend) y `ERRORS_REPORT_TO` (a quién avisar de errores; por omisión, los administradores).
+3. **Secretos de las funciones:** ya deben existir `CRON_SECRET`, `RESEND_API_KEY`. Agregar/revisar: `SITE_URL` (`supabase secrets set SITE_URL=https://tu-dominio`; **obligatoria**: la dirección por omisión, `acl-propiedades.vercel.app`, ya no existe y los enlaces de los correos no abrirían), opcional `RESEND_FROM` (con el dominio verificado en Resend) y `ERRORS_REPORT_TO` (a quién avisar de errores; por omisión, los administradores).
 4. **Vault** (para los crons nuevos): deben existir `project_url`, `publishable_key` y `agenda_cron_secret` (ya los usan los avisos anteriores).
 
 ## 3. Vercel (variables de entorno)
 
 | Variable | Para qué | ¿Obligatoria? |
 |---|---|---|
-| `SITE_URL` y `VITE_SITE_URL` | Dirección pública (sitemap, vistas previas, canonical). Solo cambian cuando compres el dominio propio. | No (usa la de Vercel) |
+| `SITE_URL` y `VITE_SITE_URL` | Dirección pública (sitemap, vistas previas, canonical). Sin ellas se usa la dirección de producción que Vercel anuncia sola. | No |
 | `VITE_LINKEDIN_URL`, `VITE_INSTAGRAM_URL` | Iconos del pie del sitio | No (sin ellas no aparecen) |
 | `VITE_GOOGLE_REVIEW_URL` | Invitar a reseñar en Google a quien califica 4 o 5 | No |
 | `VITE_HERO_IMAGE_URL`, `VITE_HERO_VIDEO_URL`, `VITE_HERO_POSTER_URL` | Foto o video propio en la portada | No (necesita material tuyo) |
@@ -105,8 +105,8 @@ Después de cambiar variables, **redesplegar**.
 
 ## 4. GitHub
 
-1. **Secretos** (Settings → Secrets and variables → Actions) para los respaldos: `SUPABASE_DB_URL` (Session pooler), `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `BACKUP_PASSPHRASE` (guárdala también en tu gestor de contraseñas: sin ella no se abren los respaldos).
-2. **Correr «Respaldo» a mano una vez** (Actions → Respaldo → Run workflow) y confirmar que termina en verde y deja el artefacto. Es la prueba real; todavía no se ha corrido.
+1. **Respaldos: hoy no hay ninguno.** Las 6 corridas (19-nov a 20-dic de 2026) fallaron porque la base rechazó la contraseña. Falta crear un repositorio privado donde guardarlos, su permiso y corregir la contraseña: los 5 pasos están en [`respaldos.md`](./respaldos.md).
+2. **Correr «Respaldo» a mano una vez** (Actions → Respaldo → Run workflow) y confirmar que termina en verde y deja la *release* en el repositorio privado. Es la prueba real.
 3. **Dependabot** ya está configurado: solo hay que revisar y aceptar sus PRs (lunes).
 4. Los trabajos de CI `sql` y `lighthouse` ya corrieron en este PR; `lighthouse` pasa tras corregir la ficha.
 
@@ -137,7 +137,7 @@ Bandeja de WhatsApp en el panel (29) · Publicación en portales (43) · Página
 
 ## 1D. SQL de la rama de la auditoría (migraciones 0120 en adelante) — TODO JUNTO
 
-Si tu base ya tiene hasta la migración **0117**, este es **el único SQL que falta**: pega **completo** `supabase/pendiente-de-aplicar-0120-en-adelante.sql` en el SQL Editor y ejecútalo **una vez** (es re-ejecutable; al final anota las migraciones y devuelve la última, hoy `0160`). Se regenera con `npm run sql:pendiente` cada vez que se agrega SQL nuevo, así que siempre es un solo archivo. Qué trae y qué hay que hacer después de cada parte: `docs/auditoria-seguridad-101-121.md`, `docs/auditoria-122-141.md`, `docs/retencion-de-datos.md` y los documentos de cada tanda.
+Si tu base ya tiene hasta la migración **0117**, este es **el único SQL que falta**: pega **completo** `supabase/pendiente-de-aplicar-0120-en-adelante.sql` en el SQL Editor y ejecútalo **una vez** (es re-ejecutable; al final anota las migraciones y devuelve la última, hoy `0166`). Se regenera con `npm run sql:pendiente` cada vez que se agrega SQL nuevo, así que siempre es un solo archivo. Qué trae y qué hay que hacer después de cada parte: `docs/auditoria-seguridad-101-121.md`, `docs/auditoria-122-141.md`, `docs/retencion-de-datos.md` y los documentos de cada tanda.
 
 ## 1E. Formulario de cliente por pasos y contraseña del portal con permiso (migración 0160)
 

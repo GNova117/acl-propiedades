@@ -122,6 +122,11 @@ export const catalogMethods = {
     return fetchAll(() => supabase.from("zones").select("*").order("name").order("id"));
   },
 
+  // Solo los nombres, para los buscadores del sitio público: las demás columnas (precios, fechas) no se usan ahí y triplican la descarga.
+  async getZoneNames() {
+    return fetchAll(() => supabase.from("zones").select("name").order("name"));
+  },
+
   async addZone(data) {
     const { zoneFields } = await loadBackendRules();
     const { land_price_per_m2, ...payload } = zoneFields(data);

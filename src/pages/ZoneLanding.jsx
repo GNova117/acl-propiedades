@@ -40,7 +40,7 @@ export default function ZoneLanding() {
   useEffect(() => {
     if (!colonySlug) return undefined;
     let active = true;
-    db.getZones()
+    db.getZoneNames()
       .then((zones) => active && setZoneNames(zones.map((z) => z.name)))
       .catch(() => active && setZoneNames([]));
     return () => {

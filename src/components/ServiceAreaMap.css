@@ -1,0 +1,133 @@
+/* Azul fijo en claro y oscuro: todo lo de adentro es claro sobre --color-primary-deep. */
+.area-map {
+  background: var(--color-primary-deep);
+  color: var(--color-on-primary);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+.area-map__title {
+  margin: 0;
+  padding: var(--space-4) var(--space-6);
+  font-size: var(--text-xl);
+  color: inherit;
+}
+
+.area-map__canvas {
+  position: relative;
+  border-block: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.area-map__canvas svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.area-map__grid line {
+  stroke: rgba(255, 255, 255, 0.12);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.area-map__scale {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.75);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.area-map__scale-label {
+  position: absolute;
+  bottom: 2.5%;
+  font-size: var(--text-xs);
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.area-map__places,
+.area-map__others {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* El <li> es el punto exacto del municipio; el enlace cuelga de él hacia un lado. */
+.area-map__place {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+.area-map__place::before {
+  content: "";
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  border-radius: 50%;
+  background: var(--color-on-primary);
+}
+
+.area-map__place--office::before {
+  width: 18px;
+  height: 18px;
+  margin: -9px 0 0 -9px;
+  background: var(--color-attention);
+  border: 3px solid var(--color-on-primary);
+}
+
+.area-map__place a {
+  position: absolute;
+  padding: 0.3rem 0.4rem;
+  font-family: var(--font-heading);
+  font-weight: var(--weight-semibold);
+  font-size: clamp(0.95rem, 0.7rem + 1vw, 1.3rem);
+  line-height: 1.1;
+  white-space: nowrap;
+  color: inherit;
+  border-radius: var(--radius-sm);
+}
+
+.area-map a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.area-map a:focus-visible {
+  outline: 2px solid var(--color-on-primary);
+  outline-offset: 1px;
+}
+
+.area-map__place--right a { left: 6px; top: 0; transform: translateY(-50%); }
+.area-map__place--left-up a { right: 2px; bottom: 2px; }
+.area-map__place--left-down a { right: 4px; top: 0; }
+.area-map__place--right-down a { left: -18px; top: 4px; }
+.area-map__place--above a { left: 0; bottom: 6px; transform: translateX(-50%); }
+
+.area-map__place--office.area-map__place--right-down a { top: 10px; }
+
+.area-map__office {
+  display: block;
+  font-family: var(--font-body);
+  font-weight: var(--weight-medium);
+  font-size: var(--text-xs);
+}
+
+.area-map__others {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+  padding: var(--space-4) var(--space-6) 0;
+}
+
+.area-map__others a {
+  color: inherit;
+  font-weight: var(--weight-semibold);
+}
+
+.area-map__hint {
+  margin: 0;
+  padding: var(--space-3) var(--space-6) var(--space-5);
+  font-size: var(--text-sm);
+  color: rgba(255, 255, 255, 0.85);
+}

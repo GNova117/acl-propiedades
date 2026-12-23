@@ -7,7 +7,7 @@ import { validatePayment } from "../../commissions";
 import { commissionFields, propertyStatusAfterHoldAdded, propertyStatusAfterHoldChange } from "../../backendRules";
 
 const DEVELOPMENT_HOLDS_MISSING = "Para apartar unidades de desarrollos falta correr en Supabase el bloque «Formas de pago y apartados de desarrollos» (migración 0159).";
-import { isMissingColumn, isMissingTable } from "./shared.js";
+import { fetchAll, fetchAllOrEmpty, isMissingColumn, isMissingTable } from "./shared.js";
 import { saveVentaWithFallback } from "../../saleSource";
 
 export const salesMethods = {
@@ -44,9 +44,7 @@ export const salesMethods = {
   // que getLiquidacionByProperty: quien no tenga el apartado 'liquidaciones'
   // recibe 0 filas, no un error.
   async getLiquidaciones() {
-    const { data, error } = await supabase.from("liquidaciones").select("*");
-    if (error) throw error;
-    return data || [];
+    return fetchAll(() => supabase.from("liquidaciones").select("*").order("id"));
   },
 
   // Cambia solo el estatus (el trigger log_property_changes lo deja en el
@@ -76,12 +74,7 @@ export const salesMethods = {
 
   // 425: todas las ofertas abiertas (de cualquier propiedad), para saber cuáles están «en negociación». Sin la tabla, ninguna.
   async getOpenOffers() {
-    const { data, error } = await supabase.from("property_offers").select("*").eq("status", "abierta").order("created_at", { ascending: false });
-    if (error) {
-      if (isMissingTable(error)) return [];
-      throw error;
-    }
-    return data || [];
+    return fetchAllOrEmpty(() => supabase.from("property_offers").select("*").eq("status", "abierta").order("created_at", { ascending: false }).order("id"));
   },
 
   async addPropertyOffer(propertyId, fields) {
@@ -106,14 +99,10 @@ export const salesMethods = {
 
   // Apartados: de una propiedad, o (sin `propertyId`) todos los vigentes, para el aviso de «por vencer» de Mi día.
   async getPropertyHolds(propertyId = null) {
-    let query = supabase.from("property_holds").select("*");
-    query = propertyId ? query.eq("property_id", propertyId).order("created_at", { ascending: false }) : query.eq("status", "vigente").order("due_date", { ascending: true });
-    const { data, error } = await query;
-    if (error) {
-      if (isMissingTable(error)) return [];
-      throw error;
-    }
-    return data || [];
+    return fetchAllOrEmpty(() => {
+      const query = supabase.from("property_holds").select("*");
+      return (propertyId ? query.eq("property_id", propertyId).order("created_at", { ascending: false }) : query.eq("status", "vigente").order("due_date", { ascending: true })).order("id");
+    });
   },
 
   // Un apartado nuevo deja la propiedad en «apartada» (si estaba disponible). Solo hay uno vigente por propiedad.
@@ -149,14 +138,10 @@ export const salesMethods = {
   // unidad (dentro de developments.units, que es público) lo mueve un trigger: apartar → apartada, concretar → vendida,
   // cancelar → disponible. Los datos del comprador nunca salen de esta tabla. Sin la migración 0159 la lista llega vacía.
   async getDevelopmentHolds(developmentId = null) {
-    let query = supabase.from("development_holds").select("*");
-    query = developmentId ? query.eq("development_id", developmentId).order("created_at", { ascending: false }) : query.eq("status", "vigente").order("due_date", { ascending: true });
-    const { data, error } = await query;
-    if (error) {
-      if (isMissingTable(error)) return [];
-      throw error;
-    }
-    return data || [];
+    return fetchAllOrEmpty(() => {
+      const query = supabase.from("development_holds").select("*");
+      return (developmentId ? query.eq("development_id", developmentId).order("created_at", { ascending: false }) : query.eq("status", "vigente").order("due_date", { ascending: true })).order("id");
+    });
   },
 
   // Uno vigente por unidad; la unidad tiene que existir y no estar vendida (lo revisa la base).
@@ -187,12 +172,7 @@ export const salesMethods = {
   // Contrato de intermediación (exclusiva o abierta) con su vencimiento. Tabla aparte de properties (que se lee en
   // público). Sin el bloque SQL todavía, la lista llega vacía en vez de romper la pantalla.
   async getPropertyContracts() {
-    const { data, error } = await supabase.from("property_contracts").select("*").order("expires_on", { ascending: true });
-    if (error) {
-      if (isMissingTable(error)) return [];
-      throw error;
-    }
-    return data || [];
+    return fetchAllOrEmpty(() => supabase.from("property_contracts").select("*").order("expires_on", { ascending: true }).order("property_id"));
   },
 
   async setPropertyContract(propertyId, fields) {
@@ -214,14 +194,10 @@ export const salesMethods = {
 
   // Comisiones por asesor (RLS: los socios todas; cada asesor las suyas). Una por propiedad y concepto.
   async getCommissions(propertyId = null) {
-    let query = supabase.from("commissions").select("*").order("created_at", { ascending: false });
-    if (propertyId) query = query.eq("property_id", propertyId);
-    const { data, error } = await query;
-    if (error) {
-      if (isMissingTable(error)) return [];
-      throw error;
-    }
-    return data || [];
+    return fetchAllOrEmpty(() => {
+      const query = supabase.from("commissions").select("*").order("created_at", { ascending: false }).order("id");
+      return propertyId ? query.eq("property_id", propertyId) : query;
+    });
   },
 
   // Registra (o actualiza el monto de) la comisión de ese concepto. Una ya pagada no se toca.
@@ -261,9 +237,7 @@ export const salesMethods = {
   // también deja la propiedad en "vendida"; deshacerla la regresa a
   // "disponible", para que el estatus público y el reporte no se contradigan.
   async getVentas() {
-    const { data, error } = await supabase.from("ventas").select("*").order("fecha_venta", { ascending: false });
-    if (error) throw error;
-    return data || [];
+    return fetchAll(() => supabase.from("ventas").select("*").order("fecha_venta", { ascending: false }).order("id"));
   },
 
   // `source` y `final_price` (441, migración 0142) son opcionales: si no vienen, no se tocan (un valor ya guardado se conserva).

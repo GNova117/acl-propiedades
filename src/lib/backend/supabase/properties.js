@@ -78,14 +78,24 @@ export const propertiesMethods = {
       if (paginated) {
         const from = (filters.page || 0) * filters.pageSize;
         query = query.range(from, from + filters.pageSize - 1);
+      } else {
+        query = query.order("id"); // el catálogo completo se pide por páginas (fetchAll): el orden no puede empatar
       }
       return query;
     };
+    if (!paginated) {
+      const all = (withTrashFilter) => fetchAll(() => build(withTrashFilter));
+      const rows = await all(true).catch((err) => {
+        if (isMissingColumn(err) && !filters.trashed) return all(false);
+        throw err;
+      });
+      return rows.map(mapPropertyRow);
+    }
     let { data, error, count } = await build(true);
     if (error && isMissingColumn(error) && !filters.trashed) ({ data, error, count } = await build(false));
     if (error) throw error;
     const mapped = (data || []).map(mapPropertyRow);
-    return paginated ? { data: mapped, total: count ?? mapped.length } : mapped;
+    return { data: mapped, total: count ?? mapped.length };
   },
 
   // Cuántas propiedades activas hay por tipo: { casa: 12, terreno: 3, ... }. Un conteo en el servidor (public_type_counts);

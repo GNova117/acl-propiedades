@@ -80,9 +80,9 @@ describe("applySiteTexts", () => {
   });
 });
 
-describe("la base y el sitio usan la misma lista (migración 0157)", () => {
+describe("la base y el sitio usan la misma lista (0157, ampliada en la 0166)", () => {
   it("las mismas llaves con los mismos límites", () => {
-    const sql = readFileSync(new URL("../../supabase/migrations/0157_textos_del_sitio_editables_validados_en_la_base.sql", import.meta.url), "utf8");
+    const sql = readFileSync(new URL("../../supabase/migrations/0166_nosotros_con_historia_certificaciones_y_foto.sql", import.meta.url), "utf8");
     const block = sql.slice(sql.indexOf("jsonb_build_object("), sql.indexOf(");", sql.indexOf("jsonb_build_object(")));
     const pairs = [...block.matchAll(/'([A-Za-z.]+)',\s*(\d+)/g)].map(([, key, max]) => [key, Number(max)]);
     expect(Object.fromEntries(pairs)).toEqual(Object.fromEntries(SITE_TEXT_FIELDS.map((f) => [f.key, f.max])));

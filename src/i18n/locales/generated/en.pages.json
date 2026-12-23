@@ -175,6 +175,24 @@
    "parkingSpaces": "Parking spaces"
   }
  },
+ "aboutPage": {
+  "areaTitle": "Where we work",
+  "areaHint": "Choose a municipality to see its available properties.",
+  "officeHere": "Our office",
+  "sold_one": "We have sold {{count}} property.",
+  "sold_other": "We have sold {{count}} properties.",
+  "soldLastYear_one": "In the last year, {{count}}.",
+  "soldLastYear_other": "In the last year, {{count}}.",
+  "avgDays_one": "On average, a property sells in {{count}} day.",
+  "avgDays_other": "On average, a property sells in {{count}} days.",
+  "photoAlt": "Photo of ACL Propiedades",
+  "historyTitle": "Our story",
+  "teamHint": "Call or write directly to the person who will help you.",
+  "howTitle": "How we work",
+  "credentialsTitle": "Certifications",
+  "visitTitle": "Visit us",
+  "writeUs": "Send a message"
+ },
  "testimonials": {
   "pageTitle": "What our clients say",
   "pageSubtitle": "Opinions from people who have already bought, sold or rented with us.",

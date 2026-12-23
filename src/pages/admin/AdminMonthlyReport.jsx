@@ -15,6 +15,22 @@ const MONTHS_BACK = 18;
 const sourceKeys = ["manual", "visita", "whatsapp", "simulador", "estimacion", "comparador", "alerta", "sitio", "recomendacion", "redes", "otro"];
 const channelKeys = ["formulario", "solicitud", "whatsapp", "simulador", "estimacion", "comparador", "alerta", "guia"];
 
+// Fuera de la pantalla: definido adentro, React lo tomaba por un componente nuevo en cada cambio y volvía a montar las tarjetas.
+const Group = ({ title, rows, nameOf }) =>
+  rows && rows.length > 0 ? (
+    <div className="card monthly-card">
+      <h2>{title}</h2>
+      <ul className="monthly-list">
+        {rows.map((r) => (
+          <li key={r.key}>
+            <span>{nameOf(r.key)}</span>
+            <strong>{r.total}</strong>
+          </li>
+        ))}
+      </ul>
+    </div>
+  ) : null;
+
 // Reporte mensual: qué pasó en el mes y cómo se compara con el anterior. Solo
 // junta lo que el rol puede ver (cada sección sin acceso se omite, no se pone en
 // cero) y NO incluye utilidades: esas son de los socios (Liquidaciones).
@@ -102,20 +118,6 @@ export default function AdminMonthlyReport() {
   };
 
   const cell = (v, money) => (v == null ? "—" : money ? formatMXN(v) : numberFormat("es-MX").format(v));
-  const Group = ({ title, rows, nameOf }) =>
-    rows && rows.length > 0 ? (
-      <div className="card monthly-card">
-        <h2>{title}</h2>
-        <ul className="monthly-list">
-          {rows.map((r) => (
-            <li key={r.key}>
-              <span>{nameOf(r.key)}</span>
-              <strong>{r.total}</strong>
-            </li>
-          ))}
-        </ul>
-      </div>
-    ) : null;
 
   return (
     <div>

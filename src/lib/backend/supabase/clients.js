@@ -156,9 +156,7 @@ export const clientsMethods = {
   // selección del PDF masivo (AdminClients.jsx), que necesita saber de una
   // vez quién está vinculado con quién para marcar la pareja automático.
   async getAllClientLinks() {
-    const { data, error } = await supabase.from("client_links").select("client_a_id, client_b_id");
-    if (error) throw error;
-    return data || [];
+    return fetchAll(() => supabase.from("client_links").select("client_a_id, client_b_id").order("id"));
   },
 
   async linkClients(clientAId, clientBId, label) {

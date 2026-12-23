@@ -15,6 +15,7 @@ import { boundsFromParam, boundsToParam } from "../lib/propertySearch";
 import { propertyTypeLabel } from "../lib/format";
 import { indexNextSlots } from "../lib/nextVisit";
 import { useMediaQuery } from "../lib/useMediaQuery";
+import { useZoneNames } from "../lib/useZoneNames";
 import { useDebouncedValue } from "../lib/useDebouncedValue";
 import { propertyMatchesCity } from "../lib/zoneLandingPages";
 import { db } from "../lib/dataStore";
@@ -234,7 +235,7 @@ export default function Properties({
   const [pageData, setPageData] = useState({ data: EMPTY_LIST, total: 0 });
   const [allMatches, setAllMatches] = useState(null);
   const [page, setPage] = useState(() => Math.max(0, (Number.parseInt(searchParams.get("pagina"), 10) || 1) - 1));
-  const [zones, setZones] = useState([]);
+  const [zones, loadZones] = useZoneNames();
   const [propertyTypes, setPropertyTypes] = useState([]);
   const [amenitiesCatalog, setAmenitiesCatalog] = useState([]);
   const [typesLoaded, setTypesLoaded] = useState(false);
@@ -271,7 +272,6 @@ export default function Properties({
     // Torres publicadas: salen como una tarjeta cada una arriba del listado
     // general, no como un departamento por tarjeta (ver DevelopmentCard).
     db.getDevelopments({ publishedOnly: true }).then(setDevelopments).catch(() => setDevelopments([]));
-    db.getZones().then(setZones).catch(() => setZones([]));
     db.getAmenities().then(setAmenitiesCatalog).catch(() => setAmenitiesCatalog([]));
     db.getPropertyTypes()
       .then(setPropertyTypes)
@@ -581,6 +581,7 @@ export default function Properties({
               countTypes={fixedType ? [fixedType] : sectionTypes}
               filters={filters}
               zones={zones}
+              onNeedZones={loadZones}
               typeOptions={typeOptions}
               showOperation={showOperation}
               rentOnly={rentOnly}

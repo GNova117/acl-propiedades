@@ -434,7 +434,38 @@
     "seoTitle": "How much is your home worth in Torreón?",
     "seoDescription": "Get a free estimated value for your house, lot or commercial space in Torreón, Gómez Palacio, Lerdo, Matamoros, Francisco I. Madero or San Pedro based on lot size, built area and zone."
   },
+  "aboutPage": {
+    "areaTitle": "Where we work",
+    "areaHint": "Choose a municipality to see its available properties.",
+    "officeHere": "Our office",
+    "sold_one": "We have sold {{count}} property.",
+    "sold_other": "We have sold {{count}} properties.",
+    "soldLastYear_one": "In the last year, {{count}}.",
+    "soldLastYear_other": "In the last year, {{count}}.",
+    "avgDays_one": "On average, a property sells in {{count}} day.",
+    "avgDays_other": "On average, a property sells in {{count}} days.",
+    "photoAlt": "Photo of ACL Propiedades",
+    "historyTitle": "Our story",
+    "teamHint": "Call or write directly to the person who will help you.",
+    "howTitle": "How we work",
+    "credentialsTitle": "Certifications",
+    "visitTitle": "Visit us",
+    "writeUs": "Send a message"
+  },
+  "aboutPhoto": {
+    "title": "“About us” photo",
+    "hint": "A real photo of your team or office. Until there is one, the site does not show that space. Landscape works best. Its caption is written above, in “Site texts”.",
+    "label": "Choose photo",
+    "current": "Current About us photo",
+    "remove": "Remove photo",
+    "removeConfirm": "Remove the photo from the “About us” page?",
+    "saved": "About us photo saved",
+    "removed": "About us photo removed"
+  },
   "about": {
+    "history": "",
+    "credentials": "",
+    "photoCaption": "",
     "title": "About ACL Propiedades",
     "intro": "We are a real estate agency specialized in buying and selling houses, apartments, land and industrial warehouses in La Comarca Lagunera (Torreón, Gómez Palacio, Lerdo, Matamoros, Francisco I. Madero and San Pedro).",
     "missionTitle": "Mission",
@@ -6829,7 +6860,10 @@
       "about_mission": "Mission",
       "about_vision": "Vision",
       "about_values": "Values",
-      "about_paymentMethodsBody": "Payment methods"
+      "about_paymentMethodsBody": "Payment methods",
+      "about_history": "Our story (optional: hidden when empty)",
+      "about_credentials": "Certifications, one per line (optional: hidden when empty)",
+      "about_photoCaption": "Photo caption (optional)"
     },
     "errors": {
       "tooLong": "It is longer than allowed.",

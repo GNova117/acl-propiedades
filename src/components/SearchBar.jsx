@@ -6,6 +6,7 @@ import { propertyListPath, propertyTypeLabel } from "../lib/format";
 import "./SearchBar.css";
 import ZoneCombobox from "./ZoneCombobox";
 import { useZoneCounts } from "../lib/useZoneCounts";
+import { useZoneNames } from "../lib/useZoneNames";
 import { zoneTotals } from "../lib/zoneCounts";
 import { propertyPath } from "../lib/propertyUrl.js";
 
@@ -34,7 +35,7 @@ export default function SearchBar() {
   const { t } = useTranslation();
   const zoneCounts = useZoneCounts();
   const navigate = useNavigate();
-  const [zones, setZones] = useState([]);
+  const [zones, loadZones] = useZoneNames();
   const [propertyTypes, setPropertyTypes] = useState([]);
   // La última búsqueda se recuerda en este navegador: quien vuelve al inicio la encuentra puesta.
   const [form, setForm] = useState(readLastSearch);
@@ -43,7 +44,6 @@ export default function SearchBar() {
   const [searchingCode, setSearchingCode] = useState(false);
 
   useEffect(() => {
-    db.getZones().then(setZones).catch(() => setZones([]));
     db.getPropertyTypes().then(setPropertyTypes).catch(() => setPropertyTypes([]));
   }, []);
 
@@ -113,7 +113,7 @@ export default function SearchBar() {
 
         <div className="search-bar__field">
           <label htmlFor="search-zone">{t("hero.searchZone")}</label>
-          <ZoneCombobox id="search-zone" name="zone" value={form.zone} onChange={handleChange} zones={zones} counts={zoneTotalsForSearch} placeholder={t("hero.allZones")} />
+          <ZoneCombobox id="search-zone" name="zone" value={form.zone} onChange={handleChange} zones={zones} onNeedZones={loadZones} counts={zoneTotalsForSearch} placeholder={t("hero.allZones")} />
         </div>
 
         <div className="search-bar__field">
