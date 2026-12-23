@@ -8,8 +8,10 @@ import { criteriaSummary } from "../../lib/prospectMatch";
 import { MAX_INTEREST_ZONES, PROSPECT_CREDITS, PROSPECT_URGENCIES, hasProfile } from "../../lib/prospectProfile";
 import { groupZonesByCity, zoneDisplayName } from "../../lib/zones";
 import {
+  FOLLOWUP_OPTIONS,
   PROSPECT_SOURCES,
   PROSPECT_STAGES,
+  addDaysISO,
   emptyProspectForm,
   prospectToForm,
   toProspectFields,
@@ -19,6 +21,7 @@ import InternalNotes from "../../components/InternalNotes";
 import ProspectTimeline from "../../components/ProspectTimeline";
 import ProspectProfile from "../../components/ProspectProfile";
 import DuplicateWarning from "../../components/DuplicateWarning";
+import PropertyCombobox from "../../components/PropertyCombobox";
 import MergeDuplicatesCard from "../../components/MergeDuplicatesCard";
 import { mutate as mutateCache } from "../../lib/dataCache";
 import { queries } from "../../lib/queries";
@@ -67,6 +70,9 @@ export default function AdminProspectForm() {
   // Coincidencias con un prospecto o cliente que ya existe (solo al dar de alta);
   // mientras haya, guardar pide confirmarlo con "Guardar de todos modos".
   const [duplicates, setDuplicates] = useState([]);
+  // «Criterios de búsqueda» y «Perfil de compra» van plegados al dar de alta: arriba queda lo mínimo para no perder al
+  // prospecto (nombre, teléfono, qué busca y cuándo darle seguimiento). Al editar uno que ya los tiene, se abren.
+  const [moreOpen, setMoreOpen] = useState(false);
 
   useEffect(() => {
     if (!isEdit) return undefined;
@@ -77,6 +83,7 @@ export default function AdminProspectForm() {
         if (saved) {
           hadCriteria.current = Object.keys(saved.search_criteria || {}).length > 0;
           hadProfile.current = hasProfile(saved);
+          setMoreOpen(hadCriteria.current || hadProfile.current);
           setProspect(saved);
           setForm(prospectToForm(saved));
         } else setNotFound(true);
@@ -89,7 +96,6 @@ export default function AdminProspectForm() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
 
-  const sortedProperties = useMemo(() => properties.slice().sort((a, b) => String(a.title).localeCompare(String(b.title))), [properties]);
   const selectableAdvisors = useMemo(() => advisors.filter((a) => a.active !== false), [advisors]);
   const fixedAdvisor = advisors.find((a) => a.id === advisorId);
   const zoneGroups = useMemo(() => groupZonesByCity(zones), [zones]);
@@ -110,12 +116,19 @@ export default function AdminProspectForm() {
     setForm((prev) => ({ ...prev, [key]: e.target.value }));
     if (key === "phone" || key === "email") setDuplicates([]);
   };
+  // Cuántos datos hay en lo plegado, para verlo sin abrirlo.
+  const moreFilled =
+    ["want_type", "want_operation", "want_zone", "want_min_bedrooms", "want_min_price", "want_max_price", "credit_type", "preapproved_amount", "purchase_urgency"].filter((key) => String(form[key] ?? "").trim()).length +
+    form.interest_zones.length;
+  // Atajos del próximo seguimiento: un toque en vez de abrir el calendario.
+  const followupShortcuts = [{ key: "today", iso: addDaysISO(0) }, ...FOLLOWUP_OPTIONS.slice(0, 3).map((option) => ({ key: option.key, iso: addDaysISO(option.days) }))];
   const errorText = (key) => (errors[key] ? <span className="form-error">{t(errors[key])}</span> : null);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     const found = validateProspectForm(form);
     setErrors(found);
+    if (found.want_max_price) setMoreOpen(true); // el error está en lo plegado: se abre para verlo
     if (Object.keys(found).length > 0) return;
     setSaving(true);
     setSaveError("");
@@ -173,6 +186,41 @@ export default function AdminProspectForm() {
         </div>
       </div>
 
+      <div className="form-field">
+        <label htmlFor="pr-looking">{t("prospects.form.lookingFor")}</label>
+        <input id="pr-looking" type="text" value={form.looking_for} onChange={setField("looking_for")} placeholder={t("prospects.form.lookingForPlaceholder")} />
+      </div>
+
+      <div className="form-field">
+        <label htmlFor="pr-property">{t("prospects.form.property")}</label>
+        <PropertyCombobox
+          id="pr-property"
+          value={form.property_id}
+          onChange={(next) => setForm((prev) => ({ ...prev, property_id: next }))}
+          properties={properties}
+          advisorId={advisorId || form.advisor_id || null}
+          placeholder={t("visits.form.propertyPlaceholder")}
+        />
+      </div>
+
+      <div className="form-field">
+        <label htmlFor="pr-followup">{t("prospects.form.nextFollowup")}</label>
+        <input id="pr-followup" type="date" value={form.next_followup_at} onChange={setField("next_followup_at")} />
+        <div className="quick-chips__row prospect-form__followup" role="group" aria-label={t("prospects.form.followupShortcuts")}>
+          {followupShortcuts.map(({ key, iso }) => (
+            <button
+              key={key}
+              type="button"
+              className={`quick-chip${form.next_followup_at === iso ? " is-active" : ""}`}
+              aria-pressed={form.next_followup_at === iso}
+              onClick={() => setForm((prev) => ({ ...prev, next_followup_at: prev.next_followup_at === iso ? "" : iso }))}
+            >
+              {key === "today" ? t("prospects.contactTodayShort") : t(`prospects.followupOptions.${key}`)}
+            </button>
+          ))}
+        </div>
+      </div>
+
       <div className="form-row">
         <div className="form-field">
           <label htmlFor="pr-stage">{t("prospects.form.stage")}</label>
@@ -196,50 +244,30 @@ export default function AdminProspectForm() {
         </div>
       </div>
 
-      <div className="form-row">
+      {advisorId ? (
         <div className="form-field">
-          {advisorId ? (
-            <>
-              <label>{t("prospects.form.advisor")}</label>
-              <p>{fixedAdvisor?.name || "—"}</p>
-            </>
-          ) : (
-            <>
-              <label htmlFor="pr-advisor">{t("prospects.form.advisor")}</label>
-              <select id="pr-advisor" value={form.advisor_id} onChange={setField("advisor_id")}>
-                <option value="">{t("prospects.form.noAdvisor")}</option>
-                {selectableAdvisors.map((a) => (
-                  <option key={a.id} value={a.id}>
-                    {a.name}
-                  </option>
-                ))}
-              </select>
-            </>
-          )}
+          <label>{t("prospects.form.advisor")}</label>
+          <p>{fixedAdvisor?.name || "—"}</p>
         </div>
+      ) : (
         <div className="form-field">
-          <label htmlFor="pr-followup">{t("prospects.form.nextFollowup")}</label>
-          <input id="pr-followup" type="date" value={form.next_followup_at} onChange={setField("next_followup_at")} />
+          <label htmlFor="pr-advisor">{t("prospects.form.advisor")}</label>
+          <select id="pr-advisor" value={form.advisor_id} onChange={setField("advisor_id")}>
+            <option value="">{t("prospects.form.noAdvisor")}</option>
+            {selectableAdvisors.map((a) => (
+              <option key={a.id} value={a.id}>
+                {a.name}
+              </option>
+            ))}
+          </select>
         </div>
-      </div>
+      )}
 
-      <div className="form-field">
-        <label htmlFor="pr-property">{t("prospects.form.property")}</label>
-        <select id="pr-property" value={form.property_id} onChange={setField("property_id")}>
-          <option value="">{t("prospects.form.noProperty")}</option>
-          {sortedProperties.map((p) => (
-            <option key={p.id} value={p.id}>
-              {[p.code, p.title].filter(Boolean).join(" · ")}
-            </option>
-          ))}
-        </select>
-      </div>
-
-      <div className="form-field">
-        <label htmlFor="pr-looking">{t("prospects.form.lookingFor")}</label>
-        <input id="pr-looking" type="text" value={form.looking_for} onChange={setField("looking_for")} placeholder={t("prospects.form.lookingForPlaceholder")} />
-      </div>
-
+      <details className="prospect-form__more" open={moreOpen} onToggle={(e) => setMoreOpen(e.currentTarget.open)}>
+        <summary>
+          {t("prospects.form.moreDetails")}
+          {moreFilled > 0 && <span className="prospect-form__more-count">{t("prospects.form.moreDetailsFilled", { count: moreFilled })}</span>}
+        </summary>
       <fieldset className="prospect-search">
         <legend>{t("prospects.form.searchTitle")}</legend>
         <p className="form-hint">{t("prospects.form.searchHint")}</p>
@@ -356,6 +384,8 @@ export default function AdminProspectForm() {
           </select>
         </div>
       </fieldset>
+
+      </details>
 
       {form.stage === "perdido" && (
         <div className="form-field">

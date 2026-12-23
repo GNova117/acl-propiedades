@@ -1,4 +1,4 @@
-import { test, expect, isoDate, abrirFiltros } from "./fixtures.js";
+import { test, expect, isoDate, abrirFiltros, abrirMas, elegirEnBuscador } from "./fixtures.js";
 
 // Panel más cómodo para los asesores (primera tanda): barra de arriba limpia en el teléfono, Propiedades y Prospectos con la
 // lista en la primera pantalla, la Agenda recuerda la vista y textos corregidos. En pruebas unitarias: «Solo mis
@@ -13,6 +13,11 @@ import { test, expect, isoDate, abrirFiltros } from "./fixtures.js";
 // del resumen de Mi día, la ficha de prospecto sin repetidos, y Mis visitas, Clientes, Mensajes y Gastos como tarjetas,
 // con filtros plegados y lo de menor uso tras «⋯ Más». En pruebas unitarias: src/lib/visitSearch.test.js y
 // src/lib/prospectActions.test.js (último contacto en corto).
+//
+// Cuarta tanda (al final): formularios más rápidos. Nueva cita con los atajos junto a la fecha, título que se llena solo y
+// buscadores de propiedad y cliente; Nuevo prospecto con lo mínimo arriba y atajos de seguimiento; la ficha con Llamar,
+// WhatsApp y Registrar contacto fijos abajo en el teléfono; Mi día con menos botones y la tarjeta que abre la ficha. En
+// pruebas unitarias: src/lib/citaTitle.test.js y src/lib/clientPicker.test.js.
 
 const MAS_DEL_ENCABEZADO = ".admin-header summary.btn";
 
@@ -393,5 +398,155 @@ test.describe("Panel del asesor más amigable (tercera tanda)", () => {
     await expect(base).not.toHaveClass(/btn-primary/);
     await dentroDeLaPantalla(page, page.locator(".admin-table--expenses tbody tr.admin-row").first().getByRole("button", { name: "Eliminar" }));
     await sinDesborde(page);
+  });
+});
+
+const leer = (page, clave) => page.evaluate((k) => JSON.parse(localStorage.getItem(k) || "[]"), clave);
+const ahora = () => new Date().toISOString();
+
+test.describe("Panel del asesor más amigable (cuarta tanda)", () => {
+  test.beforeEach(async ({ seedAdminSession }) => {
+    await seedAdminSession();
+  });
+
+  test("Nueva cita: los atajos van junto a la fecha y la hora, y el título se llena solo hasta que se escribe uno", async ({ page, go, press }) => {
+    test.setTimeout(60_000);
+    await go("/admin/agenda/nueva");
+    await page.selectOption("#cita-advisor", { index: 1 });
+    // Los atajos quedan entre la hora y la propiedad (antes, debajo de «Repetir»).
+    const hora = await page.locator("#cita-hora").boundingBox();
+    const atajos = await page.getByRole("group", { name: "Fecha y hora rápidas" }).boundingBox();
+    const repetir = await page.locator("#cita-repeat").boundingBox();
+    expect(atajos.y).toBeGreaterThan(hora.y);
+    expect(atajos.y).toBeLessThan(repetir.y);
+
+    const titulo = page.locator("#cita-titulo");
+    await expect(titulo).toHaveValue("");
+    await elegirEnBuscador(page, press, "#cita-propiedad", "1001");
+    await expect(titulo).toHaveValue("Visita: Casa en Residencial Senderos");
+    await page.fill("#cita-contact-name", "Ana Prueba QA");
+    await expect(titulo).toHaveValue("Visita: Casa en Residencial Senderos · Ana Prueba QA");
+    await page.selectOption("#cita-kind", "firma");
+    await expect(titulo).toHaveValue("Firma: Casa en Residencial Senderos · Ana Prueba QA");
+
+    // Uno escrito a mano ya no se toca; si se borra, vuelve a llenarse solo.
+    await titulo.fill("Firma con notario QA");
+    await page.selectOption("#cita-kind", "visita");
+    await expect(titulo).toHaveValue("Firma con notario QA");
+    await titulo.fill("");
+    await titulo.blur();
+    await expect(titulo).toHaveValue("Visita: Casa en Residencial Senderos · Ana Prueba QA");
+
+    await press(page.getByRole("button", { name: "Mañana", exact: true }));
+    await press(page.getByRole("button", { name: "10:00", exact: true }));
+    await expect(page.locator("#cita-fecha")).toHaveValue(isoDate(1));
+    await press(page.locator("main form button[type=submit]").last());
+    await page.waitForURL(/\/admin\/agenda\/(?!nueva)[^/]+$/);
+    const cita = (await leer(page, "acl_local_agenda_citas")).find((c) => c.contact_name === "Ana Prueba QA");
+    expect(cita).toMatchObject({ titulo: "Visita: Casa en Residencial Senderos · Ana Prueba QA", property_id: "prop-1", fecha: isoDate(1), hora: "10:00" });
+  });
+
+  test("Nueva cita: el cliente registrado se busca por nombre o teléfono", async ({ page, go, press }) => {
+    await go("/admin/visitas");
+    await poner(page, "acl_local_clients", [
+      { id: "cli-qa", name: "Rosa Cliente QA", type: "comprador", email: "rosa@example.com", phone: "871 555 1234", notes: null, active: true, financiamiento: null, created_at: ahora(), updated_at: ahora() },
+    ]);
+    await go("/admin/agenda/nueva");
+    await elegirEnBuscador(page, press, "#cita-cliente", "5551234", "Clientes");
+    await expect(page.locator("#cita-cliente")).toHaveValue("Rosa Cliente QA");
+    await expect(page.locator("#cita-contact-name")).toHaveCount(0); // con cliente, sus datos salen de él
+    await expect(page.locator("#cita-titulo")).toHaveValue("Visita: Rosa Cliente QA");
+    // Escribir encima lo suelta y vuelven los datos de contacto.
+    await page.fill("#cita-cliente", "nadie así");
+    await expect(page.getByRole("listbox", { name: "Clientes" })).toContainText("Ningún cliente coincide");
+    await expect(page.locator("#cita-contact-name")).toBeVisible();
+  });
+
+  test("Nuevo prospecto: arriba lo mínimo, el perfil de compra plegado y atajos para el seguimiento", async ({ page, go, press }) => {
+    await go("/admin/prospectos/nuevo");
+    const mas = page.locator("details.prospect-form__more");
+    await expect(mas).toHaveJSProperty("open", false);
+    await expect(page.locator("#pr-credit")).toBeHidden();
+    await expect(page.locator("#pr-followup")).toBeVisible();
+
+    const seguimiento = page.locator("#pr-followup");
+    await press(page.getByRole("button", { name: "En 3 días", exact: true }));
+    await expect(seguimiento).toHaveValue(isoDate(3));
+    await press(page.getByRole("button", { name: "En 3 días", exact: true })); // otro toque lo quita
+    await expect(seguimiento).toHaveValue("");
+    await press(page.getByRole("button", { name: "Mañana", exact: true }));
+    await expect(seguimiento).toHaveValue(isoDate(1));
+
+    // Un error en lo plegado lo abre para verlo.
+    await press(mas.locator(":scope > summary"));
+    await page.fill("#pr-want-min-price", "2000000");
+    await page.fill("#pr-want-max-price", "1000000");
+    await press(mas.locator(":scope > summary"));
+    await expect(mas.locator(":scope > summary")).toContainText("2 datos");
+    await page.fill("#pr-name", "Prospecto Rápido QA");
+    await page.fill("#pr-phone", "8710009988");
+    await elegirEnBuscador(page, press, "#pr-property", "1002");
+    await press(page.getByRole("button", { name: "Guardar" }));
+    await expect(mas).toHaveJSProperty("open", true);
+    await expect(page.locator("#pr-want-max-price").locator("xpath=..").locator(".form-error")).toBeVisible();
+
+    await page.fill("#pr-want-max-price", "");
+    await press(page.getByRole("button", { name: "Guardar" }));
+    await expect(page).toHaveURL(/\/admin\/prospectos$/);
+    const [guardado] = (await leer(page, "acl_local_prospectos")).filter((p) => p.name === "Prospecto Rápido QA");
+    expect(guardado).toMatchObject({ next_followup_at: isoDate(1), property_id: "prop-2" });
+  });
+
+  test("Ficha de prospecto: en el teléfono Llamar, WhatsApp y Registrar contacto quedan fijos abajo, sobre las pestañas", async ({ page, go, press, isMobile }) => {
+    await go("/admin/visitas");
+    await poner(page, "acl_local_prospectos", [
+      { id: "barra-qa", name: "Barra QA", stage: "contactado", advisor_id: "advisor-1", phone: "8710000004", next_followup_at: isoDate(2), created_at: ahora() },
+    ]);
+    await go("/admin/prospectos/barra-qa");
+    const barra = page.getByRole("group", { name: "Acciones principales" });
+    for (const nombre of ["Llamar", "WhatsApp"]) await expect(barra.getByRole("link", { name: nombre })).toBeVisible();
+    const registrar = barra.getByRole("button", { name: "Registrar contacto" });
+    if (isMobile) {
+      // Bajando hasta el final, la barra sigue a la vista justo encima de las pestañas.
+      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+      const caja = await registrar.boundingBox();
+      const pestanas = await page.locator(".admin-tabbar").boundingBox();
+      expect(caja.y + caja.height).toBeLessThanOrEqual(pestanas.y + 1);
+      expect(caja.y).toBeGreaterThan(pestanas.y - 90);
+      await sinDesborde(page);
+    }
+    await press(registrar);
+    const formulario = page.getByRole("form", { name: "Registrar contacto" });
+    await expect(formulario).toBeVisible();
+    await expect(formulario.getByText("¿Cuándo das el siguiente seguimiento?")).toBeVisible();
+    await expect(formulario.getByRole("group", { name: "Resultado rápido" })).toBeInViewport();
+  });
+
+  test("Mi día: Llamar y Registrar contacto a la vista, lo demás en «Más», y tocar la tarjeta abre la ficha", async ({ page, go, press, hasTouch }) => {
+    await go("/admin/visitas");
+    await poner(page, "acl_local_agenda_citas", []);
+    await poner(page, "acl_local_prospectos", [
+      { id: "tarjeta-qa", name: "Tarjeta QA", stage: "contactado", advisor_id: "advisor-1", phone: "8710000005", email: "tarjeta@example.com", next_followup_at: isoDate(0), last_contact_at: ahora(), created_at: ahora() },
+    ]);
+    await go("/admin/mi-dia");
+    const tarjeta = page.locator(".my-day__item", { hasText: "Tarjeta QA" });
+    const llamar = tarjeta.getByRole("link", { name: "Llamar" });
+    await expect(llamar).toBeVisible();
+    await expect(tarjeta.getByRole("button", { name: "Registrar contacto" })).toBeVisible();
+    await expect(tarjeta.getByRole("link", { name: "Agendar", exact: true })).toBeHidden();
+    await expect(tarjeta.getByRole("link", { name: "Abrir", exact: true })).toHaveCount(0);
+    // Los tres caben en un renglón, también en el teléfono.
+    const mas = tarjeta.locator("details.row-more > summary");
+    expect(Math.abs((await mas.boundingBox()).y - (await llamar.boundingBox()).y)).toBeLessThanOrEqual(2);
+    await abrirMas(tarjeta, press);
+    await expect(tarjeta.getByRole("link", { name: "Agendar", exact: true })).toBeVisible();
+    await expect(tarjeta.getByRole("combobox", { name: "Mensaje rápido" })).toBeVisible();
+
+    // Un toque fuera de los botones (la esquina de arriba a la derecha) abre la ficha.
+    const caja = await tarjeta.boundingBox();
+    const punto = { x: caja.width - 8, y: 8 };
+    await (hasTouch ? tarjeta.tap({ position: punto }) : tarjeta.click({ position: punto }));
+    await page.waitForURL("**/admin/prospectos/tarjeta-qa");
+    await expect(page.locator(".prospect-profile h1")).toHaveText("Tarjeta QA");
   });
 });

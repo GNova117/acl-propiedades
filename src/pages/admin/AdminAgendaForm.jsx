@@ -7,6 +7,9 @@ import { travelConflicts } from "../../lib/agendaTravel";
 import { MAX_OCCURRENCES, RECURRENCE_FREQS, recurrenceDates } from "../../lib/agendaRecurrence";
 import { citaContact, citaStatus, findOverlappingCitas, isOpenRequest, visitLink, visitLinkTextKey } from "../../lib/agendaCitas";
 import VisitLinkPanel from "../../components/VisitLinkPanel";
+import PropertyCombobox from "../../components/PropertyCombobox";
+import ClientCombobox from "../../components/ClientCombobox";
+import { autoCitaTitle } from "../../lib/citaTitle";
 import { QUICK_TIMES, quickDates } from "../../lib/quickSchedule";
 import { queries } from "../../lib/queries";
 import { useQuery } from "../../lib/useQuery";
@@ -54,6 +57,9 @@ export default function AdminAgendaForm() {
   const clients = useQuery(queries.clients()).data ?? NONE;
   const properties = useQuery(queries.properties).data ?? NONE;
   const [errors, setErrors] = useState({});
+  // El título se llena solo (tipo, propiedad y persona: lib/citaTitle.js) hasta que se escribe uno propio. Al editar, o si
+  // la cita llega con título (Agendar desde un prospecto o un mensaje), se respeta el que trae.
+  const [titleAuto, setTitleAuto] = useState(() => !isEdit && !location.state?.prefill?.titulo);
   // 434: «Repetir» solo al crear (cada semana / 2 semanas / mes, 2 a 12 veces contando la primera).
   const [repeat, setRepeat] = useState({ freq: "", count: "4" });
   const [saving, setSaving] = useState(false);
@@ -120,22 +126,20 @@ export default function AdminAgendaForm() {
       ? new Date(`${iso}T00:00:00`).toLocaleDateString("es-MX", { weekday: "short", day: "numeric", month: "short" })
       : t(`agenda.quick.${key}`);
 
-  const sortedProperties = useMemo(
-    () => properties.slice().sort((a, b) => `${a.code || ""} ${a.title}`.localeCompare(`${b.code || ""} ${b.title}`, "es")),
-    [properties]
+  const suggestedTitle = autoCitaTitle(
+    {
+      kind: form.kind,
+      propertyTitle: form.property_id ? properties.find((p) => p.id === form.property_id)?.title : "",
+      name: form.client_id ? clients.find((c) => c.id === form.client_id)?.name : form.contact_name,
+    },
+    t
   );
-
-  // Al elegir la propiedad, si todavía no hay título se propone «Visita: …».
-  const handlePropertyChange = (e) => {
-    const value = e.target.value;
-    const title = properties.find((p) => p.id === value)?.title;
-    setForm((prev) => ({ ...prev, property_id: value, titulo: !prev.titulo.trim() && title ? t("prospects.schedulePrefill.visit", { property: title }) : prev.titulo }));
-  };
+  const titulo = titleAuto ? suggestedTitle : form.titulo;
 
   const validate = () => {
     const next = {};
     if (!form.advisor_id) next.advisor_id = t("contact.required");
-    if (!form.titulo.trim()) next.titulo = t("contact.required");
+    if (!titulo.trim()) next.titulo = t("contact.required");
     if (!form.fecha) next.fecha = t("contact.required");
     if (!form.client_id) {
       if (form.contact_email.trim() && !EMAIL_RE.test(form.contact_email.trim())) next.contact_email = t("agenda.contactEmailInvalid");
@@ -182,7 +186,7 @@ export default function AdminAgendaForm() {
         ...(lugar.trim() || hadLugar.current ? { lugar } : {}),
         ...(property_id || hadProperty.current ? { property_id } : {}),
       };
-      const payload = { ...rest, ...contact, ...optional, kind: isEdit ? (form.kind !== loadedKind.current ? form.kind : undefined) : form.kind };
+      const payload = { ...rest, titulo, ...contact, ...optional, kind: isEdit ? (form.kind !== loadedKind.current ? form.kind : undefined) : form.kind };
       if (isEdit) {
         // El prospecto ligado no se edita aquí: no se manda y se conserva.
         await db.updateAgendaCita(id, payload);
@@ -313,12 +317,6 @@ export default function AdminAgendaForm() {
         )}
 
         <div className="form-field">
-          <label htmlFor="cita-titulo">{t("agenda.titleField")}</label>
-          <input id="cita-titulo" value={form.titulo} onChange={handleChange("titulo")} />
-          {errors.titulo && <span className="form-error">{errors.titulo}</span>}
-        </div>
-
-        <div className="form-field">
           <label htmlFor="cita-kind">{t("agenda.kind.label")}</label>
           <select id="cita-kind" value={form.kind} onChange={handleChange("kind")}>
             {CITA_KINDS.map((kind) => (
@@ -337,6 +335,113 @@ export default function AdminAgendaForm() {
             <label htmlFor="cita-hora">{t("agenda.time")}</label>
             <input id="cita-hora" type="time" value={form.hora} onChange={handleChange("hora")} />
           </div>
+        </div>
+
+        {/* Los atajos van pegados a la fecha y la hora: antes quedaban debajo de «Repetir», lejos de lo que llenan. */}
+        <div className="quick-chips agenda-quick" role="group" aria-label={t("agenda.quick.label")}>
+          <div className="quick-chips__row">
+            {shortcuts.map(({ key, iso }) => (
+              <button
+                key={key}
+                type="button"
+                className={`quick-chip${form.fecha === iso ? " is-active" : ""}`}
+                aria-pressed={form.fecha === iso}
+                onClick={() => pick("fecha", iso)}
+              >
+                {dateLabel(key, iso)}
+              </button>
+            ))}
+          </div>
+          <div className="quick-chips__row">
+            {QUICK_TIMES.map((hora) => (
+              <button
+                key={hora}
+                type="button"
+                className={`quick-chip${form.hora === hora ? " is-active" : ""}`}
+                aria-pressed={form.hora === hora}
+                onClick={() => pick("hora", hora)}
+              >
+                {hora}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="form-field">
+          <label htmlFor="cita-propiedad">{t("agenda.property")}</label>
+          <PropertyCombobox
+            id="cita-propiedad"
+            value={form.property_id}
+            onChange={(next) => pick("property_id", next)}
+            properties={properties}
+            advisorId={form.advisor_id || null}
+            placeholder={t("visits.form.propertyPlaceholder")}
+          />
+        </div>
+
+        {form.prospecto_id && (
+          <p className="form-hint" data-testid="cita-prospecto">
+            {t("agenda.linkedProspect")}{" "}
+            {hasSection("prospectos") && <Link to={`/admin/prospectos/${form.prospecto_id}`}>{t("agenda.viewProspect")}</Link>}
+          </p>
+        )}
+
+        <div className="form-field">
+          <label htmlFor="cita-cliente">{t("agenda.clientOptional")}</label>
+          <ClientCombobox
+            id="cita-cliente"
+            value={form.client_id}
+            onChange={(next) => pick("client_id", next)}
+            clients={clients}
+            placeholder={t("agenda.clientPlaceholder")}
+          />
+        </div>
+
+        {!form.client_id && (
+          <fieldset className="form-field agenda-contact">
+            <legend>{t("agenda.contactTitle")}</legend>
+            <span className="form-hint">{t("agenda.contactHint")}</span>
+            <div className="form-field">
+              <label htmlFor="cita-contact-name">{t("agenda.contactName")}</label>
+              <input id="cita-contact-name" value={form.contact_name} onChange={handleChange("contact_name")} autoComplete="off" />
+            </div>
+            <div className="form-row">
+              <div className="form-field">
+                <label htmlFor="cita-contact-phone">{t("agenda.contactPhone")}</label>
+                <input id="cita-contact-phone" type="tel" value={form.contact_phone} onChange={handleChange("contact_phone")} autoComplete="off" aria-invalid={Boolean(errors.contact_phone)} />
+                {errors.contact_phone && <span className="form-error">{errors.contact_phone}</span>}
+              </div>
+              <div className="form-field">
+                <label htmlFor="cita-contact-email">{t("agenda.contactEmail")}</label>
+                <input id="cita-contact-email" type="email" value={form.contact_email} onChange={handleChange("contact_email")} autoComplete="off" aria-invalid={Boolean(errors.contact_email)} />
+                {errors.contact_email && <span className="form-error">{errors.contact_email}</span>}
+              </div>
+            </div>
+          </fieldset>
+        )}
+
+        {/* El título va después de lo que lo llena: se propone solo y aquí se puede cambiar. */}
+        <div className="form-field">
+          <label htmlFor="cita-titulo">{t("agenda.titleField")}</label>
+          <input
+            id="cita-titulo"
+            value={titulo}
+            onChange={(e) => {
+              setTitleAuto(false);
+              pick("titulo", e.target.value);
+            }}
+            // Si se borra y se deja vacío, vuelve a llenarse solo.
+            onBlur={(e) => {
+              if (!e.target.value.trim()) setTitleAuto(true);
+            }}
+            aria-describedby={titleAuto ? "cita-titulo-hint" : undefined}
+          />
+          {titleAuto && (
+            <span className="form-hint" id="cita-titulo-hint">
+              {t("agenda.autoTitleHint")}
+            </span>
+          )}
+          {errors.titulo && <span className="form-error">{errors.titulo}</span>}
         </div>
 
         {!isEdit && (
@@ -371,89 +476,6 @@ export default function AdminAgendaForm() {
                 {t("agenda.repeat.preview", { count: recurrenceDates(form.fecha, repeat.freq, repeat.count).length, last: recurrenceDates(form.fecha, repeat.freq, repeat.count).at(-1) })}
               </span>
             )}
-          </fieldset>
-        )}
-
-        <div className="quick-chips" role="group" aria-label={t("agenda.quick.label")}>
-          <div className="quick-chips__row">
-            {shortcuts.map(({ key, iso }) => (
-              <button
-                key={key}
-                type="button"
-                className={`quick-chip${form.fecha === iso ? " is-active" : ""}`}
-                aria-pressed={form.fecha === iso}
-                onClick={() => pick("fecha", iso)}
-              >
-                {dateLabel(key, iso)}
-              </button>
-            ))}
-          </div>
-          <div className="quick-chips__row">
-            {QUICK_TIMES.map((hora) => (
-              <button
-                key={hora}
-                type="button"
-                className={`quick-chip${form.hora === hora ? " is-active" : ""}`}
-                aria-pressed={form.hora === hora}
-                onClick={() => pick("hora", hora)}
-              >
-                {hora}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div className="form-field">
-          <label htmlFor="cita-propiedad">{t("agenda.property")}</label>
-          <select id="cita-propiedad" value={form.property_id} onChange={handlePropertyChange}>
-            <option value="">{t("agenda.noProperty")}</option>
-            {sortedProperties.map((p) => (
-              <option key={p.id} value={p.id}>
-                {[p.code, p.title].filter(Boolean).join(" · ")}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        {form.prospecto_id && (
-          <p className="form-hint" data-testid="cita-prospecto">
-            {t("agenda.linkedProspect")}{" "}
-            {hasSection("prospectos") && <Link to={`/admin/prospectos/${form.prospecto_id}`}>{t("agenda.viewProspect")}</Link>}
-          </p>
-        )}
-
-        <div className="form-field">
-          <label htmlFor="cita-cliente">{t("agenda.client")}</label>
-          <select id="cita-cliente" value={form.client_id} onChange={handleChange("client_id")}>
-            <option value="">{t("agenda.noClient")}</option>
-            {clients.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        {!form.client_id && (
-          <fieldset className="form-field agenda-contact">
-            <legend>{t("agenda.contactTitle")}</legend>
-            <span className="form-hint">{t("agenda.contactHint")}</span>
-            <div className="form-field">
-              <label htmlFor="cita-contact-name">{t("agenda.contactName")}</label>
-              <input id="cita-contact-name" value={form.contact_name} onChange={handleChange("contact_name")} autoComplete="off" />
-            </div>
-            <div className="form-row">
-              <div className="form-field">
-                <label htmlFor="cita-contact-phone">{t("agenda.contactPhone")}</label>
-                <input id="cita-contact-phone" type="tel" value={form.contact_phone} onChange={handleChange("contact_phone")} autoComplete="off" aria-invalid={Boolean(errors.contact_phone)} />
-                {errors.contact_phone && <span className="form-error">{errors.contact_phone}</span>}
-              </div>
-              <div className="form-field">
-                <label htmlFor="cita-contact-email">{t("agenda.contactEmail")}</label>
-                <input id="cita-contact-email" type="email" value={form.contact_email} onChange={handleChange("contact_email")} autoComplete="off" aria-invalid={Boolean(errors.contact_email)} />
-                {errors.contact_email && <span className="form-error">{errors.contact_email}</span>}
-              </div>
-            </div>
           </fieldset>
         )}
 

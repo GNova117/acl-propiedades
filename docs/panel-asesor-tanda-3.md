@@ -31,17 +31,6 @@ Solo hay que publicar el sitio (merge a `main`). **No hay migraciones, secretos 
 - `abrirFiltros(page, press)` (en `e2e/fixtures.js`) despliega «Filtros» en el teléfono. Las pruebas de Mensajes que
   elegían estado o canal lo usan ahora. Las que cambiaban la etapa en la ficha buscan `.prospect-profile__stage select`.
 
-## Pendiente (cuarta tanda)
+## Siguiente
 
-7. **Nueva cita**:
-   - subir los atajos «Hoy / Mañana / 10:00…» junto a la fecha y la hora;
-   - llenar el título solo con el tipo y el nombre del contacto;
-   - usar el buscador de propiedad también aquí, y uno igual para el cliente.
-8. **Nuevo prospecto**:
-   - arriba solo lo mínimo, con «Criterios de búsqueda» plegado;
-   - atajos para el próximo seguimiento.
-9. **Ficha de prospecto**: en el teléfono, una barra fija abajo con Llamar, WhatsApp y Registrar contacto.
-10. **Mi día**:
-    - menos botones por tarjeta;
-    - tocar la tarjeta abre la ficha.
-11. **Registrar contacto**: pedir siempre el siguiente seguimiento con atajos de un toque.
+La cuarta tanda (puntos 7 a 11, formularios más rápidos) está en `docs/panel-asesor-tanda-4.md`.

@@ -185,11 +185,17 @@ export async function abrirFiltros(page, press) {
 // «Registrar visita»: la propiedad se elige en un buscador (components/PropertyCombobox.jsx), ya no en una lista desplegable.
 // Con `texto` se escribe primero; se toca la primera coincidencia y el campo queda con «código · título».
 export async function elegirPropiedadVisita(page, press, texto = "") {
-  const campo = page.locator("#visit-property");
+  await elegirEnBuscador(page, press, "#visit-property", texto);
+}
+
+// Cualquier buscador de lista (components/SearchCombobox.jsx: propiedad de la visita o de la cita, cliente de la cita):
+// escribe `texto` (si lo hay) y toca la primera opción.
+export async function elegirEnBuscador(page, press, selector, texto = "", lista = "Propiedades") {
+  const campo = page.locator(selector);
   await press(campo);
   if (texto) await campo.fill(texto);
-  const lista = page.getByRole("listbox", { name: "Propiedades" });
-  await press(lista.getByRole("option").first());
-  await expect(lista).toHaveCount(0);
+  const opciones = page.getByRole("listbox", { name: lista });
+  await press(opciones.getByRole("option").first());
+  await expect(opciones).toHaveCount(0);
   await expect(campo).not.toHaveValue("");
 }

@@ -1,4 +1,4 @@
-import { test, expect } from "./fixtures.js";
+import { test, expect, elegirEnBuscador } from "./fixtures.js";
 
 // Grupo C, tanda 4 (migración 0136): descripción y espacio por foto, orden por espacio, tipo de cita con color y aviso de traslado.
 
@@ -82,17 +82,17 @@ test.describe("Grupo C · fotos y agenda", () => {
       await page.fill("#cita-titulo", titulo);
       await page.fill("#cita-fecha", isoDate(10));
       await page.fill("#cita-hora", hora);
-      await page.selectOption("#cita-propiedad", propiedad);
+      await elegirEnBuscador(page, press, "#cita-propiedad", propiedad);
       await page.fill("#cita-contact-name", "Contacto QA");
       await page.fill("#cita-contact-phone", "871 222 3333");
     };
     // Primera: 10:00 (una hora) en una propiedad de Torreón. Se guarda sin avisos.
-    await crear("Visita Torreón QA", "10:00", "prop-1");
+    await crear("Visita Torreón QA", "10:00", "ACL-1001");
     await press(page.locator("main form button[type=submit]").last());
     await page.waitForURL(/\/admin\/agenda\/[^/]+$/);
 
     // Segunda: 11:00 en Gómez Palacio (otra zona): el hueco es de 0 min y el traslado toma ~30.
-    await crear("Visita Gómez QA", "11:00", "prop-2");
+    await crear("Visita Gómez QA", "11:00", "ACL-1002");
     await page.evaluate(() => {
       window.__ACL_AUTO_CONFIRM__ = false;
     });

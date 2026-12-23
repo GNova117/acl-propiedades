@@ -8,6 +8,8 @@ const capturar = async (page, press, { nombre, telefono, credito, monto, urgenci
   await page.goto("/admin/prospectos/nuevo");
   await page.fill("#pr-name", nombre);
   await page.fill("#pr-phone", telefono);
+  // El perfil de compra viene plegado al dar de alta (cuarta tanda del panel del asesor).
+  if (credito || monto || urgencia || zonas) await press(page.locator("details.prospect-form__more > summary"));
   if (credito) await page.selectOption("#pr-credit", credito);
   if (monto) await page.fill("#pr-preapproved", monto);
   if (urgencia) await page.selectOption("#pr-urgency", urgencia);
@@ -41,7 +43,7 @@ test.describe("Grupo C · prospectos", () => {
 
     // Al editar vuelve lo guardado; quitar una zona y vaciar el resto lo borra de verdad.
     await page.goto(`/admin/prospectos/${guardado.id}`);
-    await press(page.locator("details.prospect-edit summary")); // la edición viene plegada
+    await press(page.locator("details.prospect-edit > summary")); // la edición viene plegada
     await expect(page.locator("#pr-credit")).toHaveValue("infonavit");
     await expect(page.locator("#pr-preapproved")).toHaveValue("1850000");
     await expect(page.locator(".interest-zones__item")).toHaveCount(2);
