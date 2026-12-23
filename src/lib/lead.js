@@ -15,7 +15,7 @@ export const MIN_PHONE_DIGITS = 10;
 export const isValidPhone = (value) => String(value || "").replace(/\D/g, "").length >= MIN_PHONE_DIGITS;
 
 // Devuelve "success" | "rateLimited" | "error".
-export async function sendLead({ rateKey, honeypot, name, phone, message, channel, details }) {
+export async function sendLead({ rateKey, honeypot, name, phone, message, channel, details, advisorId }) {
   // Campo trampa lleno: éxito falso, sin escribir nada.
   if (String(honeypot || "").trim()) return "success";
 
@@ -34,6 +34,7 @@ export async function sendLead({ rateKey, honeypot, name, phone, message, channe
       message,
       channel,
       details: details || null,
+      ...(advisorId ? { advisor_id: advisorId } : {}),
     });
     try {
       window.localStorage.setItem(rateKey, String(Date.now()));

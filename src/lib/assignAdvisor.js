@@ -21,9 +21,14 @@ export function unassignedOpen(prospects, advisors) {
  * → [{ prospect, advisor, reason: "property" | "load" }] en el orden de los prospectos recibidos (los más viejos primero).
  * `properties`: para saber qué asesores tiene cada propiedad (advisor_ids).
  */
-export function planAssignments(prospects, { advisors = [], properties = [], now = new Date() } = {}) {
+export function planAssignments(prospects, { advisors = [], properties = [], absentIds = new Set(), now = new Date() } = {}) {
   const active = advisors.filter((a) => a.active !== false);
   if (active.length === 0) return [];
+  // Quien está ausente hoy (lib/absences.js) se salta mientras haya con quién repartir: si todos lo están, se reparte entre todos
+  // (el prospecto se queda con alguien y la ausencia se ve en su Mi día).
+  const present = active.filter((a) => !absentIds.has(a.id));
+  const pool = present.length > 0 ? present : active;
+  const poolIds = new Set(pool.map((a) => a.id));
   const activeIds = new Set(active.map((a) => a.id));
   const byId = new Map(active.map((a) => [a.id, a]));
   const propertyById = new Map((properties || []).map((p) => [p.id, p]));
@@ -39,8 +44,10 @@ export function planAssignments(prospects, { advisors = [], properties = [], now
   const orphans = unassignedOpen(prospects, advisors).sort((a, b) => String(a.created_at).localeCompare(String(b.created_at)));
   return orphans.map((prospect) => {
     const ofProperty = (propertyById.get(prospect.property_id)?.advisor_ids || []).filter((id) => activeIds.has(id));
-    const reason = ofProperty.length > 0 ? "property" : "load";
-    const candidates = (reason === "property" ? ofProperty.map((id) => byId.get(id)) : active).slice();
+    // De la propiedad, los que están; si todos sus asesores están ausentes, se reparte como un prospecto sin propiedad.
+    const ofPropertyPresent = ofProperty.filter((id) => poolIds.has(id));
+    const reason = ofPropertyPresent.length > 0 || (ofProperty.length > 0 && present.length === 0) ? "property" : "load";
+    const candidates = (reason === "property" ? (ofPropertyPresent.length > 0 ? ofPropertyPresent : ofProperty).map((id) => byId.get(id)) : pool).slice();
     candidates.sort(
       (a, b) =>
         load.get(a.id) - load.get(b.id) ||
