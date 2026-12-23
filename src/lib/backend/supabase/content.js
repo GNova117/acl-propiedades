@@ -343,7 +343,7 @@ export const contentMethods = {
     if (error) throw error;
   },
 
-  // La foto de «Nosotros» (0164): sube la nueva (o la quita, con null) y borra del almacén la que había. Devuelve su dirección.
+  // La foto de «Nosotros» (0166): sube la nueva (o la quita, con null) y borra del almacén la que había. Devuelve su dirección.
   async saveAboutPhoto(file) {
     const previous = aboutPhotoUrl(await this.getSiteSetting(ABOUT_PHOTO_KEY));
     const uploaded = [];

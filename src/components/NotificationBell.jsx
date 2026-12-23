@@ -8,6 +8,7 @@ import { isSupabaseConfigured } from "../lib/supabaseClient";
 import { isPushSupported, getExistingSubscription, subscribeToPush, unsubscribeFromPush, subscriptionToRow } from "../lib/pushNotifications";
 import "./NotificationBell.css";
 import { notify } from "../lib/toast";
+import { setAppBadge } from "../lib/appBadge";
 
 // Campana del topbar del admin: mismo cálculo de "pendientes de hoy" que ya
 // se ve en el Panel principal (PendingToday), pero visible desde cualquier
@@ -73,6 +74,11 @@ export default function NotificationBell() {
   const list = items || [];
   const total = list.reduce((sum, item) => sum + item.count, 0);
   const hasWarn = list.some((item) => item.tone === "warn");
+
+  // El mismo número sobre el ícono de la app instalada (lib/appBadge.js). Mientras se calcula (items === null) no se toca.
+  useEffect(() => {
+    if (items) setAppBadge(total);
+  }, [items, total]);
 
   return (
     <div className="notification-bell" ref={rootRef}>

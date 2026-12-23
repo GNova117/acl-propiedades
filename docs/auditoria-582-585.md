@@ -5,8 +5,8 @@ Supabase escondiera las zonas de Torreón (#78). El foco fue lo que falla sin av
 
 ## Despliegue
 
-1. Publicar el sitio (merge a `main`) y aplicar la migración **0164** (historia, certificaciones y foto de «Nosotros»): pegar
-   `supabase/migrations/0164_nosotros_con_historia_certificaciones_y_foto.sql` en el SQL Editor. Sin ella la página se ve bien, pero
+1. Publicar el sitio (merge a `main`) y aplicar la migración **0166** (historia, certificaciones y foto de «Nosotros»): pegar
+   `supabase/migrations/0166_nosotros_con_historia_certificaciones_y_foto.sql` en el SQL Editor. Sin ella la página se ve bien, pero
    el panel no deja guardar esos tres datos.
 2. **Volver a desplegar la función de alertas:** `npx supabase@latest functions deploy alertas-propiedades --no-verify-jwt`.
 3. **Definir la dirección real del sitio en Supabase:** `npx supabase@latest secrets set SITE_URL=https://tu-dominio` (sin «/» al
