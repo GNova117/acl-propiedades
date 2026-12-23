@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import LoadingState from "./LoadingState";
 import { db } from "../lib/dataStore";
 import { OFFICE_DEFAULTS, formatPhoneDisplay } from "../lib/office";
 import { describeOfficeDays, officeHoursSummary, weekdayName } from "../lib/officeHours";
@@ -39,7 +40,15 @@ export default function OfficeSettingsForm() {
     };
   }, []);
 
-  if (!ready) return null;
+  // 566: mientras llegan los datos, una silueta del tamaño del formulario; antes no se pintaba nada y al llegar empujaba hacia
+  // abajo lo que seguía (desplazamiento de 0.24 en Ajustes del sitio).
+  if (!ready) {
+    return (
+      <div className="card admin-form site-settings site-settings--loading">
+        <LoadingState />
+      </div>
+    );
+  }
 
   const set = (patch) => {
     setForm((f) => ({ ...f, ...patch }));

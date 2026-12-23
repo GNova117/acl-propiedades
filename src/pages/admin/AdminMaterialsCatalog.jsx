@@ -211,7 +211,7 @@ export default function AdminMaterialsCatalog() {
       </div>
 
       <div className="admin-header mt-10">
-        <h1>{t("laborCatalog.title")}</h1>
+        <h2 className="admin-header__section">{t("laborCatalog.title")}</h2>
       </div>
       <p className="form-hint mb-5">{t("laborCatalog.subtitle")}</p>
 

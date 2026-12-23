@@ -7,7 +7,7 @@ import "./utilities.css";
 import { i18nReady } from "./i18n";
 import { installDialogFocus } from "./lib/dialogFocus";
 import { installErrorReporting } from "./lib/errorReporter";
-import { db } from "./lib/dataStore";
+import { db, dbReady } from "./lib/dataStore";
 import App from "./App.jsx";
 import { preloadRoute } from "./lib/publicRoutes";
 import { ThemeProvider } from "./context/ThemeContext";
@@ -45,8 +45,7 @@ window.setTimeout(() => {
 // siempre vienen de la red. Solo en producción (en desarrollo estorbaría).
 if ("serviceWorker" in navigator && import.meta.env.PROD) {
   const registerWorker = () => navigator.serviceWorker.register("/sw.js").catch(() => {});
-  // Este archivo puede terminar de evaluarse DESPUÉS del evento `load` (en modo demostración espera a que baje el backend local): si ya
-  // pasó, se registra de inmediato; si no, al cargar.
+  // Este archivo puede terminar de evaluarse DESPUÉS del evento `load`: si ya pasó, se registra de inmediato; si no, al cargar.
   if (document.readyState === "complete") registerWorker();
   else window.addEventListener("load", registerWorker);
 }
@@ -112,14 +111,16 @@ function Root() {
 // Foco del teclado en todas las ventanas emergentes (ver lib/dialogFocus.js).
 installDialogFocus();
 // Errores del navegador → /admin/errores (ver lib/errorReporter.js). En desarrollo no se mandan (ruido de recarga en caliente).
-if (!import.meta.env.DEV) installErrorReporting((payload) => db.reportClientError(payload));
+// 566: en modo demostración el backend llega un momento después (dbReady); un error de antes se manda en cuanto llega.
+if (!import.meta.env.DEV) installErrorReporting((payload) => dbReady.then(() => db.reportClientError(payload)));
 
 // El idioma activo ya debe estar cargado antes de pintar (el inglés se baja bajo demanda; ver src/i18n/index.js).
 // 558: y el código de la página pública que se abrió (ya lo venía bajando el HTML, ver scripts/routePreload.js): así la primera
 // pintada ya es la página y no «cargando». Mientras tanto se sigue viendo el logo de arranque. Tope de 8 s por si la red se
 // atora: entonces se pinta como antes y la página termina de bajar sola.
+// 566: en modo demostración, también el backend local (dbReady; con Supabase ya está listo).
 const routeReady = Promise.race([preloadRoute(window.location.pathname), new Promise((resolve) => setTimeout(resolve, 8000))]);
-Promise.all([i18nReady.catch(() => {}), routeReady]).finally(() => {
+Promise.all([i18nReady.catch(() => {}), routeReady, dbReady.catch(() => {})]).finally(() => {
   createRoot(document.getElementById("root")).render(
     <StrictMode>
       <Root />

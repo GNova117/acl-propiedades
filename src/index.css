@@ -369,6 +369,36 @@ fieldset.form-field {
   outline-offset: 1px;
 }
 
+/* 566: un <summary> se toca para abrir o cerrar: al menos 24 px de alto (algunos del panel medían 16–20: «Ver los datos»,
+   «Contactos bloqueados», las secciones de Ayuda). */
+summary {
+  min-height: 1.5rem;
+}
+
+/* 566: una casilla o lista suelta (fuera de .form-field: buscadores, listas dentro de una tabla) con el mismo aspecto que las del
+   formulario y alto para tocarla (sin esto medían 19–21 px). --sm: dentro de una fila de tabla. */
+.field-control {
+  min-height: 2.5rem;
+  padding: 0.45rem 0.7rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-size: var(--text-md);
+  font-family: inherit;
+}
+
+.field-control--sm {
+  min-height: 2rem;
+  padding: 0.25rem 0.5rem;
+  font-size: 0.9rem;
+}
+
+.field-control:focus {
+  outline: 2px solid var(--color-primary-light);
+  outline-offset: 1px;
+}
+
 .form-error {
   color: var(--color-danger);
   font-size: 0.8rem;
@@ -437,6 +467,14 @@ fieldset.form-field {
 
 .page-transition {
   animation: page-fade-in 0.35s ease both;
+}
+
+/* 566: el contenido de una página pública ocupa al menos una pantalla, así el pie empieza fuera de la vista. En páginas cortas
+   (blog, favoritos, comparar) el pie se asomaba y, al llegar los datos, brincaba hacia abajo o hacia arriba frente a la persona
+   (desplazamiento de 0.034 a 0.039 en escritorio). */
+#main-content {
+  min-height: 100vh;
+  min-height: 100dvh;
 }
 
 @keyframes page-fade-in {

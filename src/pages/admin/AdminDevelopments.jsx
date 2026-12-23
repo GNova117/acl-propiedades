@@ -71,7 +71,7 @@ export default function AdminDevelopments() {
             return (
               <div key={development.id} className="card admin-zone-card">
                 {development.hero_image && <img src={development.hero_image} alt="" className="admin-zone-card__thumb" />}
-                <h3>{development.name}</h3>
+                <h2>{development.name}</h2>
                 <span className={`badge ${development.published ? "badge-available" : "badge-sold"}`}>
                   {development.published ? t("developments.admin.published") : t("developments.admin.draft")}
                 </span>

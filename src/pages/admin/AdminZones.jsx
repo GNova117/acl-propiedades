@@ -291,7 +291,7 @@ export default function AdminZones() {
         <div className="admin-zones-toolbar">
           <input
             type="search"
-            className="admin-zones-toolbar__search"
+            className="field-control admin-zones-toolbar__search"
             placeholder={t("zones.search")}
             value={zoneSearch}
             onChange={(e) => setZoneSearch(e.target.value)}
@@ -380,7 +380,7 @@ export default function AdminZones() {
       </div>
 
       <div className="admin-header mt-10">
-        <h1>{t("admin.propertyTypes")}</h1>
+        <h2 className="admin-header__section">{t("admin.propertyTypes")}</h2>
       </div>
 
       <form data-write-only className="card admin-form" onSubmit={handleAddType} style={{ maxWidth: 480, marginBottom: "1.5rem" }}>
@@ -448,7 +448,7 @@ export default function AdminZones() {
       </div>
 
       <div className="admin-header mt-10">
-        <h1>{t("admin.amenities")}</h1>
+        <h2 className="admin-header__section">{t("admin.amenities")}</h2>
       </div>
 
       <form data-write-only className="card admin-form" onSubmit={handleAddAmenity} style={{ maxWidth: 480, marginBottom: "1.5rem" }}>
