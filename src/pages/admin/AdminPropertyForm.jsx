@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { db } from "../../lib/dataStore";
 import { formatMXN, propertyTypeLabel } from "../../lib/format";
 import { suspiciousPrice, titleStyleWarning } from "../../lib/priceCheck";
-import { groupZonesByCity, zoneDisplayName } from "../../lib/zones";
+import ZoneSelect from "../../components/ZoneSelect";
 import { searchAddress } from "../../lib/geocode";
 import { moveItem, moveWithMain } from "../../lib/imageOrder";
 import { imageKey, sortBySpace } from "../../lib/photoMeta";
@@ -525,16 +525,7 @@ export default function AdminPropertyForm({
           <div className="form-row">
             <div className="form-field">
               <label htmlFor="p-zone">{t("properties.zone")}</label>
-              <select id="p-zone" value={form.zone} onChange={handleChange("zone")}>
-                <option value="">—</option>
-                {groupZonesByCity(zones).map(({ city, zones: groupZones }) => (
-                  <optgroup key={city ?? "other"} label={city ?? t("zones.otherZones")}>
-                    {groupZones.map((zone) => (
-                      <option key={zone.id} value={zone.name}>{zoneDisplayName(zone)}</option>
-                    ))}
-                  </optgroup>
-                ))}
-              </select>
+              <ZoneSelect id="p-zone" value={form.zone} onChange={handleChange("zone")} zones={zones} emptyLabel="—" />
               {errors.zone && <span className="form-error">{errors.zone}</span>}
             </div>
             <div className="form-field">

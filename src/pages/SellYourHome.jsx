@@ -9,6 +9,7 @@ import { isValidPhone, sendLead } from "../lib/lead";
 import { readSellPrefill } from "../lib/sellPrefill";
 import "./PublicForms.css";
 import { trackConversion } from "../lib/conversions";
+import ZoneSelect from "../components/ZoneSelect";
 
 const INITIAL = { name: "", phone: "", type: "casa", zoneId: "", address: "", landArea: "", builtArea: "", expectedPrice: "", comments: "", empresa: "" };
 
@@ -159,14 +160,7 @@ export default function SellYourHome() {
                 </div>
                 <div className="form-field">
                   <label htmlFor="sh-zone">{t("sellHome.zone")}</label>
-                  <select id="sh-zone" name="zoneId" value={form.zoneId} onChange={change}>
-                    <option value="">{t("sellHome.zoneUnknown")}</option>
-                    {zones.map((z) => (
-                      <option key={z.id} value={z.id}>
-                        {z.name}
-                      </option>
-                    ))}
-                  </select>
+                  <ZoneSelect id="sh-zone" name="zoneId" value={form.zoneId} onChange={change} zones={zones} valueKey="id" emptyLabel={t("sellHome.zoneUnknown")} />
                 </div>
               </div>
 

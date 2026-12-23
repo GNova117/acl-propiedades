@@ -56,6 +56,7 @@ async function rellenarVisibles(form, marca) {
     const tipo = (await campo.getAttribute("type")) || "";
     const id = (await campo.getAttribute("id")) || (await campo.getAttribute("name")) || "";
     if (["file", "checkbox", "radio", "hidden", "submit", "button", "range", "color"].includes(tipo)) continue;
+    if (tipo === "search") continue; // un buscador (p. ej. el de la lista de zonas) solo filtra opciones: no es un dato del formulario
     if (/-empresa$/i.test(id) || (await campo.getAttribute("tabindex")) === "-1") continue; // campo trampa anti-spam
     if (id.startsWith("cita-repeat")) continue; // «Repetir» (434) es opcional: el alta de una cita normal no se repite
     if (VALORES_CON_FORMATO[id]) {

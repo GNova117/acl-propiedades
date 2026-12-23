@@ -12758,3 +12758,991 @@ where s.key = 'cities'
   and exists (
     select 1 from unnest(array['Matamoros', 'Francisco I. Madero', 'San Pedro']) as n(c) where not (s.value -> 'list') ? c
   );
+-- ─────────────────────────────────────────────
+-- Colonias que faltaban en Torreón, Gómez Palacio y Lerdo (2026-12-21)
+-- La 0084 cargó una selección de colonias de las tres ciudades. Esto completa la lista con TODAS las que trae el catálogo de
+-- códigos postales de SEPOMEX (municipios 05035, 10007 y 10012): colonias, fraccionamientos, ampliaciones, ejidos y rancherías,
+-- sin oficinas ni "grandes usuarios". Mismo formato "<Ciudad> - <Colonia>".
+--
+-- No repite lo que ya estaba: se compara contra la 0084 sin acentos ni palabras como "Fraccionamiento" o "Residencial", y las
+-- variantes de escritura conocidas (p. ej. "Monte Real" = "Monterreal", "Ciudad Lerdo Centro" = "Lerdo Centro") se saltan.
+-- Cuando un ejido se llama igual que una colonia de la ciudad, lleva "(Ejido)" o "(Ranchería)".
+--
+-- Precios por m² (construcción y terreno): los mismos niveles de la 0084. Cada colonia nueva toma el nivel de las colonias ya
+-- tasadas que comparten su código postal (una colonia común, el más bajo y nunca arriba del nivel medio; un fraccionamiento,
+-- el más frecuente, también sin pasar del medio salvo que sea residencial). Sin vecinas tasadas, va por tipo. Ejidos y
+-- rancherías, el nivel rural; parques industriales, uno propio. Es un ESTIMADO, no un avalúo: se corrige en /admin/zonas.
+--
+-- ON CONFLICT DO NOTHING: re-ejecutable y no pisa precios ya capturados.
+-- (bloque re-ejecutable: puede copiarse y pegarse solo en el SQL Editor)
+-- ─────────────────────────────────────────────
+
+-- 666 filas
+insert into zones (name, price_per_m2, land_price_per_m2) values
+  -- Torreón
+  ('Torreón - Cerrada Esmeralda Montebello', 19500, 8500),
+  ('Torreón - Country Frondoso', 19500, 8500),
+  ('Torreón - Quintas del Desierto', 19500, 8500),
+  ('Torreón - Quintas Ibero', 19500, 8500),
+  ('Torreón - Residencial Campestre la Rosita', 19500, 8500),
+  ('Torreón - Residencial Cumbres', 19500, 8500),
+  ('Torreón - Residencial del Norte', 19500, 8500),
+  ('Torreón - Residencial Frondoso', 19500, 8500),
+  ('Torreón - Residencial Galerías', 19500, 8500),
+  ('Torreón - Residencial Ibero', 19500, 8500),
+  ('Torreón - Residencial las Isabeles', 19500, 8500),
+  ('Torreón - Residencial los Fresnos', 19500, 8500),
+  ('Torreón - Villa Florida', 19500, 8500),
+  ('Torreón - Villa Romana', 19500, 8500),
+  ('Torreón - Villas de la Ibero', 19500, 8500),
+  ('Torreón - Villas las Margaritas', 19500, 8500),
+  ('Torreón - Villas Santorini', 19500, 8500),
+  ('Torreón - Cerrada las Flores II', 16000, 6500),
+  ('Torreón - Cerrada las Palmas II', 16000, 6500),
+  ('Torreón - Club de Golf los Azulejos', 16000, 6500),
+  ('Torreón - Ex Hacienda la Joya', 16000, 6500),
+  ('Torreón - Ex Hacienda la Perla', 16000, 6500),
+  ('Torreón - Jardines las Etnias', 16000, 6500),
+  ('Torreón - Jardines Universidad', 16000, 6500),
+  ('Torreón - Quintas del Nazas', 16000, 6500),
+  ('Torreón - Quintas la Perla', 16000, 6500),
+  ('Torreón - Quintas Laguna', 16000, 6500),
+  ('Torreón - Real del Sol I', 16000, 6500),
+  ('Torreón - Real del Sol II', 16000, 6500),
+  ('Torreón - Recintos Villa Universidad', 16000, 6500),
+  ('Torreón - Residencial del Nazas', 16000, 6500),
+  ('Torreón - Residencial las Etnias', 16000, 6500),
+  ('Torreón - Residencial Victoria', 16000, 6500),
+  ('Torreón - Rincón del Bosque', 16000, 6500),
+  ('Torreón - Villa San Isidro', 16000, 6500),
+  ('Torreón - Villas Centenario', 16000, 6500),
+  ('Torreón - Villas de la Huerta', 16000, 6500),
+  ('Torreón - Villas de la Joya', 16000, 6500),
+  ('Torreón - Villas de las Perlas', 16000, 6500),
+  ('Torreón - Villas de San Ángel III', 16000, 6500),
+  ('Torreón - Villas del Bosque', 16000, 6500),
+  ('Torreón - Villas del Sol', 16000, 6500),
+  ('Torreón - Villas Diamante', 16000, 6500),
+  ('Torreón - Villas Universidad', 16000, 6500),
+  ('Torreón - Villas Universidad Oriente', 16000, 6500),
+  ('Torreón - 5 de Febrero', 11500, 4000),
+  ('Torreón - Alebrijes Residencial', 11500, 4000),
+  ('Torreón - Ampliación la Joya', 11500, 4000),
+  ('Torreón - Ampliación Senderos', 11500, 4000),
+  ('Torreón - Ampliación Valles del Nazas', 11500, 4000),
+  ('Torreón - Aquiles Serdán', 11500, 4000),
+  ('Torreón - Bellavista', 11500, 4000),
+  ('Torreón - Bugambilias', 11500, 4000),
+  ('Torreón - Campiñas de Iberia', 11500, 4000),
+  ('Torreón - Campiñas Romanas', 11500, 4000),
+  ('Torreón - Campo Nuevo de Zaragoza', 11500, 4000),
+  ('Torreón - Cerrada las Flores', 11500, 4000),
+  ('Torreón - Cerro de la Cruz', 11500, 4000),
+  ('Torreón - Chapultepec', 11500, 4000),
+  ('Torreón - Cipreses', 11500, 4000),
+  ('Torreón - Ciudad Nazas Polígono 24', 11500, 4000),
+  ('Torreón - Ciudad Nazas Polígono 24 A', 11500, 4000),
+  ('Torreón - Ciudad Nazas Polígono 30', 11500, 4000),
+  ('Torreón - Condominio los Agaves', 11500, 4000),
+  ('Torreón - Condominios Punta Diamante', 11500, 4000),
+  ('Torreón - Conjunto Habitacional Oyamel', 11500, 4000),
+  ('Torreón - El Kiosco', 11500, 4000),
+  ('Torreón - El Pedregal', 11500, 4000),
+  ('Torreón - Ex Hacienda la Merced', 11500, 4000),
+  ('Torreón - Ex Hacienda los Ángeles', 11500, 4000),
+  ('Torreón - Ferrocarrilera', 11500, 4000),
+  ('Torreón - FOVISSSTE la Rosita', 11500, 4000),
+  ('Torreón - FOVISSSTE Nueva los Ángeles', 11500, 4000),
+  ('Torreón - Granjas San Isidro', 11500, 4000),
+  ('Torreón - Jardines del Sol', 11500, 4000),
+  ('Torreón - José de las Fuentes', 11500, 4000),
+  ('Torreón - Joyas de Torreón', 11500, 4000),
+  ('Torreón - Joyas del Oriente', 11500, 4000),
+  ('Torreón - La Amistad', 11500, 4000),
+  ('Torreón - La Arboleda', 11500, 4000),
+  ('Torreón - La Ciénega', 11500, 4000),
+  ('Torreón - La Cortina', 11500, 4000),
+  ('Torreón - La Joya', 11500, 4000),
+  ('Torreón - La Orquídea', 11500, 4000),
+  ('Torreón - Las Julietas', 11500, 4000),
+  ('Torreón - Las Puertas del Desierto', 11500, 4000),
+  ('Torreón - Lindavista', 11500, 4000),
+  ('Torreón - Los Almendros', 11500, 4000),
+  ('Torreón - Los Almendros II', 11500, 4000),
+  ('Torreón - Los Ciruelos', 11500, 4000),
+  ('Torreón - Los Portones', 11500, 4000),
+  ('Torreón - Los Virreyes', 11500, 4000),
+  ('Torreón - Magisterio Iberoamericana', 11500, 4000),
+  ('Torreón - Metalúrgica', 11500, 4000),
+  ('Torreón - Nueva Aurora', 11500, 4000),
+  ('Torreón - Nueva Provincia', 11500, 4000),
+  ('Torreón - Nuevo San Isidro', 11500, 4000),
+  ('Torreón - Oscar Flores Tapia', 11500, 4000),
+  ('Torreón - Pedregal del Valle', 11500, 4000),
+  ('Torreón - Perla del Mar del Norte', 11500, 4000),
+  ('Torreón - Perla del Oriente', 11500, 4000),
+  ('Torreón - Privadas de Santa Fe', 11500, 4000),
+  ('Torreón - Puerta Real', 11500, 4000),
+  ('Torreón - Quinta Isabella', 11500, 4000),
+  ('Torreón - Quintas Anna', 11500, 4000),
+  ('Torreón - Quintas San Isidro', 11500, 4000),
+  ('Torreón - Real de San Agustín', 11500, 4000),
+  ('Torreón - Residencial del Valle', 11500, 4000),
+  ('Torreón - Residencial el Secreto', 11500, 4000),
+  ('Torreón - Residencial la Rosa', 11500, 4000),
+  ('Torreón - Residencial las Misiones', 11500, 4000),
+  ('Torreón - Residencial las Torres', 11500, 4000),
+  ('Torreón - Residencial los Llanos', 11500, 4000),
+  ('Torreón - Residencial Portones Paraíso', 11500, 4000),
+  ('Torreón - Residencial Rincón del Desierto', 11500, 4000),
+  ('Torreón - Residencial Santiago', 11500, 4000),
+  ('Torreón - Residencial Saulo', 11500, 4000),
+  ('Torreón - Residencial Tecnológico', 11500, 4000),
+  ('Torreón - Ricardo Flores Magón', 11500, 4000),
+  ('Torreón - Rincón Aurora', 11500, 4000),
+  ('Torreón - Rincón de la Hacienda', 11500, 4000),
+  ('Torreón - Rincón de la Joya', 11500, 4000),
+  ('Torreón - Rincón de las Nóas', 11500, 4000),
+  ('Torreón - Rincón de los Nogales', 11500, 4000),
+  ('Torreón - Rincón del Pedregal', 11500, 4000),
+  ('Torreón - Rincón San Salvador', 11500, 4000),
+  ('Torreón - Roma', 11500, 4000),
+  ('Torreón - San Agustín', 11500, 4000),
+  ('Torreón - San Luciano', 11500, 4000),
+  ('Torreón - San Luis', 11500, 4000),
+  ('Torreón - San Marcos', 11500, 4000),
+  ('Torreón - Santa Bárbara', 11500, 4000),
+  ('Torreón - Sección 38', 11500, 4000),
+  ('Torreón - Toledo', 11500, 4000),
+  ('Torreón - Valles del Nazas', 11500, 4000),
+  ('Torreón - Veredas de la Joya', 11500, 4000),
+  ('Torreón - Villa Jardín', 11500, 4000),
+  ('Torreón - Villas de la Hacienda', 11500, 4000),
+  ('Torreón - Villas la Rosita', 11500, 4000),
+  ('Torreón - Villas Saltillo 400', 11500, 4000),
+  ('Torreón - Villas San José', 11500, 4000),
+  ('Torreón - Zacatecas', 11500, 4000),
+  ('Torreón - Jardines Reforma', 10000, 6000),
+  ('Torreón - Ciudad Industrial', 7000, 1500),
+  ('Torreón - Ferropuerto', 7000, 1500),
+  ('Torreón - Parque Industrial la Amistad', 7000, 1500),
+  ('Torreón - Parque Industrial Lajat', 7000, 1500),
+  ('Torreón - Parque Industrial las Américas', 7000, 1500),
+  ('Torreón - Parque Industrial Oriente', 7000, 1500),
+  ('Torreón - Pequeña Zona Industrial', 7000, 1500),
+  ('Torreón - 20 de Noviembre', 6500, 1800),
+  ('Torreón - 28 de Abril', 6500, 1800),
+  ('Torreón - Abastos', 6500, 1800),
+  ('Torreón - Aeropuerto', 6500, 1800),
+  ('Torreón - Amistad', 6500, 1800),
+  ('Torreón - Ampliación FOVISSSTE la Rosita', 6500, 1800),
+  ('Torreón - Andares', 6500, 1800),
+  ('Torreón - Antigua Aceitera', 6500, 1800),
+  ('Torreón - Arenal', 6500, 1800),
+  ('Torreón - Aviación', 6500, 1800),
+  ('Torreón - Aviación San Ignacio', 6500, 1800),
+  ('Torreón - Aviación San Ignacio Segunda Etapa', 6500, 1800),
+  ('Torreón - Benito Juárez', 6500, 1800),
+  ('Torreón - Bocanegra', 6500, 1800),
+  ('Torreón - Braulio Fernández Aguirre', 6500, 1800),
+  ('Torreón - Britania', 6500, 1800),
+  ('Torreón - Buenos Aires', 6500, 1800),
+  ('Torreón - Caleras de la Laguna', 6500, 1800),
+  ('Torreón - Caleras Martínez', 6500, 1800),
+  ('Torreón - Caleras Solares', 6500, 1800),
+  ('Torreón - Camilo Torres', 6500, 1800),
+  ('Torreón - Carmen Romano', 6500, 1800),
+  ('Torreón - Carolinas', 6500, 1800),
+  ('Torreón - Casa Blanca', 6500, 1800),
+  ('Torreón - Conjunto de Todos los Santos', 6500, 1800),
+  ('Torreón - Cuauhtémoc', 6500, 1800),
+  ('Torreón - Cuca Orona', 6500, 1800),
+  ('Torreón - Diana María Galindo', 6500, 1800),
+  ('Torreón - División del Norte', 6500, 1800),
+  ('Torreón - Durangueña', 6500, 1800),
+  ('Torreón - El Arenal', 6500, 1800),
+  ('Torreón - El Campanario', 6500, 1800),
+  ('Torreón - El Capricho', 6500, 1800),
+  ('Torreón - El Oasis', 6500, 1800),
+  ('Torreón - El Pensador', 6500, 1800),
+  ('Torreón - El Roble', 6500, 1800),
+  ('Torreón - El Siglo de Torreón', 6500, 1800),
+  ('Torreón - El Águila', 6500, 1800),
+  ('Torreón - Elsa Hernández de las Fuentes', 6500, 1800),
+  ('Torreón - Emiliano Zapata', 6500, 1800),
+  ('Torreón - Estrella', 6500, 1800),
+  ('Torreón - Eugenio Aguirre Benavides', 6500, 1800),
+  ('Torreón - Ex Hacienda Antigua los Ángeles', 6500, 1800),
+  ('Torreón - Felipe Ángeles', 6500, 1800),
+  ('Torreón - Fidel Velázquez', 6500, 1800),
+  ('Torreón - Florida Blanca', 6500, 1800),
+  ('Torreón - FOVISSSTE Nueva California', 6500, 1800),
+  ('Torreón - Francisco Villa', 6500, 1800),
+  ('Torreón - Francisco Villa Poniente', 6500, 1800),
+  ('Torreón - Guadalupe', 6500, 1800),
+  ('Torreón - Gustavo Díaz Ordaz', 6500, 1800),
+  ('Torreón - Hogares Ferrocarrileros', 6500, 1800),
+  ('Torreón - Horizonte', 6500, 1800),
+  ('Torreón - Independencia', 6500, 1800),
+  ('Torreón - INFONAVIT Alamedas', 6500, 1800),
+  ('Torreón - INFONAVIT Nueva California', 6500, 1800),
+  ('Torreón - Jacarandas', 6500, 1800),
+  ('Torreón - Jacobo Meyer', 6500, 1800),
+  ('Torreón - Jesús Garcia Corona', 6500, 1800),
+  ('Torreón - Jesús María del Bosque Rodríguez', 6500, 1800),
+  ('Torreón - José López Portillo', 6500, 1800),
+  ('Torreón - José Ramírez Mijares', 6500, 1800),
+  ('Torreón - Justo Sierra', 6500, 1800),
+  ('Torreón - La Dalia', 6500, 1800),
+  ('Torreón - La Dalia Oriente', 6500, 1800),
+  ('Torreón - La Hacienda Oriente', 6500, 1800),
+  ('Torreón - La Merced', 6500, 1800),
+  ('Torreón - La Merced Ampliación Fuentes', 6500, 1800),
+  ('Torreón - La Merced II', 6500, 1800),
+  ('Torreón - La Mina', 6500, 1800),
+  ('Torreón - La Muralla', 6500, 1800),
+  ('Torreón - La Victoria', 6500, 1800),
+  ('Torreón - Las Arboledas', 6500, 1800),
+  ('Torreón - Las Flores Cooperativa Habitacional', 6500, 1800),
+  ('Torreón - Las Luisas', 6500, 1800),
+  ('Torreón - Las Trojes', 6500, 1800),
+  ('Torreón - Latinoamericano', 6500, 1800),
+  ('Torreón - Leandro Rovirosa Wade', 6500, 1800),
+  ('Torreón - Lomas del Campestre', 6500, 1800),
+  ('Torreón - Los Arenales', 6500, 1800),
+  ('Torreón - Los Monasterios', 6500, 1800),
+  ('Torreón - Los Nogales', 6500, 1800),
+  ('Torreón - Los Periodistas', 6500, 1800),
+  ('Torreón - Los Rodríguez', 6500, 1800),
+  ('Torreón - Los Sauces', 6500, 1800),
+  ('Torreón - Los Ángeles I, II y III', 6500, 1800),
+  ('Torreón - Lucio Cabañas', 6500, 1800),
+  ('Torreón - Luis Donaldo Colosio', 6500, 1800),
+  ('Torreón - Luis Horacio Salinas', 6500, 1800),
+  ('Torreón - Maclovio Herrera', 6500, 1800),
+  ('Torreón - Magdalenas', 6500, 1800),
+  ('Torreón - María Mercado de López Sánchez', 6500, 1800),
+  ('Torreón - Miguel Alemán', 6500, 1800),
+  ('Torreón - Miguel de La Madrid', 6500, 1800),
+  ('Torreón - Miguel Hidalgo', 6500, 1800),
+  ('Torreón - Moctezuma', 6500, 1800),
+  ('Torreón - Monumental Madero', 6500, 1800),
+  ('Torreón - Morelos', 6500, 1800),
+  ('Torreón - Narciso Mendoza', 6500, 1800),
+  ('Torreón - Navarro', 6500, 1800),
+  ('Torreón - Nueva Corona', 6500, 1800),
+  ('Torreón - Nueva Creación', 6500, 1800),
+  ('Torreón - Nueva Laguna Norte', 6500, 1800),
+  ('Torreón - Nueva Laguna Sur', 6500, 1800),
+  ('Torreón - Nueva Merced', 6500, 1800),
+  ('Torreón - Nueva Rosita', 6500, 1800),
+  ('Torreón - Nueva Villas California', 6500, 1800),
+  ('Torreón - Nuevo México', 6500, 1800),
+  ('Torreón - Palmas Aeropuerto', 6500, 1800),
+  ('Torreón - Palmas la Rosita', 6500, 1800),
+  ('Torreón - Palmas San Isidro', 6500, 1800),
+  ('Torreón - Paraíso del Nazas', 6500, 1800),
+  ('Torreón - Plan de Ayala', 6500, 1800),
+  ('Torreón - Plan de San Luis', 6500, 1800),
+  ('Torreón - Plaza Jumbo', 6500, 1800),
+  ('Torreón - Polvorera', 6500, 1800),
+  ('Torreón - Prados del Oriente', 6500, 1800),
+  ('Torreón - Primera Rinconada de la Unión', 6500, 1800),
+  ('Torreón - PROVITEC', 6500, 1800),
+  ('Torreón - Quinta la Merced', 6500, 1800),
+  ('Torreón - Residencial la Hacienda', 6500, 1800),
+  ('Torreón - Residencial los Cedros', 6500, 1800),
+  ('Torreón - Rinconada Zaragoza', 6500, 1800),
+  ('Torreón - Rincón de la Merced', 6500, 1800),
+  ('Torreón - Rincón del Valle', 6500, 1800),
+  ('Torreón - Rincón San José', 6500, 1800),
+  ('Torreón - Rincón San Ángel', 6500, 1800),
+  ('Torreón - Rogelio Montemayor', 6500, 1800),
+  ('Torreón - Rosario Villanueva', 6500, 1800),
+  ('Torreón - Salvador Allende', 6500, 1800),
+  ('Torreón - San Carlos', 6500, 1800),
+  ('Torreón - San Felipe', 6500, 1800),
+  ('Torreón - San José', 6500, 1800),
+  ('Torreón - Santa Anita', 6500, 1800),
+  ('Torreón - Santa Bárbara (Colonia)', 6500, 1800),
+  ('Torreón - Santa Elena', 6500, 1800),
+  ('Torreón - Santa María', 6500, 1800),
+  ('Torreón - Santa Sofía', 6500, 1800),
+  ('Torreón - Satélite de la Laguna', 6500, 1800),
+  ('Torreón - Segunda Rinconada de la Unión', 6500, 1800),
+  ('Torreón - Tierra y Libertad', 6500, 1800),
+  ('Torreón - Torreón 2000', 6500, 1800),
+  ('Torreón - Torreón Residencial', 6500, 1800),
+  ('Torreón - Torreón y Anexas', 6500, 1800),
+  ('Torreón - Universidad', 6500, 1800),
+  ('Torreón - Vencedora', 6500, 1800),
+  ('Torreón - Vicente Guerrero', 6500, 1800),
+  ('Torreón - Victoria', 6500, 1800),
+  ('Torreón - Villa Jacarandas', 6500, 1800),
+  ('Torreón - Villas del Valle', 6500, 1800),
+  ('Torreón - Villas Residenciales', 6500, 1800),
+  ('Torreón - Vista Hermosa', 6500, 1800),
+  ('Torreón - Zaragoza', 6500, 1800),
+  ('Torreón - Zaragoza Norte', 6500, 1800),
+  ('Torreón - Albia', 4200, 650),
+  ('Torreón - Amapolas [Escobera]', 4200, 650),
+  ('Torreón - Amapolas Uno', 4200, 650),
+  ('Torreón - Ampuero (La Arenosa)', 4200, 650),
+  ('Torreón - Anna', 4200, 650),
+  ('Torreón - Antonio Guerrero', 4200, 650),
+  ('Torreón - Antonio Noriega', 4200, 650),
+  ('Torreón - Barreal de Guadalupe', 4200, 650),
+  ('Torreón - Braulio Fernández Aguirre (Providencia)', 4200, 650),
+  ('Torreón - Braña [Granja]', 4200, 650),
+  ('Torreón - Campo Sagrado [Establo]', 4200, 650),
+  ('Torreón - Carroceras', 4200, 650),
+  ('Torreón - Ciudad de los Niños [Internado]', 4200, 650),
+  ('Torreón - Cruz Colunga', 4200, 650),
+  ('Torreón - Diana', 4200, 650),
+  ('Torreón - Diez de Abril (El Queso)', 4200, 650),
+  ('Torreón - Doce de Diciembre', 4200, 650),
+  ('Torreón - El Cercado (El Perico)', 4200, 650),
+  ('Torreón - El Chaparral', 4200, 650),
+  ('Torreón - El Clavel (El Rosario)', 4200, 650),
+  ('Torreón - El Cuatro', 4200, 650),
+  ('Torreón - El Diamante', 4200, 650),
+  ('Torreón - El Doce', 4200, 650),
+  ('Torreón - El Duraznito (El Ranchito)', 4200, 650),
+  ('Torreón - El Encino', 4200, 650),
+  ('Torreón - El Estanque', 4200, 650),
+  ('Torreón - El Mostrenco (Euskal)', 4200, 650),
+  ('Torreón - El Pacífico', 4200, 650),
+  ('Torreón - El Perú', 4200, 650),
+  ('Torreón - El Perú (Albia Dos)', 4200, 650),
+  ('Torreón - El Pozo de Calvo', 4200, 650),
+  ('Torreón - El Águila (Ejido)', 4200, 650),
+  ('Torreón - Elgera', 4200, 650),
+  ('Torreón - Enrique Murey García', 4200, 650),
+  ('Torreón - Enrique Solís (Sector Seis A)', 4200, 650),
+  ('Torreón - Jalisco', 4200, 650),
+  ('Torreón - Jesús María Echavarría [Recreativo]', 4200, 650),
+  ('Torreón - Juan Eugenio', 4200, 650),
+  ('Torreón - Juan Eugenio Cinco (Cuba)', 4200, 650),
+  ('Torreón - Juan Eugenio Cinco (Noria Nueva York)', 4200, 650),
+  ('Torreón - Juan Eugenio Número Dos', 4200, 650),
+  ('Torreón - Juan Eugenio Número Uno', 4200, 650),
+  ('Torreón - La Barranca', 4200, 650),
+  ('Torreón - La Cigüeña', 4200, 650),
+  ('Torreón - La Colonia', 4200, 650),
+  ('Torreón - La Concha', 4200, 650),
+  ('Torreón - La Conchita Roja', 4200, 650),
+  ('Torreón - La Cuchilla', 4200, 650),
+  ('Torreón - La Familia', 4200, 650),
+  ('Torreón - La Flor de Jimulco', 4200, 650),
+  ('Torreón - La Fortuna', 4200, 650),
+  ('Torreón - La Joyita (Recreativo la Hacienda)', 4200, 650),
+  ('Torreón - La Joyita Dos (Ismael Soto González)', 4200, 650),
+  ('Torreón - La Magaña', 4200, 650),
+  ('Torreón - La Mancha (Albia Sociedad)', 4200, 650),
+  ('Torreón - La Noria (La Rosita)', 4200, 650),
+  ('Torreón - La Noria del Perú', 4200, 650),
+  ('Torreón - La Noria Once', 4200, 650),
+  ('Torreón - La Nueva Colonia (Peralta)', 4200, 650),
+  ('Torreón - La Palma', 4200, 650),
+  ('Torreón - La Polka (Albia Sector Tres)', 4200, 650),
+  ('Torreón - La Presa de la Flor', 4200, 650),
+  ('Torreón - La Rosa', 4200, 650),
+  ('Torreón - La Sagra', 4200, 650),
+  ('Torreón - La Trinidad', 4200, 650),
+  ('Torreón - Lagos', 4200, 650),
+  ('Torreón - Las Moras', 4200, 650),
+  ('Torreón - Los Azulejos [Campestre]', 4200, 650),
+  ('Torreón - Los Álvarez (San Esteban)', 4200, 650),
+  ('Torreón - Marsella', 4200, 650),
+  ('Torreón - Mieleras [Aeropuerto]', 4200, 650),
+  ('Torreón - Monte Alegre', 4200, 650),
+  ('Torreón - Montolleras', 4200, 650),
+  ('Torreón - Noria 773 (La Partida)', 4200, 650),
+  ('Torreón - Noria Cuatro (La Joya)', 4200, 650),
+  ('Torreón - Noria de la Sociedad', 4200, 650),
+  ('Torreón - Noria de la Trinidad', 4200, 650),
+  ('Torreón - Noria del Uno', 4200, 650),
+  ('Torreón - Noria la Cinco la Paz', 4200, 650),
+  ('Torreón - Noria Sector Dieciocho la Concha (Noria Uno)', 4200, 650),
+  ('Torreón - Noria Sector Seis a la Concha', 4200, 650),
+  ('Torreón - Nueva la Paz', 4200, 650),
+  ('Torreón - Nueva Unión (San Alberto)', 4200, 650),
+  ('Torreón - Nuevo Mieleras (La Tres)', 4200, 650),
+  ('Torreón - Paso del Águila', 4200, 650),
+  ('Torreón - Patricio González', 4200, 650),
+  ('Torreón - Providencia', 4200, 650),
+  ('Torreón - Quince de Mayo (Las Magdalenas)', 4200, 650),
+  ('Torreón - Quinta San Nicolás [Club Hípico]', 4200, 650),
+  ('Torreón - Ramos [Granja]', 4200, 650),
+  ('Torreón - Ricardo Flores Magón (Ejido)', 4200, 650),
+  ('Torreón - San Agustín (Ejido)', 4200, 650),
+  ('Torreón - San Antonio', 4200, 650),
+  ('Torreón - San Armando', 4200, 650),
+  ('Torreón - San Esteban', 4200, 650),
+  ('Torreón - San Gerardo (Cardenchal)', 4200, 650),
+  ('Torreón - San Luis (Ejido)', 4200, 650),
+  ('Torreón - Santa Fe [Granja Porcina]', 4200, 650),
+  ('Torreón - Santa Gema', 4200, 650),
+  ('Torreón - Santa María (Ejido)', 4200, 650),
+  ('Torreón - Sector Cuatro la Concha', 4200, 650),
+  ('Torreón - Sector Doce A Santa Fe', 4200, 650),
+  ('Torreón - Sector Uno Kilómetro Doce', 4200, 650),
+  ('Torreón - Sendas del Bosque', 4200, 650),
+  ('Torreón - Siglo XXI', 4200, 650),
+  ('Torreón - Sin Cabeza', 4200, 650),
+  ('Torreón - Taller los Azulejos', 4200, 650),
+  ('Torreón - Torreón [Club de Caza y Tiro]', 4200, 650),
+  ('Torreón - Veredas de Santa Fe', 4200, 650),
+  ('Torreón - Ávila Camacho (El Coronel)', 4200, 650),
+  -- Gómez Palacio
+  ('Gómez Palacio - Francisco Villa Campestre', 14000, 6000),
+  ('Gómez Palacio - Quintas del Desierto', 14000, 6000),
+  ('Gómez Palacio - Quintas del Desierto II', 14000, 6000),
+  ('Gómez Palacio - Bellavista', 9000, 3000),
+  ('Gómez Palacio - Chapala Oriente', 9000, 3000),
+  ('Gómez Palacio - Del Valle', 9000, 3000),
+  ('Gómez Palacio - Francisco Villa', 9000, 3000),
+  ('Gómez Palacio - Geovillas San Ignacio', 9000, 3000),
+  ('Gómez Palacio - INFONAVIT Santa Rosa', 9000, 3000),
+  ('Gómez Palacio - La Feria', 9000, 3000),
+  ('Gómez Palacio - María Luisa Prado de Mayagoitia', 9000, 3000),
+  ('Gómez Palacio - Quintas Villa Nápoles', 9000, 3000),
+  ('Gómez Palacio - Residencial Hamburgo', 9000, 3000),
+  ('Gómez Palacio - Rinconada Bugambilias', 9000, 3000),
+  ('Gómez Palacio - Santiago Papasquiaro', 9000, 3000),
+  ('Gómez Palacio - Villa del Pedregal', 9000, 3000),
+  ('Gómez Palacio - Villa Nápoles', 9000, 3000),
+  ('Gómez Palacio - Villas las Misiones', 9000, 3000),
+  ('Gómez Palacio - Parque Industrial II', 6500, 1300),
+  ('Gómez Palacio - Parque Industrial Lagunero', 6500, 1300),
+  ('Gómez Palacio - 15 de Diciembre', 6000, 1200),
+  ('Gómez Palacio - 21 de Marzo', 6000, 1200),
+  ('Gómez Palacio - Abraham Rosales', 6000, 1200),
+  ('Gómez Palacio - Ampliación Bellavista', 6000, 1200),
+  ('Gómez Palacio - Ampliación Sacramento', 6000, 1200),
+  ('Gómez Palacio - Ampliación Santa Rosa', 6000, 1200),
+  ('Gómez Palacio - Boringher', 6000, 1200),
+  ('Gómez Palacio - Brittingham I', 6000, 1200),
+  ('Gómez Palacio - Brittingham II', 6000, 1200),
+  ('Gómez Palacio - Carlos A Herrera', 6000, 1200),
+  ('Gómez Palacio - Central', 6000, 1200),
+  ('Gómez Palacio - Cerro de la Pila', 6000, 1200),
+  ('Gómez Palacio - Cuauhtémoc', 6000, 1200),
+  ('Gómez Palacio - Del Bosque', 6000, 1200),
+  ('Gómez Palacio - Deportiva', 6000, 1200),
+  ('Gómez Palacio - División del Norte', 6000, 1200),
+  ('Gómez Palacio - Doroteo Arango', 6000, 1200),
+  ('Gómez Palacio - Ejidal', 6000, 1200),
+  ('Gómez Palacio - El Centenario', 6000, 1200),
+  ('Gómez Palacio - El Manantial', 6000, 1200),
+  ('Gómez Palacio - El Paraíso', 6000, 1200),
+  ('Gómez Palacio - El Polvorón', 6000, 1200),
+  ('Gómez Palacio - Ernesto Herrera Zavala', 6000, 1200),
+  ('Gómez Palacio - Expo Gómez Palacio', 6000, 1200),
+  ('Gómez Palacio - Felipe Carrillo Puerto', 6000, 1200),
+  ('Gómez Palacio - Francisco González de La Vega', 6000, 1200),
+  ('Gómez Palacio - Francisco Pérez Ríos', 6000, 1200),
+  ('Gómez Palacio - Guadalupe Victoria', 6000, 1200),
+  ('Gómez Palacio - Hijos de Campesinos', 6000, 1200),
+  ('Gómez Palacio - Hortensias', 6000, 1200),
+  ('Gómez Palacio - Héctor Mayagoitia Domínguez', 6000, 1200),
+  ('Gómez Palacio - Independencia', 6000, 1200),
+  ('Gómez Palacio - INFONAVIT José Campillo Sainz', 6000, 1200),
+  ('Gómez Palacio - Jacinto Canek', 6000, 1200),
+  ('Gómez Palacio - Jardín', 6000, 1200),
+  ('Gómez Palacio - José Rebollo Acosta', 6000, 1200),
+  ('Gómez Palacio - La Central', 6000, 1200),
+  ('Gómez Palacio - La Herradura', 6000, 1200),
+  ('Gómez Palacio - Las Agavias', 6000, 1200),
+  ('Gómez Palacio - Las Flores', 6000, 1200),
+  ('Gómez Palacio - Las Fuentes', 6000, 1200),
+  ('Gómez Palacio - Las Granjas', 6000, 1200),
+  ('Gómez Palacio - Loma Real', 6000, 1200),
+  ('Gómez Palacio - Los Viñedos', 6000, 1200),
+  ('Gómez Palacio - María Inés Mata de Rendón', 6000, 1200),
+  ('Gómez Palacio - Miguel Hidalgo', 6000, 1200),
+  ('Gómez Palacio - Morales', 6000, 1200),
+  ('Gómez Palacio - Mutualismo', 6000, 1200),
+  ('Gómez Palacio - Nicolás Fernández', 6000, 1200),
+  ('Gómez Palacio - Niños Héroes', 6000, 1200),
+  ('Gómez Palacio - Noas', 6000, 1200),
+  ('Gómez Palacio - Nueva los Ángeles', 6000, 1200),
+  ('Gómez Palacio - Octaviano Rendón', 6000, 1200),
+  ('Gómez Palacio - Otilio Montaño', 6000, 1200),
+  ('Gómez Palacio - Pensiones', 6000, 1200),
+  ('Gómez Palacio - Pequeña Propiedad la Encantada', 6000, 1200),
+  ('Gómez Palacio - Primavera', 6000, 1200),
+  ('Gómez Palacio - Pánfilo Natera', 6000, 1200),
+  ('Gómez Palacio - Rafael Castellanos', 6000, 1200),
+  ('Gómez Palacio - Rebollo Acosta', 6000, 1200),
+  ('Gómez Palacio - Rinconada del Parque', 6000, 1200),
+  ('Gómez Palacio - Rinconada Nápoles', 6000, 1200),
+  ('Gómez Palacio - Rinconadas Hamburgo', 6000, 1200),
+  ('Gómez Palacio - Rincón del Pedregal', 6000, 1200),
+  ('Gómez Palacio - Rincón del Pedregal 2', 6000, 1200),
+  ('Gómez Palacio - Rincón Dorado', 6000, 1200),
+  ('Gómez Palacio - Roberto Fierro', 6000, 1200),
+  ('Gómez Palacio - Sacramento', 6000, 1200),
+  ('Gómez Palacio - Salvador Nava Marínez', 6000, 1200),
+  ('Gómez Palacio - San Patricio', 6000, 1200),
+  ('Gómez Palacio - San Ángel', 6000, 1200),
+  ('Gómez Palacio - Tierra Blanca', 6000, 1200),
+  ('Gómez Palacio - Tierra y Libertad', 6000, 1200),
+  ('Gómez Palacio - Valle Azul', 6000, 1200),
+  ('Gómez Palacio - Valle del Guadiana', 6000, 1200),
+  ('Gómez Palacio - Veredas de Santa Rita', 6000, 1200),
+  ('Gómez Palacio - Villa Alejandra', 6000, 1200),
+  ('Gómez Palacio - Villa del Mar', 6000, 1200),
+  ('Gómez Palacio - Villas San Antonio', 6000, 1200),
+  ('Gómez Palacio - Zona Industrial y Secciones', 6000, 1200),
+  ('Gómez Palacio - 6 de Octubre', 3500, 450),
+  ('Gómez Palacio - Agrícola La Popular', 3500, 450),
+  ('Gómez Palacio - Aquiles Serdán', 3500, 450),
+  ('Gómez Palacio - Arturo Martínez Adame', 3500, 450),
+  ('Gómez Palacio - Bella Unión', 3500, 450),
+  ('Gómez Palacio - Berlín', 3500, 450),
+  ('Gómez Palacio - Buendía', 3500, 450),
+  ('Gómez Palacio - California', 3500, 450),
+  ('Gómez Palacio - Chihuahuita (chihuahuita Nuevo)', 3500, 450),
+  ('Gómez Palacio - Colonia Establera San Francisco', 3500, 450),
+  ('Gómez Palacio - Competencia', 3500, 450),
+  ('Gómez Palacio - Cuba', 3500, 450),
+  ('Gómez Palacio - Dinamita', 3500, 450),
+  ('Gómez Palacio - Dolores', 3500, 450),
+  ('Gómez Palacio - El Barro', 3500, 450),
+  ('Gómez Palacio - El Castillo', 3500, 450),
+  ('Gómez Palacio - El Compás', 3500, 450),
+  ('Gómez Palacio - El Junco', 3500, 450),
+  ('Gómez Palacio - El Paraíso (Ejido)', 3500, 450),
+  ('Gómez Palacio - El Quemado', 3500, 450),
+  ('Gómez Palacio - El Recuerdo', 3500, 450),
+  ('Gómez Palacio - El Retoño', 3500, 450),
+  ('Gómez Palacio - El Rincón de Santa Cruz', 3500, 450),
+  ('Gómez Palacio - El Triunfo', 3500, 450),
+  ('Gómez Palacio - El Valle de Eureka', 3500, 450),
+  ('Gómez Palacio - El Vergelito', 3500, 450),
+  ('Gómez Palacio - Eureka de Media Luna (eureka)', 3500, 450),
+  ('Gómez Palacio - Glorieta', 3500, 450),
+  ('Gómez Palacio - Independencia (Ejido)', 3500, 450),
+  ('Gómez Palacio - Jabonoso', 3500, 450),
+  ('Gómez Palacio - Jerusalén', 3500, 450),
+  ('Gómez Palacio - Jolo (19 de Octubre)', 3500, 450),
+  ('Gómez Palacio - José María Morelos y Pavón', 3500, 450),
+  ('Gómez Palacio - La Luz', 3500, 450),
+  ('Gómez Palacio - La Paz', 3500, 450),
+  ('Gómez Palacio - La Plata', 3500, 450),
+  ('Gómez Palacio - La Tehua', 3500, 450),
+  ('Gómez Palacio - La Vega', 3500, 450),
+  ('Gómez Palacio - Las Huertas', 3500, 450),
+  ('Gómez Palacio - Las Masitas', 3500, 450),
+  ('Gómez Palacio - Las Playas', 3500, 450),
+  ('Gómez Palacio - Los Ángeles', 3500, 450),
+  ('Gómez Palacio - María Antonieta', 3500, 450),
+  ('Gómez Palacio - Noe', 3500, 450),
+  ('Gómez Palacio - Nuevo Jericó', 3500, 450),
+  ('Gómez Palacio - Numancia', 3500, 450),
+  ('Gómez Palacio - Providencia', 3500, 450),
+  ('Gómez Palacio - Pueblo Nuevo (el Siete)', 3500, 450),
+  ('Gómez Palacio - Puente de La Torreña', 3500, 450),
+  ('Gómez Palacio - Reforma', 3500, 450),
+  ('Gómez Palacio - Rinconada', 3500, 450),
+  ('Gómez Palacio - Santa Clara', 3500, 450),
+  ('Gómez Palacio - Santa Cruz Luján', 3500, 450),
+  ('Gómez Palacio - Urbi Villa del Cedro', 3500, 450),
+  ('Gómez Palacio - Viñedo', 3500, 450),
+  -- Lerdo
+  ('Lerdo - Cerrada Los Reyes', 11000, 4000),
+  ('Lerdo - Club de Leones (La Lomita)', 11000, 4000),
+  ('Lerdo - Villa de las Flores', 11000, 4000),
+  ('Lerdo - Ampliación Lucio Cabañas', 8000, 2000),
+  ('Lerdo - Bega', 8000, 2000),
+  ('Lerdo - Carmen Carreón', 8000, 2000),
+  ('Lerdo - Castilagua', 8000, 2000),
+  ('Lerdo - Cerrada el Rosario', 8000, 2000),
+  ('Lerdo - Cerrada Las Margaritas', 8000, 2000),
+  ('Lerdo - Cerrada San Andrés', 8000, 2000),
+  ('Lerdo - Cipreses', 8000, 2000),
+  ('Lerdo - Conjunto Habitacional Cerrada San Mateo', 8000, 2000),
+  ('Lerdo - Del Valle', 8000, 2000),
+  ('Lerdo - Huerto Escondido', 8000, 2000),
+  ('Lerdo - Javier Mina', 8000, 2000),
+  ('Lerdo - José Revueltas', 8000, 2000),
+  ('Lerdo - Los Doctores', 8000, 2000),
+  ('Lerdo - Los Pinos', 8000, 2000),
+  ('Lerdo - Lucio Cabañas', 8000, 2000),
+  ('Lerdo - Luis Longoria', 8000, 2000),
+  ('Lerdo - Montebello', 8000, 2000),
+  ('Lerdo - Mártires del 68', 8000, 2000),
+  ('Lerdo - Primavera', 8000, 2000),
+  ('Lerdo - Privada Las Palmas', 8000, 2000),
+  ('Lerdo - Quintas San Isidro', 8000, 2000),
+  ('Lerdo - Residencial Jardines', 8000, 2000),
+  ('Lerdo - Reyes Esquivel', 8000, 2000),
+  ('Lerdo - Rincón del Periférico', 8000, 2000),
+  ('Lerdo - Rincón las Huertas', 8000, 2000),
+  ('Lerdo - San Antonio', 8000, 2000),
+  ('Lerdo - San Daniel', 8000, 2000),
+  ('Lerdo - San Felipe', 8000, 2000),
+  ('Lerdo - San Gregorio', 8000, 2000),
+  ('Lerdo - San Juan', 8000, 2000),
+  ('Lerdo - San Ángel', 8000, 2000),
+  ('Lerdo - Simón Zamora', 8000, 2000),
+  ('Lerdo - 1 de Mayo', 5800, 900),
+  ('Lerdo - Ampliación Las Flores', 5800, 900),
+  ('Lerdo - Ampliación San Isidro', 5800, 900),
+  ('Lerdo - Arboledas', 5800, 900),
+  ('Lerdo - Armando del Castillo Franco', 5800, 900),
+  ('Lerdo - Cerrada de Los Puentes', 5800, 900),
+  ('Lerdo - Cesar G. Meraz', 5800, 900),
+  ('Lerdo - Del Parque', 5800, 900),
+  ('Lerdo - El Amparo', 5800, 900),
+  ('Lerdo - El Cambio', 5800, 900),
+  ('Lerdo - El Edén', 5800, 900),
+  ('Lerdo - Fco. Sarabia', 5800, 900),
+  ('Lerdo - Filiberto García M', 5800, 900),
+  ('Lerdo - Genaro Vázquez', 5800, 900),
+  ('Lerdo - Jardines de Lerdo', 5800, 900),
+  ('Lerdo - La Reina', 5800, 900),
+  ('Lerdo - La Rueda', 5800, 900),
+  ('Lerdo - Las Ladrilleras', 5800, 900),
+  ('Lerdo - Las Palmas', 5800, 900),
+  ('Lerdo - Los Laureles', 5800, 900),
+  ('Lerdo - Lázaro Cárdenas', 5800, 900),
+  ('Lerdo - Mayagoitia', 5800, 900),
+  ('Lerdo - Niños Héroes', 5800, 900),
+  ('Lerdo - Nogales', 5800, 900),
+  ('Lerdo - Nueva Rosita', 5800, 900),
+  ('Lerdo - Nuevo Jerusalén', 5800, 900),
+  ('Lerdo - Nva. Jerusalem', 5800, 900),
+  ('Lerdo - Privada Rincón Lerdense', 5800, 900),
+  ('Lerdo - Providencia', 5800, 900),
+  ('Lerdo - Prudencia Jáuregui', 5800, 900),
+  ('Lerdo - Rev. Emiliano Zapata', 5800, 900),
+  ('Lerdo - Roberto Fierro', 5800, 900),
+  ('Lerdo - Rosales', 5800, 900),
+  ('Lerdo - Rosales II', 5800, 900),
+  ('Lerdo - Sacramento', 5800, 900),
+  ('Lerdo - Samaniego', 5800, 900),
+  ('Lerdo - San Juanito', 5800, 900),
+  ('Lerdo - U H SARH', 5800, 900),
+  ('Lerdo - Unidos Venceremos', 5800, 900),
+  ('Lerdo - Valle del Sol', 5800, 900),
+  ('Lerdo - Benito Juárez', 3800, 450),
+  ('Lerdo - El Polvorín', 3800, 450),
+  ('Lerdo - La Carpa', 3800, 450),
+  ('Lerdo - La Ermita', 3800, 450),
+  ('Lerdo - La Ferrocarrilera', 3800, 450),
+  ('Lerdo - La Rinconada', 3800, 450),
+  ('Lerdo - 6 de Enero', 2200, 160),
+  ('Lerdo - Chocolate', 2200, 160),
+  ('Lerdo - El Refugio', 2200, 160),
+  ('Lerdo - Javier Rojo Gómez (la Esperanza)', 2200, 160),
+  ('Lerdo - La Campana', 2200, 160),
+  ('Lerdo - La Gloria', 2200, 160),
+  ('Lerdo - La Unión', 2200, 160),
+  ('Lerdo - Las Piedras', 2200, 160),
+  ('Lerdo - Monterrey', 2200, 160),
+  ('Lerdo - Nuevo Graseros', 2200, 160),
+  ('Lerdo - Rancho Grande (3 Hermanas) (Propiedad Privada)', 2200, 160),
+  ('Lerdo - Río Nasas', 2200, 160),
+  ('Lerdo - Salamanca', 2200, 160),
+  ('Lerdo - San Carlos', 2200, 160),
+  ('Lerdo - Santa Anita', 2200, 160)
+on conflict (name) do nothing;
+-- ─────────────────────────────────────────────
+-- Página y tarjeta digital del asesor (2026-12-01)
+-- /asesor/<slug> es la página pública de cada asesor (foto, WhatsApp, guardar contacto, sus propiedades y un formulario).
+-- · advisors.slug se genera UNA vez con el nombre (sin acentos, con guiones; -2, -3… si se repite) y ya no cambia, para que el QR
+--   impreso y los enlaces mandados sigan sirviendo. Solo la oficina (apartado 'asesores') puede cambiarlo a mano: el asesor edita su
+--   propio perfil (0083) pero no su enlace. La página solo muestra a quien está activo y visible en el equipo; la tabla advisors ya
+--   era de lectura pública (la usa Nosotros).
+-- · contact_messages.advisor_id: lo que escribe un visitante en la página llega a ESE asesor. Aviso por WhatsApp (se suma su número,
+--   igual que con el asesor de una cita), push directo a Prospectos y, de una vez, un prospecto «nuevo» asignado a él
+--   (advisor_message_to_prospect), para que no dependa de que alguien de la oficina convierta el mensaje. Los prospectos «nuevo»
+--   sin atender siguen el aviso de siempre (1 h al asesor, 3 h a la oficina).
+-- · Lectura pública (migración 0120 del lote de seguridad): el público ya solo lee unas columnas de advisors y el contacto sale por
+--   funciones. Por eso aquí: `slug` se suma a las columnas públicas, `team_advisors()` lo devuelve (para «Ver perfil» en Nosotros) y
+--   `advisor_by_slug()` entrega la tarjeta (con el contacto que el asesor muestra en Nosotros) solo de quien está activo y visible.
+-- · Los avisos usan el secreto por función (cron_secret_for, migración 0124), no el maestro.
+-- ⚠️ Requiere las migraciones 0120 (lectura pública mínima) y 0124 (cron_secret_for).
+-- (bloque re-ejecutable: puede copiarse y pegarse solo en el SQL Editor)
+-- ─────────────────────────────────────────────
+
+alter table advisors add column if not exists slug text;
+
+create or replace function advisors_set_slug() returns trigger
+language plpgsql
+as $$
+declare
+  base text;
+  candidate text;
+  n int := 1;
+begin
+  if new.slug is not null and btrim(new.slug) <> '' then
+    return new;
+  end if;
+  base := coalesce(nullif(trim(both '-' from regexp_replace(translate(lower(coalesce(new.name, '')), 'áéíóúüñ', 'aeiouun'), '[^a-z0-9]+', '-', 'g')), ''), 'asesor');
+  candidate := base;
+  while exists (select 1 from advisors a where a.slug = candidate and a.id is distinct from new.id) loop
+    n := n + 1;
+    candidate := base || '-' || n;
+  end loop;
+  new.slug := candidate;
+  return new;
+end;
+$$;
+
+-- El asesor edita su propio perfil, pero no su enlace ni si aparece en el equipo (eso lo decide la oficina). El orden de los
+-- triggers importa: este va antes (guard < set_slug) y deja el slug como estaba para que set_slug solo rellene si falta.
+create or replace function advisors_guard_self_edit() returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if not has_admin_section('asesores') then
+    new.active := old.active;
+    new.show_in_team := old.show_in_team;
+    new.slug := old.slug;
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists trg_advisors_set_slug on advisors;
+create trigger trg_advisors_set_slug
+before insert or update on advisors
+for each row execute function advisors_set_slug();
+
+-- A los asesores que ya existen se les pone su slug (un update sin cambios dispara el trigger).
+update advisors set name = name where slug is null;
+
+create unique index if not exists advisors_slug_key on advisors (slug);
+
+alter table contact_messages add column if not exists advisor_id uuid references advisors(id) on delete set null;
+create index if not exists idx_contact_messages_advisor on contact_messages(advisor_id);
+
+create or replace function notify_new_contact_message() returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  advisor_phones jsonb := '[]'::jsonb;
+  cita_advisor uuid;
+  cita_phone text;
+begin
+  if new.property_id is not null then
+    select coalesce(jsonb_agg(numero), '[]'::jsonb) into advisor_phones
+    from (
+      select coalesce(nullif(btrim(a.whatsapp), ''), nullif(btrim(a.phone), '')) as numero
+      from property_advisors pa
+      join advisors a on a.id = pa.advisor_id
+      where pa.property_id = new.property_id
+        and a.active
+    ) s
+    where numero is not null;
+  end if;
+
+  -- Mensajes ligados a una cita (reserva, cambio, solicitud): también va el asesor de la cita.
+  if coalesce(new.details ->> 'advisor_id', '') ~ '^[0-9a-f-]{36}$' then
+    cita_advisor := (new.details ->> 'advisor_id')::uuid;
+    select coalesce(nullif(btrim(a.whatsapp), ''), nullif(btrim(a.phone), '')) into cita_phone
+    from advisors a where a.id = cita_advisor and a.active;
+    if cita_phone is not null and not advisor_phones ? cita_phone then
+      advisor_phones := advisor_phones || to_jsonb(cita_phone);
+    end if;
+  end if;
+
+  -- Mensajes que llegaron por la página de un asesor (0164): también va ese asesor.
+  if new.advisor_id is not null then
+    cita_phone := null;
+    select coalesce(nullif(btrim(a.whatsapp), ''), nullif(btrim(a.phone), '')) into cita_phone
+    from advisors a where a.id = new.advisor_id and a.active;
+    if cita_phone is not null and not advisor_phones ? cita_phone then
+      advisor_phones := advisor_phones || to_jsonb(cita_phone);
+    end if;
+  end if;
+
+  perform net.http_post(
+    url := (select decrypted_secret from vault.decrypted_secrets where name = 'project_url') || '/functions/v1/mensaje-contacto-whatsapp',
+    headers := jsonb_build_object(
+      'Content-Type', 'application/json',
+      'Authorization', 'Bearer ' || (select decrypted_secret from vault.decrypted_secrets where name = 'publishable_key'),
+      'x-cron-secret', cron_secret_for('mensaje-contacto-whatsapp')
+    ),
+    body := jsonb_build_object(
+      'name', new.name,
+      'phone', new.phone,
+      'message', new.message,
+      'advisorPhones', advisor_phones
+    )
+  );
+  return new;
+end;
+$$;
+
+-- Aviso push: además de la oficina (apartado 'mensajes'), el asesor al que va dirigido el mensaje, directo a Prospectos.
+create or replace function notify_new_contact_message_push() returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  perform net.http_post(
+    url := (select decrypted_secret from vault.decrypted_secrets where name = 'project_url') || '/functions/v1/enviar-push',
+    headers := jsonb_build_object(
+      'Content-Type', 'application/json',
+      'Authorization', 'Bearer ' || (select decrypted_secret from vault.decrypted_secrets where name = 'publishable_key'),
+      'x-cron-secret', cron_secret_for('enviar-push')
+    ),
+    body := jsonb_build_object(
+      'section', 'mensajes',
+      'title', 'Nuevo mensaje: ' || new.name,
+      'body', left(coalesce(new.message, ''), 150),
+      'url', '/admin/mensajes'
+    )
+  );
+
+  if new.advisor_id is not null then
+    perform net.http_post(
+      url := (select decrypted_secret from vault.decrypted_secrets where name = 'project_url') || '/functions/v1/enviar-push',
+      headers := jsonb_build_object(
+        'Content-Type', 'application/json',
+        'Authorization', 'Bearer ' || (select decrypted_secret from vault.decrypted_secrets where name = 'publishable_key'),
+        'x-cron-secret', cron_secret_for('enviar-push')
+      ),
+      body := jsonb_build_object(
+        'advisorId', new.advisor_id,
+        'title', 'Escribieron en tu tarjeta: ' || new.name,
+        'body', left(coalesce(new.message, ''), 150),
+        'url', '/admin/prospectos'
+      )
+    );
+  end if;
+  return new;
+end;
+$$;
+
+-- Lo que escriben en la página de un asesor se vuelve, de una vez, un prospecto nuevo asignado a él.
+create or replace function advisor_message_to_prospect() returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if new.advisor_id is null or new.channel <> 'asesor' then
+    return new;
+  end if;
+  insert into prospectos (name, phone, email, source, stage, advisor_id, message_id, notes, created_by)
+  values (
+    coalesce(nullif(btrim(new.name), ''), 'Sin nombre'), new.phone, nullif(btrim(coalesce(new.email, '')), ''),
+    'sitio', 'nuevo', new.advisor_id, new.id, new.message, 'tarjeta del asesor'
+  )
+  on conflict (message_id) do nothing;
+  return new;
+end;
+$$;
+
+drop trigger if exists trg_advisor_message_to_prospect on contact_messages;
+create trigger trg_advisor_message_to_prospect
+after insert on contact_messages
+for each row execute function advisor_message_to_prospect();
+
+-- ── Lectura pública de la tarjeta (ver 0120: el público solo lee unas columnas de advisors) ──
+grant select (slug) on advisors to anon;
+
+-- Nosotros: el equipo publicado, ahora también con su slug (el enlace «Ver perfil»). Cambia el tipo de lo que devuelve, así que se
+-- vuelve a crear.
+drop function if exists team_advisors();
+create function team_advisors()
+returns table (id uuid, name text, photo_url text, bio text, phone text, email text, whatsapp text, slug text)
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select a.id, a.name, a.photo_url, a.bio, a.phone, a.email, a.whatsapp, a.slug
+  from advisors a
+  where a.active = true and a.show_in_team = true
+  order by a.name;
+$$;
+
+revoke all on function team_advisors() from public;
+grant execute on function team_advisors() to anon, authenticated;
+
+-- La tarjeta del asesor (/asesor/<slug>): el mismo contacto que ya muestra Nosotros, de quien está activo y visible en el equipo.
+-- Nulo si el enlace no existe o el asesor está oculto.
+create or replace function advisor_by_slug(p_slug text)
+returns jsonb
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select to_jsonb(x)
+  from (
+    select a.id, a.name, a.photo_url, a.bio, a.phone, a.email, a.whatsapp, a.slug, true as active, true as show_in_team
+    from advisors a
+    where p_slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'
+      and a.slug = p_slug
+      and a.active = true
+      and a.show_in_team = true
+  ) x;
+$$;
+
+revoke all on function advisor_by_slug(text) from public;
+grant execute on function advisor_by_slug(text) to anon, authenticated;
+-- ─────────────────────────────────────────────
+-- Aviso push cuando una propiedad le encaja a un prospecto (2026-12-01)
+--
+-- Mi día ya muestra «Propiedades nuevas para tus prospectos», pero hay que abrir el panel para verlo. La Edge Function
+-- `prospecto-coincidencias` corre cada hora (solo de 8 am a 8 pm, hora de México) y avisa por push al asesor cuando entra una
+-- propiedad nueva —o baja de precio— que le encaja a alguno de sus prospectos abiertos (los criterios de «qué busca» del prospecto;
+-- la misma coincidencia de la pantalla Prospectos). Los prospectos sin asesor van a la oficina. Un solo push por asesor con todo lo
+-- suyo. `property_match_pushes` recuerda qué novedad ya se avisó para no repetirla.
+--
+-- La pantalla funciona sin esto: el push solo es el aviso al teléfono; sin la función desplegada, o sin activar las notificaciones
+-- en el dispositivo, el asesor ve la lista dentro del panel.
+-- ⚠️ ORDEN: desplegar la función `prospecto-coincidencias` (sin verificar JWT, como las demás de cron) ANTES de correr este SQL, y
+-- tener ya desplegada la versión actual de `enviar-push` (la que entiende advisorId y office).
+-- ⚠️ Requiere la migración 0118 (rol de solo lectura: is_read_only_admin()) y la 0124 (cron_secret_for).
+-- (bloque re-ejecutable: cron.schedule con un nombre que ya existe actualiza ese job)
+-- ─────────────────────────────────────────────
+
+create table if not exists property_match_pushes (
+  property_id uuid not null references properties(id) on delete cascade,
+  kind text not null check (kind in ('new', 'priceDrop')),
+  event_at timestamptz not null,
+  created_at timestamptz not null default now(),
+  primary key (property_id, kind, event_at)
+);
+
+-- Solo la usa la función con la service role key (se salta RLS): con RLS activa y sin políticas, nadie más la lee ni la escribe.
+alter table property_match_pushes enable row level security;
+
+-- Cada hora en el minuto 15 (la función misma descarta lo que cae fuera de 8 am a 8 pm).
+select cron.schedule(
+  'prospecto-coincidencias',
+  '15 * * * *',
+  $$
+  select net.http_post(
+    url := (select decrypted_secret from vault.decrypted_secrets where name = 'project_url') || '/functions/v1/prospecto-coincidencias',
+    headers := jsonb_build_object(
+      'Content-Type', 'application/json',
+      'Authorization', 'Bearer ' || (select decrypted_secret from vault.decrypted_secrets where name = 'publishable_key'),
+      'x-cron-secret', cron_secret_for('prospecto-coincidencias')
+    ),
+    body := '{}'::jsonb
+  );
+  $$
+);
+
+-- Rol de «solo lectura» (migración 0118): toda tabla lleva sus tres políticas restrictivas, también esta (aunque solo la toque la
+-- función con la service role key, que no pasa por RLS).
+drop policy if exists "Solo lectura: no inserta" on property_match_pushes;
+create policy "Solo lectura: no inserta" on property_match_pushes as restrictive for insert to authenticated with check (not (select is_read_only_admin()));
+drop policy if exists "Solo lectura: no modifica" on property_match_pushes;
+create policy "Solo lectura: no modifica" on property_match_pushes as restrictive for update to authenticated using (not (select is_read_only_admin())) with check (not (select is_read_only_admin()));
+drop policy if exists "Solo lectura: no borra" on property_match_pushes;
+create policy "Solo lectura: no borra" on property_match_pushes as restrictive for delete to authenticated using (not (select is_read_only_admin()));

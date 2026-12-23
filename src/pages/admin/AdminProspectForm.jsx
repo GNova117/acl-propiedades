@@ -6,7 +6,7 @@ import { useAuth } from "../../context/useAuth.js";
 import { propertyTypeLabel } from "../../lib/format";
 import { criteriaSummary } from "../../lib/prospectMatch";
 import { MAX_INTEREST_ZONES, PROSPECT_CREDITS, PROSPECT_URGENCIES, hasProfile } from "../../lib/prospectProfile";
-import { groupZonesByCity, zoneDisplayName } from "../../lib/zones";
+import ZoneSelect from "../../components/ZoneSelect";
 import {
   FOLLOWUP_OPTIONS,
   PROSPECT_SOURCES,
@@ -98,7 +98,6 @@ export default function AdminProspectForm() {
 
   const selectableAdvisors = useMemo(() => advisors.filter((a) => a.active !== false), [advisors]);
   const fixedAdvisor = advisors.find((a) => a.id === advisorId);
-  const zoneGroups = useMemo(() => groupZonesByCity(zones), [zones]);
   // La zona guardada puede ya no estar en la lista (renombrada o borrada): se
   // conserva como opción para no perderla en silencio al guardar.
   const orphanZone = form.want_zone && !zones.some((z) => z.name === form.want_zone) ? form.want_zone : null;
@@ -295,19 +294,14 @@ export default function AdminProspectForm() {
         <div className="form-row">
           <div className="form-field">
             <label htmlFor="pr-want-zone">{t("properties.zone")}</label>
-            <select id="pr-want-zone" value={form.want_zone} onChange={setField("want_zone")}>
-              <option value="">{t("prospects.form.any")}</option>
-              {orphanZone && <option value={orphanZone}>{orphanZone}</option>}
-              {zoneGroups.map(({ city, zones: groupZones }) => (
-                <optgroup key={city ?? "other"} label={city ?? t("zones.otherZones")}>
-                  {groupZones.map((zone) => (
-                    <option key={zone.id} value={zone.name}>
-                      {zoneDisplayName(zone)}
-                    </option>
-                  ))}
-                </optgroup>
-              ))}
-            </select>
+            <ZoneSelect
+              id="pr-want-zone"
+              value={form.want_zone}
+              onChange={setField("want_zone")}
+              zones={zones}
+              emptyLabel={t("prospects.form.any")}
+              extraOptions={orphanZone ? [{ value: orphanZone, label: orphanZone }] : []}
+            />
           </div>
           <div className="form-field">
             <label htmlFor="pr-want-bedrooms">{t("properties.minBedrooms")}</label>
@@ -328,14 +322,15 @@ export default function AdminProspectForm() {
         {extraSummary && <p className="form-hint">{t("prospects.form.searchExtra", { text: extraSummary })}</p>}
         <div className="form-field">
           <label htmlFor="pr-more-zones">{t("prospects.profile.moreZones")}</label>
-          <select id="pr-more-zones" value="" onChange={addInterestZone} disabled={form.interest_zones.length >= MAX_INTEREST_ZONES}>
-            <option value="">{t("prospects.profile.addZone")}</option>
-            {pickableZones.map((zone) => (
-              <option key={zone.id} value={zone.name}>
-                {zoneDisplayName(zone)}
-              </option>
-            ))}
-          </select>
+          <ZoneSelect
+            id="pr-more-zones"
+            value=""
+            onChange={addInterestZone}
+            zones={pickableZones}
+            emptyLabel={t("prospects.profile.addZone")}
+            disabled={form.interest_zones.length >= MAX_INTEREST_ZONES}
+            clearOnPick
+          />
           {form.interest_zones.length > 0 && (
             <ul className="interest-zones" aria-label={t("prospects.profile.moreZones")}>
               {form.interest_zones.map((name) => (

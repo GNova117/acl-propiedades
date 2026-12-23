@@ -28,11 +28,18 @@ export default function DayRouteCard({ agenda, properties }) {
               </span>
               <span>
                 {stop.hora && <strong>{stop.hora}</strong>} {stop.label}
+                {stop.leg && (
+                  <span className={`day-panel__leg${stop.leg.level ? ` day-panel__leg--${stop.leg.level}` : ""}`} data-leg={stop.leg.level || "ok"}>
+                    {t("dayRoute.leg", { km: stop.leg.km, minutes: stop.leg.minutes })}
+                    {stop.leg.level && ` · ${t(`dayRoute.${stop.leg.level}`, { gap: Math.max(0, stop.leg.gap), minutes: stop.leg.minutes })}`}
+                  </span>
+                )}
               </span>
             </li>
           ))}
         </ol>
       )}
+      {route.stops.some((stop) => stop.leg) && <p className="form-hint">{t("dayRoute.estimate")}</p>}
       {route.truncated > 0 && <p className="form-hint">{t("dayRoute.truncated", { count: route.truncated })}</p>}
       {route.unplaced.length > 0 && <p className="form-hint">{t("dayRoute.unplaced", { count: route.unplaced.length })}</p>}
       {url && (

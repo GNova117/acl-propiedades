@@ -28,7 +28,7 @@ begin
   for j in select jobname, command from cron.job where command like '%/functions/v1/%' loop
     assert j.command like '%cron_secret_for(''' || (regexp_match(j.command, '/functions/v1/([a-z0-9-]+)'))[1] || ''')%', 'el trabajo ' || j.jobname || ' usa el secreto de su función';
   end loop;
-  assert (select count(*) from cron.job where command like '%cron_secret_for(%') = 10, 'los 10 trabajos que llaman a una función de Edge usan secretos por función (el de prospectos sin atender llama a una función SQL, ya reescrita)';
+  assert (select count(*) from cron.job where command like '%cron_secret_for(%') = 11, 'los 11 trabajos que llaman a una función de Edge usan secretos por función (el de prospectos sin atender llama a una función SQL, ya reescrita)';
   assert (select prosrc from pg_proc where proname = 'notify_visit_email') like '%cron_secret_for(''visita-correo'')%', 'notify_visit_email usa el secreto de visita-correo';
   assert (select prosrc from pg_proc where proname = 'notify_new_contact_message') like '%cron_secret_for(''mensaje-contacto-whatsapp'')%', 'notify_new_contact_message usa el de mensaje-contacto-whatsapp';
   assert (select prosrc from pg_proc where proname = 'notify_client_stage') like '%cron_secret_for(''portal-avisos'')%', 'notify_client_stage usa el de portal-avisos';

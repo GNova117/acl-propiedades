@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { filterZones, normalizeZoneText } from "./zoneSearch";
+import { filterZones, matchesZoneQuery, normalizeZoneText } from "./zoneSearch";
 
 const ZONES = [
   { id: 1, name: "Torre Aurora" },
@@ -36,5 +36,18 @@ describe("filterZones", () => {
     expect(filterZones(ZONES, "", 2)).toHaveLength(2);
     expect(filterZones(undefined, "x")).toEqual([]);
     expect(filterZones(ZONES, "zzz")).toEqual([]);
+  });
+});
+
+describe("matchesZoneQuery", () => {
+  it("cada palabra en cualquier orden y sin acentos", () => {
+    expect(matchesZoneQuery("Torreón - La Rosita", "rosita torreon")).toBe(true);
+    expect(matchesZoneQuery("Torreón - La Rosita", "ROSITA")).toBe(true);
+    expect(matchesZoneQuery("Gómez Palacio - Filadelfia", "rosita")).toBe(false);
+    expect(matchesZoneQuery("Torreón - La Rosita", "rosita lerdo")).toBe(false);
+  });
+
+  it("sin texto coincide todo", () => {
+    expect(matchesZoneQuery("Lerdo", "   ")).toBe(true);
   });
 });
