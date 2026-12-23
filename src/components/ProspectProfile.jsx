@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { db } from "../lib/dataStore";
@@ -33,6 +33,13 @@ export default function ProspectProfile({ prospect: p, properties, advisors, onU
   const [error, setError] = useState("");
   const contact = useProspectContact({ onUpdated });
   const [building, setBuilding] = useState(false);
+  // Al abrir «Registrar contacto» (desde la barra de abajo en el teléfono, o al volver de Llamar o WhatsApp) el formulario
+  // se trae a la vista: queda bajo el resumen y, sin esto, en el teléfono se abriría fuera de la pantalla.
+  const contactFormRef = useRef(null);
+  const contactOpen = contact.isOpenFor(p.id);
+  useEffect(() => {
+    if (contactOpen) contactFormRef.current?.scrollIntoView?.({ block: "nearest", behavior: "smooth" });
+  }, [contactOpen]);
 
   // Al llegar desde «Llamar» o «WhatsApp» de la búsqueda (state.logContact = canal), «Registrar contacto» ya
   // queda abierto con ese canal: al regresar de la llamada o del chat solo falta el resultado.
@@ -96,13 +103,11 @@ export default function ProspectProfile({ prospect: p, properties, advisors, onU
             <span className="prospect-chip">{t(`prospects.stages.${p.stage}`)}</span>
             {p.source && p.source !== "manual" && <span className="prospect-chip">{t(`prospects.sources.${p.source}`)}</span>}
             <UnattendedChip prospect={p} />
-            <FollowChip prospect={p} />
+            {/* La fecha ya va en «Seguimiento» de los datos: aquí solo el aviso de hoy o vencido. */}
+            <FollowChip prospect={p} showDate={false} />
             <ProfileChips prospect={p} />
           </div>
         </div>
-        <Link to="/admin/prospectos" className="btn btn-outline btn-sm">
-          {t("prospects.profile.back")}
-        </Link>
       </div>
 
       <dl className="prospect-profile__facts">
@@ -117,7 +122,7 @@ export default function ProspectProfile({ prospect: p, properties, advisors, onU
           )
         )}
         {fact(t("prospects.profile.lookingFor"), looking)}
-        {fact(t("prospects.profile.lastContact"), contactAgoText(p, t))}
+        {fact(t("prospects.profile.lastContact"), contactAgoText(p, t, { short: true }))}
         {fact(
           t("prospects.profile.nextFollowup"),
           p.next_followup_at && new Date(`${p.next_followup_at}T00:00:00`).toLocaleDateString("es-MX", { weekday: "short", day: "numeric", month: "short" })
@@ -134,6 +139,23 @@ export default function ProspectProfile({ prospect: p, properties, advisors, onU
       )}
 
       <div className="prospect-card__actions prospect-profile__actions">
+        {/* Lo de todos los días (llamar, WhatsApp, registrar contacto): en el teléfono es una barra fija abajo, siempre a la
+            mano aunque se baje a ver las sugerencias; en pantalla ancha, los primeros botones de la fila. */}
+        <div className="prospect-actionbar" role="group" aria-label={t("prospects.profile.mainActions")}>
+          {call && (
+            <a className="btn btn-outline btn-sm" href={call} onClick={() => contact.open(p, "llamada", true)}>
+              {t("myDay.call")}
+            </a>
+          )}
+          {wa && (
+            <a className="btn btn-outline btn-sm" href={wa} target="_blank" rel="noopener noreferrer" onClick={() => contact.open(p, "whatsapp", true)}>
+              WhatsApp
+            </a>
+          )}
+          <button type="button" className="btn btn-outline btn-sm prospect-actionbar__log" onClick={() => contact.open(p)} aria-expanded={contactOpen}>
+            {t("prospects.logContact")}
+          </button>
+        </div>
         <QuickReplyButton
           templates={quickTemplates(p, { propertyTitle, advisorName, origin: siteOrigin(), t })}
           phone={p.phone}
@@ -144,19 +166,6 @@ export default function ProspectProfile({ prospect: p, properties, advisors, onU
           othersLabel={t("prospects.templates.others")}
           onSend={(_template, channel) => contact.open(p, channel, true)}
         />
-        {call && (
-          <a className="btn btn-outline btn-sm" href={call} onClick={() => contact.open(p, "llamada", true)}>
-            {t("myDay.call")}
-          </a>
-        )}
-        {wa && (
-          <a className="btn btn-outline btn-sm" href={wa} target="_blank" rel="noopener noreferrer" onClick={() => contact.open(p, "whatsapp", true)}>
-            WhatsApp
-          </a>
-        )}
-        <button type="button" className="btn btn-outline btn-sm" onClick={() => contact.open(p)} aria-expanded={contact.isOpenFor(p.id)}>
-          {t("prospects.logContact")}
-        </button>
         {hasSection("agenda") && (
           <Link
             to="/admin/agenda/nueva"
@@ -177,7 +186,11 @@ export default function ProspectProfile({ prospect: p, properties, advisors, onU
             </button>
           )
         )}
-        <select value={p.stage} onChange={(e) => changeStage(e.target.value)} disabled={busy} aria-label={t("prospects.form.stage")}>
+      </div>
+
+      <div className="prospect-profile__stage">
+        <label htmlFor={`prospect-stage-${p.id}`}>{t("prospects.form.stage")}</label>
+        <select id={`prospect-stage-${p.id}`} className="field-control" value={p.stage} onChange={(e) => changeStage(e.target.value)} disabled={busy}>
           {PROSPECT_STAGES.map((s) => (
             <option key={s} value={s}>
               {t(`prospects.stages.${s}`)}
@@ -192,16 +205,18 @@ export default function ProspectProfile({ prospect: p, properties, advisors, onU
         </p>
       )}
 
-      {contact.isOpenFor(p.id) && (
-        <ProspectContactForm
-          key={`${p.id}-${contact.target.channel}`}
-          prospect={p}
-          defaultChannel={contact.target.channel}
-          saving={contact.saving}
-          error={contact.error}
-          onSave={(values) => contact.save(p, values)}
-          onCancel={contact.close}
-        />
+      {contactOpen && (
+        <div ref={contactFormRef} className="prospect-profile__contact">
+          <ProspectContactForm
+            key={`${p.id}-${contact.target.channel}`}
+            prospect={p}
+            defaultChannel={contact.target.channel}
+            saving={contact.saving}
+            error={contact.error}
+            onSave={(values) => contact.save(p, values)}
+            onCancel={contact.close}
+          />
+        </div>
       )}
 
       <ProspectMatches prospect={p} matches={matches} advisorName={advisorName} onSent={(channel) => contact.open(p, channel, true)} />

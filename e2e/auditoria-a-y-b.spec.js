@@ -1,4 +1,4 @@
-import { test, expect, llenarDatosBasicosCliente } from "./fixtures.js";
+import { test, expect, llenarDatosBasicosCliente, abrirFiltros } from "./fixtures.js";
 
 // Tanda «A y B» de la lista maestra (pendientes sin SQL).
 
@@ -81,9 +81,10 @@ test.describe("Tanda A y B", () => {
     await expect(page.locator(".admin-table tbody tr", { hasText: "Cliente semáforo QA" }).locator(".property-completeness")).toContainText("Expediente completo");
   });
 
-  test("Mensajes: el filtro de alertas no estorba si no hay alertas", async ({ page, seedAdminSession, go }) => {
+  test("Mensajes: el filtro de alertas no estorba si no hay alertas", async ({ page, seedAdminSession, go, press }) => {
     await seedAdminSession();
     await go("/admin/mensajes");
+    await abrirFiltros(page, press);
     await expect(page.locator("#message-channel-filter")).toBeVisible();
   });
 
@@ -142,12 +143,14 @@ test.describe("Tanda A y B", () => {
     await expect(page.locator(".site-header")).toBeVisible();
   });
 
-  test("Clientes se exporta a Excel de verdad (.xlsx)", async ({ page, seedAdminSession, go, press }) => {
+  test("Clientes se exporta a Excel de verdad (.xlsx)", async ({ page, seedAdminSession, go, press, isMobile }) => {
     await seedAdminSession();
     await go("/admin/clientes/nuevo");
     await llenarDatosBasicosCliente(page, { nombre: "Cliente Excel QA", financiamiento: "contado" });
     await press(page.getByRole("button", { name: "Guardar" }));
     await expect(page).toHaveURL(/\/admin\/clientes$/);
+    // En el teléfono exportar va tras «⋯ Más» del encabezado.
+    if (isMobile) await press(page.locator(".admin-header summary.btn", { hasText: "⋯ Más" }));
     const [descarga] = await Promise.all([page.waitForEvent("download"), press(page.getByRole("button", { name: "Exportar Excel" }))]);
     expect(descarga.suggestedFilename()).toBe("clientes.xlsx");
     const stream = await descarga.createReadStream();

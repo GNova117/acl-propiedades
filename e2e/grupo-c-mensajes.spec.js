@@ -1,4 +1,4 @@
-import { test, expect } from "./fixtures.js";
+import { test, expect, abrirFiltros } from "./fixtures.js";
 
 // Grupo C, tanda 9 (migración 0141): spam y bloqueo (428), mensajes sin atender 2 h o más (429), novedades sin leer (471) y plantillas de
 // respuesta editables (473).
@@ -29,6 +29,7 @@ test.describe("Grupo C · mensajes", () => {
     await expect(page.locator("[data-testid=blocked-contacts]")).toContainText("bot@spam.com");
 
     // El filtro «Spam» lo muestra, con su marca.
+    await abrirFiltros(page, press);
     await page.selectOption("#message-status-filter", "spam");
     await expect(page.locator("tbody tr", { hasText: "Contacto bot" })).toContainText("Spam");
 
@@ -50,6 +51,7 @@ test.describe("Grupo C · mensajes", () => {
     await sembrar(page, "acl_local_messages", [mensaje("fp", { email: "fp@correo.com", status: "spam" })]);
     await sembrar(page, "acl_local_blocked_contacts", [{ id: "b1", kind: "email", value: "fp@correo.com", hits: 2, created_at: horasAtras(5) }]);
     await go("/admin/mensajes");
+    await abrirFiltros(page, press);
     await page.selectOption("#message-status-filter", "spam");
     const fila = page.locator("tbody tr", { hasText: "Contacto fp" });
     await abrirMas(fila, press);
@@ -59,7 +61,7 @@ test.describe("Grupo C · mensajes", () => {
     expect(await leer(page, "acl_local_blocked_contacts")).toEqual([]);
   });
 
-  test("los mensajes con 2 h o más sin atender se marcan, se filtran y ponen rojo el pendiente de hoy (429)", async ({ page, seedAdminSession, go }) => {
+  test("los mensajes con 2 h o más sin atender se marcan, se filtran y ponen rojo el pendiente de hoy (429)", async ({ page, seedAdminSession, go, press }) => {
     await seedAdminSession();
     await go("/admin");
     await sembrar(page, "acl_local_messages", [
@@ -71,6 +73,7 @@ test.describe("Grupo C · mensajes", () => {
     await go("/admin/mensajes");
     await expect(page.locator("tbody tr", { hasText: "Contacto viejo" }).getByTestId("message-unattended")).toContainText("Sin atender hace 3 h");
     await expect(page.getByTestId("message-unattended")).toHaveCount(1); // ni el reciente, ni el atendido, ni la alerta
+    await abrirFiltros(page, press);
     await page.getByLabel(/Sin atender \(\+2 h\)/).check();
     await expect(page.locator("tbody tr", { hasText: "Contacto viejo" })).toHaveCount(1);
     await expect(page.locator("tbody tr", { hasText: "Contacto reciente" })).toHaveCount(0);

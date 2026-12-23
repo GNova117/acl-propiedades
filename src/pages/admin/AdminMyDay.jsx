@@ -15,6 +15,7 @@ import { useProspectContact } from "../../lib/useProspectContact";
 import { queries } from "../../lib/queries";
 import { useQuery } from "../../lib/useQuery";
 import QuickReplyButton from "../../components/QuickReplyButton";
+import RowMore from "../../components/RowMore";
 import CopyVisitLinkButton from "../../components/CopyVisitLinkButton";
 import ProspectContactForm from "../../components/ProspectContactForm";
 import MonthGoals from "../../components/MonthGoals";
@@ -300,33 +301,30 @@ export default function AdminMyDay() {
     );
   };
 
+  // Cada prospecto: a la vista solo lo que se hace con él a diario (Llamar y Registrar contacto); el mensaje rápido y
+  // «Agendar» van en «⋯ Más». Tocar la tarjeta (fuera de los botones) abre su ficha: el nombre es un enlace que la cubre.
   const renderProspect = (entry, chip) => {
     const p = entry.prospect;
     const call = telHref(p.phone);
     const looking = [propertyTitle(p.property_id), p.looking_for].filter(Boolean).join(" · ");
+    const quickReply = isOpenStage(p.stage) && (whatsappDigits(p.phone) || p.email);
     return (
-      <li key={p.id} className="card my-day__item my-day__item--prospect">
+      <li key={p.id} className="card my-day__item my-day__item--prospect my-day__item--link">
         <div className="my-day__body">
           <div className="my-day__headline">
-            <strong>{p.name}</strong> {chip}
+            <Link to={`/admin/prospectos/${p.id}`} className="my-day__open">
+              {p.name}
+              <span className="my-day__chevron" aria-hidden="true">
+                ›
+              </span>
+            </Link>{" "}
+            {chip}
             <span className="prospect-chip">{t(`prospects.stages.${p.stage}`)}</span>
           </div>
           {(looking || (showAdvisor && p.advisor_id)) && (
             <p className="form-hint">{[looking, showAdvisor ? advisorName(p.advisor_id) : null].filter(Boolean).join(" · ")}</p>
           )}
           <div className="my-day__actions">
-            {isOpenStage(p.stage) && (
-              <QuickReplyButton
-                templates={templatesFor(p)}
-                phone={p.phone}
-                email={p.email}
-                emailSubject="ACL Propiedades"
-                label={t("prospects.templates.label")}
-                recommendedLabel={t("prospects.templates.forStage", { stage: t(`prospects.stages.${p.stage}`) })}
-                othersLabel={t("prospects.templates.others")}
-                onSend={(_template, channel) => prospectContact.open(p, channel, true)}
-              />
-            )}
             {call && (
               <a className="btn btn-outline btn-sm" href={call} onClick={() => prospectContact.open(p, "llamada", true)}>
                 {t("myDay.call")}
@@ -335,29 +333,45 @@ export default function AdminMyDay() {
             <button type="button" className="btn btn-outline btn-sm" onClick={() => prospectContact.open(p)} aria-expanded={prospectContact.isOpenFor(p.id)}>
               {t("prospects.logContact")}
             </button>
-            {canAgenda && (
-              <Link
-                to="/admin/agenda/nueva"
-                state={{ from: "/admin/mi-dia", prefill: prospectToCitaPrefill(p, { propertyTitle: propertyTitle(p.property_id), t }) }}
-                className="btn btn-outline btn-sm"
-              >
-                {t("prospects.schedule")}
-              </Link>
+            {(quickReply || canAgenda) && (
+              // «Más» a secas (sin «⋯») para que quepa en el mismo renglón que Llamar y Registrar contacto en el teléfono.
+              <RowMore label={t("common.more")}>
+                {quickReply && (
+                  <QuickReplyButton
+                    templates={templatesFor(p)}
+                    phone={p.phone}
+                    email={p.email}
+                    emailSubject="ACL Propiedades"
+                    label={t("prospects.templates.label")}
+                    recommendedLabel={t("prospects.templates.forStage", { stage: t(`prospects.stages.${p.stage}`) })}
+                    othersLabel={t("prospects.templates.others")}
+                    onSend={(_template, channel) => prospectContact.open(p, channel, true)}
+                  />
+                )}
+                {canAgenda && (
+                  <Link
+                    to="/admin/agenda/nueva"
+                    state={{ from: "/admin/mi-dia", prefill: prospectToCitaPrefill(p, { propertyTitle: propertyTitle(p.property_id), t }) }}
+                    className="btn btn-outline btn-sm"
+                  >
+                    {t("prospects.schedule")}
+                  </Link>
+                )}
+              </RowMore>
             )}
-            <Link to={`/admin/prospectos/${p.id}`} className="btn btn-outline btn-sm">
-              {t("prospects.match.openProspect")}
-            </Link>
           </div>
           {prospectContact.isOpenFor(p.id) && (
-            <ProspectContactForm
-              key={`${p.id}-${prospectContact.target.channel}`}
-              prospect={p}
-              defaultChannel={prospectContact.target.channel}
-              saving={prospectContact.saving}
-              error={prospectContact.error}
-              onSave={(values) => prospectContact.save(p, values)}
-              onCancel={prospectContact.close}
-            />
+            <div className="my-day__contact">
+              <ProspectContactForm
+                key={`${p.id}-${prospectContact.target.channel}`}
+                prospect={p}
+                defaultChannel={prospectContact.target.channel}
+                saving={prospectContact.saving}
+                error={prospectContact.error}
+                onSave={(values) => prospectContact.save(p, values)}
+                onCancel={prospectContact.close}
+              />
+            </div>
           )}
         </div>
       </li>
@@ -466,7 +480,10 @@ export default function AdminMyDay() {
           {ideas && !ideas.isEmpty && renderIdeas(ideas)}
         </div>
       ) : (
-        <p className="my-day__summary">{t("myDay.summary", { appointments: plan.pendingAgenda, contacts: plan.toContact })}</p>
+        <p className="my-day__summary">{t("myDay.summary", {
+            appointments: t("myDay.summaryAppointments", { count: plan.pendingAgenda }),
+            contacts: t("myDay.summaryContacts", { count: plan.toContact }),
+          })}</p>
       )}
 
       {canAgenda && section("agenda", plan.agenda, renderCita, plan.pendingAgenda)}

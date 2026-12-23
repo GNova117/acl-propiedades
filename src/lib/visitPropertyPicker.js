@@ -5,7 +5,8 @@
 
 import { isPending } from "./agendaCitas";
 
-const fold = (text) =>
+// Texto sin acentos y en minúsculas, para comparar lo que se escribe con lo guardado.
+export const foldText = (text) =>
   String(text ?? "")
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
@@ -25,18 +26,18 @@ const isOwn = (property, advisorId) => Boolean(advisorId) && (property.advisor_i
  * Sin texto: todas, las del asesor primero. `limit` evita una lista enorme en el teléfono.
  */
 export function filterVisitProperties(properties, query, { advisorId = null, limit = 30 } = {}) {
-  const tokens = fold(query).split(/\s+/).filter(Boolean);
+  const tokens = foldText(query).split(/\s+/).filter(Boolean);
   const list = (properties || []).filter((p) => p && p.id);
   const matching = tokens.length
     ? list.filter((p) => {
-        const haystack = fold([p.code, p.title, p.zone, p.address].filter(Boolean).join(" "));
+        const haystack = foldText([p.code, p.title, p.zone, p.address].filter(Boolean).join(" "));
         return tokens.every((token) => haystack.includes(token));
       })
     : list;
   // «101» encuentra el código «ACL-101» igual que «acl-101».
-  const compact = fold(query).replace(/\s+/g, "");
+  const compact = foldText(query).replace(/\s+/g, "");
   const rank = (p) => {
-    if (compact && fold(p.code).replace(/\s+/g, "").includes(compact)) return 0;
+    if (compact && foldText(p.code).replace(/\s+/g, "").includes(compact)) return 0;
     return isOwn(p, advisorId) ? 1 : 2;
   };
   return matching

@@ -372,6 +372,21 @@
   flex: 1 1 100%;
 }
 
+/* Cambiar de etapa: renglón propio con su etiqueta, debajo de los botones (antes era una lista suelta sin nombre). */
+.prospect-profile__stage {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.prospect-profile__stage select {
+  flex: 1 1 auto;
+  max-width: 20rem;
+  font-weight: 400;
+}
+
 .prospect-edit {
   margin-top: 1.25rem;
 }
@@ -791,4 +806,116 @@
   font-size: 1.1rem;
   line-height: 1;
   cursor: pointer;
+}
+
+/* Alta de prospecto: arriba lo mínimo; «Criterios de búsqueda» y «Perfil de compra» plegados (cuarta tanda). */
+.prospect-form__followup {
+  margin-top: 0.5rem;
+}
+
+.prospect-form__more {
+  margin-bottom: 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 0 0.9rem;
+}
+
+.prospect-form__more[open] {
+  padding-bottom: 0.9rem;
+}
+
+.prospect-form__more > summary {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0.35rem 0;
+  cursor: pointer;
+  font-size: 0.95rem;
+  font-weight: 600;
+  list-style: none;
+}
+
+.prospect-form__more > summary::-webkit-details-marker {
+  display: none;
+}
+
+.prospect-form__more > summary::after {
+  content: "▾";
+  margin-left: auto;
+  color: var(--color-text-muted);
+}
+
+.prospect-form__more[open] > summary::after {
+  content: "▴";
+}
+
+.prospect-form__more-count {
+  padding: 0.05rem 0.5rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-primary) 12%, transparent);
+  color: var(--color-primary);
+  font-size: 0.8rem;
+}
+
+/* Ficha de prospecto: Llamar, WhatsApp y Registrar contacto. En pantalla ancha son los primeros botones de la fila; donde
+   el panel tiene la barra de pestañas abajo (≤ 860 px) van en una barra fija encima de ella, siempre a la mano. */
+.prospect-actionbar {
+  display: contents;
+}
+
+@media (max-width: 860px) {
+  .admin-layout {
+    --prospect-actionbar-height: 3.75rem;
+  }
+
+  .prospect-actionbar {
+    display: flex;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: calc(var(--admin-tabbar-height) + env(safe-area-inset-bottom, 0px));
+    z-index: calc(var(--z-overlay) - 2);
+    gap: 0.5rem;
+    min-height: var(--prospect-actionbar-height);
+    padding: 0.5rem 0.75rem;
+    background: var(--color-surface);
+    border-top: 1px solid var(--color-border);
+    box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.06);
+  }
+
+  .prospect-actionbar > .btn {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 44px;
+    justify-content: center;
+    text-align: center;
+    white-space: normal;
+    line-height: 1.15;
+  }
+
+  /* Al abrir «Registrar contacto» el formulario se trae a la vista sin quedar bajo la barra. */
+  .prospect-profile__contact {
+    scroll-margin-bottom: calc(var(--admin-tabbar-height) + var(--prospect-actionbar-height) + 1rem);
+  }
+
+  .prospect-actionbar > .prospect-actionbar__log {
+    flex-grow: 1.4;
+    background: var(--color-primary-solid);
+    border-color: var(--color-primary-solid);
+    color: var(--color-on-primary);
+  }
+
+  /* Lo de abajo no queda tapado por la barra, y el «+» de captura rápida sube por encima de ella. */
+  .admin-layout:has(.prospect-actionbar) .admin-layout__content {
+    padding-bottom: calc(var(--admin-tabbar-height) + var(--prospect-actionbar-height) + 5rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  .admin-layout:has(.prospect-actionbar) .quick-capture__fab {
+    bottom: calc(var(--admin-tabbar-height) + var(--prospect-actionbar-height) + 0.75rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  .admin-layout:has(.prospect-actionbar) .quick-capture__menu {
+    bottom: calc(var(--admin-tabbar-height) + var(--prospect-actionbar-height) + 0.75rem + 3.5rem + 0.6rem + env(safe-area-inset-bottom, 0px));
+  }
 }

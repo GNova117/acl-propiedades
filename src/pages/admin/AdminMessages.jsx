@@ -14,6 +14,7 @@ import { queries } from "../../lib/queries";
 import { useQuery } from "../../lib/useQuery";
 import { useAuth } from "../../context/useAuth.js";
 import QuickReplyButton from "../../components/QuickReplyButton";
+import AdminFilters from "../../components/AdminFilters";
 import "./admin.css";
 import LoadingState from "../../components/LoadingState";
 import { confirmDialog, notify } from "../../lib/toast";
@@ -254,7 +255,16 @@ export default function AdminMessages() {
         {spamCount > 0 && statusFilter !== "spam" && <> · {t("messages.hiddenSpam", { count: spamCount })}</>}
       </p>
 
-      <div className="form-row" style={{ flexWrap: "wrap", marginBottom: "1.25rem" }}>
+      {/* En el teléfono solo el buscador y «Filtros (N)»; estado, canal, asesor y las casillas se despliegan (ver AdminFilters). */}
+      <AdminFilters
+        activeCount={[statusFilter, channelFilter, advisorFilter, unattendedOnly, hideAlerts].filter(Boolean).length}
+        search={
+          <div className="form-field">
+            <label htmlFor="message-search">{t("messages.search")}</label>
+            <input id="message-search" type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t("messages.searchPlaceholder")} />
+          </div>
+        }
+      >
         <div className="form-field">
           <label htmlFor="message-status-filter">{t("common.status")}</label>
           <select id="message-status-filter" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
@@ -288,10 +298,6 @@ export default function AdminMessages() {
           </label>
         )}
         <div className="form-field">
-          <label htmlFor="message-search">{t("messages.search")}</label>
-          <input id="message-search" type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t("messages.searchPlaceholder")} />
-        </div>
-        <div className="form-field">
           <label htmlFor="message-advisor-filter">{t("messages.advisor")}</label>
           <select id="message-advisor-filter" value={advisorFilter} onChange={(e) => setAdvisorFilter(e.target.value)}>
             <option value="">{t("messages.allAdvisors")}</option>
@@ -301,10 +307,11 @@ export default function AdminMessages() {
             <option value="none">{t("messages.noAdvisor")}</option>
           </select>
         </div>
-      </div>
+      </AdminFilters>
 
-      <div className="card admin-table-wrapper">
-        <table className="admin-table">
+      {/* En el teléfono cada mensaje es una tarjeta (admin-table--cards; acomodo en admin.css, .admin-table--messages). */}
+      <div className="card admin-table-wrapper admin-table-wrapper--cards">
+        <table className="admin-table admin-table--cards admin-table--messages">
           <thead>
             <tr>
               <th>{t("messages.date")}</th>
@@ -339,15 +346,15 @@ export default function AdminMessages() {
                 const shownText = expanded || !isLong ? message.message : `${message.message.slice(0, PREVIEW_LENGTH)}…`;
 
                 return (
-                  <tr key={message.id}>
-                    <td>{new Date(message.created_at).toLocaleDateString("es-MX", { day: "2-digit", month: "short", year: "numeric" })}</td>
-                    <td>
+                  <tr key={message.id} className="admin-row">
+                    <td className="cell-date">{new Date(message.created_at).toLocaleDateString("es-MX", { day: "2-digit", month: "short", year: "numeric" })}</td>
+                    <td className="cell-name">
                       {message.name}
                       {["whatsapp", "simulador", "estimacion", "comparador", "alerta", "guia", "asesor", "visita", "visita_cambio", "visita_solicitud"].includes(message.channel) && <span className="form-hint d-block m-0">{t(`messages.via_${message.channel}`)}</span>}
                     </td>
-                    <td>{message.phone || "—"}</td>
-                    <td>{message.email || "—"}</td>
-                    <td style={{ whiteSpace: "normal", maxWidth: 280 }}>
+                    <td className={`cell-phone${message.phone ? "" : " cell-empty"}`}>{message.phone || "—"}</td>
+                    <td className={`cell-email${message.email ? "" : " cell-empty"}`}>{message.email || "—"}</td>
+                    <td className="cell-message">
                       {shownText}
                       {isLong && (
                         <>
@@ -363,7 +370,7 @@ export default function AdminMessages() {
                         </>
                       )}
                     </td>
-                    <td style={{ whiteSpace: "normal", maxWidth: 200 }}>
+                    <td className="cell-property">
                       {(() => {
                         const property = propertyById.get(message.property_id);
                         if (!property) return t("messages.generalInquiry");
@@ -379,7 +386,7 @@ export default function AdminMessages() {
                         );
                       })()}
                     </td>
-                    <td>
+                    <td className="cell-status">
                       {spam ? (
                         <span className="badge badge-sold">{t("messages.statusSpam")}</span>
                       ) : (
@@ -394,7 +401,7 @@ export default function AdminMessages() {
                       )}
                       {late && <span className="form-hint d-block m-0 message-late" data-testid="message-unattended">{t(`messages.unattended.${age.unit}`, { count: age.count })}</span>}
                     </td>
-                    <td className="admin-table__actions">
+                    <td className="admin-table__actions cell-actions">
                       {digits && (
                         <a href={`https://wa.me/${digits}`} target="_blank" rel="noreferrer" className="btn btn-outline btn-sm">
                           {t("detail.whatsapp")}

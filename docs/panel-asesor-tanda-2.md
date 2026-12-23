@@ -25,3 +25,7 @@ de datos que ya existían (propiedades, citas de la Agenda y prospectos).
   usan ahora `elegirPropiedadVisita` de `e2e/fixtures.js`.
 - El modo demo entra como oficina (sin asesor ligado): «Tuya» y las fichas «tuyas» se cubren con las pruebas unitarias y se
   revisaron a mano con el rol «Asesores».
+
+## Siguiente
+
+La tercera tanda (listas y botones que no cabían en el teléfono) está en `docs/panel-asesor-tanda-3.md`.

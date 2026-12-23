@@ -1170,7 +1170,8 @@
    "allAdvisors": "Todos los asesores",
    "followUp": "Seguimiento",
    "allVisits": "Todas las visitas",
-   "onlyPotential": "Solo posibles clientes ({{count}})"
+   "onlyPotential": "Solo posibles clientes ({{count}})",
+   "searchPlaceholder": "Nombre, teléfono, propiedad o comentario"
   },
   "form": {
    "fromCita": "Esta visita viene de una cita de la Agenda. Al guardarla, la cita se marca como realizada y se actualiza al prospecto.",
@@ -1490,8 +1491,8 @@
    "lostReason": "Motivo",
    "notes": "Notas",
    "summary": "Resumen del prospecto",
-   "back": "Volver a Prospectos",
    "edit": "Editar datos del prospecto",
+   "mainActions": "Acciones principales",
    "lastContact": "Último contacto",
    "created": "Capturado",
    "title": "Perfil de compra",
@@ -1562,6 +1563,9 @@
   "contactToday": "Último contacto: hoy",
   "contactAgo_one": "Último contacto: hace {{count}} día",
   "contactAgo_other": "Último contacto: hace {{count}} días",
+  "contactTodayShort": "Hoy",
+  "contactAgoShort_one": "Hace {{count}} día",
+  "contactAgoShort_other": "Hace {{count}} días",
   "followOverdue": "Seguimiento vencido",
   "followToday": "Seguimiento hoy",
   "followOn": "Seguimiento: {{date}}",
@@ -2531,7 +2535,11 @@
  },
  "myDay": {
   "title": "Mi día",
-  "summary": "Hoy: {{appointments}} citas por atender y {{contacts}} contactos por hacer.",
+  "summary": "Hoy: {{appointments}} y {{contacts}}.",
+  "summaryAppointments_one": "{{count}} cita por atender",
+  "summaryAppointments_other": "{{count}} citas por atender",
+  "summaryContacts_one": "{{count}} contacto por hacer",
+  "summaryContacts_other": "{{count}} contactos por hacer",
   "allClear": "Día libre: no hay citas ni contactos pendientes para hoy. 🎉",
   "freeDay": {
    "title": "Si te sobra tiempo:",

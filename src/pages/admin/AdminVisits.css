@@ -129,18 +129,6 @@
 
 /* ── Lista y tabla de visitas ───────────────── */
 
-.visits-filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1rem;
-  margin-bottom: 1.25rem;
-}
-
-.visits-filters .form-field {
-  min-width: 170px;
-  flex: 0 1 220px;
-}
-
 .visits-table td {
   vertical-align: top;
 }
@@ -173,6 +161,71 @@
 
 .visits-table .vr-chips {
   margin-top: 0;
+}
+
+/* En el teléfono cada visita es una tarjeta (admin-table--cards en admin.css): cuándo y el interés arriba, luego la
+   propiedad, quién visitó, los motivos, el comentario y las acciones. Lo vacío («—») no ocupa renglón. */
+@media (max-width: 860px) {
+  .visits-table thead {
+    display: none;
+  }
+
+  .visits-table tbody tr.admin-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "when interest"
+      "property property"
+      "prospect prospect"
+      "reasons reasons"
+      "advisor advisor"
+      "comment comment"
+      "actions actions";
+  }
+
+  .visits-table td.visits-table__when {
+    grid-area: when;
+    font-size: 0.85rem;
+    color: var(--color-text-muted);
+  }
+
+  .visits-table td.visits-table__interest {
+    grid-area: interest;
+    justify-self: end;
+  }
+
+  .visits-table td.visits-table__property {
+    grid-area: property;
+    font-weight: 600;
+  }
+
+  .visits-table td.visits-table__prospect {
+    grid-area: prospect;
+  }
+
+  .visits-table td.visits-table__reasons {
+    grid-area: reasons;
+    min-width: 0;
+  }
+
+  .visits-table td.visits-table__advisor {
+    grid-area: advisor;
+    font-size: 0.85rem;
+    color: var(--color-text-muted);
+  }
+
+  .visits-table td.visits-table__comment {
+    grid-area: comment;
+    min-width: 0;
+    max-width: none;
+  }
+
+  .visits-table td.cell-actions {
+    margin-top: 0.4rem;
+  }
+
+  .visits-table td.cell-empty {
+    display: none;
+  }
 }
 
 /* ── Página por propiedad ───────────────────── */

@@ -186,6 +186,50 @@
   }
 }
 
+/* Tarjeta de prospecto: tocarla abre su ficha. El nombre es el enlace y su ::after cubre la tarjeta; los botones y el
+   formulario de «Registrar contacto» quedan por encima, así que un toque en ellos hace lo suyo y no abre la ficha. */
+.my-day__item--link {
+  position: relative;
+}
+
+.my-day__open {
+  color: inherit;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.my-day__open::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.my-day__open:hover {
+  text-decoration: underline;
+}
+
+.my-day__open:focus-visible {
+  outline: none;
+}
+
+.my-day__open:focus-visible::after {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -2px;
+}
+
+.my-day__chevron {
+  margin-left: 0.3rem;
+  color: var(--color-text-muted);
+  font-weight: 400;
+}
+
+.my-day__item--link .my-day__actions,
+.my-day__item--link .my-day__contact {
+  position: relative;
+  z-index: 1;
+}
+
 /* «Estás marcado como ausente hasta…» (lib/absences.js). */
 .my-day__away {
   display: flex;

@@ -56,7 +56,7 @@ test.describe("Auditoría 566–581", () => {
     // Antes: 0.27 / 0.66 (panel), 0.22 / 0.49 (visitas) y 0.24 / 0.27 (ajustes del sitio) en escritorio / teléfono.
     for (const [ruta, listo] of [
       ["/admin", ".pending-today__title"],
-      ["/admin/visitas", ".visits-filters"],
+      ["/admin/visitas", "#visits-search"],
       ["/admin/sitio", "[data-testid='site-texts']"],
     ]) {
       await go(ruta);
