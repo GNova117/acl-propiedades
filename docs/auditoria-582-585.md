@@ -27,3 +27,12 @@ Supabase escondiera las zonas de Torreón (#78). El foco fue lo que falla sin av
   Variables» (Settings → Environment Variables). `SITE_URL` / `VITE_SITE_URL` siguen mandando si están definidas.
 - **Pendiente, solo lo puede hacer quien administra Supabase y GitHub:** el trabajo «Respaldo» ha fallado en todas sus corridas desde
   el 19 de noviembre de 2026; en la última, por contraseña rechazada en `SUPABASE_DB_URL`. Mientras no se corrija **no hay ningún respaldo**.
+
+## Dependencias
+
+Las 19 actualizaciones que Dependabot no podía instalar (PR 70). React 19.3 chocaba con `@react-three/fiber` 9.7 (pide React < 19.3), que está
+excluido del grupo en `.github/dependabot.yml`; se subió a 9.8.2, que acepta hasta React 19.3. **Cuando salga React 19.4 pasará lo mismo:**
+hay que subir `@react-three/fiber` en el mismo cambio. Además, `npm audit fix` dejó en 0 las vulnerabilidades conocidas de producción.
+
+La «Vista 3D» de Construcción no tiene prueba automática (Construcción no existe en modo demo): tras actualizar three o
+`@react-three/*` hay que abrirla a mano.
