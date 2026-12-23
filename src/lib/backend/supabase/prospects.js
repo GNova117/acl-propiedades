@@ -39,9 +39,7 @@ export const prospectsMethods = {
   },
 
   async getSelections() {
-    const { data, error } = await supabase.from("property_selections").select("*").order("created_at", { ascending: false });
-    if (error) throw error;
-    return data || [];
+    return fetchAll(() => supabase.from("property_selections").select("*").order("created_at", { ascending: false }).order("id"));
   },
 
   async revokeSelection(id) {
@@ -95,9 +93,7 @@ export const prospectsMethods = {
 
   async getAlerts() {
     const cols = "id,kind,name,phone,email,contact_method,criteria,property_id,price_at_subscribe,active,created_at,last_notified_at";
-    const { data, error } = await supabase.from("property_alerts").select(cols).order("created_at", { ascending: false });
-    if (error) throw error;
-    return data || [];
+    return fetchAll(() => supabase.from("property_alerts").select(cols).order("created_at", { ascending: false }).order("id"));
   },
 
   async setAlertActive(id, active) {
@@ -202,9 +198,7 @@ export const prospectsMethods = {
   // alimenta la secuencia de seguimiento sugerida (cuántos contactos lleva cada prospecto). Sin la tabla devuelve [].
   async getProspectContactLog(days = 45) {
     const since = new Date(Date.now() - days * 864e5).toISOString();
-    const { data, error } = await supabase.from("prospecto_contactos").select("prospecto_id, at").gte("at", since);
-    if (error) return [];
-    return data || [];
+    return fetchAll(() => supabase.from("prospecto_contactos").select("prospecto_id, at").gte("at", since).order("id")).catch(() => []);
   },
 
   async countProspectContactsSince(sinceISO) {

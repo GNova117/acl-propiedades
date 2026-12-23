@@ -15,6 +15,7 @@ import { FINANCIAMIENTO_TYPES } from "../../lib/format";
 import { telHref, whatsappLink } from "../../lib/prospectActions";
 import { queries } from "../../lib/queries";
 import { useQuery } from "../../lib/useQuery";
+import { useMediaQuery } from "../../lib/useMediaQuery";
 import "./admin.css";
 import LoadingState from "../../components/LoadingState";
 import SortableTh from "../../components/SortableTh";
@@ -53,6 +54,7 @@ export default function AdminClients() {
   const [monthFilter, setMonthFilter] = useState("");
   const [yearFilter, setYearFilter] = useState("");
   const [showPdfModal, setShowPdfModal] = useState(false);
+  const narrow = useMediaQuery("(max-width: 640px)");
   // La campana de notificaciones manda aquí con ?registros=1 para abrir el panel de enlaces de registro.
   const [searchParams] = useSearchParams();
   const [showIntake, setShowIntake] = useState(searchParams.get("registros") === "1");
@@ -154,6 +156,28 @@ export default function AdminClients() {
 
   const activeFilters = [typeFilter, financiamientoFilter, tagFilter, monthFilter, yearFilter].filter(Boolean).length;
 
+  // En el teléfono columnas, exportar y el PDF quedan tras «⋯ Más», como en Propiedades: «Nuevo cliente» y «Enlace de
+  // registro» (lo de todos los días) siguen a la vista y la lista empieza en la primera pantalla.
+  const secondaryActions = (
+    <>
+      <ColumnPicker
+        columns={HIDEABLE.map((key) => ({ key, label: t(`clients.${key}`) }))}
+        hidden={hiddenCols}
+        onToggle={(key) => changeColumns(toggleColumn(hiddenCols, key, HIDEABLE))}
+        onReset={() => changeColumns(new Set())}
+      />
+      <button type="button" className="btn btn-outline" onClick={() => handleExport("csv")} disabled={filteredClients.length === 0}>
+        {t("common.exportCsv")}
+      </button>
+      <button type="button" className="btn btn-outline" onClick={() => handleExport("xlsx")} disabled={filteredClients.length === 0}>
+        {t("common.exportXlsx")}
+      </button>
+      <button type="button" className="btn btn-outline" onClick={() => setShowPdfModal(true)}>
+        {t("clients.downloadPdf")}
+      </button>
+    </>
+  );
+
   return (
     <div>
       <div className="admin-header">
@@ -162,24 +186,10 @@ export default function AdminClients() {
           <Link to="/admin/clientes/nuevo" className="btn btn-primary">
             {t("admin.newClient")}
           </Link>
-          <ColumnPicker
-            columns={HIDEABLE.map((key) => ({ key, label: t(`clients.${key}`) }))}
-            hidden={hiddenCols}
-            onToggle={(key) => changeColumns(toggleColumn(hiddenCols, key, HIDEABLE))}
-            onReset={() => changeColumns(new Set())}
-          />
           <button type="button" className="btn btn-outline" onClick={() => setShowIntake((v) => !v)} aria-expanded={showIntake}>
             {t("clientIntake.button")}
           </button>
-          <button type="button" className="btn btn-outline" onClick={() => handleExport("csv")} disabled={filteredClients.length === 0}>
-            {t("common.exportCsv")}
-          </button>
-          <button type="button" className="btn btn-outline" onClick={() => handleExport("xlsx")} disabled={filteredClients.length === 0}>
-            {t("common.exportXlsx")}
-          </button>
-          <button type="button" className="btn btn-outline" onClick={() => setShowPdfModal(true)}>
-            {t("clients.downloadPdf")}
-          </button>
+          {narrow ? <RowMore label={`⋯ ${t("common.more")}`}>{secondaryActions}</RowMore> : secondaryActions}
         </div>
       </div>
 

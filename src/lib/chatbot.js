@@ -16,12 +16,12 @@ export const OFFICE_INFO = {
   get whatsapp() { return OFFICE_WHATSAPP; },
   get email() { return OFFICE.email; },
   get address() { return officeFullAddress(); }, // 516: el mismo domicilio completo que el pie y Contacto
-  zones: "Torreón, Gómez Palacio y Lerdo (La Comarca Lagunera)",
+  zones: "Torreón, Gómez Palacio, Lerdo, Matamoros, Francisco I. Madero y San Pedro (La Comarca Lagunera)",
 };
 
 export const PROPERTY_SEARCH_TYPES = ["casa", "departamento", "terreno", "nave_industrial"];
 export const PROPERTY_SEARCH_OPERATIONS = ["venta", "renta"];
-const TYPE_LABELS = { casa: "casas", departamento: "departamentos", terreno: "terrenos", nave_industrial: "naves industriales" };
+const TYPE_LABELS = { casa: "casas", departamento: "departamentos", terreno: "terrenos", nave_industrial: "naves industriales", local_comercial: "locales comerciales" };
 
 // Topes defensivos contra un payload armado a mano para gastar de más en una
 // sola llamada (la conversación se reenvía completa en cada turno porque no

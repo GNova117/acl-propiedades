@@ -14,6 +14,16 @@
   "calculator": "Calculator",
   "industrial": "Industrial Warehouses",
   "land": "Land",
+  "commercial": "Commercial spaces",
+  "allProperties": "All properties",
+  "groupDesc": {
+   "all": "Houses and apartments",
+   "rents": "Everything for rent",
+   "developments": "New towers and gated communities",
+   "land": "Lots to build on or invest in",
+   "commercial": "Spaces for your business",
+   "industrial": "Warehouses for your company"
+  },
   "about": "About",
   "contact": "Contact",
   "admin": "Admin Panel",
@@ -23,7 +33,7 @@
   "callPrompt": "Prefer to talk to someone? Call us at",
   "maxPricePlaceholder": "No limit",
   "title": "Find your next property in La Comarca Lagunera",
-  "subtitle": "Houses, apartments and industrial warehouses in Torreón, Gómez Palacio and Lerdo, with certified INFONAVIT, bank and FOVISSSTE financing advice.",
+  "subtitle": "Houses, apartments and industrial warehouses in Torreón, Gómez Palacio, Lerdo, Matamoros, Francisco I. Madero and San Pedro, with certified INFONAVIT, bank and FOVISSSTE financing advice.",
   "searchType": "Property type",
   "searchZone": "Zone",
   "searchMin": "Min price",
@@ -98,6 +108,10 @@
   "terreno": {
    "title": "Land",
    "desc": "Lots and land ready for your next project."
+  },
+  "local_comercial": {
+   "title": "Commercial spaces",
+   "desc": "Retail spaces for sale and rent to open or move your business."
   }
  },
  "propertyType": {
@@ -139,12 +153,18 @@
   "statusAll": "Include sold and rented",
   "title": "Available properties",
   "subtitle": "Filter by type, zone, price and area to find your ideal property.",
+  "seoDescription": "Houses, apartments and land for sale and rent in Torreón, Gómez Palacio, Lerdo, Matamoros, Francisco I. Madero and San Pedro. Filter and book your visit.",
   "industrialTitle": "Available industrial warehouses",
   "industrialSubtitle": "Filter by zone, price and area to find the right warehouse for your business.",
   "landTitle": "Available land",
   "landSubtitle": "Filter by zone, price and area to find the right lot for your project.",
+  "landSeoDescription": "Land in Torreón, Gómez Palacio, Lerdo, Matamoros, Francisco I. Madero and San Pedro to build your home or your project. Filter and book a visit.",
+  "commercialTitle": "Available commercial spaces",
+  "commercialSubtitle": "Filter by operation, zone, price and area to find the right space for your business.",
+  "commercialSeoDescription": "Commercial spaces for sale and rent in La Comarca Lagunera for your business. Filter by operation, area, price and size, and book a visit.",
   "zoneTitle": "Properties in {{city}}",
   "zoneSubtitle": "Houses, apartments, industrial warehouses and land available in {{city}}.",
+  "zoneSeoDescription": "Houses, apartments and land for sale and rent in {{city}}: photos, prices and the neighborhoods with available listings. Book your visit with an advisor.",
   "filters": "Filters",
   "type": "Type",
   "operationType": "Transaction",
@@ -212,6 +232,7 @@
   "parking": "Parking",
   "colonyTitle": "Properties in {{colony}}, {{city}}",
   "colonySubtitle": "Houses, apartments and land available in the {{colony}} neighborhood, in {{city}}.",
+  "colonySeoDescription": "Houses, apartments and land for sale and rent in the {{colony}} neighborhood, {{city}}: photos, prices and area facts. Book your visit with an advisor.",
   "colonyBack": "See all of {{city}}",
   "coloniesTitle": "Neighborhoods in {{city}} with listings",
   "gatedOnly": "Gated community only",
@@ -247,11 +268,14 @@
   "disclaimer": "This result is a reference estimate and does not constitute a formal appraisal. The actual value may vary depending on the property's specific conditions.",
   "pricePerM2": "Reference price per sqm in this zone",
   "seoTitle": "How much is your home worth in Torreón?",
-  "seoDescription": "Get a free estimated value for your house, lot or commercial space in Torreón, Gómez Palacio or Lerdo based on lot size, built area and zone."
+  "seoDescription": "Get a free estimated value for your house, lot or commercial space in Torreón, Gómez Palacio, Lerdo, Matamoros, Francisco I. Madero or San Pedro based on lot size, built area and zone."
  },
  "about": {
+  "history": "",
+  "credentials": "",
+  "photoCaption": "",
   "title": "About ACL Propiedades",
-  "intro": "We are a real estate agency specialized in buying and selling houses, apartments, land and industrial warehouses in La Comarca Lagunera (Torreón, Gómez Palacio and Lerdo).",
+  "intro": "We are a real estate agency specialized in buying and selling houses, apartments, land and industrial warehouses in La Comarca Lagunera (Torreón, Gómez Palacio, Lerdo, Matamoros, Francisco I. Madero and San Pedro).",
   "missionTitle": "Mission",
   "mission": "To provide the best real estate advice in the Laguna region, always highlighting our values and quality service.",
   "visionTitle": "Vision",
@@ -266,7 +290,7 @@
   "viewOnMaps": "View on Google Maps",
   "paymentMethodsTitle": "Payment methods",
   "paymentMethodsBody": "We accept cash payment, bank financing, INFONAVIT credit, and FOVISSSTE credit, subject to each institution's conditions and required documentation. Check with your advisor for the options available for each property.",
-  "seoDescription": "Real estate agency in La Comarca Lagunera: buying and selling houses, apartments, land and industrial warehouses in Torreón, Gómez Palacio and Lerdo."
+  "seoDescription": "Real estate agency in La Comarca Lagunera: buying and selling houses, apartments, land and industrial warehouses in Torreón, Gómez Palacio, Lerdo, Matamoros, Francisco I. Madero and San Pedro."
  },
  "contact": {
   "callCta": "Call",
@@ -285,6 +309,7 @@
   "sendAnother": "Send another message",
   "title": "Contact us",
   "subtitle": "Have questions or looking for a specific property? Write to us and an advisor will contact you.",
+  "seoDescription": "Message us, call us or send us a WhatsApp: an ACL Propiedades advisor helps you buy, sell or rent your home, land or commercial space in La Comarca Lagunera.",
   "directTitle": "Direct contact",
   "name": "Full name",
   "email": "Email address",
@@ -324,7 +349,7 @@
   "eyebrow": "Blog",
   "title": "ACL Propiedades Blog",
   "subtitle": "Guides and tips on buying, selling and renting property in La Comarca Lagunera.",
-  "seoDescription": "Articles and guides on buying, selling, credit and industrial warehouses in Torreón, Gómez Palacio and Lerdo.",
+  "seoDescription": "Articles and guides on buying, selling, credit and industrial warehouses in Torreón, Gómez Palacio, Lerdo, Matamoros, Francisco I. Madero and San Pedro.",
   "empty": "No articles published yet.",
   "notFound": "We couldn't find this article.",
   "back": "Back to blog",
@@ -532,6 +557,10 @@
    "noProperty": "— None —",
    "lookingFor": "What they are looking for",
    "lookingForPlaceholder": "E.g. 3-bedroom house in Torreón, up to $1.8 M",
+   "followupShortcuts": "Next follow-up shortcuts",
+   "moreDetails": "Search criteria and buying profile",
+   "moreDetailsFilled_one": "{{count}} detail",
+   "moreDetailsFilled_other": "{{count}} details",
    "searchTitle": "Search criteria (to suggest properties)",
    "searchHint": "With type, zone and budget, the system shows which available properties fit them, on the prospect's card.",
    "any": "Any",
@@ -773,6 +802,13 @@
   "newAppointment": "New appointment",
   "editAppointment": "Edit appointment",
   "titleField": "Title",
+  "autoTitle": "{{kind}}: {{subject}}",
+  "autoTitleOther": "Appointment",
+  "autoTitleHint": "Filled in from the appointment type, the property and the person. You can change it.",
+  "clientOptional": "Registered client (optional)",
+  "clientPlaceholder": "Type a name, phone or email",
+  "clientList": "Clients",
+  "noClientMatch": "No client matches. If they are not registered, leave this empty and type their details below.",
   "date": "Date",
   "time": "Time",
   "client": "Client",
@@ -956,6 +992,15 @@
   "reportedBy": "Reported by: {{email}}",
   "unknownPerson": "someone on the team"
  },
+ "absences": {
+  "errors": {
+   "required": "Enter the start and end dates.",
+   "order": "The end can't be before the start.",
+   "past": "That time off has already ended.",
+   "save": "The time off couldn't be saved.",
+   "load": "The time off couldn't be loaded."
+  }
+ },
  "arco": {
   "navTitle": "ARCO rights",
   "title": "ARCO rights: a person's data",
@@ -1026,7 +1071,7 @@
    "ctaSecondary": "Talk to an advisor"
   },
   "seoTitle": "ACL Propiedades | Real estate in La Comarca Lagunera",
-  "seoDescription": "ACL Propiedades: certified real estate advice for buying and selling houses, apartments and land in Torreón, Gómez Palacio and Lerdo."
+  "seoDescription": "ACL Propiedades: certified real estate advice for buying and selling houses, apartments and land in Torreón, Gómez Palacio, Lerdo, Matamoros, Francisco I. Madero and San Pedro."
  },
  "propertyCard": {
   "photos_one": "{{count}} photo",

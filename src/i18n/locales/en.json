@@ -14,6 +14,16 @@
     "calculator": "Calculator",
     "industrial": "Industrial Warehouses",
     "land": "Land",
+    "commercial": "Commercial spaces",
+    "allProperties": "All properties",
+    "groupDesc": {
+      "all": "Houses and apartments",
+      "rents": "Everything for rent",
+      "developments": "New towers and gated communities",
+      "land": "Lots to build on or invest in",
+      "commercial": "Spaces for your business",
+      "industrial": "Warehouses for your company"
+    },
     "about": "About",
     "contact": "Contact",
     "admin": "Admin Panel",
@@ -23,7 +33,7 @@
     "callPrompt": "Prefer to talk to someone? Call us at",
     "maxPricePlaceholder": "No limit",
     "title": "Find your next property in La Comarca Lagunera",
-    "subtitle": "Houses, apartments and industrial warehouses in Torreón, Gómez Palacio and Lerdo, with certified INFONAVIT, bank and FOVISSSTE financing advice.",
+    "subtitle": "Houses, apartments and industrial warehouses in Torreón, Gómez Palacio, Lerdo, Matamoros, Francisco I. Madero and San Pedro, with certified INFONAVIT, bank and FOVISSSTE financing advice.",
     "searchType": "Property type",
     "searchZone": "Zone",
     "searchMin": "Min price",
@@ -109,6 +119,7 @@
     "seoTitle": "Home buyer's guide (free PDF)",
     "title": "Home buyer's guide",
     "subtitle": "Everything worth knowing and checking before you buy your home, in a free PDF.",
+    "seoDescription": "Budget, loans, paperwork and the step-by-step to buy your home in La Comarca Lagunera, in a PDF guide you can download for free.",
     "includesTitle": "What's inside",
     "spanishNote": "The guide is in Spanish.",
     "formTitle": "Download it for free",
@@ -149,7 +160,8 @@
     "casa": { "title": "Houses", "desc": "Homes for your family in the best areas of the Comarca." },
     "departamento": { "title": "Apartments", "desc": "Comfort and location in vertical developments." },
     "nave_industrial": { "title": "Industrial Warehouses", "desc": "Spaces for your growing business." },
-    "terreno": { "title": "Land", "desc": "Lots and land ready for your next project." }
+    "terreno": { "title": "Land", "desc": "Lots and land ready for your next project." },
+    "local_comercial": { "title": "Commercial spaces", "desc": "Retail spaces for sale and rent to open or move your business." }
   },
   "propertyType": {
     "casa": "House",
@@ -194,12 +206,18 @@
     "statusAll": "Include sold and rented",
     "title": "Available properties",
     "subtitle": "Filter by type, zone, price and area to find your ideal property.",
+    "seoDescription": "Houses, apartments and land for sale and rent in Torreón, Gómez Palacio, Lerdo, Matamoros, Francisco I. Madero and San Pedro. Filter and book your visit.",
     "industrialTitle": "Available industrial warehouses",
     "industrialSubtitle": "Filter by zone, price and area to find the right warehouse for your business.",
     "landTitle": "Available land",
     "landSubtitle": "Filter by zone, price and area to find the right lot for your project.",
+    "landSeoDescription": "Land in Torreón, Gómez Palacio, Lerdo, Matamoros, Francisco I. Madero and San Pedro to build your home or your project. Filter and book a visit.",
+    "commercialTitle": "Available commercial spaces",
+    "commercialSubtitle": "Filter by operation, zone, price and area to find the right space for your business.",
+    "commercialSeoDescription": "Commercial spaces for sale and rent in La Comarca Lagunera for your business. Filter by operation, area, price and size, and book a visit.",
     "zoneTitle": "Properties in {{city}}",
     "zoneSubtitle": "Houses, apartments, industrial warehouses and land available in {{city}}.",
+    "zoneSeoDescription": "Houses, apartments and land for sale and rent in {{city}}: photos, prices and the neighborhoods with available listings. Book your visit with an advisor.",
     "filters": "Filters",
     "type": "Type",
     "operationType": "Transaction",
@@ -267,6 +285,7 @@
     "parking": "Parking",
     "colonyTitle": "Properties in {{colony}}, {{city}}",
     "colonySubtitle": "Houses, apartments and land available in the {{colony}} neighborhood, in {{city}}.",
+    "colonySeoDescription": "Houses, apartments and land for sale and rent in the {{colony}} neighborhood, {{city}}: photos, prices and area facts. Book your visit with an advisor.",
     "colonyBack": "See all of {{city}}",
     "coloniesTitle": "Neighborhoods in {{city}} with listings",
     "gatedOnly": "Gated community only",
@@ -413,11 +432,42 @@
     "disclaimer": "This result is a reference estimate and does not constitute a formal appraisal. The actual value may vary depending on the property's specific conditions.",
     "pricePerM2": "Reference price per sqm in this zone",
     "seoTitle": "How much is your home worth in Torreón?",
-    "seoDescription": "Get a free estimated value for your house, lot or commercial space in Torreón, Gómez Palacio or Lerdo based on lot size, built area and zone."
+    "seoDescription": "Get a free estimated value for your house, lot or commercial space in Torreón, Gómez Palacio, Lerdo, Matamoros, Francisco I. Madero or San Pedro based on lot size, built area and zone."
+  },
+  "aboutPage": {
+    "areaTitle": "Where we work",
+    "areaHint": "Choose a municipality to see its available properties.",
+    "officeHere": "Our office",
+    "sold_one": "We have sold {{count}} property.",
+    "sold_other": "We have sold {{count}} properties.",
+    "soldLastYear_one": "In the last year, {{count}}.",
+    "soldLastYear_other": "In the last year, {{count}}.",
+    "avgDays_one": "On average, a property sells in {{count}} day.",
+    "avgDays_other": "On average, a property sells in {{count}} days.",
+    "photoAlt": "Photo of ACL Propiedades",
+    "historyTitle": "Our story",
+    "teamHint": "Call or write directly to the person who will help you.",
+    "howTitle": "How we work",
+    "credentialsTitle": "Certifications",
+    "visitTitle": "Visit us",
+    "writeUs": "Send a message"
+  },
+  "aboutPhoto": {
+    "title": "“About us” photo",
+    "hint": "A real photo of your team or office. Until there is one, the site does not show that space. Landscape works best. Its caption is written above, in “Site texts”.",
+    "label": "Choose photo",
+    "current": "Current About us photo",
+    "remove": "Remove photo",
+    "removeConfirm": "Remove the photo from the “About us” page?",
+    "saved": "About us photo saved",
+    "removed": "About us photo removed"
   },
   "about": {
+    "history": "",
+    "credentials": "",
+    "photoCaption": "",
     "title": "About ACL Propiedades",
-    "intro": "We are a real estate agency specialized in buying and selling houses, apartments, land and industrial warehouses in La Comarca Lagunera (Torreón, Gómez Palacio and Lerdo).",
+    "intro": "We are a real estate agency specialized in buying and selling houses, apartments, land and industrial warehouses in La Comarca Lagunera (Torreón, Gómez Palacio, Lerdo, Matamoros, Francisco I. Madero and San Pedro).",
     "missionTitle": "Mission",
     "mission": "To provide the best real estate advice in the Laguna region, always highlighting our values and quality service.",
     "visionTitle": "Vision",
@@ -432,7 +482,7 @@
     "viewOnMaps": "View on Google Maps",
     "paymentMethodsTitle": "Payment methods",
     "paymentMethodsBody": "We accept cash payment, bank financing, INFONAVIT credit, and FOVISSSTE credit, subject to each institution's conditions and required documentation. Check with your advisor for the options available for each property.",
-    "seoDescription": "Real estate agency in La Comarca Lagunera: buying and selling houses, apartments, land and industrial warehouses in Torreón, Gómez Palacio and Lerdo."
+    "seoDescription": "Real estate agency in La Comarca Lagunera: buying and selling houses, apartments, land and industrial warehouses in Torreón, Gómez Palacio, Lerdo, Matamoros, Francisco I. Madero and San Pedro."
   },
   "contact": {
     "callCta": "Call",
@@ -445,6 +495,7 @@
     "sendAnother": "Send another message",
     "title": "Contact us",
     "subtitle": "Have questions or looking for a specific property? Write to us and an advisor will contact you.",
+    "seoDescription": "Message us, call us or send us a WhatsApp: an ACL Propiedades advisor helps you buy, sell or rent your home, land or commercial space in La Comarca Lagunera.",
     "directTitle": "Direct contact",
     "name": "Full name",
     "email": "Email address",
@@ -478,6 +529,7 @@
     "subtitle": "Everything that reaches the site: contact form, visit requests, WhatsApp, alerts, estimates and the loan comparison. Filter by channel to separate it.",
     "channels": {
       "contacto": "Contact form",
+      "asesor": "Advisor page",
       "visita": "Booked visit",
       "visita_solicitud": "Visit request",
       "visita_cambio": "Visit change",
@@ -489,6 +541,7 @@
       "guia": "Buyer guide"
     },
     "via_alerta": "Asked for WhatsApp alerts",
+    "via_asesor": "Advisor page",
     "via_comparador": "From the credit comparison",
     "via_whatsapp": "From WhatsApp",
     "via_simulador": "From the credit simulator",
@@ -624,7 +677,7 @@
     "eyebrow": "Blog",
     "title": "ACL Propiedades Blog",
     "subtitle": "Guides and tips on buying, selling and renting property in La Comarca Lagunera.",
-    "seoDescription": "Articles and guides on buying, selling, credit and industrial warehouses in Torreón, Gómez Palacio and Lerdo.",
+    "seoDescription": "Articles and guides on buying, selling, credit and industrial warehouses in Torreón, Gómez Palacio, Lerdo, Matamoros, Francisco I. Madero and San Pedro.",
     "empty": "No articles published yet.",
     "notFound": "We couldn't find this article.",
     "back": "Back to blog",
@@ -1294,7 +1347,7 @@
       "back": "Go to the panel"
     },
     "tabSuffix": "ACL Panel",
-    "loginTitle": "Administrator access",
+    "loginTitle": "Advisor and office access",
     "email": "Email",
     "password": "Password",
     "login": "Sign in",
@@ -1307,7 +1360,6 @@
       "oficina": "Office",
       "sitio": "Website"
     },
-    "menu": "Menu",
     "logout": "Sign out",
     "notifications": "Notifications",
     "pushEnable": "Enable notifications on this device",
@@ -1331,6 +1383,7 @@
     "analyticsPageViews": "Page views",
     "analyticsNotConfigured": "Google Analytics isn't connected to the admin panel yet.",
     "myVentasTitle": "My sales",
+    "myVentasMore": "See my sales and commissions",
     "myVentasCount": "Sold in {{year}}",
     "myVentasVolume": "Volume sold",
     "myVentasEmpty": "You don't have any sales registered yet.",
@@ -1475,6 +1528,10 @@
     "showingCount_other": "{{count}} zones",
     "pricesDisclaimer": "Neighborhood prices are estimated from average market rates per area and can be adjusted here at any time.",
     "otherZones": "Other zones",
+    "searchLabel": "Search the zone list",
+    "matchCount_one": "{{count}} zone matches in the list.",
+    "matchCount_other": "{{count}} zones match in the list.",
+    "noMatches": "No zone matches “{{query}}”.",
     "priceUpdated": "Prices updated on {{date}}",
     "priceStale": "{{months}} months ago: worth reviewing",
     "staleNotice_one": "{{count}} zone has gone more than {{months}} months without updating its price per m².",
@@ -2332,14 +2389,21 @@
       "allAdvisors": "All advisors",
       "followUp": "Follow-up",
       "allVisits": "All visits",
-      "onlyPotential": "Potential clients only ({{count}})"
+      "onlyPotential": "Potential clients only ({{count}})",
+      "searchPlaceholder": "Name, phone, property or comment"
     },
     "form": {
       "fromCita": "This visit comes from an appointment in the Agenda. Saving it marks the appointment as done and updates the prospect.",
+      "todayCitas": "Is it from one of today’s appointments?",
+      "todayCitasHint": "Tap it to fill in the property, the time and who visited.",
+      "allDay": "All day",
       "newTitle": "Log a visit",
       "editTitle": "Edit visit",
       "property": "Property visited",
-      "chooseProperty": "Choose a property",
+      "propertyPlaceholder": "Type the code, neighborhood or street",
+      "propertyList": "Properties",
+      "noPropertyMatch": "No property matches. Try the code or the neighborhood.",
+      "ownProperty": "Yours",
       "when": "Date and time of the visit",
       "futureDate": "A visit can't be in the future.",
       "advisor": "Advisor who gave the tour",
@@ -2614,6 +2678,14 @@
     "reminderLink": "Go to Backup"
   },
   "prospects": {
+    "split": {
+      "on": "Split view",
+      "off": "Show board",
+      "list": "Prospect list",
+      "noResults": "No prospects match these filters.",
+      "empty": "Pick a prospect from the list to see their profile.",
+      "openFull": "Open the full profile to edit it"
+    },
     "followupSet": "The next follow-up was scheduled for {{date}}.",
     "bulk": {
       "label": "Bulk actions",
@@ -2677,8 +2749,8 @@
       "lostReason": "Reason",
       "notes": "Notes",
       "summary": "Prospect summary",
-      "back": "Back to Prospects",
       "edit": "Edit prospect details",
+      "mainActions": "Main actions",
       "lastContact": "Last contact",
       "created": "Added",
       "title": "Buying profile",
@@ -2749,6 +2821,9 @@
     "contactToday": "Last contact: today",
     "contactAgo_one": "Last contact: {{count}} day ago",
     "contactAgo_other": "Last contact: {{count}} days ago",
+    "contactTodayShort": "Today",
+    "contactAgoShort_one": "{{count}} day ago",
+    "contactAgoShort_other": "{{count}} days ago",
     "followOverdue": "Follow-up overdue",
     "followToday": "Follow-up today",
     "followOn": "Follow-up: {{date}}",
@@ -2854,6 +2929,10 @@
       "noProperty": "— None —",
       "lookingFor": "What they are looking for",
       "lookingForPlaceholder": "E.g. 3-bedroom house in Torreón, up to $1.8 M",
+      "followupShortcuts": "Next follow-up shortcuts",
+      "moreDetails": "Search criteria and buying profile",
+      "moreDetailsFilled_one": "{{count}} detail",
+      "moreDetailsFilled_other": "{{count}} details",
       "searchTitle": "Search criteria (to suggest properties)",
       "searchHint": "With type, zone and budget, the system shows which available properties fit them, on the prospect's card.",
       "any": "Any",
@@ -2968,7 +3047,10 @@
     "fieldPhone": "Phone",
     "fieldEmail": "Email",
     "fieldBio": "Title / short description",
-    "bioHint": "Shown under your name on the About page."
+    "bioHint": "Shown under your name on the About page.",
+    "accountTitle": "Your account",
+    "accountSecurityHint": "Two-step verification, idle sign-out and devices signed in to your account.",
+    "accountNoticesHint": "Which notices you get and where."
   },
   "advisorsUi": {
     "colName": "Name",
@@ -4178,6 +4260,13 @@
     "newAppointment": "New appointment",
     "editAppointment": "Edit appointment",
     "titleField": "Title",
+    "autoTitle": "{{kind}}: {{subject}}",
+    "autoTitleOther": "Appointment",
+    "autoTitleHint": "Filled in from the appointment type, the property and the person. You can change it.",
+    "clientOptional": "Registered client (optional)",
+    "clientPlaceholder": "Type a name, phone or email",
+    "clientList": "Clients",
+    "noClientMatch": "No client matches. If they are not registered, leave this empty and type their details below.",
     "date": "Date",
     "time": "Time",
     "client": "Client",
@@ -4396,6 +4485,7 @@
     "finish": "Done"
   },
   "team": {
+    "reassignAway": "Reassign their prospects…",
     "navTitle": "Team today",
     "title": "Team today",
     "subtitle": "what each advisor has pending (same rules as their “My day”)",
@@ -4518,8 +4608,26 @@
   },
   "myDay": {
     "title": "My day",
-    "summary": "Today: {{appointments}} appointments to attend and {{contacts}} contacts to make.",
+    "summary": "Today: {{appointments}} and {{contacts}}.",
+    "summaryAppointments_one": "{{count}} appointment to attend",
+    "summaryAppointments_other": "{{count}} appointments to attend",
+    "summaryContacts_one": "{{count}} contact to make",
+    "summaryContacts_other": "{{count}} contacts to make",
     "allClear": "Free day: no appointments or pending contacts for today. 🎉",
+    "freeDay": {
+      "title": "If you have some time:",
+      "forgotten_one": "1 prospect hasn't been contacted in 7+ days",
+      "forgotten_other": "{{count}} prospects haven't been contacted in 7+ days",
+      "forgottenAction": "See prospects",
+      "incompleteOwn_one": "1 of your listings is incomplete",
+      "incompleteOwn_other": "{{count}} of your listings are incomplete",
+      "incomplete_one": "1 available listing is incomplete",
+      "incomplete_other": "{{count}} available listings are incomplete",
+      "incompleteHint": "listings with photos and a good description get more inquiries",
+      "incompleteAction_one": "Complete listing",
+      "incompleteAction_other": "Complete listings",
+      "andMore": "{{names}} and {{count}} more"
+    },
     "fullAgenda": "Full agenda",
     "allProspects": "All prospects",
     "call": "Call",
@@ -4565,6 +4673,7 @@
     "homeToggle": "Open the panel on My day (on this device)"
   },
   "visitSchedule": {
+    "absencesNote": "Your time off is entered in the \"Time off and vacations\" card above: it is respected here when offering times.",
     "title": "Hours for receiving visits",
     "intro": "Set when you are available. Clients who want to visit one of your properties will only see the free times from this calendar, and their visit goes straight into your Agenda.",
     "enable": "Let clients book visits online",
@@ -5308,6 +5417,10 @@
     }
   },
   "dayRoute": {
+    "leg": "{{km}} km · ≈ {{minutes}} min by car",
+    "late": "You won't make it: there are {{gap}} min between the two visits and the drive is ≈ {{minutes}} min.",
+    "tight": "It's tight: {{gap}} min between the two visits for a ≈ {{minutes}} min drive.",
+    "estimate": "Distances and times are approximate (straight line, adjusted for streets). Google Maps calculates the real route.",
     "print": "Print day sheet",
     "sheetTitle": "Today's visits — {{date}}",
     "sheet": {"time": "Time", "what": "What", "where": "Where", "contact": "Contact", "notes": "Notes"},
@@ -5484,7 +5597,14 @@
     "goalsMet": "Goals met",
     "points_one": "{{count}} point",
     "points_other": "{{count}} points",
-    "detail": "{{contacts}} contacts · {{visits}} visits · {{prospects}} prospects · {{sales}} sales"
+    "detailContacts_one": "{{count}} contact",
+    "detailContacts_other": "{{count}} contacts",
+    "detailVisits_one": "{{count}} visit",
+    "detailVisits_other": "{{count}} visits",
+    "detailProspects_one": "{{count}} prospect",
+    "detailProspects_other": "{{count}} prospects",
+    "detailSales_one": "{{count}} sale",
+    "detailSales_other": "{{count}} sales"
   },
   "help": {
     "navTitle": "Help",
@@ -5887,6 +6007,131 @@
       "generic": "The report could not be sent. Please try again."
     }
   },
+  "advisorPage": {
+    "defaultRole": "Real estate advisor",
+    "seoDescription": "Meet {{name}}, an ACL Propiedades advisor: available properties and how to get in touch.",
+    "viewProfile": "View profile",
+    "whatsapp": "WhatsApp",
+    "call": "Call",
+    "email": "Email",
+    "saveContact": "Save contact",
+    "share": "Share",
+    "copied": "Link copied",
+    "copyManual": "Copy the link:",
+    "propertiesTitle": "{{name}}'s properties",
+    "noProperties": "There are no properties listed under this name right now. Send a message and they'll help you find the right one.",
+    "viewAll": "See all properties",
+    "seeTeam": "See the team",
+    "notFoundTitle": "We couldn't find this page",
+    "notFoundBody": "The link may be misspelled or the person is no longer on the team.",
+    "errorTitle": "We couldn't load the page",
+    "errorBody": "Try again in a moment.",
+    "form": {
+      "title": "Message {{name}}",
+      "name": "Your name",
+      "phone": "Your phone",
+      "message": "How can they help?",
+      "messagePlaceholder": "I'm looking for a house in Torreón up to $1,800,000…",
+      "send": "Send message",
+      "sending": "Sending…",
+      "required": "This field is required.",
+      "invalidPhone": "Enter a 10-digit phone number.",
+      "success": "Done! {{name}} received your message and will contact you soon.",
+      "another": "Send another message",
+      "rateLimited": "You just sent a message. Wait a minute before sending another.",
+      "error": "The message couldn't be sent. Try again."
+    }
+  },
+  "advisorShare": {
+    "title": "Your digital card",
+    "intro": "Your public page with your photo, details and properties. Visitors can message you, call you or save your contact, and what they write reaches you. Send it on WhatsApp or put the QR on your business card or signature.",
+    "unavailable": "Your link will be available once the advisor page is enabled in the database.",
+    "link": "Your link",
+    "copy": "Copy link",
+    "copied": "Copied",
+    "copyManual": "Copy the link:",
+    "whatsapp": "Send on WhatsApp",
+    "share": "Share…",
+    "view": "View my page",
+    "noWhatsapp": "Add your WhatsApp or phone in your profile so the WhatsApp button on your page works.",
+    "downloadQr": "Download QR",
+    "qrLabel": "QR code of your digital card",
+    "qrError": "The QR image couldn't be generated."
+  },
+  "absences": {
+    "title": "Time off and vacations",
+    "intro": "Let the team know when you're away. Those days you aren't offered visit times, new prospects for your properties go to another advisor, and the office sees it in \"Team today\".",
+    "empty": "No time off scheduled.",
+    "from": "From",
+    "to": "To",
+    "reason": "Reason (optional)",
+    "reasonPlaceholder": "Vacation, errand, trip…",
+    "add": "Add time off",
+    "range": "{{from}} – {{to}}",
+    "now": "Away now",
+    "removeShort": "Remove",
+    "remove": "Remove the time off from {{from}} to {{to}}",
+    "banner": "You're marked as away until {{date}}: you aren't offered visit times and new prospects aren't assigned to you.",
+    "bannerChange": "Change",
+    "awayUntil": "Away until {{date}}",
+    "errors": {
+      "required": "Enter the start and end dates.",
+      "order": "The end can't be before the start.",
+      "past": "That time off has already ended.",
+      "save": "The time off couldn't be saved.",
+      "load": "The time off couldn't be loaded."
+    }
+  },
+  "advisorList": {
+    "short": {
+      "openProspects": "Open",
+      "unattended": "Unattended",
+      "overdue": "Overdue",
+      "properties": "Properties",
+      "visitsMonth": "Visits/mo.",
+      "agendaToday": "Appts today"
+    },
+    "totals": "Team totals",
+    "note": "Prospects, appointments and visits are shown to the office according to its role. Monthly goals aren't shown here: each advisor sees only their own.",
+    "cols": {
+      "openProspects": "Open prospects",
+      "unattended": "Unattended",
+      "overdue": "Overdue follow-ups",
+      "properties": "Available properties",
+      "visitsMonth": "Visits this month",
+      "agendaToday": "Appointments left today"
+    }
+  },
+  "mySales": {
+    "navTitle": "My sales",
+    "title": "My sales and commissions",
+    "hint": "What you've sold and the commission on each property, with what you've been paid and what's left.",
+    "year": "Year",
+    "kpi": {
+      "count": "Closed sales",
+      "volume": "Sales volume",
+      "pending": "To collect",
+      "paid": "Collected"
+    },
+    "unregisteredNote_one": "{{count}} of your {{year}} sales has no commission recorded yet. The office records it when the property is settled.",
+    "unregisteredNote_other": "{{count}} of your {{year}} sales have no commission recorded yet. The office records it when the property is settled.",
+    "byMonth": "By month",
+    "monthChart": "Sales and commission by month",
+    "monthLinePending": "{{count}} sale(s) · no commission recorded",
+    "monthLine": "{{count}} sale(s) · {{commission}}",
+    "table": {
+      "commission": "Commission"
+    },
+    "sold": "You sold",
+    "captured": "You listed",
+    "unregistered": "To be recorded",
+    "paid": "Paid",
+    "toCollect": "To collect",
+    "partlyPaid": "{{amount}} left",
+    "empty": "No sales or commissions in {{year}} yet.",
+    "loadError": "Your sales could not be loaded.",
+    "disclaimer": "The commission is the one your office recorded when the property was settled. If something doesn't add up, ask the office."
+  },
   "loadError": {
     "title": "We couldn't load this page",
     "text": "Check your connection and try again.",
@@ -6037,7 +6282,7 @@
       "ctaSecondary": "Talk to an advisor"
     },
     "seoTitle": "ACL Propiedades | Real estate in La Comarca Lagunera",
-    "seoDescription": "ACL Propiedades: certified real estate advice for buying and selling houses, apartments and land in Torreón, Gómez Palacio and Lerdo."
+    "seoDescription": "ACL Propiedades: certified real estate advice for buying and selling houses, apartments and land in Torreón, Gómez Palacio, Lerdo, Matamoros, Francisco I. Madero and San Pedro."
   },
   "zoneFaq": {
     "title": "Frequently asked questions about {{place}}",
@@ -6615,7 +6860,10 @@
       "about_mission": "Mission",
       "about_vision": "Vision",
       "about_values": "Values",
-      "about_paymentMethodsBody": "Payment methods"
+      "about_paymentMethodsBody": "Payment methods",
+      "about_history": "Our story (optional: hidden when empty)",
+      "about_credentials": "Certifications, one per line (optional: hidden when empty)",
+      "about_photoCaption": "Photo caption (optional)"
     },
     "errors": {
       "tooLong": "It is longer than allowed.",

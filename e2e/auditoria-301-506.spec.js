@@ -1,4 +1,4 @@
-import { test, expect } from "./fixtures.js";
+import { test, expect, abrirFiltros } from "./fixtures.js";
 
 // Octava tanda de la auditoría (301–506, lo que se pudo hacer sin decisiones de negocio).
 
@@ -70,9 +70,10 @@ test.describe("Auditoría 301–506", () => {
     await expect(page.getByRole("link", { name: "Hablar con un asesor" })).toBeVisible();
   });
 
-  test("Mensajes se filtra por canal y se puede buscar", async ({ page, loginAdmin, go }) => {
+  test("Mensajes se filtra por canal y se puede buscar", async ({ page, loginAdmin, go, press }) => {
     await loginAdmin();
     await go("/admin/mensajes");
+    await abrirFiltros(page, press);
     await expect(page.locator("#message-channel-filter")).toBeVisible();
     await expect(page.locator("#message-search")).toBeVisible();
   });

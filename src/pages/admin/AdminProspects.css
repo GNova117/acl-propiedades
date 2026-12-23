@@ -36,6 +36,42 @@
   font-size: 0.9rem;
 }
 
+/* En pantalla ancha todos los filtros a la vista (el contenedor no cuenta para el acomodo); en el teléfono, solo la
+   búsqueda y «Filtros (N)», que despliega el resto en una columna. */
+.prospect-filters__toggle {
+  display: none;
+}
+
+.prospect-filters__more {
+  display: contents;
+}
+
+@media (max-width: 860px) {
+  .prospect-filters input[type="search"] {
+    flex: 1 1 10rem;
+  }
+
+  .prospect-filters__toggle {
+    display: inline-flex;
+  }
+
+  .prospect-filters__more {
+    display: none;
+  }
+
+  .prospect-filters.is-open .prospect-filters__more {
+    display: flex;
+    flex: 1 1 100%;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
+
+  .prospect-filters__check {
+    min-height: 32px;
+  }
+}
+
 /* Una columna por etapa; en pantalla ancha se desplazan de lado, en celular
    se apilan una debajo de otra. */
 .prospect-board {
@@ -146,7 +182,7 @@
   padding: 0.1rem 0.5rem;
   border-radius: 999px;
   border: 1px solid var(--color-border);
-  font-size: 0.72rem;
+  font-size: 0.75rem; /* 566: 12 px como mínimo (era 11.5) */
   white-space: nowrap;
 }
 
@@ -334,6 +370,21 @@
 
 .prospect-profile__actions select {
   flex: 1 1 100%;
+}
+
+/* Cambiar de etapa: renglón propio con su etiqueta, debajo de los botones (antes era una lista suelta sin nombre). */
+.prospect-profile__stage {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.prospect-profile__stage select {
+  flex: 1 1 auto;
+  max-width: 20rem;
+  font-weight: 400;
 }
 
 .prospect-edit {
@@ -642,6 +693,84 @@
   margin-top: 0.35rem;
 }
 
+/* Vista dividida (computadora) */
+.prospect-split {
+  display: grid;
+  grid-template-columns: minmax(17rem, 23rem) minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+.prospect-split__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  position: sticky;
+  top: 1rem;
+  max-height: calc(100vh - 8rem);
+  overflow-y: auto;
+}
+
+.prospect-row {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 0.5rem;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.prospect-row:hover {
+  border-color: var(--color-primary);
+}
+
+.prospect-row.is-selected {
+  border-color: var(--color-primary);
+  box-shadow: inset 3px 0 0 var(--color-primary);
+  background: var(--color-bg-alt);
+}
+
+.prospect-row__name {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.prospect-row__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  flex-basis: 100%;
+}
+
+.prospect-row__chips:empty {
+  display: none;
+}
+
+.prospect-row__advisor {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.prospect-split__detail {
+  min-width: 0;
+}
+
+.prospect-split__empty {
+  padding: 1.25rem;
+}
+
 /* Otras zonas de interés del prospecto (413): una pastilla por zona con su botón para quitarla. */
 .interest-zones {
   display: flex;
@@ -677,4 +806,116 @@
   font-size: 1.1rem;
   line-height: 1;
   cursor: pointer;
+}
+
+/* Alta de prospecto: arriba lo mínimo; «Criterios de búsqueda» y «Perfil de compra» plegados (cuarta tanda). */
+.prospect-form__followup {
+  margin-top: 0.5rem;
+}
+
+.prospect-form__more {
+  margin-bottom: 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 0 0.9rem;
+}
+
+.prospect-form__more[open] {
+  padding-bottom: 0.9rem;
+}
+
+.prospect-form__more > summary {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0.35rem 0;
+  cursor: pointer;
+  font-size: 0.95rem;
+  font-weight: 600;
+  list-style: none;
+}
+
+.prospect-form__more > summary::-webkit-details-marker {
+  display: none;
+}
+
+.prospect-form__more > summary::after {
+  content: "▾";
+  margin-left: auto;
+  color: var(--color-text-muted);
+}
+
+.prospect-form__more[open] > summary::after {
+  content: "▴";
+}
+
+.prospect-form__more-count {
+  padding: 0.05rem 0.5rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-primary) 12%, transparent);
+  color: var(--color-primary);
+  font-size: 0.8rem;
+}
+
+/* Ficha de prospecto: Llamar, WhatsApp y Registrar contacto. En pantalla ancha son los primeros botones de la fila; donde
+   el panel tiene la barra de pestañas abajo (≤ 860 px) van en una barra fija encima de ella, siempre a la mano. */
+.prospect-actionbar {
+  display: contents;
+}
+
+@media (max-width: 860px) {
+  .admin-layout {
+    --prospect-actionbar-height: 3.75rem;
+  }
+
+  .prospect-actionbar {
+    display: flex;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: calc(var(--admin-tabbar-height) + env(safe-area-inset-bottom, 0px));
+    z-index: calc(var(--z-overlay) - 2);
+    gap: 0.5rem;
+    min-height: var(--prospect-actionbar-height);
+    padding: 0.5rem 0.75rem;
+    background: var(--color-surface);
+    border-top: 1px solid var(--color-border);
+    box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.06);
+  }
+
+  .prospect-actionbar > .btn {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 44px;
+    justify-content: center;
+    text-align: center;
+    white-space: normal;
+    line-height: 1.15;
+  }
+
+  /* Al abrir «Registrar contacto» el formulario se trae a la vista sin quedar bajo la barra. */
+  .prospect-profile__contact {
+    scroll-margin-bottom: calc(var(--admin-tabbar-height) + var(--prospect-actionbar-height) + 1rem);
+  }
+
+  .prospect-actionbar > .prospect-actionbar__log {
+    flex-grow: 1.4;
+    background: var(--color-primary-solid);
+    border-color: var(--color-primary-solid);
+    color: var(--color-on-primary);
+  }
+
+  /* Lo de abajo no queda tapado por la barra, y el «+» de captura rápida sube por encima de ella. */
+  .admin-layout:has(.prospect-actionbar) .admin-layout__content {
+    padding-bottom: calc(var(--admin-tabbar-height) + var(--prospect-actionbar-height) + 5rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  .admin-layout:has(.prospect-actionbar) .quick-capture__fab {
+    bottom: calc(var(--admin-tabbar-height) + var(--prospect-actionbar-height) + 0.75rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  .admin-layout:has(.prospect-actionbar) .quick-capture__menu {
+    bottom: calc(var(--admin-tabbar-height) + var(--prospect-actionbar-height) + 0.75rem + 3.5rem + 0.6rem + env(safe-area-inset-bottom, 0px));
+  }
 }

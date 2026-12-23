@@ -5,12 +5,16 @@ import { db } from "../../lib/dataStore";
 import { exportToCsv } from "../../lib/csvExport";
 import { useAuth } from "../../context/useAuth.js";
 import VisitProspect from "../../components/VisitProspect";
-import VisitsByAdvisor from "../../components/VisitsByAdvisor";
+import VisitsByAdvisor, { VisitsByAdvisorLoading } from "../../components/VisitsByAdvisor";
 import { VISIT_INTERESTS, formatVisitDateTime, reasonLabel } from "../../lib/visitReport";
 import "../../components/VisitReportView.css";
 import "./admin.css";
 import "./AdminVisits.css";
 import LoadingState from "../../components/LoadingState";
+import AdminFilters from "../../components/AdminFilters";
+import RowMore from "../../components/RowMore";
+import { useMediaQuery } from "../../lib/useMediaQuery";
+import { visitMatches } from "../../lib/visitSearch";
 import { confirmDialog, notify } from "../../lib/toast";
 
 // Lista de visitas registradas. RLS ya recorta del lado de Supabase: un asesor
@@ -31,6 +35,8 @@ export default function AdminVisits() {
   const [advisorFilter, setAdvisorFilter] = useState("");
   const [interestFilter, setInterestFilter] = useState("");
   const [followFilter, setFollowFilter] = useState("");
+  const [search, setSearch] = useState("");
+  const narrow = useMediaQuery("(max-width: 640px)");
 
   const load = () => {
     setLoading(true);
@@ -62,10 +68,13 @@ export default function AdminVisits() {
           (!propertyFilter || v.property_id === propertyFilter) &&
           (!advisorFilter || v.advisor_id === advisorFilter) &&
           (!interestFilter || v.interest === interestFilter) &&
-          (!followFilter || v.potential_client)
+          (!followFilter || v.potential_client) &&
+          visitMatches(v, search, propertyLabel(v.property_id))
       ),
-    [visits, propertyFilter, advisorFilter, interestFilter, followFilter]
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [visits, propertyFilter, advisorFilter, interestFilter, followFilter, search, propertyById]
   );
+  const activeFilters = [propertyFilter, interestFilter, followFilter, advisorFilter].filter(Boolean).length;
 
   // Solo se ofrecen las propiedades que ya tienen visitas: filtrar por una sin
   // visitas nunca devolvería nada.
@@ -102,31 +111,49 @@ export default function AdminVisits() {
     ]);
   };
 
+  const exportActions = (
+    <>
+      <button type="button" className="btn btn-outline" onClick={() => handleExport("csv")} disabled={visible.length === 0}>
+        {t("common.exportCsv")}
+      </button>
+      <button type="button" className="btn btn-outline" onClick={() => handleExport("xlsx")} disabled={visible.length === 0}>
+        {t("common.exportXlsx")}
+      </button>
+    </>
+  );
+
   return (
     <div>
       <div className="admin-header">
         <h1>{seesAll ? t("visits.allTitle") : t("visits.myTitle")}</h1>
         <div className="admin-header__actions">
-          <button type="button" className="btn btn-outline" onClick={() => handleExport("csv")} disabled={visible.length === 0}>
-            {t("common.exportCsv")}
-          </button>
-          <button type="button" className="btn btn-outline" onClick={() => handleExport("xlsx")} disabled={visible.length === 0}>
-            {t("common.exportXlsx")}
-          </button>
-          <Link to="/admin/visitas/informes" className="btn btn-outline">
-            {t("visits.monthly.button")}
-          </Link>
           <Link to="/admin/visitas/nueva" className="btn btn-primary">
             {t("visits.newVisit")}
           </Link>
+          <Link to="/admin/visitas/informes" className="btn btn-outline">
+            {t("visits.monthly.button")}
+          </Link>
+          {/* En el teléfono exportar va tras «⋯ Más», como en Propiedades y Clientes: la lista queda en la primera pantalla. */}
+          {narrow ? <RowMore label={`⋯ ${t("common.more")}`}>{exportActions}</RowMore> : exportActions}
         </div>
       </div>
 
       {loadError && <p className="form-error" role="alert">{t("visits.loadError", { error: loadError })}</p>}
 
-      {seesAll && visits.length > 0 && <VisitsByAdvisor visits={visits} advisors={advisors} />}
+      {/* 566: mientras cargan, el resumen ya ocupa su lugar; antes aparecía después y empujaba filtros y tabla (0.22 / 0.49). */}
+      {seesAll && loading && <VisitsByAdvisorLoading />}
+      {seesAll && !loading && visits.length > 0 && <VisitsByAdvisor visits={visits} advisors={advisors} />}
 
-      <div className="visits-filters">
+      {/* En el teléfono solo el buscador y «Filtros (N)»; el resto se despliega (ver AdminFilters). */}
+      <AdminFilters
+        activeCount={activeFilters}
+        search={
+          <div className="form-field">
+            <label htmlFor="visits-search">{t("common.search")}</label>
+            <input id="visits-search" type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t("visits.filters.searchPlaceholder")} />
+          </div>
+        }
+      >
         <div className="form-field">
           <label htmlFor="visits-property">{t("visits.table.property")}</label>
           <select id="visits-property" value={propertyFilter} onChange={(e) => setPropertyFilter(e.target.value)}>
@@ -169,10 +196,11 @@ export default function AdminVisits() {
             </select>
           </div>
         )}
-      </div>
+      </AdminFilters>
 
-      <div className="card admin-table-wrapper">
-        <table className="admin-table visits-table">
+      {/* En el teléfono cada visita es una tarjeta (admin-table--cards; acomodo en AdminVisits.css). */}
+      <div className="card admin-table-wrapper admin-table-wrapper--cards">
+        <table className="admin-table admin-table--cards visits-table">
           <thead>
             <tr>
               <th>{t("visits.table.when")}</th>
@@ -196,18 +224,18 @@ export default function AdminVisits() {
               </tr>
             ) : (
               visible.map((visit) => (
-                <tr key={visit.id}>
+                <tr key={visit.id} className="admin-row">
                   <td className="visits-table__when">{formatVisitDateTime(visit.visited_at, i18n.language)}</td>
-                  <td>
+                  <td className="visits-table__property">
                     <Link to={`/admin/visitas/propiedad/${visit.property_id}`}>{propertyLabel(visit.property_id)}</Link>
                   </td>
-                  <td>
+                  <td className="visits-table__prospect">
                     <VisitProspect visit={visit} />
                   </td>
-                  <td>
+                  <td className="visits-table__interest">
                     <span className={`vr-badge vr-badge--${visit.interest}`}>{t(`visits.interest.${visit.interest}`)}</span>
                   </td>
-                  <td className="visits-table__reasons">
+                  <td className={`visits-table__reasons${visit.reasons?.length > 0 ? "" : " cell-empty"}`}>
                     {visit.reasons?.length > 0 ? (
                       <ul className="vr-chips">
                         {visit.reasons.map((key) => (
@@ -218,9 +246,9 @@ export default function AdminVisits() {
                       "—"
                     )}
                   </td>
-                  {seesAll && <td>{advisorName(visit.advisor_id)}</td>}
-                  <td className="visits-table__comment">{visit.comments ? <span>{visit.comments}</span> : "—"}</td>
-                  <td className="admin-table__actions">
+                  {seesAll && <td className="visits-table__advisor">{advisorName(visit.advisor_id)}</td>}
+                  <td className={`visits-table__comment${visit.comments ? "" : " cell-empty"}`}>{visit.comments ? <span>{visit.comments}</span> : "—"}</td>
+                  <td className="admin-table__actions cell-actions">
                     <Link to={`/admin/visitas/${visit.id}`} state={{ from: "/admin/visitas" }} className="btn btn-outline btn-sm">
                       {t("common.edit")}
                     </Link>

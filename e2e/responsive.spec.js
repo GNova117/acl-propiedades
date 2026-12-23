@@ -79,7 +79,8 @@ test.describe("Móvil y tableta", () => {
     await press(page.getByRole("button", { name: "Abrir menú" }));
     const nav = page.locator(".site-nav--open");
     await expect(nav).toBeVisible();
-    // 9 enlaces de página (con «Rentas») + «Desarrollos» (hay uno publicado) + «Favoritos» (solo en el menú del teléfono) = 11; el botón «Llamar» no es un enlace de página.
+    // Inicio, los 5 apartados de «Propiedades» (todas, rentas, desarrollos —hay uno publicado—, terrenos y naves), Vende tu casa,
+    // Blog, Nosotros, Contacto y «Favoritos» (solo en el menú del teléfono) = 11; el botón «Llamar» no es un enlace de página.
     await expect.poll(() => page.locator(".site-nav li a").count()).toBe(11);
     await page.waitForTimeout(400); // fin de la transición de apertura
     const clipped = await page.evaluate(() => {
@@ -141,11 +142,11 @@ test.describe("Móvil y tableta", () => {
     // donde ya estás lo dejaba abierto tapando la pantalla.
     test("el cajón del menú se cierra al tocar el enlace de la página actual", async ({ page, go, press }) => {
       await go("/admin");
-      await press(page.locator(".admin-layout__menu-btn"));
+      await press(page.locator(".admin-tabbar__more"));
       await expect(page.locator(".admin-layout__backdrop")).toBeVisible();
       await press(page.locator('.admin-layout__sidebar a[href="/admin"]'));
       await expect(page.locator(".admin-layout__backdrop")).toHaveCount(0);
-      await expect(page.locator(".admin-layout__menu-btn")).toHaveAttribute("aria-expanded", "false");
+      await expect(page.locator(".admin-tabbar__more")).toHaveAttribute("aria-expanded", "false");
     });
 
     // La Agenda abría en la lista y, en el calendario, el título largo de una cita

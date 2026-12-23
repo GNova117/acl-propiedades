@@ -12,4 +12,9 @@ describe("resolveSiteUrl", () => {
       expect(resolveSiteUrl(env)).toBe(DEFAULT_SITE_URL);
     }
   });
+  it("sin variable propia (o inválida), usa la dirección de producción que anuncia Vercel", () => {
+    expect(resolveSiteUrl({ VERCEL_PROJECT_PRODUCTION_URL: "www.midominio.mx" })).toBe("https://www.midominio.mx");
+    expect(resolveSiteUrl({ SITE_URL: "http://inseguro.mx", VERCEL_PROJECT_PRODUCTION_URL: "proyecto.vercel.app" })).toBe("https://proyecto.vercel.app");
+    expect(resolveSiteUrl({ SITE_URL: "https://a.mx", VERCEL_PROJECT_PRODUCTION_URL: "proyecto.vercel.app" })).toBe("https://a.mx");
+  });
 });

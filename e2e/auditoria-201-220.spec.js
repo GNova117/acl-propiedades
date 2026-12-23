@@ -17,7 +17,8 @@ test.describe("Auditoría 201–220", () => {
     await abrirMenuSitio();
     await press(page.locator(".lang-toggle").first());
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
-    await expect(page.locator("header").getByRole("link", { name: "Properties" }).first()).toBeVisible();
+    // «Properties ▾» en pantalla grande; en el menú del teléfono, el título del grupo.
+    await expect(page.locator("header .site-nav").getByText("Properties", { exact: true }).first()).toBeVisible();
     await press(page.locator(".lang-toggle").first());
     await expect(page.locator("html")).toHaveAttribute("lang", "es");
   });

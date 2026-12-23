@@ -16,12 +16,13 @@ export function UnattendedChip({ prospect }) {
 }
 
 // Seguimiento vencido, de hoy o programado (solo en etapas abiertas).
-export function FollowChip({ prospect }) {
+// `showDate={false}`: sin la etiqueta «Seguimiento: 28 dic» de un seguimiento futuro (la ficha ya muestra la fecha en sus datos).
+export function FollowChip({ prospect, showDate = true }) {
   const { t } = useTranslation();
   const state = followUpState(prospect);
   if (state === "overdue") return <span className="prospect-chip prospect-chip--overdue">{t("prospects.followOverdue")}</span>;
   if (state === "today") return <span className="prospect-chip prospect-chip--today">{t("prospects.followToday")}</span>;
-  if (prospect.next_followup_at && prospect.stage !== "cerrado" && prospect.stage !== "perdido") {
+  if (showDate && prospect.next_followup_at && prospect.stage !== "cerrado" && prospect.stage !== "perdido") {
     return (
       <span className="prospect-chip">
         {t("prospects.followOn", { date: new Date(`${prospect.next_followup_at}T00:00:00`).toLocaleDateString("es-MX", { day: "numeric", month: "short" }) })}

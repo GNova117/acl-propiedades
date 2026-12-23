@@ -31,12 +31,15 @@ import { propertyCompleteness } from "../../lib/propertyCompleteness";
 import { bulkAdvisorIds, bulkPriceValue } from "../../lib/bulkProperties";
 import AdminFilters from "../../components/AdminFilters";
 import RowMore from "../../components/RowMore";
+import { useMediaQuery } from "../../lib/useMediaQuery";
+import { effectiveOnlyMine, loadOnlyMine, saveOnlyMine } from "../../lib/onlyMinePreference";
 import { queries } from "../../lib/queries";
 import { useQuery } from "../../lib/useQuery";
 import "./admin.css";
 import LoadingState from "../../components/LoadingState";
 import { confirmDialog, notify } from "../../lib/toast";
 import { normalizeOperation, operationLabel } from "../../lib/operationType";
+import ZoneSelect from "../../components/ZoneSelect";
 
 // updateProperty espera el registro casi completo (no hace un merge parcial
 // en el servidor) y, en particular, pisa fotos/videos/360° a [] si no se le
@@ -118,9 +121,14 @@ export default function AdminProperties({
   const [selected, setSelected] = useState(() => new Set());
   const [bulkBusy, setBulkBusy] = useState(false);
   const [bulkStatus, setBulkStatus] = useState("disponible");
-  const [onlyIncomplete, setOnlyIncomplete] = useState(false);
+  // Mi día («Día libre») enlaza aquí con ?filtro=incompletas&estatus=disponible&mias=1.
+  const [onlyIncomplete, setOnlyIncomplete] = useState(() => urlParams.get("filtro") === "incompletas");
   const [showMap, setShowMap] = useState(false); // 427: inventario en el mapa
-  const [onlyMine, setOnlyMine] = useState(false); // 461: solo las propiedades asignadas a quien tiene la sesión
+  // 461: solo las propiedades asignadas a quien tiene la sesión. Un asesor con propiedades asignadas la ve encendida de
+  // entrada (lo suyo primero); lo que elija se recuerda en este dispositivo (ver lib/onlyMinePreference.js).
+  // ?mias=1 (desde Mi día) la enciende solo esta vez, sin cambiar lo que el asesor dejó elegido.
+  const [onlyMinePref, setOnlyMinePref] = useState(() => (urlParams.get("mias") === "1" && advisorId ? true : loadOnlyMine(advisorId)));
+  const narrow = useMediaQuery("(max-width: 640px)");
   const [priceMode, setPriceMode] = useState("percentDown");
   const [priceAmount, setPriceAmount] = useState("");
   const [bulkAdvisor, setBulkAdvisor] = useState("");
@@ -177,17 +185,23 @@ export default function AdminProperties({
     [properties, activityIndex, stallDays]
   );
   const completeness = useMemo(() => new Map(properties.map((p) => [p.id, propertyCompleteness(p)])), [properties]);
+  const ownCount = useMemo(() => (advisorId ? properties.filter((p) => (p.advisor_ids || []).includes(advisorId)).length : 0), [properties, advisorId]);
+  const onlyMine = effectiveOnlyMine({ advisorId, pref: onlyMinePref, ownCount });
+  const setOnlyMine = (value) => {
+    setOnlyMinePref(value);
+    saveOnlyMine(advisorId, value);
+  };
 
   const visibleProperties = useMemo(() => {
     const term = search.trim().toLowerCase();
     const matching = properties.filter((p) => {
       if (onlyIncomplete && completeness.get(p.id)?.complete) return false;
-      if (onlyMine && advisorId && !(p.advisor_ids || []).includes(advisorId)) return false;
+      if (onlyMine && !(p.advisor_ids || []).includes(advisorId)) return false;
       if (stallDays && !stalled.get(p.id)?.stalled) return false;
       if (term && !p.title?.toLowerCase().includes(term) && !p.code?.toLowerCase().includes(term) && !p.address?.toLowerCase().includes(term)) return false;
       if (zoneFilter && p.zone !== zoneFilter) return false;
       if (operationFilter && normalizeOperation(p.operation_type) !== operationFilter) return false;
-      if (statusFilter === "negociacion" ? !inNegotiation(p, negotiation) : statusFilter && p.status !== statusFilter) return false;
+      if (statusFilter === "negociacion" ? !inNegotiation(p, negotiation) : statusFilter && (p.status ?? "disponible") !== statusFilter) return false;
       if (minPrice && Number(p.price) < Number(minPrice)) return false;
       if (maxPrice && Number(p.price) > Number(maxPrice)) return false;
       return true;
@@ -356,6 +370,31 @@ export default function AdminProperties({
     }
   };
 
+  // En el teléfono la lista va primero: lo de menor uso (mapa, columnas, exportar y papelera) queda tras «⋯ Más», igual
+  // que en Prospectos. «Nueva» y «Armar selección» (lo de todos los días del asesor) siguen a la vista.
+  const secondaryActions = (
+    <>
+      <button type="button" className="btn btn-outline" onClick={() => setShowMap((v) => !v)} aria-pressed={showMap} disabled={visibleProperties.length === 0}>
+        {showMap ? t("properties.hideMap") : t("properties.showMap")}
+      </button>
+      <ColumnPicker
+        columns={HIDEABLE.map((key) => ({ key, label: { code: t("detail.code"), type: t("properties.type"), zone: t("properties.zone"), price: "Precio", area: t("properties.area"), status: t("common.status"), active: t("common.active") }[key] }))}
+        hidden={hiddenCols}
+        onToggle={(key) => changeColumns(toggleColumn(hiddenCols, key, HIDEABLE))}
+        onReset={() => changeColumns(new Set())}
+      />
+      <button type="button" className="btn btn-outline" onClick={() => handleExport("csv")} disabled={visibleProperties.length === 0}>
+        {t("common.exportCsv")}
+      </button>
+      <button type="button" className="btn btn-outline" onClick={() => handleExport("xlsx")} disabled={visibleProperties.length === 0}>
+        {t("common.exportXlsx")}
+      </button>
+      <Link to="/admin/propiedades/papelera" className="btn btn-outline">
+        {t("propertyTrash.button")}
+      </Link>
+    </>
+  );
+
   return (
     <div>
       <div className="admin-header">
@@ -364,27 +403,10 @@ export default function AdminProperties({
           <Link to={`${basePath}/nueva`} className="btn btn-primary" data-write-only>
             {t(newLabelKey)}
           </Link>
-          <Link to="/admin/propiedades/papelera" className="btn btn-outline">
-            {t("propertyTrash.button")}
-          </Link>
           <button type="button" className="btn btn-outline" data-write-only onClick={() => setBuildingSelection(true)}>
             {t("selection.list.new")}
           </button>
-          <ColumnPicker
-            columns={HIDEABLE.map((key) => ({ key, label: { code: t("detail.code"), type: t("properties.type"), zone: t("properties.zone"), price: "Precio", area: t("properties.area"), status: t("common.status"), active: t("common.active") }[key] }))}
-            hidden={hiddenCols}
-            onToggle={(key) => changeColumns(toggleColumn(hiddenCols, key, HIDEABLE))}
-            onReset={() => changeColumns(new Set())}
-          />
-          <button type="button" className="btn btn-outline" onClick={() => handleExport("csv")} disabled={visibleProperties.length === 0}>
-            {t("common.exportCsv")}
-          </button>
-          <button type="button" className="btn btn-outline" onClick={() => handleExport("xlsx")} disabled={visibleProperties.length === 0}>
-            {t("common.exportXlsx")}
-          </button>
-          <button type="button" className="btn btn-outline" onClick={() => setShowMap((v) => !v)} aria-pressed={showMap} disabled={visibleProperties.length === 0}>
-            {showMap ? t("properties.hideMap") : t("properties.showMap")}
-          </button>
+          {narrow ? <RowMore label={`⋯ ${t("common.more")}`}>{secondaryActions}</RowMore> : secondaryActions}
         </div>
       </div>
 
@@ -415,14 +437,7 @@ export default function AdminProperties({
       >
         <div className="form-field">
           <label htmlFor="ap-zone">{t("properties.zone")}</label>
-          <select id="ap-zone" value={zoneFilter} onChange={(e) => setZoneFilter(e.target.value)}>
-            <option value="">{t("hero.allZones")}</option>
-            {zones.map((zone) => (
-              <option key={zone.id} value={zone.name}>
-                {zone.name}
-              </option>
-            ))}
-          </select>
+          <ZoneSelect id="ap-zone" value={zoneFilter} onChange={(e) => setZoneFilter(e.target.value)} zones={zones} emptyLabel={t("hero.allZones")} />
         </div>
         <div className="form-field">
           <label htmlFor="ap-operation">{t("properties.operationType")}</label>

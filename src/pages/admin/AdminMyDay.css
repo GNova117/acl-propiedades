@@ -27,6 +27,47 @@
   padding: 1.25rem;
 }
 
+.my-day__clear > p {
+  margin: 0;
+}
+
+/* «Día libre»: sugerencias de en qué usar el tiempo (prospectos olvidados, fichas incompletas). */
+.my-day__ideas {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.my-day__ideas-title {
+  margin: 0 0 0.5rem;
+  font-weight: 600;
+}
+
+.my-day__ideas ul {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.my-day__ideas li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+
+.my-day__ideas li > div {
+  flex: 1 1 16rem;
+  min-width: 0;
+}
+
+.my-day__ideas .form-hint {
+  margin: 0.15rem 0 0;
+}
+
 .my-day__section {
   margin-bottom: 1.75rem;
 }
@@ -122,7 +163,7 @@
 }
 
 /* Teléfono: lo que hay que atender hoy va primero. Los enlaces a Agenda y Prospectos ya
-   están en la barra de abajo, y «Mi mes» (las metas) pasa tras las listas del día. */
+   están en la barra de abajo. «Mi mes» (las metas) va al final en todas las pantallas (ver el JSX). */
 @media (max-width: 860px) {
   .my-day {
     display: flex;
@@ -140,11 +181,63 @@
     color: var(--color-text-muted);
   }
 
-  .my-day__goals {
-    order: 90;
-  }
-
   .my-day__home-toggle {
     order: 99;
   }
+}
+
+/* Tarjeta de prospecto: tocarla abre su ficha. El nombre es el enlace y su ::after cubre la tarjeta; los botones y el
+   formulario de «Registrar contacto» quedan por encima, así que un toque en ellos hace lo suyo y no abre la ficha. */
+.my-day__item--link {
+  position: relative;
+}
+
+.my-day__open {
+  color: inherit;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.my-day__open::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.my-day__open:hover {
+  text-decoration: underline;
+}
+
+.my-day__open:focus-visible {
+  outline: none;
+}
+
+.my-day__open:focus-visible::after {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -2px;
+}
+
+.my-day__chevron {
+  margin-left: 0.3rem;
+  color: var(--color-text-muted);
+  font-weight: 400;
+}
+
+.my-day__item--link .my-day__actions,
+.my-day__item--link .my-day__contact {
+  position: relative;
+  z-index: 1;
+}
+
+/* «Estás marcado como ausente hasta…» (lib/absences.js). */
+.my-day__away {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  margin: 0 0 1rem;
+  padding: 0.7rem 1rem;
+  border-left: 4px solid #f0a500;
 }

@@ -15,6 +15,7 @@ import { boundsFromParam, boundsToParam } from "../lib/propertySearch";
 import { propertyTypeLabel } from "../lib/format";
 import { indexNextSlots } from "../lib/nextVisit";
 import { useMediaQuery } from "../lib/useMediaQuery";
+import { useZoneNames } from "../lib/useZoneNames";
 import { useDebouncedValue } from "../lib/useDebouncedValue";
 import { propertyMatchesCity } from "../lib/zoneLandingPages";
 import { db } from "../lib/dataStore";
@@ -161,7 +162,7 @@ function NotifyMeCta({ section }) {
 // contra Supabase real sí quedaba pegado en "Cargando...").
 const NO_EXCLUDED_TYPES = [];
 
-// `fixedType`: apartado de un solo tipo (naves industriales, terrenos) — el
+// `fixedType`: apartado de un solo tipo (naves industriales, terrenos, locales comerciales) — el
 // filtro de Tipo no se muestra, ya está implícito en la sección, y el
 // filtro de Operación tampoco (solo aplica en Propiedades, por ahora).
 // `excludeTypes`: apartado general "/propiedades" — la lista de tipos
@@ -188,6 +189,9 @@ export default function Properties({
   subtitleKey = "properties.subtitle",
   title,
   subtitle,
+  // 566: descripción para Google y al compartir (sin ella se usa el subtítulo, que en varias páginas era muy corto).
+  seoDescription,
+  seoDescriptionKey,
   headerExtra,
   footerExtra,
   jsonLd,
@@ -231,7 +235,7 @@ export default function Properties({
   const [pageData, setPageData] = useState({ data: EMPTY_LIST, total: 0 });
   const [allMatches, setAllMatches] = useState(null);
   const [page, setPage] = useState(() => Math.max(0, (Number.parseInt(searchParams.get("pagina"), 10) || 1) - 1));
-  const [zones, setZones] = useState([]);
+  const [zones, loadZones] = useZoneNames();
   const [propertyTypes, setPropertyTypes] = useState([]);
   const [amenitiesCatalog, setAmenitiesCatalog] = useState([]);
   const [typesLoaded, setTypesLoaded] = useState(false);
@@ -268,7 +272,6 @@ export default function Properties({
     // Torres publicadas: salen como una tarjeta cada una arriba del listado
     // general, no como un departamento por tarjeta (ver DevelopmentCard).
     db.getDevelopments({ publishedOnly: true }).then(setDevelopments).catch(() => setDevelopments([]));
-    db.getZones().then(setZones).catch(() => setZones([]));
     db.getAmenities().then(setAmenitiesCatalog).catch(() => setAmenitiesCatalog([]));
     db.getPropertyTypes()
       .then(setPropertyTypes)
@@ -357,7 +360,8 @@ export default function Properties({
   const alertCriteria = useMemo(() => filtersToCriteria(rentOnly ? { ...filters, operationType: "renta" } : filters, { fixedType }), [filters, fixedType, rentOnly]);
 
   // Renta o venta: en Propiedades y también en Naves Industriales (muchas se rentan); Terrenos casi no se rentan, ahí no se ofrece.
-  const showOperation = !rentOnly && (!fixedType || fixedType === "nave_industrial");
+  // Naves y locales comerciales se venden o se rentan: llevan el filtro de Operación.
+  const showOperation = !rentOnly && (!fixedType || fixedType === "nave_industrial" || fixedType === "local_comercial");
 
   // Los filtros del listado → lo que se le pide a la base. Es una función para poder probar «¿y si quito este filtro?» (ver abajo).
   const buildQuery = useCallback(
@@ -541,11 +545,12 @@ export default function Properties({
 
   const pageTitle = title || t(titleKey);
   const pageSubtitle = subtitle || t(subtitleKey);
+  const pageDescription = seoDescription || (seoDescriptionKey ? t(seoDescriptionKey) : pageSubtitle);
 
   if (sectionDisabled) {
     return (
       <>
-        <Seo title={pageTitle} description={pageSubtitle} />
+        <Seo title={pageTitle} description={pageDescription} />
         <div className="container properties-page">
           <div className="section-heading m-section">
             <h1>{pageTitle}</h1>
@@ -560,7 +565,7 @@ export default function Properties({
 
   return (
     <>
-      <Seo title={pageTitle} description={pageSubtitle} noindex={noindex} jsonLd={pageLd} />
+      <Seo title={pageTitle} description={pageDescription} noindex={noindex} jsonLd={pageLd} />
 
       <div className="container properties-page" onClickCapture={rememberScroll}>
         <div className="section-heading m-section">
@@ -576,11 +581,12 @@ export default function Properties({
               countTypes={fixedType ? [fixedType] : sectionTypes}
               filters={filters}
               zones={zones}
+              onNeedZones={loadZones}
               typeOptions={typeOptions}
               showOperation={showOperation}
               rentOnly={rentOnly}
               showNaveTipo={fixedType === "nave_industrial"}
-              showHomeFilters={fixedType !== "terreno"}
+              showHomeFilters={fixedType !== "terreno" && fixedType !== "local_comercial"}
               onChange={goToFilters}
               onClear={() => goToFilters(EMPTY_FILTERS)}
             />

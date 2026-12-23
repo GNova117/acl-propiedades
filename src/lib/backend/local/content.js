@@ -1,10 +1,12 @@
 // Backend de modo demo (localStorage): métodos de «content» (30). Se juntan en localBackend.js; `this` es el objeto completo, así que
 // un método puede llamar a los de otros módulos como siempre.
 import { DEMO_ADMIN } from "../../seedData";
+import { messageToProspectFields } from "../../prospects";
 import { compressImageFiles } from "../../imageCompression";
 import { DEVELOPMENTS_SEED, developmentHoldsSeed } from "../../developmentsSeed";
 import { developmentSlug, resolveDevelopmentMedia, buildDevelopmentPayload } from "../../developments";
 import { KEYS, BLOG_POSTS_SEED, readStore, writeStore, FILE_QUOTA_MESSAGE, writeStoreOrThrowFriendly, uid, fileToDataUrl, filesToDataUrls, getSession } from "./shared.js";
+import { ABOUT_PHOTO_KEY } from "../../aboutPage";
 import { testimonialFields, siteUpdateFields } from "../../backendRules";
 import { isBlockedContact, blockTargets } from "../../contactBlocking";
 import { blogFields, blogSlug, isLive, resolvePublication } from "../../blogPosts";
@@ -257,8 +259,13 @@ export const contentMethods = {
       const targets = blockTargets(data);
       writeStore(KEYS.blockedContacts, blocked.map((b) => (targets.some((t) => t.kind === b.kind && t.value === b.value) ? { ...b, hits: (b.hits || 0) + 1, last_hit_at: new Date().toISOString() } : b)));
     }
-    messages.push({ id: uid("msg"), ...data, status: spam ? "spam" : "nuevo", created_at: new Date().toISOString() });
+    const message = { id: uid("msg"), ...data, status: spam ? "spam" : "nuevo", created_at: new Date().toISOString() };
+    messages.push(message);
     writeStore(KEYS.messages, messages);
+    // Igual que el trigger de la base: lo que escriben en la tarjeta de un asesor le llega ya como prospecto suyo.
+    if (!spam && message.channel === "asesor" && message.advisor_id) {
+      await this.addProspect(messageToProspectFields(message, null));
+    }
     return true;
   },
 
@@ -303,6 +310,12 @@ export const contentMethods = {
 
   async saveSiteSetting(key, value) {
     writeStore(KEYS.siteSettings, { ...readStore(KEYS.siteSettings, {}), [key]: value });
+  },
+
+  async saveAboutPhoto(file) {
+    const url = file ? await fileToDataUrl(file) : "";
+    writeStoreOrThrowFriendly(KEYS.siteSettings, { ...readStore(KEYS.siteSettings, {}), [ABOUT_PHOTO_KEY]: url ? { url } : {} }, FILE_QUOTA_MESSAGE);
+    return url;
   },
 
   // 471: hasta cuándo leyó esta persona las Novedades (null si nunca).

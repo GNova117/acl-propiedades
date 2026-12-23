@@ -47,6 +47,7 @@
   "seoTitle": "Guía del comprador (PDF gratis)",
   "title": "Guía del comprador",
   "subtitle": "Todo lo que conviene saber y revisar antes de comprar tu casa, en un PDF gratuito.",
+  "seoDescription": "Presupuesto, créditos, documentos y el paso a paso para comprar tu casa en La Comarca Lagunera, en una guía en PDF que puedes descargar gratis.",
   "includesTitle": "Qué incluye",
   "spanishNote": "La guía está en español.",
   "formTitle": "Descárgala gratis",
@@ -173,6 +174,24 @@
    "totalMonthly": "Total mensual estimado",
    "parkingSpaces": "Cajones de estacionamiento"
   }
+ },
+ "aboutPage": {
+  "areaTitle": "Dónde trabajamos",
+  "areaHint": "Elige un municipio para ver sus propiedades disponibles.",
+  "officeHere": "Nuestra oficina",
+  "sold_one": "Hemos vendido {{count}} propiedad.",
+  "sold_other": "Hemos vendido {{count}} propiedades.",
+  "soldLastYear_one": "En el último año, {{count}}.",
+  "soldLastYear_other": "En el último año, {{count}}.",
+  "avgDays_one": "En promedio, una propiedad se vende en {{count}} día.",
+  "avgDays_other": "En promedio, una propiedad se vende en {{count}} días.",
+  "photoAlt": "Foto de ACL Propiedades",
+  "historyTitle": "Nuestra historia",
+  "teamHint": "Llama o escribe directamente a quien te va a atender.",
+  "howTitle": "Cómo trabajamos",
+  "credentialsTitle": "Certificaciones",
+  "visitTitle": "Visítanos",
+  "writeUs": "Enviar un mensaje"
  },
  "testimonials": {
   "pageTitle": "Lo que dicen nuestros clientes",
@@ -522,7 +541,12 @@
   "view": "Ver"
  },
  "zones": {
-  "otherZones": "Otras zonas"
+  "search": "Buscar colonia o zona…",
+  "otherZones": "Otras zonas",
+  "searchLabel": "Buscar en la lista de zonas",
+  "matchCount_one": "{{count}} zona coincide en la lista.",
+  "matchCount_other": "{{count}} zonas coinciden en la lista.",
+  "noMatches": "Ninguna zona coincide con «{{query}}»."
  },
  "documentCapture": {
   "docTypes": {
@@ -1661,6 +1685,41 @@
   "sectionTitle": "Cierre por inactividad",
   "sectionText": "La sesión se cierra sola tras {{minutes}} minutos sin actividad (con un aviso un minuto antes). No se cierra si hay capturas sin enviar guardadas en este dispositivo.",
   "sectionOff": "El cierre por inactividad está desactivado."
+ },
+ "advisorPage": {
+  "defaultRole": "Asesor inmobiliario",
+  "seoDescription": "Conoce a {{name}}, asesor de ACL Propiedades: sus propiedades disponibles y cómo contactarle.",
+  "viewProfile": "Ver perfil",
+  "whatsapp": "WhatsApp",
+  "call": "Llamar",
+  "email": "Correo",
+  "saveContact": "Guardar contacto",
+  "share": "Compartir",
+  "copied": "Enlace copiado",
+  "copyManual": "Copia el enlace:",
+  "propertiesTitle": "Propiedades de {{name}}",
+  "noProperties": "Por ahora no hay propiedades publicadas a su nombre. Escríbele y te ayuda a encontrar la ideal.",
+  "viewAll": "Ver todas las propiedades",
+  "seeTeam": "Ver al equipo",
+  "notFoundTitle": "No encontramos esta página",
+  "notFoundBody": "El enlace puede estar mal escrito o la persona ya no está en el equipo.",
+  "errorTitle": "No pudimos cargar la página",
+  "errorBody": "Intenta de nuevo en un momento.",
+  "form": {
+   "title": "Escríbele a {{name}}",
+   "name": "Tu nombre",
+   "phone": "Tu teléfono",
+   "message": "¿En qué te ayuda?",
+   "messagePlaceholder": "Busco una casa en Torreón de hasta $1,800,000…",
+   "send": "Enviar mensaje",
+   "sending": "Enviando…",
+   "required": "Este campo es obligatorio.",
+   "invalidPhone": "Escribe un teléfono de 10 dígitos.",
+   "success": "¡Listo! {{name}} recibió tu mensaje y te contactará pronto.",
+   "another": "Enviar otro mensaje",
+   "rateLimited": "Ya enviaste un mensaje hace un momento. Espera un minuto para mandar otro.",
+   "error": "No se pudo enviar el mensaje. Intenta de nuevo."
+  }
  },
  "loadError": {
   "title": "No pudimos cargar esta página",

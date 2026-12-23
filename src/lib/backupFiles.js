@@ -17,6 +17,13 @@ export const STORAGE_BUCKETS = [
   { id: "remodel-progress" },
   { id: "agenda-expedientes" },
   { id: "property-log-files" },
+  { id: "property-360" },
+  { id: "inspection-photos" },
+  { id: "construccion-fondos" },
+  { id: "construccion-fotos" },
+  { id: "blog-images" },
+  { id: "site-photos" },
+  { id: "testimonial-photos" },
   { id: "property-videos", heavy: true },
 ];
 

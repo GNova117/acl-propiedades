@@ -1,4 +1,4 @@
-import { test, expect, llenarDatosBasicosCliente, llenarExpediente } from "./fixtures.js";
+import { test, expect, llenarDatosBasicosCliente, llenarExpediente, abrirFiltros } from "./fixtures.js";
 
 // Tanda «A y B» de la lista maestra (pendientes sin SQL).
 
@@ -82,9 +82,10 @@ test.describe("Tanda A y B", () => {
     await expect(page.locator(".admin-table tbody tr", { hasText: "Cliente semáforo QA" }).locator(".property-completeness")).toContainText("Expediente completo");
   });
 
-  test("Mensajes: el filtro de alertas no estorba si no hay alertas", async ({ page, seedAdminSession, go }) => {
+  test("Mensajes: el filtro de alertas no estorba si no hay alertas", async ({ page, seedAdminSession, go, press }) => {
     await seedAdminSession();
     await go("/admin/mensajes");
+    await abrirFiltros(page, press);
     await expect(page.locator("#message-channel-filter")).toBeVisible();
   });
 
@@ -143,13 +144,15 @@ test.describe("Tanda A y B", () => {
     await expect(page.locator(".site-header")).toBeVisible();
   });
 
-  test("Clientes se exporta a Excel de verdad (.xlsx)", async ({ page, seedAdminSession, go, press }) => {
+  test("Clientes se exporta a Excel de verdad (.xlsx)", async ({ page, seedAdminSession, go, press, isMobile }) => {
     await seedAdminSession();
     await go("/admin/clientes/nuevo");
     await llenarDatosBasicosCliente(page, { nombre: "Cliente Excel QA", financiamiento: "contado" });
     await llenarExpediente(page, { financiamiento: "contado" });
     await press(page.getByRole("button", { name: "Guardar" }));
     await expect(page).toHaveURL(/\/admin\/clientes$/);
+    // En el teléfono exportar va tras «⋯ Más» del encabezado.
+    if (isMobile) await press(page.locator(".admin-header summary.btn", { hasText: "⋯ Más" }));
     const [descarga] = await Promise.all([page.waitForEvent("download"), press(page.getByRole("button", { name: "Exportar Excel" }))]);
     expect(descarga.suggestedFilename()).toBe("clientes.xlsx");
     const stream = await descarga.createReadStream();
@@ -176,12 +179,14 @@ test.describe("Tanda A y B", () => {
     await expect(page.locator(".photo-warnings")).toContainText("parece repetida");
   });
 
-  test("el listado del panel muestra el inventario en un mapa", async ({ page, seedAdminSession, go, press }) => {
+  test("el listado del panel muestra el inventario en un mapa", async ({ page, seedAdminSession, go, press, isMobile }) => {
     await seedAdminSession();
     await go("/admin/propiedades");
+    if (isMobile) await press(page.locator(".admin-header summary.btn", { hasText: "⋯ Más" })); // en el teléfono va tras «⋯ Más»
     await press(page.getByRole("button", { name: "Ver en mapa" }));
     await expect(page.locator(".leaflet-container")).toBeVisible();
     await expect(page.locator(".leaflet-marker-icon").first()).toBeVisible();
+    if (isMobile && !(await page.getByRole("button", { name: "Ocultar mapa" }).isVisible())) await press(page.locator(".admin-header summary.btn", { hasText: "⋯ Más" }));
     await press(page.getByRole("button", { name: "Ocultar mapa" }));
     await expect(page.locator(".leaflet-container")).toHaveCount(0);
   });
@@ -305,7 +310,7 @@ test.describe("Tanda A y B", () => {
   test("panel: el menú lateral muestra el correo y el rol, y la carpeta «Sitio web» agrupa blog, testimonios y novedades", async ({ page, seedAdminSession, go, press, isMobile }) => {
     await seedAdminSession();
     await go("/admin");
-    if (isMobile) await press(page.locator(".admin-layout__menu-btn"));
+    if (isMobile) await press(page.locator(".admin-tabbar__more"));
     await expect(page.locator(".admin-layout__user-email")).toBeVisible();
     await expect(page.locator(".admin-layout__user-role")).not.toHaveText("");
     const carpeta = page.locator(".admin-layout__group-toggle", { hasText: "Sitio web" });
@@ -656,7 +661,8 @@ test.describe("Tanda A y B", () => {
     for (const href of ["/comparar-creditos", "/guia-del-comprador", "/calculadora"]) await expect(page.locator(`.home-tools__card[href='${href}']`)).toHaveCount(1);
     // El menú trae «Desarrollos» (en teléfono, dentro del menú abierto).
     if (isMobile) await abrirMenuSitio();
-    const enlace = page.locator(".site-nav").getByRole("link", { name: "Desarrollos" });
+    else await press(page.locator(".site-nav").getByRole("button", { name: "Propiedades" }));
+    const enlace = page.locator(".site-nav").getByRole("link", { name: /^Desarrollos/ });
     await expect(enlace).toBeVisible();
     await press(enlace);
     await expect(page).toHaveURL(/\/desarrollos$/);

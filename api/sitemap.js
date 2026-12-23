@@ -13,7 +13,7 @@ import { buildSitemapXml, developmentSitemapUrls, propertyInSitemap, sitemapImag
 
 // Dirección pública (variable SITE_URL / VITE_SITE_URL; ver server/siteUrl.js).
 const SITE_URL = resolveSiteUrl(process.env);
-// /naves-industriales no va aquí: solo se lista cuando hay al menos una nave publicada (si no, es la pantalla «Próximamente»).
+// /naves-industriales y /locales-comerciales no van aquí: solo se listan cuando hay al menos una disponible publicada.
 const STATIC_PATHS = [
   "/", "/propiedades", "/rentas", "/terrenos", "/calculadora", "/simulador-credito", "/comparar-creditos", "/vende-tu-casa", "/guia-del-comprador",
   "/nosotros", "/contacto", "/blog", "/testimonios", "/aviso-de-privacidad", "/carta-de-derechos", "/terminos-y-condiciones",
@@ -34,6 +34,7 @@ export default async function handler(req, res) {
       cities = normalizeLandingCities(citySetting?.value);
       const { data } = await supabase.from("properties").select("id, code, title, updated_at, zone, status, type, main_image, images").eq("active", true);
       if ((data || []).some((row) => row.type === "nave_industrial" && row.status === "disponible")) urls.push({ loc: `${SITE_URL}/naves-industriales` });
+      if ((data || []).some((row) => row.type === "local_comercial" && row.status === "disponible")) urls.push({ loc: `${SITE_URL}/locales-comerciales` });
       for (const row of data || []) {
         // Las vendidas y rentadas salen del sitemap pasadas unas semanas (ver server/sitemapXml.js).
         if (!propertyInSitemap(row)) continue;

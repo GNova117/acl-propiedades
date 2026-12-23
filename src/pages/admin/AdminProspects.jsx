@@ -16,6 +16,10 @@ import { peek } from "../../lib/dataCache";
 import { queries } from "../../lib/queries";
 import { useQuery } from "../../lib/useQuery";
 import ProspectCard from "../../components/ProspectCard";
+import ProspectProfile from "../../components/ProspectProfile";
+import ProspectTimeline from "../../components/ProspectTimeline";
+import { FollowChip, UnattendedChip } from "../../components/ProspectChips";
+import { resolveSelected, splitOrder } from "../../lib/prospectBoard";
 import ProspectImportModal from "../../components/ProspectImportModal";
 import RowMore from "../../components/RowMore";
 import { useMediaQuery } from "../../lib/useMediaQuery";
@@ -39,6 +43,14 @@ const NONE = [];
 const normalize = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
 
 const NO_ADVISOR = "__none__"; // valor del filtro «Sin asesor»
+const SPLIT_KEY = "acl_prospects_split";
+const readSplit = () => {
+  try {
+    return localStorage.getItem(SPLIT_KEY) === "1";
+  } catch {
+    return false;
+  }
+};
 
 export default function AdminProspects() {
   const { t } = useTranslation();
@@ -81,7 +93,26 @@ export default function AdminProspects() {
   const [soonOnly, setSoonOnly] = useState(false); // 413: compra inmediata o en 1–3 meses
   const [sequenceOnly, setSequenceOnly] = useState(filtro === "secuencia");
   const [sortBy, setSortBy] = useState("recent"); // recent | temperature
+  // En el teléfono los filtros se pliegan tras «Filtros (N)» para que el tablero quede en la primera pantalla; si se llegó
+  // con filtros en la dirección (Equipo hoy, Mi día) abren desplegados, para que se vea por qué la lista viene filtrada.
+  const [filtersOpen, setFiltersOpen] = useState(() => Boolean(params.get("asesor") || params.get("filtro")));
   // Arrastrar una tarjeta a otra columna cambia su etapa.
+  // Vista dividida (solo en pantalla ancha; la preferencia se recuerda en este dispositivo): la lista compacta a la izquierda y la
+  // ficha del elegido a la derecha, sin ir y volver (lib/prospectBoard.js).
+  const wide = useMediaQuery("(min-width: 1100px)");
+  const [splitPref, setSplitPref] = useState(readSplit);
+  const [pickedId, setPickedId] = useState(null);
+  const [splitKey, setSplitKey] = useState(0);
+  const splitActive = splitPref && wide;
+  const toggleSplit = () => {
+    const next = !splitPref;
+    setSplitPref(next);
+    try {
+      localStorage.setItem(SPLIT_KEY, next ? "1" : "0");
+    } catch {
+      /* sin almacenamiento: se recuerda solo mientras esta pantalla siga abierta */
+    }
+  };
   const [dragId, setDragId] = useState(null);
   const [dropStage, setDropStage] = useState(null);
   // Etapa visible en el teléfono (en pantalla ancha se ven todas). Abre en la primera
@@ -158,13 +189,22 @@ export default function AdminProspects() {
   }, [prospects, query, advisorFilter, overdueOnly, unattendedOnly, forgottenOnly, hotOnly, soonOnly, sequenceOnly, scores, sequences, activeAdvisorIds, properties]);
 
   // Si se llegó con filtros en la dirección (Equipo hoy), en el teléfono el tablero abre en la primera etapa que tenga algo de lo filtrado.
+  // Espera también a lo que el filtro usa: «Sin asesor» necesita la lista de asesores (sin ella todos
+  // pasan y abría en «Nuevo» aunque ahí no hubiera nadie sin asesor); «calientes», propiedades y
+  // selecciones; «secuencia», la bitácora de contactos.
   const filtersFromUrl = useRef(Boolean(params.get("asesor") || params.get("filtro")));
+  const settled = (q) => q.data != null || Boolean(q.error);
+  const filterInputsReady =
+    Boolean(prospectsQ.data) &&
+    (advisorFilter !== NO_ADVISOR || settled(advisorsQ)) &&
+    (!hotOnly || (settled(propertiesQ) && settled(selectionsQ))) &&
+    (!sequenceOnly || settled(contactLogQ));
   useEffect(() => {
-    if (filtersFromUrl.current && prospectsQ.data) {
+    if (filtersFromUrl.current && filterInputsReady) {
       filtersFromUrl.current = false;
       setActiveStage(firstStageWithProspects(filtered));
     }
-  }, [prospectsQ.data, filtered]);
+  }, [filterInputsReady, filtered]);
 
   const handleExport = (ext = "csv") => {
     exportToCsv(`prospectos.${ext}`, filtered, [
@@ -242,6 +282,8 @@ export default function AdminProspects() {
   };
 
   // Los elegidos que siguen a la vista (un filtro nuevo no deja acciones sobre prospectos escondidos).
+  const ordered = useMemo(() => (splitActive ? splitOrder(filtered) : NONE), [splitActive, filtered]);
+  const selectedProspect = splitActive ? resolveSelected(ordered, pickedId) : null;
   const picked = useMemo(() => filtered.filter((p) => selected.has(p.id)), [filtered, selected]);
 
   const toggleOne = (id) =>
@@ -306,6 +348,7 @@ export default function AdminProspects() {
 
   // 325: en teléfono, lo de menor uso (pegar/importar y exportar) va tras un «⋯» para que la lista quede a la vista.
   const narrow = useMediaQuery("(max-width: 640px)");
+  const activeFilterCount = [advisorFilter, overdueOnly, unattendedOnly, forgottenOnly, hotOnly, soonOnly, sequenceOnly, sortBy !== "recent"].filter(Boolean).length;
   const secondary = (
     <>
     <button type="button" className="btn btn-outline" onClick={() => setPasteOpen(true)}>
@@ -337,7 +380,12 @@ export default function AdminProspects() {
           <Link to="/admin/prospectos/nuevo" className="btn btn-primary">
             {t("prospects.new")}
           </Link>
-          <button type="button" className={`btn btn-outline${selecting ? " is-active" : ""}`} onClick={toggleSelecting} aria-pressed={selecting}>
+          {wide && (
+            <button type="button" className={`btn btn-outline${splitActive ? " is-active" : ""}`} onClick={toggleSplit} aria-pressed={splitActive}>
+              {splitActive ? t("prospects.split.off") : t("prospects.split.on")}
+            </button>
+          )}
+          <button type="button" className={`btn btn-outline${selecting ? " is-active" : ""}`} onClick={toggleSelecting} aria-pressed={selecting} disabled={splitActive}>
             {selecting ? t("prospects.bulk.exit") : t("prospects.bulk.select")}
           </button>
           {narrow ? <RowMore label={`⋯ ${t("common.more")}`}>{secondary}</RowMore> : secondary}
@@ -362,7 +410,7 @@ export default function AdminProspects() {
         }}
       />
 
-      <div className="prospect-filters">
+      <div className={`prospect-filters${filtersOpen ? " is-open" : ""}`}>
         <input
           type="search"
           value={query}
@@ -370,6 +418,11 @@ export default function AdminProspects() {
           placeholder={t("prospects.searchPlaceholder")}
           aria-label={t("prospects.searchPlaceholder")}
         />
+        <button type="button" className="btn btn-outline prospect-filters__toggle" aria-expanded={filtersOpen} onClick={() => setFiltersOpen((v) => !v)}>
+          {t("properties.filters")}
+          {activeFilterCount > 0 ? ` (${activeFilterCount})` : ""}
+        </button>
+        <div className="prospect-filters__more">
         {seesAll && (
           <select value={advisorFilter} onChange={(e) => setAdvisorFilter(e.target.value)} aria-label={t("prospects.form.advisor")}>
             <option value="">{t("prospects.allAdvisors")}</option>
@@ -409,14 +462,64 @@ export default function AdminProspects() {
           <option value="recent">{t("prospectScore.sortRecent")}</option>
           <option value="temperature">{t("prospectScore.sortTemperature")}</option>
         </select>
+        </div>
       </div>
-      <p className="form-hint prospect-board-hint">{t("prospects.dragHint")}</p>
+      {!splitActive && <p className="form-hint prospect-board-hint">{t("prospects.dragHint")}</p>}
 
       {loadError && <p className="form-error" role="alert">{loadError}</p>}
       {loading ? (
         <p className="form-hint">…</p>
       ) : (
         <>
+          {splitActive ? (
+            <div className="prospect-split">
+              <ul className="prospect-split__list" aria-label={t("prospects.split.list")}>
+                {ordered.length === 0 && <li className="form-hint">{t("prospects.split.noResults")}</li>}
+                {ordered.map((p) => (
+                  <li key={p.id}>
+                    <button
+                      type="button"
+                      className={`prospect-row prospect-row--${p.stage}${p.id === selectedProspect?.id ? " is-selected" : ""}`}
+                      aria-pressed={p.id === selectedProspect?.id}
+                      onClick={() => setPickedId(p.id)}
+                      data-prospect={p.id}
+                    >
+                      <span className="prospect-row__name">{p.name}</span>
+                      <span className="prospect-chip">{t(`prospects.stages.${p.stage}`)}</span>
+                      <span className="prospect-row__chips">
+                        <UnattendedChip prospect={p} />
+                        <FollowChip prospect={p} />
+                      </span>
+                      {seesAll && advisorName(p.advisor_id) && <span className="form-hint prospect-row__advisor">{advisorName(p.advisor_id)}</span>}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              <div className="prospect-split__detail">
+                {selectedProspect ? (
+                  <>
+                    <ProspectProfile
+                      key={selectedProspect.id}
+                      prospect={selectedProspect}
+                      properties={properties}
+                      advisors={advisors}
+                      onUpdated={(updated) => {
+                        setProspects((prev) => (prev || []).map((x) => (x.id === updated.id ? updated : x)));
+                        setSplitKey((k) => k + 1);
+                      }}
+                    />
+                    <ProspectTimeline prospect={selectedProspect} properties={properties} refreshKey={splitKey} />
+                    <p>
+                      <Link to={`/admin/prospectos/${selectedProspect.id}`}>{t("prospects.split.openFull")}</Link>
+                    </p>
+                  </>
+                ) : (
+                  <p className="card prospect-split__empty">{t("prospects.split.empty")}</p>
+                )}
+              </div>
+            </div>
+          ) : (
+            <>
           {/* Solo en el teléfono: una etapa a la vez en vez de seis columnas apiladas. */}
           <div className="prospect-tabs" role="group" aria-label={t("prospects.tabs.label")}>
             {PROSPECT_STAGES.map((stage) => (
@@ -502,6 +605,8 @@ export default function AdminProspects() {
               );
             })}
           </div>
+            </>
+          )}
 
           {selecting && (
             <div className="prospect-bulk" role="region" aria-label={t("prospects.bulk.label")}>

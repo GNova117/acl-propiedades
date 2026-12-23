@@ -14,11 +14,14 @@
 
 import { escapeHtml, renderEmail } from "../_shared/emailLayout.js";
 import { isCronAuthorized } from "../_shared/cronAuth.js";
+import { fetchAllRows } from "../_shared/fetchAll.js";
+import { DEFAULT_SITE_URL } from "../_shared/visitEmail.js";
 
 const GRAPH_VERSION = "v25.0";
-const DEFAULT_SITE_URL = "https://acl-propiedades.com";
 const MAX_ITEMS_IN_MESSAGE = 3;
-const MAX_ALERTS_PER_RUN = 200;
+// Tope de avisos que se mandan por corrida (no de alertas que se revisan: con más de 200 alertas activas, las últimas nunca
+// recibían nada). Lo que no alcance sale en la siguiente hora.
+export const MAX_NOTIFICATIONS_PER_RUN = 200;
 
 export type Alert = {
   id: string;
@@ -136,7 +139,8 @@ export function planNotifications({
   }
   const out: Notification[] = [];
 
-  for (const alert of alerts.filter((a) => a.active).slice(0, MAX_ALERTS_PER_RUN)) {
+  for (const alert of alerts.filter((a) => a.active)) {
+    if (out.length >= MAX_NOTIFICATIONS_PER_RUN) break;
     if (alert.kind === "price") {
       const p = alert.property_id ? byId.get(alert.property_id) : undefined;
       if (!p || !isAvailable(p)) continue;
@@ -265,16 +269,28 @@ async function handler(req: Request): Promise<Response> {
   const phoneNumberId = Deno.env.get("WHATSAPP_PHONE_NUMBER_ID")!;
   const siteUrl = Deno.env.get("SITE_URL") || DEFAULT_SITE_URL;
 
-  const { data: alerts, error: alertsError } = await supabase.from("property_alerts").select("*").eq("active", true);
-  if (alertsError) return new Response(JSON.stringify({ error: alertsError.message }), { status: 500 });
-  if (!alerts || alerts.length === 0) return new Response(JSON.stringify({ results: {} }), { headers: { "Content-Type": "application/json" } });
+  // Las tres listas completas, por páginas. Si alguna falla no se manda nada en esta corrida: sin la lista de lo ya enviado
+  // (o con solo las primeras 1000 filas) se repetirían avisos que la persona ya recibió.
+  let alerts: Alert[];
+  let properties: Property[];
+  let deliveries: Delivery[];
+  try {
+    alerts = await fetchAllRows(() => supabase.from("property_alerts").select("*").eq("active", true).order("created_at").order("id"));
+    if (alerts.length > 0) {
+      [properties, deliveries] = await Promise.all([
+        fetchAllRows(() => supabase.from("properties").select("*").eq("active", true).eq("status", "disponible").order("id")),
+        fetchAllRows(() => supabase.from("property_alert_deliveries").select("alert_id, property_id, kind, price").order("id")),
+      ]);
+    } else {
+      properties = [];
+      deliveries = [];
+    }
+  } catch (err) {
+    return new Response(JSON.stringify({ error: err instanceof Error ? err.message : String(err) }), { status: 500, headers: { "Content-Type": "application/json" } });
+  }
+  if (alerts.length === 0) return new Response(JSON.stringify({ results: {} }), { headers: { "Content-Type": "application/json" } });
 
-  const { data: properties, error: propsError } = await supabase.from("properties").select("*").eq("active", true).eq("status", "disponible");
-  if (propsError) return new Response(JSON.stringify({ error: propsError.message }), { status: 500 });
-
-  const { data: deliveries } = await supabase.from("property_alert_deliveries").select("alert_id, property_id, kind, price");
-
-  const plan = planNotifications({ alerts: alerts as Alert[], properties: (properties || []) as Property[], deliveries: (deliveries || []) as Delivery[], siteUrl });
+  const plan = planNotifications({ alerts, properties, deliveries, siteUrl });
   const results: Record<string, string> = {};
 
   for (const n of plan) {

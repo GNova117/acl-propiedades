@@ -16,6 +16,7 @@ const TYPE_COLORS = {
   departamento: "#2f9bdc",
   nave_industrial: "#0d3b73",
   terreno: "#1e8e5a",
+  local_comercial: "#b45309",
 };
 
 const TYPE_SYMBOLS = {
@@ -23,6 +24,7 @@ const TYPE_SYMBOLS = {
   departamento: "M4 21V4h10v17M14 9h6v12M7 8h1M7 12h1M7 16h1M11 8h1M11 12h1M11 16h1M17 12h1M17 16h1",
   nave_industrial: "M3 21V11l5 3v-3l5 3v-3l5 3v7H3ZM6 21v-5M12 21v-5M18 21v-5",
   terreno: "M3 20h18M5 20V8h14v12M9 8V4h2v4M13 8V4h2v4",
+  local_comercial: "M4 4h16l1 5H3l1-5ZM3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0M5 12v8h14v-8M10 20v-5h4v5",
 };
 
 function buildIcon(type) {

@@ -1,9 +1,9 @@
 import { urlSlug } from "./slug.js";
 // Ciudades con página de aterrizaje propia ("/propiedades/zona/:zoneSlug"), el pie del sitio y los grupos de zonas de los formularios.
-// 506: ya no están fijas en código. Estas tres son el valor de arranque; el panel (/admin/sitio) guarda la lista vigente en
+// 506: ya no están fijas en código. Estas seis (las tres de la 0084 y las de la 0162) son el valor de arranque; el panel (/admin/sitio) guarda la lista vigente en
 // `site_settings` (clave `cities`) y useLandingCities la pone aquí al abrir el sitio. Las funciones puras reciben la lista como último
 // parámetro (el servidor la pasa explícito: no comparte estado entre visitas); sin él usan la vigente.
-export const DEFAULT_LANDING_CITIES = ["Torreón", "Gómez Palacio", "Lerdo"];
+export const DEFAULT_LANDING_CITIES = ["Torreón", "Gómez Palacio", "Lerdo", "Matamoros", "Francisco I. Madero", "San Pedro"];
 export const MAX_LANDING_CITIES = 12;
 export const CITIES_SETTING_KEY = "cities";
 

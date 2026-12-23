@@ -2,7 +2,8 @@
 // un método puede llamar a los de otros módulos como siempre.
 import { supabase } from "../../supabaseClient";
 import { slugify } from "../../format";
-import { uploadFiles, discardUploads, hasStaffSession, PUBLIC_ADVISOR_COLUMNS, shareBriefly, forgetShared, loadBackendRules } from "./shared.js";
+import { fetchAll, uploadFiles, discardUploads, hasStaffSession, PUBLIC_ADVISOR_COLUMNS, shareBriefly, forgetShared, loadBackendRules } from "./shared.js";
+import { SLUG_PATTERN } from "../../advisorPage";
 
 export const catalogMethods = {
   async _syncAdvisors(propertyId, advisorIds) {
@@ -32,6 +33,15 @@ export const catalogMethods = {
     const { data, error } = await supabase.from("advisors").select(columns).eq("id", id).maybeSingle();
     if (error) throw error;
     return data;
+  },
+
+  // La tarjeta pública /asesor/<slug>: el contacto sale por la función advisor_by_slug (el público ya no lee teléfono ni correo de
+  // advisors directo; ver la migración 0120). Solo de quien está activo y visible en el equipo; nulo si no existe.
+  async getAdvisorBySlug(slug) {
+    if (!SLUG_PATTERN.test(String(slug || ""))) return null;
+    const { data, error } = await supabase.rpc("advisor_by_slug", { p_slug: slug });
+    if (error) throw error;
+    return data || null;
   },
 
   // Asesor que mandó la selección, con el teléfono y WhatsApp que se le muestran a quien tiene el enlace (la función solo
@@ -106,10 +116,15 @@ export const catalogMethods = {
     if (error) throw error;
   },
 
+  // Por página: Supabase devuelve como mucho 1000 filas por consulta y ya hay más de 1600 zonas (sin esto, las de Torreón, las
+  // últimas en orden alfabético, no llegaban). `id` desempata el orden para que ninguna zona se repita ni se salte entre páginas.
   async getZones() {
-    const { data, error } = await supabase.from("zones").select("*").order("name");
-    if (error) throw error;
-    return data || [];
+    return fetchAll(() => supabase.from("zones").select("*").order("name").order("id"));
+  },
+
+  // Solo los nombres, para los buscadores del sitio público: las demás columnas (precios, fechas) no se usan ahí y triplican la descarga.
+  async getZoneNames() {
+    return fetchAll(() => supabase.from("zones").select("name").order("name"));
   },
 
   async addZone(data) {

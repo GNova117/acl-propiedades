@@ -7,8 +7,9 @@ const isIos = () => /iphone|ipad|ipod/i.test(window.navigator.userAgent);
 // Botón "Instalar app" del panel. En Chrome/Edge/Android usa el aviso de
 // instalación del navegador (beforeinstallprompt); en iPhone/iPad, donde el
 // navegador no tiene ese aviso, explica cómo hacerlo desde "Compartir". No se
-// muestra si la app ya está instalada.
-export default function InstallAppButton() {
+// muestra si la app ya está instalada. `inlineHint`: dentro del menú del teléfono la explicación de iPhone va debajo, a todo
+// lo ancho, en vez de flotar a la izquierda del botón (ahí se cortaba contra el borde del menú).
+export default function InstallAppButton({ inlineHint = false }) {
   const { t } = useTranslation();
   const [prompt, setPrompt] = useState(null);
   const [installed, setInstalled] = useState(() => isStandalone());
@@ -45,13 +46,16 @@ export default function InstallAppButton() {
     }
   };
 
+  const hintStyle = inlineHint
+    ? { order: 1, flexBasis: "100%", padding: "0.9rem", fontSize: "0.88rem" }
+    : { position: "absolute", right: 0, top: "calc(100% + 8px)", width: 260, padding: "0.9rem", zIndex: 960, fontSize: "0.88rem" };
   return (
-    <div style={{ position: "relative" }}>
+    <div style={inlineHint ? { display: "contents" } : { position: "relative" }}>
       <button type="button" className="btn btn-outline btn-sm" onClick={install}>
         {t("installApp.button")}
       </button>
       {showHint && (
-        <div role="status" className="card" style={{ position: "absolute", right: 0, top: "calc(100% + 8px)", width: 260, padding: "0.9rem", zIndex: 960, fontSize: "0.88rem" }}>
+        <div role="status" className="card" style={hintStyle}>
           {t("installApp.iosHint")}
         </div>
       )}

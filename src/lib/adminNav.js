@@ -8,6 +8,8 @@ export const NAV = [
   // Sin apartado: se muestra por tener un login vinculado a un asesor
   // (advisorId), no por un permiso de rol — ver AdminMyProfile.jsx.
   { section: null, to: "/admin/mi-perfil", labelKey: "admin.myProfile", requiresAdvisor: true },
+  // Igual que Mi perfil: lo ve quien tiene un login vinculado a un asesor (sus ventas y sus comisiones; la base solo le entrega lo suyo).
+  { section: null, to: "/admin/mis-ventas", labelKey: "mySales.navTitle", requiresAdvisor: true },
   {
     key: "propiedades",
     labelKey: "admin.groups.propiedades",
@@ -84,7 +86,13 @@ export const NAV = [
     ],
   },
   { section: "roles", to: "/admin/roles", labelKey: "accessControl.sections.roles" },
-  { section: null, to: "/admin/seguridad", labelKey: "security.navTitle" },
-  { section: null, to: "/admin/mis-avisos", labelKey: "notificationPrefs.navTitle" },
+  // `inProfile`: quien tiene «Mi perfil» (login vinculado a un asesor) los abre desde ahí («Tu cuenta») y no ocupan dos
+  // renglones del menú; para la oficina siguen en el menú. La lupa de apartados los encuentra igual.
+  { section: null, to: "/admin/seguridad", labelKey: "security.navTitle", inProfile: true },
+  { section: null, to: "/admin/mis-avisos", labelKey: "notificationPrefs.navTitle", inProfile: true },
   { section: null, to: "/admin/ayuda", labelKey: "help.navTitle" },
 ];
+
+// ¿Se dibuja esta entrada en el menú? Las marcadas `inProfile` (Seguridad, Mis avisos) no, si la persona tiene «Mi perfil»
+// (login vinculado a un asesor): las abre desde «Tu cuenta» en Mi perfil. La oficina las sigue viendo en el menú.
+export const shownInMenu = (entry, advisorId) => !(entry.inProfile && advisorId != null);

@@ -3,7 +3,7 @@ import { BRAND, brandedHtml, escapeHtml, renderEmail } from "./emailLayout.js";
 import { buildVisitEmail } from "./visitEmail.js";
 import { buildWeeklyReport, renderWeeklyEmail } from "../reporte-semanal/report.js";
 
-const SHELL = ["ACL Propiedades</td>", `border-bottom:3px solid ${BRAND}`, "Torreón, Gómez Palacio y Lerdo", 'max-width:'];
+const SHELL = ["ACL Propiedades</td>", `border-bottom:3px solid ${BRAND}`, "Torreón, Gómez Palacio, Lerdo, Matamoros, Francisco I. Madero y San Pedro", 'max-width:'];
 
 describe("renderEmail", () => {
   it("arma encabezado de marca, título, saludo, botones y pie", () => {

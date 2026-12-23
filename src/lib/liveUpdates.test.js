@@ -45,6 +45,16 @@ describe("startLiveUpdates", () => {
     expect(close).toHaveBeenCalled();
   });
 
+  it("566: `onEvent` corre antes de repartir (para olvidar las lecturas en camino)", () => {
+    const bus = createLiveBus();
+    const order = [];
+    bus.subscribe(null, () => order.push("bus"));
+    let push;
+    startLiveUpdates({ subscribeToChanges: (cb) => ((push = cb), () => {}) }, bus, { onEvent: () => order.push("forget") });
+    push({ table: "contact_messages" });
+    expect(order).toEqual(["forget", "bus"]);
+  });
+
   it("sin soporte del backend, o si falla, no hace nada y no truena", () => {
     expect(startLiveUpdates({})).toBeTypeOf("function");
     expect(() => startLiveUpdates({ subscribeToChanges: () => { throw new Error("sin realtime"); } })()).not.toThrow();

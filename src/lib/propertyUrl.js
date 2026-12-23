@@ -50,6 +50,7 @@ export function listPathForMissingProperty(param) {
   const slug = String(param || "").toLowerCase();
   if (/^terreno(-|$)/.test(slug)) return "/terrenos";
   if (/^nave(-|$)/.test(slug)) return "/naves-industriales";
+  if (/^locale?s?(-|$)/.test(slug)) return "/locales-comerciales";
   return "/propiedades";
 }
 
@@ -58,6 +59,7 @@ export function suggestedTypeForMissing(param) {
   const slug = String(param || "").toLowerCase();
   if (/^terreno(-|$)/.test(slug)) return "terreno";
   if (/^nave(-|$)/.test(slug)) return "nave_industrial";
+  if (/^locale?s?(-|$)/.test(slug)) return "local_comercial";
   if (/^departamento(-|$)/.test(slug)) return "departamento";
   if (/^casa(-|$)/.test(slug)) return "casa";
   return undefined;

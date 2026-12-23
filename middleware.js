@@ -18,7 +18,7 @@ import { next } from "@vercel/functions";
 import { resolveSiteUrl } from "./server/siteUrl.js";
 import { parsePropertyRef, propertyPath } from "./src/lib/propertyUrl.js";
 import { CITIES_SETTING_KEY, findCityBySlug, normalizeLandingCities } from "./src/lib/zoneLandingPages.js";
-import { HOME_DESCRIPTION, HOME_TITLE } from "./src/lib/siteCopy.js";
+import { HOME_DESCRIPTION, HOME_TITLE, PAGE_DESCRIPTIONS, cityDescription, colonyDescription } from "./src/lib/siteCopy.js";
 import { developmentSeoDescription, isPrivada, unitFromParams, unitSeoText } from "./src/lib/developments.js";
 import { heroPhoto, heroPreloadLink } from "./src/lib/heroMedia.js";
 
@@ -28,9 +28,11 @@ export const config = {
     "/propiedades",
     "/propiedades/:id",
     "/propiedades/zona/:path*",
+    "/asesor/:slug",
     "/terrenos",
     "/rentas",
     "/naves-industriales",
+    "/locales-comerciales",
     "/nosotros",
     "/contacto",
     "/guia-del-comprador",
@@ -73,7 +75,7 @@ const GENERIC_PAGES = {
   "/": { title: HOME_TITLE, description: HOME_DESCRIPTION },
   "/propiedades": {
     title: "Propiedades disponibles | ACL Propiedades",
-    description: "Filtra por tipo, zona, precio y superficie para encontrar tu propiedad ideal.",
+    description: PAGE_DESCRIPTIONS["/propiedades"],
   },
   "/rentas": {
     title: "Propiedades en renta | ACL Propiedades",
@@ -81,7 +83,11 @@ const GENERIC_PAGES = {
   },
   "/terrenos": {
     title: "Terrenos disponibles | ACL Propiedades",
-    description: "Filtra por zona, precio y superficie para encontrar el terreno ideal para tu proyecto.",
+    description: PAGE_DESCRIPTIONS["/terrenos"],
+  },
+  "/locales-comerciales": {
+    title: "Locales comerciales | ACL Propiedades",
+    description: PAGE_DESCRIPTIONS["/locales-comerciales"],
   },
   "/naves-industriales": {
     title: "Naves industriales | ACL Propiedades",
@@ -109,11 +115,11 @@ const GENERIC_PAGES = {
   },
   "/testimonios": {
     title: "Lo que dicen nuestros clientes | ACL Propiedades",
-    description: "Opiniones de quienes ya compraron, vendieron o rentaron con ACL Propiedades en Torreón, Gómez Palacio y Lerdo.",
+    description: "Opiniones de quienes ya compraron, vendieron o rentaron con ACL Propiedades en Torreón, Gómez Palacio, Lerdo, Matamoros, Francisco I. Madero y San Pedro.",
   },
   "/blog": {
     title: "Blog | ACL Propiedades",
-    description: "Artículos y guías sobre compra, venta, crédito y naves industriales en Torreón, Gómez Palacio y Lerdo.",
+    description: "Artículos y guías sobre compra, venta, crédito y naves industriales en Torreón, Gómez Palacio, Lerdo, Matamoros, Francisco I. Madero y San Pedro.",
   },
   "/aviso-de-privacidad": {
     title: "Aviso de privacidad | ACL Propiedades",
@@ -134,11 +140,11 @@ const GENERIC_PAGES = {
   },
   "/guia-del-comprador": {
     title: "Guía del comprador (PDF gratis) | ACL Propiedades",
-    description: "Presupuesto, créditos, documentos y el paso a paso para comprar tu casa. Descárgala gratis.",
+    description: PAGE_DESCRIPTIONS["/guia-del-comprador"],
   },
   "/contacto": {
     title: "Contacto | ACL Propiedades",
-    description: "¿Tienes dudas o buscas una propiedad específica? Escríbenos y un asesor te contactará.",
+    description: PAGE_DESCRIPTIONS["/contacto"],
   },
 };
 
@@ -244,6 +250,19 @@ async function blogPreview(slug, url) {
   return renderPreviewHtml({ title: `${post.title} | ACL Propiedades`, description: cleanText(post.excerpt) || GENERIC_PAGES["/blog"].description, url, image: post.cover_image || DEFAULT_IMAGE });
 }
 
+// /asesor/<slug> (tarjeta digital del asesor): su nombre, su descripción y su foto. Solo de quien está activo y se muestra en el
+// equipo (las columnas que lee el público; el contacto no sale en la vista previa).
+async function advisorPreview(slug, url) {
+  const advisor = await fetchRow(`advisors?slug=eq.${encodeURIComponent(slug)}&active=eq.true&show_in_team=eq.true&select=name,bio,photo_url`);
+  if (!advisor) return null;
+  return renderPreviewHtml({
+    title: `${advisor.name} — Asesor en ACL Propiedades`,
+    description: cleanText(advisor.bio) || "Mis propiedades disponibles y cómo contactarme.",
+    url,
+    image: absoluteImage(advisor.photo_url) || DEFAULT_IMAGE, // una foto guardada como ruta del sitio también se ve en WhatsApp
+  });
+}
+
 // Una foto guardada como ruta del propio sitio («/fotos/…») se vuelve dirección completa: WhatsApp no resuelve rutas relativas.
 const absoluteImage = (src) => (!src ? "" : src.startsWith("/") ? `${SITE_URL}${src}` : src);
 
@@ -286,7 +305,8 @@ async function zonePreview(pathname, url) {
   const place = colonySlug ? `${titleCase(colonySlug)}, ${city}` : city;
   return renderPreviewHtml({
     title: `Propiedades en ${place} | ACL Propiedades`,
-    description: `Casas, departamentos y terrenos en ${place}. Mira fotos, precios y agenda tu visita.`,
+    // 566: el mismo texto que la página (lib/siteCopy.js).
+    description: colonySlug ? colonyDescription(titleCase(colonySlug), city) : cityDescription(city),
     url,
     image: DEFAULT_IMAGE,
   });
@@ -314,13 +334,15 @@ export default async function middleware(request) {
 
     const blogMatch = pathname.match(/^\/blog\/([^/]+)\/?$/);
     const developmentMatch = pathname.match(/^\/desarrollos\/([^/]+)\/?$/);
+    const advisorMatch = pathname.match(/^\/asesor\/([a-z0-9]+(?:-[a-z0-9]+)*)\/?$/);
     const previewUrl = `${SITE_URL}${pathname}`;
     let dynamic = null;
     if (blogMatch) dynamic = await blogPreview(blogMatch[1], previewUrl);
     else if (developmentMatch) dynamic = await developmentPreview(developmentMatch[1], previewUrl, searchParams);
+    else if (advisorMatch) dynamic = await advisorPreview(advisorMatch[1], previewUrl);
     else if (/^\/propiedades\/zona\//.test(pathname)) dynamic = await zonePreview(pathname, previewUrl);
     if (dynamic) return new Response(dynamic, { headers: PREVIEW_HEADERS });
-    if (blogMatch || developmentMatch || pathname.startsWith("/propiedades/zona/")) return next();
+    if (blogMatch || developmentMatch || advisorMatch || pathname.startsWith("/propiedades/zona/")) return next();
 
     if (/^\/seleccion\/[0-9a-f]{32}\/?$/.test(pathname)) {
       const html = renderPreviewHtml({ ...SELECTION_PAGE, url: `${SITE_URL}${pathname}`, image: DEFAULT_IMAGE, noindex: true });

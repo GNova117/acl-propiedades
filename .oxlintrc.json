@@ -16,7 +16,9 @@
     "react/set-state-in-effect": "off",
     "react/purity": "off",
     "react/immutability": "off",
-    "react/refs": "off"
+    "react/refs": "off",
+    // Solo sirve con React Compiler, que este proyecto no usa: avisa de useMemo que el compilador no podría conservar.
+    "react/preserve-manual-memoization": "off"
   },
   "overrides": [
     {

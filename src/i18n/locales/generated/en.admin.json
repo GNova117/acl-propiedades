@@ -12,6 +12,16 @@
   "advisorCard": "Assigned advisor",
   "code": "Code"
  },
+ "aboutPhoto": {
+  "title": "“About us” photo",
+  "hint": "A real photo of your team or office. Until there is one, the site does not show that space. Landscape works best. Its caption is written above, in “Site texts”.",
+  "label": "Choose photo",
+  "current": "Current About us photo",
+  "remove": "Remove photo",
+  "removeConfirm": "Remove the photo from the “About us” page?",
+  "saved": "About us photo saved",
+  "removed": "About us photo removed"
+ },
  "messages": {
   "hideAlerts_one": "Hide search alerts ({{count}})",
   "hideAlerts_other": "Hide search alerts ({{count}})",
@@ -21,6 +31,7 @@
   "subtitle": "Everything that reaches the site: contact form, visit requests, WhatsApp, alerts, estimates and the loan comparison. Filter by channel to separate it.",
   "channels": {
    "contacto": "Contact form",
+   "asesor": "Advisor page",
    "visita": "Booked visit",
    "visita_solicitud": "Visit request",
    "visita_cambio": "Visit change",
@@ -32,6 +43,7 @@
    "guia": "Buyer guide"
   },
   "via_alerta": "Asked for WhatsApp alerts",
+  "via_asesor": "Advisor page",
   "via_comparador": "From the credit comparison",
   "via_whatsapp": "From WhatsApp",
   "via_simulador": "From the credit simulator",
@@ -368,7 +380,7 @@
    "back": "Go to the panel"
   },
   "tabSuffix": "ACL Panel",
-  "loginTitle": "Administrator access",
+  "loginTitle": "Advisor and office access",
   "email": "Email",
   "password": "Password",
   "login": "Sign in",
@@ -381,7 +393,6 @@
    "oficina": "Office",
    "sitio": "Website"
   },
-  "menu": "Menu",
   "logout": "Sign out",
   "notifications": "Notifications",
   "pushEnable": "Enable notifications on this device",
@@ -405,6 +416,7 @@
   "analyticsPageViews": "Page views",
   "analyticsNotConfigured": "Google Analytics isn't connected to the admin panel yet.",
   "myVentasTitle": "My sales",
+  "myVentasMore": "See my sales and commissions",
   "myVentasCount": "Sold in {{year}}",
   "myVentasVolume": "Volume sold",
   "myVentasEmpty": "You don't have any sales registered yet.",
@@ -535,7 +547,6 @@
   "inUse_one": "{{count}} property uses this zone.",
   "inUse_other": "{{count}} properties use this zone.",
   "cannotDelete": "Can't delete: there are properties registered in this zone.",
-  "search": "Search zone or neighborhood…",
   "allCities": "All cities",
   "showingCount_one": "{{count}} zone",
   "showingCount_other": "{{count}} zones",
@@ -1169,14 +1180,21 @@
    "allAdvisors": "All advisors",
    "followUp": "Follow-up",
    "allVisits": "All visits",
-   "onlyPotential": "Potential clients only ({{count}})"
+   "onlyPotential": "Potential clients only ({{count}})",
+   "searchPlaceholder": "Name, phone, property or comment"
   },
   "form": {
    "fromCita": "This visit comes from an appointment in the Agenda. Saving it marks the appointment as done and updates the prospect.",
+   "todayCitas": "Is it from one of today’s appointments?",
+   "todayCitasHint": "Tap it to fill in the property, the time and who visited.",
+   "allDay": "All day",
    "newTitle": "Log a visit",
    "editTitle": "Edit visit",
    "property": "Property visited",
-   "chooseProperty": "Choose a property",
+   "propertyPlaceholder": "Type the code, neighborhood or street",
+   "propertyList": "Properties",
+   "noPropertyMatch": "No property matches. Try the code or the neighborhood.",
+   "ownProperty": "Yours",
    "when": "Date and time of the visit",
    "futureDate": "A visit can't be in the future.",
    "advisor": "Advisor who gave the tour",
@@ -1412,6 +1430,14 @@
   "reminderLink": "Go to Backup"
  },
  "prospects": {
+  "split": {
+   "on": "Split view",
+   "off": "Show board",
+   "list": "Prospect list",
+   "noResults": "No prospects match these filters.",
+   "empty": "Pick a prospect from the list to see their profile.",
+   "openFull": "Open the full profile to edit it"
+  },
   "followupSet": "The next follow-up was scheduled for {{date}}.",
   "bulk": {
    "label": "Bulk actions",
@@ -1475,8 +1501,8 @@
    "lostReason": "Reason",
    "notes": "Notes",
    "summary": "Prospect summary",
-   "back": "Back to Prospects",
    "edit": "Edit prospect details",
+   "mainActions": "Main actions",
    "lastContact": "Last contact",
    "created": "Added",
    "title": "Buying profile",
@@ -1547,6 +1573,9 @@
   "contactToday": "Last contact: today",
   "contactAgo_one": "Last contact: {{count}} day ago",
   "contactAgo_other": "Last contact: {{count}} days ago",
+  "contactTodayShort": "Today",
+  "contactAgoShort_one": "{{count}} day ago",
+  "contactAgoShort_other": "{{count}} days ago",
   "followOverdue": "Follow-up overdue",
   "followToday": "Follow-up today",
   "followOn": "Follow-up: {{date}}",
@@ -1667,7 +1696,10 @@
   "fieldPhone": "Phone",
   "fieldEmail": "Email",
   "fieldBio": "Title / short description",
-  "bioHint": "Shown under your name on the About page."
+  "bioHint": "Shown under your name on the About page.",
+  "accountTitle": "Your account",
+  "accountSecurityHint": "Two-step verification, idle sign-out and devices signed in to your account.",
+  "accountNoticesHint": "Which notices you get and where."
  },
  "advisorsUi": {
   "colName": "Name",
@@ -2390,6 +2422,7 @@
   "finish": "Done"
  },
  "team": {
+  "reassignAway": "Reassign their prospects…",
   "navTitle": "Team today",
   "title": "Team today",
   "subtitle": "what each advisor has pending (same rules as their “My day”)",
@@ -2512,8 +2545,26 @@
  },
  "myDay": {
   "title": "My day",
-  "summary": "Today: {{appointments}} appointments to attend and {{contacts}} contacts to make.",
+  "summary": "Today: {{appointments}} and {{contacts}}.",
+  "summaryAppointments_one": "{{count}} appointment to attend",
+  "summaryAppointments_other": "{{count}} appointments to attend",
+  "summaryContacts_one": "{{count}} contact to make",
+  "summaryContacts_other": "{{count}} contacts to make",
   "allClear": "Free day: no appointments or pending contacts for today. 🎉",
+  "freeDay": {
+   "title": "If you have some time:",
+   "forgotten_one": "1 prospect hasn't been contacted in 7+ days",
+   "forgotten_other": "{{count}} prospects haven't been contacted in 7+ days",
+   "forgottenAction": "See prospects",
+   "incompleteOwn_one": "1 of your listings is incomplete",
+   "incompleteOwn_other": "{{count}} of your listings are incomplete",
+   "incomplete_one": "1 available listing is incomplete",
+   "incomplete_other": "{{count}} available listings are incomplete",
+   "incompleteHint": "listings with photos and a good description get more inquiries",
+   "incompleteAction_one": "Complete listing",
+   "incompleteAction_other": "Complete listings",
+   "andMore": "{{names}} and {{count}} more"
+  },
   "fullAgenda": "Full agenda",
   "allProspects": "All prospects",
   "call": "Call",
@@ -2559,6 +2610,7 @@
   "homeToggle": "Open the panel on My day (on this device)"
  },
  "visitSchedule": {
+  "absencesNote": "Your time off is entered in the \"Time off and vacations\" card above: it is respected here when offering times.",
   "title": "Hours for receiving visits",
   "intro": "Set when you are available. Clients who want to visit one of your properties will only see the free times from this calendar, and their visit goes straight into your Agenda.",
   "enable": "Let clients book visits online",
@@ -2947,6 +2999,10 @@
   }
  },
  "dayRoute": {
+  "leg": "{{km}} km · ≈ {{minutes}} min by car",
+  "late": "You won't make it: there are {{gap}} min between the two visits and the drive is ≈ {{minutes}} min.",
+  "tight": "It's tight: {{gap}} min between the two visits for a ≈ {{minutes}} min drive.",
+  "estimate": "Distances and times are approximate (straight line, adjusted for streets). Google Maps calculates the real route.",
   "print": "Print day sheet",
   "sheetTitle": "Today's visits — {{date}}",
   "sheet": {
@@ -3129,7 +3185,14 @@
   "goalsMet": "Goals met",
   "points_one": "{{count}} point",
   "points_other": "{{count}} points",
-  "detail": "{{contacts}} contacts · {{visits}} visits · {{prospects}} prospects · {{sales}} sales"
+  "detailContacts_one": "{{count}} contact",
+  "detailContacts_other": "{{count}} contacts",
+  "detailVisits_one": "{{count}} visit",
+  "detailVisits_other": "{{count}} visits",
+  "detailProspects_one": "{{count}} prospect",
+  "detailProspects_other": "{{count}} prospects",
+  "detailSales_one": "{{count}} sale",
+  "detailSales_other": "{{count}} sales"
  },
  "help": {
   "navTitle": "Help",
@@ -3474,6 +3537,89 @@
    "rateLimited": "You sent several reports in a row. Please try again in a while.",
    "generic": "The report could not be sent. Please try again."
   }
+ },
+ "advisorShare": {
+  "title": "Your digital card",
+  "intro": "Your public page with your photo, details and properties. Visitors can message you, call you or save your contact, and what they write reaches you. Send it on WhatsApp or put the QR on your business card or signature.",
+  "unavailable": "Your link will be available once the advisor page is enabled in the database.",
+  "link": "Your link",
+  "copy": "Copy link",
+  "copied": "Copied",
+  "copyManual": "Copy the link:",
+  "whatsapp": "Send on WhatsApp",
+  "share": "Share…",
+  "view": "View my page",
+  "noWhatsapp": "Add your WhatsApp or phone in your profile so the WhatsApp button on your page works.",
+  "downloadQr": "Download QR",
+  "qrLabel": "QR code of your digital card",
+  "qrError": "The QR image couldn't be generated."
+ },
+ "absences": {
+  "title": "Time off and vacations",
+  "intro": "Let the team know when you're away. Those days you aren't offered visit times, new prospects for your properties go to another advisor, and the office sees it in \"Team today\".",
+  "empty": "No time off scheduled.",
+  "from": "From",
+  "to": "To",
+  "reason": "Reason (optional)",
+  "reasonPlaceholder": "Vacation, errand, trip…",
+  "add": "Add time off",
+  "range": "{{from}} – {{to}}",
+  "now": "Away now",
+  "removeShort": "Remove",
+  "remove": "Remove the time off from {{from}} to {{to}}",
+  "banner": "You're marked as away until {{date}}: you aren't offered visit times and new prospects aren't assigned to you.",
+  "bannerChange": "Change",
+  "awayUntil": "Away until {{date}}"
+ },
+ "advisorList": {
+  "short": {
+   "openProspects": "Open",
+   "unattended": "Unattended",
+   "overdue": "Overdue",
+   "properties": "Properties",
+   "visitsMonth": "Visits/mo.",
+   "agendaToday": "Appts today"
+  },
+  "totals": "Team totals",
+  "note": "Prospects, appointments and visits are shown to the office according to its role. Monthly goals aren't shown here: each advisor sees only their own.",
+  "cols": {
+   "openProspects": "Open prospects",
+   "unattended": "Unattended",
+   "overdue": "Overdue follow-ups",
+   "properties": "Available properties",
+   "visitsMonth": "Visits this month",
+   "agendaToday": "Appointments left today"
+  }
+ },
+ "mySales": {
+  "navTitle": "My sales",
+  "title": "My sales and commissions",
+  "hint": "What you've sold and the commission on each property, with what you've been paid and what's left.",
+  "year": "Year",
+  "kpi": {
+   "count": "Closed sales",
+   "volume": "Sales volume",
+   "pending": "To collect",
+   "paid": "Collected"
+  },
+  "unregisteredNote_one": "{{count}} of your {{year}} sales has no commission recorded yet. The office records it when the property is settled.",
+  "unregisteredNote_other": "{{count}} of your {{year}} sales have no commission recorded yet. The office records it when the property is settled.",
+  "byMonth": "By month",
+  "monthChart": "Sales and commission by month",
+  "monthLinePending": "{{count}} sale(s) · no commission recorded",
+  "monthLine": "{{count}} sale(s) · {{commission}}",
+  "table": {
+   "commission": "Commission"
+  },
+  "sold": "You sold",
+  "captured": "You listed",
+  "unregistered": "To be recorded",
+  "paid": "Paid",
+  "toCollect": "To collect",
+  "partlyPaid": "{{amount}} left",
+  "empty": "No sales or commissions in {{year}} yet.",
+  "loadError": "Your sales could not be loaded.",
+  "disclaimer": "The commission is the one your office recorded when the property was settled. If something doesn't add up, ask the office."
  },
  "dataRetention": {
   "title": "Personal data cleanup",
@@ -3890,7 +4036,10 @@
    "about_mission": "Mission",
    "about_vision": "Vision",
    "about_values": "Values",
-   "about_paymentMethodsBody": "Payment methods"
+   "about_paymentMethodsBody": "Payment methods",
+   "about_history": "Our story (optional: hidden when empty)",
+   "about_credentials": "Certifications, one per line (optional: hidden when empty)",
+   "about_photoCaption": "Photo caption (optional)"
   },
   "errors": {
    "tooLong": "It is longer than allowed.",

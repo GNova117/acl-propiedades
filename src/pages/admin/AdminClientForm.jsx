@@ -668,7 +668,7 @@ export default function AdminClientForm() {
 
       <ReadOnlyScope>
         <div className="card admin-form mt-5">
-          <h3 className="mt-0">{t("clients.jointTitle")}</h3>
+          <h2 className="admin-subheading mt-0">{t("clients.jointTitle")}</h2>
           <p className="form-hint">{t("clients.jointSubtitle")}</p>
 
           {link ? (

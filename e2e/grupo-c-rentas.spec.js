@@ -76,6 +76,7 @@ test.describe("Grupo C · rentas", () => {
   test("el menú del sitio tiene «Rentas» (338)", async ({ page, go, press, isMobile }) => {
     await go("/");
     if (isMobile) await press(page.getByRole("button", { name: "Abrir menú" }));
+    else await press(page.locator(".site-nav").getByRole("button", { name: "Propiedades" })); // vive en «Propiedades ▾»
     await expect(page.locator(".site-nav").getByRole("link", { name: "Rentas" })).toHaveAttribute("href", "/rentas");
   });
 });
@@ -85,26 +86,26 @@ test.describe("Grupo C · ciudades del sitio", () => {
     await seedAdminSession();
     await go("/admin/sitio");
     const tarjeta = page.getByTestId("cities-settings");
-    await expect(tarjeta.getByTestId("city-row")).toHaveCount(3);
+    await expect(tarjeta.getByTestId("city-row")).toHaveCount(6);
     await expect(tarjeta.getByRole("button", { name: "Guardar" })).toBeDisabled();
 
     // Repetida: no se agrega.
     await tarjeta.getByLabel("Agregar una ciudad").fill("torreon");
     await tarjeta.getByRole("button", { name: "Agregar" }).click();
     await expect(tarjeta.getByRole("alert")).toContainText("No se agregó");
-    await expect(tarjeta.getByTestId("city-row")).toHaveCount(3);
+    await expect(tarjeta.getByTestId("city-row")).toHaveCount(6);
 
-    await tarjeta.getByLabel("Agregar una ciudad").fill("Matamoros");
+    await tarjeta.getByLabel("Agregar una ciudad").fill("Viesca");
     await tarjeta.getByRole("button", { name: "Agregar" }).click();
-    await expect(tarjeta.getByTestId("city-row")).toHaveCount(4);
+    await expect(tarjeta.getByTestId("city-row")).toHaveCount(7);
     await press(tarjeta.getByRole("button", { name: "Guardar" }));
-    expect((await leer(page, "acl_local_site_settings")).cities).toEqual({ list: ["Torreón", "Gómez Palacio", "Lerdo", "Matamoros"] });
+    expect((await leer(page, "acl_local_site_settings")).cities).toEqual({ list: ["Torreón", "Gómez Palacio", "Lerdo", "Matamoros", "Francisco I. Madero", "San Pedro", "Viesca"] });
 
     // El sitio público: pie y página propia.
     await go("/");
-    await expect(page.locator(".site-footer").getByRole("link", { name: "Matamoros" })).toHaveAttribute("href", "/propiedades/zona/matamoros");
-    await go("/propiedades/zona/matamoros");
-    await expect(page.locator("h1")).toContainText("Matamoros");
+    await expect(page.locator(".site-footer").getByRole("link", { name: "Viesca" })).toHaveAttribute("href", "/propiedades/zona/viesca");
+    await go("/propiedades/zona/viesca");
+    await expect(page.locator("h1")).toContainText("Viesca");
 
     // Quitar una: su página deja de existir.
     await go("/admin/sitio");
@@ -123,6 +124,9 @@ test.describe("Grupo C · ciudades del sitio", () => {
     await tarjeta.getByRole("button", { name: "Quitar Torreón" }).click();
     await tarjeta.getByRole("button", { name: "Quitar Lerdo" }).click();
     await tarjeta.getByRole("button", { name: "Quitar Gómez Palacio" }).click();
+    await tarjeta.getByRole("button", { name: "Quitar Matamoros" }).click();
+    await tarjeta.getByRole("button", { name: "Quitar Francisco I. Madero" }).click();
+    await tarjeta.getByRole("button", { name: "Quitar San Pedro" }).click();
     await expect(tarjeta.getByRole("alert")).toContainText("al menos una ciudad");
     await expect(tarjeta.getByTestId("city-row")).toHaveCount(1);
   });

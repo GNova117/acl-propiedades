@@ -7,7 +7,7 @@ describe("localBusinessJsonLd", () => {
     expect(data["@type"]).toBe("RealEstateAgent");
     expect(data.url).toBe("https://aclpropiedades.com");
     expect(data.address.addressLocality).toBe("Torreón");
-    expect(data.areaServed.map((c) => c.name)).toEqual(["Torreón", "Gómez Palacio", "Lerdo"]);
+    expect(data.areaServed.map((c) => c.name)).toEqual(["Torreón", "Gómez Palacio", "Lerdo", "Matamoros", "Francisco I. Madero", "San Pedro"]);
     expect(data.sameAs).toContain("https://www.instagram.com/acl");
     expect(data.sameAs).not.toContain(null);
     expect(() => JSON.stringify(data)).not.toThrow();

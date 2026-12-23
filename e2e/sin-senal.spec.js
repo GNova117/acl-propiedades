@@ -100,7 +100,7 @@ test.describe("Captura sin señal", () => {
 
     await test.step("la ficha ya muestra el avance (sin esperar al servidor)", async () => {
       await expect(ficha.locator("form.contact-form")).toHaveCount(0);
-      await expect(ficha.locator("select[aria-label='Etapa']")).toHaveValue("contactado");
+      await expect(ficha.locator(".prospect-profile__stage select")).toHaveValue("contactado");
       await expect(aviso(page)).toContainText("1 cambio por enviar");
     });
 
@@ -168,7 +168,7 @@ test.describe("Captura sin señal", () => {
     await page.evaluate(() => {
       window.__ACL_AUTO_CONFIRM__ = false;
     });
-    if (isMobile) await press(page.locator(".admin-layout__menu-btn"));
+    if (isMobile) await press(page.locator(".admin-tabbar__more"));
     await press(page.locator(".admin-layout__logout"));
     const confirmacion = page.getByRole("alertdialog");
     await expect(confirmacion).toContainText("1 cambio sin enviar");

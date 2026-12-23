@@ -1,7 +1,7 @@
 import FactIcon from "../components/FactIcon";
 import RichDescription from "../components/RichDescription";
 import StickyPriceBar from "../components/StickyPriceBar";
-import { lazy, Suspense, useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import Seo from "../components/Seo";
@@ -39,7 +39,8 @@ import "../components/FaqList.css";
 import "./PropertyDetail.css";
 import LoadingState from "../components/LoadingState";
 import EmptyState from "../components/EmptyState";
-import { isCanonicalSlug, listPathForMissingProperty, parsePropertyRef, propertyPath, suggestedTypeForMissing } from "../lib/propertyUrl.js";
+import { isCanonicalSlug, listPathForMissingProperty, parsePropertyRef, propertyPath, propertySlug, suggestedTypeForMissing } from "../lib/propertyUrl.js";
+import { samePageState } from "../lib/pageKey";
 import SuggestedProperties from "../components/SuggestedProperties";
 import { breadcrumbJsonLd, faqJsonLd, propertyListingJsonLd } from "../lib/structuredData.js";
 import { siteOrigin } from "../lib/site.js";
@@ -248,7 +249,12 @@ export default function PropertyDetail() {
     navigate(-1);
   };
 
+  // 566: la redirección a la dirección canónica (abajo) cambia `id` sin cambiar de propiedad ni de página (lib/pageKey.js):
+  // la que ya está cargada no se vuelve a pedir.
+  const loaded = useRef({ slug: null, reloadKey: 0 });
   useEffect(() => {
+    if (loaded.current.slug === id && loaded.current.reloadKey === reloadKey) return undefined;
+    loaded.current = { slug: null, reloadKey };
     let active = true;
     setLoading(true);
     setLoadFailed(false);
@@ -256,17 +262,27 @@ export default function PropertyDetail() {
     // compartidos): todas llegan a la misma ficha y, si no es la forma canónica, se corrige la barra de direcciones.
     const ref = parsePropertyRef(id);
     (ref.kind === "code" ? db.getPropertyByCode(ref.code) : db.getPropertyById(ref.id))
-      .then((data) => active && setProperty(data))
-      // Un fallo de red NO es «propiedad no encontrada»: se avisa aparte y se ofrece reintentar.
-      .catch(() => active && setLoadFailed(true))
-      .finally(() => active && setLoading(false));
+      .then(
+        (data) => {
+          if (!active) return;
+          if (data) loaded.current = { slug: propertySlug(data), reloadKey };
+          setProperty(data);
+          setLoading(false);
+        },
+        // Un fallo de red NO es «propiedad no encontrada»: se avisa aparte y se ofrece reintentar.
+        () => {
+          if (!active) return;
+          setLoadFailed(true);
+          setLoading(false);
+        },
+      );
     return () => {
       active = false;
     };
   }, [id, reloadKey]);
 
   useEffect(() => {
-    if (property && !isCanonicalSlug(id, property)) navigate(`${propertyPath(property)}${location.search}`, { replace: true, state: location.state });
+    if (property && !isCanonicalSlug(id, property)) navigate(`${propertyPath(property)}${location.search}`, { replace: true, state: samePageState(location) });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [property, id]);
 

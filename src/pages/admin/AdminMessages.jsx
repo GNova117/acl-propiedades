@@ -6,6 +6,7 @@ import { db } from "../../lib/dataStore";
 import { useLiveRefresh } from "../../lib/liveUpdates";
 import { whatsappDigits } from "../../lib/format";
 import { messageToProspectFields } from "../../lib/prospects";
+import { absentAdvisorIds, todayISO } from "../../lib/absences";
 import { quickReplyTemplates, overridesMap } from "../../lib/messageTemplates";
 import { blockTargets, isSpam, newBlockTargets } from "../../lib/contactBlocking";
 import { UNATTENDED_HOURS, isMessageUnattended, unattendedAge } from "../../lib/messageFollowup";
@@ -13,6 +14,7 @@ import { queries } from "../../lib/queries";
 import { useQuery } from "../../lib/useQuery";
 import { useAuth } from "../../context/useAuth.js";
 import QuickReplyButton from "../../components/QuickReplyButton";
+import AdminFilters from "../../components/AdminFilters";
 import "./admin.css";
 import LoadingState from "../../components/LoadingState";
 import { confirmDialog, notify } from "../../lib/toast";
@@ -71,6 +73,7 @@ export default function AdminMessages() {
   const templateOverrides = useMemo(() => overridesMap(templateRows), [templateRows]);
   const [promotedList, setPromotedList] = useState([]); // ids de mensajes que ya son prospecto (sin bajar los prospectos completos)
   const [promotingId, setPromotingId] = useState(null);
+  const [allAdvisors, setAllAdvisors] = useState([]);
 
   const load = ({ silent = false } = {}) => {
     if (!silent) setLoading(true);
@@ -80,10 +83,12 @@ export default function AdminMessages() {
     // copiado: si mañana se reasigna la propiedad a otro asesor, los
     // mensajes viejos apuntan al asesor que la lleva hoy, que es a quien
     // hay que buscar para darles seguimiento.
-    Promise.all([db.getContactMessages(), db.getPropertyRefs(), db.getBlockedContacts().catch(() => [])]).then(([messageData, propertyData, blockedData]) => {
+    // Los mensajes escritos en la tarjeta de un asesor (channel «asesor») traen su advisor_id: de ahí sale a quién le tocan.
+    Promise.all([db.getContactMessages(), db.getPropertyRefs(), db.getBlockedContacts().catch(() => []), db.getAdvisors().catch(() => [])]).then(([messageData, propertyData, blockedData, advisorData]) => {
       setMessages(messageData);
       setProperties(propertyData);
       setBlocked(blockedData);
+      setAllAdvisors(advisorData);
       setLoading(false);
     }).catch((err) => { notifyLoadError(err); setLoading(false); });
   };
@@ -108,7 +113,9 @@ export default function AdminMessages() {
   const handleMakeProspect = async (message) => {
     setPromotingId(message.id);
     try {
-      const created = await db.addProspect(messageToProspectFields(message, propertyById.get(message.property_id)));
+      // Los asesores ausentes hoy se saltan al asignar (lib/absences.js); sin el dato, se asigna como siempre.
+      const timeOff = await db.getAllAdvisorTimeOff().catch(() => []);
+      const created = await db.addProspect(messageToProspectFields(message, propertyById.get(message.property_id), { absentIds: absentAdvisorIds(timeOff, todayISO()) }));
       setPromotedList((prev) => [created.message_id ?? message.id, ...prev]);
     } catch (err) {
       notify(err.message || t("messages.makeProspectError"));
@@ -119,13 +126,19 @@ export default function AdminMessages() {
 
   const propertyById = useMemo(() => new Map(properties.map((p) => [p.id, p])), [properties]);
 
+  const advisorById = useMemo(() => new Map(allAdvisors.map((a) => [a.id, a])), [allAdvisors]);
   const advisorOptions = useMemo(() => {
     const byId = new Map();
     properties.forEach((p) => (p.advisors || []).forEach((a) => byId.set(a.id, a)));
+    messages.forEach((m) => m.advisor_id && advisorById.has(m.advisor_id) && byId.set(m.advisor_id, advisorById.get(m.advisor_id)));
     return Array.from(byId.values()).sort((a, b) => a.name.localeCompare(b.name));
-  }, [properties]);
+  }, [properties, messages, advisorById]);
 
-  const messageAdvisors = (message) => propertyById.get(message.property_id)?.advisors || [];
+  // A quién le tocan: el asesor de la tarjeta donde escribieron o, si no, los de la propiedad.
+  const messageAdvisors = (message) => {
+    const own = message.advisor_id ? advisorById.get(message.advisor_id) : null;
+    return own ? [own] : propertyById.get(message.property_id)?.advisors || [];
+  };
 
   // Se refresca al cargar la lista (no cada segundo): «sin atender» no necesita más precisión que eso.
   const now = useMemo(() => Date.now(), [messages]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -144,7 +157,7 @@ export default function AdminMessages() {
         if (![m.name, m.email, m.phone, m.message].some((value) => String(value || "").toLowerCase().includes(needle))) return false;
       }
       if (advisorFilter) {
-        const advisors = propertyById.get(m.property_id)?.advisors || [];
+        const advisors = messageAdvisors(m);
         // "Sin asesor": mensajes del formulario de Contacto (sin propiedad)
         // y propiedades que todavía no tienen a nadie asignado — son los
         // que nadie está viendo como propios, así que conviene poder
@@ -154,7 +167,7 @@ export default function AdminMessages() {
       }
       return true;
     });
-  }, [messages, statusFilter, advisorFilter, channelFilter, hideAlerts, unattendedOnly, now, search, propertyById]);
+  }, [messages, statusFilter, advisorFilter, channelFilter, hideAlerts, unattendedOnly, now, search, propertyById, advisorById]); // eslint-disable-line react-hooks/exhaustive-deps
   const spamCount = useMemo(() => messages.filter(isSpam).length, [messages]);
   const unattendedCount = useMemo(() => messages.filter((m) => isMessageUnattended(m, now)).length, [messages, now]);
   const alertCount = useMemo(() => messages.filter((m) => m.channel === "alerta").length, [messages]);
@@ -242,7 +255,16 @@ export default function AdminMessages() {
         {spamCount > 0 && statusFilter !== "spam" && <> · {t("messages.hiddenSpam", { count: spamCount })}</>}
       </p>
 
-      <div className="form-row" style={{ flexWrap: "wrap", marginBottom: "1.25rem" }}>
+      {/* En el teléfono solo el buscador y «Filtros (N)»; estado, canal, asesor y las casillas se despliegan (ver AdminFilters). */}
+      <AdminFilters
+        activeCount={[statusFilter, channelFilter, advisorFilter, unattendedOnly, hideAlerts].filter(Boolean).length}
+        search={
+          <div className="form-field">
+            <label htmlFor="message-search">{t("messages.search")}</label>
+            <input id="message-search" type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t("messages.searchPlaceholder")} />
+          </div>
+        }
+      >
         <div className="form-field">
           <label htmlFor="message-status-filter">{t("common.status")}</label>
           <select id="message-status-filter" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
@@ -276,10 +298,6 @@ export default function AdminMessages() {
           </label>
         )}
         <div className="form-field">
-          <label htmlFor="message-search">{t("messages.search")}</label>
-          <input id="message-search" type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t("messages.searchPlaceholder")} />
-        </div>
-        <div className="form-field">
           <label htmlFor="message-advisor-filter">{t("messages.advisor")}</label>
           <select id="message-advisor-filter" value={advisorFilter} onChange={(e) => setAdvisorFilter(e.target.value)}>
             <option value="">{t("messages.allAdvisors")}</option>
@@ -289,10 +307,11 @@ export default function AdminMessages() {
             <option value="none">{t("messages.noAdvisor")}</option>
           </select>
         </div>
-      </div>
+      </AdminFilters>
 
-      <div className="card admin-table-wrapper">
-        <table className="admin-table">
+      {/* En el teléfono cada mensaje es una tarjeta (admin-table--cards; acomodo en admin.css, .admin-table--messages). */}
+      <div className="card admin-table-wrapper admin-table-wrapper--cards">
+        <table className="admin-table admin-table--cards admin-table--messages">
           <thead>
             <tr>
               <th>{t("messages.date")}</th>
@@ -327,15 +346,15 @@ export default function AdminMessages() {
                 const shownText = expanded || !isLong ? message.message : `${message.message.slice(0, PREVIEW_LENGTH)}…`;
 
                 return (
-                  <tr key={message.id}>
-                    <td>{new Date(message.created_at).toLocaleDateString("es-MX", { day: "2-digit", month: "short", year: "numeric" })}</td>
-                    <td>
+                  <tr key={message.id} className="admin-row">
+                    <td className="cell-date">{new Date(message.created_at).toLocaleDateString("es-MX", { day: "2-digit", month: "short", year: "numeric" })}</td>
+                    <td className="cell-name">
                       {message.name}
-                      {["whatsapp", "simulador", "estimacion", "comparador", "alerta", "guia", "visita", "visita_cambio", "visita_solicitud"].includes(message.channel) && <span className="form-hint d-block m-0">{t(`messages.via_${message.channel}`)}</span>}
+                      {["whatsapp", "simulador", "estimacion", "comparador", "alerta", "guia", "asesor", "visita", "visita_cambio", "visita_solicitud"].includes(message.channel) && <span className="form-hint d-block m-0">{t(`messages.via_${message.channel}`)}</span>}
                     </td>
-                    <td>{message.phone || "—"}</td>
-                    <td>{message.email || "—"}</td>
-                    <td style={{ whiteSpace: "normal", maxWidth: 280 }}>
+                    <td className={`cell-phone${message.phone ? "" : " cell-empty"}`}>{message.phone || "—"}</td>
+                    <td className={`cell-email${message.email ? "" : " cell-empty"}`}>{message.email || "—"}</td>
+                    <td className="cell-message">
                       {shownText}
                       {isLong && (
                         <>
@@ -351,7 +370,7 @@ export default function AdminMessages() {
                         </>
                       )}
                     </td>
-                    <td style={{ whiteSpace: "normal", maxWidth: 200 }}>
+                    <td className="cell-property">
                       {(() => {
                         const property = propertyById.get(message.property_id);
                         if (!property) return t("messages.generalInquiry");
@@ -367,7 +386,7 @@ export default function AdminMessages() {
                         );
                       })()}
                     </td>
-                    <td>
+                    <td className="cell-status">
                       {spam ? (
                         <span className="badge badge-sold">{t("messages.statusSpam")}</span>
                       ) : (
@@ -382,7 +401,7 @@ export default function AdminMessages() {
                       )}
                       {late && <span className="form-hint d-block m-0 message-late" data-testid="message-unattended">{t(`messages.unattended.${age.unit}`, { count: age.count })}</span>}
                     </td>
-                    <td className="admin-table__actions">
+                    <td className="admin-table__actions cell-actions">
                       {digits && (
                         <a href={`https://wa.me/${digits}`} target="_blank" rel="noreferrer" className="btn btn-outline btn-sm">
                           {t("detail.whatsapp")}

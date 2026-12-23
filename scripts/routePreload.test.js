@@ -13,7 +13,7 @@ describe("rutas públicas de App.jsx (558)", () => {
   it("lee las páginas principales con sus rutas", () => {
     expect(find("./pages/Home")).toEqual({ module: "./pages/Home", pagesLocale: false, paths: ["/"] });
     expect(find("./pages/PropertyDetail").paths).toEqual(["/propiedades/:id"]);
-    expect(find("./pages/Properties").paths).toEqual(["/propiedades", "/rentas", "/naves-industriales", "/terrenos"]);
+    expect(find("./pages/Properties").paths).toEqual(["/propiedades", "/rentas", "/naves-industriales", "/terrenos", "/locales-comerciales"]);
     expect(find("./pages/ZoneLanding").paths).toHaveLength(2);
     expect(find("./pages/Development").pagesLocale).toBe(true);
     expect(routes.length).toBeGreaterThanOrEqual(20);

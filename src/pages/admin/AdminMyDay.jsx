@@ -6,6 +6,7 @@ import { useAuth } from "../../context/useAuth.js";
 import { whatsappDigits } from "../../lib/format";
 import { mapsUrl } from "../../lib/calendarEvent";
 import { buildDayPlan } from "../../lib/dayPlan";
+import { freeDaySuggestions, namesPreview } from "../../lib/freeDaySuggestions";
 import { canRegisterVisit, citaContact, citaToVisitPrefill, isFromSite, isPending, visitLink } from "../../lib/agendaCitas";
 import { isOpenStage, unattendedAge } from "../../lib/prospects";
 import { quickTemplates, telHref } from "../../lib/prospectActions";
@@ -14,6 +15,7 @@ import { useProspectContact } from "../../lib/useProspectContact";
 import { queries } from "../../lib/queries";
 import { useQuery } from "../../lib/useQuery";
 import QuickReplyButton from "../../components/QuickReplyButton";
+import RowMore from "../../components/RowMore";
 import CopyVisitLinkButton from "../../components/CopyVisitLinkButton";
 import ProspectContactForm from "../../components/ProspectContactForm";
 import MonthGoals from "../../components/MonthGoals";
@@ -25,6 +27,7 @@ import ContractsDuePanel from "../../components/ContractsDuePanel";
 import ClientFollowupsPanel from "../../components/ClientFollowupsPanel";
 import MyCommissionsPanel from "../../components/MyCommissionsPanel";
 import TeamLeaderboard from "../../components/TeamLeaderboard";
+import { absentUntil, todayISO } from "../../lib/absences";
 import { HOME_MY_DAY, HOME_PANEL } from "../../lib/adminHome";
 import { useAdminHome } from "../../lib/useAdminHome";
 import "./admin.css";
@@ -48,6 +51,7 @@ export default function AdminMyDay() {
   const canAgenda = hasSection("agenda");
   const canProspects = hasSection("prospectos");
   const canVisits = hasSection("visitas");
+  const canProperties = hasSection("propiedades");
   const { home, setHome } = useAdminHome();
 
   // Las listas salen del caché (ver dataCache.js): si ya se pidieron en otra pantalla, Mi día se
@@ -55,8 +59,10 @@ export default function AdminMyDay() {
   const citasQ = useQuery(queries.citas, { enabled: canAgenda });
   const prospectsQ = useQuery(queries.prospects, { enabled: canProspects });
   const clientsQ = useQuery(queries.clients(), { enabled: canAgenda });
-  const propertiesQ = useQuery(queries.properties, { enabled: canProspects || canAgenda });
+  const propertiesQ = useQuery(queries.properties, { enabled: canProspects || canAgenda || canProperties });
   const advisorsQ = useQuery(queries.advisors);
+  // Mis ausencias (solo con un login de asesor): si hoy estoy ausente, Mi día lo recuerda.
+  const timeOffQ = useQuery(queries.timeOff, { enabled: advisorId != null && canAgenda });
   const citas = citasQ.data ?? NONE;
   const prospects = prospectsQ.data ?? NONE;
   const clients = clientsQ.data ?? NONE;
@@ -77,6 +83,14 @@ export default function AdminMyDay() {
   }, []);
 
   const plan = useMemo(() => buildDayPlan({ citas, prospects, now }), [citas, prospects, now]);
+  // «Día libre»: en qué usar el tiempo (prospectos olvidados y fichas incompletas). Solo se calcula si no hay nada pendiente.
+  const ideas = useMemo(
+    () =>
+      plan.isEmpty
+        ? freeDaySuggestions({ prospects: canProspects ? prospects : NONE, properties: canProperties ? properties : NONE, advisorId, now })
+        : null,
+    [plan.isEmpty, canProspects, prospects, canProperties, properties, advisorId, now]
+  );
 
   // Cerrar una visita pasada: realizada o "no asistió". Vuelve a leer las citas para que salga de la lista.
   const [closeError, setCloseError] = useState("");
@@ -99,6 +113,7 @@ export default function AdminMyDay() {
   const templatesFor = (p) =>
     quickTemplates(p, { propertyTitle: propertyTitle(p.property_id), advisorName: advisorName(p.advisor_id), origin: siteOrigin(), t });
 
+  const awayUntil = advisorId != null ? absentUntil(timeOffQ.data ?? NONE, advisorId, todayISO(now)) : null;
   const dateTitle = now.toLocaleDateString(i18n.language?.startsWith("en") ? "en-US" : "es-MX", { weekday: "long", day: "numeric", month: "long" });
 
   const citaChip = ({ state, minutesUntil }) => {
@@ -286,33 +301,30 @@ export default function AdminMyDay() {
     );
   };
 
+  // Cada prospecto: a la vista solo lo que se hace con él a diario (Llamar y Registrar contacto); el mensaje rápido y
+  // «Agendar» van en «⋯ Más». Tocar la tarjeta (fuera de los botones) abre su ficha: el nombre es un enlace que la cubre.
   const renderProspect = (entry, chip) => {
     const p = entry.prospect;
     const call = telHref(p.phone);
     const looking = [propertyTitle(p.property_id), p.looking_for].filter(Boolean).join(" · ");
+    const quickReply = isOpenStage(p.stage) && (whatsappDigits(p.phone) || p.email);
     return (
-      <li key={p.id} className="card my-day__item my-day__item--prospect">
+      <li key={p.id} className="card my-day__item my-day__item--prospect my-day__item--link">
         <div className="my-day__body">
           <div className="my-day__headline">
-            <strong>{p.name}</strong> {chip}
+            <Link to={`/admin/prospectos/${p.id}`} className="my-day__open">
+              {p.name}
+              <span className="my-day__chevron" aria-hidden="true">
+                ›
+              </span>
+            </Link>{" "}
+            {chip}
             <span className="prospect-chip">{t(`prospects.stages.${p.stage}`)}</span>
           </div>
           {(looking || (showAdvisor && p.advisor_id)) && (
             <p className="form-hint">{[looking, showAdvisor ? advisorName(p.advisor_id) : null].filter(Boolean).join(" · ")}</p>
           )}
           <div className="my-day__actions">
-            {isOpenStage(p.stage) && (
-              <QuickReplyButton
-                templates={templatesFor(p)}
-                phone={p.phone}
-                email={p.email}
-                emailSubject="ACL Propiedades"
-                label={t("prospects.templates.label")}
-                recommendedLabel={t("prospects.templates.forStage", { stage: t(`prospects.stages.${p.stage}`) })}
-                othersLabel={t("prospects.templates.others")}
-                onSend={(_template, channel) => prospectContact.open(p, channel, true)}
-              />
-            )}
             {call && (
               <a className="btn btn-outline btn-sm" href={call} onClick={() => prospectContact.open(p, "llamada", true)}>
                 {t("myDay.call")}
@@ -321,29 +333,45 @@ export default function AdminMyDay() {
             <button type="button" className="btn btn-outline btn-sm" onClick={() => prospectContact.open(p)} aria-expanded={prospectContact.isOpenFor(p.id)}>
               {t("prospects.logContact")}
             </button>
-            {canAgenda && (
-              <Link
-                to="/admin/agenda/nueva"
-                state={{ from: "/admin/mi-dia", prefill: prospectToCitaPrefill(p, { propertyTitle: propertyTitle(p.property_id), t }) }}
-                className="btn btn-outline btn-sm"
-              >
-                {t("prospects.schedule")}
-              </Link>
+            {(quickReply || canAgenda) && (
+              // «Más» a secas (sin «⋯») para que quepa en el mismo renglón que Llamar y Registrar contacto en el teléfono.
+              <RowMore label={t("common.more")}>
+                {quickReply && (
+                  <QuickReplyButton
+                    templates={templatesFor(p)}
+                    phone={p.phone}
+                    email={p.email}
+                    emailSubject="ACL Propiedades"
+                    label={t("prospects.templates.label")}
+                    recommendedLabel={t("prospects.templates.forStage", { stage: t(`prospects.stages.${p.stage}`) })}
+                    othersLabel={t("prospects.templates.others")}
+                    onSend={(_template, channel) => prospectContact.open(p, channel, true)}
+                  />
+                )}
+                {canAgenda && (
+                  <Link
+                    to="/admin/agenda/nueva"
+                    state={{ from: "/admin/mi-dia", prefill: prospectToCitaPrefill(p, { propertyTitle: propertyTitle(p.property_id), t }) }}
+                    className="btn btn-outline btn-sm"
+                  >
+                    {t("prospects.schedule")}
+                  </Link>
+                )}
+              </RowMore>
             )}
-            <Link to={`/admin/prospectos/${p.id}`} className="btn btn-outline btn-sm">
-              {t("prospects.match.openProspect")}
-            </Link>
           </div>
           {prospectContact.isOpenFor(p.id) && (
-            <ProspectContactForm
-              key={`${p.id}-${prospectContact.target.channel}`}
-              prospect={p}
-              defaultChannel={prospectContact.target.channel}
-              saving={prospectContact.saving}
-              error={prospectContact.error}
-              onSave={(values) => prospectContact.save(p, values)}
-              onCancel={prospectContact.close}
-            />
+            <div className="my-day__contact">
+              <ProspectContactForm
+                key={`${p.id}-${prospectContact.target.channel}`}
+                prospect={p}
+                defaultChannel={prospectContact.target.channel}
+                saving={prospectContact.saving}
+                error={prospectContact.error}
+                onSave={(values) => prospectContact.save(p, values)}
+                onCancel={prospectContact.close}
+              />
+            </div>
           )}
         </div>
       </li>
@@ -365,6 +393,50 @@ export default function AdminMyDay() {
         <ul className="my-day__list">{items.map(render)}</ul>
       </section>
     );
+
+  // Lista corta de nombres: «Ana López, Beto Ruiz y 3 más».
+  const preview = (names) => {
+    const { shown, rest } = namesPreview(names);
+    return rest > 0 ? t("myDay.freeDay.andMore", { names: shown.join(", "), count: rest }) : shown.join(", ");
+  };
+
+  const renderIdeas = ({ forgotten, incomplete }) => {
+    const single = incomplete.length === 1 ? incomplete[0].property : null;
+    return (
+      <div className="my-day__ideas">
+        <p className="my-day__ideas-title">{t("myDay.freeDay.title")}</p>
+        <ul>
+          {forgotten.length > 0 && (
+            <li>
+              <div>
+                <strong>{t("myDay.freeDay.forgotten", { count: forgotten.length })}</strong>
+                <p className="form-hint">{preview(forgotten.map((p) => p.name))}</p>
+              </div>
+              <Link to="/admin/prospectos?filtro=olvidados" className="btn btn-outline btn-sm">
+                {t("myDay.freeDay.forgottenAction")}
+              </Link>
+            </li>
+          )}
+          {incomplete.length > 0 && (
+            <li>
+              <div>
+                <strong>{t(advisorId ? "myDay.freeDay.incompleteOwn" : "myDay.freeDay.incomplete", { count: incomplete.length })}</strong>
+                <p className="form-hint">
+                  {preview(incomplete.map((e) => e.property.title))} · {t("myDay.freeDay.incompleteHint")}
+                </p>
+              </div>
+              <Link
+                to={single ? `/admin/propiedades/${single.id}` : `/admin/propiedades?filtro=incompletas&estatus=disponible${advisorId ? "&mias=1" : ""}`}
+                className="btn btn-outline btn-sm"
+              >
+                {t("myDay.freeDay.incompleteAction", { count: incomplete.length })}
+              </Link>
+            </li>
+          )}
+        </ul>
+      </div>
+    );
+  };
 
   if (!canAgenda && !canProspects) return <div className="empty-state">{t("accessControl.restricted")}</div>;
   if (loading) return <LoadingState />;
@@ -395,16 +467,23 @@ export default function AdminMyDay() {
         </div>
       </div>
 
-      {advisorId && (
-        <div className="my-day__goals">
-          <MonthGoals advisorId={advisorId} />
-        </div>
+      {awayUntil && (
+        <p className="card my-day__away" role="status">
+          <span>{t("absences.banner", { date: new Date(`${awayUntil}T00:00:00`).toLocaleDateString(i18n.language?.startsWith("en") ? "en-US" : "es-MX", { day: "numeric", month: "long" }) })}</span>
+          <Link to="/admin/mi-perfil">{t("absences.bannerChange")}</Link>
+        </p>
       )}
 
       {plan.isEmpty ? (
-        <p className="card my-day__clear">{t("myDay.allClear")}</p>
+        <div className="card my-day__clear">
+          <p>{t("myDay.allClear")}</p>
+          {ideas && !ideas.isEmpty && renderIdeas(ideas)}
+        </div>
       ) : (
-        <p className="my-day__summary">{t("myDay.summary", { appointments: plan.pendingAgenda, contacts: plan.toContact })}</p>
+        <p className="my-day__summary">{t("myDay.summary", {
+            appointments: t("myDay.summaryAppointments", { count: plan.pendingAgenda }),
+            contacts: t("myDay.summaryContacts", { count: plan.toContact }),
+          })}</p>
       )}
 
       {canAgenda && section("agenda", plan.agenda, renderCita, plan.pendingAgenda)}
@@ -429,9 +508,15 @@ export default function AdminMyDay() {
         )}
       {canProspects && section("today", plan.today, (e) => renderProspect(e, <span className="prospect-chip prospect-chip--today">{t("prospects.followToday")}</span>))}
 
-      {/* Lo de consulta (no urgente) va al final, para que la primera cita se vea sin deslizar. */}
+      {/* Lo de consulta (no urgente) va al final, para que la primera cita se vea sin deslizar. «Mi mes» (las metas) también:
+          antes encabezaba la pantalla en computadora y, vacío, empujaba las citas del día hacia abajo. */}
       <MyCommissionsPanel advisorId={advisorId} />
       <TeamLeaderboard advisorId={advisorId} />
+      {advisorId && (
+        <div className="my-day__goals">
+          <MonthGoals advisorId={advisorId} />
+        </div>
+      )}
 
       {/* Preferencia de este dispositivo: va al final, para que la primera cita se vea sin deslizar. */}
       <label className="my-day__home-toggle">

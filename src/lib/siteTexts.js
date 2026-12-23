@@ -28,6 +28,10 @@ export const SITE_TEXT_FIELDS = Object.freeze([
   { key: "about.vision", group: "about", max: 600, multiline: true },
   { key: "about.values", group: "about", max: 300, multiline: true },
   { key: "about.paymentMethodsBody", group: "about", max: 500, multiline: true },
+  // De fábrica van vacíos: solo el negocio sabe su historia y sus certificaciones. Vacíos no se muestran.
+  { key: "about.history", group: "about", max: 1500, multiline: true },
+  { key: "about.credentials", group: "about", max: 600, multiline: true },
+  { key: "about.photoCaption", group: "about", max: 140 },
 ]);
 
 const FIELD_BY_KEY = new Map(SITE_TEXT_FIELDS.map((f) => [f.key, f]));

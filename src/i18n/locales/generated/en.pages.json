@@ -47,6 +47,7 @@
   "seoTitle": "Home buyer's guide (free PDF)",
   "title": "Home buyer's guide",
   "subtitle": "Everything worth knowing and checking before you buy your home, in a free PDF.",
+  "seoDescription": "Budget, loans, paperwork and the step-by-step to buy your home in La Comarca Lagunera, in a PDF guide you can download for free.",
   "includesTitle": "What's inside",
   "spanishNote": "The guide is in Spanish.",
   "formTitle": "Download it for free",
@@ -173,6 +174,24 @@
    "totalMonthly": "Estimated monthly total",
    "parkingSpaces": "Parking spaces"
   }
+ },
+ "aboutPage": {
+  "areaTitle": "Where we work",
+  "areaHint": "Choose a municipality to see its available properties.",
+  "officeHere": "Our office",
+  "sold_one": "We have sold {{count}} property.",
+  "sold_other": "We have sold {{count}} properties.",
+  "soldLastYear_one": "In the last year, {{count}}.",
+  "soldLastYear_other": "In the last year, {{count}}.",
+  "avgDays_one": "On average, a property sells in {{count}} day.",
+  "avgDays_other": "On average, a property sells in {{count}} days.",
+  "photoAlt": "Photo of ACL Propiedades",
+  "historyTitle": "Our story",
+  "teamHint": "Call or write directly to the person who will help you.",
+  "howTitle": "How we work",
+  "credentialsTitle": "Certifications",
+  "visitTitle": "Visit us",
+  "writeUs": "Send a message"
  },
  "testimonials": {
   "pageTitle": "What our clients say",
@@ -522,7 +541,12 @@
   "view": "View"
  },
  "zones": {
-  "otherZones": "Other zones"
+  "search": "Search zone or neighborhood…",
+  "otherZones": "Other zones",
+  "searchLabel": "Search the zone list",
+  "matchCount_one": "{{count}} zone matches in the list.",
+  "matchCount_other": "{{count}} zones match in the list.",
+  "noMatches": "No zone matches “{{query}}”."
  },
  "documentCapture": {
   "docTypes": {
@@ -1661,6 +1685,41 @@
   "sectionTitle": "Sign-out on inactivity",
   "sectionText": "Your session ends on its own after {{minutes}} minutes without activity (with a warning a minute before). It does not end if there are unsent captures saved on this device.",
   "sectionOff": "Sign-out on inactivity is turned off."
+ },
+ "advisorPage": {
+  "defaultRole": "Real estate advisor",
+  "seoDescription": "Meet {{name}}, an ACL Propiedades advisor: available properties and how to get in touch.",
+  "viewProfile": "View profile",
+  "whatsapp": "WhatsApp",
+  "call": "Call",
+  "email": "Email",
+  "saveContact": "Save contact",
+  "share": "Share",
+  "copied": "Link copied",
+  "copyManual": "Copy the link:",
+  "propertiesTitle": "{{name}}'s properties",
+  "noProperties": "There are no properties listed under this name right now. Send a message and they'll help you find the right one.",
+  "viewAll": "See all properties",
+  "seeTeam": "See the team",
+  "notFoundTitle": "We couldn't find this page",
+  "notFoundBody": "The link may be misspelled or the person is no longer on the team.",
+  "errorTitle": "We couldn't load the page",
+  "errorBody": "Try again in a moment.",
+  "form": {
+   "title": "Message {{name}}",
+   "name": "Your name",
+   "phone": "Your phone",
+   "message": "How can they help?",
+   "messagePlaceholder": "I'm looking for a house in Torreón up to $1,800,000…",
+   "send": "Send message",
+   "sending": "Sending…",
+   "required": "This field is required.",
+   "invalidPhone": "Enter a 10-digit phone number.",
+   "success": "Done! {{name}} received your message and will contact you soon.",
+   "another": "Send another message",
+   "rateLimited": "You just sent a message. Wait a minute before sending another.",
+   "error": "The message couldn't be sent. Try again."
+  }
  },
  "loadError": {
   "title": "We couldn't load this page",

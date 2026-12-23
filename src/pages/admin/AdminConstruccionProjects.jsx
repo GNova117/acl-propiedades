@@ -34,7 +34,15 @@ export default function AdminConstruccionProjects() {
   };
 
   if (isDemoMode) {
-    return <p className="empty-state">Este módulo requiere Supabase conectado (sin credenciales configuradas, estás en modo demo).</p>;
+    // 566: con su título, como las demás pantallas (antes el aviso iba solo y la página no tenía encabezado principal).
+    return (
+      <div>
+        <div className="admin-header">
+          <h1>Construcción</h1>
+        </div>
+        <p className="empty-state">Este módulo requiere Supabase conectado (sin credenciales configuradas, estás en modo demo).</p>
+      </div>
+    );
   }
 
   return (

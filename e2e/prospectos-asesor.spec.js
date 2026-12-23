@@ -52,7 +52,7 @@ test.describe("Prospectos: acciones del día a día", () => {
 
     await test.step("llega con todo puesto", async () => {
       await expect(page.locator("#cita-titulo")).toHaveValue("Visita: Casa en Residencial Senderos");
-      await expect(page.locator("#cita-propiedad")).toHaveValue("prop-1");
+      await expect(page.locator("#cita-propiedad")).toHaveValue("ACL-1001 · Casa en Residencial Senderos");
       await expect(page.locator("#cita-contact-name")).toHaveValue(p.name);
       await expect(page.locator("#cita-contact-phone")).toHaveValue(p.phone);
       await expect(page.locator("#cita-contact-email")).toHaveValue(p.email);
@@ -86,6 +86,7 @@ test.describe("Prospectos: acciones del día a día", () => {
     const p = prospecto("p-midia", "Mi Día QA", { source: "sitio", created_at: new Date(Date.now() - 5 * 3600e3).toISOString() });
     await sembrar(page, go, [p], "/admin/mi-dia");
     const item = page.locator(".my-day__item", { hasText: p.name });
+    await abrirMas(item, press); // «Agendar» va en «⋯ Más» (cuarta tanda)
     await press(item.getByRole("link", { name: "Agendar", exact: true }));
     await page.waitForURL("**/admin/agenda/nueva");
     await expect(page.locator("#cita-titulo")).toHaveValue(`Cita con ${p.name}`);
@@ -121,7 +122,7 @@ test.describe("Prospectos: acciones del día a día", () => {
       const edicion = page.locator("details.prospect-edit");
       await expect(edicion).toHaveJSProperty("open", false);
       await expect(page.locator("#pr-name")).toBeHidden();
-      await press(edicion.locator("summary"));
+      await press(edicion.locator(":scope > summary"));
       await expect(page.locator("#pr-name")).toHaveValue(p.name);
     });
 
@@ -134,9 +135,9 @@ test.describe("Prospectos: acciones del día a día", () => {
       await press(formulario.getByRole("button", { name: "En 3 días" }));
       await press(formulario.locator("button[type=submit]"));
       await expect(formulario).toHaveCount(0);
-      await expect(ficha).toContainText("Último contacto: hoy");
+      await expect(ficha.locator(".prospect-profile__facts dd", { hasText: /^Hoy$/ })).toBeVisible();
       await expect(ficha.locator(".prospect-chip", { hasText: /Sin atender/ })).toHaveCount(0);
-      await expect(ficha.locator("select[aria-label='Etapa']")).toHaveValue("contactado");
+      await expect(ficha.locator(".prospect-profile__stage select")).toHaveValue("contactado");
       await expect(page.locator(".prospect-timeline__item[data-kind=contact]")).toHaveCount(1);
       const [guardado] = await leer(page, "acl_local_prospectos");
       expect(guardado).toMatchObject({ stage: "contactado" });
@@ -144,7 +145,7 @@ test.describe("Prospectos: acciones del día a día", () => {
     });
 
     await test.step("cambiar de etapa desde la ficha", async () => {
-      await page.locator(".prospect-profile select[aria-label='Etapa']").selectOption("interesado");
+      await page.locator(".prospect-profile__stage select").selectOption("interesado");
       await expect(page.locator(".prospect-profile .prospect-chip", { hasText: "Interesado" })).toBeVisible();
       const [guardado] = await leer(page, "acl_local_prospectos");
       expect(guardado.stage).toBe("interesado");

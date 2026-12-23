@@ -6,6 +6,7 @@
   min-height: 380px;
   box-shadow: var(--shadow-md);
   isolation: isolate;
+  background: var(--color-primary-dark, #0d3b73);
 }
 
 .category-card__image {

@@ -23,9 +23,9 @@ import "./Blog.css";
 
 // Las tarjetas de categoría del inicio son contenido curado (imagen + copy
 // propios en CategoryCard.jsx/i18n), no la lista completa de tipos — se
-// quedan fijas en estos 4 aunque se agreguen más tipos desde
+// quedan fijas en estos 5 aunque se agreguen más tipos desde
 // /admin/zonas; un tipo nuevo solo aparece en el filtro de "/propiedades".
-const HOME_CATEGORY_TYPES = ["casa", "departamento", "nave_industrial", "terreno"];
+const HOME_CATEGORY_TYPES = ["casa", "departamento", "nave_industrial", "terreno", "local_comercial"];
 
 const MAX_HOME_TESTIMONIALS = 6;
 const MAX_HOME_BLOG_POSTS = 3;

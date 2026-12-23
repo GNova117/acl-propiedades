@@ -4,6 +4,8 @@ import { useTranslation } from "react-i18next";
 import { db } from "../../lib/dataStore";
 import { useAuth } from "../../context/useAuth.js";
 import { closeLoopAfterVisit } from "../../lib/visitProspect";
+import { citaContact, citaToVisitPrefill } from "../../lib/agendaCitas";
+import { propertyLabel, todaysVisitCitas } from "../../lib/visitPropertyPicker";
 import { enqueueVisit, isOfflineError, isOnline, newId, withTimeout } from "../../lib/offlineQueue";
 import { queries } from "../../lib/queries";
 import { useQuery } from "../../lib/useQuery";
@@ -20,6 +22,7 @@ import {
 import "./admin.css";
 import "./AdminVisits.css";
 import LoadingState from "../../components/LoadingState";
+import PropertyCombobox from "../../components/PropertyCombobox";
 
 // Registrar o corregir una visita. Se abre desde /admin/visitas (con "Registrar
 // visita") o desde el informe de una propiedad (?propiedad=<id>, que deja la
@@ -46,6 +49,11 @@ export default function AdminVisitForm() {
   // al instante; si no, se llenan en cuanto llegan (no hace falta esperarlas para empezar a escribir).
   const properties = useQuery(queries.properties).data ?? NONE;
   const advisors = useQuery(queries.advisors).data ?? NONE;
+  // Visita nueva sin datos de una cita (desde Visitas o el botón «+»): se ofrecen las citas de hoy para llenarla con un toque.
+  const offerCitas = !isEdit && !prefill && !presetProperty && hasSection("agenda");
+  const citas = useQuery(queries.citas, { enabled: offerCitas }).data ?? NONE;
+  const clients = useQuery(queries.clients(), { enabled: offerCitas }).data ?? NONE;
+  const citasToday = useMemo(() => (offerCitas ? todaysVisitCitas(citas) : NONE), [offerCitas, citas]);
   const [form, setForm] = useState(() =>
     emptyVisitForm({ property_id: presetProperty, advisor_id: advisorId || "", ...(prefill ? { ...prefill, advisor_id: advisorId || prefill.advisor_id || "" } : {}) })
   );
@@ -74,10 +82,6 @@ export default function AdminVisitForm() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
 
-  const sortedProperties = useMemo(
-    () => properties.slice().sort((a, b) => `${a.code || ""} ${a.title}`.localeCompare(`${b.code || ""} ${b.title}`, "es")),
-    [properties]
-  );
   const selectableAdvisors = useMemo(() => advisors.filter((a) => a.active !== false || a.id === form.advisor_id), [advisors, form.advisor_id]);
   const fixedAdvisor = advisorId ? advisors.find((a) => a.id === advisorId) : null;
 
@@ -88,6 +92,14 @@ export default function AdminVisitForm() {
     const value = e.target.value;
     setForm((prev) => ({ ...prev, [field]: value }));
     setErrors((prev) => ({ ...prev, [field]: undefined }));
+  };
+
+  // Llenar desde una cita de hoy: lo mismo que trae «Registrar visita» desde la Agenda o Mi día. Lo que ya se escribió en
+  // los demás campos (interés, comentarios…) se queda.
+  const fillFromCita = (cita) => {
+    const data = citaToVisitPrefill(cita, clients.find((c) => c.id === cita.client_id) || null);
+    setForm((prev) => ({ ...prev, ...data, advisor_id: advisorId || data.advisor_id || prev.advisor_id }));
+    setErrors((prev) => ({ ...prev, property_id: undefined, visited_at: undefined, advisor_id: undefined }));
   };
 
   const toggleReason = (key) => {
@@ -178,17 +190,44 @@ export default function AdminVisitForm() {
       </div>
 
       <form className="card admin-form visit-form" onSubmit={handleSubmit} noValidate>
+        {citasToday.length > 0 && (
+          <fieldset className="form-field visit-form__citas">
+            <legend>{t("visits.form.todayCitas")}</legend>
+            <div className="visit-pills">
+              {citasToday.map((cita) => {
+                const who = citaContact(cita, clients.find((c) => c.id === cita.client_id) || null).name;
+                const property = properties.find((p) => p.id === cita.property_id);
+                return (
+                  <button
+                    key={cita.id}
+                    type="button"
+                    className="visit-pill visit-form__cita"
+                    aria-pressed={form.cita_id === cita.id}
+                    onClick={() => fillFromCita(cita)}
+                  >
+                    <strong>{cita.hora ? String(cita.hora).slice(0, 5) : t("visits.form.allDay")}</strong>
+                    <span>{[property ? propertyLabel(property) : cita.titulo, who].filter(Boolean).join(" · ")}</span>
+                  </button>
+                );
+              })}
+            </div>
+            <span className="form-hint">{t("visits.form.todayCitasHint")}</span>
+          </fieldset>
+        )}
         {form.cita_id && !isEdit && <p className="form-hint visit-form__from-cita">{t("visits.form.fromCita")}</p>}
         <div className="form-field">
           <label htmlFor="visit-property">{t("visits.form.property")}</label>
-          <select id="visit-property" value={form.property_id} onChange={setField("property_id")}>
-            <option value="">{t("visits.form.chooseProperty")}</option>
-            {sortedProperties.map((p) => (
-              <option key={p.id} value={p.id}>
-                {[p.code, p.title].filter(Boolean).join(" · ")}
-              </option>
-            ))}
-          </select>
+          <PropertyCombobox
+            id="visit-property"
+            value={form.property_id}
+            onChange={(next) => {
+              setForm((prev) => ({ ...prev, property_id: next }));
+              setErrors((prev) => ({ ...prev, property_id: undefined }));
+            }}
+            properties={properties}
+            advisorId={advisorId}
+            placeholder={t("visits.form.propertyPlaceholder")}
+          />
           {errorText("property_id")}
         </div>
 
