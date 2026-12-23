@@ -2,7 +2,7 @@
 // un método puede llamar a los de otros módulos como siempre.
 import { supabase } from "../../supabaseClient";
 import { slugify } from "../../format";
-import { uploadFiles, discardUploads, hasStaffSession, PUBLIC_ADVISOR_COLUMNS, shareBriefly, forgetShared, loadBackendRules } from "./shared.js";
+import { fetchAll, uploadFiles, discardUploads, hasStaffSession, PUBLIC_ADVISOR_COLUMNS, shareBriefly, forgetShared, loadBackendRules } from "./shared.js";
 
 export const catalogMethods = {
   async _syncAdvisors(propertyId, advisorIds) {
@@ -106,10 +106,10 @@ export const catalogMethods = {
     if (error) throw error;
   },
 
+  // Por página: Supabase devuelve como mucho 1000 filas por consulta y ya hay más de 1600 zonas (sin esto, las de Torreón, las
+  // últimas en orden alfabético, no llegaban). `id` desempata el orden para que ninguna zona se repita ni se salte entre páginas.
   async getZones() {
-    const { data, error } = await supabase.from("zones").select("*").order("name");
-    if (error) throw error;
-    return data || [];
+    return fetchAll(() => supabase.from("zones").select("*").order("name").order("id"));
   },
 
   async addZone(data) {
