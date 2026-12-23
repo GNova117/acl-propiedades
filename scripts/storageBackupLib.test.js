@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { listBucketFiles, planDownloads, safeRelativePath } from "./storageBackupLib";
+import { bucketNames, listBucketFiles, planDownloads, safeRelativePath } from "./storageBackupLib";
 
 // Un bucket falso: carpetas (id null) y archivos, con paginación de 100.
 function fakeBucket(tree) {
@@ -9,6 +9,13 @@ function fakeBucket(tree) {
     return items.slice(offset, offset + 100);
   };
 }
+
+describe("bucketNames", () => {
+  it("toma los que existen en el proyecto y falla si no llega ninguno (llave equivocada)", () => {
+    expect(bucketNames([{ id: "b" }, { id: "a" }])).toEqual(["a", "b"]);
+    expect(() => bucketNames([])).toThrow(/SERVICE_ROLE_KEY/);
+  });
+});
 
 describe("listBucketFiles", () => {
   it("recorre carpetas y devuelve rutas completas con su tamaño", async () => {

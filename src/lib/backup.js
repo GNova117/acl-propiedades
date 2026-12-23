@@ -18,7 +18,7 @@ import {
   writeBackupZip,
 } from "./backupFiles";
 
-const TABLES = [
+export const TABLES = [
   "zones", "advisors", "properties", "property_advisors", "property_types", "amenities_catalog",
   "contact_messages", "testimonials", "clients", "client_documents", "client_links",
   "perfilamientos", "perfilamientos_comprador", "remodel_projects", "remodel_progress_entries",
@@ -27,7 +27,33 @@ const TABLES = [
   "agenda_resumenes_enviados", "advisor_visit_settings", "advisor_availability", "advisor_time_off", "construccion_proyectos", "construccion_habitaciones", "construccion_muros",
   "construccion_aberturas", "construccion_catalogo_materiales", "construccion_objetos", "secretaria_llaves",
   "secretaria_documentos", "valuation_estimates", "prospectos", "prospecto_etapas", "prospecto_contactos", "property_selections", "property_alerts", "signing_requests", "audit_log", "admin_roles", "admin_access",
+  "blocked_contacts", "arco_requests", "blog_posts", "site_settings", "site_updates", "message_templates", "document_templates",
+  "client_tramites", "client_portal_password_views", "privacy_consents", "document_access_log", "internal_notes", "advisor_goals",
+  "commissions", "shared_operations", "expense_concepts", "expense_reports", "expense_report_items", "developments",
+  "development_holds", "open_houses", "property_contracts", "property_exact_location", "property_holds", "property_inspections",
+  "property_offers", "property_owners", "property_archive_rule", "property_alert_deliveries", "visit_feedback",
+  "construccion_niveles", "construccion_fondos", "construccion_fotos", "material_price_history", "remodel_share_links",
+  "market_snapshots", "solicitudes_avaluo", "solicitudes_credito", "retention_rules", "retention_purge_log", "datos_purge_log",
 ];
+
+// Las que se dejan fuera a propósito. Una tabla nueva debe ir en una de las dos listas (lo exige backup.test.js): el respaldo del
+// panel llegó a omitir más de la mitad de las tablas sin que nadie lo notara. El respaldo automático sí las trae todas.
+export const TABLES_LEFT_OUT = [
+  // Nadie las puede leer desde el panel: contadores y límites que solo usa el servidor.
+  "chat_rate_limits", "email_send_log", "property_events", "property_match_pushes", "property_views", "public_rate_hits", "visit_booking_attempts",
+  // Accesos y preferencias de cada persona o aparato: se vuelven a crear solos.
+  "admin_devices", "agenda_feed_tokens", "client_intake_links", "client_portal_tokens", "notification_preferences", "push_subscriptions", "site_updates_seen",
+  // Registros técnicos y marcas de «ya se envió».
+  "ad_copy_usage", "client_errors", "construccion_sketch_usage", "portal_upload_attempts", "reporte_semanal_enviados", "seguimientos_resumenes_enviados",
+];
+
+// Las que no tienen `id`: hace falta un orden fijo para que, al leer por páginas, no se repitan ni se salten filas.
+export const ORDER_BY = {
+  advisor_goals: ["advisor_id"], advisor_visit_settings: ["advisor_id"], agenda_resumenes_enviados: ["advisor_id", "fecha"], client_tramites: ["client_id"],
+  message_templates: ["key"], property_advisors: ["property_id", "advisor_id"], property_budgets: ["property_id"], property_contracts: ["property_id"],
+  property_exact_location: ["property_id"], property_owners: ["property_id"], property_report_links: ["property_id"], remodel_share_links: ["token"],
+  retention_rules: ["kind"], site_settings: ["key"],
+};
 
 const PAGE = 1000;
 export const LAST_BACKUP_KEY = "acl_last_backup";
@@ -36,7 +62,9 @@ export const BACKUP_STALE_DAYS = 7;
 async function readTable(table) {
   const rows = [];
   for (let from = 0; ; from += PAGE) {
-    const { data, error } = await supabase.from(table).select("*").range(from, from + PAGE - 1);
+    let query = supabase.from(table).select("*");
+    for (const column of ORDER_BY[table] || ["id"]) query = query.order(column);
+    const { data, error } = await query.range(from, from + PAGE - 1);
     if (error) throw error;
     rows.push(...(data || []));
     if (!data || data.length < PAGE) break;

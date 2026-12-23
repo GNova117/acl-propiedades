@@ -105,8 +105,8 @@ Después de cambiar variables, **redesplegar**.
 
 ## 4. GitHub
 
-1. **Secretos** (Settings → Secrets and variables → Actions) para los respaldos: `SUPABASE_DB_URL` (Session pooler), `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `BACKUP_PASSPHRASE` (guárdala también en tu gestor de contraseñas: sin ella no se abren los respaldos).
-2. **Correr «Respaldo» a mano una vez** (Actions → Respaldo → Run workflow) y confirmar que termina en verde y deja el artefacto. Es la prueba real; todavía no se ha corrido.
+1. **Respaldos: hoy no hay ninguno.** Las 6 corridas (19-nov a 20-dic de 2026) fallaron porque la base rechazó la contraseña. Falta crear un repositorio privado donde guardarlos, su permiso y corregir la contraseña: los 5 pasos están en [`respaldos.md`](./respaldos.md).
+2. **Correr «Respaldo» a mano una vez** (Actions → Respaldo → Run workflow) y confirmar que termina en verde y deja la *release* en el repositorio privado. Es la prueba real.
 3. **Dependabot** ya está configurado: solo hay que revisar y aceptar sus PRs (lunes).
 4. Los trabajos de CI `sql` y `lighthouse` ya corrieron en este PR; `lighthouse` pasa tras corregir la ficha.
 
