@@ -107,7 +107,7 @@ Bandeja de WhatsApp en el panel (29) · Publicación en portales (43) · Página
 
 ## 1D. SQL de la rama de la auditoría (migraciones 0120 en adelante) — TODO JUNTO
 
-Si tu base ya tiene hasta la migración **0117**, este es **el único SQL que falta**: pega **completo** `supabase/pendiente-de-aplicar-0120-en-adelante.sql` en el SQL Editor y ejecútalo **una vez** (es re-ejecutable; al final anota las migraciones y devuelve la última, hoy `0160`). Se regenera con `npm run sql:pendiente` cada vez que se agrega SQL nuevo, así que siempre es un solo archivo. Qué trae y qué hay que hacer después de cada parte: `docs/auditoria-seguridad-101-121.md`, `docs/auditoria-122-141.md`, `docs/retencion-de-datos.md` y los documentos de cada tanda.
+Si tu base ya tiene hasta la migración **0117**, este es **el único SQL que falta**: pega **completo** `supabase/pendiente-de-aplicar-0120-en-adelante.sql` en el SQL Editor y ejecútalo **una vez** (es re-ejecutable; al final anota las migraciones y devuelve la última, hoy `0164`). Se regenera con `npm run sql:pendiente` cada vez que se agrega SQL nuevo, así que siempre es un solo archivo. Qué trae y qué hay que hacer después de cada parte: `docs/auditoria-seguridad-101-121.md`, `docs/auditoria-122-141.md`, `docs/retencion-de-datos.md` y los documentos de cada tanda.
 
 ## 1E. Formulario de cliente por pasos y contraseña del portal con permiso (migración 0160)
 

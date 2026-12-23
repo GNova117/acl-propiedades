@@ -5,7 +5,9 @@ Supabase escondiera las zonas de Torreón (#78). El foco fue lo que falla sin av
 
 ## Despliegue
 
-1. Publicar el sitio (merge a `main`). No hay migraciones.
+1. Publicar el sitio (merge a `main`) y aplicar la migración **0164** (historia, certificaciones y foto de «Nosotros»): pegar
+   `supabase/migrations/0164_nosotros_con_historia_certificaciones_y_foto.sql` en el SQL Editor. Sin ella la página se ve bien, pero
+   el panel no deja guardar esos tres datos.
 2. **Volver a desplegar la función de alertas:** `npx supabase@latest functions deploy alertas-propiedades --no-verify-jwt`.
 3. **Definir la dirección real del sitio en Supabase:** `npx supabase@latest secrets set SITE_URL=https://tu-dominio` (sin «/» al
    final). Sin ella, los enlaces de los correos y de los WhatsApp apuntan a una dirección que ya no existe (583).
@@ -36,3 +38,13 @@ hay que subir `@react-three/fiber` en el mismo cambio. Además, `npm audit fix` 
 
 La «Vista 3D» de Construcción no tiene prueba automática (Construcción no existe en modo demo): tras actualizar three o
 `@react-three/*` hay que abrirla a mano.
+
+## Página «Nosotros»
+
+- **Mapa «Dónde trabajamos»** (`src/components/ServiceAreaMap.jsx`): los municipios en su lugar real y a escala; cada uno abre sus
+  propiedades. Sigue la lista de ciudades de /admin/sitio. Una ciudad nueva sale enlistada debajo del mapa hasta que se agreguen sus
+  coordenadas en `PLACES` (`src/lib/aboutPage.js`).
+- **Ventas:** la frase «Hemos vendido N propiedades…» sale de las ventas registradas y solo aparece con 3 o más, como en el inicio.
+- **Historia, certificaciones y foto:** se capturan en **/admin/sitio** («Textos del sitio» y «Foto de Nosotros»). Vacías no se muestran:
+  el sitio no inventa datos del negocio.
+- «Nuestro equipo» ya no deja el título solo cuando ningún asesor tiene foto.

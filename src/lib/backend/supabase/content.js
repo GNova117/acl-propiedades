@@ -3,6 +3,7 @@
 import { supabase } from "../../supabaseClient";
 import { developmentSlug, resolveDevelopmentMedia, buildDevelopmentPayload } from "../../developments";
 import { fetchAll, isMissingColumn, isMissingTable, uploadFiles, discardUploads, loadBackendRules } from "./shared.js";
+import { ABOUT_PHOTO_KEY, aboutPhotoUrl } from "../../aboutPage";
 import { saveTestimonialWithFallback } from "../../testimonialMedia";
 import { blogFields, blogSlug, isLive, resolvePublication, saveBlogWithFallback } from "../../blogPosts";
 
@@ -340,6 +341,22 @@ export const contentMethods = {
     const updated_by = sessionData?.session?.user?.email || null;
     const { error } = await supabase.from("site_settings").upsert({ key, value, updated_at: new Date().toISOString(), updated_by }, { onConflict: "key" });
     if (error) throw error;
+  },
+
+  // La foto de «Nosotros» (0164): sube la nueva (o la quita, con null) y borra del almacén la que había. Devuelve su dirección.
+  async saveAboutPhoto(file) {
+    const previous = aboutPhotoUrl(await this.getSiteSetting(ABOUT_PHOTO_KEY));
+    const uploaded = [];
+    const [url = ""] = file ? await uploadFiles("site-photos", [file], uploaded) : [];
+    try {
+      await this.saveSiteSetting(ABOUT_PHOTO_KEY, url ? { url } : {});
+    } catch (err) {
+      await discardUploads(uploaded);
+      throw err;
+    }
+    const oldPath = previous.split("/site-photos/")[1];
+    if (oldPath) await discardUploads([{ bucket: "site-photos", path: decodeURIComponent(oldPath) }]);
+    return url;
   },
 
   // 471: hasta cuándo leyó esta persona las Novedades (null si nunca).

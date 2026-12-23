@@ -8,6 +8,7 @@ import { applySavedCities } from "../../lib/useLandingCities";
 import { CITIES_SETTING_KEY, DEFAULT_LANDING_CITIES, MAX_LANDING_CITIES, normalizeLandingCities, slugify } from "../../lib/zoneLandingPages";
 import LoadingState from "../../components/LoadingState";
 import OfficeSettingsForm from "../../components/OfficeSettingsForm";
+import AboutPhotoForm from "../../components/AboutPhotoForm";
 import SiteTextsForm from "../../components/SiteTextsForm";
 import { notify } from "../../lib/toast";
 import "./admin.css";
@@ -190,6 +191,7 @@ export default function AdminSiteSettings() {
       </form>
       <OfficeSettingsForm />
       <SiteTextsForm />
+      <AboutPhotoForm />
       <form className="card admin-form site-settings" onSubmit={saveCities} data-testid="cities-settings">
         <fieldset className="site-settings__group">
           <legend>{t("siteSettings.cities.title")}</legend>

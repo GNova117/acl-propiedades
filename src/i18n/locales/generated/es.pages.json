@@ -175,6 +175,24 @@
    "parkingSpaces": "Cajones de estacionamiento"
   }
  },
+ "aboutPage": {
+  "areaTitle": "Dónde trabajamos",
+  "areaHint": "Elige un municipio para ver sus propiedades disponibles.",
+  "officeHere": "Nuestra oficina",
+  "sold_one": "Hemos vendido {{count}} propiedad.",
+  "sold_other": "Hemos vendido {{count}} propiedades.",
+  "soldLastYear_one": "En el último año, {{count}}.",
+  "soldLastYear_other": "En el último año, {{count}}.",
+  "avgDays_one": "En promedio, una propiedad se vende en {{count}} día.",
+  "avgDays_other": "En promedio, una propiedad se vende en {{count}} días.",
+  "photoAlt": "Foto de ACL Propiedades",
+  "historyTitle": "Nuestra historia",
+  "teamHint": "Llama o escribe directamente a quien te va a atender.",
+  "howTitle": "Cómo trabajamos",
+  "credentialsTitle": "Certificaciones",
+  "visitTitle": "Visítanos",
+  "writeUs": "Enviar un mensaje"
+ },
  "testimonials": {
   "pageTitle": "Lo que dicen nuestros clientes",
   "pageSubtitle": "Opiniones de quienes ya compraron, vendieron o rentaron con nosotros.",

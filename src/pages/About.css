@@ -1,40 +1,249 @@
 .about-page {
-  padding-bottom: 4rem;
+  padding-top: var(--space-12);
+  padding-bottom: var(--space-16);
 }
 
-.about-page__grid {
+/* Los textos que se escriben en el panel pueden traer saltos de línea. */
+.about-page__text {
+  max-width: 68ch;
+  line-height: var(--leading-relaxed);
+  white-space: pre-line;
+}
+
+.about-page__intro {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 1.5rem;
-  margin-bottom: 3rem;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: var(--space-12);
+  align-items: center;
 }
 
-.about-page__grid--two {
-  grid-template-columns: repeat(2, 1fr);
+.about-page__lead h1 {
+  font-size: clamp(2rem, 4vw, 3.1rem);
 }
 
-.about-page__block {
-  padding: 1.5rem;
+.about-page__sales {
+  font-family: var(--font-heading);
+  font-weight: var(--weight-semibold);
+  font-size: var(--text-2xl);
+  line-height: 1.3;
+  color: var(--color-primary);
+  text-wrap: pretty;
 }
 
-.about-page__block h2 {
-  font-size: 1.1rem;
+.about-page__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
 }
 
-.about-page__team-title {
-  font-size: 1.17em; /* 553: ahora es h2 (antes h3): se ve igual */
-  text-align: center;
-  margin-bottom: 1.5rem;
+.about-page__lead .about-page__actions {
+  margin-top: var(--space-6);
+}
+
+.about-page__section,
+.about-page__history {
+  margin-top: var(--space-16);
+}
+
+.about-page__section > h2,
+.about-page__history h2 {
+  font-size: clamp(1.6rem, 3vw, 2.2rem);
+}
+
+.about-page__history--both {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: var(--space-12);
+  align-items: center;
+}
+
+.about-page__photo {
+  margin: 0;
+}
+
+.about-page__photo img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  max-height: 30rem;
+  object-fit: cover;
+  border-radius: var(--radius-lg);
+}
+
+.about-page__photo figcaption {
+  margin-top: var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
 }
 
 .about-page__team {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-6);
+  margin-top: var(--space-6);
+}
+
+/* Aquí la persona es lo importante: la foto va grande, no el círculo chico de la ficha de una propiedad. */
+.about-page__team .advisor-card {
+  flex: 1 1 240px;
+  max-width: 24rem;
+  display: flex;
+  flex-direction: column;
+  padding: 0 0 var(--space-5);
+  overflow: hidden;
+  text-align: left;
+}
+
+.about-page__team .advisor-card__photo {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 5 / 4;
+  margin: 0 0 var(--space-4);
+  border-radius: 0;
+  object-position: center 25%;
+}
+
+.about-page__team .advisor-card > :not(.advisor-card__photo) {
+  margin-inline: var(--space-5);
+}
+
+.about-page__team .advisor-card__actions {
+  margin-top: auto;
+}
+
+.about-page__principle {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 1.5rem;
+  grid-template-columns: 14rem minmax(0, 1fr);
+  gap: var(--space-2) var(--space-8);
+  padding: var(--space-5) 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.about-page__section > h2 + .about-page__principle {
+  margin-top: var(--space-5);
+}
+
+.about-page__principle h3 {
+  margin: 0;
+  font-size: var(--text-xl);
+}
+
+.about-page__principle p,
+.about-page__principle ul {
+  margin: 0;
+}
+
+.about-page__values {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-8);
+  padding: 0;
+  list-style: none;
+  font-weight: var(--weight-semibold);
+}
+
+.about-page__credentials {
+  padding: 0;
+  list-style: none;
+  line-height: var(--leading-relaxed);
+}
+
+.about-page__block {
+  padding: var(--space-6);
+}
+
+.about-page__visit {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
+  gap: var(--space-6);
+  align-items: center;
+  margin-top: var(--space-12);
+}
+
+.about-page__visit h2 {
+  font-size: var(--text-2xl);
+}
+
+.about-page__visit h3 {
+  font-size: var(--text-lg);
+}
+
+.about-page__visit p {
+  margin: 0;
+}
+
+.about-page__open {
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.about-page__open--yes {
+  color: var(--color-success);
 }
 
 @media (max-width: 860px) {
-  .about-page__grid {
-    grid-template-columns: 1fr;
+  .about-page {
+    padding-top: var(--space-8);
+  }
+
+  .about-page__intro,
+  .about-page__history--both,
+  .about-page__visit {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-8);
+  }
+
+  .about-page__visit {
+    gap: var(--space-5);
+  }
+
+  .about-page__section,
+  .about-page__history {
+    margin-top: var(--space-12);
+  }
+
+  .about-page__principle {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* En el teléfono, la foto al lado del nombre: tres fotos a todo lo ancho harían la página interminable. */
+@media (max-width: 640px) {
+  .about-page__team {
+    gap: var(--space-4);
+  }
+
+  .about-page__team .advisor-card {
+    flex-basis: 100%;
+    max-width: none;
+    display: grid;
+    grid-template-columns: 6.5rem minmax(0, 1fr);
+    grid-template-rows: auto 1fr auto;
+    column-gap: var(--space-4);
+    padding: var(--space-4);
+  }
+
+  .about-page__team .advisor-card__photo {
+    grid-row: 1 / span 2;
+    margin: 0;
+    aspect-ratio: 1;
+    border-radius: var(--radius-md);
+  }
+
+  .about-page__team .advisor-card > :not(.advisor-card__photo) {
+    margin-inline: 0;
+  }
+
+  .about-page__team .advisor-card h3,
+  .about-page__team .advisor-card__bio {
+    grid-column: 2;
+  }
+
+  .about-page__team .advisor-card__actions {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    flex-direction: row;
+    margin-top: var(--space-4);
   }
 }

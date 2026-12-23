@@ -5,6 +5,7 @@ import { compressImageFiles } from "../../imageCompression";
 import { DEVELOPMENTS_SEED, developmentHoldsSeed } from "../../developmentsSeed";
 import { developmentSlug, resolveDevelopmentMedia, buildDevelopmentPayload } from "../../developments";
 import { KEYS, BLOG_POSTS_SEED, readStore, writeStore, FILE_QUOTA_MESSAGE, writeStoreOrThrowFriendly, uid, fileToDataUrl, filesToDataUrls, getSession } from "./shared.js";
+import { ABOUT_PHOTO_KEY } from "../../aboutPage";
 import { testimonialFields, siteUpdateFields } from "../../backendRules";
 import { isBlockedContact, blockTargets } from "../../contactBlocking";
 import { blogFields, blogSlug, isLive, resolvePublication } from "../../blogPosts";
@@ -303,6 +304,12 @@ export const contentMethods = {
 
   async saveSiteSetting(key, value) {
     writeStore(KEYS.siteSettings, { ...readStore(KEYS.siteSettings, {}), [key]: value });
+  },
+
+  async saveAboutPhoto(file) {
+    const url = file ? await fileToDataUrl(file) : "";
+    writeStoreOrThrowFriendly(KEYS.siteSettings, { ...readStore(KEYS.siteSettings, {}), [ABOUT_PHOTO_KEY]: url ? { url } : {} }, FILE_QUOTA_MESSAGE);
+    return url;
   },
 
   // 471: hasta cuándo leyó esta persona las Novedades (null si nunca).
