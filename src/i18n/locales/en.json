@@ -1655,11 +1655,11 @@
       "basicos": "Name, contact and how they'll pay. The financing type decides which credit details are required (with Infonavit, all of them).",
       "personales": "The split name is filled in from the full name: check the surnames came out right. It's used as-is in the Appraisal and Credit requests.",
       "domicilio": "The address in parts, as Infonavit's requests ask for it.",
-      "nss": "Required with Infonavit; with other financing, capture it if they have one.",
+      "nss": "Required with Infonavit (buyer or seller); with other financing, capture it if they have one.",
       "contrasena": "The client's credit portal password (Infonavit, Fovissste or bank), not the system's. It's stored encrypted and only people with permission can see it.",
-      "empresa": "Where they work, as it appears on their payslip. Optional for cash buyers.",
-      "referencias": "Two people who know them. Email is optional; for cash buyers, everything is.",
-      "venta": "Credit number of the home they're selling (required with Infonavit).",
+      "empresa": "Where they work, as it appears on their payslip. For cash buyers only the company phone is required.",
+      "referencias": "Two people who know them, for buyers and sellers alike. Email is optional; everything else is required.",
+      "venta": "Credit number of the home they're selling (required with Infonavit, along with the NSS and portal password).",
       "seguimiento": "Optional: tags, purchase date and notes."
     },
     "errors": {
