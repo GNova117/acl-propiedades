@@ -22,3 +22,12 @@ export function filterZones(zones, query, limit = 50) {
   }
   return [...starts, ...contains].slice(0, limit);
 }
+
+// Para el buscador de las listas de zonas: coincide si cada palabra de lo escrito aparece en el nombre, en cualquier orden y sin
+// importar acentos («rosita torreon» encuentra «Torreón - La Rosita»).
+export function matchesZoneQuery(name, query) {
+  const words = normalizeZoneText(query).split(/\s+/).filter(Boolean);
+  if (words.length === 0) return true;
+  const target = normalizeZoneText(name);
+  return words.every((word) => target.includes(word));
+}

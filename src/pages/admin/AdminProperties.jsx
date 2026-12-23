@@ -39,6 +39,7 @@ import "./admin.css";
 import LoadingState from "../../components/LoadingState";
 import { confirmDialog, notify } from "../../lib/toast";
 import { normalizeOperation, operationLabel } from "../../lib/operationType";
+import ZoneSelect from "../../components/ZoneSelect";
 
 // updateProperty espera el registro casi completo (no hace un merge parcial
 // en el servidor) y, en particular, pisa fotos/videos/360° a [] si no se le
@@ -436,14 +437,7 @@ export default function AdminProperties({
       >
         <div className="form-field">
           <label htmlFor="ap-zone">{t("properties.zone")}</label>
-          <select id="ap-zone" value={zoneFilter} onChange={(e) => setZoneFilter(e.target.value)}>
-            <option value="">{t("hero.allZones")}</option>
-            {zones.map((zone) => (
-              <option key={zone.id} value={zone.name}>
-                {zone.name}
-              </option>
-            ))}
-          </select>
+          <ZoneSelect id="ap-zone" value={zoneFilter} onChange={(e) => setZoneFilter(e.target.value)} zones={zones} emptyLabel={t("hero.allZones")} />
         </div>
         <div className="form-field">
           <label htmlFor="ap-operation">{t("properties.operationType")}</label>
