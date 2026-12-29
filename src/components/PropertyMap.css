@@ -243,3 +243,8 @@
   font-weight: 700;
   cursor: pointer;
 }
+
+/* El crédito del mapa va sobre un fondo blanco en los dos temas: enlaces en azul oscuro para que se lean. */
+.property-map .leaflet-control-attribution a {
+  color: #0b4a8f;
+}
