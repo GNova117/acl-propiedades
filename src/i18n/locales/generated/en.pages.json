@@ -1074,6 +1074,8 @@
    "notFoundText": "This link does not match any active alert. You may have already unsubscribed."
   },
   "admin": {
+   "matchesToday_other": "{{count}} properties match today",
+   "matchesToday_one": "{{count}} property matches today",
    "title": "Client alerts",
    "subtitle": "People who asked on the site to be notified on WhatsApp about new properties or price drops.",
    "loadError": "Could not load the alerts",

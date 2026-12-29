@@ -790,6 +790,13 @@
   "backToList": "Back to list"
  },
  "documentCapture": {
+  "states": {
+   "missing": "Missing",
+   "rejected": "Rejected",
+   "pending": "To review",
+   "all": "All"
+  },
+  "noneInState": "No documents in that status.",
   "instructions": "Place the document inside the frame, with good lighting and no glare.",
   "activateCamera": "Activate camera",
   "capture": "Capture",
@@ -1162,6 +1169,7 @@
   "note": "Estimates using the rates entered under Items and amounts. Confirm final amounts with the notary."
  },
  "visits": {
+  "showMore": "Show more ({{count}} left)",
   "monthly": {
    "button": "Monthly reports",
    "title": "Monthly reports for owners",
@@ -1212,6 +1220,9 @@
    "comment": "Comment"
   },
   "filters": {
+   "lastDays_other": "Last {{count}} days",
+   "lastDays_one": "Last day",
+   "period": "Period",
    "allProperties": "All properties",
    "allInterests": "All",
    "allAdvisors": "All advisors",
@@ -1883,6 +1894,7 @@
   "notFound": "Client not found.",
   "note": "Messages and visits are matched by phone or email; only sections you have access to are shown.",
   "kinds": {
+   "note": "Notes",
    "signing": "Signature",
    "client": "Client",
    "message": "Message",
@@ -1893,6 +1905,7 @@
    "document": "Document"
   },
   "events": {
+   "note": "Internal note",
    "message_alerta": "Asked for property alerts",
    "message_comparador": "Used the credit comparison",
    "signed": "Signed: {{title}}",

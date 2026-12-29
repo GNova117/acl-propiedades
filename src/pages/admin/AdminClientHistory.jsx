@@ -26,6 +26,7 @@ const KIND_CLASS = {
   agenda: "kind-agenda",
   document: "kind-document",
   signing: "kind-signing",
+  note: "kind-client",
 };
 
 export default function AdminClientHistory() {
@@ -61,7 +62,7 @@ export default function AdminClientHistory() {
       }
       setClient(found);
 
-      const [properties, docs, valuations, prospects, messages, visits, citas, signings] = await Promise.all([
+      const [properties, docs, valuations, prospects, messages, visits, citas, signings, notes] = await Promise.all([
         read("properties", () => db.getProperties({})),
         guarded("clientes", "document", () => db.getClientDocuments(id)),
         guarded("valuacion", "valuation", () => db.getValuationEstimates()),
@@ -70,6 +71,7 @@ export default function AdminClientHistory() {
         guarded("visitas", "visit", () => db.getVisits()),
         guarded("agenda", "agenda", () => db.getAgendaCitas()),
         guarded("documentos_legales", "signing", () => db.getSigningRequests()),
+        guarded("clientes", "note", () => db.getInternalNotes("client", id)),
       ]);
       if (cancelled) return;
 
@@ -88,7 +90,7 @@ export default function AdminClientHistory() {
           kind: "message",
           title: t(`clientHistory.events.message_${m.channel || "formulario"}`, { defaultValue: t("clientHistory.events.message_formulario") }),
           detail: [propertyTitle(m.property_id), String(m.message || "").split("\n")[0]].filter(Boolean).join(" · "),
-          to: "/admin/mensajes",
+          to: `/admin/mensajes?q=${encodeURIComponent(m.name || "")}`,
         });
       }
 
@@ -102,7 +104,7 @@ export default function AdminClientHistory() {
           to: `/admin/prospectos/${p.id}`,
         });
         if (p.last_contact_at) {
-          list.push({ id: `pc-${p.id}`, at: p.last_contact_at, kind: "prospect", title: t("clientHistory.events.contact"), detail: "", to: "/admin/prospectos" });
+          list.push({ id: `pc-${p.id}`, at: p.last_contact_at, kind: "prospect", title: t("clientHistory.events.contact"), detail: "", to: `/admin/prospectos/${p.id}` });
         }
       }
 
@@ -160,6 +162,11 @@ export default function AdminClientHistory() {
           detail: "",
           to: `/admin/clientes/${id}/documentos`,
         });
+      }
+
+      // 1015: las notas internas también son parte de la historia.
+      for (const n of notes) {
+        list.push({ id: `n-${n.id}`, at: n.created_at, kind: "note", title: t("clientHistory.events.note"), detail: n.body, to: `/admin/clientes/${id}` });
       }
 
       list.sort((a, b) => String(b.at).localeCompare(String(a.at)));

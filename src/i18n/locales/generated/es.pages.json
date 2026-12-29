@@ -1074,6 +1074,8 @@
    "notFoundText": "Este enlace no corresponde a ningún aviso activo. Puede que ya te hayas dado de baja."
   },
   "admin": {
+   "matchesToday_other": "Hoy le tocarían {{count}} propiedades",
+   "matchesToday_one": "Hoy le tocaría {{count}} propiedad",
    "title": "Alertas de clientes",
    "subtitle": "Personas que pidieron en el sitio que les avisemos por WhatsApp de propiedades nuevas o de bajas de precio.",
    "loadError": "No se pudieron cargar las alertas",

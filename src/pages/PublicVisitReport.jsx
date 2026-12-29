@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { usePrivatePage } from "../lib/usePrivatePage";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import Logo from "../components/Logo";
 import ThemeToggle from "../components/ThemeToggle";
@@ -8,6 +8,7 @@ import LanguageToggle from "../components/LanguageToggle";
 import VisitReportView from "../components/VisitReportView";
 import { db } from "../lib/dataStore";
 import { formatVisitDate } from "../lib/visitReport";
+import { monthLabel, monthPayload, parseMonthValue } from "../lib/visitMonthly";
 import { visitPdfLabels } from "../lib/visitReportLabels";
 import "./PublicVisitReport.css";
 import LoadingState from "../components/LoadingState";
@@ -29,7 +30,10 @@ export default function PublicVisitReport() {
   // token de la URL cambia, el resultado viejo deja de aplicar y se vuelve a
   // "loading" derivándolo al renderizar, sin poner estado dentro del efecto.
   const [result, setResult] = useState({ token: null, status: "loading", payload: null });
-  const state = result.token === token ? result : { status: "loading", payload: null };
+  const [searchParams] = useSearchParams();
+  const month = parseMonthValue(searchParams.get("mes")) ? searchParams.get("mes") : "";
+  const loaded = result.token === token ? result : { status: "loading", payload: null };
+  const state = useMemo(() => (month && loaded.payload ? { ...loaded, payload: monthPayload(loaded.payload, month) } : loaded), [loaded, month]);
   const [pdfBusy, setPdfBusy] = useState(false);
   const now = useMemo(() => new Date(), []);
 
@@ -95,6 +99,7 @@ export default function PublicVisitReport() {
         {state.status === "ready" && (
           <>
             <p className="public-report__intro">{t("visits.public.intro")}</p>
+            {month && <p className="form-hint">{monthLabel(month, i18n.language)}</p>}
             <LinkExpiry date={state.payload?.link_expires_at} className="form-hint vr-noprint" />
             <VisitReportView payload={state.payload} now={now} />
             <div className="public-report__actions vr-noprint">

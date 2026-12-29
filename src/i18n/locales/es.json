@@ -1778,6 +1778,13 @@
     "backToList": "Volver a la lista"
   },
   "documentCapture": {
+    "states": {
+      "missing": "Faltantes",
+      "rejected": "Rechazados",
+      "pending": "Por revisar",
+      "all": "Todos"
+    },
+    "noneInState": "No hay documentos en ese estado.",
     "instructions": "Coloca el documento dentro del marco, con buena iluminación y sin reflejos.",
     "activateCamera": "Activar cámara",
     "capture": "Capturar",
@@ -2373,6 +2380,7 @@
     "note": "Son estimaciones con las tarifas capturadas en Rubros y montos. Confirma los montos finales con el notario."
   },
   "visits": {
+    "showMore": "Mostrar más ({{count}} restantes)",
     "monthly": {
       "button": "Informes del mes",
       "title": "Informes mensuales para propietarios",
@@ -2436,6 +2444,9 @@
       "comment": "Comentario"
     },
     "filters": {
+      "lastDays_other": "Últimos {{count}} días",
+      "lastDays_one": "Último día",
+      "period": "Periodo",
       "allProperties": "Todas las propiedades",
       "allInterests": "Todos",
       "allAdvisors": "Todos los asesores",
@@ -3266,6 +3277,7 @@
     "notFound": "No se encontró el cliente.",
     "note": "Los mensajes y visitas se relacionan por teléfono o correo; solo aparece lo de los apartados a los que tienes acceso.",
     "kinds": {
+      "note": "Notas",
       "signing": "Firma",
       "client": "Cliente",
       "message": "Mensaje",
@@ -3276,6 +3288,7 @@
       "document": "Documento"
     },
     "events": {
+      "note": "Nota interna",
       "message_alerta": "Pidió avisos de propiedades",
       "message_comparador": "Usó el comparador de créditos",
       "signed": "Firmó: {{title}}",
@@ -3720,6 +3733,8 @@
       "notFoundText": "Este enlace no corresponde a ningún aviso activo. Puede que ya te hayas dado de baja."
     },
     "admin": {
+      "matchesToday_other": "Hoy le tocarían {{count}} propiedades",
+      "matchesToday_one": "Hoy le tocaría {{count}} propiedad",
       "title": "Alertas de clientes",
       "subtitle": "Personas que pidieron en el sitio que les avisemos por WhatsApp de propiedades nuevas o de bajas de precio.",
       "loadError": "No se pudieron cargar las alertas",

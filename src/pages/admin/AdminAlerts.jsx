@@ -3,7 +3,9 @@ import { useTranslation } from "react-i18next";
 import { db } from "../../lib/dataStore";
 import { useAuth } from "../../context/useAuth.js";
 import { formatMXN, propertyTypeLabel, whatsappDigits } from "../../lib/format";
-import { describeCriteria } from "../../lib/alertMatch";
+import { describeCriteria, matchesCriteria } from "../../lib/alertMatch";
+import { exportToCsv } from "../../lib/csvExport";
+import { stripAccents } from "../../lib/propertySearch";
 import "./admin.css";
 import LoadingState from "../../components/LoadingState";
 import { confirmDialog, notify } from "../../lib/toast";
@@ -11,6 +13,8 @@ import { confirmDialog, notify } from "../../lib/toast";
 // Alertas que pidieron los visitantes del sitio (avisos por WhatsApp de propiedades
 // nuevas y de bajas de precio). El personal las ve, las apaga o borra y puede pasar
 // a la persona a Prospectos. No se puede cambiar el teléfono ni los criterios.
+const PAGE = 30;
+
 export default function AdminAlerts() {
   const { t } = useTranslation();
   const { hasSection } = useAuth();
@@ -21,6 +25,8 @@ export default function AdminAlerts() {
   const [error, setError] = useState("");
   const [busyId, setBusyId] = useState(null);
   const [kindFilter, setKindFilter] = useState("");
+  const [search, setSearch] = useState("");
+  const [shownCount, setShownCount] = useState(PAGE);
 
   const load = () => {
     setLoading(true);
@@ -38,7 +44,11 @@ export default function AdminAlerts() {
 
   const propertyById = useMemo(() => Object.fromEntries(properties.map((p) => [p.id, p])), [properties]);
   const last10 = (v) => whatsappDigits(v).slice(-10);
-  const shown = kindFilter ? alerts.filter((a) => a.kind === kindFilter) : alerts;
+  // 1021: buscador por nombre, teléfono o correo.
+  const needle = stripAccents(search.trim()).toLowerCase();
+  const shown = alerts.filter((a) => (!kindFilter || a.kind === kindFilter) && (!needle || stripAccents(`${a.name} ${a.phone || ""} ${a.email || ""}`).toLowerCase().includes(needle)));
+  const available = useMemo(() => properties.filter((p) => p.active && !p.archived_at && (p.status ?? "disponible") === "disponible"), [properties]);
+  const matchCount = (a) => available.filter((p) => matchesCriteria(p, a.criteria)).length;
 
   const run = async (id, action) => {
     setBusyId(id);
@@ -108,6 +118,17 @@ export default function AdminAlerts() {
 
   const fmt = (iso) => (iso ? new Date(iso).toLocaleDateString("es-MX", { day: "2-digit", month: "short", year: "numeric" }) : "—");
 
+  const handleExport = (ext) =>
+    exportToCsv(`alertas.${ext}`, shown, [
+      { label: t("alerts.admin.colPerson"), key: "name" },
+      { label: t("visits.form.prospectPhone"), value: (a) => a.phone || "" },
+      { label: "Email", value: (a) => a.email || "" },
+      { label: t("alerts.admin.colType"), value: (a) => t(`alerts.admin.kind_${a.kind}`) },
+      { label: t("alerts.admin.created"), value: (a) => fmt(a.created_at) },
+      { label: t("alerts.admin.lastNotified"), value: (a) => fmt(a.last_notified_at) },
+      { label: t("common.status"), value: (a) => t(a.active ? "alerts.admin.active" : "alerts.admin.off") },
+    ]);
+
   return (
     <div>
       <div className="admin-header">
@@ -115,8 +136,20 @@ export default function AdminAlerts() {
           <h1>{t("alerts.admin.title")}</h1>
           <p className="form-hint">{t("alerts.admin.subtitle")}</p>
         </div>
+        <div className="admin-header__actions">
+          <button type="button" className="btn btn-outline" onClick={() => handleExport("csv")} disabled={shown.length === 0}>
+            {t("common.exportCsv")}
+          </button>
+          <button type="button" className="btn btn-outline" onClick={() => handleExport("xlsx")} disabled={shown.length === 0}>
+            {t("common.exportXlsx")}
+          </button>
+        </div>
       </div>
 
+      <div className="form-field" style={{ maxWidth: 360 }}>
+        <label htmlFor="al-search">{t("common.search")}</label>
+        <input id="al-search" type="search" value={search} onChange={(e) => setSearch(e.target.value)} />
+      </div>
       <div className="form-field" style={{ maxWidth: 260, marginBottom: "1.25rem" }}>
         <label htmlFor="al-kind">{t("alerts.admin.filterKind")}</label>
         <select id="al-kind" value={kindFilter} onChange={(e) => setKindFilter(e.target.value)}>
@@ -151,7 +184,7 @@ export default function AdminAlerts() {
                 <td colSpan={6}>{t("alerts.admin.empty")}</td>
               </tr>
             ) : (
-              shown.map((a) => (
+              shown.slice(0, shownCount).map((a) => (
                 <tr key={a.id}>
                   <td>
                     <strong>{a.name}</strong>
@@ -166,7 +199,10 @@ export default function AdminAlerts() {
                     </span>
                   </td>
                   <td>{t(`alerts.admin.kind_${a.kind}`)}</td>
-                  <td style={{ whiteSpace: "normal", maxWidth: 320 }}>{detail(a)}</td>
+                  <td style={{ whiteSpace: "normal", maxWidth: 320 }}>
+                    {detail(a)}
+                    {a.kind === "search" && a.active && <span className="form-hint d-block m-0">{t("alerts.admin.matchesToday", { count: matchCount(a) })}</span>}
+                  </td>
                   <td className="form-hint ws-normal">
                     {t("alerts.admin.created")}: {fmt(a.created_at)}
                     <span className="d-block">
@@ -195,6 +231,13 @@ export default function AdminAlerts() {
           </tbody>
         </table>
       </div>
+      {shown.length > shownCount && (
+        <p className="center">
+          <button type="button" className="btn btn-outline" onClick={() => setShownCount((n) => n + PAGE)}>
+            {t("visits.showMore", { count: shown.length - shownCount })}
+          </button>
+        </p>
+      )}
     </div>
   );
 }

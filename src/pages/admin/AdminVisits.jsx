@@ -23,6 +23,8 @@ import { confirmDialog, notify } from "../../lib/toast";
 // asesor. Aquí solo se añade ese selector y los demás filtros de la vista.
 import { whatsappUrl } from "../../lib/format";
 
+const PAGE = 30;
+
 export default function AdminVisits() {
   const { t, i18n } = useTranslation();
   const { advisorId } = useAuth();
@@ -38,6 +40,9 @@ export default function AdminVisits() {
   const [interestFilter, setInterestFilter] = useState("");
   const [followFilter, setFollowFilter] = useState("");
   const [search, setSearch] = useState("");
+  // 1044: por periodo y de 30 en 30 (en el teléfono la lista medía miles de píxeles).
+  const [days, setDays] = useState("");
+  const [shownCount, setShownCount] = useState(PAGE);
   const narrow = useMediaQuery("(max-width: 640px)");
 
   const load = () => {
@@ -71,12 +76,13 @@ export default function AdminVisits() {
           (!advisorFilter || v.advisor_id === advisorFilter) &&
           (!interestFilter || v.interest === interestFilter) &&
           (!followFilter || v.potential_client) &&
+          (!days || new Date(v.visited_at) >= new Date(Date.now() - Number(days) * 86400000)) &&
           visitMatches(v, search, propertyLabel(v.property_id))
       ),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [visits, propertyFilter, advisorFilter, interestFilter, followFilter, search, propertyById]
+    [visits, propertyFilter, advisorFilter, interestFilter, followFilter, days, search, propertyById]
   );
-  const activeFilters = [propertyFilter, interestFilter, followFilter, advisorFilter].filter(Boolean).length;
+  const activeFilters = [propertyFilter, interestFilter, followFilter, advisorFilter, days].filter(Boolean).length;
 
   // Solo se ofrecen las propiedades que ya tienen visitas: filtrar por una sin
   // visitas nunca devolvería nada.
@@ -185,6 +191,15 @@ export default function AdminVisits() {
             <option value="potential">{t("visits.filters.onlyPotential", { count: potentialCount })}</option>
           </select>
         </div>
+        <div className="form-field">
+          <label htmlFor="visits-days">{t("visits.filters.period")}</label>
+          <select id="visits-days" value={days} onChange={(e) => { setDays(e.target.value); setShownCount(PAGE); }}>
+            <option value="">{t("visits.monthly.allTime")}</option>
+            {[30, 90, 365].map((n) => (
+              <option key={n} value={n}>{t("visits.filters.lastDays", { count: n })}</option>
+            ))}
+          </select>
+        </div>
         {seesAll && (
           <div className="form-field">
             <label htmlFor="visits-advisor">{t("visits.table.advisor")}</label>
@@ -225,7 +240,7 @@ export default function AdminVisits() {
                 <td colSpan={seesAll ? 8 : 7}>{visits.length === 0 ? t("visits.empty") : t("visits.noMatches")}</td>
               </tr>
             ) : (
-              visible.map((visit) => (
+              visible.slice(0, shownCount).map((visit) => (
                 <tr key={visit.id} className="admin-row">
                   <td className="visits-table__when">{formatVisitDateTime(visit.visited_at, i18n.language)}</td>
                   <td className="visits-table__property">
@@ -269,6 +284,13 @@ export default function AdminVisits() {
           </tbody>
         </table>
       </div>
+      {visible.length > shownCount && (
+        <p className="center">
+          <button type="button" className="btn btn-outline" onClick={() => setShownCount((n) => n + PAGE)}>
+            {t("visits.showMore", { count: visible.length - shownCount })}
+          </button>
+        </p>
+      )}
     </div>
   );
 }

@@ -81,7 +81,8 @@ export default function AdminPropertyVisits() {
   useEffect(load, [propertyId]);
 
   const advisorName = (id) => advisors.find((a) => a.id === id)?.name || "—";
-  const url = link ? reportUrl(link.token) : "";
+  // 1049: con un mes elegido, el enlace que se manda muestra solo ese mes.
+  const url = link ? `${reportUrl(link.token)}${month ? `?mes=${month}` : ""}` : "";
   const propertyTitle = report?.property?.title || "";
   const shownReport = useMemo(() => (report && month ? monthPayload(report, month) : report), [report, month]);
   const periodLabel = month ? monthLabel(month, i18n.language) : "";

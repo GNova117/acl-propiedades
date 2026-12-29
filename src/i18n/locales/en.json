@@ -1778,6 +1778,13 @@
     "backToList": "Back to list"
   },
   "documentCapture": {
+    "states": {
+      "missing": "Missing",
+      "rejected": "Rejected",
+      "pending": "To review",
+      "all": "All"
+    },
+    "noneInState": "No documents in that status.",
     "instructions": "Place the document inside the frame, with good lighting and no glare.",
     "activateCamera": "Activate camera",
     "capture": "Capture",
@@ -2373,6 +2380,7 @@
     "note": "Estimates using the rates entered under Items and amounts. Confirm final amounts with the notary."
   },
   "visits": {
+    "showMore": "Show more ({{count}} left)",
     "monthly": {
       "button": "Monthly reports",
       "title": "Monthly reports for owners",
@@ -2436,6 +2444,9 @@
       "comment": "Comment"
     },
     "filters": {
+      "lastDays_other": "Last {{count}} days",
+      "lastDays_one": "Last day",
+      "period": "Period",
       "allProperties": "All properties",
       "allInterests": "All",
       "allAdvisors": "All advisors",
@@ -3266,6 +3277,7 @@
     "notFound": "Client not found.",
     "note": "Messages and visits are matched by phone or email; only sections you have access to are shown.",
     "kinds": {
+      "note": "Notes",
       "signing": "Signature",
       "client": "Client",
       "message": "Message",
@@ -3276,6 +3288,7 @@
       "document": "Document"
     },
     "events": {
+      "note": "Internal note",
       "message_alerta": "Asked for property alerts",
       "message_comparador": "Used the credit comparison",
       "signed": "Signed: {{title}}",
@@ -3720,6 +3733,8 @@
       "notFoundText": "This link does not match any active alert. You may have already unsubscribed."
     },
     "admin": {
+      "matchesToday_other": "{{count}} properties match today",
+      "matchesToday_one": "{{count}} property matches today",
       "title": "Client alerts",
       "subtitle": "People who asked on the site to be notified on WhatsApp about new properties or price drops.",
       "loadError": "Could not load the alerts",

@@ -42,6 +42,7 @@ export default function AdminClientDocuments() {
   const [uploadErrorDetail, setUploadErrorDetail] = useState("");
   const [monthFilter, setMonthFilter] = useState("");
   const [yearFilter, setYearFilter] = useState("");
+  const [stateFilter, setStateFilter] = useState("");
   const [tramite, setTramite] = useState(null);
   const [trashTick, setTrashTick] = useState(0);
 
@@ -133,21 +134,31 @@ export default function AdminClientDocuments() {
   }, [documents]);
 
   const filteredDocuments = useMemo(() => {
-    if (!monthFilter && !yearFilter) return documents;
+    if (!monthFilter && !yearFilter && !["pendiente", "rechazado"].includes(stateFilter)) return documents;
     return documents.filter((d) => {
+      if (stateFilter === "pendiente" && !(d.source === "client_portal" && d.review_status !== "valido" && d.review_status !== "rechazado")) return false;
+      if (stateFilter === "rechazado" && d.review_status !== "rechazado") return false;
+      if (!monthFilter && !yearFilter) return true;
       if (!d.captured_at) return false;
       const date = new Date(d.captured_at);
       if (monthFilter && date.getMonth() + 1 !== Number(monthFilter)) return false;
       if (yearFilter && date.getFullYear() !== Number(yearFilter)) return false;
       return true;
     });
-  }, [documents, monthFilter, yearFilter]);
+  }, [documents, monthFilter, yearFilter, stateFilter]);
 
   // Los del tipo de cliente y, además, cualquier otro que haya llegado (p. ej.
   // el asesor le pidió por el portal un estado de cuenta a un comprador): si
   // no, lo que subió el cliente no aparecería aquí para revisarlo.
   const baseDocTypes = docTypesForClientType(client?.type);
   const gridDocTypes = [...baseDocTypes, ...[...new Set(documents.map((d) => d.doc_type))].filter((d) => !baseDocTypes.includes(d))];
+
+  // 1018: con un estado elegido solo se ven los tipos que lo tienen (o, en «faltantes», los que no tienen nada).
+  const visibleDocTypes = gridDocTypes.filter((type) => {
+    if (stateFilter === "faltante") return !documents.some((d) => d.doc_type === type);
+    if (stateFilter) return filteredDocuments.some((d) => d.doc_type === type);
+    return true;
+  });
 
   // 438: comprobantes y constancias con más de 3 meses (o a punto) que conviene volver a pedir.
   const toRenew = documentsToRenew(documents);
@@ -199,6 +210,15 @@ export default function AdminClientDocuments() {
           </select>
         </div>
         <div className="form-field">
+          <label htmlFor="doc-state-filter">{t("common.status")}</label>
+          <select id="doc-state-filter" value={stateFilter} onChange={(e) => setStateFilter(e.target.value)}>
+            <option value="">{t("documentCapture.states.all")}</option>
+            <option value="pendiente">{t("documentCapture.states.pending")}</option>
+            <option value="rechazado">{t("documentCapture.states.rejected")}</option>
+            <option value="faltante">{t("documentCapture.states.missing")}</option>
+          </select>
+        </div>
+        <div className="form-field">
           <label htmlFor="doc-year-filter">{t("dateFilter.year")}</label>
           <select id="doc-year-filter" value={yearFilter} onChange={(e) => setYearFilter(e.target.value)}>
             <option value="">{t("dateFilter.allYears")}</option>
@@ -211,8 +231,10 @@ export default function AdminClientDocuments() {
 
       <ClientValuations clientId={id} />
 
+      {stateFilter && visibleDocTypes.length === 0 && <p className="form-hint">{t("documentCapture.noneInState")}</p>}
+
       <div className="admin-doc-grid">
-        {gridDocTypes.map((docType) => {
+        {visibleDocTypes.map((docType) => {
           const docsOfType = filteredDocuments.filter((d) => d.doc_type === docType);
           return (
             <div className="card admin-doc-card" key={docType}>
