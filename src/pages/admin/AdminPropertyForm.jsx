@@ -11,6 +11,7 @@ import { imageKey, sortBySpace } from "../../lib/photoMeta";
 import { photoWarnings } from "../../lib/photoCheck";
 import { addressQuery, formatCoordinate } from "../../lib/addressSearch";
 import ImageUploader from "../../components/ImageUploader";
+import PriceContext from "../../components/PriceContext";
 import VideoUploader from "../../components/VideoUploader";
 import Tour360Uploader from "../../components/Tour360Uploader";
 import FloorPlanField from "../../components/FloorPlanField";
@@ -536,6 +537,7 @@ export default function AdminPropertyForm({
             <div className="form-field">
               <label htmlFor="p-price">{t("propertyForm.priceMxn")}</label>
               <input id="p-price" type="number" min="0" value={form.price} onChange={handleChange("price")} />
+              <PriceContext price={form.price} area={form.area_m2} zone={form.zone} operation={form.operation_type} excludeId={id} />
               {errors.price && <span className="form-error">{errors.price}</span>}
               {isEdit && hasSection("prospectos") && Number(form.price) > 0 && Number(form.price) < Number(baselineRef.current.price) && (
                 <label className="form-field--check" htmlFor="p-mute-alerts" data-testid="mute-price-alerts">
@@ -825,10 +827,17 @@ export default function AdminPropertyForm({
             )}
             {(() => {
               const notes = photoWarnings(newFiles.map((f) => photoAnalysis.current.get(f)).filter(Boolean));
-              return notes.length > 0 ? (
+              // 963: además, pocas fotos y portada en vertical.
+              const total = existingImages.length + newFiles.length;
+              const cover = photoAnalysis.current.get(newFiles[mainIndex - existingImages.length]);
+              const extra = [...(total > 0 && total < 5 ? [t("photoCheck.few", { count: total })] : []), ...(cover?.portrait ? [t("photoCheck.portraitCover")] : [])];
+              return notes.length + extra.length > 0 ? (
                 <ul className="form-hint photo-warnings" role="status">
                   {notes.map((n, i) => (
                     <li key={i}>{t(`propertyForm.photoWarning.${n.kind}`, { name: n.name, other: n.of })}</li>
+                  ))}
+                  {extra.map((text) => (
+                    <li key={text}>{text}</li>
                   ))}
                 </ul>
               ) : null;

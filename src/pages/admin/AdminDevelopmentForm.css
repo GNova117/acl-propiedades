@@ -376,3 +376,5 @@
   text-decoration-color: var(--color-border);
   text-underline-offset: 3px;
 }
+
+.dev-admin-price { width: 9rem; }

@@ -1,4 +1,9 @@
 {
+  "photoCheck": {
+    "portraitCover": "The cover is vertical; a horizontal one looks better.",
+    "few_other": "There are only {{count}} photos; 5 or more make the listing complete.",
+    "few_one": "There is only {{count}} photo; 5 or more make the listing complete."
+  },
   "nav": {
     "rents": "Rentals",
     "developments": "Developments",
@@ -1170,6 +1175,9 @@
       "scrollHint_other": "{{count}} payment plans; scroll sideways to see them all"
     },
     "admin": {
+      "copyName": "{{name}} (copy)",
+      "duplicated": "A draft copy was created.",
+      "duplicate": "Duplicate",
       "search": "Search by name or area",
       "navTitle": "Developments and towers",
       "title": "Developments and towers",
@@ -1250,6 +1258,9 @@
         "unitsUsing_privada": "{{count}} lots with this model"
       },
       "units": {
+        "raiseConfirm": "{{count}} available prices will change by {{pct}}%. For example, from {{from}} to {{to}}. It is saved when you press “Save”.",
+        "raiseApply": "Apply",
+        "raise": "Change price of available units (%)",
         "hint": "Paste the list from Excel or a CSV. Columns: number, floor, model, price, status, view. The model is its name (for example “Modelo A”).",
         "hint_privada": "Paste the list from Excel or a CSV. Columns: block (manzana), lot, model, lot size (m²), price, status, orientation. With headers, front, depth, corner and green area (yes or empty) are read too. For a lot without a house leave the model empty or write “terreno”. If the development is built in phases, add a phase (etapa) column, e.g. “Etapa 2”.",
         "paste": "Paste the apartments here",
@@ -1373,6 +1384,7 @@
     }
   },
   "admin": {
+    "moveImageFirst": "Move to start",
     "pushBlocked": "Alerts are blocked. Tap the lock next to the address (or open your phone settings), allow notifications for this site and try again.",
     "moveUp": "Move {{name}} up",
     "blocks": {
@@ -1651,6 +1663,8 @@
     "addSpace": "Add space"
   },
   "clients": {
+    "created_at": "Added",
+    "addedOn": "Added",
     "emptyInvite": "No clients yet. Add the first one or send the sign-up link.",
     "nothingToExport": "No clients match these filters",
     "allFinancing": "All financing types",
@@ -2640,6 +2654,11 @@
       }
     },
     "form": {
+      "draftDiscard": "Discard",
+      "draftRestore": "Continue it",
+      "draftFound": "There is an unsaved inspection on this device (without photos or signature).",
+      "nextPending": "Go to next unanswered",
+      "answered": "Answered: {{done}} of {{total}}",
       "newTitle": "New inspection",
       "editTitle": "Edit inspection",
       "notFound": "That inspection wasn't found.",
@@ -5898,6 +5917,8 @@
     "switchLanguage": "Cambiar idioma / Switch language"
   },
   "propertyForm": {
+    "zoneMedian": "in the area: {{value}} per m² ({{count}}), this one is {{pct}}%",
+    "pricePerM2": "{{value}} per m²",
     "pricePositive": "Enter a price greater than zero",
     "keepEditing": "Keep editing",
     "saved": "Saved.",

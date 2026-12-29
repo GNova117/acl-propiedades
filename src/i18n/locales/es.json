@@ -1,4 +1,9 @@
 {
+  "photoCheck": {
+    "portraitCover": "La portada está en vertical; se ve mejor una horizontal.",
+    "few_other": "Solo hay {{count}} fotos; con 5 o más la ficha se ve completa.",
+    "few_one": "Solo hay {{count}} foto; con 5 o más la ficha se ve completa."
+  },
   "nav": {
     "rents": "Rentas",
     "developments": "Desarrollos",
@@ -1170,6 +1175,9 @@
       "scrollHint_other": "{{count}} formas de pago; desliza de lado para verlas todas"
     },
     "admin": {
+      "copyName": "{{name}} (copia)",
+      "duplicated": "Se creó una copia en borrador.",
+      "duplicate": "Duplicar",
       "search": "Buscar por nombre o zona",
       "navTitle": "Desarrollos y torres",
       "title": "Desarrollos y torres",
@@ -1250,6 +1258,9 @@
         "unitsUsing_privada": "{{count}} lotes con este modelo"
       },
       "units": {
+        "raiseConfirm": "Se cambiará {{pct}}% el precio de {{count}} disponibles. Por ejemplo, de {{from}} a {{to}}. Se guarda al presionar «Guardar».",
+        "raiseApply": "Aplicar",
+        "raise": "Cambiar precio de lo disponible (%)",
         "hint": "Pega la lista desde Excel o un CSV. Columnas: número, piso, modelo, precio, estatus, vista. El modelo es su nombre (por ejemplo «Modelo A»).",
         "hint_privada": "Pega la lista desde Excel o un CSV. Columnas: manzana, lote, modelo, terreno (m²), precio, estatus, orientación. Con encabezados también se leen frente, fondo, esquina y área verde (sí o vacío). Para un lote sin casa deja el modelo vacío o escribe «terreno». Si el fraccionamiento va por etapas, agrega la columna etapa (por ejemplo «Etapa 2»).",
         "paste": "Pega aquí los departamentos",
@@ -1373,6 +1384,7 @@
     }
   },
   "admin": {
+    "moveImageFirst": "Poner al principio",
     "pushBlocked": "Los avisos están bloqueados. Toca el candado junto a la dirección (o abre los Ajustes del teléfono), permite las notificaciones de este sitio y vuelve a intentarlo.",
     "moveUp": "Subir {{name}}",
     "blocks": {
@@ -1651,6 +1663,8 @@
     "addSpace": "Agregar espacio"
   },
   "clients": {
+    "created_at": "Alta",
+    "addedOn": "Alta",
     "emptyInvite": "Todavía no hay clientes. Agrega el primero o manda el enlace de registro.",
     "nothingToExport": "No hay clientes con estos filtros",
     "allFinancing": "Todos los financiamientos",
@@ -2640,6 +2654,11 @@
       }
     },
     "form": {
+      "draftDiscard": "Descartar",
+      "draftRestore": "Continuarla",
+      "draftFound": "Hay una inspección sin guardar en este dispositivo (sin fotos ni firma).",
+      "nextPending": "Ir a la siguiente sin contestar",
+      "answered": "Contestado: {{done}} de {{total}}",
       "newTitle": "Nueva inspección",
       "editTitle": "Editar inspección",
       "notFound": "No se encontró esa inspección.",
@@ -5898,6 +5917,8 @@
     "switchLanguage": "Cambiar idioma / Switch language"
   },
   "propertyForm": {
+    "zoneMedian": "en la colonia: {{value}} por m² ({{count}}), esta va {{pct}}%",
+    "pricePerM2": "{{value}} por m²",
     "pricePositive": "Escribe un precio mayor a cero",
     "keepEditing": "Seguir editando",
     "saved": "Guardado.",

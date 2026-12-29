@@ -91,6 +91,7 @@ export default function AdminDevelopmentForm() {
   const [csvText, setCsvText] = useState("");
   const [csvErrors, setCsvErrors] = useState([]);
   const [csvNotice, setCsvNotice] = useState("");
+  const [raisePct, setRaisePct] = useState("");
   const [errors, setErrors] = useState({});
   const [saving, setSaving] = useState(false);
   const [loading, setLoading] = useState(isEdit);
@@ -257,6 +258,18 @@ export default function AdminDevelopmentForm() {
     );
 
   const setUnitStatus = (number, status) => setUnits((prev) => prev.map((u) => (u.number === number ? { ...u, status } : u)));
+
+  const setUnitPrice = (number, price) => setUnits((prev) => prev.map((u) => (u.number === number ? { ...u, price: price === "" ? null : Number(price) } : u)));
+  // 970: subir (o bajar) por porcentaje todo lo disponible, redondeado a cientos; se confirma antes.
+  const raisePrices = async () => {
+    const pct = Number(raisePct);
+    const targets = units.filter((u) => u.status === "disponible" && u.price > 0);
+    if (!pct || !targets.length) return;
+    const raised = (price) => Math.round((price * (1 + pct / 100)) / 100) * 100;
+    if (!await confirmDialog(t("developments.admin.units.raiseConfirm", { count: targets.length, pct, from: formatMXN(targets[0].price), to: formatMXN(raised(targets[0].price)) }))) return;
+    setUnits((prev) => prev.map((u) => (u.status === "disponible" && u.price > 0 ? { ...u, price: raised(u.price) } : u)));
+    setRaisePct("");
+  };
 
   const downloadCsv = () => {
     const blob = new Blob([unitsToCsv(units, models, form.kind)], { type: "text/csv;charset=utf-8" });
@@ -595,6 +608,13 @@ export default function AdminDevelopmentForm() {
         {units.length > 0 && (
           <details className="dev-admin-units" open={units.length <= 12}>
             <summary>{t("developments.admin.units.table", { count: units.length, context })}</summary>
+            <div className="dev-admin-csv-actions">
+              <label htmlFor="dev-raise">{t("developments.admin.units.raise")}</label>
+              <input id="dev-raise" type="number" step="0.5" className="dev-admin-price" value={raisePct} onChange={(e) => setRaisePct(e.target.value)} />
+              <button type="button" className="btn btn-outline btn-sm" disabled={!Number(raisePct)} onClick={raisePrices}>
+                {t("developments.admin.units.raiseApply")}
+              </button>
+            </div>
             <div className="dev-admin-units__scroll">
               <table className="dev-admin-table">
                 <thead>
@@ -639,7 +659,11 @@ export default function AdminDevelopmentForm() {
                           <td>{models.find((m) => m.key === unit.model)?.name || unit.model}</td>
                         </>
                       )}
-                      <td>{formatMXN(unit.price)}</td>
+                      <td>
+                        {/* 969: el precio se corrige en el renglón, sin volver a pegar la lista. */}
+                        <input type="number" min="0" className="dev-admin-price" aria-label={`${t("developments.admin.units.price")} ${unit.number}`} value={unit.price ?? ""} onChange={(e) => setUnitPrice(unit.number, e.target.value)} />
+                        <span className="form-hint d-block m-0">{formatMXN(unit.price)}</span>
+                      </td>
                       <td>
                         <select
                           value={unit.status}

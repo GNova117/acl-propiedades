@@ -37,8 +37,8 @@ function financiamientoLabel(t, value) {
 
 const NONE = [];
 
-const HIDEABLE = ["type", "financiamiento", "phone", "email"];
-const SORT_BY = { name: (c) => c.name, type: (c) => c.type, financiamiento: (c) => c.financiamiento, phone: (c) => c.phone, email: (c) => c.email };
+const HIDEABLE = ["type", "financiamiento", "phone", "email", "created_at"];
+const SORT_BY = { name: (c) => c.name, type: (c) => c.type, financiamiento: (c) => c.financiamiento, phone: (c) => c.phone, email: (c) => c.email, created_at: (c) => c.created_at };
 
 export default function AdminClients() {
   const { t } = useTranslation();
@@ -312,17 +312,20 @@ export default function AdminClients() {
               <SortableTh column="email" sort={sort} onSort={(c) => setSort((s) => nextSort(s, c))} colProps={col("email")}>
                 {t("clients.email")}
               </SortableTh>
+              <SortableTh column="created_at" sort={sort} onSort={(c) => setSort((s) => nextSort(s, c))} colProps={col("created_at")}>
+                {t("clients.addedOn")}
+              </SortableTh>
               <th>{t("common.actions")}</th>
             </tr>
           </thead>
           <tbody>
             {loading ? (
               <tr>
-                <td colSpan={7}><LoadingState variant="rows" /></td>
+                <td colSpan={8}><LoadingState variant="rows" /></td>
               </tr>
             ) : filteredClients.length === 0 ? (
               <tr>
-                <td colSpan={7}>{clients.length === 0 ? t("clients.emptyInvite") : t("clients.noResults")}</td>
+                <td colSpan={8}>{clients.length === 0 ? t("clients.emptyInvite") : t("clients.noResults")}</td>
               </tr>
             ) : (
               filteredClients.map((client) => {
@@ -370,6 +373,7 @@ export default function AdminClients() {
                     <td className={`cell-email${client.email ? "" : " cell-empty"}`} {...col("email")}>
                       {client.email ? <a href={`mailto:${client.email}`}>{client.email}</a> : null}
                     </td>
+                    <td {...col("created_at")}>{client.created_at ? new Date(client.created_at).toLocaleDateString("es-MX", { day: "numeric", month: "short", year: "numeric" }) : "—"}</td>
                     <td className="admin-table__actions cell-actions">
                       {call && (
                         <a href={call} className="btn btn-outline btn-sm show-on-phone">

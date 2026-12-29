@@ -25,6 +25,11 @@ export default function ImageUploader({ existingImages, files, mainIndex, onRemo
     [existingImages, previews]
   );
 
+  const moveToStart = (item) => {
+    const move = item.kind === "existing" ? onMoveExisting : onMoveNew;
+    for (let i = item.index; i > 0; i -= 1) move(i, -1);
+  };
+
   const handleFileInput = (e) => {
     if (e.target.files?.length) {
       onAddFiles(Array.from(e.target.files));
@@ -54,6 +59,10 @@ export default function ImageUploader({ existingImages, files, mainIndex, onRemo
               </button>
               {(item.kind === "existing" ? onMoveExisting : onMoveNew) && (
                 <div className="image-uploader__order">
+                  {/* 960: al principio de un toque, sin ir de una posición en una. */}
+                  <button type="button" onClick={() => moveToStart(item)} aria-label={t("admin.moveImageFirst")} disabled={item.index === 0}>
+                    ⏮
+                  </button>
                   <button type="button" onClick={() => (item.kind === "existing" ? onMoveExisting : onMoveNew)(item.index, -1)} aria-label={t("admin.moveImageLeft")} disabled={item.index === 0}>
                     ◀
                   </button>

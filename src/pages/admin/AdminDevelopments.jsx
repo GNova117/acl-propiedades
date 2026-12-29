@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "../../context/useAuth.js";
 import { db } from "../../lib/dataStore";
-import { developmentStats, isPrivada } from "../../lib/developments";
+import { developmentCopy, developmentStats, isPrivada } from "../../lib/developments";
 import { formatMXN } from "../../lib/format";
 import { holdState } from "../../lib/offers";
 import { stripAccents } from "../../lib/propertySearch";
@@ -19,6 +19,7 @@ export default function AdminDevelopments() {
   // Apartados vigentes de unidades, para contar cuántos tiene cada desarrollo y cuántos ya vencieron.
   const [holds, setHolds] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [copyingId, setCopyingId] = useState(null);
   const [deletingId, setDeletingId] = useState(null);
   // 976: buscador y filtro por tipo y publicación.
   const [search, setSearch] = useState("");
@@ -55,6 +56,18 @@ export default function AdminDevelopments() {
       (!kindFilter || (isPrivada(d) ? "privada" : "torre") === kindFilter) &&
       (!publishedFilter || (publishedFilter === "si") === Boolean(d.published))
   );
+
+  const handleDuplicate = async (development) => {
+    setCopyingId(development.id);
+    try {
+      await db.saveDevelopment(developmentCopy(development, t("developments.admin.copyName", { name: development.name })), null);
+      notify(t("developments.admin.duplicated"));
+      load();
+    } catch (err) {
+      notify(err.message || t("common.saveError"));
+    }
+    setCopyingId(null);
+  };
 
   return (
     <div>
@@ -128,6 +141,10 @@ export default function AdminDevelopments() {
                       {t("developments.admin.viewPublic")}
                     </Link>
                   )}
+                  {/* 974: una copia en borrador, para la segunda etapa. */}
+                  <button type="button" className="btn btn-outline btn-sm" data-write-only disabled={copyingId === development.id} onClick={() => handleDuplicate(development)}>
+                    {t("developments.admin.duplicate")}
+                  </button>
                   <button type="button" className="btn btn-danger btn-sm" disabled={deletingId === development.id} onClick={() => handleDelete(development)}>
                     {t("common.delete")}
                   </button>

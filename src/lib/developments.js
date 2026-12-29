@@ -852,3 +852,18 @@ export function buildDevelopmentPayload(data, media) {
     published: Boolean(data.published),
   };
 }
+
+// 974: datos para guardar una copia en borrador de un desarrollo: mismas fotos y modelos, unidades otra vez disponibles.
+export function developmentCopy(development, name) {
+  return {
+    ...development,
+    name,
+    published: false,
+    existingHero: development.hero_image || "",
+    existingLogo: development.developer_logo || "",
+    existingImages: development.images || [],
+    existingSitePlan: development.site_plan || "",
+    models: (development.models || []).map((m) => ({ ...m, existingImages: m.images || [], existingPlan: m.plan_image || "" })),
+    units: (development.units || []).map((u) => ({ ...u, status: "disponible" })),
+  };
+}

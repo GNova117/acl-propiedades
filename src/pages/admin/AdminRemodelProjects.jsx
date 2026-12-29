@@ -12,11 +12,13 @@ export default function AdminRemodelProjects() {
   const { t } = useTranslation();
   const [projects, setProjects] = useState([]);
   const [clients, setClients] = useState([]);
+  const [properties, setProperties] = useState([]);
   const [loading, setLoading] = useState(true);
 
   const load = () => {
     setLoading(true);
-    Promise.all([db.getRemodelProjects(), db.getClients()]).then(([projectData, clientData]) => {
+    Promise.all([db.getRemodelProjects(), db.getClients(), db.getProperties({}).catch(() => [])]).then(([projectData, clientData, propertyData]) => {
+      setProperties(propertyData);
       setProjects(projectData);
       setClients(clientData);
       setLoading(false);
@@ -48,6 +50,7 @@ export default function AdminRemodelProjects() {
             <tr>
               <th>{t("remodelCalculator.projectName")}</th>
               <th>{t("remodelCalculator.client")}</th>
+              <th>{t("visits.table.property")}</th>
               <th>{t("remodelCalculator.area")}</th>
               <th>{t("common.actions")}</th>
             </tr>
@@ -55,17 +58,18 @@ export default function AdminRemodelProjects() {
           <tbody>
             {loading ? (
               <tr>
-                <td colSpan={4}><LoadingState variant="rows" /></td>
+                <td colSpan={5}><LoadingState variant="rows" /></td>
               </tr>
             ) : projects.length === 0 ? (
               <tr>
-                <td colSpan={4}>{t("remodelCalculator.noResults")}</td>
+                <td colSpan={5}>{t("remodelCalculator.noResults")}</td>
               </tr>
             ) : (
               projects.map((project) => (
                 <tr key={project.id}>
                   <td>{project.name}</td>
                   <td>{clientName(project.client_id)}</td>
+                  <td>{properties.find((p) => p.id === project.property_id)?.title || "—"}</td>
                   <td>{formatArea(project.area_m2)}</td>
                   <td className="admin-table__actions">
                     <Link to={`/admin/remodelaciones/${project.id}`} className="btn btn-outline btn-sm">

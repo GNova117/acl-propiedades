@@ -9,12 +9,14 @@ import { buildInspectionLabels, downloadInspectionPdf } from "../../lib/inspecti
 import {
   computeDiagnosis,
   isChecklistComplete,
+  normalizeChecklist,
   emptyInspectionForm,
   failedItems,
   inspectionToForm,
   toInspectionFields,
   validateInspectionForm,
 } from "../../lib/propertyInspection";
+import { clearDraft, draftKey, loadDraft, saveDraft } from "../../lib/formDraft";
 import "./admin.css";
 import "./AdminInspections.css";
 import LoadingState from "../../components/LoadingState";
@@ -80,6 +82,30 @@ export default function AdminInspectionForm() {
   const failed = useMemo(() => failedItems(form.checklist), [form.checklist]);
   const hasSignature = Boolean(form.signature || form.existingSignature);
   const backTo = location.state?.from || "/admin/inspecciones";
+  const isAnswered = (e) => e.estado === "si" || e.estado === "no" || e.estado === "na";
+  const answered = form.checklist.filter(isAnswered).length;
+  const goToPending = () => {
+    const next = form.checklist.find((e) => !isAnswered(e));
+    document.querySelector(`[data-item="${next?.category}.${next?.key}"]`)?.scrollIntoView({ block: "center", behavior: "smooth" });
+  };
+
+  // 1056: borrador en este dispositivo mientras se captura una inspección nueva (las fotos y la firma no se guardan aquí).
+  const draftStorageKey = draftKey("inspection", presetProperty || "new");
+  const [draft, setDraft] = useState(() => (isEdit ? null : loadDraft(draftStorageKey)));
+  useEffect(() => {
+    if (isEdit || loading || draft || saving) return undefined;
+    if (!form.checklist.some((e) => e.estado) && !form.observaciones.trim()) return undefined;
+    const timer = setTimeout(() => saveDraft(draftStorageKey, { ...form, checklist: form.checklist.map(({ category, key, estado }) => ({ category, key, estado, file_path: null })), signature: null }), 800);
+    return () => clearTimeout(timer);
+  }, [form, isEdit, loading, draft, saving, draftStorageKey]);
+  const restoreDraft = () => {
+    setForm({ ...form, ...draft.data, checklist: normalizeChecklist(draft.data.checklist) });
+    setDraft(null);
+  };
+  const discardDraft = () => {
+    clearDraft(draftStorageKey);
+    setDraft(null);
+  };
 
   const setField = (field) => (e) => {
     const value = e.target.value;
@@ -110,6 +136,7 @@ export default function AdminInspectionForm() {
     try {
       const fields = toInspectionFields(form);
       const saved = isEdit ? await db.updateInspection(id, fields) : await db.addInspection({ id: recordId.current, ...fields });
+      clearDraft(draftStorageKey);
       return saved;
     } catch (err) {
       setSaveError(err.message || t("inspections.form.saveError"));
@@ -156,6 +183,14 @@ export default function AdminInspectionForm() {
         <h1>{isEdit ? t("inspections.form.editTitle") : t("inspections.form.newTitle")}</h1>
       </div>
 
+      {draft && (
+        <div className="card mb-4" role="status">
+          <span>{t("inspections.form.draftFound")}</span>{" "}
+          <button type="button" className="btn btn-primary btn-sm" onClick={restoreDraft}>{t("inspections.form.draftRestore")}</button>{" "}
+          <button type="button" className="btn btn-outline btn-sm" onClick={discardDraft}>{t("inspections.form.draftDiscard")}</button>
+        </div>
+      )}
+
       <form className="card admin-form inspection-form" onSubmit={handleSave} noValidate>
         <div className="form-row">
           <div className="form-field">
@@ -197,6 +232,15 @@ export default function AdminInspectionForm() {
         </div>
 
         <h2 className="inspection-form__section">{t("inspections.form.checklistTitle")}</h2>
+        {/* 1058: cuánto va contestado y un salto a lo que falta. */}
+        <p className="form-hint inspection-form__progress">
+          {t("inspections.form.answered", { done: answered, total: form.checklist.length })}{" "}
+          {answered < form.checklist.length && (
+            <button type="button" className="btn btn-outline btn-sm" onClick={goToPending}>
+              {t("inspections.form.nextPending")}
+            </button>
+          )}
+        </p>
         <InspectionChecklist checklist={form.checklist} onChange={handleChecklistChange} showIncomplete={Boolean(errors.checklist)} />
         {errors.checklist && <span className="form-error">{t("inspections.form.checklistIncomplete")}</span>}
 

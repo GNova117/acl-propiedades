@@ -50,7 +50,7 @@ export async function analyzePhoto(file) {
       ctx.drawImage(bitmap, 0, 0, size, size);
       return ctx.getImageData(0, 0, size, size);
     };
-    const result = { name: file.name, brightness: computeBrightness(draw(32)), hash: averageHash(draw(8)) };
+    const result = { name: file.name, portrait: bitmap.height > bitmap.width, brightness: computeBrightness(draw(32)), hash: averageHash(draw(8)) };
     bitmap.close?.();
     return result;
   } catch {
