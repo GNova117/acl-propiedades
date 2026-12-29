@@ -487,6 +487,7 @@
   "stripTitle": "Torres y desarrollos",
   "stripSubtitle": "Torres de departamentos y privadas residenciales, con su disponibilidad al día, desde un mismo lugar.",
   "card": {
+   "delivery": "Entrega: {{date}}",
    "from": "Desde {{price}}",
    "availability": "{{available}} de {{total}} disponibles",
    "soldOut": "Todos los departamentos vendidos",

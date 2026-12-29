@@ -80,6 +80,10 @@ export default function PaymentPlansEditor({ plans, reservationAmount, reservati
                 <label htmlFor={`${id}-name`}>{t("developments.admin.payment.name")}</label>
                 <input id={`${id}-name`} value={plan.name} maxLength={60} onChange={(e) => updatePlan(plan._key, { name: e.target.value })} />
               </div>
+              <div className="form-field dev-admin-plan__name">
+                <label htmlFor={`${id}-name-en`}>{t("developments.admin.payment.nameEn")}</label>
+                <input id={`${id}-name-en`} value={plan.name_en || ""} maxLength={60} onChange={(e) => updatePlan(plan._key, { name_en: e.target.value })} />
+              </div>
               {NUMBER_FIELDS.map(([field, attrs]) => (
                 <div key={field} className="form-field">
                   <label htmlFor={`${id}-${field}`}>{t(`developments.admin.payment.${field}`)}</label>

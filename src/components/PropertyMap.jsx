@@ -244,7 +244,7 @@ function PropertyPopup({ property }) {
 const STACK_ZOOM = 17;
 const samePoint = (group) => group.every((p) => Math.abs(p.lat - group[0].lat) < 0.0001 && Math.abs(p.lng - group[0].lng) < 0.0001);
 
-function ClusteredMarkers({ properties, highlightId }) {
+function ClusteredMarkers({ properties, highlightId, plain }) {
   const { t } = useTranslation();
   const map = useMap();
   // Las de ubicación aproximada van como círculo (nunca como punto) y no se agrupan con las demás.
@@ -274,7 +274,7 @@ function ClusteredMarkers({ properties, highlightId }) {
       const property = group[0];
       return (
         <Marker key={property.id} position={[property.lat, property.lng]} icon={getIcon(property.type, shortPrice(property), property.id === highlightId)} title={property.title} alt={property.title}>
-          <PropertyPopup property={property} />
+          {!plain && <PropertyPopup property={property} />}
         </Marker>
       );
     }
@@ -362,7 +362,7 @@ function TapToMove({ fullscreen }) {
   );
 }
 
-export default function PropertyMap({ properties, height = 480, onSearchArea, areaActive = false, tapToMove = false, highlightId = null, storageKey = "" }) {
+export default function PropertyMap({ properties, height = 480, onSearchArea, areaActive = false, tapToMove = false, highlightId = null, storageKey = "", plain = false }) {
   const { t, i18n } = useTranslation();
   const [fullscreen, setFullscreen] = useState(false);
   const suppressRef = useRef(false);
@@ -410,11 +410,11 @@ export default function PropertyMap({ properties, height = 480, onSearchArea, ar
         <KeepView viewRef={viewRef} properties={properties} storageKey={storageKey} />
         <WheelZoom fullscreen={fullscreen} />
         {tapToMove && <TapToMove fullscreen={fullscreen} />}
-        <ClusteredMarkers properties={properties} highlightId={highlightId} />
+        <ClusteredMarkers properties={properties} highlightId={highlightId} plain={plain} />
         {onSearchArea && <AreaSearchButton onSearchArea={onSearchArea} suppress={suppressRef} />}
         <FullscreenButton fullscreen={fullscreen} onToggle={toggleFullscreen} />
       </MapContainer>
-      <MapLegend properties={properties} />
+      {!plain && <MapLegend properties={properties} />}
     </div>
   );
 

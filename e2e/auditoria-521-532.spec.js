@@ -94,7 +94,7 @@ test.describe("Auditoría 521–532", () => {
     await go(PRIVADA);
     const barra = page.getByRole("navigation", { name: "Secciones del desarrollo" });
     // 536: «Formas de pago» se sumó al principio (va antes que Modelos en la página).
-    await expect(barra.getByRole("link")).toHaveText(["Formas de pago", "Modelos", "Plano", "Lotes", "Amenidades", "Contacto"]);
+    await expect(barra.getByRole("link")).toHaveText(["Formas de pago", "Modelos", "Plano", "Lotes", "Amenidades", "Ubicación", "Contacto"]);
     await press(barra.getByRole("link", { name: "Lotes" }));
     // El desplazamiento es suave: se espera a que el título llegue arriba. Queda a la vista, debajo de la barra (no tapado).
     await expect.poll(async () => (await page.locator("#lotes h2").boundingBox()).y, { timeout: 5000 }).toBeLessThan(page.viewportSize().height / 2);

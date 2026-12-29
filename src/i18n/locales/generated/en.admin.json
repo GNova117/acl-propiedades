@@ -338,6 +338,7 @@
     "imageAlt": "Site plan: click where the selected lot goes"
    },
    "payment": {
+    "nameEn": "Name in English (optional)",
     "hint": "How buyers can pay during presale. Shown on the development page and on each unit's sheet, with amounts calculated from its price.",
     "reservationAmount": "Reservation amount",
     "reservationAmountHint": "In pesos; it counts toward the down payment. Optional.",

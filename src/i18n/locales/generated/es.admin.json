@@ -338,6 +338,7 @@
     "imageAlt": "Plano de lotificación: haz clic en el lugar del lote elegido"
    },
    "payment": {
+    "nameEn": "Nombre en inglés (opcional)",
     "hint": "Cómo se puede pagar en preventa. Se muestran en la página del desarrollo y en la ficha de cada unidad, con los montos calculados con su precio.",
     "reservationAmount": "Monto del apartado",
     "reservationAmountHint": "En pesos; se abona al enganche. Opcional.",

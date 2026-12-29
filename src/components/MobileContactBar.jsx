@@ -14,7 +14,8 @@ export const OPEN_CHAT_EVENT = "acl:open-chat";
 // "Agendar visita" queda hasta el final de la página. "Agendar visita" baja
 // hasta la tarjeta y la abre; "WhatsApp" abre el chat de la oficina con la
 // propiedad ya mencionada (los datos del asesor no se publican en la ficha).
-export default function MobileContactBar({ property }) {
+// 709: la ficha de un desarrollo usa la misma barra, con su propio texto de WhatsApp y lo que hace «Agendar visita».
+export default function MobileContactBar({ property, whatsappText, onSchedule }) {
   const { t } = useTranslation();
 
   // El botón flotante del chatbot ocupa la misma esquina: mientras la barra
@@ -24,11 +25,15 @@ export default function MobileContactBar({ property }) {
     return () => document.body.classList.remove("has-mobile-bar");
   }, []);
 
-  const label = property.code ? `${property.title.trim()} (${property.code})` : property.title.trim();
-  const text = `${t("mobileBar.whatsappText", { property: label })}\n${siteOrigin()}${propertyPath(property)}`;
+  const propertyText = () => {
+    const label = property.code ? `${property.title.trim()} (${property.code})` : property.title.trim();
+    return `${t("mobileBar.whatsappText", { property: label })}\n${siteOrigin()}${propertyPath(property)}`;
+  };
+  const text = whatsappText ?? propertyText();
   const whatsappUrl = `https://wa.me/${OFFICE_WHATSAPP}?text=${encodeURIComponent(text)}`;
 
   const handleSchedule = () => {
+    if (onSchedule) return onSchedule();
     window.dispatchEvent(new Event(OPEN_SCHEDULE_EVENT));
     const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     document.getElementById(SCHEDULE_TARGET_ID)?.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });

@@ -1,0 +1,35 @@
+.phone-collapse > summary {
+  min-height: 2.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin: 0 1.25rem;
+  border-bottom: 1px solid var(--color-border);
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+}
+
+.phone-collapse > summary::-webkit-details-marker {
+  display: none;
+}
+
+.phone-collapse > summary::after {
+  content: "+";
+  font-size: 1.3rem;
+}
+
+.phone-collapse[open] > summary::after {
+  content: "−";
+}
+
+.phone-collapse .container > summary,
+.container .phone-collapse > summary {
+  margin: 0;
+}
+
+/* El título ya está en el botón que abre la sección. */
+.phone-collapse .dev-disclaimer h3 {
+  display: none;
+}

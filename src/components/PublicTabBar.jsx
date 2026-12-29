@@ -26,7 +26,8 @@ export default function PublicTabBar() {
   const { t } = useTranslation();
   const { pathname } = useLocation();
   const { favorites } = useFavorites();
-  const visible = !isPropertyDetailPath(pathname);
+  // 709: la ficha de un desarrollo también tiene su barra de «Agendar visita / WhatsApp».
+  const visible = !isPropertyDetailPath(pathname) && !/^\/desarrollos\/[^/]+\/?$/.test(pathname);
 
   // Deja lugar a la barra: el pie de página y el botón del chat suben (ver PublicTabBar.css).
   useEffect(() => {

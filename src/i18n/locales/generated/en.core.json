@@ -487,6 +487,7 @@
   "stripTitle": "Towers and developments",
   "stripSubtitle": "Apartment towers and gated residential communities, with up-to-date availability, all in one place.",
   "card": {
+   "delivery": "Delivery: {{date}}",
    "from": "From {{price}}",
    "availability": "{{available}} of {{total}} available",
    "soldOut": "All apartments sold",

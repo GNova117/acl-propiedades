@@ -310,7 +310,38 @@
   "actions": "Acciones",
   "status": "Estado"
  },
+ "developmentAmenities": {
+  "acceso_controlado_con_caseta_24_h": "Acceso controlado con caseta 24 h",
+  "barda_perimetral": "Barda perimetral",
+  "areas_verdes": "Áreas verdes",
+  "casa_club": "Casa club",
+  "alberca": "Alberca",
+  "juegos_infantiles": "Juegos infantiles",
+  "asadores": "Asadores",
+  "gimnasio": "Gimnasio",
+  "cancha_deportiva": "Cancha deportiva",
+  "andador": "Andador",
+  "elevador": "Elevador",
+  "seguridad_24_h": "Seguridad 24 h",
+  "estacionamiento_techado": "Estacionamiento techado",
+  "roof_garden": "Roof garden",
+  "salon_de_eventos": "Salón de eventos",
+  "area_de_lavado": "Área de lavado",
+  "alberca_en_azotea": "Alberca en azotea"
+ },
  "developments": {
+  "heroAlt": "Foto principal de {{name}}",
+  "about": "Sobre el desarrollo",
+  "compare": {
+   "available": "Disponibles",
+   "levels": "Niveles",
+   "parking": "Estacionamiento",
+   "bathrooms": "Baños",
+   "bedrooms": "Recámaras",
+   "area": "Construcción",
+   "from": "Precio desde",
+   "title": "Compara los modelos"
+  },
   "listTitle": "Torres y desarrollos",
   "listSeoDescription": "Torres de departamentos y privadas residenciales en La Comarca Lagunera, con su disponibilidad al día. Elige tu departamento o tu lote.",
   "listEmptyTitle": "Pronto habrá desarrollos",
@@ -413,6 +444,7 @@
   "blockLabel": "Manzana {{block}}",
   "blockLabelNone": "Lotes",
   "filters": {
+   "range": "De {{min}} a {{max}}",
    "model": "Modelo",
    "all": "Todos",
    "bedrooms": "Recámaras",
@@ -449,6 +481,8 @@
   "noResults": "Ningún departamento cumple con esos filtros.",
   "noResults_privada": "Ningún lote cumple con esos filtros.",
   "unit": {
+   "sketchStreet": "Calle",
+   "sketchAlt": "Croquis del lote: {{front}} m de frente por {{depth}} m de fondo",
    "title": "Depto. {{number}}",
    "floor": "Piso {{floor}}",
    "view": "Vista {{view}}",
@@ -465,6 +499,9 @@
    "orientation": "Orientación {{view}}"
   },
   "dialog": {
+   "waitMessage": "Me interesa {{unit}} de {{name}}. Avísenme si se desocupa.",
+   "waitButton": "Avísame si se desocupa",
+   "zoomPlan": "Ampliar plano",
    "photos": "Fotos del modelo",
    "plan": "Plano",
    "close": "Cerrar",
@@ -489,6 +526,9 @@
    "photoN": "Foto {{n}} de {{total}}"
   },
   "contact": {
+   "watchMessage": "Avísenme si cambian los precios o la disponibilidad de {{name}}.",
+   "watch": "Avísenme de cambios",
+   "visitMessage": "Quiero agendar una visita a {{name}}.",
    "formTitle": "O déjanos tus datos y te contactamos",
    "formMessage": "Me interesa el desarrollo {{name}}. Quisiera recibir más información.",
    "title": "¿Te interesa {{name}}?",

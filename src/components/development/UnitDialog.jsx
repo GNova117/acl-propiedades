@@ -3,11 +3,13 @@ import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import DevelopmentProvenance from "./DevelopmentProvenance";
 import SitePlanMap from "./SitePlanMap";
+import LotSketch from "./LotSketch";
+import { Lightbox } from "../Gallery";
 import WhatsAppIcon from "../icons/WhatsAppIcon";
 import { PlanBar, PlanParts } from "./PaymentPlans";
 import { filterUnits, unitWhatsappText, EMPTY_UNIT_FILTERS, isPrivada, LAND_ONLY, hasSitePlan, planPosition, acceptedCredits } from "../../lib/developments";
 import { estimateMonthlyPayment } from "../../lib/monthlyEstimate";
-import { developmentPlans, formatPct, planBreakdown } from "../../lib/paymentPlans";
+import { developmentPlans, formatPct, planBreakdown, planLabel } from "../../lib/paymentPlans";
 import { formatMXN, formatArea } from "../../lib/format";
 import { OFFICE, OFFICE_WHATSAPP } from "../../lib/office";
 import "./development.css";
@@ -32,24 +34,28 @@ export default function UnitDialog({ development, unit, onSelect, onClose, onCal
   const [tab, setTab] = useState("photos");
   const [copied, setCopied] = useState(false);
   const [photo, setPhoto] = useState(0);
+  // 723: el plano se abre en el visor de fotos para acercarlo.
+  const [zoomPlan, setZoomPlan] = useState(false);
   // La forma de pago elegida en la ficha (null: se muestra la primera, pero la persona no eligió ninguna).
   const [planIndex, setPlanIndex] = useState(null);
 
   useEffect(() => {
-    const onKey = (e) => e.key === "Escape" && onClose();
+    // Con el visor abierto, Escape cierra el visor y no la ficha.
+    const onKey = (e) => e.key === "Escape" && !zoomPlan && onClose();
     document.addEventListener("keydown", onKey);
     document.body.style.overflow = "hidden";
     return () => {
       document.removeEventListener("keydown", onKey);
       document.body.style.overflow = "";
     };
-  }, [onClose]);
+  }, [onClose, zoomPlan]);
 
   useEffect(() => {
     setTab("photos");
     setPhoto(0);
     setCopied(false);
     setPlanIndex(null);
+    setZoomPlan(false);
   }, [unit.number]);
 
   const monthly = estimateMonthlyPayment(unit);
@@ -115,9 +121,15 @@ export default function UnitDialog({ development, unit, onSelect, onClose, onCal
         <div className="dev-dialog__media">
           {showWhere ? (
             <SitePlanMap development={development} highlight={unit.number} />
+          ) : showPlan ? (
+            <button type="button" className="dev-dialog__plan" onClick={() => setZoomPlan(true)} aria-label={t("developments.dialog.zoomPlan")}>
+              <img src={image} alt={`${t("developments.dialog.plan")} — ${unit.model_name}`} />
+              <span>⤢ {t("developments.dialog.zoomPlan")}</span>
+            </button>
           ) : (
             image && <img src={image} alt={unit.land_only ? `${t("developments.dialog.landPhoto")} — ${development.name}` : `${unit.model_name} — ${development.name}`} />
           )}
+          {zoomPlan && <Lightbox images={[unit.plan_image]} index={0} onIndexChange={() => {}} onClose={() => setZoomPlan(false)} alt={`${t("developments.dialog.plan")} — ${unit.model_name}`} />}
           <div className="dev-dialog__tabs" role="tablist">
             <button type="button" role="tab" aria-selected={showPhotos} className={showPhotos ? "active" : ""} onClick={() => setTab("photos")}>
               {unit.land_only ? t("developments.dialog.landPhoto") : t("developments.dialog.photos")}
@@ -181,6 +193,7 @@ export default function UnitDialog({ development, unit, onSelect, onClose, onCal
             {unit.corner && <li>{t("developments.unit.corner")}</li>}
             {unit.green_area && <li>{t("developments.unit.greenArea")}</li>}
           </ul>
+          {privada && <LotSketch front={unit.front_m} depth={unit.depth_m} />}
 
           {plan && (
             <>
@@ -190,14 +203,14 @@ export default function UnitDialog({ development, unit, onSelect, onClose, onCal
                   <div className="dev-dialog__payment-tabs" role="group" aria-label={t("developments.plans.title")}>
                     {plans.map((p, index) => (
                       <button key={p.name} type="button" aria-pressed={(planIndex ?? 0) === index} onClick={() => setPlanIndex(index)}>
-                        {p.name}
+                        {planLabel(p, i18n.language)}
                       </button>
                     ))}
                   </div>
                 )}
                 <div className="dev-pay">
                   <div className="dev-pay__head">
-                    <strong>{plan.name}</strong>
+                    <strong>{planLabel(plan, i18n.language)}</strong>
                     {breakdown.discount > 0 && (
                       <span className="dev-pay__discount">{t("developments.plans.discount", { pct: formatPct(plan.discount_pct, i18n.language) })}</span>
                     )}
@@ -219,6 +232,12 @@ export default function UnitDialog({ development, unit, onSelect, onClose, onCal
           )}
 
           {unit.status !== "disponible" && <p className="dev-dialog__unavailable">{t("developments.dialog.unavailable", { context })}</p>}
+          {/* 724: una apartada puede liberarse. El asesor recibe el pedido y avisa. */}
+          {unit.status === "apartada" && onCallback && (
+            <button type="button" className="btn btn-outline btn-sm" onClick={() => onCallback(t("developments.dialog.waitMessage", { unit: title, name: development.name }))}>
+              {t("developments.dialog.waitButton")}
+            </button>
+          )}
 
           <div className="dev-dialog__actions">
             <a className="btn btn-primary" href={whatsappUrl} target="_blank" rel="noopener noreferrer">
