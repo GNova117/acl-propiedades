@@ -555,6 +555,7 @@
   }
  },
  "zones": {
+  "tableLabel": "Zones table",
   "saveAll": "Save changes ({{count}})",
   "pageOf": "Page {{page}} of {{total}}",
   "nextPage": "Next",

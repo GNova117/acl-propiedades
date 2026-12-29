@@ -1540,6 +1540,7 @@
     }
   },
   "zones": {
+    "tableLabel": "Tabla de zonas",
     "saveAll": "Guardar cambios ({{count}})",
     "pageOf": "Página {{page}} de {{total}}",
     "nextPage": "Siguiente",

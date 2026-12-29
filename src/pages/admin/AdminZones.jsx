@@ -401,8 +401,9 @@ export default function AdminZones() {
 
       {pageZones.length > 0 && (
         <>
-          <div className="admin-table-wrapper">
-            <table className="admin-table zones-table">
+          {/* tabIndex: en pantallas angostas la tabla se desplaza y debe poder hacerse con teclado. */}
+          <div className="admin-table-wrapper admin-table-wrapper--cards" tabIndex={0} role="region" aria-label={t("zones.tableLabel")}>
+            <table className="admin-table admin-table--cards zones-table">
               <thead>
                 <tr>
                   <th>{t("zones.name")}</th>
@@ -417,11 +418,11 @@ export default function AdminZones() {
                   const inUse = propertyCountByZone(zone.name);
                   return (
                     <tr key={zone.id} className={isDirty(zone) ? "zones-table__row--dirty" : ""}>
-                      <td>
+                      <td data-label={t("zones.name")}>
                         <InlineRename value={zone.name} label={t("zones.name")} onSave={(name) => handleRenameZone(zone, name)} />
                         {cityOfZone(zone.name) && <span className="form-hint">{cityOfZone(zone.name)}</span>}
                       </td>
-                      <td>
+                      <td data-label={t("zones.builtPricePerM2")}>
                         <input
                           id={`zone-built-${zone.id}`}
                           className="field-control"
@@ -433,7 +434,7 @@ export default function AdminZones() {
                         />
                         <SuggestionHint zoneName={zone.name} kind="built" properties={properties} current={drafts[zone.id]?.built} onUse={(value) => setDraft(zone.id, "built", value)} />
                       </td>
-                      <td>
+                      <td data-label={t("zones.landPricePerM2")}>
                         <input
                           id={`zone-land-${zone.id}`}
                           className="field-control"
@@ -445,7 +446,7 @@ export default function AdminZones() {
                         />
                         <SuggestionHint zoneName={zone.name} kind="land" properties={properties} current={drafts[zone.id]?.land} onUse={(value) => setDraft(zone.id, "land", value)} />
                       </td>
-                      <td>
+                      <td data-label={t("zones.status")}>
                         {zone.updated_at && (
                           <span className={`form-hint${isPriceStale(zone.updated_at) ? " zone-price-stale" : ""}`} data-testid="zone-price-date">
                             {t("zones.priceUpdated", { date: new Date(zone.updated_at).toLocaleDateString(i18n.language === "en" ? "en-US" : "es-MX", { day: "numeric", month: "short", year: "numeric" }) })}
