@@ -23,6 +23,7 @@ import { siteOrigin } from "../../lib/site";
 import { useUnsavedChanges } from "../../lib/useUnsavedChanges";
 import { useDraftedForm } from "../../lib/useDraftedForm";
 import { useRecordName } from "../../lib/recordName";
+import { selectableAdvisors } from "../../lib/selectableAdvisors";
 
 const EMPTY = { advisor_id: "", client_id: "", property_id: "", prospecto_id: "", kind: "visita", titulo: "", fecha: "", hora: "", actividades: "", lugar: "", contact_name: "", contact_phone: "", contact_email: "" };
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -319,7 +320,7 @@ export default function AdminAgendaForm() {
             <label htmlFor="cita-advisor">{t("agenda.advisor")}</label>
             <select id="cita-advisor" value={form.advisor_id} onChange={handleChange("advisor_id")}>
               <option value="">—</option>
-              {advisors.map((a) => (
+              {selectableAdvisors(advisors, form.advisor_id).map((a) => (
                 <option key={a.id} value={a.id}>
                   {a.name}
                 </option>

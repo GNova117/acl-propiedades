@@ -33,6 +33,7 @@ import PropertyExtrasFields from "../../components/PropertyExtrasFields";
 import PropertyFaqsEditor from "../../components/PropertyFaqsEditor";
 import { normalizeOperation } from "../../lib/operationType";
 import { useRecordName } from "../../lib/recordName";
+import { selectableAdvisors } from "../../lib/selectableAdvisors";
 
 const EMPTY = {
   title: "",
@@ -734,7 +735,7 @@ export default function AdminPropertyForm({
           <div className="form-field">
             <label>{t("admin.assignAdvisors")}</label>
             <div className="admin-advisor-picker">
-              {advisors.map((advisor) => (
+              {selectableAdvisors(advisors, form.advisor_ids).map((advisor) => (
                 <label key={advisor.id}>
                   <input type="checkbox" checked={form.advisor_ids.includes(advisor.id)} onChange={() => toggleAdvisor(advisor.id)} />
                   {advisor.photo_url && <img src={advisor.photo_url} alt="" />}

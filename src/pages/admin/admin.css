@@ -2196,3 +2196,9 @@ a.admin-stat-card:focus-visible {
   color: var(--color-danger-solid);
   border: 1px solid currentColor;
 }
+
+/* 897 */
+.admin-found {
+  outline: 3px solid var(--color-primary);
+  outline-offset: -3px;
+}

@@ -8,6 +8,7 @@ import { isOnline } from "../lib/offlineQueue";
 import { MAX_IMPORT_ROWS, isImportable, markRepeats, parseProspectInput, prospectFieldsFromRow, rowIssues } from "../lib/prospectImport";
 import "./PropertyProspectsModal.css";
 import "./ProspectImportModal.css";
+import { selectableAdvisors } from "../lib/selectableAdvisors";
 
 const NONE = [];
 const MAX_FILE_BYTES = 1_000_000;
@@ -202,7 +203,7 @@ export default function ProspectImportModal({ onClose, onImported }) {
                 <label htmlFor="import-advisor">{t("prospectImport.assignTo")}</label>
                 <select id="import-advisor" value={assignTo} onChange={(e) => setAssignTo(e.target.value)}>
                   <option value="">{t("prospectImport.noAdvisor")}</option>
-                  {advisors.map((a) => (
+                  {selectableAdvisors(advisors).map((a) => (
                     <option key={a.id} value={a.id}>
                       {a.name}
                     </option>

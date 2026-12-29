@@ -8,6 +8,7 @@ import "./AdminLogin.css";
 import { confirmDialog, notify } from "../../lib/toast";
 import { notifyLoadError } from "../../lib/loadError";
 import { deletePrompt } from "../../lib/deletePrompt";
+import { selectableAdvisors } from "../../lib/selectableAdvisors";
 
 export default function AdminRoles() {
   const { t } = useTranslation();
@@ -320,7 +321,7 @@ export default function AdminRoles() {
             <label htmlFor="access-new-advisor">{t("accessControl.accessAdvisor")}</label>
             <select id="access-new-advisor" value={newAccessAdvisorId} onChange={(e) => setNewAccessAdvisorId(e.target.value)}>
               <option value="">{t("accessControl.accessAdvisorNone")}</option>
-              {advisors.map((a) => (
+              {selectableAdvisors(advisors).map((a) => (
                 <option key={a.id} value={a.id}>
                   {a.name}
                 </option>
@@ -379,7 +380,7 @@ export default function AdminRoles() {
                     disabled={changingAccessId === row.id}
                   >
                     <option value="">{t("accessControl.accessAdvisorNone")}</option>
-                    {advisors.map((a) => (
+                    {selectableAdvisors(advisors, row.advisor_id).map((a) => (
                       <option key={a.id} value={a.id}>
                         {a.name}
                       </option>

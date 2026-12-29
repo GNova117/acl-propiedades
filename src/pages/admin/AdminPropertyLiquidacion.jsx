@@ -12,6 +12,7 @@ import "./AdminPropertyLiquidacion.css";
 import "./admin.css";
 import LoadingState from "../../components/LoadingState";
 import { notify } from "../../lib/toast";
+import { selectableAdvisors } from "../../lib/selectableAdvisors";
 
 export default function AdminPropertyLiquidacion() {
   const { id } = useParams();
@@ -184,7 +185,7 @@ export default function AdminPropertyLiquidacion() {
               <label htmlFor="liq-captador">{t("liquidacionUi.whoListed")}</label>
               <select id="liq-captador" value={form.captador_id} onChange={handleChange("captador_id")}>
                 <option value="">—</option>
-                {advisors.map((a) => (
+                {selectableAdvisors(advisors, form.captador_id).map((a) => (
                   <option key={a.id} value={a.id}>
                     {a.name}
                   </option>
@@ -196,7 +197,7 @@ export default function AdminPropertyLiquidacion() {
               <label htmlFor="liq-vendedor">{t("liquidacionUi.whoSold")}</label>
               <select id="liq-vendedor" value={form.vendedor_id} onChange={handleChange("vendedor_id")}>
                 <option value="">{t("liquidacion.sameAsCaptador")}</option>
-                {advisors.map((a) => (
+                {selectableAdvisors(advisors, form.vendedor_id).map((a) => (
                   <option key={a.id} value={a.id}>
                     {a.name}
                   </option>

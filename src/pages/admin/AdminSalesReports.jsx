@@ -25,6 +25,7 @@ import "./AdminSalesReports.css";
 import LoadingState from "../../components/LoadingState";
 import { confirmDialog, notify } from "../../lib/toast";
 import { NO_SOURCE, SALE_SOURCES, hasSaleExtras, isInvalidFinalPrice, priceGap, saleExtraFields, sourceBreakdown } from "../../lib/saleSource";
+import { selectableAdvisors } from "../../lib/selectableAdvisors";
 
 const TABS = ["summary", "advisors", "profit", "sales"];
 const EMPTY_FORM = { propertyId: "", advisorId: "", fecha: "", source: "", final_price: "" };
@@ -845,7 +846,7 @@ export default function AdminSalesReports() {
                 <label htmlFor="sr-form-advisor">{t("salesReports.form.advisor")}</label>
                 <select id="sr-form-advisor" value={form.advisorId} onChange={handleFormChange("advisorId")}>
                   <option value="">—</option>
-                  {advisors.map((a) => (
+                  {selectableAdvisors(advisors, form.advisorId).map((a) => (
                     <option key={a.id} value={a.id}>
                       {a.name}
                     </option>

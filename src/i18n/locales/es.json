@@ -3067,7 +3067,11 @@
       "messages": "Mensajes",
       "visits": "Visitas",
       "keys": "Llaves",
-      "docs": "Documentos (Secretaría)"
+      "docs": "Documentos (Secretaría)",
+      "remodels": "Remodelaciones",
+      "signatures": "Firmas",
+      "creditRequests": "Solicitudes de crédito",
+      "appraisalRequests": "Solicitudes de avalúo"
     },
     "placeholderTouch": "Buscar…"
   },

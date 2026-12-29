@@ -39,6 +39,7 @@ import { HOME_MY_DAY, mobileTabs } from "../../lib/adminHome";
 import { useAdminHome } from "../../lib/useAdminHome";
 import "./AdminLayout.css";
 import { confirmDialog, notify } from "../../lib/toast";
+import { useFocusText } from "../../lib/useFocusText";
 
 const OPEN_KEY = "acl_admin_nav_open";
 const COMPACT_KEY = "acl_admin_nav_compact";
@@ -56,7 +57,8 @@ export default function AdminLayout() {
   const { t } = useTranslation();
   const { logout, hasSection, advisorId, session, role, readOnly } = useAuth();
   const navigate = useNavigate();
-  const { pathname } = useLocation();
+  const location = useLocation();
+  const { pathname } = location;
 
   // Atajos «G» + letra para ir a una pantalla (ver lib/adminShortcuts.js y la Ayuda).
   useEffect(() => {
@@ -308,6 +310,7 @@ export default function AdminLayout() {
 
   useFormGuard();
   useStackedTables(contentRef);
+  useFocusText(contentRef, location.state?.focusText, location.key);
 
   const handleLogout = async () => {
     // Lo que se capturó sin señal y aún no se envía se queda en este dispositivo: se avisa antes de salir.

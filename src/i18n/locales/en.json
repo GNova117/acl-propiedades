@@ -3067,7 +3067,11 @@
       "messages": "Messages",
       "visits": "Visits",
       "keys": "Keys",
-      "docs": "Documents (Front desk)"
+      "docs": "Documents (Front desk)",
+      "remodels": "Remodels",
+      "signatures": "Signatures",
+      "creditRequests": "Loan applications",
+      "appraisalRequests": "Appraisal requests"
     },
     "placeholderTouch": "Search…"
   },

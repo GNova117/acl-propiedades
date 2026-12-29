@@ -20,6 +20,15 @@ const MAX_PER_GROUP = 5;
 const normalize = (s) => String(s ?? "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
 const digits = (s) => String(s ?? "").replace(/\D/g, "");
 
+// Una solicitud (crédito o avalúo) se encuentra por cualquier dato escrito en ella (nombre, calle, colonia…).
+const requestItem = (row, to) => {
+  const words = Object.entries(row)
+    .filter(([key, value]) => typeof value === "string" && !/(^id|_id|^fecha|^usuario)/.test(key))
+    .map(([, value]) => value);
+  const title = row.nombre || row.titular_nombre || row.viv_calle || words[0] || "—";
+  return { id: row.id, title, sub: row.viv_calle && row.viv_calle !== title ? row.viv_calle : "", text: words, to };
+};
+
 // Cada fuente sabe cargar sus filas y describirlas: { id, title, sub, text, phones, to }.
 const SOURCES = [
   {
@@ -112,6 +121,30 @@ const SOURCES = [
       phones: [c.contact_phone],
       to: `/admin/agenda/${c.id}`,
     }),
+  },
+  {
+    key: "remodels",
+    section: "remodelaciones",
+    load: () => db.getRemodelProjects(),
+    map: (r) => ({ id: r.id, title: r.name || "—", sub: r.address || "", text: [r.name, r.address], to: `/admin/remodelaciones/${r.id}` }),
+  },
+  {
+    key: "signatures",
+    section: "firmas",
+    load: () => db.getSigningRequests(),
+    map: (r) => ({ id: r.id, title: r.title || "—", sub: r.signer_name, text: [r.title, r.signer_name], to: "/admin/firmas" }),
+  },
+  {
+    key: "creditRequests",
+    section: "credito_infonavit",
+    load: () => db.getSolicitudesCredito(),
+    map: (s) => requestItem(s, "/admin/solicitud-credito"),
+  },
+  {
+    key: "appraisalRequests",
+    section: "valuacion",
+    load: () => db.getSolicitudesAvaluo(),
+    map: (s) => requestItem(s, "/admin/solicitud-avaluo"),
   },
   {
     key: "developments",
@@ -238,7 +271,8 @@ export default function AdminGlobalSearch() {
     setOpen(false);
     setQuery("");
     inputRef.current?.blur();
-    navigate(item.to);
+    // 897: en las listas sin ficha propia, se resalta el renglón encontrado.
+    navigate(item.to, { state: { focusText: item.title } });
   };
 
   // Llamar o escribir desde un resultado: se cierra el panel y, si es un prospecto, se abre su ficha con
