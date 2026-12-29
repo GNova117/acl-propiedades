@@ -1726,7 +1726,7 @@
    "rateLimited": "Ya enviaste un mensaje hace un momento. Espera un minuto para mandar otro.",
    "error": "No se pudo enviar el mensaje. Intenta de nuevo."
   },
-  "viewProfileOf": "Ver el perfil de {{name}}",
+  "viewProfileOf": "Ver perfil de {{name}}",
   "zones": "Zonas donde tiene propiedades: {{zones}}"
  },
  "loadError": {

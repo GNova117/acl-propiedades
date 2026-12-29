@@ -115,7 +115,7 @@ export default function Favorites() {
 
         {!shared && !loading && shown.length > 0 && (
           <>
-            <div className="favorites-share">
+            <div className="favorites-tools">
               <label className="favorites-order">
                 <span>{t("favorites.sort")}</span>
                 <select value={order} onChange={(e) => setOrder(e.target.value)}>
