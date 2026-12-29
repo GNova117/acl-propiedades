@@ -625,3 +625,13 @@ p a:not(.btn),
   padding: 0.4rem;
   text-decoration: underline;
 }
+
+/* 883: preguntas frecuentes */
+.faq-item {
+  padding: 1rem 1.25rem;
+  margin-bottom: 0.75rem;
+}
+.faq-item summary {
+  cursor: pointer;
+  font-weight: 600;
+}

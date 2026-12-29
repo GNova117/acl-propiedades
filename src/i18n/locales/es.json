@@ -895,7 +895,8 @@
     "rights": "Todos los derechos reservados.",
     "privacyLink": "Aviso de Privacidad",
     "rightsLink": "Carta de Derechos",
-    "creditNotice": "Precios en pesos mexicanos (MXN). En operaciones de crédito, el precio total se determinará en función de los montos variables de conceptos de crédito y gastos notariales, que deben consultarse con nuestros promotores."
+    "creditNotice": "Precios en pesos mexicanos (MXN). En operaciones de crédito, el precio total se determinará en función de los montos variables de conceptos de crédito y gastos notariales, que deben consultarse con nuestros promotores.",
+    "faqLink": "Preguntas frecuentes"
   },
   "bulkActions": {
     "selectAll": "Seleccionar todos",
@@ -1468,7 +1469,19 @@
     "testimonials": "Testimonios",
     "blog": "Blog",
     "showPassword": "Mostrar",
-    "hidePassword": "Ocultar"
+    "hidePassword": "Ocultar",
+    "colonyTexts": {
+      "title": "Texto de cada colonia",
+      "hint": "Escuelas, vialidades, cómo se vive ahí. Sale en la página de la colonia. Deja el texto vacío para quitarlo.",
+      "colony": "Colonia",
+      "choose": "Elige una colonia",
+      "text": "Texto",
+      "save": "Guardar texto",
+      "saving": "Guardando…",
+      "saved": "Texto guardado.",
+      "saveError": "No se pudo guardar. Inténtalo de nuevo.",
+      "loadError": "No se pudieron cargar los textos. Recarga la página."
+    }
   },
   "readOnly": {
     "banner": "Modo visita: puedes ver el panel, pero no modificar nada.",
@@ -7026,5 +7039,41 @@
     "place": "{{what}} en {{place}}",
     "byType": "Busca por tipo en {{city}}",
     "seo": "{{heading}}: fotos, precios y ubicación de lo disponible hoy. Filtra, compara y agenda tu visita con un asesor de ACL Propiedades."
+  },
+  "faqPage": {
+    "title": "Preguntas frecuentes",
+    "subtitle": "Lo que más nos preguntan sobre comprar, vender y rentar en La Laguna. Es información general: cada caso es distinto.",
+    "seoDescription": "Gastos de escrituración, documentos, tiempos y créditos: respuestas a las dudas más comunes al comprar o vender una casa en Torreón y La Laguna.",
+    "more": "¿Tienes otra pregunta? Escríbenos",
+    "items": {
+      "gastos": {
+        "q": "¿Qué gastos hay además del precio?",
+        "a": "Los principales son el enganche, los gastos de escrituración ante notario (impuestos, derechos y honorarios), el avalúo y, si usas crédito, las comisiones de la institución. Cambian según la propiedad y el crédito, así que pide tu estimación a tu asesor y confírmala con el notario. El comparador de créditos te ayuda a darte una idea."
+      },
+      "documentos": {
+        "q": "¿Qué documentos necesito para comprar?",
+        "a": "Normalmente se piden identificación oficial, CURP, constancia de situación fiscal, comprobante de domicilio y acta de nacimiento (y de matrimonio, si aplica). Con crédito bancario se agregan comprobantes de ingresos y estados de cuenta; con Infonavit o FOVISSSTE, tu número de seguridad social y tu información de crédito. Tu asesor te dice cuáles aplican a tu caso."
+      },
+      "tiempos": {
+        "q": "¿Cuánto tarda comprar una casa?",
+        "a": "Depende del tipo de crédito y de la institución. Con crédito el proceso suele tomar varias semanas: apartas, se autoriza el crédito, se firma ante notario y se entrega la propiedad."
+      },
+      "creditos": {
+        "q": "¿Puedo comprar con Infonavit, FOVISSSTE o crédito bancario?",
+        "a": "Sí, y también de contado, según las condiciones de cada institución y de cada propiedad. Puedes comparar las opciones en Comparar créditos."
+      },
+      "revisar": {
+        "q": "¿Qué debo revisar antes de apartar?",
+        "a": "Que las escrituras estén a nombre del vendedor, que la propiedad esté libre de gravamen y que el predial y el agua estén al corriente. Revisa también humedades, grietas e instalaciones. Al apartar, pide siempre recibo y que quede claro qué pasa con el depósito si algo no se concreta."
+      },
+      "visita": {
+        "q": "¿Cómo agendo una visita?",
+        "a": "Abre la propiedad que te interese y elige día y hora en «Agendar visita», o escríbenos por WhatsApp."
+      },
+      "vender": {
+        "q": "¿Cómo vendo mi propiedad con ustedes?",
+        "a": "Llena el formulario de Vende tu casa. Un asesor te contacta con una estimación de valor, sin costo y sin compromiso."
+      }
+    }
   }
 }

@@ -48,6 +48,7 @@ export const config = {
     "/desarrollos",
     "/desarrollos/:slug",
     "/testimonios",
+    "/preguntas-frecuentes",
     "/aviso-de-privacidad",
     "/carta-de-derechos",
     "/terminos-y-condiciones",
@@ -121,6 +122,10 @@ const GENERIC_PAGES = {
   "/blog": {
     title: `${PAGE_TITLES["/blog"]} | ACL Propiedades`,
     description: "Artículos y guías sobre compra, venta, crédito y naves industriales en Torreón, Gómez Palacio, Lerdo, Matamoros, Francisco I. Madero y San Pedro.",
+  },
+  "/preguntas-frecuentes": {
+    title: "Preguntas frecuentes | ACL Propiedades",
+    description: "Gastos de escrituración, documentos, tiempos y créditos: respuestas a las dudas más comunes al comprar o vender una casa en Torreón y La Laguna.",
   },
   "/aviso-de-privacidad": {
     title: "Aviso de privacidad | ACL Propiedades",

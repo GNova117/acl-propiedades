@@ -13,6 +13,7 @@ import UmaSettingsForm from "../../components/UmaSettingsForm";
 import AboutPhotoForm from "../../components/AboutPhotoForm";
 import SiteTextsForm from "../../components/SiteTextsForm";
 import { notify } from "../../lib/toast";
+import ColonyTexts from "../../components/ColonyTexts";
 import "./admin.css";
 
 // 453 (migración 0145): ajustes del sitio público. Hoy, las decoraciones de temporada: por la fecha (como siempre), apagadas o una
@@ -277,6 +278,7 @@ export default function AdminSiteSettings() {
         </div>
       </form>
       )}
+      <ColonyTexts />
     </div>
   );
 }

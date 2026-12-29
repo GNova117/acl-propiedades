@@ -471,7 +471,8 @@
   "rights": "All rights reserved.",
   "privacyLink": "Privacy Notice",
   "rightsLink": "Consumer Rights Notice",
-  "creditNotice": "Prices in Mexican pesos (MXN). For financed purchases, the final total price depends on variable credit and notarial costs, which must be confirmed with our sales advisors."
+  "creditNotice": "Prices in Mexican pesos (MXN). For financed purchases, the final total price depends on variable credit and notarial costs, which must be confirmed with our sales advisors.",
+  "faqLink": "FAQ"
  },
  "common": {
   "loading": "Loading...",

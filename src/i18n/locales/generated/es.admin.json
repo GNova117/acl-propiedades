@@ -465,7 +465,19 @@
   "testimonials": "Testimonios",
   "blog": "Blog",
   "showPassword": "Mostrar",
-  "hidePassword": "Ocultar"
+  "hidePassword": "Ocultar",
+  "colonyTexts": {
+   "title": "Texto de cada colonia",
+   "hint": "Escuelas, vialidades, cómo se vive ahí. Sale en la página de la colonia. Deja el texto vacío para quitarlo.",
+   "colony": "Colonia",
+   "choose": "Elige una colonia",
+   "text": "Texto",
+   "save": "Guardar texto",
+   "saving": "Guardando…",
+   "saved": "Texto guardado.",
+   "saveError": "No se pudo guardar. Inténtalo de nuevo.",
+   "loadError": "No se pudieron cargar los textos. Recarga la página."
+  }
  },
  "accessControl": {
   "sections": {

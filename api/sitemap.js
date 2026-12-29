@@ -16,7 +16,7 @@ import { buildBlogRss, buildSitemapXml, developmentSitemapUrls, propertyInSitema
 const SITE_URL = resolveSiteUrl(process.env);
 // Los apartados de rentas, terrenos, naves, locales, blog y testimonios no van aquí: solo se listan cuando tienen algo (877).
 const STATIC_PATHS = [
-  "/", "/propiedades", "/calculadora", "/simulador-credito", "/comparar-creditos", "/vende-tu-casa", "/guia-del-comprador",
+  "/", "/propiedades", "/calculadora", "/simulador-credito", "/comparar-creditos", "/vende-tu-casa", "/guia-del-comprador", "/preguntas-frecuentes",
   "/nosotros", "/contacto", "/aviso-de-privacidad", "/carta-de-derechos", "/terminos-y-condiciones",
 ];
 const SECTIONS = [

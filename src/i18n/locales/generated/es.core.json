@@ -471,7 +471,8 @@
   "rights": "Todos los derechos reservados.",
   "privacyLink": "Aviso de Privacidad",
   "rightsLink": "Carta de Derechos",
-  "creditNotice": "Precios en pesos mexicanos (MXN). En operaciones de crédito, el precio total se determinará en función de los montos variables de conceptos de crédito y gastos notariales, que deben consultarse con nuestros promotores."
+  "creditNotice": "Precios en pesos mexicanos (MXN). En operaciones de crédito, el precio total se determinará en función de los montos variables de conceptos de crédito y gastos notariales, que deben consultarse con nuestros promotores.",
+  "faqLink": "Preguntas frecuentes"
  },
  "common": {
   "loading": "Cargando...",

@@ -465,7 +465,19 @@
   "testimonials": "Testimonials",
   "blog": "Blog",
   "showPassword": "Show",
-  "hidePassword": "Hide"
+  "hidePassword": "Hide",
+  "colonyTexts": {
+   "title": "Text for each neighborhood",
+   "hint": "Schools, main roads, what living there is like. It appears on the neighborhood page. Leave it empty to remove it.",
+   "colony": "Neighborhood",
+   "choose": "Choose a neighborhood",
+   "text": "Text",
+   "save": "Save text",
+   "saving": "Saving…",
+   "saved": "Text saved.",
+   "saveError": "Could not save. Try again.",
+   "loadError": "Could not load the texts. Reload the page."
+  }
  },
  "accessControl": {
   "sections": {

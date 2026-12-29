@@ -895,7 +895,8 @@
     "rights": "All rights reserved.",
     "privacyLink": "Privacy Notice",
     "rightsLink": "Consumer Rights Notice",
-    "creditNotice": "Prices in Mexican pesos (MXN). For financed purchases, the final total price depends on variable credit and notarial costs, which must be confirmed with our sales advisors."
+    "creditNotice": "Prices in Mexican pesos (MXN). For financed purchases, the final total price depends on variable credit and notarial costs, which must be confirmed with our sales advisors.",
+    "faqLink": "FAQ"
   },
   "bulkActions": {
     "selectAll": "Select all",
@@ -1468,7 +1469,19 @@
     "testimonials": "Testimonials",
     "blog": "Blog",
     "showPassword": "Show",
-    "hidePassword": "Hide"
+    "hidePassword": "Hide",
+    "colonyTexts": {
+      "title": "Text for each neighborhood",
+      "hint": "Schools, main roads, what living there is like. It appears on the neighborhood page. Leave it empty to remove it.",
+      "colony": "Neighborhood",
+      "choose": "Choose a neighborhood",
+      "text": "Text",
+      "save": "Save text",
+      "saving": "Saving…",
+      "saved": "Text saved.",
+      "saveError": "Could not save. Try again.",
+      "loadError": "Could not load the texts. Reload the page."
+    }
   },
   "readOnly": {
     "banner": "Visitor mode: you can view the panel but not change anything.",
@@ -7026,5 +7039,41 @@
     "place": "{{what}} in {{place}}",
     "byType": "Browse by type in {{city}}",
     "seo": "{{heading}}: photos, prices and location of what is available today. Filter, compare and book your visit with an ACL Propiedades advisor."
+  },
+  "faqPage": {
+    "title": "Frequently asked questions",
+    "subtitle": "What people ask us most about buying, selling and renting in La Laguna. This is general information: every case is different.",
+    "seoDescription": "Closing costs, documents, timing and loans: answers to the most common questions when buying or selling a home in Torreón and La Laguna.",
+    "more": "Have another question? Write to us",
+    "items": {
+      "gastos": {
+        "q": "What costs are there besides the price?",
+        "a": "The main ones are the down payment, closing costs at the notary (taxes, fees and charges), the appraisal and, if you use a loan, the lender's fees. They depend on the property and the loan, so ask your advisor for an estimate and confirm it with the notary. The loan comparison tool gives you an idea."
+      },
+      "documentos": {
+        "q": "What documents do I need to buy?",
+        "a": "You are usually asked for official ID, CURP, your tax status certificate, proof of address and birth certificate (and marriage certificate if it applies). A bank loan also needs proof of income and bank statements; Infonavit or FOVISSSTE need your social security number and loan information. Your advisor will tell you which apply to you."
+      },
+      "tiempos": {
+        "q": "How long does buying a home take?",
+        "a": "It depends on the loan and the lender. With a loan it usually takes several weeks: you reserve, the loan is approved, you sign at the notary and the property is handed over."
+      },
+      "creditos": {
+        "q": "Can I buy with Infonavit, FOVISSSTE or a bank loan?",
+        "a": "Yes, and also with cash, subject to each lender's and each property's conditions. You can compare the options in Compare loans."
+      },
+      "revisar": {
+        "q": "What should I check before reserving?",
+        "a": "That the deed is in the seller's name, the property has no liens and property tax and water are paid up. Also check for damp, cracks and the state of installations. When you reserve, always ask for a receipt and make clear what happens to the deposit if the deal falls through."
+      },
+      "visita": {
+        "q": "How do I book a visit?",
+        "a": "Open the property you like and pick a day and time under “Book a visit”, or message us on WhatsApp."
+      },
+      "vender": {
+        "q": "How do I sell my property with you?",
+        "a": "Fill in the Sell your home form. An advisor will contact you with a value estimate, free and with no commitment."
+      }
+    }
   }
 }

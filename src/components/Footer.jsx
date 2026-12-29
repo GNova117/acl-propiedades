@@ -73,6 +73,7 @@ export default function Footer() {
             <li><NavLink to="/simulador-credito">{t("nav.creditSim")}</NavLink></li>
             <li><NavLink to="/comparar-creditos">{t("nav.compareCredits")}</NavLink></li>
             <li><NavLink to="/guia-del-comprador">{t("nav.buyerGuide")}</NavLink></li>
+            <li><NavLink to="/preguntas-frecuentes">{t("footer.faqLink")}</NavLink></li>
             <li><NavLink to="/vende-tu-casa">{t("nav.sellHome")}</NavLink></li>
             <li><NavLink to="/nosotros">{t("nav.about")}</NavLink></li>
             <li><NavLink to="/mi-espacio">{t("nav.mySpace")}</NavLink></li>

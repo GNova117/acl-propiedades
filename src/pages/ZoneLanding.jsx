@@ -14,6 +14,7 @@ import { useLandingCities } from "../lib/useLandingCities";
 import { coloniesWithListings, findCityBySlug, findColonyZone, splitColonyZone } from "../lib/zoneLandingPages";
 import { cityMarketSummary, colonyMarketSummary } from "../lib/zoneContext";
 import { MIN_TYPE_CITY_LISTINGS, countTypeCity, listingHeading, parseTypeSlug, typeCityPages } from "../lib/typeCityPages";
+import { COLONY_TEXTS_KEY, colonyTextOf } from "../lib/colonyTexts";
 import "./ZoneLanding.css";
 
 // Envoltura delgada de Properties.jsx: reutiliza todo el motor de filtros/orden/vista-mapa de "/propiedades". Sirve dos
@@ -44,6 +45,19 @@ export default function ZoneLanding() {
     db.getZoneNames()
       .then((zones) => active && setZoneNames(zones.map((z) => z.name)))
       .catch(() => active && setZoneNames([]));
+    return () => {
+      active = false;
+    };
+  }, [colonySlug]);
+
+  // 884: el párrafo propio de la colonia, si la oficina escribió uno.
+  const [colonyTexts, setColonyTexts] = useState(null);
+  useEffect(() => {
+    if (!colonySlug) return undefined;
+    let active = true;
+    Promise.resolve(db.getSiteSetting(COLONY_TEXTS_KEY))
+      .then((value) => active && setColonyTexts(value))
+      .catch(() => {});
     return () => {
       active = false;
     };
@@ -102,6 +116,7 @@ export default function ZoneLanding() {
     if (!zoneName) return <NotFound />;
     const { colony } = splitColonyZone(zoneName);
     const summary = list ? colonyMarketSummary(list, zoneName) : null;
+    const colonyText = colonyTextOf(colonyTexts, zoneName);
     return (
       <Properties
         zoneFilter={zoneName}
@@ -114,6 +129,7 @@ export default function ZoneLanding() {
         seoDescription={t("properties.colonySeoDescription", { colony, city })}
         headerExtra={
           <>
+            {colonyText && <p className="zone-landing__text">{colonyText}</p>}
             <ZoneStats summary={summary} city={colony} loading={list === null} />
             <p className="zone-landing__back">
               <Link to={`/propiedades/zona/${zoneSlug}`}>{t("properties.colonyBack", { city })}</Link>
