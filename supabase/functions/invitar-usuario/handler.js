@@ -4,7 +4,7 @@
 // para mandar invitaciones a cualquiera). La lógica está aquí, con las dependencias inyectadas, para probarla sin Deno.
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-export const DEFAULT_SITE_URL = "https://acl-propiedades.vercel.app";
+export const DEFAULT_SITE_URL = "https://www.acl-propiedades.com";
 
 // → { status, body }. `authorize()` → true si quien llama tiene el apartado Roles (con su propia sesión);
 // `hasAccess(email)` → true si ese correo está en admin_access; `invite(email, redirectTo)` → { error?: { message, status?, code? } }.

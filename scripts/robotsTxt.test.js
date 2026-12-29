@@ -4,9 +4,9 @@ import { withSiteUrl } from "./robotsTxt";
 
 describe("withSiteUrl", () => {
   it("cambia la línea Sitemap por la del dominio y deja lo demás", () => {
-    const out = withSiteUrl("User-agent: *\nDisallow: /admin\n\nSitemap: https://acl-propiedades.vercel.app/sitemap.xml\n", "https://aclpropiedades.com");
-    expect(out).toContain("Sitemap: https://aclpropiedades.com/sitemap.xml");
-    expect(out).not.toContain("vercel.app");
+    const out = withSiteUrl("User-agent: *\nDisallow: /admin\n\nSitemap: https://www.acl-propiedades.com/sitemap.xml\n", "https://otro.mx");
+    expect(out).toContain("Sitemap: https://otro.mx/sitemap.xml");
+    expect(out).not.toContain("acl-propiedades.com");
     expect(out).toContain("Disallow: /admin");
   });
   it("si no había línea Sitemap, la agrega", () => {

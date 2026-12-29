@@ -10,7 +10,7 @@
 import { adminRecipients, buildErrorDigest } from "./digest.js";
 import { isCronAuthorized } from "../_shared/cronAuth.js";
 
-const DEFAULT_SITE_URL = "https://acl-propiedades.vercel.app";
+const DEFAULT_SITE_URL = "https://www.acl-propiedades.com";
 
 async function sendEmail(to: string, subject: string, html: string, text: string) {
   const apiKey = Deno.env.get("RESEND_API_KEY")!;
