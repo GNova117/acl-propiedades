@@ -858,7 +858,8 @@
    "disclaimer": "Simple estimate (daily salary × 30.4 = month × 12 = year × 5%, for the years worked at each job). It does not include interest or withdrawals; your real balance is confirmed in the Mi Cuenta Infonavit app."
   },
   "years_one": "{{count}} year",
-  "years_other": "{{count}} years"
+  "years_other": "{{count}} years",
+  "seoDescription": "Work out how much Infonavit credit you could get, your monthly payment and the home price you can afford in Torreón and La Laguna. Free and no sign-up."
  },
  "sellHome": {
   "rentInstead": "Rather rent it out than sell it? Tell us.",
@@ -878,7 +879,8 @@
   "submit": "I want my estimate",
   "successTitle": "We received your request!",
   "success": "An advisor will review your property details and contact you very soon with your estimate.",
-  "another": "Send another property"
+  "another": "Send another property",
+  "seoDescription": "Sell your house, land or commercial space in Torreón and La Comarca Lagunera. We estimate its value, promote it and stay with you until closing, with no commitment."
  },
  "signing": {
   "public": {
@@ -1800,7 +1802,8 @@
     "title": "Governing law and jurisdiction",
     "body": "These conditions are governed by the laws of the United Mexican States. For any dispute, the parties submit to the competent courts of Torreón, Coahuila, without prejudice to consumer rights before the Federal Consumer Protection Agency (PROFECO)."
    }
-  ]
+  ],
+  "seoDescription": "Terms of use for the ACL Propiedades website, a real estate agency in Torreón and La Comarca Lagunera: property information, prices, visits and data."
  },
  "pdfViewer": {
   "pages": "{{count}} pages"

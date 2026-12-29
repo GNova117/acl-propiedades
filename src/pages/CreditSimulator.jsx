@@ -2,6 +2,8 @@ import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import Seo from "../components/Seo";
+import { freeToolJsonLd } from "../lib/structuredData";
+import { siteOrigin } from "../lib/site";
 import { formatMXN } from "../lib/format";
 import { simularCreditoInfonavit, calcularSubcuentaViviendaPorEmpleos } from "../lib/infonavitSimulator";
 import { useUma } from "../lib/useUma";
@@ -68,7 +70,11 @@ export default function CreditSimulator() {
 
   return (
     <>
-      <Seo title={t("creditSim.seoTitle")} description={t("creditSim.subtitle")} />
+      <Seo
+        title={t("creditSim.seoTitle")}
+        description={t("creditSim.seoDescription")}
+        jsonLd={freeToolJsonLd({ name: t("creditSim.seoTitle"), description: t("creditSim.seoDescription"), url: `${siteOrigin()}/simulador-credito` })}
+      />
       <div className="container public-form-page">
         <div className="section-heading m-section">
           <h1 style={{ fontSize: "2rem" }}>{t("creditSim.title")}</h1>

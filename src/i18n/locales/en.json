@@ -294,7 +294,9 @@
     "searchPlaceholderShort": "Neighborhood, street or keyword",
     "listViewShort": "List",
     "mapViewShort": "Map",
-    "resultsHeading": "Results"
+    "resultsHeading": "Results",
+    "rentsSeoDescription": "Houses, apartments and commercial spaces for rent in Torreón, Gómez Palacio, Lerdo and La Comarca Lagunera. Filter by price, pets and furnishing, and book a visit.",
+    "industrialSeoDescription": "Industrial buildings, warehouses and space for rent and sale in Torreón and La Comarca Lagunera. Check size, loading docks and location, and ask for advice."
   },
   "detail": {
     "presentationMode": "Presentation mode",
@@ -482,7 +484,8 @@
     "viewOnMaps": "View on Google Maps",
     "paymentMethodsTitle": "Payment methods",
     "paymentMethodsBody": "We accept cash payment, bank financing, INFONAVIT credit, and FOVISSSTE credit, subject to each institution's conditions and required documentation. Check with your advisor for the options available for each property.",
-    "seoDescription": "Real estate agency in La Comarca Lagunera: buying and selling houses, apartments, land and industrial warehouses in Torreón, Gómez Palacio, Lerdo, Matamoros, Francisco I. Madero and San Pedro."
+    "seoDescription": "Real estate agency in La Comarca Lagunera: buying and selling houses, apartments, land and industrial warehouses in Torreón, Gómez Palacio, Lerdo, Matamoros, Francisco I. Madero and San Pedro.",
+    "seoTitle": "About us: real estate advisors in La Laguna"
   },
   "contact": {
     "callCta": "Call",
@@ -519,7 +522,8 @@
     "mapNotice": "The map is provided by Google, which receives your IP address when you view it.",
     "mapTitle": "ACL Propiedades location",
     "serverLimited": "Too many messages were sent from your connection. Please try again later or call us.",
-    "directions": "Get directions"
+    "directions": "Get directions",
+    "seoTitle": "Contact: real estate agency in Torreón"
   },
   "messages": {
     "hideAlerts_one": "Hide search alerts ({{count}})",
@@ -747,7 +751,11 @@
     "updatedOn": "Updated {{date}}",
     "toc": "In this article",
     "coverAlt": "What the cover shows (for screen readers and Google)",
-    "coverCaption": "Photo caption (optional)"
+    "coverCaption": "Photo caption (optional)",
+    "seoTitle": "Tips for buying, selling and renting in Torreón",
+    "seoCategoryTitle": "{{category}}: real estate tips blog",
+    "seoCategoryDescription": "Articles about {{category}}: tips for buying, selling and renting in Torreón and La Comarca Lagunera, by ACL Propiedades.",
+    "seoPage": "{{title}} (page {{page}})"
   },
   "propertyHistory": {
     "title": "Change history",
@@ -3282,7 +3290,8 @@
       "disclaimer": "Simple estimate (daily salary × 30.4 = month × 12 = year × 5%, for the years worked at each job). It does not include interest or withdrawals; your real balance is confirmed in the Mi Cuenta Infonavit app."
     },
     "years_one": "{{count}} year",
-    "years_other": "{{count}} years"
+    "years_other": "{{count}} years",
+    "seoDescription": "Work out how much Infonavit credit you could get, your monthly payment and the home price you can afford in Torreón and La Laguna. Free and no sign-up."
   },
   "sellHome": {
     "rentInstead": "Rather rent it out than sell it? Tell us.",
@@ -3302,7 +3311,8 @@
     "submit": "I want my estimate",
     "successTitle": "We received your request!",
     "success": "An advisor will review your property details and contact you very soon with your estimate.",
-    "another": "Send another property"
+    "another": "Send another property",
+    "seoDescription": "Sell your house, land or commercial space in Torreón and La Comarca Lagunera. We estimate its value, promote it and stay with you until closing, with no commitment."
   },
   "socialPost": {
     "button": "Post on social media",
@@ -6235,7 +6245,8 @@
         "title": "Governing law and jurisdiction",
         "body": "These conditions are governed by the laws of the United Mexican States. For any dispute, the parties submit to the competent courts of Torreón, Coahuila, without prejudice to consumer rights before the Federal Consumer Protection Agency (PROFECO)."
       }
-    ]
+    ],
+    "seoDescription": "Terms of use for the ACL Propiedades website, a real estate agency in Torreón and La Comarca Lagunera: property information, prices, visits and data."
   },
   "pdfViewer": {
     "pages": "{{count}} pages"

@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import Seo from "../components/Seo";
+import { freeToolJsonLd } from "../lib/structuredData";
+import { siteOrigin } from "../lib/site";
 import { db } from "../lib/dataStore";
 import { formatMXN } from "../lib/format";
 import { COMPARE_DEFAULTS, compareCredits } from "../lib/creditCompare";
@@ -128,7 +130,11 @@ export default function CreditCompare() {
 
   return (
     <>
-      <Seo title={t("creditCompare.seoTitle")} description={t("creditCompare.subtitle")} />
+      <Seo
+        title={t("creditCompare.seoTitle")}
+        description={t("creditCompare.subtitle")}
+        jsonLd={freeToolJsonLd({ name: t("creditCompare.seoTitle"), description: t("creditCompare.subtitle"), url: `${siteOrigin()}/comparar-creditos` })}
+      />
       <div className="container public-form-page credit-compare">
         <div className="section-heading m-section">
           <h1 style={{ fontSize: "2rem" }}>{t("creditCompare.title")}</h1>

@@ -1,6 +1,7 @@
 // Datos estructurados (vocabulario schema.org, en JSON-LD) para Google: la inmobiliaria como negocio local y las
 // preguntas frecuentes de una ficha. Funciones puras; Seo.jsx los pone en la página.
 import { OFFICE } from "./office.js";
+import { OFFICE_DAYS, OFFICE_SHIFTS } from "./officeHours.js";
 
 // Con getters: los datos de la oficina se pueden cambiar desde el panel (456) y esto siempre lee los vigentes.
 export const BUSINESS = {
@@ -16,6 +17,11 @@ export const BUSINESS = {
   get sameAs() { return OFFICE.facebook ? [OFFICE.facebook] : []; },
 };
 
+const SCHEMA_DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const hhmm = (minutes) => `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
+const openingHours = (days, shifts) =>
+  shifts.map(([from, to]) => ({ "@type": "OpeningHoursSpecification", dayOfWeek: days.map((day) => SCHEMA_DAYS[day]), opens: hhmm(from), closes: hhmm(to) }));
+
 // Inmobiliaria como negocio local. `siteUrl` sin «/» al final; `socials`: direcciones extra (LinkedIn, Instagram).
 export function localBusinessJsonLd({ siteUrl, socials = [] }) {
   return {
@@ -24,6 +30,10 @@ export function localBusinessJsonLd({ siteUrl, socials = [] }) {
     "@id": `${siteUrl}/#negocio`,
     name: BUSINESS.name,
     url: siteUrl,
+    // 863: logotipo, foto y horario (el vigente, el mismo que se ve en Contacto).
+    logo: `${siteUrl}/icon-512.png`,
+    image: `${siteUrl}/og-default.png`,
+    openingHoursSpecification: openingHours(OFFICE_DAYS, OFFICE_SHIFTS),
     telephone: BUSINESS.phone,
     email: BUSINESS.email,
     address: {
@@ -63,6 +73,24 @@ export function schemaAvailability(status) {
 // «Torreón - Las Villas» → ciudad «Torreón» (la zona puede ser la ciudad sola o «Ciudad - Colonia»).
 const cityOfZone = (zone) => String(zone || "").split(" - ")[0].trim();
 
+// 862: lo que se anuncia, con recámaras, baños y metros. Los datos de vivienda solo aplican a casas y departamentos; en lo demás
+// la superficie va como propiedad adicional de un lugar.
+const RESIDENCE_TYPES = { casa: "House", departamento: "Apartment" };
+function listingSubject(property) {
+  const number = (value) => (value != null && value !== "" && Number.isFinite(Number(value)) && Number(value) > 0 ? Number(value) : null);
+  const area = number(property.area_m2);
+  const kind = RESIDENCE_TYPES[property.type];
+  if (!kind) return { "@type": "Place", ...(area ? { additionalProperty: { "@type": "PropertyValue", name: "Superficie", value: area, unitCode: "MTK" } } : {}) };
+  const bedrooms = number(property.bedrooms);
+  const bathrooms = number(property.bathrooms);
+  return {
+    "@type": kind,
+    ...(bedrooms ? { numberOfBedrooms: bedrooms } : {}),
+    ...(bathrooms ? { numberOfBathroomsTotal: bathrooms } : {}),
+    ...(area ? { floorSize: { "@type": "QuantitativeValue", value: area, unitCode: "MTK" } } : {}),
+  };
+}
+
 // Ficha como RealEstateListing. `geo` solo si hay coordenadas de verdad; con ubicación aproximada no se publica la calle ni el punto
 // exacto. El estado se da por la región de la oficina (BUSINESS.region).
 export function propertyListingJsonLd({ property, url }) {
@@ -76,6 +104,8 @@ export function propertyListingJsonLd({ property, url }) {
     description: property.description,
     url,
     image: property.images,
+    ...(property.created_at ? { datePosted: String(property.created_at).slice(0, 10) } : {}),
+    about: listingSubject(property),
     offers: {
       "@type": "Offer",
       price: property.price,
@@ -103,7 +133,7 @@ export function breadcrumbJsonLd(items) {
 }
 
 // Artículo del blog con editorial (publisher con logotipo) y la página principal.
-export function articleJsonLd({ post, url, siteUrl }) {
+export function articleJsonLd({ post, url, siteUrl, authorUrl }) {
   return {
     "@context": "https://schema.org",
     "@type": "Article",
@@ -113,7 +143,8 @@ export function articleJsonLd({ post, url, siteUrl }) {
     image: post.cover_image || undefined,
     datePublished: post.published_at,
     dateModified: post.updated_at || post.published_at,
-    author: { "@type": "Organization", name: BUSINESS.name },
+    // 864: si el artículo lo firma una persona, se dice quién (con su página, si la tiene).
+    author: post.author_name ? { "@type": "Person", name: post.author_name, ...(authorUrl ? { url: authorUrl } : {}) } : { "@type": "Organization", name: BUSINESS.name },
     publisher: { "@type": "Organization", name: BUSINESS.name, logo: { "@type": "ImageObject", url: `${siteUrl}/icon-512.png` } },
   };
 }
@@ -176,5 +207,33 @@ export function itemListJsonLd(items) {
     "@context": "https://schema.org",
     "@type": "ItemList",
     itemListElement: items.map((item, index) => ({ "@type": "ListItem", position: index + 1, url: item.url, name: item.name })),
+  };
+}
+
+// 865: un asesor como persona de la inmobiliaria (su página pública).
+export function advisorJsonLd({ advisor, url, siteUrl }) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    name: advisor.name,
+    url,
+    jobTitle: "Asesor inmobiliario",
+    ...(advisor.photo_url ? { image: new URL(advisor.photo_url, siteUrl).href } : {}),
+    worksFor: { "@type": "RealEstateAgent", "@id": `${siteUrl}/#negocio`, name: BUSINESS.name, url: siteUrl },
+  };
+}
+
+// 866: las calculadoras, como herramientas gratuitas.
+export function freeToolJsonLd({ name, description, url }) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    name,
+    description,
+    url,
+    applicationCategory: "FinanceApplication",
+    operatingSystem: "All",
+    offers: { "@type": "Offer", price: 0, priceCurrency: "MXN" },
+    provider: { "@type": "Organization", name: BUSINESS.name },
   };
 }

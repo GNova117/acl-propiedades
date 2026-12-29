@@ -18,7 +18,7 @@ import { next } from "@vercel/functions";
 import { resolveSiteUrl } from "./server/siteUrl.js";
 import { parsePropertyRef, propertyPath } from "./src/lib/propertyUrl.js";
 import { CITIES_SETTING_KEY, findCityBySlug, normalizeLandingCities } from "./src/lib/zoneLandingPages.js";
-import { HOME_DESCRIPTION, HOME_TITLE, PAGE_DESCRIPTIONS, cityDescription, colonyDescription } from "./src/lib/siteCopy.js";
+import { HOME_DESCRIPTION, HOME_TITLE, INDUSTRIAL_DESCRIPTION, PAGE_DESCRIPTIONS, PAGE_TITLES, PREVIEW_EN, cityDescription, colonyDescription } from "./src/lib/siteCopy.js";
 import { developmentSeoDescription, isPrivada, unitFromParams, unitSeoText } from "./src/lib/developments.js";
 import { heroPhoto, heroPreloadLink } from "./src/lib/heroMedia.js";
 
@@ -79,7 +79,7 @@ const GENERIC_PAGES = {
   },
   "/rentas": {
     title: "Propiedades en renta | ACL Propiedades",
-    description: "Casas, departamentos, locales y naves en renta en La Comarca Lagunera. Filtra por amueblado, mascotas, depósito, plazo y fecha de disponibilidad.",
+    description: PAGE_DESCRIPTIONS["/rentas"],
   },
   "/terrenos": {
     title: "Terrenos disponibles | ACL Propiedades",
@@ -91,7 +91,7 @@ const GENERIC_PAGES = {
   },
   "/naves-industriales": {
     title: "Naves industriales | ACL Propiedades",
-    description: "Naves industriales, bodegas y espacios comerciales en renta y venta en La Comarca Lagunera. Consulta las disponibles y pide asesoría.",
+    description: INDUSTRIAL_DESCRIPTION,
   },
   "/calculadora": {
     title: "Calculadora de valor de tu propiedad | ACL Propiedades",
@@ -99,7 +99,7 @@ const GENERIC_PAGES = {
   },
   "/vende-tu-casa": {
     title: "Vende tu casa | ACL Propiedades",
-    description: "Te ayudamos a vender tu casa, terreno o nave en La Comarca Lagunera: valuación, promoción y acompañamiento hasta la firma.",
+    description: PAGE_DESCRIPTIONS["/vende-tu-casa"],
   },
   "/comparar-creditos": {
     title: "Comparar créditos hipotecarios | ACL Propiedades",
@@ -107,7 +107,7 @@ const GENERIC_PAGES = {
   },
   "/simulador-credito": {
     title: "Simulador de crédito hipotecario | ACL Propiedades",
-    description: "Calcula tu mensualidad y cuánto crédito puedes pedir para comprar una propiedad.",
+    description: PAGE_DESCRIPTIONS["/simulador-credito"],
   },
   "/desarrollos": {
     title: "Torres y desarrollos | ACL Propiedades",
@@ -118,7 +118,7 @@ const GENERIC_PAGES = {
     description: "Opiniones de quienes ya compraron, vendieron o rentaron con ACL Propiedades en Torreón, Gómez Palacio, Lerdo, Matamoros, Francisco I. Madero y San Pedro.",
   },
   "/blog": {
-    title: "Blog | ACL Propiedades",
+    title: `${PAGE_TITLES["/blog"]} | ACL Propiedades`,
     description: "Artículos y guías sobre compra, venta, crédito y naves industriales en Torreón, Gómez Palacio, Lerdo, Matamoros, Francisco I. Madero y San Pedro.",
   },
   "/aviso-de-privacidad": {
@@ -131,10 +131,10 @@ const GENERIC_PAGES = {
   },
   "/terminos-y-condiciones": {
     title: "Términos y condiciones | ACL Propiedades",
-    description: "Condiciones de uso del sitio de ACL Propiedades.",
+    description: PAGE_DESCRIPTIONS["/terminos-y-condiciones"],
   },
   "/nosotros": {
-    title: "Nosotros | ACL Propiedades",
+    title: `${PAGE_TITLES["/nosotros"]} | ACL Propiedades`,
     description:
       "Somos una inmobiliaria especializada en la compra y venta de casas, departamentos, terrenos y naves industriales en La Comarca Lagunera.",
   },
@@ -143,7 +143,7 @@ const GENERIC_PAGES = {
     description: PAGE_DESCRIPTIONS["/guia-del-comprador"],
   },
   "/contacto": {
-    title: "Contacto | ACL Propiedades",
+    title: `${PAGE_TITLES["/contacto"]} | ACL Propiedades`,
     description: PAGE_DESCRIPTIONS["/contacto"],
   },
 };
@@ -168,19 +168,26 @@ const SELECTION_PAGE = {
   description: "Tu asesor preparó una selección de propiedades para ti. Entra para ver fotos, precios y coordinar tu visita.",
 };
 
-function renderPreviewHtml({ title, description, url, image, noindex = false }) {
+function renderPreviewHtml({ title, description, url, image, noindex = false, article, lang = "es" }) {
   // Las imágenes propias (la de la marca y /api/og) miden 1200 × 630: se declara para que WhatsApp/Facebook no tengan que descargarla
   // para saberlo. Las de fuera (portada de un artículo, foto de un desarrollo) pueden ser de cualquier tamaño: no se declara nada.
   const ownSize = image && image.startsWith(SITE_URL) ? '\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">' : "";
   const imageTag = image
-    ? `<meta property="og:image" content="${escapeHtml(image)}">${ownSize}\n<meta name="twitter:image" content="${escapeHtml(image)}">`
+    ? `<meta property="og:image" content="${escapeHtml(image)}">\n<meta property="og:image:alt" content="${escapeHtml(article?.imageAlt || title)}">${ownSize}\n<meta name="twitter:image" content="${escapeHtml(image)}">`
+    : "";
+  const articleTags = article
+    ? [["published_time", article.published], ["modified_time", article.modified], ["author", article.author]]
+        .filter(([, value]) => value)
+        .map(([key, value]) => `<meta property="article:${key}" content="${escapeHtml(value)}">\n`)
+        .join("")
     : "";
   return `<!doctype html>
-<html lang="es">
+<html lang="${lang}">
 <head>
 <meta charset="utf-8">
 <title>${escapeHtml(title)}</title>
-${noindex ? '<meta name="robots" content="noindex, nofollow, noarchive">\n' : ""}<meta property="og:type" content="website">
+${noindex ? '<meta name="robots" content="noindex, nofollow, noarchive">\n' : ""}<meta property="og:type" content="${article ? "article" : "website"}">
+${articleTags}<meta property="og:locale" content="${lang === "en" ? "en_US" : "es_MX"}">
 <meta property="og:site_name" content="ACL Propiedades">
 <meta property="og:title" content="${escapeHtml(title)}">
 <meta property="og:description" content="${escapeHtml(description)}">
@@ -198,7 +205,7 @@ ${imageTag}
 `;
 }
 
-async function propertyPreviewResponse(param) {
+async function propertyPreviewResponse(param, lang) {
   const supabaseUrl = process.env.VITE_SUPABASE_URL;
   const supabaseKey = process.env.VITE_SUPABASE_ANON_KEY;
   if (!supabaseUrl || !supabaseKey) return null;
@@ -219,11 +226,14 @@ async function propertyPreviewResponse(param) {
   const price = new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN", maximumFractionDigits: 0 }).format(
     Number(property.price) || 0
   );
+  const sold = lang === "en" ? "Sold" : "Vendida";
+  const rented = lang === "en" ? "Rented" : "Rentada";
   const html = renderPreviewHtml({
+    lang,
     // Vendida o rentada: se dice así en la vista previa (antes seguía anunciando el precio como si estuviera a la venta).
-    title: property.status === "vendida" ? `Vendida: ${property.title}` : property.status === "rentada" ? `Rentada: ${property.title}` : `${property.title} — ${price}`,
+    title: property.status === "vendida" ? `${sold}: ${property.title}` : property.status === "rentada" ? `${rented}: ${property.title}` : `${property.title} — ${price}`,
     description: (property.description || "").replace(/\s+/g, " ").trim().slice(0, 200),
-    url: `${SITE_URL}${propertyPath(property)}`,
+    url: `${SITE_URL}${propertyPath(property)}${lang === "en" ? "?lang=en" : ""}`,
     image: `${SITE_URL}/api/og?id=${encodeURIComponent(id)}`,
   });
   return new Response(html, { headers: PREVIEW_HEADERS });
@@ -244,10 +254,20 @@ const cleanText = (value, max = 200) => String(value || "").replace(/\s+/g, " ")
 const titleCase = (slug) => slug.split("-").filter(Boolean).map((w) => w[0].toUpperCase() + w.slice(1)).join(" ");
 
 // /blog/<slug>: título, resumen y portada del artículo publicado.
-async function blogPreview(slug, url) {
-  const post = await fetchRow(`blog_posts?slug=eq.${encodeURIComponent(slug)}&published=eq.true&select=title,excerpt,cover_image`);
+async function blogPreview(slug, url, lang) {
+  const post = await fetchRow(`blog_posts?slug=eq.${encodeURIComponent(slug)}&published=eq.true&select=*`);
   if (!post) return null;
-  return renderPreviewHtml({ title: `${post.title} | ACL Propiedades`, description: cleanText(post.excerpt) || GENERIC_PAGES["/blog"].description, url, image: post.cover_image || DEFAULT_IMAGE });
+  const english = lang === "en" && post.title_en;
+  const title = english ? post.title_en : post.title;
+  const excerpt = english ? post.excerpt_en : post.excerpt;
+  return renderPreviewHtml({
+    lang,
+    title: `${title} | ACL Propiedades`,
+    description: cleanText(excerpt) || (lang === "en" ? PREVIEW_EN : GENERIC_PAGES)["/blog"].description,
+    url: english ? `${url}?lang=en` : url,
+    image: post.cover_image || DEFAULT_IMAGE,
+    article: { published: post.published_at, modified: post.updated_at || post.published_at, author: post.author_name, imageAlt: post.cover_alt || title },
+  });
 }
 
 // /asesor/<slug> (tarjeta digital del asesor): su nombre, su descripción y su foto. Solo de quien está activo y se muestra en el
@@ -325,10 +345,11 @@ export default async function middleware(request) {
   if (!PREVIEW_BOT_PATTERN.test(userAgent)) return pathname === "/" && HOME_HEADERS ? next({ headers: HOME_HEADERS }) : next();
 
   const match = pathname.match(/^\/propiedades\/([^/]+)\/?$/);
+  const lang = searchParams.get("lang") === "en" ? "en" : "es"; // 869
 
   try {
     if (match) {
-      const response = await propertyPreviewResponse(match[1]);
+      const response = await propertyPreviewResponse(match[1], lang);
       return response || next();
     }
 
@@ -337,7 +358,7 @@ export default async function middleware(request) {
     const advisorMatch = pathname.match(/^\/asesor\/([a-z0-9]+(?:-[a-z0-9]+)*)\/?$/);
     const previewUrl = `${SITE_URL}${pathname}`;
     let dynamic = null;
-    if (blogMatch) dynamic = await blogPreview(blogMatch[1], previewUrl);
+    if (blogMatch) dynamic = await blogPreview(blogMatch[1], previewUrl, lang);
     else if (developmentMatch) dynamic = await developmentPreview(developmentMatch[1], previewUrl, searchParams);
     else if (advisorMatch) dynamic = await advisorPreview(advisorMatch[1], previewUrl);
     else if (/^\/propiedades\/zona\//.test(pathname)) dynamic = await zonePreview(pathname, previewUrl);
@@ -354,10 +375,11 @@ export default async function middleware(request) {
       return new Response(html, { headers: PREVIEW_HEADERS });
     }
 
-    const generic = GENERIC_PAGES[pathname === "/" ? "/" : pathname.replace(/\/$/, "")];
+    const key = pathname === "/" ? "/" : pathname.replace(/\/$/, "");
+    const generic = (lang === "en" ? PREVIEW_EN : GENERIC_PAGES)[key];
     if (!generic) return next();
 
-    const html = renderPreviewHtml({ ...generic, url: `${SITE_URL}${pathname}`, image: DEFAULT_IMAGE });
+    const html = renderPreviewHtml({ ...generic, lang, url: `${SITE_URL}${pathname}${lang === "en" ? "?lang=en" : ""}`, image: DEFAULT_IMAGE });
     return new Response(html, { headers: PREVIEW_HEADERS });
   } catch {
     return next();

@@ -14,7 +14,7 @@ export default function Terms() {
 
   return (
     <>
-      <Seo title={t("terms.title")} description={t("terms.intro")} />
+      <Seo title={t("terms.title")} description={t("terms.seoDescription")} />
 
       <div className="container privacy-page">
         <div className="section-heading" style={{ margin: "2.5rem auto 0.5rem" }}>

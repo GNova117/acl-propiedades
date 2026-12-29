@@ -858,7 +858,8 @@
    "disclaimer": "Estimación simple (salario diario × 30.4 = mes × 12 = año × 5%, por los años trabajados en cada empleo). No incluye intereses ni retiros; tu saldo real lo confirma la app Mi Cuenta Infonavit."
   },
   "years_one": "{{count}} año",
-  "years_other": "{{count}} años"
+  "years_other": "{{count}} años",
+  "seoDescription": "Calcula cuánto crédito Infonavit podrías obtener, tu pago al mes y hasta qué precio de casa te alcanza en Torreón y La Laguna. Es gratis y sin registro."
  },
  "sellHome": {
   "rentInstead": "¿Prefieres rentarla en lugar de venderla? Cuéntanos.",
@@ -878,7 +879,8 @@
   "submit": "Quiero mi estimación",
   "successTitle": "¡Recibimos tu solicitud!",
   "success": "Un asesor revisará los datos de tu propiedad y te contactará muy pronto con tu estimación.",
-  "another": "Enviar otra propiedad"
+  "another": "Enviar otra propiedad",
+  "seoDescription": "Vende tu casa, terreno o local en Torreón y La Comarca Lagunera. Te decimos cuánto vale, la promovemos y te acompañamos hasta la firma, sin compromiso."
  },
  "signing": {
   "public": {
@@ -1800,7 +1802,8 @@
     "title": "Ley aplicable y jurisdicción",
     "body": "Estas condiciones se rigen por las leyes de los Estados Unidos Mexicanos. Para cualquier controversia, las partes se someten a los tribunales competentes de Torreón, Coahuila, sin perjuicio de los derechos del consumidor ante la Procuraduría Federal del Consumidor (PROFECO)."
    }
-  ]
+  ],
+  "seoDescription": "Condiciones de uso del sitio de ACL Propiedades, inmobiliaria en Torreón y La Comarca Lagunera: información de propiedades, precios, citas y datos."
  },
  "pdfViewer": {
   "pages": "{{count}} páginas"

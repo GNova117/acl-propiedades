@@ -66,8 +66,13 @@ export default function BlogPost() {
 
   const jsonLd = useMemo(() => {
     if (!post || typeof window === "undefined") return undefined;
-    return articleJsonLd({ post: { ...post, ...postText(post, i18n.language) }, url: `${siteOrigin()}/blog/${slug}`, siteUrl: siteOrigin() });
-  }, [post, slug, i18n.language]);
+    const authorUrl = author?.slug ? `${siteOrigin()}/asesor/${author.slug}` : undefined;
+    return articleJsonLd({ post: { ...post, ...postText(post, i18n.language) }, url: `${siteOrigin()}/blog/${slug}`, siteUrl: siteOrigin(), authorUrl });
+  }, [post, slug, i18n.language, author]);
+  const article = useMemo(
+    () => (post ? { publishedTime: post.published_at, modifiedTime: post.updated_at || post.published_at, author: post.author_name || "" } : undefined),
+    [post],
+  );
 
   if (loading) return <LoadingState tall />; // 521: un artículo es largo; así el pie no queda a la vista mientras carga
   if (loadFailed) {
@@ -95,7 +100,7 @@ export default function BlogPost() {
   const headings = headingsOf(text.body);
   return (
     <>
-      <Seo title={metaTitleOf(post, i18n.language)} description={metaDescriptionOf(post, i18n.language)} image={post.cover_image || undefined} jsonLd={jsonLd} />
+      <Seo title={metaTitleOf(post, i18n.language)} description={metaDescriptionOf(post, i18n.language)} image={post.cover_image || undefined} imageAlt={post.cover_alt || undefined} article={article} jsonLd={jsonLd} />
 
       <section className="section">
         <div className="container blog-post">

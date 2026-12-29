@@ -68,7 +68,7 @@ export default function About() {
 
   return (
     <>
-      <Seo title={t("nav.about")} description={t("about.seoDescription")} jsonLd={businessJsonLd} />
+      <Seo title={t("about.seoTitle")} description={t("about.seoDescription")} jsonLd={businessJsonLd} />
 
       <div className="container about-page">
         <div className="about-page__intro">

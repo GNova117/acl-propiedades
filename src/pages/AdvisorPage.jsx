@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import Seo from "../components/Seo";
+import { advisorJsonLd } from "../lib/structuredData";
+import { siteOrigin } from "../lib/site";
 import PropertyCard from "../components/PropertyCard";
 import { db } from "../lib/dataStore";
 import { advisorGreeting, advisorProperties, advisorShareText, advisorUrl, advisorWhatsappHref, buildVCard, isPublicAdvisor, vcardFileName, advisorZones } from "../lib/advisorPage";
@@ -41,6 +43,11 @@ export default function AdvisorPage() {
 
   const advisor = current.advisor;
   const url = useMemo(() => (advisor ? advisorUrl(advisor, window.location.origin) : null), [advisor]);
+
+  const jsonLd = useMemo(
+    () => (advisor ? advisorJsonLd({ advisor, url: advisorUrl(advisor, siteOrigin()), siteUrl: siteOrigin() }) : undefined),
+    [advisor],
+  );
 
   if (current.status === "loading") return <div className="container advisor-page"><p className="form-hint" role="status">{t("common.loading")}</p></div>;
 
@@ -121,7 +128,7 @@ export default function AdvisorPage() {
 
   return (
     <div className="container advisor-page">
-      <Seo title={advisor.name} description={advisor.bio || t("advisorPage.seoDescription", { name: advisor.name })} image={advisor.photo_url || undefined} />
+      <Seo title={advisor.name} description={advisor.bio || t("advisorPage.seoDescription", { name: advisor.name })} image={advisor.photo_url || undefined} jsonLd={jsonLd} />
 
       <section className="card advisor-page__hero" aria-labelledby="advisor-page-name">
         {advisor.photo_url && <img className="advisor-page__photo" src={advisor.photo_url} alt={advisor.name} />}

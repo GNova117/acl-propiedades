@@ -241,7 +241,9 @@
   "searchPlaceholderShort": "Neighborhood, street or keyword",
   "listViewShort": "List",
   "mapViewShort": "Map",
-  "resultsHeading": "Results"
+  "resultsHeading": "Results",
+  "rentsSeoDescription": "Houses, apartments and commercial spaces for rent in Torreón, Gómez Palacio, Lerdo and La Comarca Lagunera. Filter by price, pets and furnishing, and book a visit.",
+  "industrialSeoDescription": "Industrial buildings, warehouses and space for rent and sale in Torreón and La Comarca Lagunera. Check size, loading docks and location, and ask for advice."
  },
  "detail": {
   "share": "Share",
@@ -290,7 +292,8 @@
   "viewOnMaps": "View on Google Maps",
   "paymentMethodsTitle": "Payment methods",
   "paymentMethodsBody": "We accept cash payment, bank financing, INFONAVIT credit, and FOVISSSTE credit, subject to each institution's conditions and required documentation. Check with your advisor for the options available for each property.",
-  "seoDescription": "Real estate agency in La Comarca Lagunera: buying and selling houses, apartments, land and industrial warehouses in Torreón, Gómez Palacio, Lerdo, Matamoros, Francisco I. Madero and San Pedro."
+  "seoDescription": "Real estate agency in La Comarca Lagunera: buying and selling houses, apartments, land and industrial warehouses in Torreón, Gómez Palacio, Lerdo, Matamoros, Francisco I. Madero and San Pedro.",
+  "seoTitle": "About us: real estate advisors in La Laguna"
  },
  "contact": {
   "callCta": "Call",
@@ -333,7 +336,8 @@
   "mapNotice": "The map is provided by Google, which receives your IP address when you view it.",
   "mapTitle": "ACL Propiedades location",
   "serverLimited": "Too many messages were sent from your connection. Please try again later or call us.",
-  "directions": "Get directions"
+  "directions": "Get directions",
+  "seoTitle": "Contact: real estate agency in Torreón"
  },
  "testimonials": {
   "viewAll": "See all testimonials",
@@ -417,7 +421,11 @@
   "updatedOn": "Updated {{date}}",
   "toc": "In this article",
   "coverAlt": "What the cover shows (for screen readers and Google)",
-  "coverCaption": "Photo caption (optional)"
+  "coverCaption": "Photo caption (optional)",
+  "seoTitle": "Tips for buying, selling and renting in Torreón",
+  "seoCategoryTitle": "{{category}}: real estate tips blog",
+  "seoCategoryDescription": "Articles about {{category}}: tips for buying, selling and renting in Torreón and La Comarca Lagunera, by ACL Propiedades.",
+  "seoPage": "{{title}} (page {{page}})"
  },
  "errorBoundary": {
   "message": "There was a problem showing this page. Try reloading it.",

@@ -32,7 +32,7 @@ describe("buildSitemapXml", () => {
     expect(xml).toContain('xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"');
     expect(xml).toContain("<loc>https://x.mx/a?b=1&amp;c=2</loc>");
     expect(xml).toContain("<image:loc>https://x.mx/i.jpg?a=1&amp;b=2</image:loc>");
-    expect(xml).toContain("<url><loc>https://x.mx/</loc></url>");
+    expect(xml).toContain('<url><loc>https://x.mx/</loc><xhtml:link rel="alternate" hreflang="es" href="https://x.mx/"/><xhtml:link rel="alternate" hreflang="en" href="https://x.mx/?lang=en"/>');
   });
 });
 

@@ -13,10 +13,16 @@ import { buildBlogRss, buildSitemapXml, developmentSitemapUrls, propertyInSitema
 
 // Dirección pública (variable SITE_URL / VITE_SITE_URL; ver server/siteUrl.js).
 const SITE_URL = resolveSiteUrl(process.env);
-// /naves-industriales y /locales-comerciales no van aquí: solo se listan cuando hay al menos una disponible publicada.
+// Los apartados de rentas, terrenos, naves, locales, blog y testimonios no van aquí: solo se listan cuando tienen algo (877).
 const STATIC_PATHS = [
-  "/", "/propiedades", "/rentas", "/terrenos", "/calculadora", "/simulador-credito", "/comparar-creditos", "/vende-tu-casa", "/guia-del-comprador",
-  "/nosotros", "/contacto", "/blog", "/testimonios", "/aviso-de-privacidad", "/carta-de-derechos", "/terminos-y-condiciones",
+  "/", "/propiedades", "/calculadora", "/simulador-credito", "/comparar-creditos", "/vende-tu-casa", "/guia-del-comprador",
+  "/nosotros", "/contacto", "/aviso-de-privacidad", "/carta-de-derechos", "/terminos-y-condiciones",
+];
+const SECTIONS = [
+  ["/rentas", (row) => row.operation_type === "renta"],
+  ["/terrenos", (row) => row.type === "terreno"],
+  ["/naves-industriales", (row) => row.type === "nave_industrial"],
+  ["/locales-comerciales", (row) => row.type === "local_comercial"],
 ];
 const zonePaths = (cities) => cities.map((city) => `/propiedades/zona/${slugify(city)}`);
 
@@ -51,9 +57,10 @@ export default async function handler(req, res) {
       // 506: las ciudades con página propia las define el panel (si la tabla aún no existe o no hay valor, las de arranque).
       const { data: citySetting } = await supabase.from("site_settings").select("value").eq("key", CITIES_SETTING_KEY).maybeSingle();
       cities = normalizeLandingCities(citySetting?.value);
-      const { data } = await supabase.from("properties").select("id, code, title, updated_at, zone, status, type, main_image, images").eq("active", true);
-      if ((data || []).some((row) => row.type === "nave_industrial" && row.status === "disponible")) urls.push({ loc: `${SITE_URL}/naves-industriales` });
-      if ((data || []).some((row) => row.type === "local_comercial" && row.status === "disponible")) urls.push({ loc: `${SITE_URL}/locales-comerciales` });
+      const { data } = await supabase.from("properties").select("id, code, title, updated_at, zone, status, type, operation_type, main_image, images").eq("active", true);
+      for (const [path, belongs] of SECTIONS) {
+        if ((data || []).some((row) => row.status === "disponible" && belongs(row))) urls.push({ loc: `${SITE_URL}${path}` });
+      }
       for (const row of data || []) {
         // Las vendidas y rentadas salen del sitemap pasadas unas semanas (ver server/sitemapXml.js).
         if (!propertyInSitemap(row)) continue;
@@ -70,10 +77,17 @@ export default async function handler(req, res) {
       // `data` llega nulo y no se agrega nada.
       const { data: developments } = await supabase.from("developments").select("slug, updated_at, hero_image, images").eq("published", true);
       urls.push(...developmentSitemapUrls(SITE_URL, developments));
-      const { data: posts } = await supabase.from("blog_posts").select("slug, updated_at").eq("published", true);
+      const { data: posts } = await supabase.from("blog_posts").select("slug, updated_at, cover_image").eq("published", true);
+      if ((posts || []).length) urls.push({ loc: `${SITE_URL}/blog` });
       for (const row of posts || []) {
-        urls.push({ loc: `${SITE_URL}/blog/${row.slug}`, lastmod: row.updated_at ? row.updated_at.slice(0, 10) : undefined });
+        // 879: con su foto, igual que las propiedades.
+        urls.push({ loc: `${SITE_URL}/blog/${row.slug}`, lastmod: row.updated_at ? row.updated_at.slice(0, 10) : undefined, images: sitemapImages({ main_image: row.cover_image }) });
       }
+      const { count: testimonials } = await supabase.from("testimonials").select("id", { count: "exact", head: true }).eq("active", true);
+      if (testimonials > 0) urls.push({ loc: `${SITE_URL}/testimonios` });
+      // 880: la página de cada asesor que sale en Nosotros.
+      const { data: advisors } = await supabase.from("advisors").select("slug").eq("active", true).eq("show_in_team", true);
+      for (const row of advisors || []) if (row.slug) urls.push({ loc: `${SITE_URL}/asesor/${row.slug}` });
     } catch {
       // Si Supabase falla, el sitemap igual sirve las páginas estáticas
       // en vez de devolver un error — mejor un sitemap parcial que ninguno.

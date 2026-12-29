@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import Seo from "../components/Seo";
+import { freeToolJsonLd } from "../lib/structuredData";
+import { siteOrigin } from "../lib/site";
 import { db } from "../lib/dataStore";
 import { formatMXN, propertyTypeLabel } from "../lib/format";
 import { zoneDisplayName } from "../lib/zones";
@@ -45,7 +47,11 @@ export default function Calculator() {
   return (
     <>
       {/* 518: «Calculadora» a secas no dice de qué; el título dice qué calcula y dónde. */}
-      <Seo title={t("calculator.seoTitle")} description={t("calculator.seoDescription")} />
+      <Seo
+        title={t("calculator.seoTitle")}
+        description={t("calculator.seoDescription")}
+        jsonLd={freeToolJsonLd({ name: t("calculator.seoTitle"), description: t("calculator.seoDescription"), url: `${siteOrigin()}/calculadora` })}
+      />
 
       <div className="container calculator-page">
         <div className="section-heading m-section">

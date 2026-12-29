@@ -244,7 +244,7 @@ const PUBLIC_ROUTES = (
       path="/rentas"
       element={
         <PublicLayout>
-          <Properties rentOnly titleKey="properties.rentsTitle" subtitleKey="properties.rentsSubtitle" />
+          <Properties rentOnly titleKey="properties.rentsTitle" subtitleKey="properties.rentsSubtitle" seoDescriptionKey="properties.rentsSeoDescription" />
         </PublicLayout>
       }
     />
@@ -252,7 +252,7 @@ const PUBLIC_ROUTES = (
       path="/naves-industriales"
       element={
         <PublicLayout>
-          <Properties fixedType="nave_industrial" titleKey="properties.industrialTitle" subtitleKey="properties.industrialSubtitle" />
+          <Properties fixedType="nave_industrial" titleKey="properties.industrialTitle" subtitleKey="properties.industrialSubtitle" seoDescriptionKey="properties.industrialSeoDescription" />
         </PublicLayout>
       }
     />

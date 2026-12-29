@@ -241,7 +241,9 @@
   "searchPlaceholderShort": "Colonia, calle o palabra clave",
   "listViewShort": "Lista",
   "mapViewShort": "Mapa",
-  "resultsHeading": "Resultados"
+  "resultsHeading": "Resultados",
+  "rentsSeoDescription": "Casas, departamentos y locales en renta en Torreón, Gómez Palacio, Lerdo y La Comarca Lagunera. Filtra por precio, mascotas y amueblado, y agenda tu visita.",
+  "industrialSeoDescription": "Naves industriales, bodegas y espacios en renta y venta en Torreón y La Comarca Lagunera. Revisa superficie, andenes y ubicación, y pide asesoría."
  },
  "detail": {
   "share": "Compartir",
@@ -290,7 +292,8 @@
   "viewOnMaps": "Ver en Google Maps",
   "paymentMethodsTitle": "Formas de pago",
   "paymentMethodsBody": "Aceptamos pago de contado, crédito bancario, crédito INFONAVIT y crédito FOVISSSTE, sujetos a las condiciones y documentación que exija cada institución. Consulta con tu asesor las opciones disponibles para cada propiedad.",
-  "seoDescription": "Inmobiliaria en La Comarca Lagunera: compra y venta de casas, departamentos, terrenos y naves industriales en Torreón, Gómez Palacio, Lerdo, Matamoros, Francisco I. Madero y San Pedro."
+  "seoDescription": "Inmobiliaria en La Comarca Lagunera: compra y venta de casas, departamentos, terrenos y naves industriales en Torreón, Gómez Palacio, Lerdo, Matamoros, Francisco I. Madero y San Pedro.",
+  "seoTitle": "Nosotros: asesores inmobiliarios en La Laguna"
  },
  "contact": {
   "callCta": "Llamar",
@@ -333,7 +336,8 @@
   "mapNotice": "El mapa lo ofrece Google y, al verlo, Google recibe tu dirección IP.",
   "mapTitle": "Ubicación de ACL Propiedades",
   "serverLimited": "Se enviaron demasiados mensajes desde tu conexión. Inténtalo de nuevo en un rato o llámanos por teléfono.",
-  "directions": "Cómo llegar"
+  "directions": "Cómo llegar",
+  "seoTitle": "Contacto: inmobiliaria en Torreón"
  },
  "testimonials": {
   "viewAll": "Ver todos los testimonios",
@@ -417,7 +421,11 @@
   "updatedOn": "Actualizado el {{date}}",
   "toc": "En este artículo",
   "coverAlt": "Qué se ve en la portada (para quien no la puede ver y para Google)",
-  "coverCaption": "Pie de foto (opcional)"
+  "coverCaption": "Pie de foto (opcional)",
+  "seoTitle": "Consejos para comprar, vender y rentar en Torreón",
+  "seoCategoryTitle": "{{category}}: blog de consejos inmobiliarios",
+  "seoCategoryDescription": "Artículos sobre {{category}}: consejos para comprar, vender y rentar en Torreón y La Comarca Lagunera, escritos por ACL Propiedades.",
+  "seoPage": "{{title}} (página {{page}})"
  },
  "errorBoundary": {
   "message": "Hubo un problema al mostrar esta página. Intenta recargarla.",

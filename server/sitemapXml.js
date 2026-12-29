@@ -31,15 +31,22 @@ export function developmentSitemapUrls(siteUrl, rows) {
   ];
 }
 
+// 878: cada página declara su versión en español y en inglés (las mismas que sus <link hreflang>, ver lib/site.js).
+const hreflangs = (loc) =>
+  [["es", loc], ["en", `${loc}${loc.includes("?") ? "&" : "?"}lang=en`], ["x-default", loc]]
+    .map(([lang, href]) => `<xhtml:link rel="alternate" hreflang="${lang}" href="${escapeXml(href)}"/>`)
+    .join("");
+
 // urls: [{ loc, lastmod?, images?: [url] }]
 export function buildSitemapXml(urls) {
   const entry = (u) =>
     `  <url><loc>${escapeXml(u.loc)}</loc>${u.lastmod ? `<lastmod>${u.lastmod}</lastmod>` : ""}` +
+    hreflangs(u.loc) +
     (u.images || []).map((src) => `<image:image><image:loc>${escapeXml(src)}</image:loc></image:image>`).join("") +
     "</url>";
   return (
     `<?xml version="1.0" encoding="UTF-8"?>\n` +
-    `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n` +
+    `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n` +
     urls.map(entry).join("\n") +
     `\n</urlset>\n`
   );

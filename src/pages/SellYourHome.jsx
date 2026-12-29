@@ -93,7 +93,7 @@ export default function SellYourHome() {
 
   return (
     <>
-      <Seo title={t("sellHome.seoTitle")} description={t("sellHome.subtitle")} />
+      <Seo title={t("sellHome.seoTitle")} description={t("sellHome.seoDescription")} />
       <div className="container public-form-page">
         <div className="section-heading m-section">
           <h1 style={{ fontSize: "2rem" }}>{t("sellHome.title")}</h1>

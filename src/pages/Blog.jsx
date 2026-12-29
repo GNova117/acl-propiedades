@@ -45,6 +45,8 @@ export default function Blog() {
     setQuery(value);
     if (searchParams.get("pagina")) setSearchParams(blogListPath({ category, tag }).replace("/blog", ""), { replace: true });
   };
+  // 874: cada categoría y cada página del blog con su propio título.
+  const seoTitle = category ? t("blog.seoCategoryTitle", { category }) : tag ? `#${tag}: ${t("blog.title")}` : t("blog.seoTitle");
   // En inglés, los artículos sin versión en inglés salen en español: se avisa solo si hay alguno así a la vista.
   const spanishOnlyShown = i18n.resolvedLanguage === "en" && view.items.some((p) => !postText(p, i18n.language).translated);
 
@@ -58,7 +60,11 @@ export default function Blog() {
 
   return (
     <>
-      <Seo title={t("blog.title")} description={t("blog.seoDescription")} jsonLd={jsonLd} />
+      <Seo
+        title={view.page > 1 ? t("blog.seoPage", { title: seoTitle, page: view.page }) : seoTitle}
+        description={category ? t("blog.seoCategoryDescription", { category }) : view.page > 1 ? t("blog.seoPage", { title: t("blog.seoDescription"), page: view.page }) : t("blog.seoDescription")}
+        jsonLd={jsonLd}
+      />
 
       <section className="section">
         <div className="container">
