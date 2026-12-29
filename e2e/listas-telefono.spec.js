@@ -29,7 +29,8 @@ test.describe("Listas del panel: Propiedades y Clientes", () => {
 
   test("Propiedades: «Enviar» y «Editar» a la vista, el resto tras «Más»; filtros plegados en el teléfono", async ({ page, go, press, isMobile }) => {
     await go("/admin/propiedades");
-    const fila = page.locator(".admin-table tbody tr.admin-row").first();
+    // «Enviar» solo sale en lo que todavía se ofrece: se toma una fila disponible.
+    const fila = page.locator(".admin-table tbody tr.admin-row").filter({ has: page.locator("button", { hasText: /^Enviar/ }) }).first();
     await expect(fila).toBeVisible();
 
     await test.step("lo de todos los días está a la vista", async () => {
