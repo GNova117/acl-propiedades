@@ -1,9 +1,10 @@
 // Backend con Supabase: métodos de «operations» (50). Se juntan en supabaseBackend.js; `this` es el objeto completo, así que
 // un método puede llamar a los de otros módulos como siempre.
+import { remodelTracking } from "../../remodel";
 import { supabase } from "../../supabaseClient";
 import { isRemodelToken, newRemodelToken, remodelShareExpiry } from "../../remodelShare";
 import { compressImageFile } from "../../imageCompression";
-import { fetchAll, sanitizeFileName, discardUploads, isMissingTable, SECRETARIA_TABLES, signInspectionChecklist, uploadInspectionChecklistPhotos } from "./shared.js";
+import { fetchAll, sanitizeFileName, discardUploads, isMissingTable, SECRETARIA_TABLES, signInspectionChecklist, uploadInspectionChecklistPhotos, isMissingColumn } from "./shared.js";
 import { materialFields, laborFields } from "../../backendRules";
 
 export const operationsMethods = {
@@ -29,6 +30,24 @@ export const operationsMethods = {
     return data;
   },
 
+  // 1050: informes del mes ya enviados, compartidos entre quienes usan el panel (migración 0170; sin ella, ninguno).
+  async getReportSends(month) {
+    const { data, error } = await supabase.from("visit_report_sends").select("property_id").eq("month", month);
+    if (error) {
+      if (isMissingTable(error)) return [];
+      throw error;
+    }
+    return (data || []).map((r) => r.property_id);
+  },
+
+  async setReportSend(month, propertyId, sent) {
+    const table = supabase.from("visit_report_sends");
+    const { error } = sent
+      ? await table.upsert({ month, property_id: propertyId }, { onConflict: "month,property_id" })
+      : await table.delete().eq("month", month).eq("property_id", propertyId);
+    if (error && !isMissingTable(error)) throw error;
+  },
+
   async addRemodelProject(data) {
     const payload = {
       name: data.name,
@@ -39,7 +58,10 @@ export const operationsMethods = {
       materials: data.materials || [],
       spaces: data.spaces || [],
     };
-    const { data: inserted, error } = await supabase.from("remodel_projects").insert(payload).select().single();
+    const save = (row) => supabase.from("remodel_projects").insert(row).select().single();
+    const tracking = remodelTracking(data);
+    let { data: inserted, error } = await save(Object.values(tracking).some(Boolean) ? { ...payload, ...tracking } : payload);
+    if (error && isMissingColumn(error)) ({ data: inserted, error } = await save(payload));
     if (error) throw error;
     return inserted;
   },
@@ -54,7 +76,9 @@ export const operationsMethods = {
       spaces: data.spaces || [],
       updated_at: new Date().toISOString(),
     };
-    const { data: updated, error } = await supabase.from("remodel_projects").update(payload).eq("id", id).select().single();
+    const save = (row) => supabase.from("remodel_projects").update(row).eq("id", id).select().single();
+    let { data: updated, error } = await save({ ...payload, ...remodelTracking(data) });
+    if (error && isMissingColumn(error)) ({ data: updated, error } = await save(payload));
     if (error) throw error;
     return updated;
   },
@@ -77,18 +101,17 @@ export const operationsMethods = {
     return data.map((entry, i) => ({ ...entry, signed_url: signed?.[i]?.signedUrl || null }));
   },
 
-  async addRemodelProgress({ remodel_project_id, entry_type, blob, note }) {
+  async addRemodelProgress({ remodel_project_id, entry_type, blob, note, stage }) {
     const ext = (blob.name?.split(".").pop() || "jpg").toLowerCase();
-    const path = `${remodel_project_id}/${entry_type}-${Date.now()}.${ext}`;
+    const path = `${remodel_project_id}/${entry_type}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${ext}`;
     const { error: uploadError } = await supabase.storage
       .from("remodel-progress")
       .upload(path, blob, { contentType: blob.type || "image/jpeg", upsert: false });
     if (uploadError) throw uploadError;
-    const { data, error } = await supabase
-      .from("remodel_progress_entries")
-      .insert({ remodel_project_id, entry_type, file_path: path, note: note || null })
-      .select()
-      .single();
+    const row = { remodel_project_id, entry_type, file_path: path, note: note || null };
+    const save = (values) => supabase.from("remodel_progress_entries").insert(values).select().single();
+    let { data, error } = await save(stage ? { ...row, stage } : row);
+    if (error && stage && isMissingColumn(error)) ({ data, error } = await save(row));
     if (error) throw error;
     return data;
   },
@@ -547,7 +570,12 @@ export const operationsMethods = {
   async addSecretariaLog(kind, fields) {
     const { data: sessionData } = await supabase.auth.getSession();
     const row = { ...fields, created_by: sessionData?.session?.user?.email || null };
-    const { data, error } = await supabase.from(SECRETARIA_TABLES[kind]).insert(row).select().single();
+    const save = (values) => supabase.from(SECRETARIA_TABLES[kind]).insert(values).select().single();
+    let { data, error } = await save(row);
+    if (error && row.property_id && isMissingColumn(error)) {
+      const { property_id: _property, ...withoutProperty } = row;
+      ({ data, error } = await save(withoutProperty));
+    }
     if (error) throw error;
     return data;
   },

@@ -4,7 +4,7 @@ import { DEMO_ADMIN } from "../../seedData";
 import { messageToProspectFields } from "../../prospects";
 import { compressImageFiles } from "../../imageCompression";
 import { DEVELOPMENTS_SEED, developmentHoldsSeed } from "../../developmentsSeed";
-import { developmentSlug, resolveDevelopmentMedia, buildDevelopmentPayload } from "../../developments";
+import { developmentSlug, resolveDevelopmentMedia, buildDevelopmentPayload, developmentLinks } from "../../developments";
 import { KEYS, BLOG_POSTS_SEED, readStore, writeStore, FILE_QUOTA_MESSAGE, writeStoreOrThrowFriendly, uid, fileToDataUrl, filesToDataUrls, getSession } from "./shared.js";
 import { ABOUT_PHOTO_KEY } from "../../aboutPage";
 import { testimonialFields, siteUpdateFields } from "../../backendRules";
@@ -167,7 +167,7 @@ export const contentMethods = {
   async saveDevelopment(data, existing) {
     const developments = readStore(KEYS.developments, DEVELOPMENTS_SEED);
     const media = await resolveDevelopmentMedia(data, async (files) => filesToDataUrls(await compressImageFiles(files)));
-    const payload = buildDevelopmentPayload(data, media);
+    const payload = { ...buildDevelopmentPayload(data, media), ...developmentLinks(data) };
     const now = new Date().toISOString();
     if (existing) {
       const idx = developments.findIndex((d) => d.id === existing.id);
@@ -352,11 +352,14 @@ export const contentMethods = {
     return messages.filter((m) => Boolean(m.deleted_at) === Boolean(filters.trashed)).sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
   },
 
-  async updateContactMessageStatus(id, status) {
+  async updateContactMessageStatus(id, status, note) {
     const messages = readStore(KEYS.messages, []);
     const idx = messages.findIndex((m) => m.id === id);
     if (idx === -1) throw new Error("Mensaje no encontrado");
-    messages[idx] = { ...messages[idx], status };
+    const handled = status === "atendido"
+      ? { handled_by: getSession()?.user?.email || DEMO_ADMIN.email, handled_at: new Date().toISOString(), ...(note === undefined ? {} : { handled_note: note || null }) }
+      : status === "nuevo" ? { handled_by: null, handled_at: null, handled_note: null } : {};
+    messages[idx] = { ...messages[idx], status, ...handled };
     writeStore(KEYS.messages, messages);
     return messages[idx];
   },

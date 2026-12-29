@@ -540,6 +540,9 @@
     "serverLimited": "Too many messages were sent from your connection. Please try again later or call us."
   },
   "messages": {
+    "handledNoteAsk": "What was done about {{name}}’s message?",
+    "handledNote": "Add note",
+    "handledBy": "Handled by {{who}} on {{date}}",
     "bulkMessage": "Message",
     "bulkDeleteConfirm_other": "Delete {{count}} messages?",
     "bulkDeleteConfirm_one": "Delete {{count}} message?",
@@ -950,6 +953,11 @@
     "undo": "Undo"
   },
   "developments": {
+    "links": {
+      "brochure_url": "View brochure",
+      "tour_url": "Virtual tour",
+      "video_url": "Watch video"
+    },
     "listTitle": "Towers and developments",
     "listSeoDescription": "Apartment towers and gated communities in La Comarca Lagunera with up-to-date availability. Choose your apartment or your lot.",
     "listEmptyTitle": "Developments coming soon",
@@ -1239,6 +1247,10 @@
         "payment": "Payment plans and reservation"
       },
       "fields": {
+        "linkHttps": "The link must start with https://",
+        "brochure_url": "Brochure (link)",
+        "tour_url": "Virtual tour (link)",
+        "video_url": "Video (link)",
         "name": "Development name",
         "tagline": "Short tagline",
         "description": "Description",
@@ -2859,8 +2871,11 @@
       "lookingFor": "Looking for: {{text}}"
     },
     "timeline": {
+      "advisorRemoved": "Left without an advisor",
+      "advisorTo": "Assigned to {{advisor}}",
       "title": "Timeline",
       "kinds": {
+        "advisor": "Advisor",
         "created": "Added",
         "contact": "Contact",
         "stage": "Stage",
@@ -3059,6 +3074,8 @@
     "overdueOnly": "Overdue follow-ups only",
     "notFound": "Prospect not found.",
     "form": {
+      "tagsPlaceholder": "Comma separated: investor, urgent",
+      "tags": "Tags",
       "newTitle": "New prospect",
       "editTitle": "Edit prospect",
       "name": "Name",
@@ -4281,6 +4298,17 @@
     "seoDescription": "Your rights as a consumer when buying a home with ACL Propiedades, under Mexico's Federal Consumer Protection Law and NOM-247-SE-2021."
   },
   "remodelCalculator": {
+    "endsOn": "Handover: {{date}}",
+    "endDate": "Expected handover",
+    "startDate": "Start",
+    "contractor": "Contractor or person in charge",
+    "statuses": {
+      "terminado": "Finished",
+      "pausado": "Paused",
+      "en_obra": "In progress",
+      "por_iniciar": "Not started"
+    },
+    "statusNone": "No status",
     "lastProgress": "Last progress",
     "button": "Remodel",
     "linkedProperty": "Linked to property",
@@ -4311,6 +4339,13 @@
     "disclaimer": "Totals are calculated only from the captured line items; they do not include labor or contingencies unless added as extra lines."
   },
   "remodelProgress": {
+    "stages": {
+      "despues": "After",
+      "durante": "During",
+      "antes": "Before"
+    },
+    "stageNone": "No stage",
+    "stage": "Stage",
     "button": "Progress",
     "title": "Remodel progress",
     "avanceTab": "Work progress",
@@ -6944,6 +6979,7 @@
     "openList": "View in Properties"
   },
   "secretaria": {
+    "keysOfProperty": "Keys to this property that are out:",
     "title": "Front desk",
     "yes": "Yes",
     "no": "No",
@@ -6991,6 +7027,8 @@
       "out": "Out"
     },
     "field": {
+      "noProperty": "Not linked",
+      "property": "Property",
       "address": "Address / House",
       "keyLabel": "Key ID / name",
       "receiverName": "Name of the person receiving",

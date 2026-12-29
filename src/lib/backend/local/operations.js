@@ -1,5 +1,6 @@
 // Backend de modo demo (localStorage): métodos de «operations» (50). Se juntan en localBackend.js; `this` es el objeto completo, así que
 // un método puede llamar a los de otros módulos como siempre.
+import { remodelTracking } from "../../remodel";
 import { DEMO_ADMIN } from "../../seedData";
 import { compressImageFile } from "../../imageCompression";
 import { buildDemoSnapshot } from "../../marketDemo";
@@ -40,6 +41,7 @@ export const operationsMethods = {
       notes: data.notes || null,
       materials: data.materials || [],
       spaces: data.spaces || [],
+      ...remodelTracking(data),
       created_at: new Date().toISOString(),
       updated_at: new Date().toISOString(),
     };
@@ -60,6 +62,7 @@ export const operationsMethods = {
       notes: data.notes || null,
       materials: data.materials || [],
       spaces: data.spaces || [],
+      ...remodelTracking(data),
       updated_at: new Date().toISOString(),
     };
     projects[idx] = updated;
@@ -112,7 +115,16 @@ export const operationsMethods = {
     return { project: { name: project.name }, expires_at: link.expires_at, entries };
   },
 
-  async addRemodelProgress({ remodel_project_id, entry_type, blob, note }) {
+  async getReportSends(month) {
+    return readStore("acl_report_sends", []).filter((r) => r.month === month).map((r) => r.property_id);
+  },
+
+  async setReportSend(month, propertyId, sent) {
+    const rest = readStore("acl_report_sends", []).filter((r) => !(r.month === month && r.property_id === propertyId));
+    writeStore("acl_report_sends", sent ? [...rest, { month, property_id: propertyId }] : rest);
+  },
+
+  async addRemodelProgress({ remodel_project_id, entry_type, blob, note, stage }) {
     const entries = readStore(KEYS.remodelProgress, []);
     const file_path = await fileToDataUrl(blob);
     const record = {
@@ -121,6 +133,7 @@ export const operationsMethods = {
       entry_type,
       file_path,
       note: note || null,
+      stage: stage || null,
       created_at: new Date().toISOString(),
     };
     entries.push(record);

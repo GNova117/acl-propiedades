@@ -1,3 +1,4 @@
+import FilterSelect from "../../components/FilterSelect";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { db } from "../../lib/dataStore";
@@ -27,7 +28,7 @@ const fmtDate = (iso, locale) => (iso ? new Date(iso).toLocaleDateString(locale,
 const fmtTime = (iso, locale) => (iso ? new Date(iso).toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit", hour12: false }) : "—");
 const sameDay = (iso, ymd) => Boolean(iso) && new Date(iso).toDateString() === new Date(`${ymd}T00:00`).toDateString();
 
-const emptyKey = () => ({ date: todayStr(), time: nowTimeStr(), address: "", key_label: "", receiver_name: "", receiver_phone: "", signed_delivery: false, notes: "" });
+const emptyKey = () => ({ date: todayStr(), time: nowTimeStr(), property_id: "", address: "", key_label: "", receiver_name: "", receiver_phone: "", signed_delivery: false, notes: "" });
 const emptyDoc = () => ({ date: todayStr(), time: nowTimeStr(), doc_type: "", property_client: "", movement: "entrada", person_name: "", person_id: "", signed: false, secretary_name: "" });
 
 export default function AdminSecretaria() {
@@ -37,6 +38,10 @@ export default function AdminSecretaria() {
   const no = t("secretaria.no");
   const [tab, setTab] = useState("keys");
   const [keys, setKeys] = useState([]);
+  const [properties, setProperties] = useState([]);
+  useEffect(() => {
+    Promise.resolve(db.getProperties({})).then(setProperties).catch(() => {});
+  }, []);
   const [docs, setDocs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -85,6 +90,8 @@ export default function AdminSecretaria() {
     run(async () => {
       await db.addSecretariaLog("keys", {
         logged_at: toIso(f.date, f.time),
+        // 968: la casa de la llave (migración 0170). Sin casa elegida no se manda.
+        ...(f.property_id ? { property_id: f.property_id } : {}),
         address: f.address.trim(),
         key_label: f.key_label.trim(),
         receiver_name: f.receiver_name.trim(),
@@ -208,6 +215,16 @@ export default function AdminSecretaria() {
             <div className="sec-grid">
               <div className="form-field"><label htmlFor="sec-key-date">{t("secretaria.col.date")}</label><input id="sec-key-date" type="date" required value={keyForm.date} onChange={setK("date")} /></div>
               <div className="form-field"><label htmlFor="sec-key-time">{t("secretaria.col.time")}</label><input id="sec-key-time" type="time" required value={keyForm.time} onChange={setK("time")} /></div>
+              <div className="form-field">
+                <label htmlFor="sec-key-property">{t("secretaria.field.property")}</label>
+                <FilterSelect id="sec-key-property" value={keyForm.property_id} onChange={(e) => {
+                  const property = properties.find((p) => String(p.id) === e.target.value);
+                  setKeyForm({ ...keyForm, property_id: e.target.value, address: keyForm.address || property?.address || property?.title || "" });
+                }}>
+                  <option value="">{t("secretaria.field.noProperty")}</option>
+                  {properties.map((p) => <option key={p.id} value={p.id}>{p.title}</option>)}
+                </FilterSelect>
+              </div>
               <div className="form-field"><label htmlFor="sec-key-address">{t("secretaria.field.address")}</label><input id="sec-key-address" required value={keyForm.address} onChange={setK("address")} placeholder={t("secretaria.ph.address")} /></div>
               <div className="form-field"><label htmlFor="sec-key-label">{t("secretaria.field.keyLabel")}</label><input id="sec-key-label" required value={keyForm.key_label} onChange={setK("key_label")} placeholder={t("secretaria.ph.keyLabel")} /></div>
               <div className="form-field"><label htmlFor="sec-key-receiver">{t("secretaria.field.receiverName")}</label><input id="sec-key-receiver" required value={keyForm.receiver_name} onChange={setK("receiver_name")} placeholder={t("secretaria.ph.receiverName")} /></div>

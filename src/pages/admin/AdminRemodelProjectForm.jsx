@@ -7,10 +7,11 @@ import MaterialsTable from "../../components/MaterialsTable";
 import SpacesEditor from "../../components/SpacesEditor";
 import "./admin.css";
 import LoadingState from "../../components/LoadingState";
+import { REMODEL_STATUSES } from "../../lib/remodel";
 import { notify } from "../../lib/toast";
 import { notifyLoadError, notifyMissing } from "../../lib/loadError";
 
-const EMPTY = { name: "", client_id: "", area_m2: "", notes: "", materials: [], spaces: [] };
+const EMPTY = { name: "", client_id: "", area_m2: "", notes: "", materials: [], spaces: [], status: "", start_date: "", end_date: "", contractor: "" };
 
 export default function AdminRemodelProjectForm() {
   const { id } = useParams();
@@ -46,6 +47,10 @@ export default function AdminRemodelProjectForm() {
         notes: project.notes || "",
         materials: project.materials || [],
         spaces: project.spaces || [],
+        status: project.status || "",
+        start_date: project.start_date || "",
+        end_date: project.end_date || "",
+        contractor: project.contractor || "",
       });
       // property_id no se edita aquí: es un vínculo fijado al crear la
       // propiedad (ver addProperty en supabaseBackend/localBackend). Solo se
@@ -130,6 +135,31 @@ export default function AdminRemodelProjectForm() {
               </option>
             ))}
           </FilterSelect>
+        </div>
+
+        <div className="form-row">
+          <div className="form-field">
+            <label htmlFor="r-status">{t("common.status")}</label>
+            <select id="r-status" value={form.status} onChange={handleChange("status")}>
+              <option value="">{t("remodelCalculator.statusNone")}</option>
+              {REMODEL_STATUSES.map((s) => <option key={s} value={s}>{t(`remodelCalculator.statuses.${s}`)}</option>)}
+            </select>
+          </div>
+          <div className="form-field">
+            <label htmlFor="r-contractor">{t("remodelCalculator.contractor")}</label>
+            <input id="r-contractor" value={form.contractor} onChange={handleChange("contractor")} />
+          </div>
+        </div>
+
+        <div className="form-row">
+          <div className="form-field">
+            <label htmlFor="r-start">{t("remodelCalculator.startDate")}</label>
+            <input id="r-start" type="date" value={form.start_date} onChange={handleChange("start_date")} />
+          </div>
+          <div className="form-field">
+            <label htmlFor="r-end">{t("remodelCalculator.endDate")}</label>
+            <input id="r-end" type="date" min={form.start_date || undefined} value={form.end_date} onChange={handleChange("end_date")} />
+          </div>
         </div>
 
         <div className="form-field">

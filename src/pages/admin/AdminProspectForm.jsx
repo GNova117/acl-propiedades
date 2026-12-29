@@ -57,6 +57,7 @@ export default function AdminProspectForm() {
   const hadCriteria = useRef(false);
   // ¿Ya tenía perfil de compra (crédito, monto, urgencia, zonas)? Solo entonces se manda vacío al limpiarlo (413).
   const hadProfile = useRef(false);
+  const hadTags = useRef(false);
   const [prospect, setProspect] = useState(null); // el prospecto guardado (solo al editar)
   // Sube cada vez que la ficha registra un contacto, cambia la etapa o se agrega una nota, para recargar la línea de tiempo.
   const [historyKey, setHistoryKey] = useState(0);
@@ -85,6 +86,7 @@ export default function AdminProspectForm() {
         if (saved) {
           hadCriteria.current = Object.keys(saved.search_criteria || {}).length > 0;
           hadProfile.current = hasProfile(saved);
+          hadTags.current = Boolean(saved.tags?.length);
           setMoreOpen(hadCriteria.current || hadProfile.current);
           setProspect(saved);
           setForm(prospectToForm(saved));
@@ -134,7 +136,7 @@ export default function AdminProspectForm() {
     setSaving(true);
     setSaveError("");
     try {
-      const fields = toProspectFields({ ...form, advisor_id: advisorId || form.advisor_id }, { hadCriteria: hadCriteria.current, hadProfile: hadProfile.current });
+      const fields = toProspectFields({ ...form, advisor_id: advisorId || form.advisor_id }, { hadCriteria: hadCriteria.current, hadProfile: hadProfile.current, hadTags: hadTags.current });
       // 998: al guardar se queda en la persona, que es donde sigue el trabajo.
       let savedId = id;
       if (isEdit) await db.updateProspect(id, fields);
@@ -193,6 +195,11 @@ export default function AdminProspectForm() {
       <div className="form-field">
         <label htmlFor="pr-looking">{t("prospects.form.lookingFor")}</label>
         <input id="pr-looking" type="text" value={form.looking_for} onChange={setField("looking_for")} placeholder={t("prospects.form.lookingForPlaceholder")} />
+      </div>
+
+      <div className="form-field">
+        <label htmlFor="pr-tags">{t("prospects.form.tags")}</label>
+        <input id="pr-tags" type="text" value={form.tags} onChange={setField("tags")} placeholder={t("prospects.form.tagsPlaceholder")} />
       </div>
 
       <div className="form-field">

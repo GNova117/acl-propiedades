@@ -5,6 +5,9 @@
 export const PANEL_MODULES = ["admin.js", "clients.js", "documents.js", "prospects.js", "sales.js", "operations.js", "construccion.js", "sharedOperations.js"];
 
 export const PANEL_METHOD_NAMES = [
+  "setReportSend",
+  "getReportSends",
+  "getProspectAdvisorHistory",
   // admin.js
   "getJobRuns", "getRetentionSummary", "arcoSearch", "arcoCancel", "getArcoRequests", "getDataRetention", "setDataRetention", "getAuditLog",
   "getRoles", "addRole", "updateRole", "deleteRole", "getAccess", "getMyAccess", "addAccess", "inviteUser", "updateAccess",

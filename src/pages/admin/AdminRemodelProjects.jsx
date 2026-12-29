@@ -72,7 +72,15 @@ export default function AdminRemodelProjects() {
             ) : (
               projects.map((project) => (
                 <tr key={project.id}>
-                  <td>{project.name}</td>
+                  <td>
+                    {project.name}
+                    {project.status && <span className="badge badge-reserved">{t(`remodelCalculator.statuses.${project.status}`)}</span>}
+                    {(project.contractor || project.end_date) && (
+                      <span className="form-hint d-block m-0">
+                        {[project.contractor, project.end_date && t("remodelCalculator.endsOn", { date: new Date(`${project.end_date}T12:00:00`).toLocaleDateString(dateLocale(), { day: "numeric", month: "short", year: "numeric" }) })].filter(Boolean).join(" · ")}
+                      </span>
+                    )}
+                  </td>
                   <td>{clientName(project.client_id)}</td>
                   <td>{properties.find((p) => p.id === project.property_id)?.title || "—"}</td>
                   <td>{lastProgress[project.id] ? new Date(lastProgress[project.id]).toLocaleDateString(dateLocale(), { day: "numeric", month: "short", year: "numeric" }) : "—"}</td>

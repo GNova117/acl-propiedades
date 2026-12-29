@@ -99,6 +99,7 @@ export default function ProspectCard({
       )}
       {p.property_id && propertyTitle && <p className="prospect-card__line">{propertyTitle}</p>}
       {p.looking_for && <p className="prospect-card__line form-hint">{p.looking_for}</p>}
+      {p.tags?.length > 0 && <p className="prospect-card__line">{p.tags.map((tag) => <span key={tag} className="prospect-chip">{tag}</span>)}</p>}
       {p.stage === "perdido" && p.lost_reason && <p className="prospect-card__line form-hint">{p.lost_reason}</p>}
       <p className="prospect-card__meta">
         {contactAgoText(p, t)}

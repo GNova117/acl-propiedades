@@ -1,3 +1,5 @@
+import { videoLink } from "../../lib/testimonialMedia";
+import { DEVELOPMENT_LINKS } from "../../lib/developments";
 import SalesSummary from "../../components/SalesSummary";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
@@ -45,6 +47,9 @@ const EMPTY = {
   lng: "",
   stage: "preventa",
   delivery_date: "",
+  video_url: "",
+  tour_url: "",
+  brochure_url: "",
   developer_name: "",
   disclaimer: "",
   published: false,
@@ -125,6 +130,9 @@ export default function AdminDevelopmentForm() {
         lng: development.lng ?? "",
         stage: development.stage,
         delivery_date: development.delivery_date || "",
+        video_url: development.video_url || "",
+        tour_url: development.tour_url || "",
+        brochure_url: development.brochure_url || "",
         developer_name: development.developer_name,
         disclaimer: development.disclaimer || "",
         published: development.published,
@@ -437,6 +445,13 @@ export default function AdminDevelopmentForm() {
             <p className="form-hint" id="dev-maintenance-hint">{t("developments.admin.fields.maintenanceFeeHint")}</p>
             {fieldError("maintenance_fee")}
           </div>
+          {DEVELOPMENT_LINKS.map((key) => (
+            <div className="form-field" key={key}>
+              <label htmlFor={`dev-${key}`}>{t(`developments.admin.fields.${key}`)}</label>
+              <input id={`dev-${key}`} type="url" inputMode="url" placeholder="https://" value={form[key]} onChange={handleChange(key)} />
+              {form[key].trim() && !videoLink(form[key]) && <span className="form-error">{t("developments.admin.fields.linkHttps")}</span>}
+            </div>
+          ))}
           <fieldset className="form-field dev-admin-grid__wide dev-admin-credits">
             <legend>{t("developments.admin.fields.credits")}</legend>
             <div className="dev-admin-credits__options">

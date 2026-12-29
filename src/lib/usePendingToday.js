@@ -47,7 +47,8 @@ export function usePendingToday() {
       settle("novedades", () => Promise.all([db.getSiteUpdates(), db.getSiteUpdatesSeen()])),
       settle("propiedades", () => db.getPropertyContracts()),
       settle("propiedades", () => Promise.all([db.getPropertyHolds(), db.getDevelopmentHolds()])),
-    ]).then(([messages, citas, visits, keys, prospects, properties, signings, stageHistory, intakes, news, contracts, holds]) => {
+      settle("visitas", () => Promise.resolve(db.getReportSends(previousMonthValue()))),
+    ]).then(([messages, citas, visits, keys, prospects, properties, signings, stageHistory, intakes, news, contracts, holds, reportSends]) => {
       if (cancelled) return;
       const list = [];
 
@@ -195,7 +196,8 @@ export function usePendingToday() {
       // todos los asesores) y mientras falte marcar alguno como enviado.
       if (properties && visits && advisorId == null) {
         const month = previousMonthValue();
-        const missing = reportableProperties(properties, visits, month).filter((p) => !isReportSent(month, p.id));
+        const shared = new Set(reportSends || []);
+        const missing = reportableProperties(properties, visits, month).filter((p) => !shared.has(p.id) && !isReportSent(month, p.id));
         if (missing.length) {
           list.push({
             key: "monthlyReports",

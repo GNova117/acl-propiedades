@@ -21,7 +21,7 @@ import AdminFilters from "../../components/AdminFilters";
 import { stripAccents } from "../../lib/propertySearch";
 import "./admin.css";
 import LoadingState from "../../components/LoadingState";
-import { confirmDialog, notify } from "../../lib/toast";
+import { confirmDialog, notify, promptDialog } from "../../lib/toast";
 import { notifyLoadError, tryAction } from "../../lib/loadError";
 import TrashPanel from "../../components/TrashPanel";
 
@@ -235,6 +235,13 @@ export default function AdminMessages() {
     } finally {
       setUpdatingId(null);
     }
+  };
+
+  // 983: anotar qué se hizo con un mensaje ya atendido.
+  const handleNote = async (message) => {
+    const note = await promptDialog(t("messages.handledNoteAsk", { name: message.name }), { defaultValue: message.handled_note || "" });
+    if (note === null) return;
+    if (await tryAction(() => db.updateContactMessageStatus(message.id, "atendido", note.trim()), t("common.saveError"))) load({ silent: true });
   };
 
   // 982: después de contestar se ofrece marcarlo como atendido (se queda esperando a que la persona regrese al panel).
@@ -480,6 +487,17 @@ export default function AdminMessages() {
                         >
                           {t("messages.statusHandled")}
                         </button>
+                      )}
+                      {!spam && !isNew && (
+                        <>
+                          {message.handled_at && (
+                            <span className="form-hint d-block m-0" data-testid="message-handled">
+                              {t("messages.handledBy", { who: message.handled_by || "—", date: new Date(message.handled_at).toLocaleDateString(dateLocale(), { day: "numeric", month: "short" }) })}
+                            </span>
+                          )}
+                          {message.handled_note && <span className="form-hint d-block m-0">{message.handled_note}</span>}
+                          <button type="button" className="btn btn-outline btn-sm" onClick={() => handleNote(message)}>{t("messages.handledNote")}</button>
+                        </>
                       )}
                       {late && <span className="form-hint d-block m-0 message-late" data-testid="message-unattended">{t(`messages.unattended.${age.unit}`, { count: age.count })}</span>}
                       {!late && age && (

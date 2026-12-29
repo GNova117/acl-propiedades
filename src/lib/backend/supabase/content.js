@@ -1,7 +1,7 @@
 // Backend con Supabase: métodos de «content» (30). Se juntan en supabaseBackend.js; `this` es el objeto completo, así que
 // un método puede llamar a los de otros módulos como siempre.
 import { supabase } from "../../supabaseClient";
-import { developmentSlug, resolveDevelopmentMedia, buildDevelopmentPayload } from "../../developments";
+import { developmentSlug, resolveDevelopmentMedia, buildDevelopmentPayload, developmentLinks } from "../../developments";
 import { fetchAll, isMissingColumn, isMissingTable, uploadFiles, discardUploads, loadBackendRules } from "./shared.js";
 import { ABOUT_PHOTO_KEY, aboutPhotoUrl } from "../../aboutPage";
 import { saveTestimonialWithFallback } from "../../testimonialMedia";
@@ -172,6 +172,10 @@ export const contentMethods = {
       throw err;
     }
     payload.updated_at = new Date().toISOString();
+    // Los enlaces solo viajan si hay alguno o si la tabla ya tiene las columnas (para poder borrarlos).
+    const links = developmentLinks(data);
+    const hasLinks = Object.values(links).some(Boolean);
+    if (hasLinks || (existing && "video_url" in existing)) Object.assign(payload, links);
     const write = (row) =>
       existing
         ? supabase.from("developments").update(row).eq("id", existing.id).select().single()
@@ -181,6 +185,10 @@ export const contentMethods = {
     if (!existing && result.error?.code === "23505") {
       payload.slug = `${payload.slug}-${Math.random().toString(36).slice(2, 6)}`;
       result = await write(payload);
+    }
+    if (result.error && isMissingColumn(result.error) && /video_url|tour_url|brochure_url/.test(result.error.message || "")) {
+      await discardUploads(uploaded);
+      throw new Error("Para guardar el video, el recorrido y el folleto falta correr en Supabase la migración 0170. Deja esos tres campos vacíos para guardar lo demás.");
     }
     // Sin la migración 0159 la tabla aún no tiene `payment_plans`, `reservation_amount` ni `reservation_days`: si el
     // desarrollo trae formas de pago o apartado se avisa (guardarlo sin ellas las perdería); si no, se guarda sin esas columnas.
@@ -419,8 +427,15 @@ export const contentMethods = {
     }
   },
 
-  async updateContactMessageStatus(id, status) {
-    const { data, error } = await supabase.from("contact_messages").update({ status }).eq("id", id).select().single();
+  // 983: quién lo atendió, cuándo y qué se hizo (migración 0170; sin ella solo cambia el estado).
+  async updateContactMessageStatus(id, status, note) {
+    const save = (row) => supabase.from("contact_messages").update(row).eq("id", id).select().single();
+    const { data: sessionData } = await supabase.auth.getSession();
+    const handled = status === "atendido"
+      ? { handled_by: sessionData?.session?.user?.email || null, handled_at: new Date().toISOString(), ...(note === undefined ? {} : { handled_note: note || null }) }
+      : status === "nuevo" ? { handled_by: null, handled_at: null, handled_note: null } : {};
+    let { data, error } = await save({ status, ...handled });
+    if (error && isMissingColumn(error)) ({ data, error } = await save({ status }));
     if (error) throw error;
     return data;
   },

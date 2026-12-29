@@ -208,7 +208,7 @@ export default function AdminProspects() {
       // Buscando por nombre o teléfono sí aparecen los antiguos.
       if (!q && !showOld && isOldClosed(p)) return false;
       if (!q) return true;
-      return [p.name, p.phone, p.email, p.looking_for, propertyTitle(p.property_id)].some((v) => normalize(v).includes(q));
+      return [p.name, p.phone, p.email, p.looking_for, ...(p.tags || []), propertyTitle(p.property_id)].some((v) => normalize(v).includes(q));
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [prospects, query, advisorFilter, overdueOnly, unattendedOnly, forgottenOnly, hotOnly, soonOnly, sequenceOnly, scores, sequences, activeAdvisorIds, properties, sourceFilter, operationFilter, sinceDays, showOld]);
@@ -258,6 +258,7 @@ export default function AdminProspects() {
       { label: t("prospects.form.advisor"), value: (p) => advisorName(p.advisor_id) },
       { label: t("prospects.form.property"), value: (p) => propertyTitle(p.property_id) },
       { label: t("prospects.form.lookingFor"), key: "looking_for" },
+      { label: t("prospects.form.tags"), value: (p) => (p.tags || []).join(", ") },
       { label: t("messages.date"), value: (p) => (p.created_at ? new Date(p.created_at).toLocaleDateString(dateLocale()) : "") },
     ]);
   };

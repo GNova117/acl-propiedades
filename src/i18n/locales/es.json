@@ -540,6 +540,9 @@
     "serverLimited": "Se enviaron demasiados mensajes desde tu conexión. Inténtalo de nuevo en un rato o llámanos por teléfono."
   },
   "messages": {
+    "handledNoteAsk": "¿Qué se hizo con el mensaje de {{name}}?",
+    "handledNote": "Anotar",
+    "handledBy": "Atendido por {{who}} el {{date}}",
     "bulkMessage": "Mensaje",
     "bulkDeleteConfirm_other": "¿Eliminar {{count}} mensajes?",
     "bulkDeleteConfirm_one": "¿Eliminar {{count}} mensaje?",
@@ -950,6 +953,11 @@
     "undo": "Deshacer"
   },
   "developments": {
+    "links": {
+      "brochure_url": "Ver folleto",
+      "tour_url": "Recorrido virtual",
+      "video_url": "Ver video"
+    },
     "listTitle": "Torres y desarrollos",
     "listSeoDescription": "Torres de departamentos y privadas residenciales en La Comarca Lagunera, con su disponibilidad al día. Elige tu departamento o tu lote.",
     "listEmptyTitle": "Pronto habrá desarrollos",
@@ -1239,6 +1247,10 @@
         "payment": "Formas de pago y apartado"
       },
       "fields": {
+        "linkHttps": "El enlace debe empezar con https://",
+        "brochure_url": "Folleto (enlace)",
+        "tour_url": "Recorrido virtual (enlace)",
+        "video_url": "Video (enlace)",
         "name": "Nombre del desarrollo",
         "tagline": "Frase corta",
         "description": "Descripción",
@@ -2859,8 +2871,11 @@
       "lookingFor": "Busca: {{text}}"
     },
     "timeline": {
+      "advisorRemoved": "Se quedó sin asesor",
+      "advisorTo": "Se asignó a {{advisor}}",
       "title": "Línea de tiempo",
       "kinds": {
+        "advisor": "Asesor",
         "created": "Alta",
         "contact": "Contacto",
         "stage": "Etapa",
@@ -3059,6 +3074,8 @@
     "overdueOnly": "Solo seguimientos vencidos",
     "notFound": "No se encontró el prospecto.",
     "form": {
+      "tagsPlaceholder": "Separadas por comas: inversionista, urge",
+      "tags": "Etiquetas",
       "newTitle": "Nuevo prospecto",
       "editTitle": "Editar prospecto",
       "name": "Nombre",
@@ -4281,6 +4298,17 @@
     "seoDescription": "Tus derechos como consumidor al comprar casa con ACL Propiedades, conforme a la Ley Federal de Protección al Consumidor y la NOM-247-SE-2021."
   },
   "remodelCalculator": {
+    "endsOn": "Entrega: {{date}}",
+    "endDate": "Entrega estimada",
+    "startDate": "Inicio",
+    "contractor": "Contratista o responsable",
+    "statuses": {
+      "terminado": "Terminado",
+      "pausado": "Pausado",
+      "en_obra": "En obra",
+      "por_iniciar": "Por iniciar"
+    },
+    "statusNone": "Sin estado",
     "lastProgress": "Último avance",
     "button": "Remodelación",
     "linkedProperty": "Vinculado a la propiedad",
@@ -4311,6 +4339,13 @@
     "disclaimer": "Los totales se calculan solo con los renglones capturados; no incluyen mano de obra ni imprevistos salvo que se agreguen como líneas adicionales."
   },
   "remodelProgress": {
+    "stages": {
+      "despues": "Después",
+      "durante": "Durante",
+      "antes": "Antes"
+    },
+    "stageNone": "Sin etapa",
+    "stage": "Etapa",
     "button": "Progreso",
     "title": "Progreso de la remodelación",
     "avanceTab": "Avance de obra",
@@ -6944,6 +6979,7 @@
     "openList": "Ver en Propiedades"
   },
   "secretaria": {
+    "keysOfProperty": "Llaves de esta casa que están fuera:",
     "title": "Secretaría",
     "yes": "Sí",
     "no": "No",
@@ -6991,6 +7027,8 @@
       "out": "Salida"
     },
     "field": {
+      "noProperty": "Sin ligar",
+      "property": "Propiedad",
       "address": "Dirección / Casa",
       "keyLabel": "ID / Nombre de llave",
       "receiverName": "Nombre de quien recibe",

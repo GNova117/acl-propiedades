@@ -26,7 +26,7 @@ export const TABLES = [
   "property_changes", "property_visits", "property_report_links", "agenda_citas", "agenda_expedientes",
   "agenda_resumenes_enviados", "advisor_visit_settings", "advisor_availability", "advisor_time_off", "construccion_proyectos", "construccion_habitaciones", "construccion_muros",
   "construccion_aberturas", "construccion_catalogo_materiales", "construccion_objetos", "secretaria_llaves",
-  "secretaria_documentos", "valuation_estimates", "prospectos", "prospecto_etapas", "prospecto_contactos", "property_selections", "property_alerts", "signing_requests", "audit_log", "admin_roles", "admin_access",
+  "secretaria_documentos", "valuation_estimates", "prospectos", "prospecto_etapas", "prospecto_asesores", "prospecto_contactos", "visit_report_sends", "property_selections", "property_alerts", "signing_requests", "audit_log", "admin_roles", "admin_access",
   "blocked_contacts", "arco_requests", "blog_posts", "site_settings", "site_updates", "message_templates", "document_templates",
   "client_tramites", "client_portal_password_views", "privacy_consents", "document_access_log", "internal_notes", "advisor_goals",
   "commissions", "shared_operations", "expense_concepts", "expense_reports", "expense_report_items", "developments",
@@ -51,7 +51,7 @@ export const TABLES_LEFT_OUT = [
 export const ORDER_BY = {
   advisor_goals: ["advisor_id"], advisor_visit_settings: ["advisor_id"], agenda_resumenes_enviados: ["advisor_id", "fecha"], client_tramites: ["client_id"],
   message_templates: ["key"], property_advisors: ["property_id", "advisor_id"], property_budgets: ["property_id"], property_contracts: ["property_id"],
-  property_exact_location: ["property_id"], property_owners: ["property_id"], property_report_links: ["property_id"], remodel_share_links: ["token"],
+  property_exact_location: ["property_id"], property_owners: ["property_id"], property_report_links: ["property_id"], remodel_share_links: ["token"], visit_report_sends: ["month", "property_id"],
   retention_rules: ["kind"], site_settings: ["key"],
 };
 

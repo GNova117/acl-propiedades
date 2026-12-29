@@ -5,6 +5,7 @@
 // Las fotos viven en el desarrollo y en cada modelo (tipología), no en cada unidad. Todo son funciones puras para poder
 // probarlas sin DOM.
 
+import { videoLink } from "./testimonialMedia.js";
 import { urlSlug } from "./slug.js";
 import { formatDeliveryDate } from "./format.js";
 import { paymentFields, paymentPlansProblem } from "./paymentPlans.js";
@@ -852,6 +853,10 @@ export function buildDevelopmentPayload(data, media) {
     published: Boolean(data.published),
   };
 }
+
+// 973: video, recorrido virtual y folleto (migración 0170). Solo enlaces https; se abren en su propio sitio.
+export const DEVELOPMENT_LINKS = ["video_url", "tour_url", "brochure_url"];
+export const developmentLinks = (data) => Object.fromEntries(DEVELOPMENT_LINKS.map((key) => [key, videoLink(data[key])?.url ?? null]));
 
 // 974: datos para guardar una copia en borrador de un desarrollo: mismas fotos y modelos, unidades otra vez disponibles.
 export function developmentCopy(development, name) {

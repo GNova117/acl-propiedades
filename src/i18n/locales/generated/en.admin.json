@@ -28,6 +28,9 @@
   "removed": "About us photo removed"
  },
  "messages": {
+  "handledNoteAsk": "What was done about {{name}}’s message?",
+  "handledNote": "Add note",
+  "handledBy": "Handled by {{who}} on {{date}}",
   "bulkMessage": "Message",
   "bulkDeleteConfirm_other": "Delete {{count}} messages?",
   "bulkDeleteConfirm_one": "Delete {{count}} message?",
@@ -283,6 +286,10 @@
     "payment": "Payment plans and reservation"
    },
    "fields": {
+    "linkHttps": "The link must start with https://",
+    "brochure_url": "Brochure (link)",
+    "tour_url": "Virtual tour (link)",
+    "video_url": "Video (link)",
     "name": "Development name",
     "tagline": "Short tagline",
     "description": "Description",
@@ -1596,8 +1603,11 @@
    "lookingFor": "Looking for: {{text}}"
   },
   "timeline": {
+   "advisorRemoved": "Left without an advisor",
+   "advisorTo": "Assigned to {{advisor}}",
    "title": "Timeline",
    "kinds": {
+    "advisor": "Advisor",
     "created": "Added",
     "contact": "Contact",
     "stage": "Stage",
@@ -2447,6 +2457,17 @@
   "noRuns": "The purge runs on the 1st of each month. It starts as a dry run: it only counts what has expired and deletes nothing until it is switched on."
  },
  "remodelCalculator": {
+  "endsOn": "Handover: {{date}}",
+  "endDate": "Expected handover",
+  "startDate": "Start",
+  "contractor": "Contractor or person in charge",
+  "statuses": {
+   "terminado": "Finished",
+   "pausado": "Paused",
+   "en_obra": "In progress",
+   "por_iniciar": "Not started"
+  },
+  "statusNone": "No status",
   "lastProgress": "Last progress",
   "button": "Remodel",
   "linkedProperty": "Linked to property",
@@ -2477,6 +2498,13 @@
   "disclaimer": "Totals are calculated only from the captured line items; they do not include labor or contingencies unless added as extra lines."
  },
  "remodelProgress": {
+  "stages": {
+   "despues": "After",
+   "durante": "During",
+   "antes": "Before"
+  },
+  "stageNone": "No stage",
+  "stage": "Stage",
   "button": "Progress",
   "title": "Remodel progress",
   "avanceTab": "Work progress",

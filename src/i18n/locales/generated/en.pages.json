@@ -300,6 +300,11 @@
   "status": "Status"
  },
  "developments": {
+  "links": {
+   "brochure_url": "View brochure",
+   "tour_url": "Virtual tour",
+   "video_url": "Watch video"
+  },
   "listTitle": "Towers and developments",
   "listSeoDescription": "Apartment towers and gated communities in La Comarca Lagunera with up-to-date availability. Choose your apartment or your lot.",
   "listEmptyTitle": "Developments coming soon",

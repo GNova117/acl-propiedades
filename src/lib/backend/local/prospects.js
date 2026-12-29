@@ -136,6 +136,10 @@ export const prospectsMethods = {
     return [...stages, ...backfill].sort((a, b) => String(a.at).localeCompare(String(b.at)));
   },
 
+  async getProspectAdvisorHistory(prospectId) {
+    return readStore(KEYS.prospects, []).find((p) => p.id === prospectId)?.advisor_history || [];
+  },
+
   async findContactDuplicates({ phone, email, excludeProspectId }) {
     return findDuplicates(
       { phone, email },
@@ -172,7 +176,10 @@ export const prospectsMethods = {
     const idx = items.findIndex((p) => p.id === id);
     if (idx === -1) throw new Error("Prospecto no encontrado");
     const previousStage = items[idx].stage;
-    items[idx] = { ...items[idx], ...fields, updated_at: new Date().toISOString() };
+    const before = items[idx];
+    const changedAdvisor = "advisor_id" in fields && (fields.advisor_id || null) !== (before.advisor_id || null);
+    items[idx] = { ...before, ...fields, updated_at: new Date().toISOString() };
+    if (changedAdvisor) items[idx].advisor_history = [...(before.advisor_history || []), { advisor_id: fields.advisor_id || null, at: items[idx].updated_at, actor: DEMO_ADMIN.email }];
     writeStore(KEYS.prospects, items);
     if (fields.stage && fields.stage !== previousStage) this._logProspectStage(id, fields.stage);
     return items[idx];

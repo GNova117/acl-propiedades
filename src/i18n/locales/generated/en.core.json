@@ -557,6 +557,8 @@
  },
  "prospects": {
   "form": {
+   "tagsPlaceholder": "Comma separated: investor, urgent",
+   "tags": "Tags",
    "newTitle": "New prospect",
    "editTitle": "Edit prospect",
    "name": "Name",
@@ -1128,6 +1130,7 @@
   "homeTitle": "Upcoming open houses"
  },
  "secretaria": {
+  "keysOfProperty": "Keys to this property that are out:",
   "title": "Front desk",
   "yes": "Yes",
   "no": "No",
@@ -1175,6 +1178,8 @@
    "out": "Out"
   },
   "field": {
+   "noProperty": "Not linked",
+   "property": "Property",
    "address": "Address / House",
    "keyLabel": "Key ID / name",
    "receiverName": "Name of the person receiving",

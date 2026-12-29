@@ -28,6 +28,9 @@
   "removed": "Foto de Nosotros quitada"
  },
  "messages": {
+  "handledNoteAsk": "¿Qué se hizo con el mensaje de {{name}}?",
+  "handledNote": "Anotar",
+  "handledBy": "Atendido por {{who}} el {{date}}",
   "bulkMessage": "Mensaje",
   "bulkDeleteConfirm_other": "¿Eliminar {{count}} mensajes?",
   "bulkDeleteConfirm_one": "¿Eliminar {{count}} mensaje?",
@@ -283,6 +286,10 @@
     "payment": "Formas de pago y apartado"
    },
    "fields": {
+    "linkHttps": "El enlace debe empezar con https://",
+    "brochure_url": "Folleto (enlace)",
+    "tour_url": "Recorrido virtual (enlace)",
+    "video_url": "Video (enlace)",
     "name": "Nombre del desarrollo",
     "tagline": "Frase corta",
     "description": "Descripción",
@@ -1596,8 +1603,11 @@
    "lookingFor": "Busca: {{text}}"
   },
   "timeline": {
+   "advisorRemoved": "Se quedó sin asesor",
+   "advisorTo": "Se asignó a {{advisor}}",
    "title": "Línea de tiempo",
    "kinds": {
+    "advisor": "Asesor",
     "created": "Alta",
     "contact": "Contacto",
     "stage": "Etapa",
@@ -2447,6 +2457,17 @@
   "noRuns": "La depuración corre el día 1 de cada mes. Empieza como simulacro: solo cuenta lo vencido; no borra nada hasta que se active."
  },
  "remodelCalculator": {
+  "endsOn": "Entrega: {{date}}",
+  "endDate": "Entrega estimada",
+  "startDate": "Inicio",
+  "contractor": "Contratista o responsable",
+  "statuses": {
+   "terminado": "Terminado",
+   "pausado": "Pausado",
+   "en_obra": "En obra",
+   "por_iniciar": "Por iniciar"
+  },
+  "statusNone": "Sin estado",
   "lastProgress": "Último avance",
   "button": "Remodelación",
   "linkedProperty": "Vinculado a la propiedad",
@@ -2477,6 +2498,13 @@
   "disclaimer": "Los totales se calculan solo con los renglones capturados; no incluyen mano de obra ni imprevistos salvo que se agreguen como líneas adicionales."
  },
  "remodelProgress": {
+  "stages": {
+   "despues": "Después",
+   "durante": "Durante",
+   "antes": "Antes"
+  },
+  "stageNone": "Sin etapa",
+  "stage": "Etapa",
   "button": "Progreso",
   "title": "Progreso de la remodelación",
   "avanceTab": "Avance de obra",

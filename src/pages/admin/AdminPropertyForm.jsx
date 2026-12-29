@@ -1,3 +1,4 @@
+import PropertyKeys from "../../components/PropertyKeys";
 import FilterSelect from "../../components/FilterSelect";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
@@ -447,6 +448,8 @@ export default function AdminPropertyForm({
           {isEdit && propertyCode && <p className="form-hint">{t("detail.code")}: {propertyCode}</p>}
         </div>
       </div>
+
+      {isEdit && hasSection("secretaria") && <PropertyKeys propertyId={id} />}
 
       {duplicateOf && (
         <p className="card admin-form__notice" role="status">

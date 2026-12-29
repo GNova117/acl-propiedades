@@ -226,6 +226,7 @@ export const emptyProspectForm = (overrides = {}) => ({
   advisor_id: "",
   property_id: "",
   looking_for: "",
+  tags: "",
   notes: "",
   next_followup_at: "",
   lost_reason: "",
@@ -243,12 +244,23 @@ export const prospectToForm = (p) => ({
   advisor_id: p.advisor_id || "",
   property_id: p.property_id || "",
   looking_for: p.looking_for || "",
+  tags: (p.tags || []).join(", "),
   notes: p.notes || "",
   next_followup_at: p.next_followup_at || "",
   lost_reason: p.lost_reason || "",
   ...criteriaToForm(p.search_criteria),
   ...profileToForm(p),
 });
+
+// 995: «inversionista, urge, inversionista» → ["inversionista", "urge"].
+export const parseTags = (text) => {
+  const seen = new Map();
+  for (const raw of String(text || "").split(",")) {
+    const tag = raw.trim().slice(0, 30);
+    if (tag && !seen.has(tag.toLowerCase())) seen.set(tag.toLowerCase(), tag);
+  }
+  return [...seen.values()].slice(0, 10);
+};
 
 const blank = (v) => {
   const s = String(v ?? "").trim();
@@ -259,11 +271,13 @@ const blank = (v) => {
 // manda search_criteria vacío (null) para borrarlo; si nunca tuvo y sigue sin
 // nada, el campo ni se envía, así guardar un prospecto no depende de que la
 // columna exista en bases que aún no tienen la migración.
-export function toProspectFields(form, { hadCriteria = false, hadProfile = false } = {}) {
+export function toProspectFields(form, { hadCriteria = false, hadProfile = false, hadTags = false } = {}) {
+  const tags = parseTags(form.tags);
   const criteria = criteriaFromForm(form);
   const hasCriteria = Object.keys(criteria).length > 0;
   return {
     ...(hasCriteria ? { search_criteria: criteria } : hadCriteria ? { search_criteria: null } : {}),
+    ...(tags.length || hadTags ? { tags } : {}), // 995: igual que arriba, solo viaja si hay o si había
     ...profileFields(form, { had: hadProfile }), // 413: crédito, monto preaprobado, urgencia y otras zonas
     name: form.name.trim(),
     phone: blank(form.phone),
