@@ -44,6 +44,13 @@ export const propertiesMethods = {
         if (filters.zoneExact) query = query.eq("zone", filters.zone);
         else query = query.ilike("zone", `%${String(filters.zone).replace(/[\\%_]/g, (c) => `\\${c}`)}%`);
       }
+      // Página de ciudad (628): la zona es la ciudad sola o «Ciudad - Colonia». Se filtra en la base, no en el teléfono.
+      if (filters.city) {
+        const city = String(filters.city).replace(/["\\%_*(),]/g, "");
+        query = query.or(`zone.ilike."${city}",zone.ilike."${city} - %"`);
+      }
+      // 631: «nuevas desde tu última visita».
+      if (filters.createdAfter) query = query.gt("created_at", new Date(filters.createdAfter).toISOString());
       if (filters.minPrice != null) query = query.gte("price", filters.minPrice);
       if (filters.maxPrice != null) query = query.lte("price", filters.maxPrice);
       if (filters.minArea != null) query = query.gte("area_m2", filters.minArea);

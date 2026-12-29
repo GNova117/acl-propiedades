@@ -29,7 +29,7 @@ export default function HomeHero() {
         <SearchBar />
         <p className="hero__call">
           {t("hero.callPrompt")}{" "}
-          <a href={`tel:${OFFICE.phoneTel}`}>{officePhoneNoBreak()}</a> · <a href={OFFICE.whatsappUrl} target="_blank" rel="noopener noreferrer">WhatsApp</a>
+          <a href={`tel:${OFFICE.phoneTel}`}>{officePhoneNoBreak()}</a> <a href={OFFICE.whatsappUrl} target="_blank" rel="noopener noreferrer">WhatsApp</a>
         </p>
       </div>
     </section>

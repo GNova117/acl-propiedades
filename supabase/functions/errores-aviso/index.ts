@@ -40,6 +40,8 @@ async function handler(req: Request): Promise<Response> {
     .select("id, message, url, count, release, last_seen")
     .eq("status", "nuevo")
     .neq("source", "usuario")
+    // Las direcciones que no existen (404) se ven en el panel, pero no se avisan por correo.
+    .not("message", "like", "Página no encontrada:%")
     .is("notified_at", null)
     .order("last_seen", { ascending: false })
     .limit(200);

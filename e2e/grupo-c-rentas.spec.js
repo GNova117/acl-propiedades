@@ -103,7 +103,7 @@ test.describe("Grupo C · ciudades del sitio", () => {
 
     // El sitio público: pie y página propia.
     await go("/");
-    await expect(page.locator(".site-footer").getByRole("link", { name: "Viesca" })).toHaveAttribute("href", "/propiedades/zona/viesca");
+    await expect(page.locator(".site-footer a", { hasText: "Viesca" })).toHaveAttribute("href", "/propiedades/zona/viesca");
     await go("/propiedades/zona/viesca");
     await expect(page.locator("h1")).toContainText("Viesca");
 

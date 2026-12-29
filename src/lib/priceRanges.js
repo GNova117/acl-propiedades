@@ -53,3 +53,8 @@ export function activeRangeKey(ranges, minPrice, maxPrice) {
   const found = ranges.find((range) => range.min === min && range.max === max);
   return found ? found.key : null;
 }
+
+// 630: [mínimo, máximo] en orden; si vienen al revés se intercambian. Vacío = sin tope.
+export function orderedRange(min, max) {
+  return min && max && Number(min) > Number(max) ? [max, min] : [min, max];
+}

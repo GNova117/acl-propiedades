@@ -277,3 +277,17 @@
 .properties-grid__alert {
   grid-column: 1 / -1;
 }
+
+.properties-page__pagination {
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.properties-page__number {
+  min-width: 2.5rem;
+  justify-content: center;
+}
+
+.properties-page__pagination .is-disabled {
+  opacity: 0.5;
+}

@@ -1013,6 +1013,7 @@
   }
  },
  "alerts": {
+  "notIncluded": "El aviso no toma en cuenta: {{filters}}.",
   "whatsapp": "WhatsApp",
   "email": "Correo electrónico",
   "contactMethod": "¿Cómo quieres recibir el aviso?",

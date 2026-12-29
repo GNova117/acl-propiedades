@@ -30,6 +30,13 @@
     "mySpace": "My space"
   },
   "hero": {
+    "searchCount_other": "View {{count}} properties",
+    "searchCount_one": "View {{count}} property",
+    "anyBedrooms": "Any",
+    "searchBedrooms": "Bedrooms",
+    "rent": "Rent",
+    "buy": "Buy",
+    "searchOperation": "I want to",
     "callPrompt": "Prefer to talk to someone? Call us at",
     "maxPricePlaceholder": "No limit",
     "title": "Find your next property in La Comarca Lagunera",
@@ -151,6 +158,7 @@
     "videoLabel": "Video tour of {{title}}"
   },
   "categories": {
+    "renta": {"title": "Rentals", "desc": "Houses, apartments and commercial spaces for rent."},
     "eyebrow": "Browse by category",
     "title": "Find the right type of property for you",
     "properties_one": "{{count}} property available",
@@ -186,6 +194,7 @@
     "rentada": "Rented"
   },
   "properties": {
+    "pagination": "Result pages",
     "rentsTitle": "Properties for rent",
     "rentsSubtitle": "Houses, apartments, shops and warehouses for rent in La Comarca Lagunera. Filter by furnished, pets, deposit, lease length and move-in date.",
     "mapLegend": "Marker colors by property type",
@@ -855,6 +864,10 @@
     "parking": "Parking"
   },
   "footer": {
+    "testimonials": "Testimonials",
+    "groupCompany": "Company",
+    "groupTools": "Tools",
+    "groupSearch": "Search",
     "termsLink": "Terms and conditions",
     "tagline": "Buying and selling houses, apartments, land and industrial warehouses in La Comarca Lagunera.",
     "quickLinks": "Quick links",
@@ -3588,6 +3601,7 @@
     }
   },
   "alerts": {
+    "notIncluded": "The alert does not include: {{filters}}.",
     "whatsapp": "WhatsApp",
     "email": "Email",
     "contactMethod": "How do you want to get the alert?",
@@ -4910,7 +4924,7 @@
       "greeting": "Día de Muertos: honoring those who made their house a home."
     },
     "navidad": {
-      "greeting": "Merry Christmas and a Happy New Year from ACL Propiedades!"
+      "greeting": "Merry Christmas & Happy New Year!"
     },
     "dismiss": "Hide greeting",
     "regionLabel": "Seasonal greeting"
@@ -5767,6 +5781,8 @@
     "noRole": "No role"
   },
   "a11y": {
+    "backToTop": "Back to top",
+    "searchProperties": "Search properties",
     "closeMenu": "Close menu",
     "switchToEnglish": "EN · Switch to English",
     "switchToSpanish": "ES · Cambiar a español",
@@ -5882,6 +5898,7 @@
     "sortBy": "Sort by {{column}}"
   },
   "tabBar": {
+    "menu": "Menu",
     "label": "Quick navigation",
     "search": "Search",
     "favorites": "Favorites",

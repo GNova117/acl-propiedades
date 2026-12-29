@@ -24,6 +24,9 @@
 
 .blog-card__image--placeholder {
   background: linear-gradient(135deg, var(--color-primary-light), var(--color-border));
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .blog-card__body {

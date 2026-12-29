@@ -31,7 +31,7 @@ const ERRORS = {
 // siendo "search" o "price" para que el backend/la Edge Function de avisos no
 // necesiten un tercer caso) — lo usa PropertyDetail para "avísame de algo
 // similar" en una propiedad ya vendida/apartada, reusando mode="search".
-export default function AlertSignupCard({ mode, variant = mode, criteria, property, matchCount }) {
+export default function AlertSignupCard({ mode, variant = mode, criteria, property, matchCount, ignored = [] }) {
   const { t } = useTranslation();
   // «price» (avísame si baja) y «available» (avísame si se libera, 387) son de una propiedad; «search», de un listado.
   const forProperty = mode === "price" || mode === "available";
@@ -164,6 +164,7 @@ export default function AlertSignupCard({ mode, variant = mode, criteria, proper
           {typeof matchCount === "number" && <span className="form-hint">{t("alerts.todayMatches", { count: matchCount })}</span>}
         </p>
       )}
+      {mode === "search" && ignored.length > 0 && <p className="form-hint">{t("alerts.notIncluded", { filters: ignored.join(", ") })}</p>}
       {forProperty && (
         <p className="alert-signup__criteria">
           <span className="alert-signup__chip">

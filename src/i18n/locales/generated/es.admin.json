@@ -160,6 +160,9 @@
   "noResults": "Aún no hay cambios registrados para esta propiedad.",
   "button": "Historial"
  },
+ "footer": {
+  "quickLinks": "Enlaces rápidos"
+ },
  "bulkActions": {
   "selectAll": "Seleccionar todos",
   "selectRow": "Seleccionar fila",

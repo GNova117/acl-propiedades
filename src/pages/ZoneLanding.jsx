@@ -70,7 +70,7 @@ export default function ZoneLanding() {
   if (!city) return ready ? <NotFound /> : <LoadingState />;
 
   if (colonySlug) {
-    if (zoneNames === null) return null;
+    if (zoneNames === null) return <LoadingState variant="cards" />; // 627
     const zoneName = findColonyZone(zoneNames, zoneSlug, colonySlug);
     if (!zoneName) return <NotFound />;
     const { colony } = splitColonyZone(zoneName);

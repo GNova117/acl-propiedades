@@ -1,8 +1,12 @@
 import { useTranslation } from "react-i18next";
+import { useLocation, useNavigate } from "react-router-dom";
+import { withLanguage } from "../lib/publicNav";
 import { ensureLanguage } from "../i18n";
 
 export default function LanguageToggle() {
   const { t, i18n } = useTranslation();
+  const location = useLocation();
+  const navigate = useNavigate();
   const isEnglish = i18n.language?.startsWith("en");
 
   // Se baja el idioma antes de cambiarlo (el inglés no viene en el paquete inicial): así no hay un instante en español.
@@ -10,6 +14,9 @@ export default function LanguageToggle() {
     const next = isEnglish ? "es" : "en";
     await ensureLanguage(next);
     i18n.changeLanguage(next);
+    // 604: la dirección acompaña al idioma (al compartirla, la otra persona la recibe igual).
+    const { pathname, search, hash, state } = location;
+    if (!pathname.startsWith("/admin")) navigate(withLanguage(`${pathname}${search}${hash}`, next), { replace: true, state, preventScrollReset: true });
   };
 
   return (

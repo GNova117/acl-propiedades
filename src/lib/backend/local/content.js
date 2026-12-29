@@ -12,9 +12,10 @@ import { isBlockedContact, blockTargets } from "../../contactBlocking";
 import { blogFields, blogSlug, isLive, resolvePublication } from "../../blogPosts";
 
 export const contentMethods = {
-  async getTestimonials() {
+  async getTestimonials({ activeOnly = false, limit } = {}) {
     const testimonials = readStore(KEYS.testimonials, []);
-    return testimonials.slice().sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+    const list = testimonials.filter((t) => !activeOnly || t.active).sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+    return limit ? list.slice(0, limit) : list;
   },
 
   async addTestimonial(data) {
@@ -86,15 +87,16 @@ export const contentMethods = {
     writeStore(KEYS.internalNotes, notes.filter((n) => n.id !== id));
   },
 
-  async getBlogPosts({ publishedOnly = false } = {}) {
+  async getBlogPosts({ publishedOnly = false, limit } = {}) {
     const posts = readStore(KEYS.blogPosts, BLOG_POSTS_SEED);
     // En el sitio solo se ve lo publicado cuya fecha ya llegó (418: publicación programada).
     const filtered = publishedOnly ? posts.filter((p) => isLive(p)) : posts;
-    return filtered.slice().sort((a, b) => {
+    const sorted = filtered.slice().sort((a, b) => {
       const da = publishedOnly ? a.published_at : a.created_at;
       const db_ = publishedOnly ? b.published_at : b.created_at;
       return new Date(db_) - new Date(da);
     });
+    return limit ? sorted.slice(0, limit) : sorted;
   },
 
   async getBlogPostBySlug(slug) {

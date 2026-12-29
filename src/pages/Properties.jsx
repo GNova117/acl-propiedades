@@ -1,6 +1,8 @@
 import { Fragment, lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ALERT_AFTER, alertPlacement } from "../lib/listingAlert";
-import { useLocation, useNavigationType, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useNavigationType, useSearchParams } from "react-router-dom";
+import { orderedRange } from "../lib/priceRanges";
+import { pageWindow } from "../lib/pageWindow";
 import { useTranslation } from "react-i18next";
 import Seo from "../components/Seo";
 import PropertyFilters from "../components/PropertyFilters";
@@ -17,7 +19,6 @@ import { indexNextSlots } from "../lib/nextVisit";
 import { useMediaQuery } from "../lib/useMediaQuery";
 import { useZoneNames } from "../lib/useZoneNames";
 import { useDebouncedValue } from "../lib/useDebouncedValue";
-import { propertyMatchesCity } from "../lib/zoneLandingPages";
 import { db } from "../lib/dataStore";
 import "./Properties.css";
 import { CREDIT_TYPES } from "../lib/propertyExtras";
@@ -63,22 +64,25 @@ const EMPTY_FILTERS = {
   sortBy: "newest",
 };
 
+// 631/632: la «última visita» se lleva por sección (ver terrenos no borra la cuenta de casas).
 const LAST_VISIT_KEY = "acl_last_list_visit";
-const readLastVisit = () => {
+const readLastVisit = (section) => {
   try {
-    const value = Number(localStorage.getItem(LAST_VISIT_KEY));
+    const value = Number(localStorage.getItem(`${LAST_VISIT_KEY}:${section}`) || localStorage.getItem(LAST_VISIT_KEY));
     return Number.isFinite(value) && value > 0 ? value : null;
   } catch {
     return null;
   }
 };
-const writeLastVisit = () => {
+const writeLastVisit = (section) => {
   try {
-    localStorage.setItem(LAST_VISIT_KEY, String(Date.now()));
+    localStorage.setItem(`${LAST_VISIT_KEY}:${section}`, String(Date.now()));
   } catch {
     /* sin almacenamiento */
   }
 };
+// Filtros que una alerta no puede guardar (623): se avisa en la tarjeta en vez de descartarlos en silencio.
+const NOT_IN_ALERTS = ["q", "bounds", "gated", "dropped", "credit", "furnished", "petsAllowed", "maxDeposit", "maxLease", "availableBy"];
 
 const SORT_OPTIONS = ["newest", "price_asc", "price_desc", "area_desc", "price_per_m2"];
 
@@ -239,9 +243,20 @@ export default function Properties({
   const [propertyTypes, setPropertyTypes] = useState([]);
   const [amenitiesCatalog, setAmenitiesCatalog] = useState([]);
   const [typesLoaded, setTypesLoaded] = useState(false);
-  // «N nuevas desde tu última visita»: la fecha de la visita anterior se lee una vez y se actualiza al salir.
-  const lastVisitRef = useRef(readLastVisit());
-  useEffect(() => () => writeLastVisit(), []);
+  // «N nuevas desde tu última visita»: la fecha anterior se lee una vez por sección y se actualiza al salir, también si se cierra
+  // la pestaña o la app pasa al fondo (632).
+  const lastVisit = useMemo(() => readLastVisit(pathname), [pathname]);
+  useEffect(() => {
+    const save = () => writeLastVisit(pathname);
+    const onHidden = () => document.visibilityState === "hidden" && save();
+    window.addEventListener("pagehide", save);
+    document.addEventListener("visibilitychange", onHidden);
+    return () => {
+      window.removeEventListener("pagehide", save);
+      document.removeEventListener("visibilitychange", onHidden);
+      save();
+    };
+  }, [pathname]);
   const [loading, setLoading] = useState(true);
   const [loadFailed, setLoadFailed] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
@@ -252,7 +267,7 @@ export default function Properties({
   const phone = useMediaQuery(PHONE_MEDIA);
   // La vista dividida no cabe en pantallas angostas: ahí se ve la lista.
   const effectiveView = view === "split" && !wide ? "list" : view;
-  const needsFullSet = effectiveView !== "list" || Boolean(cityFilter);
+  const needsFullSet = effectiveView !== "list";
   const filtersRef = useRef(filters);
   filtersRef.current = filters;
 
@@ -310,6 +325,9 @@ export default function Properties({
     // ficha regresa a la misma página, y la dirección se puede compartir.
     if (page > 0) params.set("pagina", String(page + 1));
     if (view !== "list") params.set("vista", VIEW_PARAMS[view]);
+    // 604: el idioma de la dirección no es un filtro, pero tampoco se borra al filtrar.
+    const lang = new URLSearchParams(window.location.search).get("lang");
+    if (lang) params.set("lang", lang);
     // Si mientras el listado terminaba de montarse ya se fue a otra página (un clic en el menú), no se pisa esa navegación:
     // antes la regresaba a /propiedades. Y si la dirección ya dice eso mismo, no se reescribe.
     if (window.location.pathname !== pathname) return;
@@ -369,8 +387,13 @@ export default function Properties({
 
   // Los filtros del listado → lo que se le pide a la base. Es una función para poder probar «¿y si quito este filtro?» (ver abajo).
   const buildQuery = useCallback(
-    (f) => ({
+    (f) => {
+      // 630: con el mínimo más alto que el máximo se acomodan solos (antes: cero resultados y sin explicación).
+      const [minPrice, maxPrice] = orderedRange(f.minPrice, f.maxPrice);
+      const [minArea, maxArea] = orderedRange(f.minArea, f.maxArea);
+      return {
       activeOnly: true,
+      city: cityFilter || undefined,
       type: fixedType || f.type || undefined,
       types: fixedType || f.type ? undefined : sectionTypes,
       operation_type: rentOnly ? "renta" : showOperation ? f.operationType || undefined : undefined,
@@ -380,10 +403,10 @@ export default function Properties({
       zone: zoneFilter || f.zone || undefined,
       // Una colonia fija (página de aterrizaje) coincide exacto; lo que la persona escribe a mano, por parte del nombre.
       zoneExact: zoneFilter ? true : undefined,
-      minPrice: f.minPrice ? Number(f.minPrice) : undefined,
-      maxPrice: f.maxPrice ? Number(f.maxPrice) : undefined,
-      minArea: f.minArea ? Number(f.minArea) : undefined,
-      maxArea: f.maxArea ? Number(f.maxArea) : undefined,
+      minPrice: minPrice ? Number(minPrice) : undefined,
+      maxPrice: maxPrice ? Number(maxPrice) : undefined,
+      minArea: minArea ? Number(minArea) : undefined,
+      maxArea: maxArea ? Number(maxArea) : undefined,
       minBedrooms: f.minBedrooms ? Number(f.minBedrooms) : undefined,
       minBathrooms: f.minBathrooms ? Number(f.minBathrooms) : undefined,
       minParking: f.minParking ? Number(f.minParking) : undefined,
@@ -394,8 +417,9 @@ export default function Properties({
       q: f.q || undefined,
       bounds: f.bounds || undefined,
       sortBy: f.sortBy,
-    }),
-    [fixedType, sectionTypes, zoneFilter, showOperation, rentOnly]
+      };
+    },
+    [fixedType, sectionTypes, zoneFilter, showOperation, rentOnly, cityFilter]
   );
   // Cada tecla en precio, superficie o zona cambia `filters`; a la base solo se le pregunta cuando la persona hace una pausa. Lo
   // que llega solo (los tipos de la sección) no espera esa pausa: antes la consulta buena salía 300 ms tarde y mientras tanto se
@@ -414,7 +438,7 @@ export default function Properties({
     setLoadFailed(false);
     db.getProperties(fetchFilters)
       .then((data) => {
-        if (active) setAllMatches(cityFilter ? data.filter((property) => propertyMatchesCity(property, cityFilter)) : data);
+        if (active) setAllMatches(data);
       })
       .catch((err) => {
         console.error("getProperties", err);
@@ -424,7 +448,7 @@ export default function Properties({
     return () => {
       active = false;
     };
-  }, [needsFullSet, typesReady, fetchFilters, cityFilter, reloadKey]);
+  }, [needsFullSet, typesReady, fetchFilters, reloadKey]);
 
   // La lista normal pide su página directo al servidor. Mientras llega la nueva
   // se siguen mostrando los resultados anteriores (atenuados): no brinca la página.
@@ -463,7 +487,18 @@ export default function Properties({
     const all = [...[].concat(jsonLd || []), ...(list ? [list] : [])];
     return all.length ? all : undefined;
   }, [jsonLd, properties, noindex]);
-  const newSinceVisit = lastVisitRef.current ? properties.filter((p) => p.created_at && new Date(p.created_at).getTime() > lastVisitRef.current).length : 0;
+  // 631: cuenta todo lo nuevo de la búsqueda, no solo las tarjetas de la página visible.
+  const [newSinceVisit, setNewSinceVisit] = useState(0);
+  useEffect(() => {
+    if (!lastVisit || !typesReady) return undefined;
+    let active = true;
+    db.getProperties({ ...fetchFilters, createdAfter: lastVisit, page: 0, pageSize: 1 })
+      .then(({ total: count }) => active && setNewSinceVisit(count))
+      .catch(() => active && setNewSinceVisit(0));
+    return () => {
+      active = false;
+    };
+  }, [lastVisit, typesReady, fetchFilters]);
 
   // «Visítala mañana»: el primer horario libre de las tarjetas que se ven (una sola consulta por página).
   // Si la base aún no tiene la función, simplemente no salen etiquetas.
@@ -498,10 +533,32 @@ export default function Properties({
     requestAnimationFrame(() => window.scrollTo(0, y));
   }, [loading, properties.length]);
 
-  const changePage = (delta) => {
-    setPage((p) => Math.max(0, p + delta));
+  // 634/635: cada página es un enlace (Google llega a ellas y se pueden abrir en otra pestaña), con sus números.
+  const pageHref = (index) => {
+    const params = new URLSearchParams(searchParams);
+    if (index > 0) params.set("pagina", String(index + 1));
+    else params.delete("pagina");
+    const query = params.toString();
+    return query ? `${pathname}?${query}` : pathname;
+  };
+  const goToPage = (index) => (event) => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    setPage(index);
     resultsTopRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
+  const pageLink = (index, label, className, extra = {}) => (
+    <Link to={pageHref(index)} className={className} onClick={goToPage(index)} {...extra}>
+      {label}
+    </Link>
+  );
+
+  // 609: la lupa del encabezado llega aquí con el cursor ya en el buscador.
+  const searchInputRef = useRef(null);
+  const { state: locationState, key: locationKey } = useLocation();
+  useEffect(() => {
+    if (locationState?.focusSearch) searchInputRef.current?.focus();
+  }, [locationState, locationKey]);
 
   const chips = useMemo(
     () =>
@@ -517,6 +574,8 @@ export default function Properties({
       }),
     [filters, t, i18n.language, fixedType, rentOnly, amenitiesCatalog]
   );
+
+  const ignoredByAlert = useMemo(() => chips.filter((chip) => NOT_IN_ALERTS.includes(chip.key)).map((chip) => chip.label), [chips]);
 
   // Solo en el listado general, sin filtros ni mapa y en la primera página:
   // con una búsqueda activa las torres estorbarían a lo que la persona pidió.
@@ -586,11 +645,13 @@ export default function Properties({
               filters={filters}
               zones={zones}
               onNeedZones={loadZones}
+              hideZone={Boolean(zoneFilter)}
               typeOptions={typeOptions}
               showOperation={showOperation}
               rentOnly={rentOnly}
               showNaveTipo={fixedType === "nave_industrial"}
               showHomeFilters={fixedType !== "terreno" && fixedType !== "local_comercial"}
+              showParking={fixedType === "local_comercial"}
               onChange={goToFilters}
               onClear={() => goToFilters(EMPTY_FILTERS)}
             />
@@ -611,6 +672,7 @@ export default function Properties({
               <label htmlFor="properties-search" className="visually-hidden">{t("properties.searchLabel")}</label>
               <input
                 id="properties-search"
+                ref={searchInputRef}
                 type="search"
                 value={searchText}
                 onChange={(e) => setSearchText(e.target.value)}
@@ -741,27 +803,37 @@ export default function Properties({
                         {/* 323: con muchos resultados el aviso va después de la primera tanda (casi nadie llega al final de 24 tarjetas). */}
                         {index === ALERT_AFTER - 1 && alertPlacement(properties.length) === "inline" && !loading && (
                           <div className="properties-grid__alert">
-                            <AlertSignupCard mode="search" criteria={alertCriteria} matchCount={total} />
+                            <AlertSignupCard mode="search" criteria={alertCriteria} matchCount={total} ignored={ignoredByAlert} />
                           </div>
                         )}
                       </Fragment>
                     ))}
                   </div>
                   {total > PAGE_SIZE && (
-                    <div className="properties-page__pagination">
-                      <button type="button" className="btn btn-outline btn-sm" disabled={page === 0} onClick={() => changePage(-1)}>
-                        {t("properties.prevPage")}
-                      </button>
-                      <span>{t("properties.pageOf", { page: page + 1, pages: Math.ceil(total / PAGE_SIZE) })}</span>
-                      <button
-                        type="button"
-                        className="btn btn-outline btn-sm"
-                        disabled={(page + 1) * PAGE_SIZE >= total}
-                        onClick={() => changePage(1)}
-                      >
-                        {t("properties.nextPage")}
-                      </button>
-                    </div>
+                    <nav className="properties-page__pagination" aria-label={t("properties.pagination")}>
+                      {page > 0 ? (
+                        pageLink(page - 1, t("properties.prevPage"), "btn btn-outline btn-sm", { rel: "prev" })
+                      ) : (
+                        <span className="btn btn-outline btn-sm is-disabled" aria-disabled="true">{t("properties.prevPage")}</span>
+                      )}
+                      {pageWindow(page, lastPage + 1).map((entry, index) =>
+                        entry === null ? (
+                          <span key={`gap-${index}`} aria-hidden="true">…</span>
+                        ) : (
+                          <Fragment key={entry}>
+                            {pageLink(entry, entry + 1, `btn btn-sm properties-page__number ${entry === page ? "btn-primary" : "btn-outline"}`, {
+                              "aria-label": t("properties.pageOf", { page: entry + 1, pages: lastPage + 1 }),
+                              "aria-current": entry === page ? "page" : undefined,
+                            })}
+                          </Fragment>
+                        )
+                      )}
+                      {page < lastPage ? (
+                        pageLink(page + 1, t("properties.nextPage"), "btn btn-outline btn-sm", { rel: "next" })
+                      ) : (
+                        <span className="btn btn-outline btn-sm is-disabled" aria-disabled="true">{t("properties.nextPage")}</span>
+                      )}
+                    </nav>
                   )}
                 </div>
                 {effectiveView === "split" && (
@@ -778,6 +850,7 @@ export default function Properties({
                 mode="search"
                 criteria={alertCriteria}
                 matchCount={total}
+                ignored={ignoredByAlert}
               />
             )}
           </div>

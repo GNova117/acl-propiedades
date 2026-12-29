@@ -1,4 +1,5 @@
 // Piezas compartidas por los módulos de Backend de modo demo (localStorage) (ver localBackend.js): constantes y ayudantes de este lado.
+import { propertyMatchesCity } from "../../zoneLandingPages.js";
 import { matchesBounds, matchesSearch } from "../../propertySearch";
 import { comparePricePerM2 } from "../../propertyExtras";
 import { getPriceDrop } from "../../propertyBadges";
@@ -240,6 +241,8 @@ export function matchesFilters(property, filters = {}) {
     const fold = (text) => String(text ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
     if (filters.zoneExact ? property.zone !== filters.zone : !fold(property.zone).includes(fold(filters.zone))) return false;
   }
+  if (filters.city && !propertyMatchesCity(property, filters.city)) return false;
+  if (filters.createdAfter && !(Date.parse(property.created_at) > filters.createdAfter)) return false;
   if (filters.minPrice != null && property.price < filters.minPrice) return false;
   if (filters.maxPrice != null && property.price > filters.maxPrice) return false;
   if (filters.minArea != null && property.area_m2 < filters.minArea) return false;

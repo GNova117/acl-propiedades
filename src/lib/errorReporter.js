@@ -91,6 +91,14 @@ export function reportError(error, { source = "react" } = {}) {
   return reporter(buildErrorPayload(error, { source, url: window.location.href, userAgent: navigator.userAgent, release: typeof __RELEASE__ === "undefined" ? "" : __RELEASE__ }));
 }
 
+// 620: una dirección que no existe queda en «Errores del sitio» con cuántas veces se pidió (el correo de avisos no las incluye).
+export const NOT_FOUND_PREFIX = "Página no encontrada:";
+export function reportNotFound(path) {
+  if (!reporter) return false;
+  const url = sanitizeUrl(path);
+  return reporter(buildErrorPayload({ message: `${NOT_FOUND_PREFIX} ${url}` }, { url, userAgent: navigator.userAgent }));
+}
+
 export function installErrorReporting(send) {
   if (typeof window === "undefined" || reporter) return;
   reporter = createReporter({ send });

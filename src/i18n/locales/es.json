@@ -30,6 +30,13 @@
     "mySpace": "Mi espacio"
   },
   "hero": {
+    "searchCount_other": "Ver {{count}} propiedades",
+    "searchCount_one": "Ver {{count}} propiedad",
+    "anyBedrooms": "Cualquiera",
+    "searchBedrooms": "Recámaras",
+    "rent": "Rentar",
+    "buy": "Comprar",
+    "searchOperation": "Quiero",
     "callPrompt": "¿Prefieres hablar con alguien? Llámanos al",
     "maxPricePlaceholder": "Sin límite",
     "title": "Encuentra tu próxima propiedad en La Comarca Lagunera",
@@ -151,6 +158,7 @@
     "videoLabel": "Recorrido en video de {{title}}"
   },
   "categories": {
+    "renta": {"title": "Rentas", "desc": "Casas, departamentos y locales en renta."},
     "eyebrow": "Explora por categoría",
     "title": "Encuentra el tipo de propiedad ideal para ti",
     "properties_one": "{{count}} propiedad disponible",
@@ -186,6 +194,7 @@
     "rentada": "Rentada"
   },
   "properties": {
+    "pagination": "Páginas de resultados",
     "rentsTitle": "Propiedades en renta",
     "rentsSubtitle": "Casas, departamentos, locales y naves en renta en La Comarca Lagunera. Filtra por amueblado, mascotas, depósito, plazo y fecha de disponibilidad.",
     "mapLegend": "Colores de los marcadores por tipo de propiedad",
@@ -855,6 +864,10 @@
     "parking": "Estacionamiento"
   },
   "footer": {
+    "testimonials": "Testimonios",
+    "groupCompany": "La empresa",
+    "groupTools": "Herramientas",
+    "groupSearch": "Buscar",
     "termsLink": "Términos y condiciones",
     "tagline": "Compra y venta de casas, departamentos, terrenos y naves industriales en La Comarca Lagunera.",
     "quickLinks": "Enlaces rápidos",
@@ -3588,6 +3601,7 @@
     }
   },
   "alerts": {
+    "notIncluded": "El aviso no toma en cuenta: {{filters}}.",
     "whatsapp": "WhatsApp",
     "email": "Correo electrónico",
     "contactMethod": "¿Cómo quieres recibir el aviso?",
@@ -5767,6 +5781,8 @@
     "noRole": "Sin rol"
   },
   "a11y": {
+    "backToTop": "Volver arriba",
+    "searchProperties": "Buscar propiedades",
     "closeMenu": "Cerrar menú",
     "switchToEnglish": "EN · Switch to English",
     "switchToSpanish": "ES · Cambiar a español",
@@ -5882,6 +5898,7 @@
     "sortBy": "Ordenar por {{column}}"
   },
   "tabBar": {
+    "menu": "Menú",
     "label": "Navegación rápida",
     "search": "Buscar",
     "favorites": "Favoritos",

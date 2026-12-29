@@ -1,6 +1,6 @@
 .search-bar {
   display: grid;
-  grid-template-columns: repeat(4, 1fr) auto;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 0.9rem;
   background: var(--color-surface);
   padding: 1.25rem;
@@ -37,6 +37,7 @@
 
 .search-bar__submit {
   height: 42px;
+  grid-column: span 2;
 }
 
 @media (max-width: 980px) {

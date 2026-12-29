@@ -213,7 +213,7 @@ test.describe("Página en la dirección y «Volver»", () => {
     await sembrarCasas(page, go);
     await go("/propiedades");
     await expect(page.locator(".property-card").first()).toBeVisible();
-    await press(page.locator(".properties-page__pagination button", { hasText: /Siguiente|Next/ }));
+    await press(page.locator(".properties-page__pagination a", { hasText: /Siguiente|Next/ }));
     await expect.poll(() => new URL(page.url()).searchParams.get("pagina")).toBe("2");
     const enPagina2 = await page.locator(".property-card").count();
     expect(enPagina2).toBeLessThan(24);

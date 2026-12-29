@@ -160,6 +160,9 @@
   "noResults": "No changes recorded yet for this property.",
   "button": "History"
  },
+ "footer": {
+  "quickLinks": "Quick links"
+ },
  "bulkActions": {
   "selectAll": "Select all",
   "selectRow": "Select row",

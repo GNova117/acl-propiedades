@@ -19,13 +19,15 @@ const MIN_OPTIONS = ["1", "2", "3", "4", "5"];
 // Cuántos campos de `filters` tienen algo capturado — se muestra junto al
 // botón "Filtros" en celular para que se sepa si hay algo activo sin tener
 // que abrir el panel.
-function countActiveFilters(filters, showHomeFilters, rentOnly) {
-  const fields = ["type", "operationType", "status", "tipoNave", "zone", "minPrice", "maxPrice", "minArea", "maxArea"];
-  if (showHomeFilters) fields.push("minBedrooms", "minBathrooms", "minParking", "gated", "dropped", "credit");
+function countActiveFilters(filters, showHomeFilters, rentOnly, showParking) {
+  // 633: el texto escrito y el área del mapa también se pueden limpiar. 636: «bajó de precio» y crédito aplican en toda sección.
+  const fields = ["q", "bounds", "type", "operationType", "status", "tipoNave", "zone", "minPrice", "maxPrice", "minArea", "maxArea", "dropped", "credit"];
+  if (showHomeFilters) fields.push("minBedrooms", "minBathrooms", "gated");
+  if (showHomeFilters || showParking) fields.push("minParking");
   return fields.filter((field) => filters[field]).length + (showHomeFilters ? filters.amenities?.length || 0 : 0) + rentActiveCount(filters, rentOnly);
 }
 
-export default function PropertyFilters({ filters, zones, onNeedZones, typeOptions = [], countTypes = null, showOperation = true, showNaveTipo = false, showHomeFilters = true, rentOnly = false, onChange, onClear }) {
+export default function PropertyFilters({ filters, zones, onNeedZones, typeOptions = [], countTypes = null, showOperation = true, showNaveTipo = false, showHomeFilters = true, rentOnly = false, hideZone = false, showParking = false, onChange, onClear }) {
   const { t, i18n } = useTranslation();
   const zoneCounts = useZoneCounts();
   // El número de cada zona cuenta solo los tipos que esta sección lista (y el tipo elegido, si hay uno).
@@ -40,7 +42,7 @@ export default function PropertyFilters({ filters, zones, onNeedZones, typeOptio
   // que se vea sean resultados, no un formulario largo — en escritorio esta
   // bandera no importa, la regla que la usa vive dentro de esa media query.
   const [mobileOpen, setMobileOpen] = useState(false);
-  const activeCount = countActiveFilters(filters, showHomeFilters, rentOnly);
+  const activeCount = countActiveFilters(filters, showHomeFilters, rentOnly, showParking);
 
   useEffect(() => {
     db.getAmenities().then(setAmenities).catch(() => setAmenities([]));
@@ -217,10 +219,13 @@ export default function PropertyFilters({ filters, zones, onNeedZones, typeOptio
         </div>
       )}
 
-      <div className="form-field">
-        <label htmlFor="filter-zone">{t("properties.zone")}</label>
-        <ZoneCombobox id="filter-zone" name="zone" value={filters.zone} onChange={handle("zone")} zones={zones} onNeedZones={onNeedZones} counts={zoneTotalsByType} placeholder={t("hero.allZones")} />
-      </div>
+      {/* 625: en la página de una colonia la zona ya la fija la dirección. */}
+      {!hideZone && (
+        <div className="form-field">
+          <label htmlFor="filter-zone">{t("properties.zone")}</label>
+          <ZoneCombobox id="filter-zone" name="zone" value={filters.zone} onChange={handle("zone")} zones={zones} onNeedZones={onNeedZones} counts={zoneTotalsByType} placeholder={t("hero.allZones")} />
+        </div>
+      )}
 
       <div className="form-field">
         <span className="property-filters__label" id="filter-price-label">{t("properties.priceRange")}</span>
@@ -295,44 +300,45 @@ export default function PropertyFilters({ filters, zones, onNeedZones, typeOptio
                 ))}
               </select>
             </div>
-            <div className="form-field">
-              <label htmlFor="filter-parking">{t("properties.minParking")}</label>
-              <select id="filter-parking" value={filters.minParking} onChange={handle("minParking")}>
-                <option value="">—</option>
-                {MIN_OPTIONS.map((n) => (
-                  <option key={n} value={n}>
-                    {n}+
-                  </option>
-                ))}
-              </select>
-            </div>
           </div>
         )}
 
-        {showHomeFilters && (
+        {(showHomeFilters || showParking) && (
           <div className="form-field">
-            <label className="property-filters__amenity">
-              <input type="checkbox" checked={Boolean(filters.gated)} onChange={(e) => onChange({ ...filters, gated: e.target.checked })} />
-              {t("properties.gatedOnly")}
-            </label>
-            <label className="property-filters__amenity">
-              <input type="checkbox" checked={Boolean(filters.dropped)} onChange={(e) => onChange({ ...filters, dropped: e.target.checked })} />
-              {t("properties.droppedOnly")}
-            </label>
-          </div>
-        )}
-
-        {showHomeFilters && (
-          <div className="form-field">
-            <label htmlFor="filter-credit">{t("properties.creditFilter")}</label>
-            <select id="filter-credit" value={filters.credit || ""} onChange={handle("credit")}>
+            <label htmlFor="filter-parking">{t("properties.minParking")}</label>
+            <select id="filter-parking" value={filters.minParking} onChange={handle("minParking")}>
               <option value="">—</option>
-              {CREDIT_TYPES.map((credit) => (
-                <option key={credit} value={credit}>{t(`propertyExtras.credit.${credit}`)}</option>
+              {MIN_OPTIONS.map((n) => (
+                <option key={n} value={n}>
+                  {n}+
+                </option>
               ))}
             </select>
           </div>
         )}
+
+        <div className="form-field">
+          {showHomeFilters && (
+            <label className="property-filters__amenity">
+              <input type="checkbox" checked={Boolean(filters.gated)} onChange={(e) => onChange({ ...filters, gated: e.target.checked })} />
+              {t("properties.gatedOnly")}
+            </label>
+          )}
+          <label className="property-filters__amenity">
+            <input type="checkbox" checked={Boolean(filters.dropped)} onChange={(e) => onChange({ ...filters, dropped: e.target.checked })} />
+            {t("properties.droppedOnly")}
+          </label>
+        </div>
+
+        <div className="form-field">
+          <label htmlFor="filter-credit">{t("properties.creditFilter")}</label>
+          <select id="filter-credit" value={filters.credit || ""} onChange={handle("credit")}>
+            <option value="">—</option>
+            {CREDIT_TYPES.map((credit) => (
+              <option key={credit} value={credit}>{t(`propertyExtras.credit.${credit}`)}</option>
+            ))}
+          </select>
+        </div>
 
         {showHomeFilters && amenities.length > 0 && (
           <fieldset className="form-field">
