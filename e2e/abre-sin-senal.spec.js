@@ -105,7 +105,7 @@ test.describe("Abrir sin señal", () => {
     await page.goto("/propiedades", { waitUntil: "domcontentloaded" });
     await expect(page.getByRole("button", { name: /reintentar/i })).toBeVisible();
     await expect(page.locator(".admin-layout__content")).toHaveCount(0);
-    await sinSenal(page, false);
+    await page.context().setOffline(false); // la página se recarga sola al volver la señal
   });
 
   test("sin haber abierto el panel con señal antes, no hay app guardada: se ve la página de «sin conexión»", async ({ page, go }) => {
