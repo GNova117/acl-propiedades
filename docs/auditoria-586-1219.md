@@ -773,7 +773,7 @@ Muchos puntos tienen la misma causa. Con una sola pieza bien hecha se resuelven 
 
 ## Pendientes de listas anteriores (no se cuentan aquí)
 
-- **Dirección del sitio (583).** `acl-propiedades.vercel.app` no responde. Falta definir la dirección real en Vercel y Supabase; los pasos están en `docs/auditoria-582-585.md`.
-- **Respaldo.** El respaldo semanal falla desde el 19 de noviembre de 2026; el último intento, el 27 de diciembre, también falló. **Hoy no hay ningún respaldo.** Hay que corregir la contraseña de la base en GitHub (mismo documento).
+- **Dirección del sitio (583).** `acl-propiedades.vercel.app` no responde. Lo último que aparece publicado en Vercel es del 23 de diciembre; el cambio fusionado el 29 (55) todavía no. Falta definir la dirección pública en Vercel y en Supabase: los pasos están en `docs/auditoria-582-585.md`.
+- **Respaldo.** El respaldo semanal falla desde el 19 de noviembre de 2026 y **hoy no hay ninguno guardado**. El 27 de diciembre se detuvo porque falta un repositorio privado donde guardarlo; antes, porque la base rechazó la contraseña. Los pasos para las dos cosas están en `docs/respaldos.md`.
 - **De la lista 101–585:** 107 (contar sin bajar tablas completas), 199, 213, 225, 236, 237, 238, 288 (que «Limpiar» no cambie el orden), 350, 358, 359, 361 (recámaras y baños en «Vende tu casa»), 365, 366, 370, 372, 373, 378 (propiedades relacionadas en los artículos), 390 a 394, 420, 422, 475 (vista previa antes de publicar) y 517. Detalle en `docs/pendientes-para-el-final.md`.
 - **De tus primeros 100:** bandeja de WhatsApp dentro del panel, publicación en portales, sitio armado en el servidor, protección contra robots en formularios, fotos en formato AVIF, Google Calendar en los dos sentidos, cerrar la sesión de un solo aparato y fotos en «Vende tu casa».
