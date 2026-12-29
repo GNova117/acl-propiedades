@@ -43,8 +43,12 @@ export function precacheManifestPlugin() {
   return {
     name: "acl-precache-manifest",
     apply: "build",
-    generateBundle(_options, bundle) {
-      this.emitFile({ type: "asset", fileName: PRECACHE_FILE, source: JSON.stringify(buildPrecacheManifest(bundle)) });
+    // Al final de todo: antes, Vite todavía les cambia la huella a algunos fragmentos y la lista pedía archivos que no existen.
+    generateBundle: {
+      order: "post",
+      handler(_options, bundle) {
+        this.emitFile({ type: "asset", fileName: PRECACHE_FILE, source: JSON.stringify(buildPrecacheManifest(bundle)) });
+      },
     },
   };
 }
