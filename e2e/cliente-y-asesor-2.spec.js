@@ -178,6 +178,9 @@ test.describe("Vendidas recientemente: cuántos días tardó cada venta", () => 
 test.describe("Simulador de crédito público", () => {
   test("está en el pie, calcula al cambiar los datos y deja el contacto", async ({ page, go, press }) => {
     await go("/");
+    // En el teléfono los grupos del pie van plegados: se abren antes de tocar el enlace.
+    await expect(page.locator(".site-footer")).toBeVisible();
+    await page.locator(".site-footer details").evaluateAll((groups) => groups.forEach((group) => (group.open = true)));
     await press(page.locator(".site-footer").getByRole("link", { name: "Simulador de crédito" }));
     await page.waitForURL("**/simulador-credito");
     await expect(page.getByRole("heading", { level: 1 })).toContainText("Simulador de crédito Infonavit");

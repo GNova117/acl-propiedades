@@ -189,6 +189,9 @@ test.describe("Mi espacio", () => {
 
   test("tiene su enlace en el pie del sitio", async ({ page, go, press }) => {
     await go("/");
+    // En el teléfono los grupos del pie van plegados: se abren antes de tocar el enlace.
+    await expect(page.locator(".site-footer")).toBeVisible();
+    await page.locator(".site-footer details").evaluateAll((groups) => groups.forEach((group) => (group.open = true)));
     await press(page.locator(".site-footer").getByRole("link", { name: "Mi espacio" }));
     await page.waitForURL("**/mi-espacio");
   });
