@@ -15,6 +15,8 @@ import "./AdminClientProfiling.css";
 import "./admin.css";
 import LoadingState from "../../components/LoadingState";
 import { confirmDialog, notify } from "../../lib/toast";
+import { tryAction } from "../../lib/loadError";
+import LoadFailed from "../../components/LoadFailed";
 
 export default function AdminSolicitudCredito() {
   const { t } = useTranslation();
@@ -24,6 +26,7 @@ export default function AdminSolicitudCredito() {
   const [clients, setClients] = useState([]);
   const [properties, setProperties] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false); // 1106: no es lo mismo que «no hay ninguna»
   const [mode, setMode] = useState("list"); // list | form | read
   const [current, setCurrent] = useState(null);
   const [form, setForm] = useState(() => emptyForm(SOLICITUD_CREDITO_SECTIONS));
@@ -36,11 +39,13 @@ export default function AdminSolicitudCredito() {
 
   const load = () => {
     setLoading(true);
+    setLoadFailed(false);
     db.getSolicitudesCredito()
       .then(setList)
       .catch((err) => {
         console.error("AdminSolicitudCredito: no se pudo cargar la lista", err);
         setList([]);
+        setLoadFailed(true);
       })
       .finally(() => setLoading(false));
   };
@@ -179,7 +184,7 @@ export default function AdminSolicitudCredito() {
 
   const handleDelete = async (id) => {
     if (!await confirmDialog(t("common.confirmDelete"))) return;
-    await db.deleteSolicitudCredito(id);
+    if (!(await tryAction(() => db.deleteSolicitudCredito(id)))) return;
     if (current?.id === id) {
       setCurrent(null);
       setMode("list");
@@ -198,7 +203,9 @@ export default function AdminSolicitudCredito() {
         </div>
       </div>
 
-      {mode === "list" && (
+      {mode === "list" && loadFailed && <LoadFailed onRetry={load} />}
+
+      {mode === "list" && !loadFailed && (
         <>
           <div className="card admin-table-wrapper">
             <table className="admin-table">

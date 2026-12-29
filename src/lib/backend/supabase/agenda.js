@@ -185,7 +185,7 @@ export const agendaMethods = {
     const patch = { confirm_asked_at: new Date().toISOString(), confirm_asked_by: by || null };
     const { error } = await supabase.from("agenda_citas").update(patch).eq("id", id);
     if (error) {
-      if (error.code === "42703" || error.code === "PGRST204") return null; // aún sin el SQL 0168
+      if (error.code === "42703" || error.code === "PGRST204") return null; // aún sin el SQL 0169
       throw error;
     }
     return patch;

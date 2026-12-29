@@ -1,6 +1,5 @@
-// Se ejecuta una vez al día (vía pg_cron, ver el bloque "Recordatorio de cita al
-// cliente por WhatsApp" en schema.sql, 6:00 pm hora de México) y le manda a cada
-// cliente que tiene una cita MAÑANA un recordatorio por WhatsApp con la
+// Se ejecuta cada hora (vía pg_cron, migraciones 0057 y 0168) y, a partir de las 6:00 pm
+// hora de México, le manda a cada cliente que tiene una cita MAÑANA (ver reminderWindow) un recordatorio por WhatsApp con la
 // plantilla "recordatorio_cita_cliente" (hay que crearla y aprobarla en Meta
 // Business Manager; el texto sugerido está en schema.sql). A diferencia de
 // agenda-recordatorio-30min (que avisa al asesor), este va al cliente. También cubre a quien
@@ -51,16 +50,37 @@ export function normalizePhone(raw: string | null | undefined): string | null {
   return null;
 }
 
+const dayOf = (iso: string, days: number) => {
+  const d = new Date(`${iso}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+};
+
+// La función corre cada hora (migración 0168). Qué toca según la hora de México:
+// · de 18:00 a 20:59, las citas de MAÑANA (también las que se crearon después de las 6);
+// · de 8:00 a 11:59, las citas de HOY creadas desde las 6 de ayer hasta las 8 de hoy, que se quedaron sin recordatorio;
+// · el resto del día no se manda nada (nadie quiere un WhatsApp de madrugada).
+export function reminderWindow(now = new Date()) {
+  const hour = Number(now.toLocaleTimeString("en-GB", { timeZone: "America/Mexico_City", hourCycle: "h23", hour: "2-digit" }).slice(0, 2));
+  const today = now.toLocaleDateString("en-CA", { timeZone: "America/Mexico_City" });
+  if (hour >= 18 && hour < 21) return { fecha: tomorrowInMexico(now), day: "mañana" as const };
+  // México no cambia de horario: UTC-6 todo el año.
+  if (hour >= 8 && hour < 12) {
+    return { fecha: today, day: "hoy" as const, createdFrom: `${dayOf(today, -1)}T18:00:00-06:00`, createdTo: `${today}T08:00:00-06:00` };
+  }
+  return null;
+}
+
 // "mañana sábado 26 de septiembre a las 11:00" (o sin hora si la cita no la tiene).
-export function formatWhen(fecha: string, hora: string | null): string {
+export function formatWhen(fecha: string, hora: string | null, relative: "hoy" | "mañana" = "mañana"): string {
   const day = new Date(`${fecha}T12:00:00Z`).toLocaleDateString("es-MX", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
-  return hora ? `mañana ${day} a las ${hora.slice(0, 5)}` : `mañana ${day}`;
+  return hora ? `${relative} ${day} a las ${hora.slice(0, 5)}` : `${relative} ${day}`;
 }
 
 const one = <T>(v: T | T[] | null | undefined): T | null => (Array.isArray(v) ? v[0] ?? null : v ?? null);
 
 // Un envío por cita con cliente (o con datos de contacto de quien reservó) con teléfono válido.
-export function buildReminders(citas: CitaRow[]) {
+export function buildReminders(citas: CitaRow[], relative: "hoy" | "mañana" = "mañana") {
   const reminders: { citaId: string; to: string; params: { nombre_cliente: string; titulo_cita: string; fecha_hora: string; nombre_asesor: string } }[] = [];
   const skipped: Record<string, string> = {};
   for (const cita of citas) {
@@ -81,7 +101,7 @@ export function buildReminders(citas: CitaRow[]) {
       params: {
         nombre_cliente: client.name.trim().split(/\s+/)[0] || client.name || "cliente",
         titulo_cita: cita.titulo,
-        fecha_hora: formatWhen(cita.fecha, cita.hora),
+        fecha_hora: formatWhen(cita.fecha, cita.hora, relative),
         nombre_asesor: one(cita.advisors)?.name || "tu asesor de ACL Propiedades",
       },
     });
@@ -121,9 +141,13 @@ async function handler(req: Request): Promise<Response> {
     return new Response(JSON.stringify({ ok: false, error: "whatsapp_not_configured" }), { status: 200, headers: { "Content-Type": "application/json" } });
   }
 
-  const fecha = tomorrowInMexico();
+  const due = reminderWindow();
+  if (!due) {
+    return new Response(JSON.stringify({ ok: true, skipped: "fuera de horario" }), { headers: { "Content-Type": "application/json" } });
+  }
+  const { fecha } = due;
 
-  const { data: citas, error } = await supabase
+  let query = supabase
     .from("agenda_citas")
     .select("id, titulo, fecha, hora, contact_name, contact_phone, clients(name, phone), advisors(name)")
     .eq("fecha", fecha)
@@ -133,12 +157,15 @@ async function handler(req: Request): Promise<Response> {
     .is("client_confirmed_at", null) // quien ya confirmó su asistencia no necesita el recordatorio
     // Con cliente ligado, o reservada desde el sitio (sin cliente, pero con el teléfono que dejó).
     .or("client_id.not.is.null,contact_phone.not.is.null");
+  if (due.day === "hoy") query = query.gte("created_at", due.createdFrom).lt("created_at", due.createdTo);
+
+  const { data: citas, error } = await query;
 
   if (error) {
     return new Response(JSON.stringify({ error: error.message }), { status: 500 });
   }
 
-  const { reminders, skipped } = buildReminders((citas || []) as CitaRow[]);
+  const { reminders, skipped } = buildReminders((citas || []) as CitaRow[], due.day);
   const results: Record<string, string> = { ...skipped };
 
   for (const reminder of reminders) {

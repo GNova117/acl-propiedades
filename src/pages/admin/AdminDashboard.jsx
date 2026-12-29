@@ -16,6 +16,7 @@ import { monthTrend } from "../../lib/monthTrend";
 import "../../components/LoadingState.css";
 import "./admin.css";
 import { notifyLoadError } from "../../lib/loadError";
+import LoadFailed from "../../components/LoadFailed";
 
 export default function AdminDashboard() {
   const { t } = useTranslation();
@@ -51,21 +52,34 @@ export default function AdminDashboard() {
   const sectionsKey = sections.join(",");
   const seesAllAgendas = advisorId == null;
 
+  // 920: qué listas ya llegaron y cuáles fallaron. Mientras no llegan, la cifra es un guion, no un «0» que parece dato.
+  const [status, setStatus] = useState({});
+  const [attempt, setAttempt] = useState(0);
+  const failed = Object.values(status).includes("error");
+  const count = (key, value) => (status[key] === "ok" ? value : "—");
+
   useEffect(() => {
+    const track = (key, promise, set) =>
+      promise
+        .then((data) => {
+          set(data);
+          setStatus((s) => ({ ...s, [key]: "ok" }));
+        })
+        .catch((err) => {
+          console.error("No se pudo cargar", key, err);
+          setStatus((s) => ({ ...s, [key]: "error" }));
+        });
     if (hasSection("propiedades")) {
-      db.getProperties({})
-        .then(setProperties)
-        .catch(notifyLoadError)
-        .finally(() => setPropertiesLoaded(true));
+      track("properties", db.getProperties({}), setProperties).finally(() => setPropertiesLoaded(true));
       db.getPropertyTypes().then(setPropertyTypes).catch(notifyLoadError);
     }
-    if (hasSection("asesores") || hasSection("agenda")) db.getAdvisors().then(setAdvisors);
-    if (hasSection("clientes") || hasSection("agenda")) db.getClients().then(setClients);
-    if (hasSection("remodelaciones")) db.getRemodelProjects().then(setRemodelProjects);
-    if (hasSection("mensajes")) db.getContactMessages().then(setMessages);
-    if (hasSection("agenda")) db.getAgendaCitas().then(setCitas);
+    if (hasSection("asesores") || hasSection("agenda")) track("advisors", db.getAdvisors(), setAdvisors);
+    if (hasSection("clientes") || hasSection("agenda")) track("clients", db.getClients(), setClients);
+    if (hasSection("remodelaciones")) track("remodel", db.getRemodelProjects(), setRemodelProjects);
+    if (hasSection("mensajes")) track("messages", db.getContactMessages(), setMessages);
+    if (hasSection("agenda")) track("citas", db.getAgendaCitas(), setCitas);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sectionsKey]);
+  }, [sectionsKey, attempt]);
 
   // "Mis ventas": solo para un login vinculado a un asesor (advisorId), sin
   // pedir ningún apartado — ver las propias ventas no debería depender de
@@ -225,10 +239,12 @@ export default function AdminDashboard() {
       <div className="admin-dashboard-blocks">
       {block("pending", <PendingToday />)}
 
+      {failed && <LoadFailed onRetry={() => { setStatus({}); setAttempt((n) => n + 1); }} />}
+
       {block("stats", <div className="admin-stats">
         {hasSection("propiedades") && (
           <Link to="/admin/propiedades?estatus=disponible&activa=si" className="card admin-stat-card">
-            <span className="admin-stat-card__value">{availableCount}</span>
+            <span className="admin-stat-card__value">{count("properties", availableCount)}</span>
             <span className="admin-stat-card__label">{t("admin.availableProperties")}</span>
             <span className="admin-stat-card__note">{t("admin.totalPropertiesNote", { count: properties.length })}</span>
             <MonthTrend items={properties} pending={!propertiesLoaded} />
@@ -236,13 +252,13 @@ export default function AdminDashboard() {
         )}
         {hasSection("asesores") && (
           <Link to="/admin/asesores" className="card admin-stat-card">
-            <span className="admin-stat-card__value">{advisors.filter((a) => a.active !== false).length}</span>
+            <span className="admin-stat-card__value">{count("advisors", advisors.filter((a) => a.active !== false).length)}</span>
             <span className="admin-stat-card__label">{t("admin.activeAdvisors")}</span>
           </Link>
         )}
         {hasSection("clientes") && (
           <Link to="/admin/clientes" className="card admin-stat-card">
-            <span className="admin-stat-card__value">{clients.length}</span>
+            <span className="admin-stat-card__value">{count("clients", clients.length)}</span>
             <span className="admin-stat-card__label">{t("clients.title")}</span>
             {pendingContacts > 0 && <span className="admin-stat-card__note" data-testid="pending-contacts">{t("contacts.dashboardNote", { count: pendingContacts })}</span>}
             <MonthTrend items={clients} />
@@ -250,14 +266,14 @@ export default function AdminDashboard() {
         )}
         {hasSection("remodelaciones") && (
           <Link to="/admin/remodelaciones" className="card admin-stat-card">
-            <span className="admin-stat-card__value">{remodelProjects.length}</span>
+            <span className="admin-stat-card__value">{count("remodel", remodelProjects.length)}</span>
             <span className="admin-stat-card__label">{t("admin.remodelProjects")}</span>
             <MonthTrend items={remodelProjects} />
           </Link>
         )}
         {hasSection("mensajes") && (
           <Link to="/admin/mensajes" className="card admin-stat-card">
-            <span className="admin-stat-card__value">{newMessagesCount}</span>
+            <span className="admin-stat-card__value">{count("messages", newMessagesCount)}</span>
             <span className="admin-stat-card__label">{t("admin.newMessages")}</span>
           </Link>
         )}
@@ -272,9 +288,9 @@ export default function AdminDashboard() {
             </span>
           ))}
         {hasSection("propiedades") &&
-          byType.map(({ type, count }) => (
+          byType.map(({ type, count: total }) => (
             <Link to={type === "nave_industrial" ? propertyListPath(type) : `/admin/propiedades?tipo=${encodeURIComponent(type)}`} className="card admin-stat-card" key={type}>
-              <span className="admin-stat-card__value">{count}</span>
+              <span className="admin-stat-card__value">{status.properties === "ok" ? total : "—"}</span>
               <span className="admin-stat-card__label">{propertyTypeLabel(t, type)}</span>
             </Link>
           ))}
@@ -387,7 +403,9 @@ export default function AdminDashboard() {
                   {t("admin.viewAll")}
                 </Link>
               </div>
-              {todayCitas.length === 0 ? (
+              {status.citas !== "ok" ? (
+                <p className="form-hint">—</p>
+              ) : todayCitas.length === 0 ? (
                 <p className="form-hint">{t("admin.noAppointmentsToday")}</p>
               ) : (
                 <div className="admin-dashboard-panel__list">
@@ -417,7 +435,9 @@ export default function AdminDashboard() {
                   {t("admin.viewAll")}
                 </Link>
               </div>
-              {recentProperties.length === 0 ? (
+              {status.properties !== "ok" ? (
+                <p className="form-hint">—</p>
+              ) : recentProperties.length === 0 ? (
                 <p className="form-hint">{t("properties.noResults")}</p>
               ) : (
                 <div className="admin-dashboard-panel__list">

@@ -6,7 +6,7 @@ import { formatArea } from "../../lib/format";
 import "./admin.css";
 import LoadingState from "../../components/LoadingState";
 import { confirmDialog } from "../../lib/toast";
-import { notifyLoadError } from "../../lib/loadError";
+import { notifyLoadError, tryAction } from "../../lib/loadError";
 
 export default function AdminRemodelProjects() {
   const { t } = useTranslation();
@@ -27,7 +27,7 @@ export default function AdminRemodelProjects() {
 
   const handleDelete = async (id) => {
     if (!await confirmDialog(t("common.confirmDelete"))) return;
-    await db.deleteRemodelProject(id);
+    await tryAction(() => db.deleteRemodelProject(id));
     load();
   };
 

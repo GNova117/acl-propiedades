@@ -23,6 +23,8 @@ import ColumnPicker from "../../components/ColumnPicker";
 import { loadHiddenColumns, nextSort, saveHiddenColumns, sortRows, toggleColumn } from "../../lib/tableTools";
 import { confirmDialog, notify } from "../../lib/toast";
 import { tagCounts } from "../../lib/clientFollowup";
+import TrashPanel from "../../components/TrashPanel";
+import { tryAction } from "../../lib/loadError";
 
 function clientTypeLabel(t, type) {
   return t(`clients.${type === "comprador" ? "buyer" : type === "vendedor" ? "seller" : "both"}`);
@@ -60,6 +62,7 @@ export default function AdminClients() {
   const [showIntake, setShowIntake] = useState(searchParams.get("registros") === "1");
   const [selected, setSelected] = useState(() => new Set());
   const [bulkBusy, setBulkBusy] = useState(false);
+  const [trashTick, setTrashTick] = useState(0);
 
   // La lista sale del caché (ver dataCache.js): si ya se pidió en otra pantalla, se pinta al instante
   // y se actualiza al llegar lo nuevo. Cada filtro de tipo tiene su propia entrada.
@@ -94,8 +97,10 @@ export default function AdminClients() {
   const tags = useMemo(() => tagCounts(clients), [clients]);
 
   const handleDelete = async (id) => {
-    if (!await confirmDialog(t("common.confirmDelete"))) return;
-    await db.deleteClient(id);
+    const name = clients.find((c) => c.id === id)?.name || "";
+    if (!await confirmDialog(t("trash.clientConfirm", { name }))) return;
+    if (!(await tryAction(() => db.trashClient(id)))) return;
+    setTrashTick((n) => n + 1);
     load();
   };
 
@@ -123,19 +128,20 @@ export default function AdminClients() {
   const handleBulkDelete = async () => {
     const ids = Array.from(selected);
     if (ids.length === 0) return;
-    if (!await confirmDialog(t("bulkActions.deleteConfirm", { count: ids.length }))) return;
+    if (!await confirmDialog(t("trash.clientsConfirm", { count: ids.length }))) return;
     setBulkBusy(true);
     let failed = false;
     try {
       for (const id of ids) {
         try {
-          await db.deleteClient(id);
+          await db.trashClient(id);
         } catch {
           failed = true;
         }
       }
       if (failed) notify(t("bulkActions.someFailed"));
       setSelected(new Set());
+      setTrashTick((n) => n + 1);
       load();
     } finally {
       setBulkBusy(false);
@@ -397,6 +403,15 @@ export default function AdminClients() {
           </tbody>
         </table>
       </div>
+
+      <TrashPanel
+        load={() => db.getClients({ trashed: true })}
+        describe={(c) => ({ name: c.name, detail: c.phone || c.email })}
+        onRestore={(id) => db.restoreClient(id)}
+        onDelete={(id) => db.deleteClient(id)}
+        onChanged={load}
+        reload={trashTick}
+      />
     </div>
   );
 }

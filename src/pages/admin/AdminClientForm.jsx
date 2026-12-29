@@ -24,7 +24,7 @@ import InternalNotes from "../../components/InternalNotes";
 import "./admin.css";
 import LoadingState from "../../components/LoadingState";
 import { confirmDialog, notify } from "../../lib/toast";
-import { notifyLoadError } from "../../lib/loadError";
+import { notifyLoadError, notifyMissing } from "../../lib/loadError";
 import { useUnsavedChanges } from "../../lib/useUnsavedChanges";
 import DuplicateWarning from "../../components/DuplicateWarning";
 import { tagCounts } from "../../lib/clientFollowup";
@@ -163,7 +163,11 @@ export default function AdminClientForm() {
   useEffect(() => {
     if (!isEdit) return;
     db.getClientById(id).then((client) => {
-      if (!client) return;
+      if (!client) {
+        notifyMissing();
+        navigate("/admin/clientes", { replace: true });
+        return;
+      }
       const loaded = recordToClientForm({
         ...EMPTY,
         ...Object.fromEntries(CLIENT_EXPEDIENTE_KEYS.map((key) => [key, client[key] || ""])),
@@ -184,7 +188,7 @@ export default function AdminClientForm() {
       setLoading(false);
     }).catch((err) => { notifyLoadError(err); setLoading(false); });
     db.getClientLink(id).then(setLink).catch(notifyLoadError);
-  }, [id, isEdit]);
+  }, [id, isEdit, navigate]);
 
   useEffect(() => {
     db.getClients().then((data) => setOtherClients(data.filter((c) => c.id !== id))).catch(notifyLoadError);
