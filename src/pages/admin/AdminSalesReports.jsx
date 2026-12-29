@@ -22,11 +22,12 @@ import {
 } from "../../lib/salesReport";
 import "./admin.css";
 import "./AdminSalesReports.css";
+import RentalsReport from "../../components/RentalsReport";
 import LoadingState from "../../components/LoadingState";
 import { confirmDialog, notify } from "../../lib/toast";
 import { NO_SOURCE, SALE_SOURCES, hasSaleExtras, isInvalidFinalPrice, priceGap, saleExtraFields, sourceBreakdown } from "../../lib/saleSource";
 
-const TABS = ["summary", "advisors", "profit", "sales"];
+const TABS = ["summary", "advisors", "profit", "sales", "rentals"];
 const EMPTY_FORM = { propertyId: "", advisorId: "", fecha: "", source: "", final_price: "" };
 const INVENTORY_PREVIEW_ROWS = 10;
 
@@ -913,6 +914,10 @@ export default function AdminSalesReports() {
             <p className="form-hint">{t("salesReports.profit.disclaimer")}</p>
           </div>
         </>
+      )}
+
+      {tab === "rentals" && (
+        <RentalsReport ventas={ventas} properties={properties} />
       )}
 
       {tab === "sales" && (

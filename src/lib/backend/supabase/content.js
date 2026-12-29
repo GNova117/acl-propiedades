@@ -83,6 +83,17 @@ export const contentMethods = {
     return publishedOnly ? (data || []).filter((p) => isLive(p)) : data || [];
   },
 
+  // 1173: anota que alguien leyó el artículo (sin el SQL 0171 no pasa nada).
+  async recordBlogView(slug, visitorId) {
+    await supabase.rpc("record_blog_view", { p_slug: slug, p_visitor_id: visitorId });
+  },
+
+  async getBlogViewCounts() {
+    const { data, error } = await supabase.rpc("blog_view_counts");
+    if (error) return [];
+    return data || [];
+  },
+
   async getBlogPostBySlug(slug) {
     const { data, error } = await supabase.from("blog_posts").select("*").eq("slug", slug).eq("published", true).maybeSingle();
     if (error) throw error;

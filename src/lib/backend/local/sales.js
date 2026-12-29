@@ -11,6 +11,14 @@ import { KEYS, readStore, writeStore, uid } from "./shared.js";
 export const salesMethods = {
   // En modo demo no hay restricción real de socios (ver AuthContext) — es
   // un sandbox local, no un límite de seguridad.
+  async getLiquidacionHistory() {
+    return []; // el modo demo no guarda cambios anteriores
+  },
+
+  async setVentaLeaseEnd(id, date) {
+    writeStore(KEYS.ventas, readStore(KEYS.ventas, []).map((v) => (v.id === id ? { ...v, lease_end: date || null } : v)));
+  },
+
   async getLiquidacionByProperty(propertyId) {
     const items = readStore(KEYS.liquidaciones, []);
     return items.find((l) => l.property_id === propertyId) || null;

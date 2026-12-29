@@ -32,6 +32,13 @@ export default function AdminBlog() {
   };
 
   useEffect(load, []);
+  // 1173: cuántas personas distintas leyeron cada artículo.
+  const [readers, setReaders] = useState({});
+  useEffect(() => {
+    db.getBlogViewCounts()
+      .then((rows) => setReaders(Object.fromEntries(rows.map((r) => [r.post_id, Number(r.readers)]))))
+      .catch(() => {});
+  }, []);
 
   const handleDelete = async (post) => {
     if (!await confirmDialog(t("common.confirmDelete"))) return;
@@ -105,6 +112,7 @@ export default function AdminBlog() {
                   : post.published_at
                   ? t("blog.admin.publishedOn", { date: formatDate(post.published_at, i18n.language) })
                   : t("blog.admin.notPublishedYet")}
+                {readers[post.id] ? ` · ${t("blog.admin.readers", { count: readers[post.id] })}` : ""}
               </p>
               <div className="admin-zone-card__row">
                 <Link to={`/admin/blog/${post.id}`} className="btn btn-outline btn-sm">

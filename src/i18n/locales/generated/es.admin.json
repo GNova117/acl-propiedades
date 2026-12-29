@@ -1,4 +1,14 @@
 {
+ "rentals": {
+  "saveError": "No se pudo guardar la fecha.",
+  "soon": "Vence pronto",
+  "expired": "Vencida",
+  "ends": "Vence",
+  "amount": "Renta mensual",
+  "closedOn": "Cerrada el",
+  "summary": "{{count}} rentas cerradas por {{total}} al mes.",
+  "empty": "Todavía no hay rentas cerradas."
+ },
  "tracking": {
   "statuses": {
    "rechazada": "Rechazada",
@@ -957,6 +967,7 @@
   "viewChart": "Ver gráfica",
   "viewTable": "Ver tabla",
   "tabs": {
+   "rentals": "Rentas",
    "summary": "Resumen",
    "advisors": "Por asesor",
    "profit": "Ganancias",
@@ -1512,6 +1523,9 @@
   }
  },
  "liquidacion": {
+  "was": "antes decía",
+  "changes": "Cambios anteriores",
+  "lastChange": "Último cambio: {{who}}, {{when}}",
   "print": "Imprimir o PDF",
   "button": "Utilidad",
   "title": "Utilidad de la vivienda",
@@ -2041,6 +2055,10 @@
    "whatsappNote": "El mensaje de WhatsApp lleva solo el enlace, nunca el código."
   },
   "admin": {
+   "groupMissing": "Firmaron {{done}} de {{total}}. Falta: {{names}}",
+   "groupDone": "Ya firmaron los {{total}}",
+   "otherSignersHint": "Un nombre por renglón. Cada quien recibe su propio enlace y código.",
+   "otherSigners": "Otros firmantes (opcional)",
    "extend": "Dar 7 días más",
    "noMatches": "Ninguna solicitud coincide con la búsqueda.",
    "allStatuses": "Todos",

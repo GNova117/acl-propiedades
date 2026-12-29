@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { getOrCreateVisitorId } from "../lib/visitorId";
 import { Link, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import Seo from "../components/Seo";
@@ -35,6 +36,10 @@ export default function BlogPost() {
       active = false;
     };
   }, [slug, reloadKey]);
+
+  useEffect(() => {
+    if (post?.published) Promise.resolve(db.recordBlogView(slug, getOrCreateVisitorId())).catch(() => {});
+  }, [post, slug]);
 
   // Otros artículos publicados (los más recientes): para seguir leyendo.
   const [related, setRelated] = useState([]);

@@ -1,4 +1,14 @@
 {
+  "rentals": {
+    "saveError": "Could not save the date.",
+    "soon": "Ending soon",
+    "expired": "Expired",
+    "ends": "Ends",
+    "amount": "Monthly rent",
+    "closedOn": "Closed on",
+    "summary": "{{count}} rentals closed for {{total}} per month.",
+    "empty": "No closed rentals yet."
+  },
   "tracking": {
     "statuses": {
       "rechazada": "Rejected",
@@ -738,6 +748,8 @@
     "homeEyebrow": "Blog",
     "homeTitle": "Latest articles",
     "admin": {
+      "readers_other": "{{count}} readers",
+      "readers_one": "{{count}} reader",
       "format_link": "Link",
       "format_list": "List",
       "format_heading": "Heading",
@@ -2165,6 +2177,7 @@
     "viewChart": "View chart",
     "viewTable": "View table",
     "tabs": {
+      "rentals": "Rentals",
       "summary": "Summary",
       "advisors": "By advisor",
       "profit": "Profit",
@@ -2753,6 +2766,9 @@
     }
   },
   "liquidacion": {
+    "was": "was",
+    "changes": "Previous changes",
+    "lastChange": "Last change: {{who}}, {{when}}",
     "print": "Print or PDF",
     "button": "Profit",
     "title": "Property profit",
@@ -3484,6 +3500,10 @@
       "whatsappNote": "The WhatsApp message carries only the link, never the code."
     },
     "admin": {
+      "groupMissing": "{{done}} of {{total}} signed. Missing: {{names}}",
+      "groupDone": "All {{total}} signed",
+      "otherSignersHint": "One name per line. Each gets their own link and code.",
+      "otherSigners": "Other signers (optional)",
       "extend": "Give 7 more days",
       "noMatches": "No request matches the search.",
       "allStatuses": "All",

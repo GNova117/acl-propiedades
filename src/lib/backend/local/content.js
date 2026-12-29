@@ -98,6 +98,11 @@ export const contentMethods = {
     });
   },
 
+  async recordBlogView() {},
+  async getBlogViewCounts() {
+    return []; // el modo demo no cuenta lecturas
+  },
+
   async getBlogPostBySlug(slug) {
     const posts = readStore(KEYS.blogPosts, BLOG_POSTS_SEED);
     return posts.find((p) => p.slug === slug && isLive(p)) || null;

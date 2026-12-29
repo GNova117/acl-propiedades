@@ -32,6 +32,8 @@ export default function AdminSignatures() {
   const [formError, setFormError] = useState("");
   const [creating, setCreating] = useState(false);
   const [credentials, setCredentials] = useState(null); // { request, phone }
+  const [moreCredentials, setMoreCredentials] = useState([]); // 1099: los de los demás firmantes, de uno en uno
+  const [otherSigners, setOtherSigners] = useState("");
   const [busyId, setBusyId] = useState(null);
   const [fingerprintFor, setFingerprintFor] = useState(null); // solicitud a la que se le agrega la huella
   const [fingerprintPreview, setFingerprintPreview] = useState("");
@@ -59,6 +61,13 @@ export default function AdminSignatures() {
       (!statusFilter || effectiveStatus(r) === statusFilter) &&
       plain(`${r.title} ${r.signer_name} ${clientById[r.client_id]?.name || ""}`).includes(plain(search.trim()))
   );
+  const groupText = (groupId) => {
+    const group = requests.filter((r) => r.group_id === groupId);
+    const missing = group.filter((r) => r.status !== "firmado").map((r) => r.signer_name);
+    return missing.length === 0
+      ? t("signing.admin.groupDone", { total: group.length })
+      : t("signing.admin.groupMissing", { done: group.length - missing.length, total: group.length, names: missing.join(", ") });
+  };
   const setField = (key) => (e) => setForm((prev) => ({ ...prev, [key]: e.target.value }));
 
   const chooseClient = (e) => {
@@ -95,15 +104,27 @@ export default function AdminSignatures() {
     }
     setCreating(true);
     try {
-      const created = await db.createSigningRequest({
-        clientId: form.clientId,
-        propertyId: form.propertyId || null,
-        title: form.title.trim(),
-        signerName: form.signerName.trim(),
-        documentB64: await fileToBase64(file),
-        expiresDays: Number(form.days) || 7,
-      });
-      setCredentials({ request: { ...created, title: form.title.trim(), signer_name: form.signerName.trim() }, phone: clientById[form.clientId]?.phone });
+      // 1099: cada firmante recibe su enlace y su código; quedan agrupados para ver quién falta.
+      const signers = [form.signerName, ...otherSigners.split("\n")].map((name) => name.trim()).filter(Boolean);
+      const documentB64 = await fileToBase64(file);
+      const groupId = signers.length > 1 ? crypto.randomUUID() : null;
+      const all = [];
+      for (const signerName of signers) {
+        const created = await db.createSigningRequest({
+          clientId: form.clientId,
+          propertyId: form.propertyId || null,
+          title: form.title.trim(),
+          signerName,
+          documentB64,
+          expiresDays: Number(form.days) || 7,
+        });
+        // Sin la columna (SQL 0171) quedan como solicitudes sueltas.
+        if (groupId) await db.updateSigningRequest(created.id, { group_id: groupId }).catch(() => {});
+        all.push({ request: { ...created, title: form.title.trim(), signer_name: signerName }, phone: all.length === 0 ? clientById[form.clientId]?.phone : undefined });
+      }
+      setCredentials(all[0]);
+      setMoreCredentials(all.slice(1));
+      setOtherSigners("");
       setShowForm(false);
       setForm({ clientId: "", signerName: "", title: "", propertyId: "", days: "7" });
       setFile(null);
@@ -246,7 +267,7 @@ export default function AdminSignatures() {
         {t("signing.admin.legalNote")}
       </p>
 
-      {credentials && <SigningCredentials request={credentials.request} phone={credentials.phone} onClose={() => setCredentials(null)} />}
+      {credentials && <SigningCredentials request={credentials.request} phone={credentials.phone} key={credentials.request.token} onClose={() => { setCredentials(moreCredentials[0] || null); setMoreCredentials((list) => list.slice(1)); }} />}
 
       {showForm && (
         <form className="card admin-form mb-6" onSubmit={handleCreate} noValidate>
@@ -265,6 +286,11 @@ export default function AdminSignatures() {
             <div className="form-field">
               <label htmlFor="sg-signer">{t("signing.admin.signerName")} *</label>
               <input id="sg-signer" value={form.signerName} onChange={setField("signerName")} />
+            </div>
+            <div className="form-field">
+              <label htmlFor="sg-others">{t("signing.admin.otherSigners")}</label>
+              <textarea id="sg-others" rows={2} value={otherSigners} onChange={(e) => setOtherSigners(e.target.value)} />
+              <span className="form-hint">{t("signing.admin.otherSignersHint")}</span>
             </div>
           </div>
           <div className="form-field">
@@ -381,6 +407,7 @@ export default function AdminSignatures() {
                       <span className="form-hint d-block m-0">
                         {r.signer_name}
                       </span>
+                      {r.group_id && <span className="form-hint d-block m-0">{groupText(r.group_id)}</span>}
                     </td>
                     <td>{clientById[r.client_id]?.name || "—"}</td>
                     <td>

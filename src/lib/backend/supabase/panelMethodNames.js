@@ -35,7 +35,7 @@ export const PANEL_METHOD_NAMES = [
   "updateProspect", "deleteProspect", "getProspectContacts", "getProspectContactLog", "countProspectContactsSince",
   "getTeamLeaderboard", "getAdvisorGoals", "getAllAdvisorGoals", "saveAdvisorGoals", "logProspectContact",
   // sales.js
-  "getLiquidacionByProperty", "addLiquidacion", "updateLiquidacion", "getLiquidaciones", "setPropertyStatus", "getPropertyOffers",
+  "getLiquidacionByProperty", "getLiquidacionHistory", "setVentaLeaseEnd", "addLiquidacion", "updateLiquidacion", "getLiquidaciones", "setPropertyStatus", "getPropertyOffers",
   "getOpenOffers", "addPropertyOffer", "setPropertyOfferStatus", "deletePropertyOffer", "getPropertyHolds", "addPropertyHold",
   "setPropertyHoldStatus", "getDevelopmentHolds", "addDevelopmentHold", "setDevelopmentHoldStatus", "getPropertyContracts", "setPropertyContract", "deletePropertyContract", "getCommissions",
   "saveCommission", "setCommissionPaid", "deleteCommission", "getVentas", "saveVenta", "deleteVenta",

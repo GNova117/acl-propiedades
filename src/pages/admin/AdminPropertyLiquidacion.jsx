@@ -25,6 +25,7 @@ export default function AdminPropertyLiquidacion() {
   const [frozenPrice, setFrozenPrice] = useState(null);
   const [existing, setExisting] = useState(null); // registro guardado, null si aún no existe
   const [form, setForm] = useState(EMPTY_LIQUIDACION);
+  const [history, setHistory] = useState([]); // 1083
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -97,6 +98,10 @@ export default function AdminPropertyLiquidacion() {
     return Object.keys(next).length === 0;
   };
 
+  useEffect(() => {
+    db.getLiquidacionHistory(id).then(setHistory).catch(() => {});
+  }, [id, existing]);
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!validate()) return;
@@ -130,6 +135,9 @@ export default function AdminPropertyLiquidacion() {
         <div>
           <h1>{t("liquidacion.title")}</h1>
           <p className="form-hint">{property?.title}</p>
+          {existing?.usuario_actualizo && (
+            <p className="form-hint">{t("liquidacion.lastChange", { who: existing.usuario_actualizo, when: new Date(existing.updated_at).toLocaleString("es-MX") })}</p>
+          )}
         </div>
         <div className="admin-header__actions">
           <button type="button" className="btn btn-outline" onClick={() => window.print()}>
@@ -247,6 +255,18 @@ export default function AdminPropertyLiquidacion() {
             </button>
           </div>
         </form>
+        {history.length > 0 && (
+          <details className="card admin-form">
+            <summary>{t("liquidacion.changes")}</summary>
+            <ul className="form-hint">
+              {history.map((h) => (
+                <li key={h.id}>
+                  {new Date(h.changed_at).toLocaleString("es-MX")} · {h.changed_by || "—"} · {t("liquidacion.was")} {Object.entries(h.before || {}).map(([k, v]) => `${k.replace(/_/g, " ")}: ${v ?? "—"}`).join(", ")}
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
 
         <div className="card liquidacion-breakdown">
           <h2 className="profiling-section-title">{t("liquidacion.breakdownTitle")}</h2>

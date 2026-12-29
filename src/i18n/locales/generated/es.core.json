@@ -361,6 +361,8 @@
   "homeEyebrow": "Blog",
   "homeTitle": "Últimos artículos",
   "admin": {
+   "readers_other": "{{count}} lectores",
+   "readers_one": "{{count}} lector",
    "format_link": "Enlace",
    "format_list": "Lista",
    "format_heading": "Título",

@@ -14,6 +14,19 @@ export const salesMethods = {
   // Confidencial: restringida por RLS a los dos socios (ver schema.sql). Un
   // usuario autenticado que no sea socio simplemente recibe 0 filas / error
   // de política, no un error de "tabla no existe" — es la protección real.
+  // 1083: cambios anteriores de la utilidad (sin el SQL 0171, ninguno).
+  async getLiquidacionHistory(propertyId) {
+    const { data, error } = await supabase.from("liquidacion_history").select("*").eq("property_id", propertyId).order("changed_at", { ascending: false }).limit(20);
+    if (error) return [];
+    return data || [];
+  },
+
+  // 1126: cuándo vence una renta.
+  async setVentaLeaseEnd(id, date) {
+    const { error } = await supabase.from("ventas").update({ lease_end: date || null }).eq("id", id);
+    if (error) throw error;
+  },
+
   async getLiquidacionByProperty(propertyId) {
     const { data, error } = await supabase.from("liquidaciones").select("*").eq("property_id", propertyId).maybeSingle();
     if (error) throw error;

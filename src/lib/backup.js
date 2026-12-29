@@ -30,7 +30,7 @@ export const TABLES = [
   "secretaria_documentos", "valuation_estimates", "prospectos", "prospecto_etapas", "prospecto_contactos", "property_selections", "property_alerts", "signing_requests", "audit_log", "admin_roles", "admin_access",
   "blocked_contacts", "arco_requests", "blog_posts", "site_settings", "site_updates", "message_templates", "document_templates",
   "client_tramites", "client_portal_password_views", "privacy_consents", "document_access_log", "internal_notes", "advisor_goals",
-  "commissions", "shared_operations", "expense_concepts", "expense_concept_history", "expense_reports", "expense_report_items", "developments",
+  "commissions", "shared_operations", "expense_concepts", "expense_concept_history", "liquidacion_history", "blog_post_views", "expense_reports", "expense_report_items", "developments",
   "development_holds", "open_houses", "property_contracts", "property_exact_location", "property_holds", "property_inspections",
   "property_offers", "property_owners", "property_archive_rule", "property_alert_deliveries", "visit_feedback",
   "construccion_niveles", "construccion_fondos", "construccion_fotos", "material_price_history", "remodel_share_links",

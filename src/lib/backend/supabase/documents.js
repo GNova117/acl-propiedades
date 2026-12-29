@@ -65,6 +65,11 @@ export const documentsMethods = {
     const withProgress = `${cols},viewed_at,opened_at,last_reminder_at,reminder_count`;
     const load = (select) => fetchAll(() => supabase.from("signing_requests").select(select).order("created_at", { ascending: false }).order("id"));
     try {
+      return await load(`${withProgress},group_id`);
+    } catch (error) {
+      if (!isMissingColumn(error)) throw error;
+    }
+    try {
       return await load(withProgress);
     } catch (error) {
       if (!isMissingColumn(error)) throw error;
