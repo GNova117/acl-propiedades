@@ -726,6 +726,12 @@
   "preferences": "Cookie preferences"
  },
  "agenda": {
+  "confirmDelete": "Delete “{{title}}” ({{when}})? The client is not told; use “Cancel” to tell them.",
+  "newThisDay": "New appointment this day",
+  "newAt": "New appointment {{day}} at {{hour}}",
+  "minutes_other": "{{count}} minutes",
+  "minutes_one": "{{count}} minute",
+  "duration": "Duration",
   "missing": "That appointment no longer exists.",
   "ranges": {
    "past": "Past",
@@ -877,6 +883,9 @@
    "after": "You have \"{{title}}\" right after, with {{gap}} min between them; getting to another area takes about {{need}} min. Save anyway?"
   },
   "repeat": {
+   "stillAlive": "These appointments could not be cancelled and are still on: {{list}}",
+   "applyNext_other": "Also apply the changes to the next {{count}} in the series",
+   "applyNext_one": "Also apply the changes to the next one in the series",
    "label": "Repeat",
    "frequency": "Every",
    "none": "Does not repeat",

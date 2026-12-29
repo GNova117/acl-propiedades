@@ -108,13 +108,14 @@ export const agendaMethods = {
     return citas.find((c) => c.id === id) || null;
   },
 
-  async addAgendaCita({ id, advisor_id, client_id, titulo, fecha, hora, actividades, lugar, contact_name, contact_phone, contact_email, property_id, prospecto_id, kind, serie_id }) {
+  async addAgendaCita({ id, advisor_id, client_id, titulo, fecha, hora, actividades, lugar, contact_name, contact_phone, contact_email, property_id, prospecto_id, kind, serie_id, duracion_min }) {
     const citas = readStore(KEYS.agendaCitas, []);
     // Un id que ya existe (reenvío de la cola sin señal) se rechaza igual que Supabase (23505).
     if (id && citas.some((c) => c.id === id)) throw duplicateKeyError();
     const record = {
       id: id || uid("cita"),
       advisor_id,
+      ...(Number(duracion_min) > 0 ? { duracion_min: Number(duracion_min) } : {}),
       client_id: client_id || null,
       titulo: titulo.trim(),
       fecha,
@@ -148,7 +149,7 @@ export const agendaMethods = {
     writeStore(KEYS.agendaCitas, readStore(KEYS.agendaCitas, []).map((c) => (c.id === id ? { ...c, ...patch } : c)));
     return patch;
   },
-  async updateAgendaCita(id, { advisor_id, client_id, titulo, fecha, hora, actividades, lugar, contact_name, contact_phone, contact_email, property_id, kind }) {
+  async updateAgendaCita(id, { advisor_id, client_id, titulo, fecha, hora, actividades, lugar, contact_name, contact_phone, contact_email, property_id, kind, duracion_min }) {
     const citas = readStore(KEYS.agendaCitas, []);
     const idx = citas.findIndex((c) => c.id === id);
     if (idx === -1) throw new Error("Cita no encontrada");
@@ -157,6 +158,7 @@ export const agendaMethods = {
       ...citas[idx],
       advisor_id,
       client_id: client_id || null,
+      ...(Number(duracion_min) > 0 ? { duracion_min: Number(duracion_min) } : {}),
       titulo: titulo.trim(),
       fecha,
       hora: hora || null,

@@ -1,4 +1,4 @@
-import { test, expect, isoDate } from "./fixtures.js";
+import { test, expect, isoDate, abrirMas } from "./fixtures.js";
 
 // «Agendar visita con horarios reales»: el visitante reserva un horario libre desde la
 // ficha, administra su visita desde el enlace /visita/<token> (confirmar, cambiar,
@@ -172,6 +172,7 @@ test.describe("Agendar visita", () => {
     await press(fila.getByRole("button", { name: "Asignar", exact: true }));
     await page.selectOption("#agenda-status-filter", "active");
     await expect(page.locator("tbody tr", { hasText: "Dana Solicitud QA" })).not.toContainText("Sin asesor");
+    await abrirMas(page.locator("tbody tr", { hasText: "Dana Solicitud QA" }), press);
     await expect(page.locator("tbody tr", { hasText: "Dana Solicitud QA" }).getByRole("button", { name: "Enviar enlace" })).toBeVisible();
 
     await go(`/visita/${token}`);
@@ -207,6 +208,7 @@ test.describe("Agendar visita", () => {
     await go("/admin/agenda?vista=lista");
     const fila = page.locator("tbody tr", { hasText: "Firma de contrato QA" });
     await expect(fila).toContainText("Pedro Contacto QA");
+    await abrirMas(fila, press);
     await expect(fila.getByRole("button", { name: "Enviar enlace" })).toBeVisible();
 
     // El cliente abre su enlace: ve su cita, confirma y cancela.
@@ -265,6 +267,7 @@ test.describe("Agendar visita", () => {
     // ── Agenda: «Enviar enlace» abre WhatsApp con el enlace en el mensaje ──
     await go("/admin/agenda?vista=lista");
     const fila = page.locator("tbody tr", { hasText: "Carla Enlace QA" });
+    await abrirMas(fila, press);
     await expect(fila.getByRole("button", { name: "Copiar enlace" })).toBeVisible();
     await page.evaluate(() => {
       window.__abiertas = [];

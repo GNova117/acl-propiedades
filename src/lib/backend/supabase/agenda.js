@@ -142,7 +142,7 @@ export const agendaMethods = {
   // `contact_*`: datos de quien no es un cliente registrado (para mandarle el enlace de la cita). Como `lugar`,
   // solo se mandan si se capturaron. La cita trae su `booking_token` por omisión (ver "fase 8" en schema.sql).
   // `id` (opcional): lo pone quien guarda sin señal (cola de offlineQueue.js) para que un reenvío no duplique la cita.
-  async addAgendaCita({ id, advisor_id, client_id, titulo, fecha, hora, actividades, lugar, contact_name, contact_phone, contact_email, property_id, prospecto_id, kind, serie_id }) {
+  async addAgendaCita({ id, advisor_id, client_id, titulo, fecha, hora, actividades, lugar, contact_name, contact_phone, contact_email, property_id, prospecto_id, kind, serie_id, duracion_min }) {
     const payload = {
       ...(id ? { id } : {}),
       advisor_id,
@@ -151,6 +151,7 @@ export const agendaMethods = {
       fecha,
       hora: hora || null,
       actividades: actividades?.trim() || null,
+      ...(Number(duracion_min) > 0 ? { duracion_min: Number(duracion_min) } : {}),
       // Solo se manda si se capturó: así guardar una cita no depende de que la
       // columna `lugar` ya exista en bases que aún no corren su migración.
       ...(lugar?.trim() ? { lugar: lugar.trim() } : {}),
@@ -190,7 +191,7 @@ export const agendaMethods = {
     }
     return patch;
   },
-  async updateAgendaCita(id, { advisor_id, client_id, titulo, fecha, hora, actividades, lugar, contact_name, contact_phone, contact_email, property_id, kind }) {
+  async updateAgendaCita(id, { advisor_id, client_id, titulo, fecha, hora, actividades, lugar, contact_name, contact_phone, contact_email, property_id, kind, duracion_min }) {
     const payload = {
       advisor_id,
       client_id: client_id || null,
@@ -199,6 +200,7 @@ export const agendaMethods = {
       hora: hora || null,
       actividades: actividades?.trim() || null,
       ...(lugar !== undefined ? { lugar: lugar?.trim() || null } : {}),
+      ...(Number(duracion_min) > 0 ? { duracion_min: Number(duracion_min) } : {}),
       // Los datos de contacto: undefined = no tocarlos; texto vacío = borrarlos.
       ...(contact_name !== undefined ? { contact_name: contact_name?.trim() || null } : {}),
       ...(contact_phone !== undefined ? { contact_phone: contact_phone?.trim() || null } : {}),

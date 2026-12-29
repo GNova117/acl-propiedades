@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { cancellableFromHere } from "../../lib/agendaRecurrence";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { db } from "../../lib/dataStore";
@@ -23,7 +24,7 @@ import { siteOrigin } from "../../lib/site";
 import { useUnsavedChanges } from "../../lib/useUnsavedChanges";
 import { absenceFor, todayISO } from "../../lib/absences";
 
-const EMPTY = { advisor_id: "", client_id: "", property_id: "", prospecto_id: "", kind: "visita", titulo: "", fecha: "", hora: "", actividades: "", lugar: "", contact_name: "", contact_phone: "", contact_email: "" };
+const EMPTY = { advisor_id: "", client_id: "", property_id: "", prospecto_id: "", kind: "visita", titulo: "", fecha: "", hora: "", duracion_min: "", actividades: "", lugar: "", contact_name: "", contact_phone: "", contact_email: "" };
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const NONE = [];
 
@@ -64,6 +65,8 @@ export default function AdminAgendaForm() {
   const [titleAuto, setTitleAuto] = useState(() => !isEdit && !location.state?.prefill?.titulo);
   // 434: «Repetir» solo al crear (cada semana / 2 semanas / mes, 2 a 12 veces contando la primera).
   const [repeat, setRepeat] = useState({ freq: "", count: "4" });
+  const [applyToNext, setApplyToNext] = useState(false);
+  const allCitas = useQuery(queries.citas).data ?? NONE;
   const [saving, setSaving] = useState(false);
   const [savedOffline, setSavedOffline] = useState(null); // { label } cuando se guardó en la cola sin señal
   // Solo al editar hay algo que esperar: la cita guardada.
@@ -78,6 +81,7 @@ export default function AdminAgendaForm() {
   const hadLugar = useRef(false);
   // Igual con la propiedad: solo se manda vacía para quitarla si ya tenía una.
   const hadProperty = useRef(false);
+  const hadDuration = useRef(false);
   // 433: el tipo con el que se abrió la cita; al editar solo se manda si cambió.
   const loadedKind = useRef(null);
   const backTo = location.state?.from || "/admin/agenda";
@@ -92,6 +96,7 @@ export default function AdminAgendaForm() {
         setCitaRow(cita);
         hadLugar.current = Boolean(cita.lugar);
         hadProperty.current = Boolean(cita.property_id);
+        hadDuration.current = Boolean(cita.duracion_min && cita.duracion_min !== 60);
         loadedKind.current = citaKind(cita);
         setForm({
           kind: citaKind(cita),
@@ -102,6 +107,7 @@ export default function AdminAgendaForm() {
           titulo: cita.titulo,
           fecha: cita.fecha,
           hora: cita.hora ? cita.hora.slice(0, 5) : "",
+          duracion_min: cita.duracion_min && cita.duracion_min !== 60 ? String(cita.duracion_min) : "",
           actividades: cita.actividades || "",
           lugar: cita.lugar || "",
           contact_name: cita.contact_name || "",
@@ -142,6 +148,8 @@ export default function AdminAgendaForm() {
     t
   );
   const titulo = titleAuto ? suggestedTitle : form.titulo;
+
+  const following = isEdit && citaRow?.serie_id ? cancellableFromHere(citaRow, allCitas).filter((c) => c.id !== citaRow.id) : [];
 
   const validate = () => {
     const next = {};
@@ -196,17 +204,30 @@ export default function AdminAgendaForm() {
     }
     setSaving(true);
     try {
-      const { lugar, property_id, prospecto_id, ...rest } = form;
+      const { lugar, property_id, prospecto_id, duracion_min, ...rest } = form;
+      const minutes = duracion_min || (hadDuration.current ? "60" : "");
       // Con un cliente registrado los datos de contacto salen de él: no se guardan aparte.
       const contact = form.client_id ? { contact_name: "", contact_phone: "", contact_email: "" } : {};
       const optional = {
         ...(lugar.trim() || hadLugar.current ? { lugar } : {}),
         ...(property_id || hadProperty.current ? { property_id } : {}),
       };
-      const payload = { ...rest, titulo, ...contact, ...optional, kind: isEdit ? (form.kind !== loadedKind.current ? form.kind : undefined) : form.kind };
+      const payload = { ...rest, titulo, ...contact, ...optional, ...(minutes ? { duracion_min: Number(minutes) } : {}), kind: isEdit ? (form.kind !== loadedKind.current ? form.kind : undefined) : form.kind };
       if (isEdit) {
         // El prospecto ligado no se edita aquí: no se manda y se conserva.
         await db.updateAgendaCita(id, payload);
+        if (applyToNext && following.length) {
+          // 1027: las siguientes de la serie toman los mismos datos; cada una conserva su fecha.
+          let changed = 0;
+          try {
+            for (const next of following) {
+              await db.updateAgendaCita(next.id, { ...payload, fecha: next.fecha });
+              changed += 1;
+            }
+          } catch (err) {
+            notify(t("agenda.repeat.partial", { made: changed + 1, total: following.length + 1, message: err.message || "" }));
+          }
+        }
         markSaved();
         navigate(backTo);
       } else {
@@ -361,6 +382,14 @@ export default function AdminAgendaForm() {
           <div className="form-field">
             <label htmlFor="cita-hora">{t("agenda.time")}</label>
             <input id="cita-hora" type="time" value={form.hora} onChange={handleChange("hora")} />
+          </div>
+          <div className="form-field">
+            <label htmlFor="cita-duracion">{t("agenda.duration")}</label>
+            <select id="cita-duracion" value={form.duracion_min} onChange={handleChange("duracion_min")}>
+              {["", "30", "90", "120", "180", "240"].map((v) => (
+                <option key={v} value={v}>{t("agenda.minutes", { count: Number(v || 60) })}</option>
+              ))}
+            </select>
           </div>
         </div>
 
@@ -522,6 +551,13 @@ export default function AdminAgendaForm() {
             onChange={handleChange("actividades")}
           />
         </div>
+
+        {following.length > 0 && (
+          <label className="form-check">
+            <input type="checkbox" checked={applyToNext} onChange={(e) => setApplyToNext(e.target.checked)} />
+            {t("agenda.repeat.applyNext", { count: following.length })}
+          </label>
+        )}
 
         <div className="admin-form__actions">
           <button type="submit" className="btn btn-primary" disabled={saving}>

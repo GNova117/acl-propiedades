@@ -102,3 +102,6 @@
 .agenda-grid__who {
   color: var(--color-text-muted);
 }
+
+.agenda-grid__slot { position: absolute; left: 0; width: 100%; background: transparent; border: 0; padding: 0; cursor: pointer; }
+.agenda-grid__slot:hover, .agenda-grid__slot:focus-visible { background: var(--color-surface-alt, rgba(127, 127, 127, 0.12)); }

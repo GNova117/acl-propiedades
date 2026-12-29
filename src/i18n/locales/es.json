@@ -4257,6 +4257,12 @@
     "cancelAdd": "Cancelar"
   },
   "agenda": {
+    "confirmDelete": "¿Eliminar «{{title}}» ({{when}})? No se le avisa al cliente; para avisarle usa «Cancelar».",
+    "newThisDay": "Nueva cita este día",
+    "newAt": "Nueva cita {{day}} a las {{hour}}",
+    "minutes_other": "{{count}} minutos",
+    "minutes_one": "{{count}} minuto",
+    "duration": "Duración",
     "missing": "Esa cita ya no existe.",
     "ranges": {
       "past": "Pasadas",
@@ -4408,6 +4414,9 @@
       "after": "Después tienes «{{title}}» y entre una y otra hay {{gap}} min; trasladarte a otra zona toma unos {{need}} min. ¿Guardar de todos modos?"
     },
     "repeat": {
+      "stillAlive": "Estas citas no se pudieron cancelar y siguen en pie: {{list}}",
+      "applyNext_other": "Aplicar los cambios también a las {{count}} siguientes de la serie",
+      "applyNext_one": "Aplicar los cambios también a la siguiente de la serie",
       "label": "Repetir",
       "frequency": "Cada",
       "none": "No se repite",

@@ -17,6 +17,7 @@ import { queries } from "../../lib/queries";
 import { useQuery } from "../../lib/useQuery";
 import "./admin.css";
 import "./AdminAgenda.css";
+import RowMore from "../../components/RowMore";
 import LoadingState from "../../components/LoadingState";
 import { confirmDialog, notify, promptDialog } from "../../lib/toast";
 import { siteOrigin } from "../../lib/site";
@@ -105,6 +106,7 @@ export default function AdminAgenda() {
   // 1029 y 1030: en la lista se separa lo próximo de lo pasado y se puede acotar el periodo.
   const [range, setRange] = useState("");
   const [busyId, setBusyId] = useState(null);
+  const [kindFilter, setKindFilter] = useState(""); // 1037: la leyenda de colores sirve de filtro
   const [assignPick, setAssignPick] = useState({}); // cita.id → asesor elegido por administración para una solicitud sin asesor
   // El calendario es la vista de entrada; la lista (con todas las acciones) queda a un toque y se recuerda en
   // la dirección (?vista=lista) para que «atrás» desde una cita regrese a la misma vista. La última vista elegida
@@ -138,9 +140,10 @@ export default function AdminAgenda() {
   // Tras cambiar una cita se vuelve a pedir la lista de citas (lo demás no cambia).
   const load = () => citasQ.reload().catch(() => {});
 
-  const handleDelete = async (id) => {
-    if (!await confirmDialog(t("common.confirmDelete"))) return;
-    await tryAction(() => db.deleteAgendaCita(id));
+  const handleDelete = async (cita) => {
+    // 1031: se dice cuál es y que borrar no avisa al cliente (para eso está «Cancelar»).
+    if (!await confirmDialog(t("agenda.confirmDelete", { title: cita.titulo, when: whenLabel(cita) }))) return;
+    await tryAction(() => db.deleteAgendaCita(cita.id));
     load();
   };
 
@@ -155,6 +158,15 @@ export default function AdminAgenda() {
     let digits = whatsappDigits(phone);
     if (digits.length === 10) digits = `52${digits}`;
     window.open(`https://wa.me/${digits}?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
+  };
+
+  const newAt = (fecha, hora) => navigate("/admin/agenda/nueva", { state: { from: "/admin/agenda", prefill: { fecha, hora } } });
+  // 1034: al tocar una solicitud se abre la lista ya puesta en ella.
+  const [focusId, setFocusId] = useState(null);
+  const openRequestInList = (cita) => {
+    setFocusId(cita.id);
+    setRange("");
+    setView("list");
   };
 
   // Recordatorio manual por WhatsApp al cliente (funciona sin esperar el aviso automático).
@@ -199,12 +211,17 @@ export default function AdminAgenda() {
     const reason = await promptDialog(t("agenda.repeat.cancelPrompt", { count: targets.length }));
     if (reason === null) return;
     setBusyId(cita.id);
-    try {
-      for (const target of targets) await db.setAgendaCitaStatus(target.id, "cancelada", { reason });
-      notify(t("agenda.repeat.cancelled", { count: targets.length }));
-    } catch (err) {
-      notify(err.message || t("agenda.statusError"));
+    const alive = [];
+    for (const target of targets) {
+      try {
+        await db.setAgendaCitaStatus(target.id, "cancelada", { reason });
+      } catch {
+        alive.push(target);
+      }
     }
+    // 1028: si alguna no se pudo cancelar se dice cuáles siguen en pie.
+    if (alive.length) notify(t("agenda.repeat.stillAlive", { list: alive.map(whenLabel).join("; ") }));
+    else notify(t("agenda.repeat.cancelled", { count: targets.length }));
     setBusyId(null);
     load();
   };
@@ -268,8 +285,8 @@ export default function AdminAgenda() {
       cancelled: (c) => citaStatus(c) === "cancelada",
       all: () => true,
     }[statusFilter];
-    return citas.filter((c) => byStatus(c) && (!seesAll || !advisorFilter || c.advisor_id === advisorFilter));
-  }, [citas, seesAll, advisorFilter, statusFilter]);
+    return citas.filter((c) => byStatus(c) && (!seesAll || !advisorFilter || c.advisor_id === advisorFilter) && (!kindFilter || citaKind(c) === kindFilter));
+  }, [citas, seesAll, advisorFilter, statusFilter, kindFilter]);
   const listCitas = useMemo(() => visibleCitas.filter((c) => inRange(c.fecha, range)), [visibleCitas, range]);
 
   useEffect(() => {
@@ -349,7 +366,9 @@ export default function AdminAgenda() {
 
       <ul className="agenda-kind-legend" aria-label={t("agenda.kind.legend")}>
         {CITA_KINDS.map((kind) => (
-          <li key={kind} className={`agenda-kind agenda-kind--${kind}`}>{t(`agenda.kind.${kind}`)}</li>
+          <li key={kind} className={`agenda-kind agenda-kind--${kind}`}>
+            <button type="button" aria-pressed={kindFilter === kind} onClick={() => setKindFilter((prev) => (prev === kind ? "" : kind))}>{t(`agenda.kind.${kind}`)}</button>
+          </li>
         ))}
       </ul>
 
@@ -419,7 +438,7 @@ export default function AdminAgenda() {
                   const link = status === "confirmada" ? visitLink(cita, siteOrigin()) : "";
                   const open = isOpenRequest(cita);
                   return (
-                  <tr key={cita.id} className={status === "cancelada" ? "agenda-row--cancelled" : open ? "agenda-row--request" : undefined}>
+                  <tr key={cita.id} ref={focusId === cita.id ? (el) => el?.scrollIntoView({ block: "center" }) : undefined} data-focused={focusId === cita.id || undefined} className={status === "cancelada" ? "agenda-row--cancelled" : open ? "agenda-row--request" : undefined}>
                     <td>
                       {new Date(`${cita.fecha}T00:00:00`).toLocaleDateString(i18n.language)}
                       {cita.hora ? ` · ${cita.hora.slice(0, 5)}` : ""}
@@ -521,12 +540,6 @@ export default function AdminAgenda() {
                       <Link to={`/admin/agenda/${cita.id}`} className="btn btn-outline btn-sm">
                         {t("common.edit")}
                       </Link>
-                      <Link to={`/admin/agenda/${cita.id}/expedientes`} className="btn btn-outline btn-sm">
-                        {t("agenda.expedientes")}
-                      </Link>
-                      <button type="button" className="btn btn-outline btn-sm" onClick={() => addToCalendar(cita)} title={t("agenda.addToCalendarTitle")}>
-                        {t("agenda.addToCalendar")}
-                      </button>
                         </>
                       )}
                       {contact.phone && status === "confirmada" && (
@@ -534,12 +547,6 @@ export default function AdminAgenda() {
                           {t("agenda.remindClient")}
                         </button>
                       )}
-                      {link && contact.phone && (
-                        <button type="button" className="btn btn-outline btn-sm" onClick={() => sendLink(cita, link)}>
-                          {t("visitLink.send")}
-                        </button>
-                      )}
-                      {link && <CopyVisitLinkButton link={link} />}
                       {status === "realizada" && canLogVisits && canRegisterVisit(cita) && !visitByCita.has(cita.id) && (
                         <button type="button" className="btn btn-outline btn-sm" onClick={() => registerVisit(cita)}>
                           {t("agenda.registerVisit")}
@@ -556,14 +563,32 @@ export default function AdminAgenda() {
                           {t(`agenda.statusActions.${next}`)}
                         </button>
                       ))}
+                      <RowMore>
+                      {!open && (
+                        <>
+                      <Link to={`/admin/agenda/${cita.id}/expedientes`} className="btn btn-outline btn-sm">
+                        {t("agenda.expedientes")}
+                      </Link>
+                      <button type="button" className="btn btn-outline btn-sm" onClick={() => addToCalendar(cita)} title={t("agenda.addToCalendarTitle")}>
+                        {t("agenda.addToCalendar")}
+                      </button>
+                        </>
+                      )}
+                      {link && contact.phone && (
+                        <button type="button" className="btn btn-outline btn-sm" onClick={() => sendLink(cita, link)}>
+                          {t("visitLink.send")}
+                        </button>
+                      )}
+                      {link && <CopyVisitLinkButton link={link} />}
                       {cancellableFromHere(cita, citas).length > 1 && (
                         <button type="button" className="btn btn-outline btn-sm agenda-action--cancel" disabled={busyId === cita.id} onClick={() => cancelSeries(cita)}>
                           {t("agenda.repeat.cancelFromHere", { count: cancellableFromHere(cita, citas).length })}
                         </button>
                       )}
-                      <button type="button" className="btn btn-danger btn-sm" onClick={() => handleDelete(cita.id)}>
+                      <button type="button" className="btn btn-danger btn-sm" onClick={() => handleDelete(cita)}>
                         {t("common.delete")}
                       </button>
+                      </RowMore>
                       </div>
                     </td>
                   </tr>
@@ -596,7 +621,8 @@ export default function AdminAgenda() {
               todayIso={todayIso}
               dayLabel={gridDayLabel}
               contactName={(cita) => contactOf(cita).name}
-              onOpenRequest={() => setView("list")}
+              onOpenRequest={openRequestInList}
+              onNewAt={newAt}
             />
           )}
         </div>
@@ -700,7 +726,7 @@ export default function AdminAgenda() {
                   return (
                     <li key={cita.id}>
                       {open ? (
-                        <button type="button" className="agenda-day__item" onClick={() => setView("list")}>
+                        <button type="button" className="agenda-day__item" onClick={() => openRequestInList(cita)}>
                           {body}
                         </button>
                       ) : (
@@ -713,6 +739,9 @@ export default function AdminAgenda() {
                 })}
               </ul>
             )}
+            <button type="button" className="btn btn-outline btn-sm" onClick={() => newAt(selectedIso, "")}>
+              {t("agenda.newThisDay")}
+            </button>
             <button type="button" className="btn btn-outline btn-sm agenda-day__all" onClick={() => setView("list")}>
               {t("agenda.seeActions")}
             </button>

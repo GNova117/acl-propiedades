@@ -32,8 +32,8 @@ export default function PublicVisitReport() {
   const [result, setResult] = useState({ token: null, status: "loading", payload: null });
   const [searchParams] = useSearchParams();
   const month = parseMonthValue(searchParams.get("mes")) ? searchParams.get("mes") : "";
-  const loaded = result.token === token ? result : { status: "loading", payload: null };
-  const state = useMemo(() => (month && loaded.payload ? { ...loaded, payload: monthPayload(loaded.payload, month) } : loaded), [loaded, month]);
+  const monthly = useMemo(() => (month && result.payload ? { ...result, payload: monthPayload(result.payload, month) } : result), [result, month]);
+  const state = monthly.token === token ? monthly : { status: "loading", payload: null };
   const [pdfBusy, setPdfBusy] = useState(false);
   const now = useMemo(() => new Date(), []);
 
