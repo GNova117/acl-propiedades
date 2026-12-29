@@ -3697,7 +3697,7 @@
     "note": "You use the same email and password on all your devices, and the information is the same on all of them. The app updates itself. It may ask you to sign in the first time you open it.",
     "openCrm": "Open the CRM",
     "signIn": "Sign in",
-    "loginLink": "Download the CRM app",
+    "loginLink": "INSTALL CRM",
     "guides": {
       "windows": {
         "title": "Windows computer",
@@ -3718,7 +3718,7 @@
     }
   },
   "installApp": {
-    "button": "Install app",
+    "button": "INSTALL CRM",
     "iosHint": "On iPhone or iPad: tap the browser's Share button and choose “Add to Home Screen”.",
     "title": "Install ACL Propiedades on your phone",
     "text": "Open it with one tap, keep your favorites and book your visit without searching for the site again.",
@@ -5721,7 +5721,7 @@
       },
       "account": {
         "title": "My account",
-        "points": ["Forgot your password? On the sign-in page use “Forgot your password?”: you get a link to choose a new one.", "The “Show” button next to the password lets you see what you type (handy on a phone).", "Language and light or dark mode are changed at the top right.", "To have the CRM as an app on your computer or phone, use “Install app” or open /admin/descargar."]
+        "points": ["Forgot your password? On the sign-in page use “Forgot your password?”: you get a link to choose a new one.", "The “Show” button next to the password lets you see what you type (handy on a phone).", "Language and light or dark mode are changed at the top right.", "To have the CRM as an app on your computer or phone, use “INSTALL CRM” or open /admin/descargar."]
       }
     }
   },

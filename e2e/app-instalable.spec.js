@@ -54,13 +54,13 @@ test.describe("App pública instalable", () => {
     });
     await loginAdmin();
     if (isMobile) await press(page.locator(".admin-tabbar").getByRole("button", { name: "Más" }));
-    await press(page.getByRole("button", { name: "Instalar app" }).filter({ visible: true }));
+    await press(page.getByRole("button", { name: "INSTALAR CRM" }).filter({ visible: true }));
     expect(await page.evaluate(() => window.__prompted)).toBe(1);
   });
 
   test("CRM: la página de descarga abre sin sesión desde el login, con los pasos del dispositivo", async ({ page, go, press, isMobile }) => {
     await go("/admin/login");
-    await press(page.getByRole("link", { name: "Descargar la app del CRM" }));
+    await press(page.getByRole("link", { name: "INSTALAR CRM" }));
     await expect(page).toHaveURL(/\/admin\/descargar$/);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Descarga ACL CRM");
     await expect(page.locator('link[rel="manifest"]')).toHaveAttribute("href", "/manifest.webmanifest");

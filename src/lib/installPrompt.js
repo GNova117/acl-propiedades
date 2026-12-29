@@ -2,7 +2,7 @@
 import { manifestFor } from "./manifest";
 
 // El navegador avisa UNA vez, al cargar la página, que la app se puede instalar (`beforeinstallprompt`). Si nadie lo guarda en ese
-// momento, se pierde: por eso el botón «Instalar app» del panel no salía al iniciar sesión (el aviso llegaba en la pantalla de
+// momento, se pierde: por eso el botón de instalar del panel no salía al iniciar sesión (el aviso llegaba en la pantalla de
 // login, antes de que el botón existiera). Aquí se escucha desde el arranque (main.jsx) y lo usan todos los que ofrecen instalar.
 //
 // El aviso es de UNA de las dos apps (ver lib/manifest.js): si llegó en el sitio público no sirve para instalar el CRM, así que se

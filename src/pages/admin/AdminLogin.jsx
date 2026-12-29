@@ -191,7 +191,7 @@ export default function AdminLogin() {
           {forgot ? t("passwordReset.backToLogin") : t("passwordReset.forgot")}
         </button>
         {!isStandalone() && (
-          <Link to="/admin/descargar" className="admin-login__download">
+          <Link to="/admin/descargar" className="btn btn-outline btn-block admin-login__download">
             {t("crmApp.loginLink")}
           </Link>
         )}
