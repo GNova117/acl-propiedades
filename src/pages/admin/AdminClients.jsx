@@ -38,8 +38,8 @@ function financiamientoLabel(t, value) {
 
 const NONE = [];
 
-const HIDEABLE = ["type", "financiamiento", "phone", "email", "created_at"];
-const SORT_BY = { name: (c) => c.name, type: (c) => c.type, financiamiento: (c) => c.financiamiento, phone: (c) => c.phone, email: (c) => c.email, created_at: (c) => c.created_at };
+const HIDEABLE = ["type", "financiamiento", "phone", "email", "created_at", "advisor", "last_contact"];
+const SORT_BY = { name: (c) => c.name, type: (c) => c.type, financiamiento: (c) => c.financiamiento, phone: (c) => c.phone, email: (c) => c.email, created_at: (c) => c.created_at, advisor: (c) => c.advisorName, last_contact: (c) => c.lastContact };
 
 export default function AdminClients() {
   const { t } = useTranslation();
@@ -69,7 +69,20 @@ export default function AdminClients() {
   // La lista sale del caché (ver dataCache.js): si ya se pidió en otra pantalla, se pinta al instante
   // y se actualiza al llegar lo nuevo. Cada filtro de tipo tiene su propia entrada.
   const clientsQ = useQuery(queries.clients(typeFilter));
-  const clients = clientsQ.data ?? NONE;
+  const clientRows = clientsQ.data ?? NONE;
+  // 1005: el asesor y el último contacto salen del prospecto ligado al cliente.
+  const prospects = useQuery(queries.prospects).data ?? NONE;
+  const advisors = useQuery(queries.advisors).data ?? NONE;
+  const clients = useMemo(
+    () =>
+      clientRows.map((c) => {
+        const mine = prospects.filter((p) => p.client_id === c.id);
+        const advisorId = mine.find((p) => p.advisor_id)?.advisor_id;
+        const lastContact = mine.map((p) => p.last_contact_at).filter(Boolean).sort().pop() || "";
+        return { ...c, advisorName: advisors.find((a) => a.id === advisorId)?.name || "", lastContact };
+      }),
+    [clientRows, prospects, advisors]
+  );
   const loading = clientsQ.loading;
   const load = () => clientsQ.reload().catch(() => {});
 
@@ -316,17 +329,23 @@ export default function AdminClients() {
               <SortableTh column="created_at" sort={sort} onSort={(c) => setSort((s) => nextSort(s, c))} colProps={col("created_at")}>
                 {t("clients.addedOn")}
               </SortableTh>
+              <SortableTh column="advisor" sort={sort} onSort={(c) => setSort((s) => nextSort(s, c))} colProps={col("advisor")}>
+                {t("clients.advisor")}
+              </SortableTh>
+              <SortableTh column="last_contact" sort={sort} onSort={(c) => setSort((s) => nextSort(s, c))} colProps={col("last_contact")}>
+                {t("clients.last_contact")}
+              </SortableTh>
               <th>{t("common.actions")}</th>
             </tr>
           </thead>
           <tbody>
             {loading ? (
               <tr>
-                <td colSpan={8}><LoadingState variant="rows" /></td>
+                <td colSpan={10}><LoadingState variant="rows" /></td>
               </tr>
             ) : filteredClients.length === 0 ? (
               <tr>
-                <td colSpan={8}>{clients.length === 0 ? t("clients.emptyInvite") : t("clients.noResults")}</td>
+                <td colSpan={10}>{clients.length === 0 ? t("clients.emptyInvite") : t("clients.noResults")}</td>
               </tr>
             ) : (
               filteredClients.map((client) => {
@@ -375,6 +394,8 @@ export default function AdminClients() {
                       {client.email ? <a href={`mailto:${client.email}`}>{client.email}</a> : null}
                     </td>
                     <td {...col("created_at")}>{client.created_at ? new Date(client.created_at).toLocaleDateString(dateLocale(), { day: "numeric", month: "short", year: "numeric" }) : "—"}</td>
+                    <td {...col("advisor")}>{client.advisorName || "—"}</td>
+                    <td {...col("last_contact")}>{client.lastContact ? new Date(client.lastContact).toLocaleDateString(dateLocale(), { day: "numeric", month: "short" }) : "—"}</td>
                     <td className="admin-table__actions cell-actions">
                       {call && (
                         <a href={call} className="btn btn-outline btn-sm show-on-phone">

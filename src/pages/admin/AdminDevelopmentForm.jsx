@@ -229,6 +229,13 @@ export default function AdminDevelopmentForm() {
     });
   };
 
+  // 974: mismo modelo (con sus fotos y plano ya guardados) para la segunda etapa.
+  const duplicateModel = (index) =>
+    setModels((prev) => {
+      const name = t("developments.admin.copyName", { name: prev[index].name });
+      return [...prev, { ...prev[index], name, key: uniqueModelKey(name, prev), imageFiles: [], planFile: null }];
+    });
+
   const removeModel = async (index) => {
     const model = models[index];
     if (units.some((u) => u.model === model.key) && !await confirmDialog(t("developments.admin.model.unitsUsing", { count: units.filter((u) => u.model === model.key).length, context }))) return;
@@ -512,6 +519,9 @@ export default function AdminDevelopmentForm() {
           {models.map((model, index) => (
             <fieldset key={model.key} className="dev-admin-model">
               <legend>{model.name || model.key}</legend>
+              <button type="button" className="btn btn-outline btn-sm" onClick={() => duplicateModel(index)}>
+                {t("developments.admin.duplicateModel")}
+              </button>
               <div className="dev-admin-grid">
                 <div className="form-field dev-admin-grid__wide">
                   <label htmlFor={`dev-model-${model.key}-name`}>{t("developments.admin.model.name")}</label>

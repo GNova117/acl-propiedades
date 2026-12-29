@@ -28,6 +28,7 @@ const KIND_CLASS = {
   document: "kind-document",
   signing: "kind-signing",
   note: "kind-client",
+  request: "kind-signing",
 };
 
 export default function AdminClientHistory() {
@@ -63,7 +64,7 @@ export default function AdminClientHistory() {
       }
       setClient(found);
 
-      const [properties, docs, valuations, prospects, messages, visits, citas, signings, notes] = await Promise.all([
+      const [properties, docs, valuations, prospects, messages, visits, citas, signings, notes, credits, appraisals] = await Promise.all([
         read("properties", () => db.getProperties({})),
         guarded("clientes", "document", () => db.getClientDocuments(id)),
         guarded("valuacion", "valuation", () => db.getValuationEstimates()),
@@ -73,6 +74,8 @@ export default function AdminClientHistory() {
         guarded("agenda", "agenda", () => db.getAgendaCitas()),
         guarded("documentos_legales", "signing", () => db.getSigningRequests()),
         guarded("clientes", "note", () => db.getInternalNotes("client", id)),
+        guarded("credito_infonavit", "request", () => db.getSolicitudesCredito()),
+        guarded("valuacion", "request", () => db.getSolicitudesAvaluo()),
       ]);
       if (cancelled) return;
 
@@ -168,6 +171,13 @@ export default function AdminClientHistory() {
       // 1015: las notas internas también son parte de la historia.
       for (const n of notes) {
         list.push({ id: `n-${n.id}`, at: n.created_at, kind: "note", title: t("clientHistory.events.note"), detail: n.body, to: `/admin/clientes/${id}` });
+      }
+
+      // 1015: las solicitudes de crédito y de avalúo hechas a su nombre.
+      for (const [items, key, to] of [[credits, "credit", "/admin/solicitud-credito"], [appraisals, "appraisal", "/admin/solicitud-avaluo"]]) {
+        for (const r of items.filter((r) => r.cliente_id === id)) {
+          list.push({ id: `${key}-${r.id}`, at: r.fecha_creacion, kind: "request", title: t(`clientHistory.events.${key}`), detail: "", to });
+        }
       }
 
       list.sort((a, b) => String(b.at).localeCompare(String(a.at)));

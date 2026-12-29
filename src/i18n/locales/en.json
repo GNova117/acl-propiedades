@@ -1182,6 +1182,7 @@
       "scrollHint_other": "{{count}} payment plans; scroll sideways to see them all"
     },
     "admin": {
+      "duplicateModel": "Duplicate model",
       "sales": {
         "value": "Left to sell",
         "available": "Available",
@@ -1689,6 +1690,8 @@
     "addSpace": "Add space"
   },
   "clients": {
+    "last_contact": "Last contact",
+    "advisor": "Advisor",
     "summary": {
       "next": "Next appointment",
       "open": "See documents",
@@ -3336,6 +3339,7 @@
     "notFound": "Client not found.",
     "note": "Messages and visits are matched by phone or email; only sections you have access to are shown.",
     "kinds": {
+      "request": "Requests",
       "note": "Notes",
       "signing": "Signature",
       "client": "Client",
@@ -3347,6 +3351,8 @@
       "document": "Document"
     },
     "events": {
+      "appraisal": "Appraisal request",
+      "credit": "Credit application",
       "note": "Internal note",
       "message_alerta": "Asked for property alerts",
       "message_comparador": "Used the credit comparison",
@@ -4275,6 +4281,7 @@
     "seoDescription": "Your rights as a consumer when buying a home with ACL Propiedades, under Mexico's Federal Consumer Protection Law and NOM-247-SE-2021."
   },
   "remodelCalculator": {
+    "lastProgress": "Last progress",
     "button": "Remodel",
     "linkedProperty": "Linked to property",
     "projectName": "Project name",

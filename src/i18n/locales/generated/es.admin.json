@@ -226,6 +226,7 @@
  },
  "developments": {
   "admin": {
+   "duplicateModel": "Duplicar modelo",
    "sales": {
     "value": "Por vender",
     "available": "Disponibles",
@@ -706,6 +707,8 @@
   "addSpace": "Agregar espacio"
  },
  "clients": {
+  "last_contact": "Último contacto",
+  "advisor": "Asesor",
   "summary": {
    "next": "Próxima cita",
    "open": "Ver documentos",
@@ -1953,6 +1956,7 @@
   "notFound": "No se encontró el cliente.",
   "note": "Los mensajes y visitas se relacionan por teléfono o correo; solo aparece lo de los apartados a los que tienes acceso.",
   "kinds": {
+   "request": "Solicitudes",
    "note": "Notas",
    "signing": "Firma",
    "client": "Cliente",
@@ -1964,6 +1968,8 @@
    "document": "Documento"
   },
   "events": {
+   "appraisal": "Solicitud de avalúo",
+   "credit": "Solicitud de crédito",
    "note": "Nota interna",
    "message_alerta": "Pidió avisos de propiedades",
    "message_comparador": "Usó el comparador de créditos",
@@ -2441,6 +2447,7 @@
   "noRuns": "La depuración corre el día 1 de cada mes. Empieza como simulacro: solo cuenta lo vencido; no borra nada hasta que se active."
  },
  "remodelCalculator": {
+  "lastProgress": "Último avance",
   "button": "Remodelación",
   "linkedProperty": "Vinculado a la propiedad",
   "projectName": "Nombre del proyecto",

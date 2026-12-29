@@ -30,6 +30,16 @@ export default function ImageUploader({ existingImages, files, mainIndex, onRemo
     for (let i = item.index; i > 0; i -= 1) move(i, -1);
   };
 
+  // Arrastrar una foto sobre otra del mismo grupo (ya guardadas o nuevas) la deja en ese lugar.
+  const [dragged, setDragged] = useState(null);
+  const dropOn = (target) => {
+    if (!dragged || dragged.kind !== target.kind) return;
+    const move = target.kind === "existing" ? onMoveExisting : onMoveNew;
+    const step = Math.sign(target.index - dragged.index);
+    for (let i = dragged.index; step && i !== target.index; i += step) move?.(i, step);
+    setDragged(null);
+  };
+
   const handleFileInput = (e) => {
     if (e.target.files?.length) {
       onAddFiles(Array.from(e.target.files));
@@ -47,7 +57,7 @@ export default function ImageUploader({ existingImages, files, mainIndex, onRemo
       {combined.length > 0 && (
         <div className="image-uploader__grid">
           {combined.map((item, flatIndex) => (
-            <div key={`${item.kind}-${item.index}`} className={`image-uploader__item ${flatIndex === mainIndex ? "image-uploader__item--main" : ""}`}>
+            <div key={`${item.kind}-${item.index}`} draggable onDragStart={() => setDragged(item)} onDragOver={(e) => dragged && e.preventDefault()} onDrop={(e) => { if (dragged) { e.preventDefault(); dropOn(item); } }} onDragEnd={() => setDragged(null)} className={`image-uploader__item ${flatIndex === mainIndex ? "image-uploader__item--main" : ""}`}>
               <img src={item.src} alt="" />
               <button
                 type="button"

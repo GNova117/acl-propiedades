@@ -181,6 +181,16 @@ export default function AdminProspects() {
   }, [prospects, counts]);
 
   const activeAdvisorIds = useMemo(() => new Set(advisors.filter((a) => a.active !== false).map((a) => a.id)), [advisors]);
+  // 997: cuántos caen en cada filtro de un toque.
+  const quickCounts = {
+    overdue: prospects.filter((p) => followUpState(p) === "overdue").length,
+    unattended: prospects.filter((p) => unattendedState(p)).length,
+    forgotten: prospects.filter((p) => isForgotten(p)).length,
+    hot: prospects.filter((p) => scores.get(p.id)?.level === "hot").length,
+    soon: prospects.filter((p) => buysSoon(p)).length,
+    sequence: prospects.filter((p) => sequences.get(p.id)?.state === "due").length,
+  };
+
   const filtered = useMemo(() => {
     const q = normalize(query);
     return prospects.filter((p) => {
@@ -477,27 +487,27 @@ export default function AdminProspects() {
         )}
         <label className="prospect-filters__check">
           <input type="checkbox" checked={overdueOnly} onChange={(e) => setOverdueOnly(e.target.checked)} />
-          {t("prospects.overdueOnly")}
+          {t("prospects.overdueOnly")} <span className="prospect-filters__count">{quickCounts.overdue}</span>
         </label>
         <label className="prospect-filters__check">
           <input type="checkbox" checked={unattendedOnly} onChange={(e) => setUnattendedOnly(e.target.checked)} />
-          {t("prospects.unattendedOnly")}
+          {t("prospects.unattendedOnly")} <span className="prospect-filters__count">{quickCounts.unattended}</span>
         </label>
         <label className="prospect-filters__check">
           <input type="checkbox" checked={forgottenOnly} onChange={(e) => setForgottenOnly(e.target.checked)} />
-          {t("prospects.forgottenOnly")}
+          {t("prospects.forgottenOnly")} <span className="prospect-filters__count">{quickCounts.forgotten}</span>
         </label>
         <label className="prospect-filters__check">
           <input type="checkbox" checked={hotOnly} onChange={(e) => setHotOnly(e.target.checked)} />
-          {t("prospectScore.hotOnly")}
+          {t("prospectScore.hotOnly")} <span className="prospect-filters__count">{quickCounts.hot}</span>
         </label>
         <label className="prospect-filters__check">
           <input type="checkbox" checked={soonOnly} onChange={(e) => setSoonOnly(e.target.checked)} />
-          {t("prospects.profile.soonOnly")}
+          {t("prospects.profile.soonOnly")} <span className="prospect-filters__count">{quickCounts.soon}</span>
         </label>
         <label className="prospect-filters__check">
           <input type="checkbox" checked={sequenceOnly} onChange={(e) => setSequenceOnly(e.target.checked)} />
-          {t("sequence.dueOnly")}
+          {t("sequence.dueOnly")} <span className="prospect-filters__count">{quickCounts.sequence}</span>
         </label>
         <select value={sourceFilter} onChange={(e) => setSourceFilter(e.target.value)} aria-label={t("prospects.filters.source")}>
           <option value="">{t("prospects.filters.allSources")}</option>

@@ -1182,6 +1182,7 @@
       "scrollHint_other": "{{count}} formas de pago; desliza de lado para verlas todas"
     },
     "admin": {
+      "duplicateModel": "Duplicar modelo",
       "sales": {
         "value": "Por vender",
         "available": "Disponibles",
@@ -1689,6 +1690,8 @@
     "addSpace": "Agregar espacio"
   },
   "clients": {
+    "last_contact": "Último contacto",
+    "advisor": "Asesor",
     "summary": {
       "next": "Próxima cita",
       "open": "Ver documentos",
@@ -3336,6 +3339,7 @@
     "notFound": "No se encontró el cliente.",
     "note": "Los mensajes y visitas se relacionan por teléfono o correo; solo aparece lo de los apartados a los que tienes acceso.",
     "kinds": {
+      "request": "Solicitudes",
       "note": "Notas",
       "signing": "Firma",
       "client": "Cliente",
@@ -3347,6 +3351,8 @@
       "document": "Documento"
     },
     "events": {
+      "appraisal": "Solicitud de avalúo",
+      "credit": "Solicitud de crédito",
       "note": "Nota interna",
       "message_alerta": "Pidió avisos de propiedades",
       "message_comparador": "Usó el comparador de créditos",
@@ -4275,6 +4281,7 @@
     "seoDescription": "Tus derechos como consumidor al comprar casa con ACL Propiedades, conforme a la Ley Federal de Protección al Consumidor y la NOM-247-SE-2021."
   },
   "remodelCalculator": {
+    "lastProgress": "Último avance",
     "button": "Remodelación",
     "linkedProperty": "Vinculado a la propiedad",
     "projectName": "Nombre del proyecto",

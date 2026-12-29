@@ -226,6 +226,7 @@
  },
  "developments": {
   "admin": {
+   "duplicateModel": "Duplicate model",
    "sales": {
     "value": "Left to sell",
     "available": "Available",
@@ -706,6 +707,8 @@
   "addSpace": "Add space"
  },
  "clients": {
+  "last_contact": "Last contact",
+  "advisor": "Advisor",
   "summary": {
    "next": "Next appointment",
    "open": "See documents",
@@ -1953,6 +1956,7 @@
   "notFound": "Client not found.",
   "note": "Messages and visits are matched by phone or email; only sections you have access to are shown.",
   "kinds": {
+   "request": "Requests",
    "note": "Notes",
    "signing": "Signature",
    "client": "Client",
@@ -1964,6 +1968,8 @@
    "document": "Document"
   },
   "events": {
+   "appraisal": "Appraisal request",
+   "credit": "Credit application",
    "note": "Internal note",
    "message_alerta": "Asked for property alerts",
    "message_comparador": "Used the credit comparison",
@@ -2441,6 +2447,7 @@
   "noRuns": "The purge runs on the 1st of each month. It starts as a dry run: it only counts what has expired and deletes nothing until it is switched on."
  },
  "remodelCalculator": {
+  "lastProgress": "Last progress",
   "button": "Remodel",
   "linkedProperty": "Linked to property",
   "projectName": "Project name",
