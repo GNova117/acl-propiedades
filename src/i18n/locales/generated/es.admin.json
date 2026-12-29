@@ -128,7 +128,14 @@
    "error": "No se pudo guardar la plantilla.",
    "confirmUnknown": "El texto usa {{vars}}, que no existen y saldrían tal cual. ¿Guardar de todos modos?",
    "priceNote": "Esta plantilla solo se ofrece cuando el mensaje viene de una propiedad."
-  }
+  },
+  "markHandledAsk": "¿Ya le contestaste a {{name}}? Se marca como atendido.",
+  "markHandledYes": "Marcar como atendido",
+  "markHandledNo": "Todavía no",
+  "waitingMinutes_one": "Esperando hace {{count}} minuto",
+  "waitingMinutes_other": "Esperando hace {{count}} minutos",
+  "waitingHours_one": "Esperando hace {{count}} hora",
+  "waitingHours_other": "Esperando hace {{count}} horas"
  },
  "testimonials": {
   "title": "Testimonios",
@@ -191,7 +198,10 @@
   "photo": "Foto",
   "search": "Buscar",
   "exportCsv": "Exportar CSV",
-  "exportXlsx": "Exportar Excel"
+  "exportXlsx": "Exportar Excel",
+  "deleteError": "No se pudo borrar. Inténtalo de nuevo.",
+  "notFound": "Eso ya no existe. Quizá se borró desde otro aparato.",
+  "undo": "Deshacer"
  },
  "developments": {
   "admin": {
@@ -1399,7 +1409,8 @@
   "autoFromRemodel": "Se toma automáticamente del total de materiales del proyecto de remodelación vinculado.",
   "editInProperty": "Editar precio en Propiedades",
   "editInRemodel": "Editar en Remodelaciones",
-  "noRemodelProject": "Esta propiedad aún no tiene un proyecto de remodelación vinculado."
+  "noRemodelProject": "Esta propiedad aún no tiene un proyecto de remodelación vinculado.",
+  "frozenAtSale": "Precio de lista del día en que se registró la venta."
  },
  "backup": {
   "navTitle": "Respaldo",
@@ -1855,7 +1866,8 @@
    "valuation": "Estimación de valor",
    "agenda": "Cita: {{title}}",
    "document": "Documento capturado: {{type}}"
-  }
+  },
+  "missing": "No se pudo cargar: {{items}}. El historial puede estar incompleto."
  },
  "socialPost": {
   "button": "Publicar en redes",
@@ -2591,7 +2603,9 @@
    "done": "Realizada",
    "noShow": "No asistió",
    "register": "Registrar visita",
-   "error": "No se pudo actualizar la cita."
+   "error": "No se pudo actualizar la cita.",
+   "doneToast": "«{{title}}» marcada como realizada",
+   "noShowToast": "«{{title}}» marcada como «no asistió»"
   },
   "sections": {
    "close": "Visitas por cerrar",
@@ -2609,7 +2623,9 @@
    "today": "Seguimientos de hoy",
    "todayHint": "Programados para hoy."
   },
-  "homeToggle": "Abrir el panel en Mi día (en este dispositivo)"
+  "homeToggle": "Abrir el panel en Mi día (en este dispositivo)",
+  "openDeals_one": "No hay citas ni mensajes pendientes, pero tienes {{count}} asunto abierto abajo.",
+  "openDeals_other": "No hay citas ni mensajes pendientes, pero tienes {{count}} asuntos abiertos abajo."
  },
  "visitSchedule": {
   "absencesNote": "Tus ausencias y vacaciones se capturan en la tarjeta «Ausencias y vacaciones», más arriba: aquí se respetan al ofrecer horarios.",
@@ -3438,7 +3454,8 @@
   "draftSaved": "Borrador guardado en este navegador",
   "draftFound": "Quedó un borrador sin guardar de {{when}}.",
   "draftRestore": "Recuperar borrador",
-  "draftDiscard": "Descartar"
+  "draftDiscard": "Descartar",
+  "draftSavedWithoutFiles": "Borrador guardado, sin las fotos, videos ni plano nuevos"
  },
  "charts": {
   "title": "Gráficas",
@@ -4099,5 +4116,21 @@
    "reporte-semanal": "Reporte semanal",
    "errores-aviso": "Aviso de errores del sitio"
   }
+ },
+ "trash": {
+  "title_one": "Papelera ({{count}})",
+  "title_other": "Papelera ({{count}})",
+  "hint": "Lo que está aquí no se borra solo. Puedes restaurarlo o borrarlo para siempre.",
+  "deletedOn": "borrado el {{date}}",
+  "restore": "Restaurar",
+  "deleteForever": "Borrar para siempre",
+  "deleteForeverConfirm": "¿Borrar para siempre «{{name}}»? No se puede deshacer.",
+  "actionError": "No se pudo completar. Inténtalo de nuevo.",
+  "loadError": "No se pudo cargar la papelera.",
+  "clientConfirm": "¿Mandar a «{{name}}» a la papelera? Su enlace del portal se apaga. Podrás restaurarlo.",
+  "clientsConfirm_one": "¿Mandar {{count}} cliente a la papelera? Su enlace del portal se apaga. Podrás restaurarlo.",
+  "clientsConfirm_other": "¿Mandar {{count}} clientes a la papelera? Sus enlaces del portal se apagan. Podrás restaurarlos.",
+  "documentConfirm": "¿Mandar a la papelera «{{name}}»? Podrás restaurarlo.",
+  "messageConfirm": "¿Mandar a la papelera el mensaje de «{{name}}»? Podrás restaurarlo."
  }
 }

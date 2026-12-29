@@ -5,7 +5,7 @@ import { db } from "../../lib/dataStore";
 import "./admin.css";
 import LoadingState from "../../components/LoadingState";
 import { confirmDialog, notify } from "../../lib/toast";
-import { notifyLoadError } from "../../lib/loadError";
+import { notifyLoadError, tryAction } from "../../lib/loadError";
 import RemodelShareLinks from "../../components/RemodelShareLinks";
 
 const ENTRY_TYPES = [
@@ -74,7 +74,7 @@ export default function AdminRemodelProgress() {
 
   const handleDelete = async (entryId) => {
     if (!await confirmDialog(t("common.confirmDelete"))) return;
-    await db.deleteRemodelProgress(entryId);
+    await tryAction(() => db.deleteRemodelProgress(entryId));
     load();
   };
 

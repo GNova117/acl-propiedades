@@ -22,6 +22,7 @@ export default function AdminPropertyLiquidacion() {
   const [advisors, setAdvisors] = useState([]);
   const [remodelProject, setRemodelProject] = useState(null);
   const [gastosTotal, setGastosTotal] = useState(0); // suma de gastos de la bitácora, en vivo
+  const [frozenPrice, setFrozenPrice] = useState(null);
   const [existing, setExisting] = useState(null); // registro guardado, null si aún no existe
   const [form, setForm] = useState(EMPTY_LIQUIDACION);
   const [errors, setErrors] = useState({});
@@ -39,7 +40,11 @@ export default function AdminPropertyLiquidacion() {
       // Sin el apartado 'bitacora' RLS devuelve 0 filas; si la tabla aún no existe, falla —
       // en ambos casos la Utilidad sigue funcionando igual que antes, sin gastos.
       db.getExpenses(id).catch(() => []),
-    ]).then(([propertyData, advisorsData, liquidacionData, remodelData, expensesData]) => {
+      db.getVentas().catch(() => []),
+    ]).then(([propertyData, advisorsData, liquidacionData, remodelData, expensesData, ventas]) => {
+      // 1080: si ya se vendió, el cálculo usa el precio de lista del día en que se registró la venta.
+      const salePrice = ventas.find((v) => v.property_id === id)?.precio_lista ?? null;
+      setFrozenPrice(salePrice);
       setProperty(propertyData);
       setAdvisors(advisorsData);
       setExisting(liquidacionData);
@@ -50,7 +55,7 @@ export default function AdminPropertyLiquidacion() {
         // la propiedad como punto de partida editable — no es un valor
         // fijo, se puede cambiar libremente y de ahí en adelante ya no se
         // vuelve a tocar solo.
-        costo_total: liquidacionData ? baseForm.costo_total : propertyData?.price ?? "",
+        costo_total: liquidacionData ? baseForm.costo_total : salePrice ?? propertyData?.price ?? "",
       });
       setRemodelProject(remodelData);
       setGastosTotal(sumExpenses(expensesData.map((e) => ({ ...e, kind: "gasto" }))));
@@ -68,7 +73,7 @@ export default function AdminPropertyLiquidacion() {
   // simple referencia) — se sigue tomando en vivo de Propiedades, nunca se
   // captura a mano ni se guarda. De ahí se resta el costo de liquidación,
   // la devolución y la inversión para llegar al Subtotal.
-  const propertyPrice = Number(property?.price) || 0;
+  const propertyPrice = Number(frozenPrice ?? property?.price) || 0;
 
   // Inversión en remodelación sigue sin capturarse aquí: viene en vivo del
   // total de materiales del proyecto de remodelación vinculado.
@@ -132,7 +137,7 @@ export default function AdminPropertyLiquidacion() {
               <label htmlFor="liq-precio-propiedad">{t("liquidacionUi.price")}</label>
               <div id="liq-precio-propiedad" className="liquidacion-readonly">{formatMXN(propertyPrice)}</div>
               <span className="form-hint">
-                {t("liquidacion.autoFromProperty")}{" "}
+                {t(frozenPrice == null ? "liquidacion.autoFromProperty" : "liquidacion.frozenAtSale")}{" "}
                 <Link to={`/admin/propiedades/${id}`}>{t("liquidacion.editInProperty")}</Link>
               </span>
             </div>

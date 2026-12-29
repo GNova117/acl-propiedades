@@ -35,7 +35,10 @@ import "./AdminProspects.css";
 import "./AdminMyDay.css";
 import LoadingState from "../../components/LoadingState";
 import LoadFailed from "../../components/LoadFailed";
-import { confirmDialog } from "../../lib/toast";
+import { confirmDialog, undoableDelete } from "../../lib/toast";
+import { holdsNeedingAttention } from "../../lib/offers";
+import { contractsNeedingAttention } from "../../lib/contracts";
+import { inNegotiation, negotiationByProperty, negotiationQueue } from "../../lib/negotiation";
 import { siteOrigin } from "../../lib/site";
 
 const hm = (hora) => String(hora).slice(0, 5);
@@ -85,7 +88,11 @@ export default function AdminMyDay() {
     return () => clearInterval(timer);
   }, []);
 
-  const plan = useMemo(() => buildDayPlan({ citas, prospects, now }), [citas, prospects, now]);
+  const [closing, setClosing] = useState(() => new Set());
+  const plan = useMemo(
+    () => buildDayPlan({ citas: citas.map((c) => (closing.has(c.id) ? { ...c, status: "realizada" } : c)), prospects, now }),
+    [citas, closing, prospects, now]
+  );
   // «Día libre»: en qué usar el tiempo (prospectos olvidados y fichas incompletas). Solo se calcula si no hay nada pendiente.
   const ideas = useMemo(
     () =>
@@ -97,15 +104,43 @@ export default function AdminMyDay() {
 
   // Cerrar una visita pasada: realizada o "no asistió". Vuelve a leer las citas para que salga de la lista.
   const [closeError, setCloseError] = useState("");
-  const closeCita = async (cita, status) => {
+  // 916: se ve cerrada al instante, pero se guarda unos segundos después: con «Deshacer» no pasa nada.
+  const unmarkClosing = (id) => setClosing((prev) => new Set([...prev].filter((x) => x !== id)));
+  const closeCita = (cita, status) => {
     setCloseError("");
-    try {
-      await db.setAgendaCitaStatus(cita.id, status);
-      await citasQ.reload();
-    } catch (err) {
-      setCloseError(err.message || t("myDay.close.error"));
-    }
+    setClosing((prev) => new Set(prev).add(cita.id));
+    undoableDelete(t(status === "realizada" ? "myDay.close.doneToast" : "myDay.close.noShowToast", { title: cita.titulo }), {
+      undoLabel: t("common.undo"),
+      commit: async () => {
+        await db.setAgendaCitaStatus(cita.id, status);
+        await citasQ.reload();
+        unmarkClosing(cita.id);
+      },
+      onUndo: () => unmarkClosing(cita.id),
+      onError: (err) => {
+        unmarkClosing(cita.id);
+        setCloseError(err.message || t("myDay.close.error"));
+      },
+    });
   };
+
+  // 915: apartados, exclusivas y negociaciones abiertas también son pendientes (los mismos cálculos que sus tarjetas, abajo).
+  const hasDeals = hasSection("propiedades");
+  const holdsQ = useQuery(queries.propertyHolds, { enabled: hasDeals });
+  const developmentHoldsQ = useQuery(queries.developmentHolds, { enabled: hasDeals });
+  const contractsQ = useQuery(queries.propertyContracts, { enabled: hasDeals });
+  const offersQ = useQuery(queries.openOffers, { enabled: hasDeals });
+  const openDeals = useMemo(() => {
+    if (!hasDeals) return 0;
+    const mine = (h) => advisorId == null || h.advisor_id === advisorId;
+    const negotiation = negotiationByProperty(offersQ.data ?? NONE);
+    const ownProperties = properties.filter((p) => advisorId == null || (p.advisor_ids || []).includes(advisorId));
+    return (
+      holdsNeedingAttention([...(holdsQ.data ?? NONE), ...(developmentHoldsQ.data ?? NONE)].filter(mine)).length +
+      contractsNeedingAttention(contractsQ.data ?? NONE).length +
+      negotiationQueue(ownProperties, negotiation).filter((e) => inNegotiation(e.property, negotiation)).length
+    );
+  }, [hasDeals, advisorId, holdsQ.data, developmentHoldsQ.data, contractsQ.data, offersQ.data, properties]);
 
   const advisorName = (id) => advisors.find((a) => a.id === id)?.name || "";
   const propertyTitle = (id) => properties.find((p) => p.id === id)?.title || "";
@@ -481,7 +516,8 @@ export default function AdminMyDay() {
 
       {plan.isEmpty && failedLists.length > 0 ? null : plan.isEmpty ? (
         <div className="card my-day__clear">
-          <p>{t("myDay.allClear")}</p>
+          {/* 915: con apartados, exclusivas u ofertas abiertas el día no está libre. */}
+          <p>{openDeals === 0 ? t("myDay.allClear") : t("myDay.openDeals", { count: openDeals })}</p>
           {ideas && !ideas.isEmpty && renderIdeas(ideas)}
         </div>
       ) : (

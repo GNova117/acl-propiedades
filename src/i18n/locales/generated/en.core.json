@@ -869,7 +869,11 @@
    "cancelPrompt_other": "{{count}} appointments will be cancelled (this one and the following in the series). Reason (optional):",
    "cancelled_one": "1 appointment cancelled.",
    "cancelled_other": "{{count}} appointments cancelled."
-  }
+  },
+  "pastDate": "That date has passed. Save it as done?",
+  "pastDateDone": "Yes, it happened",
+  "pastDatePending": "No, leave it pending",
+  "absentWarning": "{{name}} has time off from {{from}} to {{to}}. Schedule anyway?"
  },
  "visitLink": {
   "whatsappTextCita": "Hi {{name}}, this is {{advisor}} from ACL Propiedades. Your appointment ({{title}}) is set for {{when}}. Use this link to confirm you'll attend, change the time or cancel: {{link}}",

@@ -37,10 +37,19 @@ export default function AdminClientHistory() {
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
   const [kindFilter, setKindFilter] = useState("");
+  // 1013: lo que no se pudo leer se dice (antes el historial salía corto y parecía completo).
+  const [missing, setMissing] = useState([]);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
-    const guarded = (section, load) => (hasSection(section) ? load().catch(() => []) : Promise.resolve([]));
+    const lost = [];
+    const read = (kind, load) =>
+      load().catch(() => {
+        lost.push(kind);
+        return [];
+      });
+    const guarded = (section, kind, load) => (hasSection(section) ? read(kind, load) : Promise.resolve([]));
 
     (async () => {
       const found = await db.getClientById(id);
@@ -53,14 +62,14 @@ export default function AdminClientHistory() {
       setClient(found);
 
       const [properties, docs, valuations, prospects, messages, visits, citas, signings] = await Promise.all([
-        db.getProperties({}).catch(() => []),
-        guarded("clientes", () => db.getClientDocuments(id)),
-        guarded("valuacion", () => db.getValuationEstimates()),
-        guarded("prospectos", () => db.getProspects()),
-        guarded("mensajes", () => db.getContactMessages()),
-        guarded("visitas", () => db.getVisits()),
-        guarded("agenda", () => db.getAgendaCitas()),
-        guarded("documentos_legales", () => db.getSigningRequests()),
+        read("properties", () => db.getProperties({})),
+        guarded("clientes", "document", () => db.getClientDocuments(id)),
+        guarded("valuacion", "valuation", () => db.getValuationEstimates()),
+        guarded("prospectos", "prospect", () => db.getProspects()),
+        guarded("mensajes", "message", () => db.getContactMessages()),
+        guarded("visitas", "visit", () => db.getVisits()),
+        guarded("agenda", "agenda", () => db.getAgendaCitas()),
+        guarded("documentos_legales", "signing", () => db.getSigningRequests()),
       ]);
       if (cancelled) return;
 
@@ -154,14 +163,19 @@ export default function AdminClientHistory() {
 
       list.sort((a, b) => String(b.at).localeCompare(String(a.at)));
       setEvents(list);
+      setMissing(lost);
       setLoading(false);
-    })().catch(() => !cancelled && setLoading(false));
+    })().catch(() => {
+      if (cancelled) return;
+      setMissing(["client"]);
+      setLoading(false);
+    });
 
     return () => {
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [id]);
+  }, [id, attempt]);
 
   const kinds = useMemo(() => Array.from(new Set(events.map((e) => e.kind))), [events]);
   const shown = kindFilter ? events.filter((e) => e.kind === kindFilter) : events;
@@ -205,6 +219,15 @@ export default function AdminClientHistory() {
             </button>
           ))}
         </div>
+      )}
+
+      {missing.length > 0 && (
+        <p className="form-error" role="alert">
+          {t("clientHistory.missing", { items: missing.map((k) => (k === "properties" ? t("admin.properties") : t(`clientHistory.kinds.${k}`))).join(", ") })}{" "}
+          <button type="button" className="btn btn-outline btn-sm" onClick={() => setAttempt((n) => n + 1)}>
+            {t("loadError.retry")}
+          </button>
+        </p>
       )}
 
       {loading ? (
