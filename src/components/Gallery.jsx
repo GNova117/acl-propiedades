@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { swipeDirection } from "../lib/swipe";
+import { useBackToClose } from "../lib/useBackToClose";
 import { useMediaQuery } from "../lib/useMediaQuery";
 import "./Gallery.css";
 
@@ -32,6 +33,7 @@ export function Lightbox({ images, index, onIndexChange, onClose, alt, altFor = 
   const lastTouch = useRef(0);
   const imgRef = useRef(null);
   const zoomed = view.scale > 1;
+  useBackToClose(true, onClose); // 674
 
   // Precarga la foto siguiente y la anterior: cada deslizamiento esperaba la descarga.
   useEffect(() => {

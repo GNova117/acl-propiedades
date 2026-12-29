@@ -17,6 +17,10 @@
     box-shadow: 0 -4px 14px rgba(0, 0, 0, 0.12);
   }
 
+  .mobile-contact-bar.is-hidden {
+    visibility: hidden;
+  }
+
   .mobile-contact-bar__schedule {
     flex: 1 1 42%;
   }

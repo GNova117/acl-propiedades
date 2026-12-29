@@ -414,6 +414,7 @@
     }
   },
   "calculator": {
+    "chooseZone": "Elige tu zona",
     "askFormal": "Pedir estimación formal",
     "talkToAdvisor": "Hablar con un asesor",
     "whatsappText": "Hola, usé la calculadora del sitio: {{type}} de {{area}} m² en {{zone}}, estimación {{value}}. Me gustaría una estimación formal.",
@@ -3516,6 +3517,7 @@
       "contado": "Pagas todo de una vez, sin intereses."
     },
     "infonavitUnavailable": "Captura tu salario y tu edad para calcular tu crédito Infonavit.",
+    "infonavitNeedsSex": "Elige tu sexo: a tu edad cambia el plazo del crédito Infonavit.",
     "coversAll": "Tu crédito y tu ahorro cubren toda la casa.",
     "needsDown": "Te faltarían {{amount}} de enganche.",
     "upfront": "Necesitas al inicio",

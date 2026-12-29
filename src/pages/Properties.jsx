@@ -273,11 +273,17 @@ export default function Properties({
     // general, no como un departamento por tarjeta (ver DevelopmentCard).
     db.getDevelopments({ publishedOnly: true }).then(setDevelopments).catch(() => setDevelopments([]));
     db.getAmenities().then(setAmenitiesCatalog).catch(() => setAmenitiesCatalog([]));
+  }, []);
+
+  // 624: sin los tipos de la sección la consulta saldría vacía; se avisa y «Reintentar» los vuelve a pedir.
+  const [typesFailed, setTypesFailed] = useState(false);
+  useEffect(() => {
+    setTypesFailed(false);
     db.getPropertyTypes()
       .then(setPropertyTypes)
-      .catch(() => setPropertyTypes([]))
+      .catch(() => setTypesFailed(true))
       .finally(() => setTypesLoaded(true));
-  }, []);
+  }, [reloadKey]);
 
   // Refleja los filtros en la URL en cada cambio — antes solo se leían al
   // cargar y nunca se volvían a escribir, así que "Volver" desde una ficha
@@ -699,7 +705,7 @@ export default function Properties({
               </div>
             </div>
 
-            {loadFailed && !loading ? (
+            {(loadFailed || (typesFailed && !fixedType)) && !loading ? (
               <EmptyState illustration="signpost" title={t("loadError.title")} text={t("loadError.text")}>
                 <button type="button" className="btn btn-primary" onClick={() => setReloadKey((n) => n + 1)}>
                   {t("loadError.retry")}

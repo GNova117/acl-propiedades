@@ -119,8 +119,11 @@ test.describe("Tanda A y B", () => {
     const codigo = (await page.locator(".property-detail__code strong").first().textContent())?.trim();
     // La dirección canónica lleva el código al final; el chat lo toma de ahí.
     await expect(page).toHaveURL(new RegExp(`${codigo}$`, "i"));
+    // 672: en la primera pantalla la barra se quita si taparía el precio; se baja hasta pasarlo.
+    await page.locator(".property-detail__price").evaluate((el) => window.scrollTo(0, el.getBoundingClientRect().bottom + window.scrollY));
     // En teléfono el chat de la ficha se abre desde su botón en la barra de contacto; en pantalla grande, con el flotante.
     const desdeLaBarra = page.locator(".mobile-contact-bar__chat");
+    if (page.viewportSize().width <= 980) await expect(desdeLaBarra).toBeVisible();
     await press((await desdeLaBarra.isVisible()) ? desdeLaBarra : page.locator(".chat-widget__toggle"));
     await page.locator(".chat-widget__form input").fill("¿Cuánto cuesta esta casa?");
     await press(page.locator(".chat-widget__form button[type=submit]"));
@@ -573,6 +576,8 @@ test.describe("Tanda A y B", () => {
     await expect(page.locator(".property-detail h1").first()).toBeVisible();
     await expect(page.locator(".chat-widget__toggle")).toBeHidden();
     // El chat sigue al alcance desde la barra de contacto de la ficha (junto a «Agendar visita» y «WhatsApp»).
+    // 672: en la primera pantalla la barra se quita si taparía el precio; se baja hasta pasarlo.
+    await page.locator(".property-detail__price").evaluate((el) => window.scrollTo(0, el.getBoundingClientRect().bottom + window.scrollY));
     await expect(page.locator(".mobile-contact-bar")).toBeVisible();
     await press(page.locator(".mobile-contact-bar__chat"));
     await expect(page.locator(".chat-widget__panel")).toBeVisible();

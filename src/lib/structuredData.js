@@ -1,6 +1,7 @@
 // Datos estructurados (vocabulario schema.org, en JSON-LD) para Google: la inmobiliaria como negocio local y las
 // preguntas frecuentes de una ficha. Funciones puras; Seo.jsx los pone en la página.
 import { OFFICE } from "./office.js";
+import { normalizeOperation } from "./operationType.js";
 
 // Con getters: los datos de la oficina se pueden cambiar desde el panel (456) y esto siempre lee los vigentes.
 export const BUSINESS = {
@@ -63,8 +64,12 @@ export function schemaAvailability(status) {
 // «Torreón - Las Villas» → ciudad «Torreón» (la zona puede ser la ciudad sola o «Ciudad - Colonia»).
 const cityOfZone = (zone) => String(zone || "").split(" - ")[0].trim();
 
+// 859 / 860: Gómez Palacio y Lerdo son de Durango; las demás, el estado de la oficina.
+const DURANGO = new Set(["gomez palacio", "lerdo", "ciudad lerdo"]);
+export const stateOfCity = (city) => (DURANGO.has(String(city || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase()) ? "Durango" : BUSINESS.region);
+
 // Ficha como RealEstateListing. `geo` solo si hay coordenadas de verdad; con ubicación aproximada no se publica la calle ni el punto
-// exacto. El estado se da por la región de la oficina (BUSINESS.region).
+// exacto. El estado sale de la ciudad (stateOfCity).
 export function propertyListingJsonLd({ property, url }) {
   const lat = Number(property.lat);
   const lng = Number(property.lng);
@@ -81,12 +86,16 @@ export function propertyListingJsonLd({ property, url }) {
       price: property.price,
       priceCurrency: "MXN",
       availability: schemaAvailability(property.status),
+      // 861: en renta el precio es por mes.
+      ...(normalizeOperation(property.operation_type) === "renta"
+        ? { priceSpecification: { "@type": "UnitPriceSpecification", price: property.price, priceCurrency: "MXN", unitCode: "MON" } }
+        : {}),
     },
     address: {
       "@type": "PostalAddress",
       ...(property.location_approximate ? {} : { streetAddress: property.address }),
       addressLocality: cityOfZone(property.zone) || BUSINESS.city,
-      addressRegion: BUSINESS.region,
+      addressRegion: stateOfCity(cityOfZone(property.zone) || BUSINESS.city),
       addressCountry: "MX",
     },
     ...(hasGeo ? { geo: { "@type": "GeoCoordinates", latitude: lat, longitude: lng } } : {}),
@@ -157,7 +166,7 @@ export function developmentJsonLd({ development, stats, url, description }) {
         "@type": "PostalAddress",
         ...(development.address ? { streetAddress: development.address } : {}),
         addressLocality: cityOfZone(development.zone) || BUSINESS.city,
-        addressRegion: BUSINESS.region,
+        addressRegion: stateOfCity(cityOfZone(development.zone) || BUSINESS.city),
         addressCountry: "MX",
       },
       ...(hasGeo ? { geo: { "@type": "GeoCoordinates", latitude: lat, longitude: lng } } : {}),
