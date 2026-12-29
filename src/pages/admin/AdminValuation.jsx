@@ -35,6 +35,8 @@ function measuredTotals(shapes) {
 const shapesSignature = (shapes, kind) =>
   JSON.stringify(shapes.filter((s) => s.kind === kind).map((s) => [s.id, s.points, s.levels]));
 
+const HISTORY_PAGE = 10;
+
 export default function AdminValuation() {
   const { t } = useTranslation();
   const { hasSection } = useAuth();
@@ -52,6 +54,8 @@ export default function AdminValuation() {
   const [downloading, setDownloading] = useState(false);
   const [reference, setReference] = useState("");
   const [history, setHistory] = useState([]);
+  const [historySearch, setHistorySearch] = useState("");
+  const [historyLimit, setHistoryLimit] = useState(HISTORY_PAGE);
   const [saving, setSaving] = useState(false);
   const [savedId, setSavedId] = useState(null);
   const [clients, setClients] = useState([]);
@@ -257,6 +261,27 @@ export default function AdminValuation() {
       notify(err.message || t("valuation.history.deleteError"));
     }
   };
+
+  // Carga una valuación guardada en el formulario; al guardar queda como una nueva, la anterior no se toca.
+  const openSaved = (row) => {
+    const match = zones.find((z) => z.name === row.zone_name);
+    setZoneId(match ? match.id : "");
+    setShapes(Array.isArray(row.shapes) ? row.shapes : []);
+    setAreas({ land: row.land_area ? String(row.land_area) : "", built: row.built_area ? String(row.built_area) : "" });
+    setFromMap({ land: false, built: false });
+    setSpreadPct(String(row.spread_pct ?? DEFAULT_SPREAD_PCT));
+    setReference(row.reference || "");
+    setClientId(row.client_id || "");
+    setPropertyId(row.property_id || "");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const matchingHistory = history.filter((row) =>
+    `${clientById[row.client_id]?.name || ""} ${row.reference || ""} ${row.zone_name || ""} ${propertyById[row.property_id]?.title || ""}`
+      .toLowerCase()
+      .includes(historySearch.trim().toLowerCase())
+  );
+  const shownHistory = matchingHistory.slice(0, historyLimit);
 
   const areaField = (kind, id, label) => (
     <div className="form-field">
@@ -486,11 +511,14 @@ export default function AdminValuation() {
 
       <div className="card valuation-card valuation-history">
         <h2 className="valuation-card__title">{t("valuation.history.title")}</h2>
+        {history.length > 0 && (
+          <input type="search" className="field-control" value={historySearch} onChange={(e) => { setHistorySearch(e.target.value); setHistoryLimit(HISTORY_PAGE); }} placeholder={t("valuation.history.search")} aria-label={t("valuation.history.search")} />
+        )}
         {history.length === 0 ? (
           <p className="form-hint">{t("valuation.history.empty")}</p>
         ) : (
           <ul className="valuation-history__list">
-            {history.map((row) => (
+            {shownHistory.map((row) => (
               <li key={row.id} className="valuation-history__item">
                 <div className="valuation-history__info">
                   <strong>{clientById[row.client_id]?.name || row.reference || t("valuation.history.noReference")}</strong>
@@ -506,6 +534,9 @@ export default function AdminValuation() {
                   {formatMXN(row.low)} – {formatMXN(row.high)}
                 </span>
                 <div className="valuation-history__actions">
+                  <button type="button" className="btn btn-outline btn-sm" onClick={() => openSaved(row)}>
+                    {t("valuation.history.open")}
+                  </button>
                   <button type="button" className="btn btn-outline btn-sm" disabled={downloading} onClick={() => runPdf(valuationRowToPdfData(row))}>
                     {t("valuation.pdf.download")}
                   </button>
@@ -523,6 +554,11 @@ export default function AdminValuation() {
               </li>
             ))}
           </ul>
+        )}
+        {matchingHistory.length > shownHistory.length && (
+          <button type="button" className="btn btn-outline btn-sm" onClick={() => setHistoryLimit((n) => n + HISTORY_PAGE)}>
+            {t("valuation.history.more", { count: matchingHistory.length - shownHistory.length })}
+          </button>
         )}
       </div>
     </div>

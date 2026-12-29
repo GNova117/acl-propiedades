@@ -357,6 +357,11 @@
   "homeEyebrow": "Blog",
   "homeTitle": "Últimos artículos",
   "admin": {
+   "format_link": "Enlace",
+   "format_list": "Lista",
+   "format_heading": "Título",
+   "format_bold": "Negrita",
+   "toolbar": "Formato del texto",
    "viewOnSite": "Ver en el sitio",
    "category": "Categoría",
    "all": "Todos",
@@ -961,6 +966,9 @@
   "favoritesCount_other": "{{count}} favoritos"
  },
  "errors": {
+  "resolveManyConfirm": "¿Marcar como resueltos los {{count}} errores que se ven?",
+  "resolveMany": "Resolver los {{count}} que se ven",
+  "search": "Buscar por mensaje o página",
   "title": "Errores del sitio",
   "navTitle": "Errores del sitio",
   "subtitle": "Fallos que el navegador de los visitantes o del equipo encontró, agrupados. Los nuevos se avisan por correo a los administradores.",

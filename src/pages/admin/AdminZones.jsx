@@ -57,6 +57,9 @@ export default function AdminZones() {
   const [deletingAmenityId, setDeletingAmenityId] = useState(null);
   const [zoneSearch, setZoneSearch] = useState("");
   const [cityFilter, setCityFilter] = useState("");
+  const [bulkPct, setBulkPct] = useState("");
+  const [bulkSaving, setBulkSaving] = useState(false);
+  const [newCity, setNewCity] = useState("");
 
   const load = () => {
     Promise.all([db.getZones(), db.getProperties({}), db.getPropertyTypes(), db.getAmenities()]).then(
@@ -136,12 +139,34 @@ export default function AdminZones() {
     load();
   };
 
+  // Sube (o baja) de una vez los precios de las zonas de la ciudad elegida, con vista previa antes de guardar.
+  const bulkTargets = cityFilter ? zones.filter((z) => cityOfZone(z.name) === cityFilter) : [];
+  const scaled = (value, pct) => Math.round(Number(value || 0) * (1 + pct / 100));
+  const applyBulk = async () => {
+    const pct = Number(bulkPct);
+    const sample = bulkTargets.slice(0, 3).map((z) => `${z.name}: ${formatMXN(z.price_per_m2)} → ${formatMXN(scaled(z.price_per_m2, pct))}`).join("\n");
+    if (!await confirmDialog(t("zones.bulkConfirm", { pct: bulkPct, count: bulkTargets.length, city: cityFilter, sample }))) return;
+    setBulkSaving(true);
+    try {
+      for (const z of bulkTargets) {
+        const land = Number(z.land_price_per_m2 ?? 0);
+        await db.updateZonePrice(z.id, scaled(z.price_per_m2, pct), land ? scaled(land, pct) : undefined);
+      }
+      setBulkPct("");
+    } catch (err) {
+      notify(err.message || t("zones.bulkError"));
+    } finally {
+      setBulkSaving(false);
+      load();
+    }
+  };
+
   const handleAdd = async (e) => {
     e.preventDefault();
     if (!newName.trim()) return;
     setAdding(true);
     try {
-      await db.addZone({ name: newName, price_per_m2: newPrice, land_price_per_m2: newLandPrice });
+      await db.addZone({ name: newCity ? `${newCity} - ${newName.trim()}` : newName, price_per_m2: newPrice, land_price_per_m2: newLandPrice });
       setNewName("");
       setNewPrice("");
       setNewLandPrice("");
@@ -261,10 +286,21 @@ export default function AdminZones() {
 
       <form data-write-only className="card admin-form" onSubmit={handleAdd} style={{ maxWidth: 480, marginBottom: "1.5rem" }}>
         <h2 className="profiling-section-title">{t("admin.newZone")}</h2>
+        <div className="form-field">
+          <label htmlFor="zone-new-city">{t("zones.city")}</label>
+          <select id="zone-new-city" value={newCity} onChange={(e) => setNewCity(e.target.value)}>
+            <option value="">{t("zones.noCity")}</option>
+            {cities.map((city) => (
+              <option key={city} value={city}>
+                {city}
+              </option>
+            ))}
+          </select>
+        </div>
         <div className="form-row">
           <div className="form-field">
             <label htmlFor="zone-new-name">{t("zones.name")}</label>
-            <input id="zone-new-name" value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="Matamoros" />
+            <input id="zone-new-name" value={newName} onChange={(e) => setNewName(e.target.value)} placeholder={newCity ? t("zones.neighborhood") : "Matamoros"} />
           </div>
         </div>
         <div className="form-row">
@@ -323,6 +359,17 @@ export default function AdminZones() {
             </div>
           )}
           <span className="form-hint">{t(visibleZones.length === 1 ? "zones.showingCount_one" : "zones.showingCount_other", { count: visibleZones.length })}</span>
+        </div>
+      )}
+
+      {bulkTargets.length > 0 && (
+        <div className="admin-zones-toolbar" data-write-only>
+          <label htmlFor="zone-bulk">{t("zones.bulkLabel", { city: cityFilter })}</label>
+          <input id="zone-bulk" type="number" step="0.5" min="-50" max="100" className="field-control" style={{ width: 100 }} value={bulkPct} onChange={(e) => setBulkPct(e.target.value)} />
+          <button type="button" className="btn btn-outline btn-sm" onClick={applyBulk} disabled={bulkSaving || !Number(bulkPct) || Number(bulkPct) < -50 || Number(bulkPct) > 100}>
+            {bulkSaving ? <span className="spinner" /> : null}
+            {t("zones.bulkApply")}
+          </button>
         </div>
       )}
 

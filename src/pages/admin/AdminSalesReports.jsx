@@ -18,7 +18,7 @@ import {
   pendingSales,
   profitSummary,
   salesTeam,
-  todayIso,
+  todayIso, daysToSell
 } from "../../lib/salesReport";
 import "./admin.css";
 import "./AdminSalesReports.css";
@@ -210,7 +210,7 @@ export default function AdminSalesReports() {
   const [editing, setEditing] = useState(null); // venta que se está corrigiendo
   const [formError, setFormError] = useState("");
   const [saving, setSaving] = useState(false);
-  const [savedNote, setSavedNote] = useState(false);
+  const [savedNote, setSavedNote] = useState(null); // venta recién registrada: { id, title }
 
   const load = () => {
     setLoading(true);
@@ -329,9 +329,8 @@ export default function AdminSalesReports() {
     try {
       // Al corregir una venta que ya traía fuente o precio de cierre, vaciarlos los borra; si nunca los tuvo, no se manda nada.
       await db.saveVenta(form.propertyId, { advisor_id: form.advisorId, fecha_venta: form.fecha, ...saleExtraFields(form, { had: hasSaleExtras({ source: editing?.source, final_price: editing?.finalPrice }) }) });
+      setSavedNote({ id: form.propertyId, title: properties.find((p) => p.id === form.propertyId)?.title || "" });
       cancelForm();
-      setSavedNote(true);
-      setTimeout(() => setSavedNote(false), 2500);
       load();
     } catch (err) {
       setFormError(err.message || t("salesReports.form.saveError"));
@@ -344,11 +343,33 @@ export default function AdminSalesReports() {
     if (!await confirmDialog(t("salesReports.confirmUndo", { title: row.property.title }))) return;
     try {
       await db.deleteVenta(row.id, row.propertyId);
+      setSavedNote(null);
       if (editing?.id === row.id) cancelForm();
       load();
     } catch (err) {
       notify(err.message || t("salesReports.form.saveError"));
     }
+  };
+
+  const exportSummary = () => {
+    exportToCsv("resumen.csv", [
+      [t("salesReports.kpi.sold", { period: periodLabel }), periodRows.length],
+      [t("salesReports.kpi.volume"), profit.volume],
+      ...(canSeeProfit ? [[t("salesReports.kpi.officeProfit"), profit.utilidadOficina]] : []),
+      [t("salesReports.kpi.inventory"), inventory.length],
+    ], [
+      { label: t("salesReports.speed.concept"), value: (r) => r[0] },
+      { label: periodLabel, value: (r) => r[1] },
+    ]);
+  };
+
+  const exportProfit = () => {
+    exportToCsv("utilidad.csv", monthlyProfitRows.filter((m) => m.sold > 0), [
+      { label: t("salesReports.filters.month"), value: (m) => monthLabels[m.month] },
+      { label: t("salesReports.sources.sales"), key: "sold" },
+      { label: t("salesReports.kpi.volume"), key: "volume" },
+      { label: t("salesReports.kpi.officeProfit"), key: "utilidadOficina" },
+    ]);
   };
 
   if (loading && ventas.length === 0 && properties.length === 0) {
@@ -470,6 +491,9 @@ export default function AdminSalesReports() {
 
       {tab === "summary" && (
         <>
+          <button type="button" className="btn btn-outline btn-sm mb-2" onClick={exportSummary}>
+            {t("common.exportCsv")}
+          </button>
           <div className="admin-stats">
             <div className="card admin-stat-card">
               <span className="admin-stat-card__value">{periodRows.length}</span>
@@ -506,6 +530,37 @@ export default function AdminSalesReports() {
                 volumeChange: comparison.volumePercent == null ? t("salesReports.compare.noBase") : `${comparison.volumePercent > 0 ? "+" : ""}${comparison.volumePercent} %`,
               })}
             </p>
+          )}
+
+          {periodRows.some((r) => r.diasCierre != null) && (
+            <div className="card sr-panel" data-testid="days-to-sell">
+              <div className="sr-panel__header">
+                <h2>{t("salesReports.speed.title", { period: periodLabel })}</h2>
+              </div>
+              <div className="admin-table-wrapper">
+                <table className="admin-table">
+                  <thead>
+                    <tr>
+                      <th>{t("salesReports.speed.group")}</th>
+                      <th className="sr-num">{t("salesReports.sources.sales")}</th>
+                      <th className="sr-num">{t("salesReports.speed.days")}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {[
+                      ...daysToSell(periodRows, (r) => r.property.type).map((g) => ({ ...g, label: propertyTypeLabel(t, g.key) })),
+                      ...daysToSell(periodRows, (r) => r.property.zone).map((g) => ({ ...g, label: g.key })),
+                    ].map((g) => (
+                      <tr key={g.label}>
+                        <td>{g.label}</td>
+                        <td className="sr-num">{g.count}</td>
+                        <td className="sr-num">{g.days}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
           )}
 
           <InventoryChart series={series} monthLabels={monthLabels} t={t} />
@@ -700,6 +755,9 @@ export default function AdminSalesReports() {
 
       {tab === "profit" && canSeeProfit && (
         <>
+          <button type="button" className="btn btn-outline btn-sm mb-2" onClick={exportProfit} disabled={monthlyProfitRows.every((m) => m.sold === 0)}>
+            {t("common.exportCsv")}
+          </button>
           <div className="admin-stats">
             <div className="card admin-stat-card">
               <span className="admin-stat-card__value">{formatMXN(profit.utilidadOficina)}</span>
@@ -890,6 +948,19 @@ export default function AdminSalesReports() {
               </div>
             </div>
             {formError && <span className="form-error">{formError}</span>}
+            {savedNote && (
+              <p className="form-hint" role="status" data-testid="sale-saved">
+                {t("salesReports.form.saved", { title: savedNote.title })}{" "}
+                {canSeeProfit && (
+                  <Link to={`/admin/propiedades/${savedNote.id}/liquidacion`}>{t("salesReports.form.seeCommission")}</Link>
+                )}{" "}
+                {allRows.some((r) => r.propertyId === savedNote.id) && (
+                  <button type="button" className="btn btn-link btn-sm" onClick={() => handleUndo(allRows.find((r) => r.propertyId === savedNote.id))}>
+                    {t("salesReports.undo")}
+                  </button>
+                )}
+              </p>
+            )}
             <p className="form-hint">{t("salesReports.form.hint")}</p>
             <div className="admin-form__actions">
               {(editing || form.propertyId) && (
@@ -899,7 +970,7 @@ export default function AdminSalesReports() {
               )}
               <button type="submit" className="btn btn-primary" disabled={saving}>
                 {saving ? <span className="spinner" /> : null}
-                {savedNote ? "✓" : editing ? t("common.save") : t("salesReports.registerSale")}
+                {editing ? t("common.save") : t("salesReports.registerSale")}
               </button>
             </div>
           </form>

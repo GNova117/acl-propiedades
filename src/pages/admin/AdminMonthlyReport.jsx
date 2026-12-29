@@ -43,6 +43,7 @@ export default function AdminMonthlyReport() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState([]); // apartados que no cargaron
+  const [comments, setComments] = useState(""); // solo para el PDF: no se guarda
 
   useEffect(() => {
     const fail = (section, fallback) => () => {
@@ -100,6 +101,10 @@ export default function AdminMonthlyReport() {
     colConcept: t("monthly.colConcept"),
     colThis: t("monthly.colThis"),
     colPrev: t("monthly.colPrev"),
+    lastYearTitle: t("monthly.lastYearTitle"),
+    colLastYear: monthName(year - 1, month),
+    commentsTitle: t("monthly.commentsTitle"),
+    comments,
     colChange: t("monthly.colChange"),
     metrics: Object.fromEntries(KPI_ROWS.map(({ key }) => [key, t(`monthly.metrics.${key}`)])),
     salesTitle: t("monthly.salesTitle"),
@@ -150,6 +155,12 @@ export default function AdminMonthlyReport() {
             </option>
           ))}
         </select>
+      </div>
+
+      <div className="form-field" style={{ maxWidth: 640 }}>
+        <label htmlFor="mr-comments">{t("monthly.commentsTitle")}</label>
+        <textarea id="mr-comments" rows={4} maxLength={2000} value={comments} onChange={(e) => setComments(e.target.value)} />
+        <span className="form-hint">{t("monthly.commentsHint")}</span>
       </div>
 
       {error && <p className="form-error" role="alert">{error}</p>}

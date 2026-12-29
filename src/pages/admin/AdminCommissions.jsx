@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { db } from "../../lib/dataStore";
+import { exportToCsv } from "../../lib/csvExport";
 import { formatMXN } from "../../lib/format";
 import { summarizeByAdvisor } from "../../lib/commissions";
 import { queries } from "../../lib/queries";
@@ -23,6 +24,7 @@ export default function AdminCommissions() {
   const propertiesQ = useQuery(queries.properties);
   const [advisorFilter, setAdvisorFilter] = useState("");
   const [statusFilter, setStatusFilter] = useState("pendiente");
+  const [monthFilter, setMonthFilter] = useState("");
   const [error, setError] = useState("");
   const [payDate, setPayDate] = useState({});
   const rows = commissionsQ.data ?? NONE;
@@ -31,10 +33,20 @@ export default function AdminCommissions() {
   const today = new Date().toLocaleDateString("en-CA");
   const longDate = (day) => (day ? new Date(`${day}T00:00:00`).toLocaleDateString(i18n.language?.startsWith("en") ? "en-US" : "es-MX", { dateStyle: "long" }) : "—");
 
-  const visible = useMemo(() => rows.filter((r) => (!advisorFilter || r.advisor_id === advisorFilter) && (!statusFilter || r.status === statusFilter)), [rows, advisorFilter, statusFilter]);
+  const visible = useMemo(() => rows.filter((r) => (!advisorFilter || r.advisor_id === advisorFilter) && (!statusFilter || r.status === statusFilter) && (!monthFilter || String(r.paid_on || r.created_at || "").startsWith(monthFilter))), [rows, advisorFilter, statusFilter, monthFilter]);
   const totals = useMemo(() => summarizeByAdvisor(rows), [rows]);
   const name = (id) => advisors.find((a) => a.id === id)?.name || "—";
   const title = (id) => properties.find((p) => p.id === id)?.title || "—";
+
+  const exportVisible = () =>
+    exportToCsv("comisiones.csv", visible, [
+      { label: t("commissions.advisor"), value: (r) => name(r.advisor_id) },
+      { label: t("salesReports.table.property"), value: (r) => title(r.property_id) },
+      { label: t("commissions.concept"), value: (r) => t(`commissions.concepts.${r.concept}`) },
+      { label: t("commissions.amount"), value: (r) => r.amount },
+      { label: t("commissions.status"), value: (r) => (r.status === "pagada" ? t("commissions.paidState") : t("commissions.pending")) },
+      { label: t("commissions.payDate"), value: (r) => r.paid_on || "" },
+    ]);
 
   const act = async (fn) => {
     setError("");
@@ -50,6 +62,11 @@ export default function AdminCommissions() {
     <div>
       <div className="admin-header">
         <h1>{t("commissions.navTitle")}</h1>
+        <div className="admin-header__actions">
+          <button type="button" className="btn btn-outline" onClick={exportVisible} disabled={visible.length === 0}>
+            {t("common.exportCsv")}
+          </button>
+        </div>
       </div>
       <p className="form-hint">{t("commissions.pageHint")}</p>
 
@@ -84,6 +101,10 @@ export default function AdminCommissions() {
             <option value="pendiente">{t("commissions.pending")}</option>
             <option value="pagada">{t("commissions.paidState")}</option>
           </select>
+        </div>
+        <div className="form-field">
+          <label htmlFor="comm-month">{t("commissions.month")}</label>
+          <input id="comm-month" type="month" value={monthFilter} onChange={(e) => setMonthFilter(e.target.value)} />
         </div>
       </div>
 

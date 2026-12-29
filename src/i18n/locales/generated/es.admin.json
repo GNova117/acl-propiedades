@@ -552,6 +552,13 @@
   }
  },
  "zones": {
+  "neighborhood": "Colonia",
+  "noCity": "Sin ciudad (nombre completo)",
+  "city": "Ciudad",
+  "bulkError": "No se pudieron cambiar todos los precios. Revisa la lista.",
+  "bulkConfirm": "¿Cambiar {{pct}} % a {{count}} zonas de {{city}}?\n{{sample}}",
+  "bulkApply": "Ver y aplicar",
+  "bulkLabel": "Cambiar % a {{city}}",
   "suggestion_one": "Según {{count}} venta en esta zona: {{value}}/m².",
   "suggestion_other": "Según {{count}} ventas en esta zona: {{value}}/m².",
   "useSuggestion": "Usar",
@@ -858,6 +865,12 @@
   "clientSheet": "Datos del cliente"
  },
  "salesReports": {
+  "speed": {
+   "concept": "Concepto",
+   "days": "Días en promedio",
+   "group": "Tipo o zona",
+   "title": "Días para vender ({{period}})"
+  },
   "compare": {
    "sameDays": "los mismos días de {{year}}",
    "line": "Contra {{period}}: {{sold}} ventas ({{countDelta}}), volumen {{volume}} ({{volumeChange}}).",
@@ -950,6 +963,8 @@
    "explain": "Estas propiedades están marcadas como \"Vendida\" pero falta decir quién las vendió y cuándo; hasta entonces no cuentan en los reportes."
   },
   "form": {
+   "seeCommission": "Ver comisión",
+   "saved": "Venta registrada: {{title}}.",
    "title": "Registrar una venta",
    "editTitle": "Corregir venta",
    "advisor": "Asesor que vendió",
@@ -1062,6 +1077,7 @@
   },
   "houseRequired": "Escribe el nombre de la casa antes de guardar el historial.",
   "history": {
+   "exportItems": "Exportar desglose",
    "editTitle": "Editar registro del historial",
    "editHint": "Los rubros son los que se guardaron ese día. Solo se puede cambiar el monto de cada uno, el precio, el crédito y el nombre de la casa.",
    "recalculate": "Recalcular con estas cifras",
@@ -1917,6 +1933,7 @@
    "whatsappNote": "El mensaje de WhatsApp lleva solo el enlace, nunca el código."
   },
   "admin": {
+   "extend": "Dar 7 días más",
    "noMatches": "Ninguna solicitud coincide con la búsqueda.",
    "allStatuses": "Todos",
    "noPhone": "Este cliente no tiene un teléfono completo. Agrégalo en su ficha para mandarle el recordatorio.",
@@ -2090,6 +2107,9 @@
   "useInConstruccion": "Usar en Construcción",
   "remove": "Quitar",
   "history": {
+   "more": "Ver más ({{count}})",
+   "open": "Abrir y ajustar",
+   "search": "Buscar por cliente, referencia o zona",
    "client": "Cliente (opcional)",
    "property": "Propiedad (opcional)",
    "none": "— Ninguno —",
@@ -2278,6 +2298,9 @@
   "actasHint": "Se descarga tecleando la CURP — no pide contraseña."
  },
  "documentTemplates": {
+  "openFile": "Ver expediente",
+  "savedToFile": "Guardado en el expediente.",
+  "saveToFile": "Guardar en el expediente",
   "title": "Plantillas de documentos",
   "subtitle": "Crea tus propios tipos de documento con marcadores que se rellenan solos con los datos del cliente, la propiedad y el asesor — sin tocar código.",
   "new": "Nueva plantilla",
@@ -2293,6 +2316,9 @@
   "yes": "Sí",
   "no": "No",
   "fields": {
+   "previewHint": "Con datos de ejemplo; el documento real usa los del cliente y la casa.",
+   "preview": "Vista previa",
+   "unknown": "Estos marcadores no existen: {{list}}.",
    "name": "Nombre del documento",
    "body": "Contenido",
    "bodyHint": "Texto libre. Separa párrafos con una línea en blanco. Usa los botones de abajo para insertar un marcador en el cursor.",
@@ -3149,6 +3175,9 @@
   "hint": "Movimiento: cambios en la ficha, visitas, citas o prospectos nuevos de esa propiedad."
  },
  "commissions": {
+  "month": "Mes",
+  "amount": "Monto",
+  "concept": "Concepto",
   "navTitle": "Comisiones",
   "title": "Comisiones por asesor",
   "hint": "Salen de la liquidación de arriba. «Registrar» guarda el monto de este momento; después se marca como pagada con su fecha.",
@@ -3855,7 +3884,15 @@
   }
  },
  "siteSettings": {
+  "sec_cities": "Ciudades",
+  "sec_about": "Foto de Nosotros",
+  "sec_texts": "Mensajes",
+  "sec_uma": "UMA",
+  "sec_office": "Oficina",
+  "sec_season": "Temporada",
+  "index": "Ir a",
   "cities": {
+   "down": "Bajar {{city}}",
    "title": "Ciudades del sitio",
    "hint": "Las ciudades que tienen página propia (Propiedades en Torreón…), salen en el pie del sitio y agrupan las zonas en los formularios. El orden de aquí es el que se ve.",
    "zones": "{{count}} zonas en el catálogo",

@@ -357,6 +357,11 @@
   "homeEyebrow": "Blog",
   "homeTitle": "Latest articles",
   "admin": {
+   "format_link": "Link",
+   "format_list": "List",
+   "format_heading": "Heading",
+   "format_bold": "Bold",
+   "toolbar": "Text formatting",
    "viewOnSite": "View on site",
    "category": "Category",
    "all": "All",
@@ -961,6 +966,9 @@
   "favoritesCount_other": "{{count}} favorites"
  },
  "errors": {
+  "resolveManyConfirm": "Mark the {{count}} errors shown as resolved?",
+  "resolveMany": "Resolve the {{count}} shown",
+  "search": "Search by message or page",
   "title": "Site errors",
   "navTitle": "Site errors",
   "subtitle": "Failures that visitors' or team members' browsers ran into, grouped. New ones are emailed to the administrators.",

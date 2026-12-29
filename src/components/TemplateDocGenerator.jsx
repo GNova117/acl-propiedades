@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { db } from "../lib/dataStore";
 import { buildTemplateContent } from "../lib/documentTemplates";
-import { downloadContractPdf } from "../lib/contractPdf";
+import { buildContractPdf, downloadContractPdf } from "../lib/contractPdf";
 import { notify } from "../lib/toast";
 import { notifyLoadError } from "../lib/loadError";
 
@@ -24,6 +24,7 @@ export default function TemplateDocGenerator() {
   const [advisorId, setAdvisorId] = useState("");
   const [customValues, setCustomValues] = useState({});
   const [busy, setBusy] = useState(false);
+  const [savedTo, setSavedTo] = useState("");
 
   useEffect(() => {
     db.getDocumentTemplates().then((data) => setTemplates(data.filter((tpl) => tpl.active))).catch(notifyLoadError);
@@ -51,6 +52,19 @@ export default function TemplateDocGenerator() {
     try {
       const content = buildTemplateContent(template, { client, property, advisor, customValues });
       await downloadContractPdf(content);
+    } catch (err) {
+      notify(err.message || t("documentTemplates.generateError"));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleSave = async () => {
+    setBusy(true);
+    try {
+      const bytes = await buildContractPdf(buildTemplateContent(template, { client, property, advisor, customValues }));
+      await db.addClientDocument({ client_id: client.id, doc_type: "contrato", blob: new Blob([bytes], { type: "application/pdf" }), quality_metrics: {} });
+      setSavedTo(client.id);
     } catch (err) {
       notify(err.message || t("documentTemplates.generateError"));
     } finally {
@@ -138,6 +152,18 @@ export default function TemplateDocGenerator() {
               {busy ? <span className="spinner" /> : null}
               {t("documentTemplates.generate")}
             </button>
+            {client && (
+              <button type="button" className="btn btn-outline" onClick={handleSave} disabled={busy}>
+                {t("documentTemplates.saveToFile")}
+              </button>
+            )}
+          </div>
+          {client && savedTo === client.id && (
+            <p className="form-hint" role="status">
+              {t("documentTemplates.savedToFile")} <Link to={`/admin/clientes/${client.id}/documentos`}>{t("documentTemplates.openFile")}</Link>
+            </p>
+          )}
+          <div hidden>
           </div>
         </>
       )}

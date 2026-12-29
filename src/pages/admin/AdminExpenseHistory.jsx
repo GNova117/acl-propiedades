@@ -170,6 +170,19 @@ export default function AdminExpenseHistory() {
     ]);
   };
 
+  // El desglose sale en su propio archivo: una fila por concepto de cada cotización.
+  const handleExportItems = () => {
+    const rows = visible.flatMap((r) => (r.items || []).map((it) => ({ report: r, item: it })));
+    exportToCsv("historial_gastos_desglose.csv", rows, [
+      { label: t("expenses.history.colDate"), value: ({ report }) => formatVisitDateTime(report.created_at, i18n.language) },
+      { label: t("expenses.history.colHouse"), value: ({ report }) => report.house_name },
+      { label: t("expenses.history.colProfile"), value: ({ report }) => t(`expenses.${report.profile}`) },
+      { label: t("expenses.concept"), value: ({ item }) => item.name },
+      { label: t("expenses.rate"), value: ({ item }) => rateText(item, t) },
+      { label: t("expenses.amount"), value: ({ item }) => item.amount },
+    ]);
+  };
+
   return (
     <div>
       <div className="admin-header">
@@ -180,6 +193,9 @@ export default function AdminExpenseHistory() {
         <div className="admin-header__actions">
           <button type="button" className="btn btn-outline" onClick={handleExport} disabled={visible.length === 0}>
             {t("common.exportCsv")}
+          </button>
+          <button type="button" className="btn btn-outline" onClick={handleExportItems} disabled={visible.length === 0}>
+            {t("expenses.history.exportItems")}
           </button>
           <Link to="/admin/gastos" className="btn btn-outline">
             {t("expenses.history.backToExpenses")}

@@ -692,6 +692,11 @@
     "homeEyebrow": "Blog",
     "homeTitle": "Latest articles",
     "admin": {
+      "format_link": "Link",
+      "format_list": "List",
+      "format_heading": "Heading",
+      "format_bold": "Bold",
+      "toolbar": "Text formatting",
       "viewOnSite": "View on site",
       "category": "Category",
       "all": "All",
@@ -1532,6 +1537,13 @@
     }
   },
   "zones": {
+    "neighborhood": "Neighborhood",
+    "noCity": "No city (full name)",
+    "city": "City",
+    "bulkError": "Not every price could be changed. Check the list.",
+    "bulkConfirm": "Change {{count}} zones in {{city}} by {{pct}}%?\n{{sample}}",
+    "bulkApply": "Preview and apply",
+    "bulkLabel": "Change % for {{city}}",
     "suggestion_one": "Based on {{count}} sale in this zone: {{value}}/m².",
     "suggestion_other": "Based on {{count}} sales in this zone: {{value}}/m².",
     "useSuggestion": "Use",
@@ -2059,6 +2071,12 @@
     "clientSheet": "Client data"
   },
   "salesReports": {
+    "speed": {
+      "concept": "Concept",
+      "days": "Average days",
+      "group": "Type or zone",
+      "title": "Days to sell ({{period}})"
+    },
     "compare": {
       "sameDays": "the same days of {{year}}",
       "line": "Versus {{period}}: {{sold}} sales ({{countDelta}}), volume {{volume}} ({{volumeChange}}).",
@@ -2151,6 +2169,8 @@
       "explain": "These properties are marked \"Sold\" but who sold them and when is missing; until then they don't count in the reports."
     },
     "form": {
+      "seeCommission": "See commission",
+      "saved": "Sale recorded: {{title}}.",
       "title": "Record a sale",
       "editTitle": "Correct sale",
       "advisor": "Advisor who sold",
@@ -2263,6 +2283,7 @@
     },
     "houseRequired": "Enter the house name before saving the history.",
     "history": {
+      "exportItems": "Export line items",
       "editTitle": "Edit history record",
       "editHint": "The items are the ones saved that day. Only the amount of each one, the price, the credit and the house name can be changed.",
       "recalculate": "Recalculate with these figures",
@@ -3344,6 +3365,7 @@
       "whatsappNote": "The WhatsApp message carries only the link, never the code."
     },
     "admin": {
+      "extend": "Give 7 more days",
       "noMatches": "No request matches the search.",
       "allStatuses": "All",
       "noPhone": "This client has no complete phone number. Add it to their record to send the reminder.",
@@ -3567,6 +3589,9 @@
     "leadSubtitle": "Leave your name and phone and an advisor will contact you to review your options, at no cost and with no commitment."
   },
   "monthly": {
+    "commentsHint": "They appear in the PDF. They are not saved.",
+    "commentsTitle": "Management comments",
+    "lastYearTitle": "Against the same month last year",
     "incomplete": "Incomplete report: {{sections}} could not be loaded. Reload the page.",
     "title": "Monthly report",
     "subtitle": "What happened in the month and how it compares with the previous one: sales, visits, prospects, estimates, signatures and messages.",
@@ -3756,6 +3781,9 @@
     "useInConstruccion": "Use in Construcción",
     "remove": "Remove",
     "history": {
+      "more": "Show more ({{count}})",
+      "open": "Open and adjust",
+      "search": "Search by client, reference or zone",
       "client": "Client (optional)",
       "property": "Property (optional)",
       "none": "— None —",
@@ -3976,6 +4004,9 @@
     "actasHint": "Downloaded by typing in the CURP — no password required."
   },
   "documentTemplates": {
+    "openFile": "Open file",
+    "savedToFile": "Saved to the client file.",
+    "saveToFile": "Save to client file",
     "title": "Document templates",
     "subtitle": "Create your own document types with placeholders that fill themselves in with client, property and advisor data — no code changes needed.",
     "new": "New template",
@@ -3991,6 +4022,9 @@
     "yes": "Yes",
     "no": "No",
     "fields": {
+      "previewHint": "With sample data; the real document uses the client’s and the property’s.",
+      "preview": "Preview",
+      "unknown": "These placeholders do not exist: {{list}}.",
       "name": "Document name",
       "body": "Content",
       "bodyHint": "Free text. Separate paragraphs with a blank line. Use the buttons below to insert a placeholder at the cursor.",
@@ -5571,6 +5605,9 @@
     "hint": "Activity: listing changes, visits, appointments or new prospects for that property."
   },
   "commissions": {
+    "month": "Month",
+    "amount": "Amount",
+    "concept": "Concept",
     "navTitle": "Commissions",
     "title": "Commissions by advisor",
     "hint": "They come from the settlement above. “Register” saves the amount as of now; later it is marked paid with its date.",
@@ -5992,6 +6029,9 @@
     "limit": "The list shows devices that have signed in since this screen existed. For now you can only sign out of all the others at once, not one by one."
   },
   "errors": {
+    "resolveManyConfirm": "Mark the {{count}} errors shown as resolved?",
+    "resolveMany": "Resolve the {{count}} shown",
+    "search": "Search by message or page",
     "title": "Site errors",
     "navTitle": "Site errors",
     "subtitle": "Failures that visitors' or team members' browsers ran into, grouped. New ones are emailed to the administrators.",
@@ -6569,7 +6609,15 @@
     }
   },
   "siteSettings": {
+    "sec_cities": "Cities",
+    "sec_about": "About photo",
+    "sec_texts": "Messages",
+    "sec_uma": "UMA",
+    "sec_office": "Office",
+    "sec_season": "Season",
+    "index": "Go to",
     "cities": {
+      "down": "Move {{city}} down",
       "title": "Site cities",
       "hint": "The cities that get their own page (Properties in Torreón…), appear in the site footer and group the zones in forms. The order here is the order shown.",
       "zones": "{{count}} zones in the catalog",

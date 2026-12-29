@@ -963,6 +963,9 @@
   "leadSubtitle": "Leave your name and phone and an advisor will contact you to review your options, at no cost and with no commitment."
  },
  "monthly": {
+  "commentsHint": "They appear in the PDF. They are not saved.",
+  "commentsTitle": "Management comments",
+  "lastYearTitle": "Against the same month last year",
   "incomplete": "Incomplete report: {{sections}} could not be loaded. Reload the page.",
   "title": "Monthly report",
   "subtitle": "What happened in the month and how it compares with the previous one: sales, visits, prospects, estimates, signatures and messages.",

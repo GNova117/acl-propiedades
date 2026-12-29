@@ -186,7 +186,6 @@ export default function AdminMaterialsCatalog() {
               <th>{t("remodelCalculator.unit")}</th>
               <th>{t("remodelCalculator.unitPriceInternal")}</th>
               <th>{t("remodelCalculator.unitPriceExternal")}</th>
-              <th>{t("materialsCatalog.consumptionRate")}</th>
               <th>{t("common.status")}</th>
               <th>{t("common.actions")}</th>
             </tr>
@@ -194,16 +193,23 @@ export default function AdminMaterialsCatalog() {
           <tbody>
             {loading ? (
               <tr>
-                <td colSpan={8}><LoadingState variant="rows" /></td>
+                <td colSpan={7}><LoadingState variant="rows" /></td>
               </tr>
             ) : visible.length === 0 ? (
               <tr>
-                <td colSpan={8}>{t("materialsCatalog.noResults")}</td>
+                <td colSpan={7}>{t("materialsCatalog.noResults")}</td>
               </tr>
             ) : (
               visible.map((item) => (
                 <tr key={item.id}>
-                  <td>{item.name}</td>
+                  <td style={{ whiteSpace: "normal" }}>
+                    {item.name}
+                    {item.consumption_rate != null && item.consumption_basis && (
+                      <span className="form-hint d-block m-0">
+                        {t("materialsCatalog.consumptionRate")}: {item.consumption_rate} / {t(`materialsCatalog.consumptionBasisOptions.${item.consumption_basis}`)}
+                      </span>
+                    )}
+                  </td>
                   <td>{item.category}</td>
                   <td>{item.unit}</td>
                   <td>
@@ -215,11 +221,6 @@ export default function AdminMaterialsCatalog() {
                     )}
                   </td>
                   <td>{item.unit_price_external != null ? formatMXN(item.unit_price_external) : "—"}</td>
-                  <td>
-                    {item.consumption_rate != null && item.consumption_basis
-                      ? `${item.consumption_rate} / ${t(`materialsCatalog.consumptionBasisOptions.${item.consumption_basis}`)}`
-                      : "—"}
-                  </td>
                   <td>
                     <span className={`badge ${item.active !== false ? "badge-available" : "badge-sold"}`}>
                       {item.active !== false ? t("common.active") : t("common.inactive")}

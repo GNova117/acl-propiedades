@@ -2156,3 +2156,18 @@ a.admin-stat-card:focus-visible {
   overflow: visible;
   white-space: normal;
 }
+
+/* Gastos: lo de menor uso, detrás de «Más». */
+.expenses-more > summary {
+  list-style: none;
+  cursor: pointer;
+}
+
+.expenses-more[open] {
+  flex-basis: 100%;
+}
+
+.expenses-more[open] > .expenses-actions__group {
+  margin-top: 0.75rem;
+  flex-wrap: wrap;
+}

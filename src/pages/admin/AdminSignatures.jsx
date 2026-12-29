@@ -133,6 +133,12 @@ export default function AdminSignatures() {
       load();
     }, t("signing.admin.actionError"));
 
+  const extend = (r) =>
+    run(r.id, async () => {
+      await db.updateSigningRequest(r.id, { expires_at: new Date(Date.now() + 7 * 86400000).toISOString(), status: "pendiente" });
+      load();
+    }, t("signing.admin.actionError"));
+
   const cancel = async (r) => {
     if (!await confirmDialog(t("signing.admin.confirmCancel"))) return;
     return run(r.id, async () => {
@@ -448,6 +454,11 @@ export default function AdminSignatures() {
                         )}
                         {(status === "pendiente" || status === "bloqueado" || status === "expirado") && (
                           <>
+                            {status === "expirado" && (
+                              <button type="button" className="btn btn-outline btn-sm" disabled={busyId === r.id} onClick={() => extend(r)}>
+                                {t("signing.admin.extend")}
+                              </button>
+                            )}
                             <button type="button" className="btn btn-outline btn-sm" onClick={() => regenerate(r)} disabled={busyId === r.id}>
                               {t("signing.admin.newCode")}
                             </button>

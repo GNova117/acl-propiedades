@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { db } from "../../lib/dataStore";
-import { AVAILABLE_PLACEHOLDERS } from "../../lib/documentTemplates";
+import { AVAILABLE_PLACEHOLDERS, fieldKeyFrom, renderPlaceholders, sampleContext, unknownPlaceholders } from "../../lib/documentTemplates";
 import "./admin.css";
 import LoadingState from "../../components/LoadingState";
 import { notify } from "../../lib/toast";
@@ -73,7 +73,12 @@ export default function AdminDocumentTemplateForm() {
     const value = e.target.value;
     setForm((prev) => ({
       ...prev,
-      custom_fields: prev.custom_fields.map((cf, i) => (i === index ? { ...cf, [field]: value } : cf)),
+      custom_fields: prev.custom_fields.map((cf, i) => {
+        if (i !== index) return cf;
+        // La clave se arma sola con el nombre, mientras nadie la haya escrito distinta a mano.
+        if (field === "label" && (!cf.key || cf.key === fieldKeyFrom(cf.label))) return { ...cf, label: value, key: fieldKeyFrom(value) };
+        return { ...cf, [field]: value };
+      }),
     }));
   };
 
@@ -85,6 +90,8 @@ export default function AdminDocumentTemplateForm() {
     const next = {};
     if (!form.name.trim()) next.name = t("contact.required");
     if (!form.body.trim()) next.body = t("contact.required");
+    const unknown = unknownPlaceholders(form.body, form.custom_fields);
+    if (unknown.length > 0) next.body = t("documentTemplates.fields.unknown", { list: unknown.map((k) => `{{${k}}}`).join(", ") });
     const keys = new Set();
     form.custom_fields.forEach((cf, i) => {
       if (!cf.label.trim() || !KEY_PATTERN.test(cf.key)) next[`field_${i}`] = t("documentTemplates.fields.fieldError");
@@ -160,6 +167,16 @@ export default function AdminDocumentTemplateForm() {
               ))}
           </div>
         </div>
+
+        {form.body.trim() && (
+          <details className="form-field">
+            <summary>{t("documentTemplates.fields.preview")}</summary>
+            <p className="form-hint">{t("documentTemplates.fields.previewHint")}</p>
+            <div className="card" style={{ padding: "1rem", whiteSpace: "pre-wrap" }} data-testid="template-preview">
+              {renderPlaceholders(form.body, sampleContext(form.custom_fields))}
+            </div>
+          </details>
+        )}
 
         <div className="form-field">
           <label>{t("documentTemplates.fields.customFields")}</label>

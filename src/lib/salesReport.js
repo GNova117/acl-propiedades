@@ -237,6 +237,20 @@ export function profitSummary(periodRows) {
 
 // 465: utilidad por mes de un año (12 renglones): cuántas ventas, volumen, utilidad de la oficina y margen (utilidad de la oficina
 // entre el volumen de lo ya liquidado). Solo cuentan para utilidad las ventas con liquidación; las demás se señalan como pendientes.
+// Cuánto tarda en venderse, por tipo de casa o por zona: promedio de días entre el alta y la venta.
+export function daysToSell(rows, keyOf) {
+  const groups = new Map();
+  for (const r of rows) {
+    const key = keyOf(r);
+    if (!key || r.diasCierre == null) continue;
+    const g = groups.get(key) || { key, count: 0, total: 0 };
+    g.count += 1;
+    g.total += r.diasCierre;
+    groups.set(key, g);
+  }
+  return [...groups.values()].map((g) => ({ key: g.key, count: g.count, days: Math.round(g.total / g.count) })).sort((a, b) => a.days - b.days);
+}
+
 export function monthlyProfit(rows, { year, type = "" }) {
   const scoped = filterRows(rows, { year, type });
   return Array.from({ length: 12 }, (_, month) => {

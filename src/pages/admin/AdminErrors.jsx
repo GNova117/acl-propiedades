@@ -14,6 +14,7 @@ export default function AdminErrors() {
   const [filter, setFilter] = useState("nuevo");
   const [kind, setKind] = useState("todos"); // todos | automatico | usuario
   const [open, setOpen] = useState(null);
+  const [search, setSearch] = useState("");
 
   const load = useCallback(async () => {
     try {
@@ -30,7 +31,18 @@ export default function AdminErrors() {
 
   const counts = useMemo(() => Object.fromEntries(STATUSES.map((s) => [s, (errors || []).filter((e) => e.status === s).length])), [errors]);
   const matchesKind = (e) => kind === "todos" || (kind === "usuario" ? e.source === "usuario" : e.source !== "usuario");
-  const shown = (errors || []).filter((e) => e.status === filter && matchesKind(e));
+  const shown = (errors || []).filter((e) => e.status === filter && matchesKind(e) && `${e.message} ${e.url || ""}`.toLowerCase().includes(search.trim().toLowerCase()));
+
+  // Resuelve de una vez lo que se está viendo (con el filtro y la búsqueda puestos).
+  const resolveShown = async () => {
+    if (!(await confirmDialog(t("errors.resolveManyConfirm", { count: shown.length })))) return;
+    try {
+      await Promise.all(shown.map((e) => db.setClientErrorStatus(e.id, "resuelto")));
+    } catch (err) {
+      notify(err?.message || t("errors.updateError"));
+    }
+    await load();
+  };
 
   const setStatus = async (error, status) => {
     try {
@@ -78,6 +90,15 @@ export default function AdminErrors() {
             {t(`errors.kind.${value}`)}
           </button>
         ))}
+      </div>
+
+      <div className="admin-errors__filters">
+        <input type="search" className="field-control" value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t("errors.search")} aria-label={t("errors.search")} />
+        {filter !== "resuelto" && shown.length > 1 && (
+          <button type="button" className="btn btn-outline btn-sm" onClick={resolveShown}>
+            {t("errors.resolveMany", { count: shown.length })}
+          </button>
+        )}
       </div>
 
       {shown.length === 0 ? (
