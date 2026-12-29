@@ -1,0 +1,89 @@
+.install-app {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  background: var(--color-bg-alt);
+}
+
+.install-app__card {
+  width: 100%;
+  max-width: 760px;
+  padding: clamp(1.25rem, 4vw, 2.5rem);
+}
+
+.install-app__card h1 {
+  margin: 1.25rem 0 0.5rem;
+  font-size: 1.6rem;
+}
+
+.install-app__card h2 {
+  margin-bottom: 0.75rem;
+  font-size: 1.1rem;
+}
+
+.install-app__lead {
+  max-width: 60ch;
+  color: var(--color-text-muted);
+}
+
+.install-app__grid {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2rem;
+  margin: 1.75rem 0;
+}
+
+.install-app__grid--phone {
+  grid-template-columns: 1fr;
+}
+
+.install-app__qr {
+  display: block;
+  border-radius: var(--radius-sm);
+}
+
+.install-app__grid .form-hint {
+  max-width: 34ch;
+  margin-top: 0.6rem;
+}
+
+.install-app__steps {
+  margin: 0;
+  padding-left: 1.3rem;
+}
+
+.install-app__steps li {
+  margin-bottom: 0.5rem;
+}
+
+.install-app__guide {
+  border-top: 1px solid var(--color-border);
+}
+
+.install-app__guide summary {
+  min-height: 44px;
+  padding: 0.65rem 0;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.install-app__guide .install-app__steps {
+  padding-bottom: 0.75rem;
+}
+
+.install-app__card > .form-hint {
+  margin: 1.25rem 0;
+}
+
+@media (max-width: 640px) {
+  .install-app {
+    padding: 0.75rem;
+  }
+
+  .install-app__grid {
+    grid-template-columns: 1fr;
+  }
+}

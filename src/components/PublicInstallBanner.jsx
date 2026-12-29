@@ -2,11 +2,10 @@ import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { DISMISS_KEY, VIEWS_KEY, dismissUntil, shouldShowInstallBanner } from "../lib/installBanner";
+import { isIos } from "../lib/installGuide";
 import { pageKeyOf } from "../lib/pageKey";
+import { useInstallPrompt } from "../lib/useInstallPrompt";
 import "./PublicInstallBanner.css";
-
-const isStandalone = () => window.matchMedia?.("(display-mode: standalone)").matches || window.navigator.standalone === true;
-const isIos = () => /iphone|ipad|ipod/i.test(window.navigator.userAgent);
 
 const readNumber = (storage, key) => {
   try {
@@ -21,11 +20,10 @@ const readNumber = (storage, key) => {
 export default function PublicInstallBanner() {
   const { t } = useTranslation();
   const page = pageKeyOf(useLocation());
-  const [prompt, setPrompt] = useState(null);
+  const { canPrompt, installed, install: openPrompt } = useInstallPrompt();
   const [views, setViews] = useState(() => readNumber(window.sessionStorage, VIEWS_KEY));
   const [dismissedUntil, setDismissedUntil] = useState(() => readNumber(window.localStorage, DISMISS_KEY));
   const [hint, setHint] = useState(false);
-  const [installed, setInstalled] = useState(() => isStandalone());
 
   // Cuenta las páginas vistas en esta visita (566: la redirección a la dirección canónica de una ficha no cuenta como otra).
   useEffect(() => {
@@ -40,24 +38,7 @@ export default function PublicInstallBanner() {
     });
   }, [page]);
 
-  useEffect(() => {
-    const onPrompt = (event) => {
-      event.preventDefault();
-      setPrompt(event);
-    };
-    const onInstalled = () => {
-      setInstalled(true);
-      setPrompt(null);
-    };
-    window.addEventListener("beforeinstallprompt", onPrompt);
-    window.addEventListener("appinstalled", onInstalled);
-    return () => {
-      window.removeEventListener("beforeinstallprompt", onPrompt);
-      window.removeEventListener("appinstalled", onInstalled);
-    };
-  }, []);
-
-  const show = shouldShowInstallBanner({ views, dismissedUntil, now: Date.now(), standalone: installed, canPrompt: Boolean(prompt), ios: isIos() });
+  const show = shouldShowInstallBanner({ views, dismissedUntil, now: Date.now(), standalone: installed, canPrompt, ios: isIos() });
   if (!show) return null;
 
   const later = () => {
@@ -70,14 +51,9 @@ export default function PublicInstallBanner() {
     setDismissedUntil(until);
   };
 
-  const install = async () => {
-    if (prompt) {
-      prompt.prompt();
-      await prompt.userChoice.catch(() => {});
-      setPrompt(null);
-    } else {
-      setHint((value) => !value);
-    }
+  const install = () => {
+    if (canPrompt) openPrompt();
+    else setHint((value) => !value);
   };
 
   return (
