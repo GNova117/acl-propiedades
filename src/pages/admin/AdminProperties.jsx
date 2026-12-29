@@ -1,3 +1,4 @@
+import { dateLocale } from "../../lib/dateLocale";
 import ResponsiveImg from "../../components/ResponsiveImg";
 import { staleListingDays } from "../../lib/photoFreshness";
 import { advisorNames, advisorSummary } from "../../lib/propertyAdvisorLine";
@@ -416,7 +417,7 @@ export default function AdminProperties({
       { label: t("properties.bathrooms"), key: "bathrooms" },
       { label: "Estacionamiento", key: "parking" },
       { label: t("common.active"), value: (p) => (p.active ? t("common.active") : t("common.inactive")) },
-      { label: t("messages.date"), value: (p) => (p.created_at ? new Date(p.created_at).toLocaleDateString("es-MX") : "") },
+      { label: t("messages.date"), value: (p) => (p.created_at ? new Date(p.created_at).toLocaleDateString(dateLocale()) : "") },
     ]);
   };
 

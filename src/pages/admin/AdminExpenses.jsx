@@ -1,3 +1,4 @@
+import { dateLocale } from "../../lib/dateLocale";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -157,7 +158,7 @@ export default function AdminExpenses() {
         priceValue > 0 && `${t("expenses.price")}: ${formatMXN(priceValue)}`,
         profile === "comprador" && creditValue > 0 && `${t("expenses.creditAmount")}: ${formatMXN(creditValue)}`,
       ].filter(Boolean),
-      generatedLine: t("expenses.pdf.generated", { date: new Date().toLocaleDateString("es-MX", { dateStyle: "long" }) }),
+      generatedLine: t("expenses.pdf.generated", { date: new Date().toLocaleDateString(dateLocale(), { dateStyle: "long" }) }),
       colConcept: t("expenses.concept"),
       colRate: t("expenses.rate"),
       colAmount: t("expenses.amount"),

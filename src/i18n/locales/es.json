@@ -540,6 +540,12 @@
     "serverLimited": "Se enviaron demasiados mensajes desde tu conexión. Inténtalo de nuevo en un rato o llámanos por teléfono."
   },
   "messages": {
+    "bulkMessage": "Mensaje",
+    "bulkDeleteConfirm_other": "¿Eliminar {{count}} mensajes?",
+    "bulkDeleteConfirm_one": "¿Eliminar {{count}} mensaje?",
+    "bulkFailed_other": "{{count}} mensajes no se pudieron cambiar.",
+    "bulkFailed_one": "{{count}} mensaje no se pudo cambiar.",
+    "pick": "Seleccionar el mensaje de {{name}}",
     "viewProspect": "Ver prospecto",
     "prospectCreated": "Prospecto creado.",
     "markHandled": "Marcar atendido",
@@ -1384,6 +1390,7 @@
     }
   },
   "admin": {
+    "compactView": "Vista compacta",
     "moveImageFirst": "Poner al principio",
     "pushBlocked": "Los avisos están bloqueados. Toca el candado junto a la dirección (o abre los Ajustes del teléfono), permite las notificaciones de este sitio y vuelve a intentarlo.",
     "moveUp": "Subir {{name}}",
@@ -2654,6 +2661,8 @@
       }
     },
     "form": {
+      "fixListName": "Arreglos: {{address}}",
+      "fixList": "Crear lista de arreglos",
       "draftDiscard": "Descartar",
       "draftRestore": "Continuarla",
       "draftFound": "Hay una inspección sin guardar en este dispositivo (sin fotos ni firma).",

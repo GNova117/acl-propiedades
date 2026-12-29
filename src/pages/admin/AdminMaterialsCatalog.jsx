@@ -1,3 +1,4 @@
+import { dateLocale } from "../../lib/dateLocale";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -145,7 +146,7 @@ export default function AdminMaterialsCatalog() {
               <li key={rise.materialId}>
                 <strong>{nameOf(rise.materialId) || t("materialsCatalog.rises.deleted")}</strong>{" "}
                 <span className="badge badge-sold">{t("materialsCatalog.rises.pct", { pct: rise.pct })}</span>{" "}
-                <span className="form-hint">{formatMXN(rise.from)} → {formatMXN(rise.to)} · {new Date(rise.at).toLocaleDateString("es-MX", { day: "numeric", month: "short" })}</span>
+                <span className="form-hint">{formatMXN(rise.from)} → {formatMXN(rise.to)} · {new Date(rise.at).toLocaleDateString(dateLocale(), { day: "numeric", month: "short" })}</span>
               </li>
             ))}
           </ul>

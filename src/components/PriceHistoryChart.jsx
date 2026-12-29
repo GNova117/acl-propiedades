@@ -1,3 +1,4 @@
+import { dateLocale } from "../lib/dateLocale";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { formatMXN } from "../lib/format";
@@ -10,7 +11,7 @@ const WIDTH = 640;
 const HEIGHT = 220;
 const PAD = { padLeft: 74, padRight: 16, padTop: 16, padBottom: 34 };
 
-const shortDate = (iso) => new Date(iso).toLocaleDateString("es-MX", { day: "numeric", month: "short", year: "2-digit" });
+const shortDate = (iso) => new Date(iso).toLocaleDateString(dateLocale(), { day: "numeric", month: "short", year: "2-digit" });
 
 export default function PriceHistoryChart({ changes, property }) {
   const { t } = useTranslation();

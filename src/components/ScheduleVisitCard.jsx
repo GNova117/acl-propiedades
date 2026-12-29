@@ -1,3 +1,4 @@
+import { dateLocale } from "../lib/dateLocale";
 import { useCallback, useEffect, useState } from "react";
 import { fillBlanks, useSharedContact } from "../lib/sharedContact";
 import { errorId, fieldErrorProps, focusFirstError } from "../lib/formErrors";
@@ -34,7 +35,7 @@ const RATE_LIMIT_MS = 60_000;
 
 function buildVisitMessage(property, { date, time, note }) {
   const dateLabel = date
-    ? new Date(`${date}T00:00:00`).toLocaleDateString("es-MX", { day: "2-digit", month: "long", year: "numeric" })
+    ? new Date(`${date}T00:00:00`).toLocaleDateString(dateLocale(), { day: "2-digit", month: "long", year: "numeric" })
     : "";
   const label = property.code ? `${property.title.trim()} (${property.code})` : property.title.trim();
   let message = `Solicitud de visita — ${label}.\nFecha preferida: ${dateLabel}`;

@@ -1,3 +1,4 @@
+import { dateLocale } from "../../lib/dateLocale";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -247,7 +248,7 @@ export default function AdminProspects() {
       { label: t("prospects.form.advisor"), value: (p) => advisorName(p.advisor_id) },
       { label: t("prospects.form.property"), value: (p) => propertyTitle(p.property_id) },
       { label: t("prospects.form.lookingFor"), key: "looking_for" },
-      { label: t("messages.date"), value: (p) => (p.created_at ? new Date(p.created_at).toLocaleDateString("es-MX") : "") },
+      { label: t("messages.date"), value: (p) => (p.created_at ? new Date(p.created_at).toLocaleDateString(dateLocale()) : "") },
     ]);
   };
 

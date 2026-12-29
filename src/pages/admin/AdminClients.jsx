@@ -1,3 +1,4 @@
+import { dateLocale } from "../../lib/dateLocale";
 import { useMemo, useState } from "react";
 import { expedienteStatus } from "../../lib/clientExpedienteStatus";
 import { Link, useSearchParams } from "react-router-dom";
@@ -159,7 +160,7 @@ export default function AdminClients() {
       { label: t("clients.phone"), key: "phone" },
       { label: t("clients.email"), key: "email" },
       { label: t("clients.notes"), key: "notes" },
-      { label: t("messages.date"), value: (c) => (c.created_at ? new Date(c.created_at).toLocaleDateString("es-MX") : "") },
+      { label: t("messages.date"), value: (c) => (c.created_at ? new Date(c.created_at).toLocaleDateString(dateLocale()) : "") },
     ]);
   };
 
@@ -373,7 +374,7 @@ export default function AdminClients() {
                     <td className={`cell-email${client.email ? "" : " cell-empty"}`} {...col("email")}>
                       {client.email ? <a href={`mailto:${client.email}`}>{client.email}</a> : null}
                     </td>
-                    <td {...col("created_at")}>{client.created_at ? new Date(client.created_at).toLocaleDateString("es-MX", { day: "numeric", month: "short", year: "numeric" }) : "—"}</td>
+                    <td {...col("created_at")}>{client.created_at ? new Date(client.created_at).toLocaleDateString(dateLocale(), { day: "numeric", month: "short", year: "numeric" }) : "—"}</td>
                     <td className="admin-table__actions cell-actions">
                       {call && (
                         <a href={call} className="btn btn-outline btn-sm show-on-phone">

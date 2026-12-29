@@ -1,3 +1,4 @@
+import { dateLocale } from "../lib/dateLocale";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -16,7 +17,7 @@ const FIRST_PAGE = 12;
 function formatWhen(ms) {
   const date = new Date(ms);
   const sameYear = date.getFullYear() === new Date().getFullYear();
-  return date.toLocaleString("es-MX", { day: "numeric", month: "short", ...(sameYear ? {} : { year: "numeric" }), hour: "numeric", minute: "2-digit" });
+  return date.toLocaleString(dateLocale(), { day: "numeric", month: "short", ...(sameYear ? {} : { year: "numeric" }), hour: "numeric", minute: "2-digit" });
 }
 
 // Línea de tiempo de la ficha de un prospecto (lógica en lib/prospectTimeline.js): cuándo llegó, cada

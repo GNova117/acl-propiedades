@@ -1,3 +1,4 @@
+import { dateLocale } from "../../lib/dateLocale";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { db } from "../../lib/dataStore";
@@ -111,7 +112,7 @@ export default function AdminActivity() {
             )}
             {rows.map((row) => (
               <tr key={row.id}>
-                <td>{new Date(row.at).toLocaleString("es-MX", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })}</td>
+                <td>{new Date(row.at).toLocaleString(dateLocale(), { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })}</td>
                 <td>{row.actor || t("activity.system")}</td>
                 <td>
                   <span className={`badge ${ACTION_CLASS[row.action] || ""}`}>{t(`activity.actions.${row.action}`, { defaultValue: row.action })}</span>

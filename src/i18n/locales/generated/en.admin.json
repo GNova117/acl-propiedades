@@ -28,6 +28,12 @@
   "removed": "About us photo removed"
  },
  "messages": {
+  "bulkMessage": "Message",
+  "bulkDeleteConfirm_other": "Delete {{count}} messages?",
+  "bulkDeleteConfirm_one": "Delete {{count}} message?",
+  "bulkFailed_other": "{{count}} messages could not be changed.",
+  "bulkFailed_one": "{{count}} message could not be changed.",
+  "pick": "Select the message from {{name}}",
   "viewProspect": "View prospect",
   "prospectCreated": "Prospect created.",
   "markHandled": "Mark handled",
@@ -402,6 +408,7 @@
   }
  },
  "admin": {
+  "compactView": "Compact view",
   "moveImageFirst": "Move to start",
   "pushBlocked": "Alerts are blocked. Tap the lock next to the address (or open your phone settings), allow notifications for this site and try again.",
   "moveUp": "Move {{name}} up",
@@ -1410,6 +1417,8 @@
    }
   },
   "form": {
+   "fixListName": "Repairs: {{address}}",
+   "fixList": "Create repair list",
    "draftDiscard": "Discard",
    "draftRestore": "Continue it",
    "draftFound": "There is an unsaved inspection on this device (without photos or signature).",

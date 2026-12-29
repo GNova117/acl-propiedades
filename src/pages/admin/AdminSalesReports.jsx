@@ -1,3 +1,4 @@
+import { dateLocale } from "../../lib/dateLocale";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -38,7 +39,7 @@ function useMonthLabels(language) {
 }
 
 // Dos decimales: con pocas ventas al mes (0.11 vs 0.22) uno solo empata a casi todos.
-const decimals = (n) => (n == null ? "—" : n.toLocaleString("es-MX", { maximumFractionDigits: 2 }));
+const decimals = (n) => (n == null ? "—" : n.toLocaleString(dateLocale(), { maximumFractionDigits: 2 }));
 
 function formatDate(iso, language) {
   const [y, m, d] = iso.split("-").map(Number);

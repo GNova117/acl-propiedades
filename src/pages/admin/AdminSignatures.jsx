@@ -1,3 +1,4 @@
+import { dateLocale } from "../../lib/dateLocale";
 import RowMore from "../../components/RowMore";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -203,7 +204,7 @@ export default function AdminSignatures() {
       load();
     }, t("signing.admin.actionError"));
 
-  const fmt = (iso) => (iso ? new Date(iso).toLocaleString("es-MX", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "—");
+  const fmt = (iso) => (iso ? new Date(iso).toLocaleString(dateLocale(), { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "—");
 
   return (
     <div>

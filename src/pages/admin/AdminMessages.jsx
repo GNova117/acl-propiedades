@@ -1,3 +1,6 @@
+import BulkActionsBar from "../../components/BulkActionsBar";
+import { exportToCsv } from "../../lib/csvExport";
+import { dateLocale } from "../../lib/dateLocale";
 import RowMore from "../../components/RowMore";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
@@ -181,6 +184,46 @@ export default function AdminMessages() {
   // Los canales que de verdad hay en la bandeja (para el filtro).
   const channelOptions = useMemo(() => [...new Set(messages.map((m) => m.channel || "contacto"))].sort(), [messages]);
 
+  // 985: atender, borrar y exportar varios a la vez.
+  const [picked, setPicked] = useState(() => new Set());
+  const [bulkBusy, setBulkBusy] = useState(false);
+  const pickedMessages = messages.filter((m) => picked.has(m.id));
+  const togglePick = (id) =>
+    setPicked((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  const runBulk = async (action) => {
+    setBulkBusy(true);
+    let failed = 0;
+    for (const message of pickedMessages) {
+      try {
+        await action(message);
+      } catch {
+        failed += 1;
+      }
+    }
+    if (failed) notify(t("messages.bulkFailed", { count: failed }));
+    setPicked(new Set());
+    setBulkBusy(false);
+    load();
+  };
+  const bulkDelete = async () => {
+    if (!await confirmDialog(t("messages.bulkDeleteConfirm", { count: pickedMessages.length }))) return;
+    await runBulk((m) => db.deleteContactMessage(m.id));
+  };
+  const bulkExport = () =>
+    exportToCsv("mensajes.csv", pickedMessages, [
+      { label: t("messages.date"), value: (m) => new Date(m.created_at).toLocaleString(dateLocale()) },
+      { label: t("clients.name"), key: "name" },
+      { label: t("clients.phone"), value: (m) => m.phone || "" },
+      { label: t("clients.email"), value: (m) => m.email || "" },
+      { label: t("common.status"), value: (m) => m.status || "nuevo" },
+      { label: t("messages.bulkMessage"), key: "message" },
+    ]);
+
   const handleToggleStatus = async (message) => {
     const next = (message.status || "nuevo") === "nuevo" ? "atendido" : "nuevo";
     setUpdatingId(message.id);
@@ -325,6 +368,18 @@ export default function AdminMessages() {
       </AdminFilters>
 
       {/* En el teléfono cada mensaje es una tarjeta (admin-table--cards; acomodo en admin.css, .admin-table--messages). */}
+      <BulkActionsBar count={pickedMessages.length} onClear={() => setPicked(new Set())} busy={bulkBusy}>
+        <button type="button" className="btn btn-outline btn-sm" disabled={bulkBusy} onClick={() => runBulk((m) => db.updateContactMessageStatus(m.id, "atendido"))}>
+          {t("messages.markHandled")}
+        </button>
+        <button type="button" className="btn btn-outline btn-sm" disabled={bulkBusy} onClick={bulkExport}>
+          {t("common.exportCsv")}
+        </button>
+        <button type="button" className="btn btn-danger btn-sm" disabled={bulkBusy} data-write-only onClick={bulkDelete}>
+          {t("common.delete")}
+        </button>
+      </BulkActionsBar>
+
       <div className="card admin-table-wrapper admin-table-wrapper--cards">
         <table className="admin-table admin-table--cards admin-table--messages">
           <thead>
@@ -364,7 +419,8 @@ export default function AdminMessages() {
                 return (
                   <tr key={message.id} className="admin-row">
                     <td className="cell-date">
-                      {new Date(message.created_at).toLocaleString("es-MX", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })}
+                      <input type="checkbox" className="messages-pick" checked={picked.has(message.id)} onChange={() => togglePick(message.id)} aria-label={t("messages.pick", { name: message.name })} />
+                      {new Date(message.created_at).toLocaleString(dateLocale(), { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })}
                     </td>
                     <td className="cell-name">
                       {message.name}

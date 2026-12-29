@@ -1,3 +1,4 @@
+import { dateLocale } from "../../lib/dateLocale";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { db } from "../../lib/dataStore";
@@ -76,7 +77,7 @@ export default function AdminMonthlyReport() {
 
   const [year, month] = choice.split("-").map(Number);
   const monthName = (y, m) => {
-    const name = new Date(y, m, 1).toLocaleDateString("es-MX", { month: "long", year: "numeric" });
+    const name = new Date(y, m, 1).toLocaleDateString(dateLocale(), { month: "long", year: "numeric" });
     return name.charAt(0).toUpperCase() + name.slice(1);
   };
 
@@ -88,7 +89,7 @@ export default function AdminMonthlyReport() {
   const pdfLabels = () => ({
     title: t("monthly.pdf.title"),
     monthName: monthName(year, month),
-    generated: t("monthly.pdf.generated", { date: new Date().toLocaleString("es-MX", { dateStyle: "long", timeStyle: "short" }) }),
+    generated: t("monthly.pdf.generated", { date: new Date().toLocaleString(dateLocale(), { dateStyle: "long", timeStyle: "short" }) }),
     kpiTitle: t("monthly.kpiTitle"),
     colConcept: t("monthly.colConcept"),
     colThis: t("monthly.colThis"),

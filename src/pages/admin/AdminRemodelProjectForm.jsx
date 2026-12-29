@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { db } from "../../lib/dataStore";
 import MaterialsTable from "../../components/MaterialsTable";
@@ -17,7 +17,9 @@ export default function AdminRemodelProjectForm() {
   const { t } = useTranslation();
   const navigate = useNavigate();
 
-  const [form, setForm] = useState(EMPTY);
+  // 1061: desde una inspección llega con nombre, propiedad y la lista de arreglos.
+  const location = useLocation();
+  const [form, setForm] = useState(() => ({ ...EMPTY, ...(isEdit ? {} : location.state?.prefill) }));
   const [clients, setClients] = useState([]);
   const [linkedProperty, setLinkedProperty] = useState(null);
   const [errors, setErrors] = useState({});

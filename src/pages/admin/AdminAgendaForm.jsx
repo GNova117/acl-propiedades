@@ -1,3 +1,4 @@
+import { dateLocale } from "../../lib/dateLocale";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { cancellableFromHere } from "../../lib/agendaRecurrence";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
@@ -136,7 +137,7 @@ export default function AdminAgendaForm() {
   const shortcuts = useMemo(() => quickDates(), []);
   const dateLabel = (key, iso) =>
     key === "saturday"
-      ? new Date(`${iso}T00:00:00`).toLocaleDateString("es-MX", { weekday: "short", day: "numeric", month: "short" })
+      ? new Date(`${iso}T00:00:00`).toLocaleDateString(dateLocale(), { weekday: "short", day: "numeric", month: "short" })
       : t(`agenda.quick.${key}`);
 
   const suggestedTitle = autoCitaTitle(

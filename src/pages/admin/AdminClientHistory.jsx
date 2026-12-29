@@ -1,3 +1,4 @@
+import { dateLocale } from "../../lib/dateLocale";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -247,7 +248,7 @@ export default function AdminClientHistory() {
               <span className="client-history__dot" aria-hidden="true" />
               <div className="client-history__body">
                 <span className="client-history__date">
-                  {new Date(event.at).toLocaleString("es-MX", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })}
+                  {new Date(event.at).toLocaleString(dateLocale(), { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })}
                   <span className="client-history__kind">{t(`clientHistory.kinds.${event.kind}`)}</span>
                 </span>
                 <strong>{event.title}</strong>

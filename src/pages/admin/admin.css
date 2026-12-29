@@ -2162,3 +2162,10 @@ a.admin-stat-card:focus-visible {
 
 /* 1036: las vistas de la agenda son pestañas; el botón azul queda solo para «Nueva cita». */
 .agenda-view-toggle .btn-primary { background: var(--color-bg-alt); border-color: var(--color-primary); color: var(--color-primary); }
+
+/* 912: vista compacta. */
+.admin-compact .admin-table th, .admin-compact .admin-table td { padding-top: 0.3rem; padding-bottom: 0.3rem; font-size: var(--text-sm); }
+.admin-compact .admin-table img { max-width: 40px; max-height: 32px; }
+.admin-compact .admin-table--cards tr { row-gap: 0.15rem; }
+.compact-toggle[aria-pressed="true"] { border-color: var(--color-primary); font-weight: 700; }
+@media (max-width: 860px) { .compact-toggle { display: none; } }

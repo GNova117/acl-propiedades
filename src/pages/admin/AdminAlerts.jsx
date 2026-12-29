@@ -1,3 +1,4 @@
+import { dateLocale } from "../../lib/dateLocale";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { db } from "../../lib/dataStore";
@@ -116,7 +117,7 @@ export default function AdminAlerts() {
       load();
     });
 
-  const fmt = (iso) => (iso ? new Date(iso).toLocaleDateString("es-MX", { day: "2-digit", month: "short", year: "numeric" }) : "—");
+  const fmt = (iso) => (iso ? new Date(iso).toLocaleDateString(dateLocale(), { day: "2-digit", month: "short", year: "numeric" }) : "—");
 
   const handleExport = (ext) =>
     exportToCsv(`alertas.${ext}`, shown, [

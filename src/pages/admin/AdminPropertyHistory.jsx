@@ -1,3 +1,4 @@
+import { dateLocale } from "../../lib/dateLocale";
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -60,7 +61,7 @@ export default function AdminPropertyHistory() {
             ) : (
               changes.map((change) => (
                 <tr key={change.id}>
-                  <td>{new Date(change.created_at).toLocaleString("es-MX")}</td>
+                  <td>{new Date(change.created_at).toLocaleString(dateLocale())}</td>
                   <td>{FIELD_LABELS[change.field] || change.field}</td>
                   <td>{formatValue(change.field, change.old_value, t)}</td>
                   <td>{formatValue(change.field, change.new_value, t)}</td>

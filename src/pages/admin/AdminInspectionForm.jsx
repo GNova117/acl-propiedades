@@ -30,7 +30,7 @@ export default function AdminInspectionForm() {
   const location = useLocation();
   const navigate = useNavigate();
   const { t, i18n } = useTranslation();
-  const { advisorId, session } = useAuth();
+  const { advisorId, session, hasSection } = useAuth();
   const isEdit = Boolean(id);
   const presetProperty = searchParams.get("propiedad") || "";
   const recordId = useRef(crypto.randomUUID());
@@ -105,6 +105,13 @@ export default function AdminInspectionForm() {
   const discardDraft = () => {
     clearDraft(draftStorageKey);
     setDraft(null);
+  };
+
+  const createFixList = async () => {
+    const saved = await save();
+    if (!saved) return;
+    const notes = failed.map((entry) => `- ${t(`inspections.checklist.${entry.category}.${entry.key}`)}`).join("\n");
+    navigate("/admin/remodelaciones/nuevo", { state: { prefill: { name: t("inspections.form.fixListName", { address: form.direccion }), property_id: form.property_id || null, notes } } });
   };
 
   const setField = (field) => (e) => {
@@ -257,6 +264,12 @@ export default function AdminInspectionForm() {
                 <li key={`${entry.category}.${entry.key}`}>{t(`inspections.checklist.${entry.category}.${entry.key}`)}</li>
               ))}
             </ul>
+            {/* 1061: los puntos que fallaron pasan a un proyecto de remodelación. */}
+            {hasSection("remodelaciones") && (
+              <button type="button" className="btn btn-outline btn-sm" onClick={createFixList}>
+                {t("inspections.form.fixList")}
+              </button>
+            )}
           </div>
         )}
 

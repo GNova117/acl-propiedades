@@ -1,3 +1,4 @@
+import { dateLocale } from "../../lib/dateLocale";
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { db } from "../../lib/dataStore";
@@ -108,7 +109,7 @@ export default function AdminPropertyTrash() {
               <td className="cell-title">{property.title}</td>
               <td>{propertyTypeLabel(t, property.type)}</td>
               <td>
-                {kind === "trash" ? daysLabel(property) : new Date(property.archived_at).toLocaleDateString("es-MX")}
+                {kind === "trash" ? daysLabel(property) : new Date(property.archived_at).toLocaleDateString(dateLocale())}
               </td>
               <td className="admin-table__actions cell-actions">
                 <button type="button" className="btn btn-primary btn-sm" disabled={busyId === property.id} onClick={() => run(property.id, () => db.restoreProperty(property.id))}>
