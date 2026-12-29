@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import LoadingState from "./LoadingState";
+import LoadFailed from "./LoadFailed";
 import { db } from "../lib/dataStore";
 import { OFFICE_DEFAULTS, formatPhoneDisplay } from "../lib/office";
 import { describeOfficeDays, officeHoursSummary, weekdayName } from "../lib/officeHours";
@@ -19,6 +20,8 @@ export default function OfficeSettingsForm() {
   const { t, i18n } = useTranslation();
   const locale = i18n.language?.slice(0, 2) === "en" ? "en" : "es";
   const [ready, setReady] = useState(false);
+  const [failed, setFailed] = useState(false); // 1149: si no se pudo leer lo guardado, no se enseña lo de fábrica
+  const [attempt, setAttempt] = useState(0);
   const [saved, setSaved] = useState(null);
   const [form, setForm] = useState(null);
   const [errors, setErrors] = useState({});
@@ -26,22 +29,35 @@ export default function OfficeSettingsForm() {
 
   useEffect(() => {
     let active = true;
-    Promise.resolve(db.getSiteSetting(OFFICE_SETTING_KEY))
-      .catch(() => null)
+    Promise.resolve(db.getSiteSetting(OFFICE_SETTING_KEY, { strict: true }))
       .then((value) => {
         if (!active) return;
         const values = officeFormValues(value);
         setSaved(values);
         setForm(values);
         setReady(true);
-      });
+      })
+      .catch(() => active && setFailed(true));
     return () => {
       active = false;
     };
-  }, []);
+  }, [attempt]);
 
   // 566: mientras llegan los datos, una silueta del tamaño del formulario; antes no se pintaba nada y al llegar empujaba hacia
   // abajo lo que seguía (desplazamiento de 0.24 en Ajustes del sitio).
+  if (failed) {
+    return (
+      <div className="card admin-form site-settings">
+        <LoadFailed
+          onRetry={() => {
+            setFailed(false);
+            setAttempt((n) => n + 1);
+          }}
+        />
+      </div>
+    );
+  }
+
   if (!ready) {
     return (
       <div className="card admin-form site-settings site-settings--loading">

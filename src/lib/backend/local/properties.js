@@ -179,6 +179,16 @@ export const propertiesMethods = {
     return updated;
   },
 
+  // Solo el interruptor «Activa»: guardar la propiedad entera desde la lista borraba sus videos y fotos 360° (934).
+  async setPropertyActive(id, active) {
+    const properties = readStore(KEYS.properties, PROPERTIES);
+    const idx = properties.findIndex((p) => p.id === id);
+    if (idx === -1) throw new Error("Propiedad no encontrada");
+    properties[idx] = { ...properties[idx], active: Boolean(active), updated_at: new Date().toISOString() };
+    writeStoreOrThrowFriendly(KEYS.properties, properties);
+    return properties[idx];
+  },
+
   async getPropertyChanges(propertyId) {
     const changes = readStore(KEYS.propertyChanges, []);
     return changes

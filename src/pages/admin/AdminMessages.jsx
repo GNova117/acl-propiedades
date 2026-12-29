@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { db } from "../../lib/dataStore";
 import { useLiveRefresh } from "../../lib/liveUpdates";
-import { whatsappDigits } from "../../lib/format";
+import { whatsappUrl } from "../../lib/format";
 import { messageToProspectFields } from "../../lib/prospects";
 import { absentAdvisorIds, todayISO } from "../../lib/absences";
 import { quickReplyTemplates, overridesMap } from "../../lib/messageTemplates";
@@ -336,7 +336,7 @@ export default function AdminMessages() {
                 const late = isMessageUnattended(message, now);
                 const age = late ? unattendedAge(message, now) : null;
                 const expanded = expandedId === message.id;
-                const digits = whatsappDigits(message.phone);
+                const whatsapp = whatsappUrl(message.phone); // con el 52 de México: sin él el chat no abre (980)
                 const isLong = (message.message || "").length > PREVIEW_LENGTH;
                 // «visita»: reserva hecha desde la ficha (ya está en la Agenda); «visita_cambio»: el cliente
                 // movió o canceló la suya. Ninguna se convierte en cita, y un aviso de cambio tampoco en prospecto.
@@ -402,8 +402,8 @@ export default function AdminMessages() {
                       {late && <span className="form-hint d-block m-0 message-late" data-testid="message-unattended">{t(`messages.unattended.${age.unit}`, { count: age.count })}</span>}
                     </td>
                     <td className="admin-table__actions cell-actions">
-                      {digits && (
-                        <a href={`https://wa.me/${digits}`} target="_blank" rel="noreferrer" className="btn btn-outline btn-sm">
+                      {whatsapp && (
+                        <a href={whatsapp} target="_blank" rel="noreferrer" className="btn btn-outline btn-sm">
                           {t("detail.whatsapp")}
                         </a>
                       )}

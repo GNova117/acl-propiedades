@@ -7,6 +7,7 @@
 import { runVisitReminders } from "./handler.js";
 import { sendResendEmail } from "../_shared/resend.js";
 import { isCronAuthorized } from "../_shared/cronAuth.js";
+import { withRunLog } from "../_shared/jobRun.js";
 
 const SELECT =
   "id, fecha, hora, duracion_min, booking_token, contact_name, contact_email, reschedule_count, client_confirmed_at, updated_at, email_reminder_24h_at, email_reminder_2h_at, property:properties(id, title, code, address), advisor:advisors(name)";
@@ -58,5 +59,5 @@ async function handler(req: Request): Promise<Response> {
 // deno-lint-ignore no-explicit-any
 if (typeof (globalThis as any).Deno !== "undefined") {
   // deno-lint-ignore no-explicit-any
-  (globalThis as any).Deno.serve(handler);
+  (globalThis as any).Deno.serve(withRunLog("visita-recordatorios", handler));
 }

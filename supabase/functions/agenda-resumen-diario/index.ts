@@ -7,6 +7,7 @@
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import { isCronAuthorized } from "../_shared/cronAuth.js";
 import { mutedAdvisorIds } from "../_shared/notificationPrefs.js";
+import { withRunLog } from "../_shared/jobRun.js";
 
 const GRAPH_VERSION = "v25.0";
 
@@ -14,7 +15,7 @@ function todayInMexico(): string {
   return new Date().toLocaleDateString("en-CA", { timeZone: "America/Mexico_City" });
 }
 
-Deno.serve(async (req) => {
+Deno.serve(withRunLog("agenda-resumen-diario", async (req) => {
   if (!(await isCronAuthorized(req, "agenda-resumen-diario"))) {
     return new Response("unauthorized", { status: 401 });
   }
@@ -117,4 +118,4 @@ Deno.serve(async (req) => {
   }
 
   return new Response(JSON.stringify({ fecha, results }), { headers: { "Content-Type": "application/json" } });
-});
+}));

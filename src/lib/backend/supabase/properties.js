@@ -261,6 +261,18 @@ export const propertiesMethods = {
     return updated;
   },
 
+  // Solo el interruptor «Activa»: guardar la propiedad entera desde la lista borraba sus videos y fotos 360° (934).
+  async setPropertyActive(id, active) {
+    const { data, error } = await supabase
+      .from("properties")
+      .update({ active: Boolean(active), updated_at: new Date().toISOString() })
+      .eq("id", id)
+      .select()
+      .single();
+    if (error) throw error;
+    return data;
+  },
+
   // Plano de la propiedad que se ve en la ficha pública (columna
   // `floor_plan_url`, ver el bloque "Plano en la ficha" de schema.sql). Va
   // aparte de addProperty/updateProperty a propósito: guardar una propiedad

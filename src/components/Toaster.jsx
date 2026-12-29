@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
-import { dismiss, getConfirmRequest, getToasts, resolveConfirm, subscribe } from "../lib/toast";
+import { dismiss, dismissConfirm, getConfirmRequest, getToasts, resolveConfirm, subscribe } from "../lib/toast";
 import "./Toaster.css";
 
 function ToastItem({ toast }) {
@@ -60,7 +60,7 @@ function ConfirmModal({ request }) {
     const onKey = (e) => {
       if (e.key === "Escape") {
         e.preventDefault();
-        resolveConfirm(false);
+        dismissConfirm();
       }
       if (e.key === "Tab" && boxRef.current) {
         const focusable = [...boxRef.current.querySelectorAll("button, input")];
@@ -84,7 +84,7 @@ function ConfirmModal({ request }) {
 
   return (
     <div className="confirm-dialog" role="alertdialog" data-manages-focus aria-modal="true" aria-describedby="confirm-dialog-message">
-      <div className="confirm-dialog__backdrop" onClick={() => resolveConfirm(false)} aria-hidden="true" />
+      <div className="confirm-dialog__backdrop" onClick={dismissConfirm} aria-hidden="true" />
       <div className="confirm-dialog__box card" ref={boxRef}>
         <p id="confirm-dialog-message" className="confirm-dialog__message">
           {message}
@@ -107,6 +107,11 @@ function ConfirmModal({ request }) {
           />
         )}
         <div className="confirm-dialog__actions">
+          {opts.dismissible && (
+            <button type="button" className="btn btn-outline" onClick={dismissConfirm}>
+              {t("toast.cancel")}
+            </button>
+          )}
           {!opts.hideCancel && (
             <button type="button" className="btn btn-outline" onClick={() => resolveConfirm(false)}>
               {opts.cancelLabel || t("toast.cancel")}

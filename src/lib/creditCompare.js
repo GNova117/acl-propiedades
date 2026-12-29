@@ -32,7 +32,7 @@ export { pmt };
 
 const round2 = (n) => Math.round(n * 100) / 100;
 
-export function compareCredits(input) {
+export function compareCredits(input, uma) {
   const price = num(input.price);
   const closingPct = input.closingCostsPct == null ? COMPARE_DEFAULTS.closingCostsPct : num(input.closingCostsPct);
   const closingCosts = price * (closingPct / 100);
@@ -63,7 +63,7 @@ export function compareCredits(input) {
   bank.totalCost = bank.cashNow + bankPayment * bankMonths;
 
   // ── Infonavit ──
-  const sim = simularCreditoInfonavit({ edad: input.age, sexo: input.sex, salarioMensual: salary, ssv: input.ssv });
+  const sim = simularCreditoInfonavit({ edad: input.age, sexo: input.sex, salarioMensual: salary, ssv: input.ssv }, uma);
   const available = salary > 0 && sim.plazoAnios > 0 && sim.montoCredito > 0;
   const ssvUsed = available ? Math.min(sim.saldoSsv, price) : 0;
   const credit = available ? Math.max(0, Math.min(sim.montoCredito, price - ssvUsed)) : 0;

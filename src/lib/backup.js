@@ -44,7 +44,7 @@ export const TABLES_LEFT_OUT = [
   // Accesos y preferencias de cada persona o aparato: se vuelven a crear solos.
   "admin_devices", "agenda_feed_tokens", "client_intake_links", "client_portal_tokens", "notification_preferences", "push_subscriptions", "site_updates_seen",
   // Registros técnicos y marcas de «ya se envió».
-  "ad_copy_usage", "client_errors", "construccion_sketch_usage", "portal_upload_attempts", "reporte_semanal_enviados", "seguimientos_resumenes_enviados",
+  "ad_copy_usage", "client_errors", "job_runs", "construccion_sketch_usage", "portal_upload_attempts", "reporte_semanal_enviados", "seguimientos_resumenes_enviados",
 ];
 
 // Las que no tienen `id`: hace falta un orden fijo para que, al leer por páginas, no se repitan ni se salten filas.

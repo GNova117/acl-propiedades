@@ -173,6 +173,10 @@ export default function Header() {
   const narrow = useMediaQuery("(max-width: 1180px)");
   const [propertyTypes, setPropertyTypes] = useState([]);
   const [hasDevelopments, setHasDevelopments] = useState(false);
+  // 586: al girar o ensanchar la ventana el menú del teléfono desaparece; si seguía «abierto», la página no se desplazaba.
+  useEffect(() => {
+    if (!narrow) setOpen(false);
+  }, [narrow]);
   // null = aún no llega (o falló): en ese caso no se oculta nada por
   // conteo, igual que isTypeActive con propertyTypes vacío.
   const [typeCounts, setTypeCounts] = useState(null);

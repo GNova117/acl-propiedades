@@ -67,7 +67,7 @@ export default function AdminAgendaForm() {
   // Solo al editar hay algo que esperar: la cita guardada.
   const [loading, setLoading] = useState(isEdit);
   // Cerrar la pestaña con cambios sin guardar pide confirmar.
-  useUnsavedChanges(form, { ready: !loading, enabled: !saving });
+  const markSaved = useUnsavedChanges(form, { ready: !loading, enabled: !saving });
   // Solicitud de visita sin asesor: no se edita hasta que alguien la toma (desde la Agenda o Mi día).
   const [openRequest, setOpenRequest] = useState(false);
   const [citaRow, setCitaRow] = useState(null); // la cita guardada (para su enlace)
@@ -190,12 +190,16 @@ export default function AdminAgendaForm() {
       if (isEdit) {
         // El prospecto ligado no se edita aquí: no se manda y se conserva.
         await db.updateAgendaCita(id, payload);
+        markSaved();
         navigate(backTo);
       } else {
         // Cada cita lleva su id desde el primer intento: un reenvío de la cola sin señal no la duplica.
         const record = { ...payload, ...(prospecto_id ? { prospecto_id } : {}), id: newId() };
         const queueIt = () => {
-          if (enqueueCita(email, { fields: record, label: record.titulo })) setSavedOffline({ label: record.titulo });
+          if (enqueueCita(email, { fields: record, label: record.titulo })) {
+            markSaved();
+            setSavedOffline({ label: record.titulo });
+          }
           else notify(t("offline.saveFailed"));
         };
         if (!isOnline()) {
@@ -219,6 +223,7 @@ export default function AdminAgendaForm() {
             }
             if (made === dates.length) notify(t("agenda.repeat.created", { count: made }));
           }
+          markSaved();
           navigate(`/admin/agenda/${created.id}`, { state: { saved: true, from: location.state?.from } });
         } catch (err) {
           if (!isOfflineError(err)) throw err;

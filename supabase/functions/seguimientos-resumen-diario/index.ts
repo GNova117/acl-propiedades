@@ -11,6 +11,7 @@
 
 import { isCronAuthorized } from "../_shared/cronAuth.js";
 import { mutedAdvisorIds } from "../_shared/notificationPrefs.js";
+import { withRunLog } from "../_shared/jobRun.js";
 
 const GRAPH_VERSION = "v25.0";
 const OPEN_STAGES = ["nuevo", "contactado", "interesado", "negociacion"];
@@ -155,5 +156,5 @@ async function handler(req: Request): Promise<Response> {
 // deno-lint-ignore no-explicit-any
 if (typeof (globalThis as any).Deno !== "undefined") {
   // deno-lint-ignore no-explicit-any
-  (globalThis as any).Deno.serve(handler);
+  (globalThis as any).Deno.serve(withRunLog("seguimientos-resumen-diario", handler));
 }

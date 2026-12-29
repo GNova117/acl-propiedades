@@ -62,10 +62,20 @@ export function buildSimilarCriteria(property) {
   return c;
 }
 
+// La zona como en el listado (622): lo escrito a mano («senderos», «Torreón») vale por parte del nombre y sin acentos; una colonia
+// de la lista («Torreón - Las Villas») se compara completa.
+const foldZone = (value) => String(value ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+export function zoneMatches(want, have) {
+  const w = foldZone(want);
+  if (!w) return true;
+  const h = foldZone(have);
+  return w.includes(" - ") ? h === w : h.includes(w);
+}
+
 export function matchesCriteria(p, raw) {
   const c = raw || {};
   const eq = (want, have) => !want || String(want) === String(have ?? "");
-  if (!eq(c.type, p.type) || !eq(normalizeOperation(c.operation_type), normalizeOperation(p.operation_type)) || !eq(c.tipo_nave, p.tipo_nave) || !eq(c.zone, p.zone)) return false;
+  if (!eq(c.type, p.type) || !eq(normalizeOperation(c.operation_type), normalizeOperation(p.operation_type)) || !eq(c.tipo_nave, p.tipo_nave) || !zoneMatches(c.zone, p.zone)) return false;
   const price = Number(p.price) || 0;
   const minPrice = num(c.min_price);
   const maxPrice = num(c.max_price);

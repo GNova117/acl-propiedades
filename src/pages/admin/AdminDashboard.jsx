@@ -9,6 +9,7 @@ import { OPEN_STAGES } from "../../lib/prospects";
 import { unconvertedProspects } from "../../lib/contacts";
 import { activeCitas } from "../../lib/agendaCitas";
 import PendingToday from "../../components/PendingToday";
+import UmaExpiredNotice from "../../components/UmaExpiredNotice";
 import DashboardCharts from "../../components/DashboardCharts";
 import { monthTrend } from "../../lib/monthTrend";
 import "../../components/LoadingState.css";
@@ -186,6 +187,7 @@ export default function AdminDashboard() {
         </div>
       )}
 
+      {hasSection("sitio") && <UmaExpiredNotice />}
       <PendingToday />
 
       <div className="admin-stats">

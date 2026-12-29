@@ -235,7 +235,11 @@ export default function AdminProperties({
   };
 
   const toggleActive = async (property) => {
-    await db.updateProperty(property.id, { ...property, active: !property.active, imageFiles: [], existingImages: property.images });
+    try {
+      await db.setPropertyActive(property.id, !property.active);
+    } catch (error) {
+      notify(error.message || t("common.saveError"));
+    }
     load();
   };
 
@@ -292,7 +296,7 @@ export default function AdminProperties({
     runBulk((property) => db.trashProperty(property.id));
   };
 
-  const handleBulkActive = (active) => runBulk((property) => db.updateProperty(property.id, mediaPreservingPatch(property, { active })));
+  const handleBulkActive = (active) => runBulk((property) => db.setPropertyActive(property.id, active));
 
   const handleBulkStatus = async () => {
     const becameSold = bulkStatus === "vendida" ? selectedProperties.filter((p) => p.status !== "vendida").length : 0;

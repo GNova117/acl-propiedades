@@ -191,7 +191,7 @@ export default function AdminPropertyForm({
   const [saving, setSaving] = useState(false);
   const [loading, setLoading] = useState(isEdit);
   // Cerrar la pestaña con cambios sin guardar pide confirmar.
-  useUnsavedChanges(form, { ready: !loading, enabled: !saving });
+  const markSaved = useUnsavedChanges(form, { ready: !loading, enabled: !saving });
   const [step, setStep] = useState(0);
   // Borrador automático (ver lib/formDraft.js): lo capturado se guarda en este navegador y se ofrece recuperarlo.
   const [searchParams] = useSearchParams();
@@ -358,6 +358,7 @@ export default function AdminPropertyForm({
         tour360Files: newTour360Files,
       };
       const saved = isEdit ? await db.updateProperty(id, payload) : await db.addProperty(payload);
+      markSaved();
       // «No avisar»: va aparte del guardado; si falla (p. ej. sin correr el SQL), el precio ya quedó guardado y se dice.
       if (muting) {
         try {

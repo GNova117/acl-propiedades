@@ -329,9 +329,11 @@ export const contentMethods = {
   },
 
   // 453: ajustes públicos del sitio (site_settings). Lectura abierta; sin la tabla (migración 0145) o sin red devuelve null y el
-  // sitio se queda con sus valores de siempre.
-  async getSiteSetting(key) {
+  // sitio se queda con sus valores de siempre. `strict` (lo usa el panel): si no se pudo leer, lanza en vez de devolver null, para
+  // que guardar no pise lo que había con los valores de fábrica (1149).
+  async getSiteSetting(key, { strict = false } = {}) {
     const { data, error } = await supabase.from("site_settings").select("value").eq("key", key).maybeSingle();
+    if (error && strict && !isMissingTable(error)) throw error;
     if (error) return null;
     return data?.value ?? null;
   },

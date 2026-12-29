@@ -8,6 +8,7 @@ import InspectionChecklist from "../../components/InspectionChecklist";
 import { buildInspectionLabels, downloadInspectionPdf } from "../../lib/inspectionPdf";
 import {
   computeDiagnosis,
+  isChecklistComplete,
   emptyInspectionForm,
   failedItems,
   inspectionToForm,
@@ -74,6 +75,8 @@ export default function AdminInspectionForm() {
   );
 
   const diagnosis = useMemo(() => computeDiagnosis(form.checklist), [form.checklist]);
+  // 1055: sin contestar todo no hay resultado (salvo que ya falle un punto crítico: eso no cambia con lo que falta).
+  const resultKey = diagnosis === "rojo" || isChecklistComplete(form.checklist) ? STATUS_KEY[diagnosis] : "pending";
   const failed = useMemo(() => failedItems(form.checklist), [form.checklist]);
   const hasSignature = Boolean(form.signature || form.existingSignature);
   const backTo = location.state?.from || "/admin/inspecciones";
@@ -197,9 +200,9 @@ export default function AdminInspectionForm() {
         <InspectionChecklist checklist={form.checklist} onChange={handleChecklistChange} showIncomplete={Boolean(errors.checklist)} />
         {errors.checklist && <span className="form-error">{t("inspections.form.checklistIncomplete")}</span>}
 
-        <div className={`inspection-status inspection-status--${STATUS_KEY[diagnosis]}`}>
-          <strong>{t(`inspections.status.${STATUS_KEY[diagnosis]}`)}</strong>
-          <span>{t(`inspections.status.${STATUS_KEY[diagnosis]}Note`)}</span>
+        <div className={`inspection-status inspection-status--${resultKey}`}>
+          <strong>{t(`inspections.status.${resultKey}`)}</strong>
+          <span>{t(`inspections.status.${resultKey}Note`)}</span>
         </div>
 
         {failed.length > 0 && (

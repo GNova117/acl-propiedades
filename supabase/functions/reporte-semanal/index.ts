@@ -12,6 +12,7 @@
 
 import { buildWeeklyReport, renderWeeklyEmail, resolveRecipients, TIMEZONE, weekWindows } from "./report.js";
 import { isCronAuthorized } from "../_shared/cronAuth.js";
+import { withRunLog } from "../_shared/jobRun.js";
 
 const DEFAULT_SITE_URL = "https://acl-propiedades.vercel.app";
 const PAGE = 5000;
@@ -96,5 +97,5 @@ async function handler(req: Request): Promise<Response> {
 // deno-lint-ignore no-explicit-any
 if (typeof (globalThis as any).Deno !== "undefined") {
   // deno-lint-ignore no-explicit-any
-  (globalThis as any).Deno.serve(handler);
+  (globalThis as any).Deno.serve(withRunLog("reporte-semanal", handler));
 }

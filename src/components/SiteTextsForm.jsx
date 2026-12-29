@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import LoadingState from "./LoadingState";
+import LoadFailed from "./LoadFailed";
 import { db } from "../lib/dataStore";
 import { SITE_TEXTS_KEY, SITE_TEXT_FIELDS, SITE_TEXT_LANGS, defaultSiteText, hasSiteTexts, normalizeSiteTexts, validateSiteTexts } from "../lib/siteTexts";
 import { applySavedSiteTexts } from "../lib/useSiteTexts";
@@ -15,6 +16,8 @@ const sameForm = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 export default function SiteTextsForm() {
   const { t } = useTranslation();
   const [ready, setReady] = useState(false);
+  const [failed, setFailed] = useState(false); // 1149: sin leer lo guardado, guardar borraría los textos escritos
+  const [attempt, setAttempt] = useState(0);
   const [saved, setSaved] = useState(null);
   const [form, setForm] = useState(null);
   const [factoryEn, setFactoryEn] = useState({});
@@ -24,7 +27,7 @@ export default function SiteTextsForm() {
   useEffect(() => {
     let active = true;
     Promise.all([
-      Promise.resolve(db.getSiteSetting(SITE_TEXTS_KEY)).catch(() => null),
+      db.getSiteSetting(SITE_TEXTS_KEY, { strict: true }),
       import("../i18n/locales/generated/en.core.json").then((m) => m.default).catch(() => ({})),
     ]).then(([value, en]) => {
       if (!active) return;
@@ -33,14 +36,27 @@ export default function SiteTextsForm() {
       setForm(values);
       setFactoryEn(Object.fromEntries(SITE_TEXT_FIELDS.map((f) => [f.key, f.key.split(".").reduce((node, part) => node?.[part], en) || ""])));
       setReady(true);
-    });
+    }).catch(() => active && setFailed(true));
     return () => {
       active = false;
     };
-  }, []);
+  }, [attempt]);
 
   // 566: mientras llegan los datos, una silueta del tamaño del formulario; antes no se pintaba nada y al llegar empujaba hacia
   // abajo lo que seguía (desplazamiento de 0.24 en Ajustes del sitio).
+  if (failed) {
+    return (
+      <div className="card admin-form site-settings">
+        <LoadFailed
+          onRetry={() => {
+            setFailed(false);
+            setAttempt((n) => n + 1);
+          }}
+        />
+      </div>
+    );
+  }
+
   if (!ready) {
     return (
       <div className="card admin-form site-settings site-settings--loading">

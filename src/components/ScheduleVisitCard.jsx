@@ -12,6 +12,7 @@ import { OPEN_SCHEDULE_EVENT, SCHEDULE_TARGET_ID } from "./MobileContactBar";
 import VisitBooking from "./VisitBooking";
 import "./ScheduleVisitCard.css";
 import { lastSubmitAt, markSubmitted } from "../lib/rateLimitStore";
+import { isValidPhone } from "../lib/lead";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const initialForm = { name: "", email: "", phone: "", date: "", time: "", note: "", empresa: "" };
@@ -60,6 +61,7 @@ function VisitRequestForm({ property, onBack, noSlots }) {
     if (!form.email.trim()) next.email = t("contact.required");
     else if (!EMAIL_RE.test(form.email)) next.email = t("contact.invalidEmail");
     if (!form.phone.trim()) next.phone = t("contact.required");
+    else if (!isValidPhone(form.phone)) next.phone = t("contactRequest.invalidPhone"); // 666: «123» no sirve para confirmar
     if (!form.date) next.date = t("contact.required");
     if (!form.time) next.time = t("contact.required");
     setErrors(next);
@@ -223,6 +225,9 @@ function VisitRequestForm({ property, onBack, noSlots }) {
         {status === "sending" ? <span className="spinner" /> : null}
         {status === "sending" ? t("contact.sending") : t("scheduleVisit.submit")}
       </button>
+      <p className="form-hint">
+        {t("contact.privacyNotice")} <Link to="/aviso-de-privacidad">{t("contact.privacyLinkLabel")}</Link>.
+      </p>
     </form>
   );
 }

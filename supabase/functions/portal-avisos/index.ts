@@ -8,6 +8,7 @@
 import { handlePortalAvisos } from "./handler.js";
 import { sendResendEmail } from "../_shared/resend.js";
 import { isCronAuthorized } from "../_shared/cronAuth.js";
+import { withRunLog } from "../_shared/jobRun.js";
 
 async function handler(req: Request): Promise<Response> {
   if (!(await isCronAuthorized(req, "portal-avisos"))) {
@@ -75,5 +76,5 @@ async function handler(req: Request): Promise<Response> {
 // deno-lint-ignore no-explicit-any
 if (typeof (globalThis as any).Deno !== "undefined") {
   // deno-lint-ignore no-explicit-any
-  (globalThis as any).Deno.serve(handler);
+  (globalThis as any).Deno.serve(withRunLog("portal-avisos", handler));
 }
