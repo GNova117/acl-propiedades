@@ -388,7 +388,7 @@ export function summarizeDevelopmentsForChat(developments) {
   return developments
     .slice(0, 10)
     .map((d) => {
-      const prices = [...(d.models || []), ...(d.units || [])].map((x) => Number(x?.price ?? x?.price_from)).filter((n) => n > 0);
+      const prices = (d.units || []).filter((u) => u.status === "disponible").map((u) => Number(u.price)).filter((n) => n > 0);
       const bits = [d.name, d.zone, STAGES[d.stage], prices.length ? `desde ${formatMXN(Math.min(...prices))}` : null, d.delivery_date ? `entrega ${d.delivery_date}` : null, `/desarrollos/${d.slug}`];
       return `- ${bits.filter(Boolean).join(" · ")}`;
     })

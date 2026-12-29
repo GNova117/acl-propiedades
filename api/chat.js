@@ -138,7 +138,7 @@ export default async function handler(req, res) {
     return error ? [] : withAmenities(data, args.amenities).slice(0, MAX_PROPERTIES_FETCHED);
   };
   const searchDevelopments = async () => {
-    const { data, error } = await anon.from("developments").select("slug, name, zone, stage, delivery_date, models, units").eq("published", true);
+    const { data, error } = await anon.from("developments").select("slug, name, zone, stage, delivery_date, units").eq("published", true);
     return error ? [] : data || [];
   };
 

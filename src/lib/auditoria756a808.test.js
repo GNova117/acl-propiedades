@@ -44,7 +44,7 @@ describe("auditoría 756–808", () => {
 
   it("filtra por amenidades y resume desarrollos y conversación", () => {
     expect(withAmenities([{ amenities: ["Jardín", "Alberca"] }, { amenities: [] }], ["jardin"])).toHaveLength(1);
-    expect(summarizeDevelopmentsForChat([{ name: "Torre Uno", slug: "torre-uno", zone: "Centro", stage: "preventa", models: [{ price: 2000000 }] }])).toContain("/desarrollos/torre-uno");
+    expect(summarizeDevelopmentsForChat([{ name: "Torre Uno", slug: "torre-uno", zone: "Centro", stage: "preventa", units: [{ price: 2000000, status: "disponible" }] }])).toContain("desde $2,000,000");
     expect(summarizeConversation([{ role: "user", content: "busco casa" }, { role: "assistant", content: "ok" }])).toBe("busco casa");
   });
 
