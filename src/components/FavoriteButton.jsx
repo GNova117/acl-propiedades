@@ -3,6 +3,7 @@ import { useFavorites } from "../context/useFavorites.js";
 import { trackPropertyEvent } from "../lib/propertyEvents";
 import "./FavoriteButton.css";
 import { trackConversion } from "../lib/conversions";
+import { toast } from "../lib/toast";
 
 // Se usa tanto flotando sobre la imagen de PropertyCard como en línea en
 // la ficha de propiedad — el posicionamiento (absoluto vs. en línea) lo
@@ -23,6 +24,10 @@ export default function FavoriteButton({ propertyId, className = "" }) {
       trackConversion("favorite_add", { property_id: propertyId });
     }
     toggleFavorite(propertyId);
+    // En Favoritos, quitar una la desaparece de la vista: se puede deshacer.
+    if (active && window.location.pathname === "/favoritos") {
+      toast.show(t("favorites.removed"), { action: { label: t("common.undo"), onClick: () => toggleFavorite(propertyId) } });
+    }
   };
 
   return (

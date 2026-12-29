@@ -7,6 +7,7 @@ import { simularCreditoInfonavit, calcularSubcuentaViviendaPorEmpleos } from "..
 import { useUma } from "../lib/useUma";
 import { isValidPhone, sendLead } from "../lib/lead";
 import "./PublicForms.css";
+import NextStep from "../components/NextStep";
 
 const EMPTY = { edad: 30, sexo: "hombre", salarioMensual: 12000, ssv: 0 };
 const EMPTY_EMPLEO = { salarioDiario: "", aniosTrabajados: "" };
@@ -242,6 +243,7 @@ export default function CreditSimulator() {
           )}
         </div>
       </div>
+      <NextStep from="simulador" />
     </>
   );
 }

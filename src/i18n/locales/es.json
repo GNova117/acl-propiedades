@@ -518,7 +518,8 @@
     "showMap": "Ver mapa",
     "mapNotice": "El mapa lo ofrece Google y, al verlo, Google recibe tu dirección IP.",
     "mapTitle": "Ubicación de ACL Propiedades",
-    "serverLimited": "Se enviaron demasiados mensajes desde tu conexión. Inténtalo de nuevo en un rato o llámanos por teléfono."
+    "serverLimited": "Se enviaron demasiados mensajes desde tu conexión. Inténtalo de nuevo en un rato o llámanos por teléfono.",
+    "directions": "Cómo llegar"
   },
   "messages": {
     "hideAlerts_one": "Ocultar alertas de búsqueda ({{count}})",
@@ -665,7 +666,9 @@
       "whatsapp": "WhatsApp",
       "facebook": "Facebook",
       "instagram": "Instagram"
-    }
+    },
+    "leave": "Dejar mi opinión",
+    "leaveMessage": "Quiero dejar mi opinión sobre ACL Propiedades: "
   },
   "blog": {
     "share": "Compartir este artículo",
@@ -737,7 +740,14 @@
     "prevPage": "Anterior",
     "nextPage": "Siguiente",
     "pageOf": "Página {{page}} de {{pages}}",
-    "byAuthor": "Por {{name}}"
+    "byAuthor": "Por {{name}}",
+    "search": "Buscar en el blog",
+    "noMatches": "No hay artículos con ese filtro.",
+    "rss": "Seguir el blog por RSS",
+    "updatedOn": "Actualizado el {{date}}",
+    "toc": "En este artículo",
+    "coverAlt": "Qué se ve en la portada (para quien no la puede ver y para Google)",
+    "coverCaption": "Pie de foto (opcional)"
   },
   "propertyHistory": {
     "title": "Historial de cambios",
@@ -763,7 +773,17 @@
     "empty": "Aún no has guardado ninguna propiedad.",
     "browseCta": "Ver propiedades",
     "add": "Guardar en favoritos",
-    "remove": "Quitar de favoritos"
+    "remove": "Quitar de favoritos",
+    "missing_one": "Una de tus propiedades guardadas ya no está publicada.",
+    "missing_other": "{{count}} de tus propiedades guardadas ya no están publicadas.",
+    "sort": "Ordenar",
+    "sortSaved": "Como las guardaste",
+    "sortCheap": "Precio: menor primero",
+    "sortExpensive": "Precio: mayor primero",
+    "clearAll": "Quitar todas",
+    "cleared": "Quitaste todos tus favoritos.",
+    "removed": "Quitada de favoritos.",
+    "otherDevice": "Llévatelos a otro aparato"
   },
   "contactRequest": {
     "call": "Llamar",
@@ -852,7 +872,10 @@
     "clearAll": "Limpiar comparación",
     "full": "Ya tienes {{max}} propiedades en comparación",
     "price": "Precio",
-    "parking": "Estacionamiento"
+    "parking": "Estacionamiento",
+    "amenities": "Amenidades",
+    "onlyDifferent": "Mostrar solo lo que cambia",
+    "cleared": "Se vació la comparación."
   },
   "footer": {
     "termsLink": "Términos y condiciones",
@@ -902,7 +925,8 @@
     "close": "Cerrar",
     "search": "Buscar",
     "exportCsv": "Exportar CSV",
-    "exportXlsx": "Exportar Excel"
+    "exportXlsx": "Exportar Excel",
+    "undo": "Deshacer"
   },
   "developments": {
     "listTitle": "Torres y desarrollos",
@@ -4078,7 +4102,7 @@
       },
       {
         "title": "Derechos ARCO",
-        "body": "Tienes derecho a Acceder, Rectificar y Cancelar tus datos personales, así como a Oponerte a su uso (derechos ARCO). Para ejercerlos, escríbenos a {{email}} indicando tu nombre y tu solicitud; te responderemos en un plazo razonable conforme a la LFPDPPP."
+        "body": "Tienes derecho a Acceder, Rectificar y Cancelar tus datos personales, así como a Oponerte a su uso (derechos ARCO). Para ejercerlos, escríbenos a {{email}} indicando tu nombre y tu solicitud; te responderemos en un máximo de 20 días hábiles, como marca la LFPDPPP."
       },
       {
         "title": "Cookies y tecnologías de rastreo",
@@ -6043,7 +6067,9 @@
       "another": "Enviar otro mensaje",
       "rateLimited": "Ya enviaste un mensaje hace un momento. Espera un minuto para mandar otro.",
       "error": "No se pudo enviar el mensaje. Intenta de nuevo."
-    }
+    },
+    "viewProfileOf": "Ver el perfil de {{name}}",
+    "zones": "Zonas donde tiene propiedades: {{zones}}"
   },
   "advisorShare": {
     "title": "Tu tarjeta digital",
@@ -6313,8 +6339,10 @@
     "teamHint": "Desmárcalo para el contacto general de la empresa (ej. \"ACL Propiedades\") — sigue disponible como asesor de propiedades sin agente asignado, solo deja de listarse como integrante del equipo.",
     "bioPlaceholder": "Ej. Asesora Inmobiliaria",
     "deactivateWarning": "Al desactivar a este asesor se quedan sin responsable: {{upcomingCitas}} citas por venir, {{openProspects}} prospectos abiertos y {{ownedProperties}} propiedades. Reasígnalos después. ¿Desactivar?",
-    "photoNeeded": "Sin foto no aparece en Nosotros: sube una para que se muestre.",
-    "whatsappLabel": "WhatsApp (10 dígitos; se guarda con la lada 52)"
+    "photoNeeded": "Sin foto, su tarjeta en Nosotros sale con sus iniciales.",
+    "whatsappLabel": "WhatsApp (10 dígitos; se guarda con la lada 52)",
+    "fieldOrder": "Orden en Nosotros",
+    "orderHint": "1 sale primero. Si lo dejas vacío sale después de quienes tienen número, por nombre."
   },
   "propertyExtras": {
     "title": "Más datos (opcionales)",
@@ -6924,5 +6952,15 @@
       "reporte-semanal": "Reporte semanal",
       "errores-aviso": "Aviso de errores del sitio"
     }
+  },
+  "legal": {
+    "index": "En esta página"
+  },
+  "nextStep": {
+    "label": "Siguiente paso:",
+    "amount": "¿Cuánto me prestan?",
+    "payment": "¿Cuánto pagaría al mes?",
+    "compare": "Compara los créditos",
+    "homes": "Ver qué casa me alcanza"
   }
 }

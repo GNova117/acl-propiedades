@@ -10,6 +10,7 @@ import { isValidPhone, sendLead } from "../lib/lead";
 import "./PublicForms.css";
 import "./CreditCompare.css";
 import { propertyPath } from "../lib/propertyUrl.js";
+import NextStep from "../components/NextStep";
 
 // Comparador de opciones de compra (Infonavit, banco y contado) para una casa
 // concreta. Se llega desde la ficha de una propiedad (?propiedad=<id>, que trae
@@ -286,6 +287,7 @@ export default function CreditCompare() {
           )}
         </div>
       </div>
+      <NextStep from="comparador" />
     </>
   );
 }

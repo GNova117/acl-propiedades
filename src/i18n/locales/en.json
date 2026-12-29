@@ -518,7 +518,8 @@
     "showMap": "Show map",
     "mapNotice": "The map is provided by Google, which receives your IP address when you view it.",
     "mapTitle": "ACL Propiedades location",
-    "serverLimited": "Too many messages were sent from your connection. Please try again later or call us."
+    "serverLimited": "Too many messages were sent from your connection. Please try again later or call us.",
+    "directions": "Get directions"
   },
   "messages": {
     "hideAlerts_one": "Hide search alerts ({{count}})",
@@ -665,7 +666,9 @@
       "whatsapp": "WhatsApp",
       "facebook": "Facebook",
       "instagram": "Instagram"
-    }
+    },
+    "leave": "Leave my review",
+    "leaveMessage": "I want to share my review of ACL Propiedades: "
   },
   "blog": {
     "share": "Share this article",
@@ -737,7 +740,14 @@
     "prevPage": "Previous",
     "nextPage": "Next",
     "pageOf": "Page {{page}} of {{pages}}",
-    "byAuthor": "By {{name}}"
+    "byAuthor": "By {{name}}",
+    "search": "Search the blog",
+    "noMatches": "No articles match that filter.",
+    "rss": "Follow the blog via RSS",
+    "updatedOn": "Updated {{date}}",
+    "toc": "In this article",
+    "coverAlt": "What the cover shows (for screen readers and Google)",
+    "coverCaption": "Photo caption (optional)"
   },
   "propertyHistory": {
     "title": "Change history",
@@ -763,7 +773,17 @@
     "empty": "You haven't saved any properties yet.",
     "browseCta": "Browse properties",
     "add": "Save to favorites",
-    "remove": "Remove from favorites"
+    "remove": "Remove from favorites",
+    "missing_one": "One of your saved properties is no longer listed.",
+    "missing_other": "{{count}} of your saved properties are no longer listed.",
+    "sort": "Sort",
+    "sortSaved": "As you saved them",
+    "sortCheap": "Price: lowest first",
+    "sortExpensive": "Price: highest first",
+    "clearAll": "Remove all",
+    "cleared": "All favorites removed.",
+    "removed": "Removed from favorites.",
+    "otherDevice": "Take them to another device"
   },
   "contactRequest": {
     "call": "Call",
@@ -852,7 +872,10 @@
     "clearAll": "Clear comparison",
     "full": "You already have {{max}} properties in comparison",
     "price": "Price",
-    "parking": "Parking"
+    "parking": "Parking",
+    "amenities": "Amenities",
+    "onlyDifferent": "Show only the differences",
+    "cleared": "Comparison cleared."
   },
   "footer": {
     "termsLink": "Terms and conditions",
@@ -902,7 +925,8 @@
     "close": "Close",
     "search": "Search",
     "exportCsv": "Export CSV",
-    "exportXlsx": "Export Excel"
+    "exportXlsx": "Export Excel",
+    "undo": "Undo"
   },
   "developments": {
     "listTitle": "Towers and developments",
@@ -4078,7 +4102,7 @@
       },
       {
         "title": "ARCO rights",
-        "body": "You have the right to Access, Rectify, and Cancel your personal data, as well as to Object to its use (ARCO rights). To exercise them, write to us at {{email}} stating your name and your request; we will respond within a reasonable time as required by the LFPDPPP."
+        "body": "You have the right to Access, Rectify, and Cancel your personal data, as well as to Object to its use (ARCO rights). To exercise them, write to us at {{email}} stating your name and your request; we will reply within 20 business days, as required by the LFPDPPP."
       },
       {
         "title": "Cookies and tracking technologies",
@@ -6043,7 +6067,9 @@
       "another": "Send another message",
       "rateLimited": "You just sent a message. Wait a minute before sending another.",
       "error": "The message couldn't be sent. Try again."
-    }
+    },
+    "viewProfileOf": "View {{name}}’s profile",
+    "zones": "Areas with listings: {{zones}}"
   },
   "advisorShare": {
     "title": "Your digital card",
@@ -6313,8 +6339,10 @@
     "teamHint": "Uncheck it for the company's general contact (e.g. \"ACL Propiedades\") — it stays available as the advisor for properties without an assigned agent, it just stops being listed as a team member.",
     "bioPlaceholder": "E.g. Real estate advisor",
     "deactivateWarning": "Deactivating this advisor leaves without an owner: {{upcomingCitas}} upcoming appointments, {{openProspects}} open prospects and {{ownedProperties}} properties. Reassign them afterwards. Deactivate?",
-    "photoNeeded": "Without a photo they do not appear on the About page: upload one to show them.",
-    "whatsappLabel": "WhatsApp (10 digits; saved with the 52 country code)"
+    "photoNeeded": "Without a photo, their card on the About page shows their initials.",
+    "whatsappLabel": "WhatsApp (10 digits; saved with the 52 country code)",
+    "fieldOrder": "Order on the About page",
+    "orderHint": "1 comes first. Left empty, they go after the numbered ones, by name."
   },
   "propertyExtras": {
     "title": "More details (optional)",
@@ -6924,5 +6952,15 @@
       "reporte-semanal": "Weekly report",
       "errores-aviso": "Site error notice"
     }
+  },
+  "legal": {
+    "index": "On this page"
+  },
+  "nextStep": {
+    "label": "Next step:",
+    "amount": "How much can I borrow?",
+    "payment": "What would I pay per month?",
+    "compare": "Compare loans",
+    "homes": "See what I can afford"
   }
 }

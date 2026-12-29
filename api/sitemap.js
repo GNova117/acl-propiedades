@@ -9,7 +9,7 @@ import { createClient } from "@supabase/supabase-js";
 import { CITIES_SETTING_KEY, colonyPath, DEFAULT_LANDING_CITIES, normalizeLandingCities, slugify } from "../src/lib/zoneLandingPages.js";
 import { propertyPath } from "../src/lib/propertyUrl.js";
 import { resolveSiteUrl } from "../server/siteUrl.js";
-import { buildSitemapXml, developmentSitemapUrls, propertyInSitemap, sitemapImages } from "../server/sitemapXml.js";
+import { buildBlogRss, buildSitemapXml, developmentSitemapUrls, propertyInSitemap, sitemapImages } from "../server/sitemapXml.js";
 
 // Dirección pública (variable SITE_URL / VITE_SITE_URL; ver server/siteUrl.js).
 const SITE_URL = resolveSiteUrl(process.env);
@@ -20,7 +20,26 @@ const STATIC_PATHS = [
 ];
 const zonePaths = (cities) => cities.map((city) => `/propiedades/zona/${slugify(city)}`);
 
+// El RSS del blog vive en esta misma función (/blog.xml) para no sumar otra.
+async function blogRss(res) {
+  const url = process.env.VITE_SUPABASE_URL;
+  const key = process.env.VITE_SUPABASE_ANON_KEY;
+  if (!url || !key) return res.status(503).send("");
+  const { data, error } = await createClient(url, key)
+    .from("blog_posts")
+    .select("slug, title, excerpt, published_at")
+    .eq("published", true)
+    .lte("published_at", new Date().toISOString())
+    .order("published_at", { ascending: false })
+    .limit(30);
+  if (error) return res.status(503).send("");
+  res.setHeader("Content-Type", "application/rss+xml; charset=utf-8");
+  res.setHeader("Cache-Control", "public, max-age=3600, s-maxage=3600, stale-while-revalidate=86400");
+  return res.status(200).send(buildBlogRss(SITE_URL, data));
+}
+
 export default async function handler(req, res) {
+  if (req.query?.format === "rss") return blogRss(res);
   const urls = STATIC_PATHS.map((path) => ({ loc: `${SITE_URL}${path}` }));
   let cities = DEFAULT_LANDING_CITIES;
 

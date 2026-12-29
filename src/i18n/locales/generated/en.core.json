@@ -332,7 +332,8 @@
   "showMap": "Show map",
   "mapNotice": "The map is provided by Google, which receives your IP address when you view it.",
   "mapTitle": "ACL Propiedades location",
-  "serverLimited": "Too many messages were sent from your connection. Please try again later or call us."
+  "serverLimited": "Too many messages were sent from your connection. Please try again later or call us.",
+  "directions": "Get directions"
  },
  "testimonials": {
   "viewAll": "See all testimonials",
@@ -409,7 +410,14 @@
   "prevPage": "Previous",
   "nextPage": "Next",
   "pageOf": "Page {{page}} of {{pages}}",
-  "byAuthor": "By {{name}}"
+  "byAuthor": "By {{name}}",
+  "search": "Search the blog",
+  "noMatches": "No articles match that filter.",
+  "rss": "Follow the blog via RSS",
+  "updatedOn": "Updated {{date}}",
+  "toc": "In this article",
+  "coverAlt": "What the cover shows (for screen readers and Google)",
+  "coverCaption": "Photo caption (optional)"
  },
  "errorBoundary": {
   "message": "There was a problem showing this page. Try reloading it.",
@@ -426,7 +434,17 @@
   "empty": "You haven't saved any properties yet.",
   "browseCta": "Browse properties",
   "add": "Save to favorites",
-  "remove": "Remove from favorites"
+  "remove": "Remove from favorites",
+  "missing_one": "One of your saved properties is no longer listed.",
+  "missing_other": "{{count}} of your saved properties are no longer listed.",
+  "sort": "Sort",
+  "sortSaved": "As you saved them",
+  "sortCheap": "Price: lowest first",
+  "sortExpensive": "Price: highest first",
+  "clearAll": "Remove all",
+  "cleared": "All favorites removed.",
+  "removed": "Removed from favorites.",
+  "otherDevice": "Take them to another device"
  },
  "compare": {
   "title": "Compare properties",
@@ -449,7 +467,8 @@
  },
  "common": {
   "loading": "Loading...",
-  "close": "Close"
+  "close": "Close",
+  "undo": "Undo"
  },
  "developments": {
   "viewAll": "See all developments",

@@ -1,4 +1,5 @@
 .advisor-card {
+  position: relative;
   padding: 1.25rem;
   text-align: center;
 }
@@ -29,4 +30,25 @@
 .advisor-card__profile {
   margin: -0.5rem 0 0.9rem;
   font-size: 0.85rem;
+}
+
+.advisor-card__initials {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-primary);
+  color: #fff;
+  font-weight: 700;
+  font-size: 1.6rem;
+}
+
+.advisor-card__link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.advisor-card__actions {
+  position: relative;
+  z-index: 1;
 }

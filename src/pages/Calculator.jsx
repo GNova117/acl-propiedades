@@ -10,6 +10,7 @@ import { OFFICE_WHATSAPP } from "../lib/office";
 import { sellEstimate } from "../lib/sellEstimate";
 import { sellPrefillQuery } from "../lib/sellPrefill";
 import "./Calculator.css";
+import NextStep from "../components/NextStep";
 
 export default function Calculator() {
   const { t } = useTranslation();
@@ -121,6 +122,7 @@ export default function Calculator() {
           </div>
         </div>
       </div>
+      <NextStep from="calculadora" />
     </>
   );
 }

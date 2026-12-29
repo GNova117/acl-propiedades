@@ -208,7 +208,9 @@
    "whatsapp": "WhatsApp",
    "facebook": "Facebook",
    "instagram": "Instagram"
-  }
+  },
+  "leave": "Leave my review",
+  "leaveMessage": "I want to share my review of ACL Propiedades: "
  },
  "contactRequest": {
   "call": "Call",
@@ -292,7 +294,10 @@
   "removeOne": "Remove",
   "clearAll": "Clear comparison",
   "price": "Price",
-  "parking": "Parking"
+  "parking": "Parking",
+  "amenities": "Amenities",
+  "onlyDifferent": "Show only the differences",
+  "cleared": "Comparison cleared."
  },
  "common": {
   "cancel": "Cancel",
@@ -1178,7 +1183,7 @@
    },
    {
     "title": "ARCO rights",
-    "body": "You have the right to Access, Rectify, and Cancel your personal data, as well as to Object to its use (ARCO rights). To exercise them, write to us at {{email}} stating your name and your request; we will respond within a reasonable time as required by the LFPDPPP."
+    "body": "You have the right to Access, Rectify, and Cancel your personal data, as well as to Object to its use (ARCO rights). To exercise them, write to us at {{email}} stating your name and your request; we will reply within 20 business days, as required by the LFPDPPP."
    },
    {
     "title": "Cookies and tracking technologies",
@@ -1720,7 +1725,9 @@
    "another": "Send another message",
    "rateLimited": "You just sent a message. Wait a minute before sending another.",
    "error": "The message couldn't be sent. Try again."
-  }
+  },
+  "viewProfileOf": "View {{name}}’s profile",
+  "zones": "Areas with listings: {{zones}}"
  },
  "loadError": {
   "title": "We couldn't load this page",
@@ -1879,5 +1886,15 @@
   "openPhoto": "Open the photo full size",
   "photoAlt": "Project progress from {{date}}",
   "footer": "Private link, just for you"
+ },
+ "legal": {
+  "index": "On this page"
+ },
+ "nextStep": {
+  "label": "Next step:",
+  "amount": "How much can I borrow?",
+  "payment": "What would I pay per month?",
+  "compare": "Compare loans",
+  "homes": "See what I can afford"
  }
 }

@@ -3662,8 +3662,10 @@
   "teamHint": "Uncheck it for the company's general contact (e.g. \"ACL Propiedades\") — it stays available as the advisor for properties without an assigned agent, it just stops being listed as a team member.",
   "bioPlaceholder": "E.g. Real estate advisor",
   "deactivateWarning": "Deactivating this advisor leaves without an owner: {{upcomingCitas}} upcoming appointments, {{openProspects}} open prospects and {{ownedProperties}} properties. Reassign them afterwards. Deactivate?",
-  "photoNeeded": "Without a photo they do not appear on the About page: upload one to show them.",
-  "whatsappLabel": "WhatsApp (10 digits; saved with the 52 country code)"
+  "photoNeeded": "Without a photo, their card on the About page shows their initials.",
+  "whatsappLabel": "WhatsApp (10 digits; saved with the 52 country code)",
+  "fieldOrder": "Order on the About page",
+  "orderHint": "1 comes first. Left empty, they go after the numbered ones, by name."
  },
  "propertyExtras": {
   "title": "More details (optional)",

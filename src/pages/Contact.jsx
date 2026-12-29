@@ -3,7 +3,7 @@ import { isOfficeOpen } from "../lib/officeHours";
 import OfficeHoursLines from "../components/OfficeHoursLines";
 import { useTranslation } from "react-i18next";
 import useBusinessJsonLd from "../lib/useBusinessJsonLd";
-import { mapsUrl } from "../lib/calendarEvent";
+import { directionsToUrl, embedMapUrl, officeMapQuery, wazeToUrl } from "../lib/mapLinks";
 import Seo from "../components/Seo";
 import ContactForm from "../components/ContactForm";
 import WhatsAppIcon from "../components/icons/WhatsAppIcon";
@@ -20,6 +20,7 @@ export default function Contact() {
   const [showMap, setShowMap] = useState(false);
   const [, setTick] = useState(0);
   const open = isOfficeOpen();
+  const mapQuery = officeMapQuery(officeFullAddress());
   useEffect(() => {
     const timer = setInterval(() => setTick((n) => n + 1), 60000);
     return () => clearInterval(timer);
@@ -57,11 +58,6 @@ export default function Contact() {
                 <li>
                   <a href={`mailto:${OFFICE.email}`}>{OFFICE.email}</a>
                 </li>
-                <li>
-                  <a href={OFFICE.whatsappUrl} target="_blank" rel="noreferrer">
-                    <WhatsAppIcon size={14} /> WhatsApp
-                  </a>
-                </li>
               </ul>
               <p className="contact-page__hours-title">
                 {t("about.hoursTitle")}{" "}
@@ -77,7 +73,7 @@ export default function Contact() {
                   height="100%"
                   style={{ border: 0, borderRadius: "var(--radius-md)" }}
                   referrerPolicy="no-referrer-when-downgrade"
-                  src="https://www.google.com/maps?q=ACL+Propiedades,+Torre%C3%B3n,+Coahuila&z=16&output=embed"
+                  src={embedMapUrl(mapQuery)}
                 />
               ) : (
                 <div className="contact-page__map-placeholder card">
@@ -88,11 +84,15 @@ export default function Contact() {
                 </div>
               )}
             </div>
-            <p className="contact-page__address">
-              <a href={mapsUrl(officeFullAddress())} target="_blank" rel="noopener noreferrer">
-                {officeFullAddress()}
+            <div className="contact-page__address">
+              <p>{officeFullAddress()}</p>
+              <a className="btn btn-outline btn-sm" href={directionsToUrl(mapQuery)} target="_blank" rel="noopener noreferrer">
+                {t("contact.directions")}
               </a>
-            </p>
+              <a className="btn btn-outline btn-sm" href={wazeToUrl(mapQuery)} target="_blank" rel="noopener noreferrer">
+                Waze
+              </a>
+            </div>
           </div>
         </div>
       </div>

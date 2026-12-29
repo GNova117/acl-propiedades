@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import Seo from "../components/Seo";
 import PropertyCard from "../components/PropertyCard";
 import { db } from "../lib/dataStore";
-import { advisorGreeting, advisorProperties, advisorShareText, advisorUrl, advisorWhatsappHref, buildVCard, isPublicAdvisor, vcardFileName } from "../lib/advisorPage";
+import { advisorGreeting, advisorProperties, advisorShareText, advisorUrl, advisorWhatsappHref, buildVCard, isPublicAdvisor, vcardFileName, advisorZones } from "../lib/advisorPage";
 import { whatsappDigits } from "../lib/format";
 import { isValidPhone, sendLead } from "../lib/lead";
 import "./AdvisorPage.css";
@@ -26,7 +26,8 @@ export default function AdvisorPage() {
 
   useEffect(() => {
     let cancelled = false;
-    Promise.all([db.getAdvisorBySlug(slug), db.getProperties({}).catch(() => [])])
+    db.getAdvisorBySlug(slug)
+      .then(async (advisor) => [advisor, advisor ? await db.getAdvisorProperties(advisor.id).catch(() => []) : []])
       .then(([advisor, properties]) => {
         if (cancelled) return;
         if (!advisor || !isPublicAdvisor(advisor)) setState({ slug, status: "notfound", advisor: null, properties: [] });
@@ -46,7 +47,7 @@ export default function AdvisorPage() {
   if (current.status !== "ok") {
     return (
       <div className="container advisor-page">
-        <Seo title={t("advisorPage.notFoundTitle")} />
+        <Seo title={t("advisorPage.notFoundTitle")} description={t("advisorPage.notFoundBody")} noindex />
         <div className="card advisor-page__notice">
           <h1>{t(current.status === "error" ? "advisorPage.errorTitle" : "advisorPage.notFoundTitle")}</h1>
           <p>{t(current.status === "error" ? "advisorPage.errorBody" : "advisorPage.notFoundBody")}</p>
@@ -59,6 +60,7 @@ export default function AdvisorPage() {
   }
 
   const first = advisor.name.trim().split(/\s+/)[0];
+  const zones = advisorZones(current.properties);
   const whatsapp = advisorWhatsappHref(advisor, advisorGreeting(advisor));
   const phone = whatsappDigits(advisor.phone);
 
@@ -100,7 +102,6 @@ export default function AdvisorPage() {
     if (!form.name.trim()) next.name = t("advisorPage.form.required");
     if (!form.phone.trim()) next.phone = t("advisorPage.form.required");
     else if (!isValidPhone(form.phone)) next.phone = t("advisorPage.form.invalidPhone");
-    if (!form.message.trim()) next.message = t("advisorPage.form.required");
     setErrors(next);
     if (Object.keys(next).length > 0) return;
     setOutcome("sending");
@@ -109,7 +110,7 @@ export default function AdvisorPage() {
       honeypot: form.empresa,
       name: form.name,
       phone: form.phone,
-      message: form.message.trim(),
+      message: form.message.trim() || t("contact.noMessage"),
       channel: "asesor",
       details: { advisor_slug: advisor.slug },
       advisorId: advisor.id,
@@ -128,6 +129,7 @@ export default function AdvisorPage() {
           <h1 id="advisor-page-name">{advisor.name}</h1>
           <p className="advisor-page__role">{advisor.bio || t("advisorPage.defaultRole")}</p>
           <p className="form-hint">ACL Propiedades</p>
+          {zones.length > 0 && <p className="form-hint">{t("advisorPage.zones", { zones: zones.join(", ") })}</p>}
         </div>
         <div className="advisor-page__actions">
           {whatsapp && (
@@ -200,15 +202,17 @@ export default function AdvisorPage() {
               </div>
             </div>
             <div className="form-field">
-              <label htmlFor="ap-message">{t("advisorPage.form.message")} *</label>
-              <textarea id="ap-message" name="message" rows={4} maxLength={1000} value={form.message} onChange={change} placeholder={t("advisorPage.form.messagePlaceholder")} aria-invalid={Boolean(errors.message)} />
-              {errors.message && <span className="form-error">{errors.message}</span>}
+              <label htmlFor="ap-message">{t("contact.messageOptional")}</label>
+              <textarea id="ap-message" name="message" rows={4} maxLength={1000} value={form.message} onChange={change} placeholder={t("advisorPage.form.messagePlaceholder")} />
             </div>
             {(outcome === "rateLimited" || outcome === "error") && (
               <p className="form-error" role="alert">
                 {t(outcome === "rateLimited" ? "advisorPage.form.rateLimited" : "advisorPage.form.error")}
               </p>
             )}
+            <p className="form-hint">
+              {t("contact.privacyNotice")} <Link to="/aviso-de-privacidad">{t("contact.privacyLinkLabel")}</Link>.
+            </p>
             <button type="submit" className="btn btn-primary" disabled={outcome === "sending"}>
               {outcome === "sending" ? <span className="spinner" /> : null}
               {outcome === "sending" ? t("advisorPage.form.sending") : t("advisorPage.form.send")}

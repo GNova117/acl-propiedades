@@ -596,3 +596,13 @@ p a:not(.btn),
 .leaflet-container .leaflet-control-attribution a {
   text-decoration: underline;
 }
+
+.next-step {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  margin: 1.5rem auto 3rem;
+  font-weight: 600;
+}

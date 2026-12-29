@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import Seo from "../components/Seo";
 import { officeLegalVars } from "../lib/office";
+import LegalIndex, { legalAnchor } from "../components/LegalIndex";
 import "./Privacy.css";
 
 // Términos y condiciones de uso del sitio. Mismo formato que el aviso de privacidad (secciones en i18n). El texto es un borrador que
@@ -21,9 +22,11 @@ export default function Terms() {
         </div>
         <p className="privacy-page__updated">{t("terms.updated")}</p>
 
+        <LegalIndex sections={sections} />
+
         <div className="privacy-page__sections">
-          {sections.map((section) => (
-            <div className="card privacy-page__block" key={section.title}>
+          {sections.map((section, i) => (
+            <div className="card privacy-page__block" id={legalAnchor(i)} key={section.title}>
               <h2 style={{ fontSize: "1.1rem" }}>{section.title}</h2>
               <p>{section.body}</p>
             </div>

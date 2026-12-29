@@ -3662,8 +3662,10 @@
   "teamHint": "Desmárcalo para el contacto general de la empresa (ej. \"ACL Propiedades\") — sigue disponible como asesor de propiedades sin agente asignado, solo deja de listarse como integrante del equipo.",
   "bioPlaceholder": "Ej. Asesora Inmobiliaria",
   "deactivateWarning": "Al desactivar a este asesor se quedan sin responsable: {{upcomingCitas}} citas por venir, {{openProspects}} prospectos abiertos y {{ownedProperties}} propiedades. Reasígnalos después. ¿Desactivar?",
-  "photoNeeded": "Sin foto no aparece en Nosotros: sube una para que se muestre.",
-  "whatsappLabel": "WhatsApp (10 dígitos; se guarda con la lada 52)"
+  "photoNeeded": "Sin foto, su tarjeta en Nosotros sale con sus iniciales.",
+  "whatsappLabel": "WhatsApp (10 dígitos; se guarda con la lada 52)",
+  "fieldOrder": "Orden en Nosotros",
+  "orderHint": "1 sale primero. Si lo dejas vacío sale después de quienes tienen número, por nombre."
  },
  "propertyExtras": {
   "title": "Más datos (opcionales)",

@@ -44,3 +44,24 @@ export function buildSitemapXml(urls) {
     `\n</urlset>\n`
   );
 }
+
+// 776: el canal RSS del blog, para quien lo sigue desde un lector.
+export function buildBlogRss(siteUrl, posts) {
+  const item = (post) => {
+    const link = `${siteUrl}/blog/${post.slug}`;
+    const date = Date.parse(post.published_at || "");
+    return (
+      `    <item><title>${escapeXml(post.title || "")}</title><link>${escapeXml(link)}</link><guid>${escapeXml(link)}</guid>` +
+      (Number.isFinite(date) ? `<pubDate>${new Date(date).toUTCString()}</pubDate>` : "") +
+      (post.excerpt ? `<description>${escapeXml(post.excerpt)}</description>` : "") +
+      "</item>"
+    );
+  };
+  return (
+    `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0">\n  <channel>\n` +
+    `    <title>ACL Propiedades: blog</title>\n    <link>${escapeXml(`${siteUrl}/blog`)}</link>\n` +
+    `    <description>Consejos para comprar, vender y rentar en La Laguna.</description>\n    <language>es-MX</language>\n` +
+    (posts || []).map(item).join("\n") +
+    `\n  </channel>\n</rss>\n`
+  );
+}

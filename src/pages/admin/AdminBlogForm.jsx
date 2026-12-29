@@ -12,7 +12,7 @@ import { META_DESCRIPTION_MAX, META_TITLE_MAX, blogSlug, categoriesOf, isSchedul
 
 const EMPTY = {
   title: "", excerpt: "", body: "", published: false, publishAt: "", slug: "", category: "", tags: "", author_name: "",
-  meta_title: "", meta_description: "", title_en: "", excerpt_en: "", body_en: "",
+  meta_title: "", meta_description: "", title_en: "", excerpt_en: "", body_en: "", cover_alt: "", cover_caption: "",
 };
 
 export default function AdminBlogForm() {
@@ -49,6 +49,7 @@ export default function AdminBlogForm() {
         slug: post.slug || "", category: post.category || "", tags: (post.tags || []).join(", "), author_name: post.author_name || "",
         meta_title: post.meta_title || "", meta_description: post.meta_description || "",
         title_en: post.title_en || "", excerpt_en: post.excerpt_en || "", body_en: post.body_en || "",
+        cover_alt: post.cover_alt || "", cover_caption: post.cover_caption || "",
       });
       setExistingCover(post.cover_image || "");
       setLoading(false);
@@ -245,6 +246,19 @@ export default function AdminBlogForm() {
             }}
           />
         </div>
+
+        {preview && (
+          <>
+            <div className="form-field">
+              <label htmlFor="blog-cover-alt">{t("blog.coverAlt")}</label>
+              <input id="blog-cover-alt" value={form.cover_alt} onChange={handleChange("cover_alt")} maxLength={200} />
+            </div>
+            <div className="form-field">
+              <label htmlFor="blog-cover-caption">{t("blog.coverCaption")}</label>
+              <input id="blog-cover-caption" value={form.cover_caption} onChange={handleChange("cover_caption")} maxLength={200} />
+            </div>
+          </>
+        )}
 
         <div className="form-field">
           <label>

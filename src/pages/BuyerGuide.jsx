@@ -5,6 +5,7 @@ import Seo from "../components/Seo";
 import { BUYER_GUIDE } from "../lib/buyerGuide";
 import { isValidPhone, sendLead } from "../lib/lead";
 import "./PublicForms.css";
+import NextStep from "../components/NextStep";
 
 // Guía del comprador en PDF a cambio de nombre y teléfono. El PDF se arma en
 // el navegador sobre la hoja membretada (buyerGuidePdf.js, se carga solo al
@@ -139,6 +140,7 @@ export default function BuyerGuide() {
           )}
         </div>
       </div>
+      <NextStep from="guia" />
     </>
   );
 }

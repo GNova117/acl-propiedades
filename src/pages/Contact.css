@@ -85,6 +85,15 @@
   font-size: 0.85rem;
   color: var(--color-text-muted);
   text-align: center;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.contact-page__address p {
+  flex-basis: 100%;
+  margin: 0;
 }
 
 @media (max-width: 860px) {

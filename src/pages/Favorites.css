@@ -24,3 +24,13 @@
 .favorites-share {
   margin-bottom: 1.25rem;
 }
+
+.favorites-order {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.favorites-order select {
+  width: auto;
+}
