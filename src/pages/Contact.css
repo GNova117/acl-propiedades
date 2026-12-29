@@ -85,15 +85,13 @@
   font-size: 0.85rem;
   color: var(--color-text-muted);
   text-align: center;
+}
+
+.contact-page__routes {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   gap: 0.5rem;
-}
-
-.contact-page__address p {
-  flex-basis: 100%;
-  margin: 0;
 }
 
 @media (max-width: 860px) {
@@ -136,7 +134,8 @@
   }
 
   .contact-page__map,
-  .contact-page__address {
+  .contact-page__address,
+  .contact-page__routes {
     order: 1;
   }
 }
