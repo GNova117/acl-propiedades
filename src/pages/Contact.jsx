@@ -3,6 +3,7 @@ import { isOfficeOpen } from "../lib/officeHours";
 import OfficeHoursLines from "../components/OfficeHoursLines";
 import { useTranslation } from "react-i18next";
 import useBusinessJsonLd from "../lib/useBusinessJsonLd";
+import { mapsUrl } from "../lib/calendarEvent";
 import { directionsToUrl, embedMapUrl, officeMapQuery, wazeToUrl } from "../lib/mapLinks";
 import Seo from "../components/Seo";
 import ContactForm from "../components/ContactForm";
@@ -84,8 +85,12 @@ export default function Contact() {
                 </div>
               )}
             </div>
-            <div className="contact-page__address">
-              <p>{officeFullAddress()}</p>
+            <p className="contact-page__address">
+              <a href={mapsUrl(officeFullAddress())} target="_blank" rel="noopener noreferrer">
+                {officeFullAddress()}
+              </a>
+            </p>
+            <div className="contact-page__routes">
               <a className="btn btn-outline btn-sm" href={directionsToUrl(mapQuery)} target="_blank" rel="noopener noreferrer">
                 {t("contact.directions")}
               </a>

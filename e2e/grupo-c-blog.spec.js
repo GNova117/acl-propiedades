@@ -40,10 +40,10 @@ test.describe("Grupo C · blog", () => {
     await expect(tarjeta).toContainText("Comprar QA");
     await expect(tarjeta).toContainText("Por Ana QA");
     // Filtrar por categoría.
-    await press(page.getByRole("button", { name: "Comprar QA" }));
+    await press(page.getByRole("link", { name: "Comprar QA", exact: true }));
     await expect(page).toHaveURL(/categoria=Comprar/);
     await expect(page.locator(".blog-card")).toHaveCount(1);
-    await press(page.getByRole("button", { name: "Todas" }));
+    await press(page.getByRole("link", { name: "Todas", exact: true }));
     await expect(page.locator(".blog-card").first()).toBeVisible();
 
     // El artículo muestra categoría y etiquetas, y en inglés sale su versión en inglés.
@@ -125,9 +125,9 @@ test.describe("Grupo C · blog", () => {
     await go("/blog");
     await expect(page.locator(".blog-card")).toHaveCount(9);
     await expect(page.getByText("Página 1 de 2")).toBeVisible();
-    await press(page.getByRole("button", { name: "Siguiente" }));
+    await press(page.getByRole("link", { name: "Siguiente" }));
     await expect(page.locator(".blog-card")).toHaveCount(3);
     await expect(page).toHaveURL(/pagina=2/);
-    await expect(page.getByRole("button", { name: "Siguiente" })).toBeDisabled();
+    await expect(page.getByRole("link", { name: "Siguiente" })).toHaveCount(0); // en la última página no hay a dónde seguir
   });
 });

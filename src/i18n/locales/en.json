@@ -6119,7 +6119,7 @@
       "rateLimited": "You just sent a message. Wait a minute before sending another.",
       "error": "The message couldn't be sent. Try again."
     },
-    "viewProfileOf": "View {{name}}’s profile",
+    "viewProfileOf": "View profile of {{name}}",
     "zones": "Areas with listings: {{zones}}"
   },
   "advisorShare": {
