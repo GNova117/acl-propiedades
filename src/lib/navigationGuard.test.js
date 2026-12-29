@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { guardNavigation } from "./navigationGuard";
+import { guardNavigation, watchBack } from "./navigationGuard";
 
 // Historial de mentira: entradas con `idx`, como las anota el router, y popstate asíncrono como en el navegador.
 function setup({ dirty = true, answer = true } = {}) {
@@ -22,14 +22,15 @@ function setup({ dirty = true, answer = true } = {}) {
             listener(event);
             if (event.stopped) return;
           }
-          routerSaw.push(entries[at].path);
         });
       },
     },
     addEventListener: (_type, fn) => listeners.push(fn),
-    removeEventListener: (_type, fn) => listeners.splice(listeners.indexOf(fn), 1),
   };
+  // Como en el sitio: primero el oyente de arranque y después el del router; corren en orden de registro.
   const routerSaw = [];
+  watchBack(win);
+  win.addEventListener("popstate", () => routerSaw.push(entries[at].path));
   const navigator = {
     push: vi.fn((to) => {
       entries.splice(at + 1, entries.length, { path: to, idx: at + 1 });

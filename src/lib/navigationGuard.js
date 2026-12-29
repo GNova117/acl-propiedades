@@ -4,6 +4,13 @@
 // con lo que contestó la persona. Devuelve la función que quita todo.
 const ALWAYS_ALLOWED = ["/admin/login"]; // sin sesión ya no hay formulario al que volver
 
+// «Atrás»: el oyente se registra una sola vez al arrancar (main.jsx), antes que el del router. En `window` los oyentes corren
+// en el orden en que se registraron, aunque sean de captura: uno puesto después llega cuando el router ya cambió de pantalla.
+let backHandler = null;
+export function watchBack(win = window) {
+  win.addEventListener("popstate", (event) => backHandler?.(event));
+}
+
 export function guardNavigation({ navigator, isDirty, ask, win = window }) {
   const here = () => win.location.pathname;
   const formPath = here();
@@ -61,11 +68,11 @@ export function guardNavigation({ navigator, isDirty, ask, win = window }) {
       win.history.go(delta);
     });
   };
-  win.addEventListener("popstate", onPop, true);
+  backHandler = onPop;
 
   return () => {
     navigator.push = push;
     navigator.replace = replace;
-    win.removeEventListener("popstate", onPop, true);
+    if (backHandler === onPop) backHandler = null;
   };
 }
