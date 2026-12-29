@@ -33,7 +33,7 @@ export const PANEL_METHOD_NAMES = [
   "reactToSelection", "trackPropertyEvent", "openSelection", "subscribeAlert", "unsubscribeAlert", "getAlerts", "setAlertActive",
   "deleteAlert", "getProspectStageHistory", "getProspectById", "findContactDuplicates", "addProspect", "addProspects",
   "updateProspect", "deleteProspect", "getProspectContacts", "getProspectContactLog", "countProspectContactsSince",
-  "getTeamLeaderboard", "getAdvisorGoals", "saveAdvisorGoals", "logProspectContact",
+  "getTeamLeaderboard", "getAdvisorGoals", "getAllAdvisorGoals", "saveAdvisorGoals", "logProspectContact",
   // sales.js
   "getLiquidacionByProperty", "addLiquidacion", "updateLiquidacion", "getLiquidaciones", "setPropertyStatus", "getPropertyOffers",
   "getOpenOffers", "addPropertyOffer", "setPropertyOfferStatus", "deletePropertyOffer", "getPropertyHolds", "addPropertyHold",
@@ -47,7 +47,7 @@ export const PANEL_METHOD_NAMES = [
   "deleteMaterialCatalogItem", "getLaborCatalog", "addLaborCatalogItem", "updateLaborPrice", "deleteLaborCatalogItem",
   "getPropertyLog", "getExpenses", "addPropertyLogEntry", "updatePropertyLogEntry", "deletePropertyLogEntry", "getPropertyBudget",
   "savePropertyBudget", "getInspections", "getInspectionById", "addInspection", "updateInspection", "deleteInspection",
-  "getExpenseConcepts", "saveExpenseConcept", "addExpenseConcepts", "deleteExpenseConcept", "getExpenseReports",
+  "getExpenseConcepts", "saveExpenseConcept", "addExpenseConcepts", "deleteExpenseConcept", "getExpenseConceptHistory", "getExpenseReports",
   "saveExpenseReport", "deleteExpenseReport", "updateExpenseReport", "getValuationEstimates", "addValuationEstimate",
   "deleteValuationEstimate", "requestMarketComps", "requestSketchToPlan", "requestAdCopy", "getMarketSnapshots",
   "deleteMarketSnapshot", "getSecretariaLog", "addSecretariaLog", "updateSecretariaLog", "deleteSecretariaLog",

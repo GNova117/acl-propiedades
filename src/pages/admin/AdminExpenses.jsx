@@ -231,6 +231,14 @@ export default function AdminExpenses() {
     }
   };
 
+  // 1074: las tarifas anteriores del rubro que se está editando.
+  const [rateHistory, setRateHistory] = useState([]);
+  const editingConcept = form?.id;
+  useEffect(() => {
+    setRateHistory([]);
+    if (editingConcept) db.getExpenseConceptHistory(editingConcept).then(setRateHistory).catch(() => {});
+  }, [editingConcept]);
+
   const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }));
 
   return (
@@ -323,7 +331,7 @@ export default function AdminExpenses() {
                   <td className="cell-amount">{formatMXN(r.amount)}</td>
                   {editingRates && (
                   <td className="admin-table__actions cell-actions">
-                    <button type="button" className="btn btn-outline btn-sm" onClick={() => setForm({ ...r, value: String(r.value) })}>
+                    <button type="button" className="btn btn-outline btn-sm" onClick={() => setForm({ ...r, value: String(r.value), vigente_desde: r.vigente_desde || "" })}>
                       {t("common.edit")}
                     </button>
                     <button type="button" className="btn btn-danger btn-sm" onClick={() => remove(r.id)}>
@@ -470,6 +478,26 @@ export default function AdminExpenses() {
                 <option value="price">{t("expenses.basePrice")}</option>
                 <option value="credit">{t("expenses.baseCredit")}</option>
               </select>
+            </div>
+          )}
+          <div className="form-field">
+            <label htmlFor="ex-since">{t("expenses.since")}</label>
+            <input id="ex-since" type="date" value={form.vigente_desde || ""} onChange={set("vigente_desde")} />
+          </div>
+          {rateHistory.length > 0 && (
+            <div style={{ gridColumn: "1 / -1" }}>
+              <strong>{t("expenses.rateHistory")}</strong>
+              <ul className="form-hint">
+                {rateHistory.map((h) => (
+                  <li key={h.id}>
+                    {t("expenses.rateWas", {
+                      value: h.kind === "percent" ? `${h.value} %` : formatMXN(h.value),
+                      until: new Date(h.changed_at).toLocaleDateString("es-MX"),
+                      by: h.changed_by || "—",
+                    })}
+                  </li>
+                ))}
+              </ul>
             </div>
           )}
           {formError && <p className="form-error" style={{ gridColumn: "1 / -1" }}>{formError}</p>}

@@ -9,7 +9,7 @@ import { db } from "../../lib/dataStore";
 import { formatArea, formatMXN } from "../../lib/format";
 import ZoneSelect from "../../components/ZoneSelect";
 import { polygonAreaM2, polygonToLocalMeters } from "../../lib/geoArea";
-import { MAX_SPREAD_PCT, estimateValue } from "../../lib/valuation";
+import { ADJUSTMENT_KEYS, MAX_SPREAD_PCT, cleanAdjustments, estimateValue } from "../../lib/valuation";
 import { downloadValuationPdf } from "../../lib/valuationPdf";
 import { valuationPdfLabels, valuationRowToPdfData, valuationWhatsappUrl } from "../../lib/valuationShare";
 import "./AdminValuation.css";
@@ -52,6 +52,7 @@ export default function AdminValuation() {
   const [areas, setAreas] = useState({ land: "", built: "" });
   const [fromMap, setFromMap] = useState({ land: false, built: false });
   const [spreadPct, setSpreadPct] = useState(String(DEFAULT_SPREAD_PCT));
+  const [adjustments, setAdjustments] = useState({});
   const [downloading, setDownloading] = useState(false);
   const [reference, setReference] = useState("");
   const [history, setHistory] = useState([]);
@@ -125,11 +126,11 @@ export default function AdminValuation() {
 
   useEffect(() => {
     setSavedId(null);
-  }, [areas, zoneId, spreadPct, shapes, reference, clientId, propertyId]);
+  }, [areas, zoneId, spreadPct, adjustments, shapes, reference, clientId, propertyId]);
 
   const result = useMemo(
-    () => estimateValue({ landArea: areas.land, builtArea: areas.built, landRate, builtRate, spreadPct }),
-    [areas, landRate, builtRate, spreadPct]
+    () => estimateValue({ landArea: areas.land, builtArea: areas.built, landRate, builtRate, spreadPct, adjustments }),
+    [areas, landRate, builtRate, spreadPct, adjustments]
   );
 
   const landArea = Number(areas.land) || 0;
@@ -238,6 +239,7 @@ export default function AdminValuation() {
         land_rate: landRate,
         built_rate: builtRate,
         spread_pct: Number(spreadPct) || 0,
+        adjustments: result.adjustmentPct || Object.keys(cleanAdjustments(adjustments)).length ? cleanAdjustments(adjustments) : null,
         land_value: result.landValue,
         built_value: result.builtValue,
         low: result.low,
@@ -272,6 +274,7 @@ export default function AdminValuation() {
     setAreas({ land: row.land_area ? String(row.land_area) : "", built: row.built_area ? String(row.built_area) : "" });
     setFromMap({ land: false, built: false });
     setSpreadPct(String(row.spread_pct ?? DEFAULT_SPREAD_PCT));
+    setAdjustments(row.adjustments || {});
     setReference(row.reference || "");
     setClientId(row.client_id || "");
     setPropertyId(row.property_id || "");
@@ -441,6 +444,27 @@ export default function AdminValuation() {
                 onChange={(e) => setSpreadPct(e.target.value)}
               />
             </div>
+
+            <fieldset className="valuation-adjustments">
+              <legend>{t("valuation.adjustments.title")}</legend>
+              <div className="form-row">
+                {ADJUSTMENT_KEYS.map((key) => (
+                  <div className="form-field" key={key}>
+                    <label htmlFor={`val-adj-${key}`}>{t(`valuation.adjustments.${key}`)}</label>
+                    <input
+                      id={`val-adj-${key}`}
+                      type="number"
+                      min={-MAX_SPREAD_PCT}
+                      max={MAX_SPREAD_PCT}
+                      step="1"
+                      value={adjustments[key] ?? ""}
+                      onChange={(e) => setAdjustments((prev) => ({ ...prev, [key]: e.target.value }))}
+                    />
+                  </div>
+                ))}
+              </div>
+              <span className="form-hint">{t("valuation.adjustments.hint")}</span>
+            </fieldset>
           </div>
 
           <div className="card valuation-result" aria-live="polite">
@@ -470,6 +494,12 @@ export default function AdminValuation() {
                         {t("valuation.builtRate")} · {formatArea(builtArea)} × {formatMXN(builtRate)}
                       </dt>
                       <dd>{formatMXN(result.builtValue)}</dd>
+                    </div>
+                  )}
+                  {result.adjustmentPct !== 0 && (
+                    <div>
+                      <dt>{t("valuation.adjustments.line", { pct: result.adjustmentPct > 0 ? `+${result.adjustmentPct}` : result.adjustmentPct })}</dt>
+                      <dd>{formatMXN(result.adjustmentValue)}</dd>
                     </div>
                   )}
                 </dl>

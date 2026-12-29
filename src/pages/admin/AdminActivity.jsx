@@ -6,6 +6,8 @@ import "./admin.css";
 import LoadingState from "../../components/LoadingState";
 
 const PAGE_SIZE = 100;
+// 1188: solo llegan campos que no son personales (ver la migración 0170).
+const shown = (value) => (value == null || value === "" ? "—" : Array.isArray(value) ? value.join(", ") : String(value));
 const ACTION_CLASS = { INSERT: "badge-available", UPDATE: "badge-reserved", DELETE: "badge-sold" };
 
 // Registro de actividad: quién creó, editó o borró qué. Lo escriben triggers de
@@ -120,6 +122,11 @@ export default function AdminActivity() {
                 <td style={{ whiteSpace: "normal", maxWidth: 260 }}>{row.label || "—"}</td>
                 <td style={{ whiteSpace: "normal", maxWidth: 260 }} className="form-hint">
                   {(row.changed || []).join(", ")}
+                  {Object.entries(row.diff || {}).map(([field, [before, after]]) => (
+                    <div key={field}>
+                      {field}: {shown(before)} → {shown(after)}
+                    </div>
+                  ))}
                 </td>
               </tr>
             ))}

@@ -10,7 +10,7 @@
 // sin enviar nada ni marcar la semana como enviada; { "to": "a@x.com" } manda
 // solo a esa dirección (prueba) y tampoco marca la semana.
 
-import { buildWeeklyReport, renderWeeklyEmail, resolveRecipients, TIMEZONE, weekWindows } from "./report.js";
+import { buildWeeklyReport, pendingRecipients, renderWeeklyEmail, resolveRecipients, TIMEZONE, weekWindows } from "./report.js";
 import { isCronAuthorized } from "../_shared/cronAuth.js";
 import { withRunLog } from "../_shared/jobRun.js";
 
@@ -44,10 +44,11 @@ async function handler(req: Request): Promise<Response> {
   const since = previous.start; // todo lo que se necesita empieza con la semana anterior
   const sinceIso = `${since}T00:00:00-06:00`; // México sin horario de verano (UTC-6 fijo), igual que el cron
 
-  // Ya se mandó esta semana (protege contra un redisparo manual del cron).
+  // Lo ya mandado esta semana: al volver a llamarla solo le llega a quien faltó (1148). Con «*» sirve con y sin la columna.
+  let sentRow: { enviados?: string[]; destinatarios?: number } | null = null;
   if (!options.dryRun && !options.to) {
-    const { data: already } = await supabase.from("reporte_semanal_enviados").select("semana_inicio").eq("semana_inicio", current.start).maybeSingle();
-    if (already) return Response.json({ week: current, skipped: "ya enviado esta semana" });
+    const { data } = await supabase.from("reporte_semanal_enviados").select("*").eq("semana_inicio", current.start).maybeSingle();
+    sentRow = data;
   }
 
   const [ventas, properties, visits, prospects, messages, views, access] = await Promise.all([
@@ -71,23 +72,34 @@ async function handler(req: Request): Promise<Response> {
 
   if (options.dryRun) return Response.json({ week: current, report, subject: email.subject, html: email.html });
 
-  const recipients = options.to ? [String(options.to)] : resolveRecipients(access.data, Deno.env.get("WEEKLY_REPORT_TO"));
+  const everyone = options.to ? [String(options.to)] : resolveRecipients(access.data, Deno.env.get("WEEKLY_REPORT_TO"));
+  const recipients = options.to ? everyone : pendingRecipients(everyone, sentRow);
+  if (everyone.length > 0 && recipients.length === 0) return Response.json({ week: current, skipped: "ya enviado esta semana" });
   if (recipients.length === 0) return Response.json({ week: current, error: "sin destinatarios (nadie tiene el apartado reportes)" }, { status: 400 });
 
   const results: Record<string, string> = {};
   for (const to of recipients) {
-    try {
-      await sendEmail(to, email.subject, email.html, email.text);
-      results[to] = "enviado";
-    } catch (err) {
-      results[to] = `error: ${err instanceof Error ? err.message : String(err)}`;
+    // Hasta tres intentos por persona.
+    for (let attempt = 1; attempt <= 3 && results[to] !== "enviado"; attempt += 1) {
+      try {
+        await sendEmail(to, email.subject, email.html, email.text);
+        results[to] = "enviado";
+      } catch (err) {
+        results[to] = `error: ${err instanceof Error ? err.message : String(err)}`;
+        if (attempt < 3) await new Promise((resolve) => setTimeout(resolve, 1500 * attempt));
+      }
     }
   }
 
   // Se marca la semana solo si llegó al menos uno (un error de Resend no
   // bloquea el reintento) y no fue una prueba con "to".
-  if (!options.to && Object.values(results).some((r) => r === "enviado")) {
-    await supabase.from("reporte_semanal_enviados").insert({ semana_inicio: current.start, destinatarios: recipients.length });
+  const sent = recipients.filter((to) => results[to] === "enviado");
+  if (!options.to && sent.length > 0) {
+    const enviados = [...(sentRow?.enviados || []), ...sent];
+    const row = { semana_inicio: current.start, destinatarios: enviados.length, enviados };
+    const { error } = await supabase.from("reporte_semanal_enviados").upsert(row, { onConflict: "semana_inicio" });
+    // Sin la columna (SQL 0170 sin correr) se marca la semana como antes.
+    if (error) await supabase.from("reporte_semanal_enviados").upsert({ semana_inicio: current.start, destinatarios: enviados.length }, { onConflict: "semana_inicio" });
   }
 
   return Response.json({ week: current, results });

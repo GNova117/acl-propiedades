@@ -192,6 +192,7 @@ export async function buildValuationPdf(data, labels, { template } = {}) {
   const rows = [
     data.landArea > 0 && [`${labels.landRate}: ${area(data.landArea)} x ${mxn(data.landRate)} / m²`, data.result.landValue],
     data.builtArea > 0 && [`${labels.builtRate}: ${area(data.builtArea)} x ${mxn(data.builtRate)} / m²`, data.result.builtValue],
+    data.result.adjustmentValue ? [labels.adjustments, data.result.adjustmentValue] : null,
   ].filter(Boolean);
   for (const [label, value] of rows) {
     text(label);

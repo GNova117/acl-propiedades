@@ -260,6 +260,14 @@ export default function AdminSalesReports() {
   };
   const team = useMemo(() => salesTeam(advisors, yearRows), [advisors, yearRows]);
   const matrix = useMemo(() => monthlyMatrix(allRows, team, { year, type }), [allRows, team, year, type]);
+  // 1132: meta mensual de ventas de cada asesor.
+  const [goals, setGoals] = useState({});
+  useEffect(() => {
+    db.getAllAdvisorGoals()
+      .then((rows) => setGoals(Object.fromEntries(rows.filter((g) => g.sales > 0).map((g) => [g.advisor_id, g.sales]))))
+      .catch(() => {});
+  }, []);
+  const hasGoals = Object.keys(goals).length > 0;
   const performance = useMemo(() => advisorPerformance(periodRows, team, { year, month }), [periodRows, team, year, month]);
   const profit = useMemo(() => profitSummary(periodRows), [periodRows]);
   const monthlyProfitRows = useMemo(() => monthlyProfit(allRows, { year, type }), [allRows, year, type]);
@@ -421,6 +429,7 @@ export default function AdminSalesReports() {
       { label: t("salesReports.table.advisor"), value: (a) => a.name ?? t("salesReports.noAdvisor") },
       { label: t("salesReports.performance.sales"), key: "sales" },
       { label: t("salesReports.performance.perMonth"), value: (a) => decimals(a.perMonth) },
+      { label: t("salesReports.performance.goal"), value: (a) => goals[a.id] ?? "" },
       { label: t("salesReports.performance.avgDays"), value: (a) => (a.avgDays == null ? "" : Math.round(a.avgDays)) },
       { label: t("salesReports.performance.avgTicket"), value: (a) => a.avgTicket ?? "" },
       { label: t("salesReports.kpi.volume"), value: (a) => a.volume ?? "" },
@@ -740,6 +749,7 @@ export default function AdminSalesReports() {
                       <th>{t("salesReports.table.advisor")}</th>
                       <th>{t("salesReports.performance.sales")}</th>
                       <th>{t("salesReports.performance.perMonth")}</th>
+                      {hasGoals && <th>{t("salesReports.performance.goal")}</th>}
                       <th>{t("salesReports.performance.vsTeam")}</th>
                       <th>{t("salesReports.performance.avgDays")}</th>
                       <th>{t("salesReports.performance.avgTicket")}</th>
@@ -760,6 +770,9 @@ export default function AdminSalesReports() {
                             <span>{decimals(a.perMonth)}</span>
                           </div>
                         </td>
+                        {hasGoals && (
+                          <td>{goals[a.id] ? t("salesReports.performance.ofGoal", { pct: Math.round((a.perMonth / goals[a.id]) * 100), goal: goals[a.id] }) : "—"}</td>
+                        )}
                         <td>
                           <VsTeam value={a.vsTeam} />
                         </td>

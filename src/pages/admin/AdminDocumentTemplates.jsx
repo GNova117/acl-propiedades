@@ -36,6 +36,16 @@ export default function AdminDocumentTemplates() {
     }
   };
 
+  // 1115: copia para partir de una plantilla que ya existe.
+  const duplicate = async (template) => {
+    try {
+      await db.createDocumentTemplate({ ...template, name: t("documentTemplates.copyName", { name: template.name }) });
+      load();
+    } catch (err) {
+      notify(err.message || t("common.saveError"));
+    }
+  };
+
   return (
     <div>
       <div className="admin-header">
@@ -84,6 +94,9 @@ export default function AdminDocumentTemplates() {
                     <Link to={`/admin/plantillas-documentos/${template.id}`} className="btn btn-outline btn-sm">
                       {t("common.edit")}
                     </Link>
+                    <button type="button" className="btn btn-outline btn-sm" onClick={() => duplicate(template)}>
+                      {t("documentTemplates.duplicate")}
+                    </button>
                     <button type="button" className="btn btn-danger btn-sm" onClick={() => handleDelete(template)} disabled={deletingId === template.id}>
                       {t("common.delete")}
                     </button>

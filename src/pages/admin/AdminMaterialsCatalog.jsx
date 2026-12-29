@@ -54,6 +54,12 @@ export default function AdminMaterialsCatalog() {
   };
 
   useEffect(load, []);
+  // 1095: el porcentaje es de toda la oficina; lo guardado en el navegador queda de respaldo.
+  useEffect(() => {
+    db.getSiteSetting("material_rise_threshold")
+      .then((value) => value?.pct > 0 && setThreshold(Number(value.pct)))
+      .catch(() => {});
+  }, []);
 
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("");
@@ -73,6 +79,9 @@ export default function AdminMaterialsCatalog() {
     } catch {
       /* sin almacenamiento: vale para esta visita */
     }
+    Promise.resolve(db.saveSiteSetting("material_rise_threshold", { pct: n || DEFAULT_RISE_THRESHOLD_PCT })).catch(() => {
+      /* sin permiso o sin SQL 0170: queda en este navegador */
+    });
   };
 
   const handleDelete = async (id) => {

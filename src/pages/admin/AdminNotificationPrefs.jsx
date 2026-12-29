@@ -4,7 +4,7 @@ import Seo from "../../components/Seo";
 import LoadingState from "../../components/LoadingState";
 import LoadFailed from "../../components/LoadFailed";
 import { db } from "../../lib/dataStore";
-import { NOTIFICATION_KINDS, isEnabled, setEnabled } from "../../lib/notificationPrefs";
+import { NOTIFICATION_KINDS, hasQuietNight, isEnabled, setEnabled, setQuietNight } from "../../lib/notificationPrefs";
 import { notify } from "../../lib/toast";
 import "./admin.css";
 
@@ -43,8 +43,8 @@ export default function AdminNotificationPrefs() {
   }
   if (muted === null) return <LoadingState />;
 
-  const toggle = async (id, enabled) => {
-    const next = setEnabled(muted, id, enabled);
+  const toggle = (id, enabled) => save(setEnabled(muted, id, enabled));
+  const save = async (next) => {
     setBusy(true);
     try {
       await db.saveNotificationPrefs(next);
@@ -66,6 +66,11 @@ export default function AdminNotificationPrefs() {
       </div>
       <p className="form-hint">{t("notificationPrefs.intro")}</p>
       {unavailable && <p className="form-hint" role="status">{t("notificationPrefs.unavailable")}</p>}
+
+      <label className="access-control__checkbox mb-2">
+        <input type="checkbox" checked={hasQuietNight(muted)} disabled={busy || unavailable} onChange={(e) => save(setQuietNight(muted, e.target.checked))} />
+        {t("notificationPrefs.quietNight")}
+      </label>
 
       {channels.map((channel) => (
         <section key={channel} className="card notification-prefs" data-testid={`prefs-${channel}`} aria-labelledby={`np-${channel}`}>

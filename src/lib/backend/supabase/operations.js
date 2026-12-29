@@ -377,10 +377,12 @@ export const operationsMethods = {
   },
 
   async saveExpenseConcept(fields, id = null) {
-    const query = id
-      ? supabase.from("expense_concepts").update({ ...fields, updated_at: new Date().toISOString() }).eq("id", id)
-      : supabase.from("expense_concepts").insert(fields);
-    const { data, error } = await query.select().single();
+    const { data, error } = await saveWithNewColumns(fields, ["vigente_desde"], (values) => {
+      const query = id
+        ? supabase.from("expense_concepts").update({ ...values, updated_at: new Date().toISOString() }).eq("id", id)
+        : supabase.from("expense_concepts").insert(values);
+      return query.select().single();
+    });
     if (error) throw error;
     return data;
   },
@@ -388,6 +390,13 @@ export const operationsMethods = {
   async addExpenseConcepts(rows) {
     const { data, error } = await supabase.from("expense_concepts").insert(rows).select();
     if (error) throw error;
+    return data || [];
+  },
+
+  // 1074: las tarifas que hubo antes (sin el SQL 0170, ninguna).
+  async getExpenseConceptHistory(conceptId) {
+    const { data, error } = await supabase.from("expense_concept_history").select("*").eq("concept_id", conceptId).order("changed_at", { ascending: false }).limit(20);
+    if (error) return [];
     return data || [];
   },
 
@@ -465,7 +474,7 @@ export const operationsMethods = {
   async addValuationEstimate(fields) {
     const { data: sessionData } = await supabase.auth.getSession();
     const row = { ...fields, created_by: sessionData?.session?.user?.email || null };
-    const { data, error } = await supabase.from("valuation_estimates").insert(row).select().single();
+    const { data, error } = await saveWithNewColumns(row, ["adjustments"], (values) => supabase.from("valuation_estimates").insert(values).select().single());
     if (error) throw error;
     return data;
   },

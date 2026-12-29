@@ -2099,6 +2099,15 @@
     "yourDocuments": "tus documentos",
     "manualReview": "Sin lectura automática: revísalo y apruébalo o recházalo.",
     "tramite": {
+      "notary": {
+        "responsible": "Responsable",
+        "date": "Entregado el",
+        "poder": "Poder notarial",
+        "libertad_gravamen": "Libertad de gravamen",
+        "agua": "Agua",
+        "predial": "Predial",
+        "title": "Lo que pide la notaría"
+      },
       "title": "Portal del cliente: trámite y pendientes",
       "hint": "Lo que el cliente ve en su enlace de documentos: la etapa de su trámite, tu nota y los documentos que le pides.",
       "stage": "Etapa del trámite",
@@ -2199,6 +2208,8 @@
       "total": "Total"
     },
     "performance": {
+      "ofGoal": "{{pct}} % de {{goal}}",
+      "goal": "Meta mensual de ventas",
       "title": "Desempeño por asesor — {{period}}",
       "explain": "Promedio del equipo: {{avg}} ventas por asesor al mes. \"vs. equipo\" compara a cada asesor contra ese promedio.",
       "sales": "Ventas",
@@ -2346,6 +2357,9 @@
     }
   },
   "expenses": {
+    "rateWas": "{{value}}, hasta el {{until}} (cambió {{by}})",
+    "rateHistory": "Tarifas anteriores",
+    "since": "Aplica desde",
     "tabs": {
       "rates": "Tarifas",
       "calc": "Calcular"
@@ -3861,6 +3875,14 @@
     "later": "Ahora no"
   },
   "valuation": {
+    "adjustments": {
+      "line": "Ajustes ({{pct}} %)",
+      "hint": "Positivo sube el valor y negativo lo baja. Déjalos vacíos si no aplican.",
+      "esquina": "Esquina",
+      "antiguedad": "Antigüedad",
+      "estado": "Estado de la casa",
+      "title": "Ajustes (%)"
+    },
     "closed": {
       "empty": "Todavía no hay ventas cerradas en esta zona ni en su ciudad.",
       "title": "Ventas parecidas cerradas por la oficina"
@@ -3917,6 +3939,7 @@
       "deleteError": "No se pudo eliminar la estimación"
     },
     "pdf": {
+      "adjustments": "Ajustes por estado, antigüedad y esquina",
       "download": "Descargar PDF",
       "error": "No se pudo generar el PDF",
       "title": "Estimación de valor",
@@ -4120,6 +4143,13 @@
     "actasHint": "Se descarga tecleando la CURP — no pide contraseña."
   },
   "documentTemplates": {
+    "versions": {
+      "restore": "Restaurar",
+      "hint": "Restaurar carga esa versión en el formulario; falta guardar.",
+      "title": "Versiones anteriores"
+    },
+    "copyName": "{{name}} (copia)",
+    "duplicate": "Duplicar",
     "openFile": "Ver expediente",
     "savedToFile": "Guardado en el expediente.",
     "saveToFile": "Guardar en el expediente",
@@ -6858,6 +6888,7 @@
     }
   },
   "notificationPrefs": {
+    "quietNight": "No molestar con avisos al teléfono de 9 p. m. a 8 a. m.",
     "navTitle": "Mis avisos",
     "title": "Mis avisos",
     "intro": "Elige qué avisos quieres recibir. Se guarda al marcar o desmarcar. Si nunca entras aquí, recibes todos.",
@@ -6895,6 +6926,9 @@
     }
   },
   "sharedOps": {
+    "useCommission": "Usar la comisión ya capturada: {{amount}}",
+    "noSale": "Sin ligar",
+    "sale": "Venta registrada",
     "pdfOurs": "Para ACL Propiedades",
     "pdfTheirs": "Para la otra parte ({{pct}} %)",
     "pdfTotal": "Comisión total",

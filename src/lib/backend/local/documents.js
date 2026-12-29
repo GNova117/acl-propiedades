@@ -31,8 +31,15 @@ export const documentsMethods = {
     const templates = readStore(KEYS.documentTemplates, []);
     const idx = templates.findIndex((t) => t.id === id);
     if (idx === -1) throw new Error("Plantilla no encontrada");
+    // 1115: se guardan las últimas cinco (como el disparador de la base).
+    const old = templates[idx];
+    const changed = old.name !== data.name.trim() || old.body !== data.body || JSON.stringify(old.custom_fields || []) !== JSON.stringify(data.custom_fields || []);
+    const versions = changed
+      ? [{ at: new Date().toISOString(), by: DEMO_ADMIN.email, name: old.name, body: old.body, custom_fields: old.custom_fields }, ...(old.versions || [])].slice(0, 5)
+      : old.versions || [];
     templates[idx] = {
-      ...templates[idx],
+      ...old,
+      versions,
       name: data.name.trim(),
       body: data.body,
       custom_fields: data.custom_fields || [],

@@ -2099,6 +2099,15 @@
     "yourDocuments": "your documents",
     "manualReview": "No automatic reading: review it and approve or reject it.",
     "tramite": {
+      "notary": {
+        "responsible": "Responsible",
+        "date": "Delivered on",
+        "poder": "Power of attorney",
+        "libertad_gravamen": "Lien-free certificate",
+        "agua": "Water",
+        "predial": "Property tax",
+        "title": "What the notary asks for"
+      },
       "title": "Client portal: process and to-dos",
       "hint": "What the client sees in their documents link: the stage of their process, your note and the documents you request.",
       "stage": "Process stage",
@@ -2199,6 +2208,8 @@
       "total": "Total"
     },
     "performance": {
+      "ofGoal": "{{pct}}% of {{goal}}",
+      "goal": "Monthly sales goal",
       "title": "Advisor performance — {{period}}",
       "explain": "Team average: {{avg}} sales per advisor per month. \"vs. team\" compares each advisor against that average.",
       "sales": "Sales",
@@ -2346,6 +2357,9 @@
     }
   },
   "expenses": {
+    "rateWas": "{{value}}, until {{until}} (changed by {{by}})",
+    "rateHistory": "Previous rates",
+    "since": "Applies since",
     "tabs": {
       "rates": "Rates",
       "calc": "Calculate"
@@ -3861,6 +3875,14 @@
     "later": "Not now"
   },
   "valuation": {
+    "adjustments": {
+      "line": "Adjustments ({{pct}}%)",
+      "hint": "Positive raises the value and negative lowers it. Leave empty if they do not apply.",
+      "esquina": "Corner lot",
+      "antiguedad": "Age",
+      "estado": "Condition",
+      "title": "Adjustments (%)"
+    },
     "closed": {
       "empty": "There are no closed sales in this area or its city yet.",
       "title": "Similar sales closed by the office"
@@ -3917,6 +3939,7 @@
       "deleteError": "Could not delete the estimate"
     },
     "pdf": {
+      "adjustments": "Adjustments for condition, age and corner",
       "download": "Download PDF",
       "error": "Could not generate the PDF",
       "title": "Value estimate",
@@ -4120,6 +4143,13 @@
     "actasHint": "Downloaded by typing in the CURP — no password required."
   },
   "documentTemplates": {
+    "versions": {
+      "restore": "Restore",
+      "hint": "Restore loads that version into the form; you still need to save.",
+      "title": "Previous versions"
+    },
+    "copyName": "{{name}} (copy)",
+    "duplicate": "Duplicate",
     "openFile": "Open file",
     "savedToFile": "Saved to the client file.",
     "saveToFile": "Save to client file",
@@ -6858,6 +6888,7 @@
     }
   },
   "notificationPrefs": {
+    "quietNight": "Do not send phone alerts from 9 p.m. to 8 a.m.",
     "navTitle": "My notifications",
     "title": "My notifications",
     "intro": "Choose which notifications you want to receive. It saves as you tick or untick. If you never come here, you get all of them.",
@@ -6895,6 +6926,9 @@
     }
   },
   "sharedOps": {
+    "useCommission": "Use the commission already captured: {{amount}}",
+    "noSale": "Not linked",
+    "sale": "Recorded sale",
     "pdfOurs": "ACL Propiedades share",
     "pdfTheirs": "Partner share ({{pct}}%)",
     "pdfTotal": "Total commission",

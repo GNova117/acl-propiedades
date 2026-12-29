@@ -334,7 +334,7 @@ export const clientsMethods = {
     return readStore(KEYS.clientTramites, []).find((t) => t.client_id === clientId) || null;
   },
 
-  async saveClientTramite(clientId, { stage, note, requestedDocs, notifyClient }) {
+  async saveClientTramite(clientId, { stage, note, requestedDocs, notifyClient, notaryChecklist }) {
     const previous = readStore(KEYS.clientTramites, []).find((t) => t.client_id === clientId);
     const record = {
       client_id: clientId,
@@ -343,6 +343,7 @@ export const clientsMethods = {
       requested_docs: requestedDocs,
       // Igual que en Supabase: solo cambia si viene; si no, conserva lo que había (apagado por omisión).
       notify_client: notifyClient === undefined ? previous?.notify_client ?? false : Boolean(notifyClient),
+      notary_checklist: notaryChecklist ?? previous?.notary_checklist ?? {},
       updated_by: DEMO_ADMIN.email,
       updated_at: new Date().toISOString(),
     };

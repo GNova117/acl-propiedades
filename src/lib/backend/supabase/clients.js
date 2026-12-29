@@ -329,7 +329,7 @@ export const clientsMethods = {
   // `notifyClient` es opcional a propósito: solo entra al upsert si viene (la pantalla lo manda únicamente cuando
   // el asesor lo cambió), así guardar el trámite no depende de que la columna notify_client ya exista
   // (bloque «Avisos por correo al cliente del portal» de schema.sql).
-  async saveClientTramite(clientId, { stage, note, requestedDocs, notifyClient }) {
+  async saveClientTramite(clientId, { stage, note, requestedDocs, notifyClient, notaryChecklist }) {
     const { data: sessionData } = await supabase.auth.getSession();
     const row = {
       client_id: clientId,
@@ -337,10 +337,16 @@ export const clientsMethods = {
       note: note?.trim() ? note.trim() : null,
       requested_docs: requestedDocs,
       ...(notifyClient === undefined ? {} : { notify_client: Boolean(notifyClient) }),
+      ...(notaryChecklist === undefined ? {} : { notary_checklist: notaryChecklist }),
       updated_by: sessionData?.session?.user?.email || null,
       updated_at: new Date().toISOString(),
     };
-    const { data, error } = await supabase.from("client_tramites").upsert(row, { onConflict: "client_id" }).select().single();
+    // Sin la columna (SQL 0170) se guarda lo de siempre, salvo que ya se haya anotado algo de la notaría.
+    let { data, error } = await supabase.from("client_tramites").upsert(row, { onConflict: "client_id" }).select().single();
+    if (error && isMissingColumn(error) && !Object.values(notaryChecklist || {}).some((v) => v?.date || v?.responsible)) {
+      const { notary_checklist: _omit, ...rest } = row;
+      ({ data, error } = await supabase.from("client_tramites").upsert(rest, { onConflict: "client_id" }).select().single());
+    }
     if (error) throw error;
     return data;
   },

@@ -318,6 +318,10 @@ export const prospectsMethods = {
     return readStore(KEYS.advisorGoals, {})[advisorId] || null;
   },
 
+  async getAllAdvisorGoals() {
+    return Object.values(readStore(KEYS.advisorGoals, {}));
+  },
+
   async saveAdvisorGoals(advisorId, columns) {
     const all = readStore(KEYS.advisorGoals, {});
     all[advisorId] = { advisor_id: advisorId, ...columns, updated_at: new Date().toISOString() };

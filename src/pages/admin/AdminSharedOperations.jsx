@@ -12,7 +12,7 @@ import LoadingState from "../../components/LoadingState";
 import "./admin.css";
 
 const NONE = [];
-const EMPTY = { property_id: "", property_label: "", partner_name: "", partner_contact: "", role: "traen_comprador", partner_pct: "50", commission_amount: "", status: "en_proceso", paid_on: "", note: "" };
+const EMPTY = { property_id: "", property_label: "", partner_name: "", partner_contact: "", role: "traen_comprador", partner_pct: "50", commission_amount: "", status: "en_proceso", paid_on: "", note: "", venta_id: "" };
 
 // «Operaciones compartidas» (466): ventas o rentas que se cierran a medias con otra inmobiliaria o un asesor externo — con quién,
 // cómo se reparte la comisión, cuánto se le debe y si ya se le pagó. Mismo apartado que las ventas (Reportes; la base decide).
@@ -20,6 +20,8 @@ export default function AdminSharedOperations() {
   const { t } = useTranslation();
   const opsQ = useQuery(queries.sharedOperations);
   const propertiesQ = useQuery(queries.properties);
+  const ventas = useQuery(queries.ventas).data ?? NONE;
+  const commissions = useQuery(queries.commissions).data ?? NONE;
   const rows = opsQ.data ?? NONE;
   const properties = propertiesQ.data ?? NONE;
   const [statusFilter, setStatusFilter] = useState("");
@@ -73,6 +75,10 @@ export default function AdminSharedOperations() {
 
   const err = (field) => errors[field] && <p className="form-error" role="alert">{t(`sharedOps.errors.${errors[field]}`)}</p>;
   const preview = sharedOperationFields(form);
+
+  // 1145: la venta registrada de la propiedad elegida y la comisión ya capturada, para no teclearla dos veces.
+  const propertyVentas = ventas.filter((v) => v.property_id === form.property_id);
+  const capturedCommission = commissions.filter((c) => c.property_id === form.property_id).reduce((sum, c) => sum + Number(c.amount || 0), 0);
 
   const downloadPdf = async (op) => {
     const { downloadContractPdf } = await import("../../lib/contractPdf");
@@ -134,6 +140,22 @@ export default function AdminSharedOperations() {
               </div>
             )}
           </div>
+          {propertyVentas.length > 0 && (
+            <div className="form-field">
+              <label htmlFor="so-venta">{t("sharedOps.sale")}</label>
+              <select id="so-venta" value={form.venta_id} onChange={set("venta_id")}>
+                <option value="">{t("sharedOps.noSale")}</option>
+                {propertyVentas.map((v) => <option key={v.id} value={v.id}>{v.fecha_venta}</option>)}
+              </select>
+            </div>
+          )}
+          {capturedCommission > 0 && String(form.commission_amount) !== String(capturedCommission) && (
+            <p>
+              <button type="button" className="btn btn-outline btn-sm" onClick={() => setForm((prev) => ({ ...prev, commission_amount: String(capturedCommission) }))}>
+                {t("sharedOps.useCommission", { amount: formatMXN(capturedCommission) })}
+              </button>
+            </p>
+          )}
           <div className="form-row">
             <div className="form-field">
               <label htmlFor="so-partner">{t("sharedOps.partner")}</label>

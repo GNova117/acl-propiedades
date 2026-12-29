@@ -23,6 +23,7 @@ export default function AdminDocumentTemplateForm() {
   const [errors, setErrors] = useState({});
   const [saving, setSaving] = useState(false);
   const [loading, setLoading] = useState(isEdit);
+  const [versions, setVersions] = useState([]); // 1115: las últimas cinco
 
   useEffect(() => {
     if (!isEdit) return;
@@ -40,6 +41,7 @@ export default function AdminDocumentTemplateForm() {
         requires_signatures: template.requires_signatures !== false,
         active: template.active !== false,
       });
+      setVersions(template.versions || []);
       setLoading(false);
     }).catch((err) => { notifyLoadError(err); setLoading(false); });
   }, [id, isEdit, navigate]);
@@ -243,6 +245,22 @@ export default function AdminDocumentTemplateForm() {
           </button>
         </div>
       </form>
+      {versions.length > 0 && (
+        <section className="card admin-form">
+          <h2>{t("documentTemplates.versions.title")}</h2>
+          <p className="form-hint">{t("documentTemplates.versions.hint")}</p>
+          <ul>
+            {versions.map((v) => (
+              <li key={v.at}>
+                {new Date(v.at).toLocaleString("es-MX")} {v.by ? `· ${v.by}` : ""}{" "}
+                <button type="button" className="btn btn-outline btn-sm" onClick={() => setForm((prev) => ({ ...prev, name: v.name, body: v.body, custom_fields: v.custom_fields || [] }))}>
+                  {t("documentTemplates.versions.restore")}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </div>
   );
 }

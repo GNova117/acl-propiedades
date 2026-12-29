@@ -11,6 +11,9 @@ import {
 } from "../../lib/clientPortal";
 import PortalChecklistBadge from "./PortalChecklistBadge";
 
+// 1120: lo que pide la notaría para firmar.
+const NOTARY_ITEMS = ["predial", "agua", "libertad_gravamen", "poder"];
+
 // En la ficha de documentos del cliente: lo que verá en su portal. El asesor
 // marca qué documentos le pide, en qué etapa va su trámite y, si quiere, una
 // nota para él ("Ya agendamos el avalúo para el jueves"). Abajo, la misma
@@ -23,6 +26,11 @@ export default function AdminPortalTramitePanel({ client, documents, onSaved }) 
   const [stage, setStage] = useState("");
   const [note, setNote] = useState("");
   const [requested, setRequested] = useState([]);
+  const [notary, setNotary] = useState({});
+  const setNotaryField = (item, field, value) => {
+    setMessage("");
+    setNotary((prev) => ({ ...prev, [item]: { ...prev[item], [field]: value } }));
+  };
   // «Avisar por correo»: arranca con lo guardado y solo se manda si el asesor lo toca (ver saveClientTramite).
   const [notify, setNotify] = useState(false);
   const [notifyTouched, setNotifyTouched] = useState(false);
@@ -41,6 +49,7 @@ export default function AdminPortalTramitePanel({ client, documents, onSaved }) 
         setStage(row?.stage && stages.includes(row.stage) ? row.stage : stages[0]);
         setNote(row?.note || "");
         setRequested(requestedDocsFor(row, client.type));
+        setNotary(row?.notary_checklist || {});
         setNotify(Boolean(row?.notify_client));
       })
       .catch(() => {
@@ -77,7 +86,7 @@ export default function AdminPortalTramitePanel({ client, documents, onSaved }) 
     }
     setSaving(true);
     try {
-      const saved = await db.saveClientTramite(client.id, { stage, note, requestedDocs: requested, ...(notifyTouched ? { notifyClient: notify } : {}) });
+      const saved = await db.saveClientTramite(client.id, { stage, note, requestedDocs: requested, notaryChecklist: notary, ...(notifyTouched ? { notifyClient: notify } : {}) });
       setNotifyTouched(false);
       setTramite(saved);
       setMessage(t("adminPortal.tramite.saved"));
@@ -135,6 +144,23 @@ export default function AdminPortalTramitePanel({ client, documents, onSaved }) 
             </label>
           );
         })}
+      </fieldset>
+
+      <fieldset className="admin-portal-tramite__docs">
+        <legend>{t("adminPortal.tramite.notary.title")}</legend>
+        {NOTARY_ITEMS.map((item) => (
+          <div className="form-row" key={item}>
+            <strong>{t(`adminPortal.tramite.notary.${item}`)}</strong>
+            <div className="form-field">
+              <label htmlFor={`notary-${item}-date`}>{t("adminPortal.tramite.notary.date")}</label>
+              <input id={`notary-${item}-date`} type="date" value={notary[item]?.date || ""} onChange={(e) => setNotaryField(item, "date", e.target.value)} />
+            </div>
+            <div className="form-field">
+              <label htmlFor={`notary-${item}-who`}>{t("adminPortal.tramite.notary.responsible")}</label>
+              <input id={`notary-${item}-who`} maxLength={80} value={notary[item]?.responsible || ""} onChange={(e) => setNotaryField(item, "responsible", e.target.value)} />
+            </div>
+          </div>
+        ))}
       </fieldset>
 
       {/* Si la base ya trae la columna (la fila existe y la incluye) o aún no hay fila, se ofrece el aviso. */}

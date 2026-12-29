@@ -334,6 +334,11 @@ export const operationsMethods = {
     return added;
   },
 
+  async getExpenseConceptHistory(conceptId) {
+    void conceptId; // el modo demo no guarda tarifas anteriores
+    return [];
+  },
+
   async deleteExpenseConcept(id) {
     writeStore(KEYS.expenseConcepts, readStore(KEYS.expenseConcepts, []).filter((c) => c.id !== id));
   },
