@@ -878,15 +878,15 @@ export default function AdminSalesReports() {
             {formError && <span className="form-error">{formError}</span>}
             <p className="form-hint">{t("salesReports.form.hint")}</p>
             <div className="admin-form__actions">
+              <button type="submit" className="btn btn-primary" disabled={saving}>
+                {saving ? <span className="spinner" /> : null}
+                {savedNote ? "✓" : editing ? t("common.save") : t("salesReports.registerSale")}
+              </button>
               {(editing || form.propertyId) && (
                 <button type="button" className="btn btn-outline" onClick={cancelForm}>
                   {t("common.cancel")}
                 </button>
               )}
-              <button type="submit" className="btn btn-primary" disabled={saving}>
-                {saving ? <span className="spinner" /> : null}
-                {savedNote ? "✓" : editing ? t("common.save") : t("salesReports.registerSale")}
-              </button>
             </div>
           </form>
 

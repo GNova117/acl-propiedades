@@ -439,15 +439,15 @@ export default function AdminPropertyBitacora({ listPath = "/admin/propiedades" 
         {saveError && <span className="form-error">{saveError}</span>}
 
         <div className="admin-form__actions">
+          <button type="submit" className="btn btn-primary" disabled={saving}>
+            {saving ? <span className="spinner" /> : null}
+            {editing ? t("common.save") : t("propertyLog.form.add")}
+          </button>
           {(editing || form.concepto || form.descripcion || form.monto || form.file) && (
             <button type="button" className="btn btn-outline" onClick={() => resetForm()} disabled={saving}>
               {t("common.cancel")}
             </button>
           )}
-          <button type="submit" className="btn btn-primary" disabled={saving}>
-            {saving ? <span className="spinner" /> : null}
-            {editing ? t("common.save") : t("propertyLog.form.add")}
-          </button>
         </div>
       </form>
 

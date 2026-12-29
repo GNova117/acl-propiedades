@@ -405,13 +405,13 @@ export default function AdminProspectForm() {
       <DuplicateWarning duplicates={duplicates} />
 
       <div className="admin-form__actions">
-        <Link to="/admin/prospectos" className="btn btn-outline">
-          {t("common.cancel")}
-        </Link>
         <button type="submit" className="btn btn-primary" disabled={saving}>
           {saving ? <span className="spinner" /> : null}
           {duplicates.length > 0 ? t("duplicates.saveAnyway") : t("common.save")}
         </button>
+        <Link to="/admin/prospectos" className="btn btn-outline">
+          {t("common.cancel")}
+        </Link>
       </div>
     </form>
   );

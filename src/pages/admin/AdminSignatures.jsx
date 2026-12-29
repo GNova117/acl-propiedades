@@ -273,12 +273,12 @@ export default function AdminSignatures() {
           </div>
           {formError && <span className="form-error">{formError}</span>}
           <div className="admin-form__actions">
-            <button type="button" className="btn btn-outline" onClick={() => setShowForm(false)}>
-              {t("common.cancel")}
-            </button>
             <button type="submit" className="btn btn-primary" disabled={creating}>
               {creating ? <span className="spinner" /> : null}
               {t("signing.admin.create")}
+            </button>
+            <button type="button" className="btn btn-outline" onClick={() => setShowForm(false)}>
+              {t("common.cancel")}
             </button>
           </div>
         </form>

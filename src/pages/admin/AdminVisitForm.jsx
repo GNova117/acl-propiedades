@@ -358,13 +358,13 @@ export default function AdminVisitForm() {
         {saveError && <span className="form-error">{saveError}</span>}
 
         <div className="admin-form__actions">
-          <Link to={backTo} className="btn btn-outline">
-            {t("common.cancel")}
-          </Link>
           <button type="submit" className="btn btn-primary" disabled={saving}>
             {saving ? <span className="spinner" /> : null}
             {t("common.save")}
           </button>
+          <Link to={backTo} className="btn btn-outline">
+            {t("common.cancel")}
+          </Link>
         </div>
       </form>
     </div>
