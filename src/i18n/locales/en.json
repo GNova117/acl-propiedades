@@ -4023,7 +4023,10 @@
     "typing": "Typing...",
     "talkToAdvisor": "Talk to an advisor on WhatsApp",
     "unavailable": "Chat isn't available right now. Message us directly on WhatsApp and we'll be happy to help.",
-    "error": "Something went wrong. Try again or message us on WhatsApp."
+    "error": "Something went wrong. Try again or message us on WhatsApp.",
+    "cleared": "You started a new conversation.",
+    "charsLeft_one": "{{count}} character left.",
+    "charsLeft_other": "{{count}} characters left."
   },
   "gallery": {
     "download": "Download this photo",

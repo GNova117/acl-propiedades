@@ -1,8 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
-import { postText, readMinutesOf } from "../lib/blogPosts";
-
-export const formatPostDate = (iso, locale) => new Date(iso).toLocaleDateString(locale === "en" ? "en-US" : "es-MX", { dateStyle: "long" });
+import { formatPostDate, postText, readMinutesOf } from "../lib/blogPosts";
 
 // La tarjeta de un artículo: la usan la lista del blog y los relacionados al final de cada artículo.
 export default function BlogCard({ post, heading: Heading = "h2" }) {

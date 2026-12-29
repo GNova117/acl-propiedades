@@ -9,10 +9,10 @@ import LoadingState from "../components/LoadingState";
 import EmptyState from "../components/EmptyState";
 import { articleJsonLd } from "../lib/structuredData";
 import BlogBody from "../components/BlogBody";
-import BlogCard, { formatPostDate } from "../components/BlogCard";
+import BlogCard from "../components/BlogCard";
 import { headingsOf } from "../lib/blogMarkdown";
 import { urlSlug } from "../lib/slug";
-import { blogListPath, metaDescriptionOf, metaTitleOf, postText, readMinutesOf, relatedPosts, updatedLaterThanPublished } from "../lib/blogPosts";
+import { blogListPath, formatPostDate, metaDescriptionOf, metaTitleOf, postText, readMinutesOf, relatedPosts, updatedLaterThanPublished } from "../lib/blogPosts";
 import { siteOrigin } from "../lib/site";
 import ShareButton from "../components/ShareButton";
 

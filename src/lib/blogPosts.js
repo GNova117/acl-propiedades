@@ -151,3 +151,5 @@ export function updatedLaterThanPublished(post) {
   const updated = Date.parse(post?.updated_at || "");
   return Number.isFinite(published) && Number.isFinite(updated) && updated - published >= 24 * 60 * 60 * 1000;
 }
+
+export const formatPostDate = (iso, locale) => new Date(iso).toLocaleDateString(locale === "en" ? "en-US" : "es-MX", { dateStyle: "long" });

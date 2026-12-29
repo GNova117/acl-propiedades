@@ -1,6 +1,5 @@
 import { useTranslation } from "react-i18next";
-
-export const legalAnchor = (index) => `seccion-${index + 1}`;
+import { legalAnchor } from "../lib/legalAnchor";
 
 // El índice de las páginas legales: son largas y así se llega directo a «derechos ARCO» o a «chat».
 export default function LegalIndex({ sections }) {

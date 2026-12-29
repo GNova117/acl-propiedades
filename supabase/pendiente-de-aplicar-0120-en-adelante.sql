@@ -1,5 +1,5 @@
 -- ─────────────────────────────────────────────
--- SQL PENDIENTE DE APLICAR en Supabase — migraciones 0120 a 0167 (48 archivos), todo junto.
+-- SQL PENDIENTE DE APLICAR en Supabase — migraciones 0120 a 0169 (50 archivos), todo junto.
 -- Pégalo COMPLETO en el SQL Editor y ejecútalo UNA vez. Cada bloque es re-ejecutable y van en orden: lo que ya exista se respeta.
 -- Al final anota las migraciones como aplicadas y devuelve la cuenta. Se genera con `npm run sql:pendiente`; no lo edites a mano.
 -- ─────────────────────────────────────────────
@@ -5060,6 +5060,57 @@ create policy "Solo lectura: no modifica" on job_runs as restrictive for update 
 drop policy if exists "Solo lectura: no borra" on job_runs;
 create policy "Solo lectura: no borra" on job_runs as restrictive for delete to authenticated using (not (select is_read_only_admin()));
 
+
+-- ─────────────────────────────────────────────
+-- Orden del equipo en Nosotros (2026-12-29)
+-- La oficina pone un número a cada asesor (1 sale primero); antes el orden era alfabético. Solo lo cambia quien administra asesores.
+-- (bloque re-ejecutable)
+-- ─────────────────────────────────────────────
+
+alter table advisors add column if not exists sort_order integer;
+
+drop function if exists team_advisors();
+create function team_advisors()
+returns table (id uuid, name text, photo_url text, bio text, phone text, email text, whatsapp text, slug text, sort_order integer)
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select a.id, a.name, a.photo_url, a.bio, a.phone, a.email, a.whatsapp, a.slug, a.sort_order
+  from advisors a
+  where a.active = true and a.show_in_team = true
+  order by a.sort_order nulls last, a.name;
+$$;
+
+revoke all on function team_advisors() from public;
+grant execute on function team_advisors() to anon, authenticated;
+
+create or replace function advisors_guard_self_edit() returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if not has_admin_section('asesores') then
+    new.active := old.active;
+    new.show_in_team := old.show_in_team;
+    new.slug := old.slug;
+    new.sort_order := old.sort_order;
+  end if;
+  return new;
+end;
+$$;
+
+
+-- ─────────────────────────────────────────────
+-- Portada del blog: descripción y pie de foto (2026-12-29)
+-- La descripción la leen los lectores de pantalla y Google; el pie sale debajo de la foto. (bloque re-ejecutable)
+-- ─────────────────────────────────────────────
+
+alter table blog_posts add column if not exists cover_alt text;
+alter table blog_posts add column if not exists cover_caption text;
+
 -- ── Anotar como aplicadas (para llevar la cuenta con `npm run db:migrate`) ──
 create schema if not exists supabase_migrations;
 create table if not exists supabase_migrations.schema_migrations (version text primary key, statements text[], name text);
@@ -5111,8 +5162,10 @@ insert into supabase_migrations.schema_migrations (version, name) values
   ('0164', 'pagina_y_tarjeta_digital_del_asesor'),
   ('0165', 'aviso_push_cuando_una_propiedad_le_encaja_a_un_prospecto'),
   ('0166', 'nosotros_con_historia_certificaciones_y_foto'),
-  ('0167', 'ultima_vez_que_funciono_cada_envio_automatico')
+  ('0167', 'ultima_vez_que_funciono_cada_envio_automatico'),
+  ('0168', 'orden_del_equipo_en_nosotros'),
+  ('0169', 'descripcion_y_pie_de_la_portada_del_blog')
 on conflict (version) do nothing;
 
--- Comprobación: debe devolver 0167 (la última versión anotada).
+-- Comprobación: debe devolver 0169 (la última versión anotada).
 select max(version) as ultima_migracion_anotada from supabase_migrations.schema_migrations;

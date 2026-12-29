@@ -1,7 +1,8 @@
 import { useTranslation } from "react-i18next";
 import Seo from "../components/Seo";
 import { officeLegalVars } from "../lib/office";
-import LegalIndex, { legalAnchor } from "../components/LegalIndex";
+import LegalIndex from "../components/LegalIndex";
+import { legalAnchor } from "../lib/legalAnchor";
 import "./Privacy.css";
 
 export default function Privacy() {

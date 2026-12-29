@@ -714,7 +714,10 @@
   "typing": "Escribiendo...",
   "talkToAdvisor": "Hablar con un asesor por WhatsApp",
   "unavailable": "El chat no está disponible por el momento. Escríbenos directo por WhatsApp y con gusto te ayudamos.",
-  "error": "Algo salió mal. Intenta de nuevo o escríbenos por WhatsApp."
+  "error": "Algo salió mal. Intenta de nuevo o escríbenos por WhatsApp.",
+  "cleared": "Empezaste una conversación nueva.",
+  "charsLeft_one": "Te queda {{count}} letra.",
+  "charsLeft_other": "Te quedan {{count}} letras."
  },
  "gallery": {
   "prev": "Foto anterior",
