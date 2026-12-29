@@ -91,7 +91,9 @@ export const splitLines = (text) =>
     .filter(Boolean);
 
 // El orden del equipo lo pone la oficina en la ficha de cada asesor (1 sale primero); quien no tiene número va después, por nombre.
+/** @param {Array<Record<string, any>> | null | undefined} advisors */
 export function sortTeam(advisors) {
+  /** @param {Record<string, any>} a */
   const rank = (a) => (Number(a.sort_order) > 0 ? Number(a.sort_order) : Number.MAX_SAFE_INTEGER);
   return [...(advisors || [])].sort((a, b) => rank(a) - rank(b) || String(a.name || "").localeCompare(String(b.name || ""), "es"));
 }
