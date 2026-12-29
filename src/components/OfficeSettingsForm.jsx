@@ -155,6 +155,13 @@ export default function OfficeSettingsForm() {
           <span className="form-hint">{t("officeSettings.facebookHint")}</span>
           {err("facebook")}
         </div>
+        {["instagram", "tiktok", "youtube"].map((network) => (
+          <div key={network} className="form-field">
+            <label htmlFor={`office-${network}`}>{t(`officeSettings.${network}`)}</label>
+            <input id={`office-${network}`} type="url" inputMode="url" maxLength={OFFICE_LIMITS.facebook} value={form[network]} onChange={(e) => set({ [network]: e.target.value })} aria-invalid={Boolean(errors[network])} />
+            {err(network)}
+          </div>
+        ))}
       </fieldset>
 
       <fieldset className="site-settings__group">

@@ -117,9 +117,19 @@ export default function Footer() {
                 <LinkedInIcon />
               </a>
             )}
-            {SOCIAL.instagram && (
-              <a href={SOCIAL.instagram} target="_blank" rel="noreferrer" aria-label="Instagram">
+            {(OFFICE.instagram || SOCIAL.instagram) && (
+              <a href={OFFICE.instagram || SOCIAL.instagram} target="_blank" rel="noreferrer" aria-label="Instagram">
                 <InstagramIcon />
+              </a>
+            )}
+            {OFFICE.tiktok && (
+              <a href={OFFICE.tiktok} target="_blank" rel="noreferrer">
+                TikTok
+              </a>
+            )}
+            {OFFICE.youtube && (
+              <a href={OFFICE.youtube} target="_blank" rel="noreferrer">
+                YouTube
               </a>
             )}
             <a href={OFFICE.whatsappUrl} target="_blank" rel="noreferrer" aria-label="WhatsApp">

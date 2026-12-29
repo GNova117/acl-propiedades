@@ -4,13 +4,14 @@ import { useTranslation } from "react-i18next";
 import { db } from "../../lib/dataStore";
 import { exportToCsv } from "../../lib/csvExport";
 import { useAuth } from "../../context/useAuth.js";
-import { computeFunnel } from "../../lib/funnelStats";
+import { computeFunnel, stageDurations } from "../../lib/funnelStats";
 import { computeVisitBookingStats } from "../../lib/visitBookingStats";
 import "./admin.css";
 import "./AdminFunnel.css";
 import { numberFormat } from "../../lib/numberFormat";
 
 const PERIODS = [30, 90, 365, 0];
+const CUSTOM = -1;
 
 // Estadísticas del embudo de prospectos. RLS ya recorta del lado de Supabase: un
 // asesor con login vinculado ve solo las cifras de SUS prospectos; la oficina ve
@@ -28,6 +29,8 @@ export default function AdminFunnel() {
   const [error, setError] = useState("");
   const [period, setPeriod] = useState(90);
   const [advisorFilter, setAdvisorFilter] = useState("");
+  const [from, setFrom] = useState("");
+  const [to, setTo] = useState("");
 
   useEffect(() => {
     // Las visitas reservadas desde el sitio salen de la Agenda: solo se piden con ese apartado.
@@ -43,12 +46,31 @@ export default function AdminFunnel() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const range = useMemo(
+    () => (period === CUSTOM && from && to ? { from: new Date(`${from}T00:00:00`).getTime(), to: new Date(`${to}T23:59:59`).getTime() } : null),
+    [period, from, to]
+  );
+
   const stats = useMemo(() => {
     const filtered = advisorFilter ? prospects.filter((p) => p.advisor_id === advisorFilter) : prospects;
-    return computeFunnel({ prospects: filtered, history, periodDays: period || null });
-  }, [prospects, history, period, advisorFilter]);
+    return computeFunnel({ prospects: filtered, history, periodDays: period > 0 ? period : null, range });
+  }, [prospects, history, period, advisorFilter, range]);
 
-  const visitStats = useMemo(() => computeVisitBookingStats(citas, { periodDays: period || null, advisorId: advisorFilter || null }), [citas, period, advisorFilter]);
+  // El periodo de la misma duración justo anterior, para comparar.
+  const previous = useMemo(() => {
+    const span = range ? range.to - range.from : period > 0 ? period * 86400000 : null;
+    if (!span) return null;
+    const end = (range ? range.from : Date.now() - span) - 1;
+    const filtered = advisorFilter ? prospects.filter((p) => p.advisor_id === advisorFilter) : prospects;
+    return computeFunnel({ prospects: filtered, history, range: { from: end - span, to: end } });
+  }, [prospects, history, period, advisorFilter, range]);
+
+  const durations = useMemo(
+    () => stageDurations(advisorFilter ? prospects.filter((p) => p.advisor_id === advisorFilter) : prospects, history),
+    [prospects, history, advisorFilter]
+  );
+
+  const visitStats = useMemo(() => computeVisitBookingStats(citas, { periodDays: period > 0 ? period : null, advisorId: advisorFilter || null }), [citas, period, advisorFilter]);
 
   const advisorName = (id) => advisors.find((a) => a.id === id)?.name || t("funnel.noAdvisor");
   const num = (n) => numberFormat("es-MX", { maximumFractionDigits: 1 }).format(n);
@@ -124,12 +146,24 @@ export default function AdminFunnel() {
       </div>
 
       <div className="form-row" style={{ flexWrap: "wrap", marginBottom: "1.25rem" }}>
+        {period === CUSTOM && (
+          <>
+            <div className="form-field">
+              <label htmlFor="fn-from">{t("funnel.from")}</label>
+              <input id="fn-from" type="date" value={from} max={to || undefined} onChange={(e) => setFrom(e.target.value)} />
+            </div>
+            <div className="form-field">
+              <label htmlFor="fn-to">{t("funnel.to")}</label>
+              <input id="fn-to" type="date" value={to} min={from || undefined} onChange={(e) => setTo(e.target.value)} />
+            </div>
+          </>
+        )}
         <div className="form-field">
           <label htmlFor="fn-period">{t("funnel.period")}</label>
           <select id="fn-period" value={period} onChange={(e) => setPeriod(Number(e.target.value))}>
-            {PERIODS.map((p) => (
+            {[...PERIODS, CUSTOM].map((p) => (
               <option key={p} value={p}>
-                {t(`funnel.periods.${p}`)}
+                {p === CUSTOM ? t("funnel.custom") : t(`funnel.periods.${p}`)}
               </option>
             ))}
           </select>
@@ -149,6 +183,24 @@ export default function AdminFunnel() {
           </div>
         )}
       </div>
+
+      {previous && !loading && (
+        <p className="form-hint" role="status">
+          {t("funnel.compare", { total: previous.total, closed: previous.closed, rate: num(previous.closeRate) })}
+        </p>
+      )}
+      {durations.length > 0 && !loading && (
+        <div className="card funnel-card" data-testid="stage-durations">
+          <h2>{t("funnel.durationsTitle")}</h2>
+          <ul>
+            {durations.map((d) => (
+              <li key={d.stage}>
+                {t(`prospects.stages.${d.stage}`)}: <strong>{t("funnel.durationDays", { days: num(d.days) })}</strong> ({d.count})
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       {error && <p className="form-error" role="alert">{error}</p>}
       {loading ? (

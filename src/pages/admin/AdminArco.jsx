@@ -81,6 +81,40 @@ export default function AdminArco() {
     }
   };
 
+  // La misma información en un PDF que la persona sí puede leer.
+  const downloadReadable = async () => {
+    setBusy(true);
+    try {
+      const data = await db.arcoSearch(searched, { record: true });
+      const paragraphs = [];
+      for (const source of SOURCES) {
+        const rows = data[source]?.filas || [];
+        if (rows.length === 0) continue;
+        paragraphs.push(t(`arco.sources.${source}`).toUpperCase());
+        for (const row of rows) {
+          paragraphs.push(
+            Object.entries(row)
+              .filter(([key, value]) => value !== null && value !== "" && key !== "id" && !key.endsWith("_id"))
+              .map(([key, value]) => `${key.replace(/_/g, " ")}: ${typeof value === "object" ? JSON.stringify(value) : value}`)
+              .join(". ")
+          );
+        }
+      }
+      const { downloadContractPdf } = await import("../../lib/contractPdf");
+      await downloadContractPdf({
+        title: t("arco.pdfTitle"),
+        placeDate: new Date().toLocaleDateString("es-MX", { dateStyle: "long" }),
+        paragraphs: paragraphs.length ? paragraphs : [t("arco.none")],
+        fileName: "ARCO_acceso",
+      });
+      loadRequests();
+    } catch (err) {
+      notify(err.message || t("arco.error"));
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const erase = async () => {
     if (!(await confirmDialog(t("arco.confirm", { count: erasable })))) return;
     setBusy(true);
@@ -156,6 +190,9 @@ export default function AdminArco() {
             <div className="admin-actions" style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
               <button type="button" className="btn btn-outline" onClick={download} disabled={busy}>
                 {t("arco.download")}
+              </button>
+              <button type="button" className="btn btn-outline" onClick={downloadReadable} disabled={busy}>
+                {t("arco.downloadPdf")}
               </button>
               {erasable > 0 && (
                 <button type="button" className="btn btn-danger" onClick={erase} disabled={busy}>

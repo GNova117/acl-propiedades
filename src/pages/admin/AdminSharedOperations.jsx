@@ -74,6 +74,31 @@ export default function AdminSharedOperations() {
   const err = (field) => errors[field] && <p className="form-error" role="alert">{t(`sharedOps.errors.${errors[field]}`)}</p>;
   const preview = sharedOperationFields(form);
 
+  const downloadPdf = async (op) => {
+    const { downloadContractPdf } = await import("../../lib/contractPdf");
+    const property = propertyOf(op.property_id);
+    await downloadContractPdf({
+      title: t("sharedOps.pdfTitle"),
+      placeDate: new Date().toLocaleDateString("es-MX", { dateStyle: "long" }),
+      data: [
+        [t("sharedOps.pdfPartner"), op.partner_name],
+        [t("sharedOps.pdfProperty"), property?.title || op.property_label || "-"],
+        [t("sharedOps.pdfRole"), t(`sharedOps.roles.${op.role}`)],
+        [t("sharedOps.pdfTotal"), op.commission_amount == null ? "-" : formatMXN(op.commission_amount)],
+        [t("sharedOps.pdfTheirs", { pct: op.partner_pct }), partnerAmount(op) == null ? "-" : formatMXN(partnerAmount(op))],
+        [t("sharedOps.pdfOurs"), ourAmount(op) == null ? "-" : formatMXN(ourAmount(op))],
+        [t("sharedOps.status"), t(`sharedOps.statuses.${op.status}`)],
+        ...(op.paid_on ? [[t("sharedOps.paidOn"), op.paid_on]] : []),
+      ],
+      paragraphs: op.note ? [op.note] : [],
+      signatures: [
+        { label: "ACL Propiedades", name: "" },
+        { label: op.partner_name, name: "" },
+      ],
+      fileName: `${t("sharedOps.pdfTitle")}_${op.partner_name}`,
+    });
+  };
+
   return (
     <div>
       <div className="admin-header">
@@ -208,6 +233,9 @@ export default function AdminSharedOperations() {
                   {nextStatuses(op.status).map((s) => (
                     <button key={s} type="button" className="btn btn-outline btn-sm" data-write-only onClick={() => move(op, s)}>{t(`sharedOps.moveTo.${s}`)}</button>
                   ))}
+                  <button type="button" className="btn btn-outline btn-sm" onClick={() => downloadPdf(op)}>
+                    {t("sharedOps.pdfDownload")}
+                  </button>
                   <button type="button" className="btn btn-outline btn-sm" data-write-only onClick={() => open(op)}>{t("common.edit")}</button>
                   <button type="button" className="btn btn-outline btn-sm" data-write-only onClick={() => remove(op)}>{t("common.delete")}</button>
                 </div>

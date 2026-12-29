@@ -1464,6 +1464,8 @@
     "view": "Ver"
   },
   "accessControl": {
+    "copyOf": "{{name}} (copia)",
+    "duplicate": "Duplicar",
     "askToLink": "Pide a un administrador que la ligue en «Roles y accesos».",
     "linkAccount": "Ligar mi cuenta",
     "notLinked": "Tu cuenta no está ligada a un asesor, por eso esta pantalla está vacía.",
@@ -2658,6 +2660,7 @@
     }
   },
   "liquidacion": {
+    "print": "Imprimir o PDF",
     "button": "Utilidad",
     "title": "Utilidad de la vivienda",
     "breakdownTitle": "Resumen",
@@ -3468,6 +3471,12 @@
     }
   },
   "funnel": {
+    "durationDays": "{{days}} días",
+    "durationsTitle": "Cuánto pasan en cada etapa",
+    "compare": "Periodo anterior: {{total}} prospectos, {{closed}} cerrados ({{rate}} %).",
+    "to": "Hasta",
+    "from": "Desde",
+    "custom": "Elegir fechas",
     "visits": {
       "title": "Visitas agendadas desde el sitio",
       "hint": "Reservas hechas en las fichas de propiedades durante el periodo elegido. La asistencia se calcula solo con las visitas ya cerradas (realizadas o 'no asistió').",
@@ -6168,6 +6177,7 @@
     }
   },
   "advisorList": {
+    "deleteWithImpact": "Este asesor tiene {{ownedProperties}} propiedades, {{openProspects}} prospectos abiertos y {{upcomingCitas}} citas por venir. Si lo eliminas quedan sin responsable. ¿Eliminar?",
     "short": {
       "openProspects": "Abiertos",
       "unattended": "Sin atender",
@@ -6277,6 +6287,8 @@
     "pages": "{{count}} páginas"
   },
   "arco": {
+    "pdfTitle": "Sus datos personales",
+    "downloadPdf": "Descargar en PDF",
     "navTitle": "Derechos ARCO",
     "title": "Derechos ARCO: datos de una persona",
     "subtitle": "Atiende a quien pide ver o borrar sus datos personales. Rectificación y oposición se hacen con las pantallas de siempre (editar el registro o quitar la alerta).",
@@ -6572,6 +6584,9 @@
     "hint": "Bancos, notarías y el Infonavit piden comprobantes recientes (máximo 3 meses). Pídelo de nuevo desde el enlace del portal."
   },
   "officeSettings": {
+    "youtube": "YouTube",
+    "tiktok": "TikTok",
+    "instagram": "Instagram",
     "title": "Datos del negocio",
     "hint": "Lo que el sitio muestra de la oficina: encabezado, pie, Contacto, Nosotros, botones de WhatsApp, ficha en PDF y datos para Google. Cambia aquí y se actualiza sin pedir un despliegue.",
     "phone": "Teléfono y WhatsApp de la oficina",
@@ -6599,6 +6614,7 @@
     "restore": "Volver a los originales",
     "restoreConfirm": "¿Volver al teléfono, correo, dirección, Facebook y horario originales del sitio? Se borra lo guardado aquí.",
     "errors": {
+      "social": "Escribe la dirección completa de tu página en esa red (https://…).",
       "phone": "El teléfono debe tener 10 dígitos.",
       "email": "Escribe un correo válido.",
       "address": "Escribe la dirección (máximo 100 caracteres la corta y 140 la completa).",
@@ -6737,6 +6753,14 @@
     }
   },
   "sharedOps": {
+    "pdfOurs": "Para ACL Propiedades",
+    "pdfTheirs": "Para la otra parte ({{pct}} %)",
+    "pdfTotal": "Comisión total",
+    "pdfRole": "Participación",
+    "pdfProperty": "Propiedad",
+    "pdfPartner": "Con",
+    "pdfTitle": "Acuerdo de operación compartida",
+    "pdfDownload": "Descargar acuerdo",
     "navTitle": "Operaciones compartidas",
     "title": "Operaciones compartidas",
     "hint": "Ventas o rentas que se cierran a medias con otra inmobiliaria o con un asesor externo: con quién, cómo se reparte la comisión, cuánto se le debe y si ya se le pagó.",

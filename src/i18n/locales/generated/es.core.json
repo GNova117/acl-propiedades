@@ -1018,6 +1018,8 @@
   }
  },
  "arco": {
+  "pdfTitle": "Sus datos personales",
+  "downloadPdf": "Descargar en PDF",
   "navTitle": "Derechos ARCO",
   "title": "Derechos ARCO: datos de una persona",
   "subtitle": "Atiende a quien pide ver o borrar sus datos personales. Rectificación y oposición se hacen con las pantallas de siempre (editar el registro o quitar la alerta).",

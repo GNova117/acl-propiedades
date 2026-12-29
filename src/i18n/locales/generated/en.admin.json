@@ -480,6 +480,8 @@
   "hidePassword": "Hide"
  },
  "accessControl": {
+  "copyOf": "{{name}} (copy)",
+  "duplicate": "Duplicate",
   "askToLink": "Ask an administrator to link it in “Roles and access”.",
   "linkAccount": "Link my account",
   "notLinked": "Your account is not linked to an advisor, so this screen is empty.",
@@ -1419,6 +1421,7 @@
   }
  },
  "liquidacion": {
+  "print": "Print or PDF",
   "button": "Profit",
   "title": "Property profit",
   "breakdownTitle": "Summary",
@@ -1998,6 +2001,12 @@
   }
  },
  "funnel": {
+  "durationDays": "{{days}} days",
+  "durationsTitle": "Time spent in each stage",
+  "compare": "Previous period: {{total}} prospects, {{closed}} closed ({{rate}}%).",
+  "to": "To",
+  "from": "From",
+  "custom": "Choose dates",
   "visits": {
    "title": "Visits booked on the site",
    "hint": "Bookings made on property pages during the chosen period. Attendance only counts visits that are already closed (done or no-show).",
@@ -3636,6 +3645,7 @@
   "awayUntil": "Away until {{date}}"
  },
  "advisorList": {
+  "deleteWithImpact": "This advisor has {{ownedProperties}} properties, {{openProspects}} open prospects and {{upcomingCitas}} upcoming appointments. Deleting leaves them unassigned. Delete?",
   "short": {
    "openProspects": "Open",
    "unattended": "Unattended",
@@ -3847,6 +3857,9 @@
   "hint": "Banks, notaries and Infonavit ask for recent proofs (3 months at most). Ask again from the portal link."
  },
  "officeSettings": {
+  "youtube": "YouTube",
+  "tiktok": "TikTok",
+  "instagram": "Instagram",
   "title": "Business details",
   "hint": "What the site shows about the office: header, footer, Contact, About, WhatsApp buttons, PDF sheet and Google data. Change it here and it updates without a deployment.",
   "phone": "Office phone and WhatsApp",
@@ -3874,6 +3887,7 @@
   "restore": "Back to the originals",
   "restoreConfirm": "Go back to the site's original phone, email, address, Facebook and hours? What is saved here is erased.",
   "errors": {
+   "social": "Enter the full address of your page on that network (https://…).",
    "phone": "The phone must have 10 digits.",
    "email": "Enter a valid email.",
    "address": "Enter the address (up to 100 characters the short one and 140 the full one).",
@@ -3994,6 +4008,14 @@
   }
  },
  "sharedOps": {
+  "pdfOurs": "ACL Propiedades share",
+  "pdfTheirs": "Partner share ({{pct}}%)",
+  "pdfTotal": "Total commission",
+  "pdfRole": "Role",
+  "pdfProperty": "Property",
+  "pdfPartner": "With",
+  "pdfTitle": "Shared deal agreement",
+  "pdfDownload": "Download agreement",
   "navTitle": "Shared deals",
   "title": "Shared deals",
   "hint": "Sales or rentals closed jointly with another agency or an outside agent: with whom, how the commission is split, how much is owed and whether it has been paid.",

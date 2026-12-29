@@ -131,9 +131,14 @@ export default function AdminPropertyLiquidacion() {
           <h1>{t("liquidacion.title")}</h1>
           <p className="form-hint">{property?.title}</p>
         </div>
-        <Link to="/admin/propiedades" className="btn btn-outline">
-          {t("common.close")}
-        </Link>
+        <div className="admin-header__actions">
+          <button type="button" className="btn btn-outline" onClick={() => window.print()}>
+            {t("liquidacion.print")}
+          </button>
+          <Link to="/admin/propiedades" className="btn btn-outline">
+            {t("common.close")}
+          </Link>
+        </div>
       </div>
 
       <div className="liquidacion-layout">

@@ -60,3 +60,13 @@
   border-bottom: none;
   padding-top: 0.85rem;
 }
+
+/* Imprimir o «Guardar como PDF»: solo el encabezado y el desglose. */
+@media print {
+  .admin-sidebar,
+  .admin-topbar,
+  .admin-header__actions,
+  .liquidacion-layout > form {
+    display: none !important;
+  }
+}

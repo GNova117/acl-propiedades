@@ -64,6 +64,14 @@ export default function AdminRoles() {
     }
   };
 
+  // Copia los permisos en el formulario de rol nuevo, para partir de ahí.
+  const duplicateRole = (role) => {
+    setNewRoleName(t("accessControl.copyOf", { name: role.name }));
+    setNewRoleSections([...(role.sections || [])]);
+    setNewRoleReadOnly(Boolean(role.read_only));
+    document.getElementById("role-new-name")?.focus();
+  };
+
   const startEditRole = (role) => {
     setEditingRoleId(role.id);
     setEditName(role.name);
@@ -274,6 +282,9 @@ export default function AdminRoles() {
                 <div className="admin-zone-card__row">
                   <button type="button" className="btn btn-outline btn-sm" onClick={() => startEditRole(role)}>
                     {t("common.edit")}
+                  </button>
+                  <button type="button" className="btn btn-outline btn-sm" onClick={() => duplicateRole(role)}>
+                    {t("accessControl.duplicate")}
                   </button>
                   <button
                     type="button"

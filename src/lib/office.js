@@ -72,6 +72,9 @@ export function setOfficeOverrides(overrides) {
   /** @param {"email" | "addressShort" | "streetAddress" | "postalCode"} key */
   const text = (key) => (typeof o[key] === "string" && o[key].trim() ? o[key].trim() : OFFICE_DEFAULTS[key]);
   Object.assign(OFFICE, {
+    instagram: typeof o.instagram === "string" ? o.instagram : "",
+    tiktok: typeof o.tiktok === "string" ? o.tiktok : "",
+    youtube: typeof o.youtube === "string" ? o.youtube : "",
     email: text("email"),
     addressShort: text("addressShort"),
     streetAddress: text("streetAddress"),

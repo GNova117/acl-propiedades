@@ -6,6 +6,7 @@ import { db } from "../../lib/dataStore";
 import { useQuery } from "../../lib/useQuery";
 import { queries } from "../../lib/queries";
 import { buildAdvisorStats } from "../../lib/advisorStats";
+import { advisorImpact } from "../../lib/advisorImpact";
 import "./admin.css";
 import LoadingState from "../../components/LoadingState";
 import { confirmDialog } from "../../lib/toast";
@@ -63,7 +64,9 @@ export default function AdminAdvisors() {
   );
 
   const handleDelete = async (id) => {
-    if (!await confirmDialog(t("common.confirmDelete"))) return;
+    const impact = advisorImpact(id, { citas: citasQ.data ?? NONE, prospects: prospectsQ.data ?? NONE, properties: propertiesQ.data ?? NONE });
+    const message = impact.total > 0 ? t("advisorList.deleteWithImpact", impact) : t("common.confirmDelete");
+    if (!await confirmDialog(message)) return;
     await tryAction(() => db.deleteAdvisor(id));
     load();
   };

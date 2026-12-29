@@ -33,6 +33,23 @@ export function normalizeFacebook(input) {
   }
 }
 
+export const SOCIAL_HOSTS = Object.freeze({ instagram: ["instagram.com"], tiktok: ["tiktok.com"], youtube: ["youtube.com", "youtu.be"] });
+
+// Igual que Facebook: solo https y del sitio de esa red. "" = no se muestra; null = no es válido.
+export function normalizeSocial(network, input) {
+  const raw = String(input ?? "").trim();
+  if (!raw) return "";
+  if (raw.length > OFFICE_LIMITS.facebook) return null;
+  try {
+    const url = new URL(raw);
+    const host = url.hostname.toLowerCase();
+    const ok = url.protocol === "https:" && SOCIAL_HOSTS[network].some((h) => host === h || host.endsWith(`.${h}`));
+    return ok ? url.toString() : null;
+  } catch {
+    return null;
+  }
+}
+
 // "08:00" → 480 (o null).
 export function clockToMinutes(value) {
   const m = /^([01]?\d|2[0-3]):([0-5]\d)$/.exec(String(value ?? "").trim());
@@ -85,6 +102,13 @@ export function validateOfficeSettings(input) {
   if (!/^\d{5}$/.test(postalCode)) errors.postalCode = "postalCode";
   const facebook = normalizeFacebook(src.facebook);
   if (facebook === null) errors.facebook = "facebook";
+  // Las demás redes son opcionales: solo se guardan las que se escribieron.
+  const social = {};
+  for (const network of Object.keys(SOCIAL_HOSTS)) {
+    const link = normalizeSocial(network, src[network]);
+    if (link === null) errors[network] = "social";
+    else if (link) social[network] = link;
+  }
   const days = normalizeDays(src.days);
   if (!days) errors.days = "days";
   const shifts = normalizeShifts(src.shifts);
@@ -93,7 +117,7 @@ export function validateOfficeSettings(input) {
   return {
     ok: true,
     errors: {},
-    value: { phone, email, addressShort, streetAddress, postalCode, facebook, days, shifts: shifts.map(([from, to]) => [minutesToClock(from), minutesToClock(to)]) },
+    value: { phone, email, addressShort, streetAddress, postalCode, facebook, days, shifts: shifts.map(([from, to]) => [minutesToClock(from), minutesToClock(to)]), ...social },
   };
 }
 
@@ -112,6 +136,10 @@ export function normalizeOfficeSettings(stored) {
   if (/^\d{5}$/.test(String(s.postalCode ?? "").trim())) out.postalCode = String(s.postalCode).trim();
   const facebook = normalizeFacebook(s.facebook);
   if (facebook !== null && "facebook" in s) out.facebook = facebook;
+  for (const network of Object.keys(SOCIAL_HOSTS)) {
+    const link = normalizeSocial(network, s[network]);
+    if (link) out[network] = link;
+  }
   const days = normalizeDays(s.days);
   const shifts = normalizeShifts(s.shifts);
   if (days && shifts) {
@@ -140,6 +168,9 @@ export function officeFormValues(stored) {
     streetAddress: v.streetAddress ?? OFFICE_DEFAULTS.streetAddress,
     postalCode: v.postalCode ?? OFFICE_DEFAULTS.postalCode,
     facebook: "facebook" in v ? v.facebook : OFFICE_DEFAULTS.facebook,
+    instagram: v.instagram ?? "",
+    tiktok: v.tiktok ?? "",
+    youtube: v.youtube ?? "",
     days: v.days ?? [...DEFAULT_OFFICE_DAYS],
     shifts: (v.shifts ?? DEFAULT_OFFICE_SHIFTS).map(([from, to]) => [minutesToClock(from), minutesToClock(to)]),
   };
