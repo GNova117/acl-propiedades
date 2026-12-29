@@ -200,6 +200,7 @@
   "someFailed": "Algunos registros no se pudieron actualizar — vuelve a intentar."
  },
  "common": {
+  "typeToFilter": "Escribe para filtrar…",
   "pageOf": "Página {{page}} de {{total}}",
   "next": "Siguiente",
   "previous": "Anterior",
@@ -225,6 +226,24 @@
  },
  "developments": {
   "admin": {
+   "sales": {
+    "value": "Por vender",
+    "available": "Disponibles",
+    "reserved": "Apartadas",
+    "sold": "Vendidas",
+    "total": "Total",
+    "model": "Modelo",
+    "title": "Resumen de ventas"
+   },
+   "indexItems": {
+    "publish": "Publicar",
+    "payment": "Pagos",
+    "units": "Unidades",
+    "models": "Modelos",
+    "photos": "Fotos",
+    "basics": "Datos"
+   },
+   "index": "Partes del formulario",
    "copyName": "{{name}} (copia)",
    "duplicated": "Se creó una copia en borrador.",
    "duplicate": "Duplicar",
@@ -687,6 +706,14 @@
   "addSpace": "Agregar espacio"
  },
  "clients": {
+  "summary": {
+   "next": "Próxima cita",
+   "open": "Ver documentos",
+   "missing": "Le falta entregar",
+   "stage": "Trámite",
+   "looking": "Busca",
+   "title": "Resumen"
+  },
   "created_at": "Alta",
   "addedOn": "Alta",
   "emptyInvite": "Todavía no hay clientes. Agrega el primero o manda el enlace de registro.",
@@ -1192,6 +1219,10 @@
  "visits": {
   "showMore": "Mostrar más ({{count}} restantes)",
   "monthly": {
+   "next_other": "Siguiente pendiente (quedan {{count}})",
+   "next_one": "Siguiente pendiente (queda {{count}})",
+   "prepare_other": "Preparar los {{count}} pendientes",
+   "prepare_one": "Preparar el pendiente",
    "button": "Informes del mes",
    "title": "Informes mensuales para propietarios",
    "subtitle": "Lo que pasó en cada propiedad durante el mes: visitas, interesados y motivos por los que no les gustó. Ábrelo para descargar el PDF o compartir el enlace.",
@@ -3498,6 +3529,8 @@
   "switchLanguage": "Cambiar idioma / Switch language"
  },
  "propertyForm": {
+  "changedByOther_other": "Alguien más guardó cambios en esta propiedad hace {{count}} minutos. Si guardas, se enciman sus cambios. ¿Guardar de todos modos?",
+  "changedByOther_one": "Alguien más guardó cambios en esta propiedad hace {{count}} minuto. Si guardas, se enciman sus cambios. ¿Guardar de todos modos?",
   "zoneMedian": "en la colonia: {{value}} por m² ({{count}}), esta va {{pct}}%",
   "pricePerM2": "{{value}} por m²",
   "pricePositive": "Escribe un precio mayor a cero",

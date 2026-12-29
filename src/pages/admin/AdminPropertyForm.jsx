@@ -1,3 +1,4 @@
+import FilterSelect from "../../components/FilterSelect";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -169,6 +170,7 @@ export default function AdminPropertyForm({
   const [clients, setClients] = useState(null);
   const [ownerId, setOwnerId] = useState("");
   const ownerBaselineRef = useRef("");
+  const loadedAtRef = useRef("");
   const { hasSection } = useAuth();
   // 459: al guardar una propiedad que pasó a «vendida» se piden los datos de la venta antes de salir.
   const [saleFor, setSaleFor] = useState(null);
@@ -220,6 +222,7 @@ export default function AdminPropertyForm({
         navigate(fixedType === "nave_industrial" ? "/admin/naves" : "/admin/propiedades", { replace: true });
         return;
       }
+      loadedAtRef.current = property.updated_at || "";
       baselineRef.current = propertyToForm(property);
       setForm(baselineRef.current);
       setExistingImages(property.images || []);
@@ -331,6 +334,15 @@ export default function AdminPropertyForm({
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!validate()) return;
+    // 957: si alguien más la guardó mientras se editaba, se avisa antes de encimar sus cambios.
+    if (isEdit && loadedAtRef.current) {
+      const fresh = await db.getPropertyById(id).catch(() => null);
+      if (fresh?.updated_at && fresh.updated_at !== loadedAtRef.current) {
+        const minutes = Math.max(1, Math.round((Date.now() - new Date(fresh.updated_at).getTime()) / 60000));
+        if (!(await confirmDialog(t("propertyForm.changedByOther", { count: minutes })))) return;
+        loadedAtRef.current = fresh.updated_at;
+      }
+    }
     // Un precio que parece error de captura (p. ej. $2,450 en una venta): se pide confirmar antes de guardar.
     const priceWarning = suspiciousPrice(form.operation_type, form.price);
     const titleWarning = titleStyleWarning(form.title);
@@ -761,12 +773,12 @@ export default function AdminPropertyForm({
           {clients && (
             <div className="form-field">
               <label htmlFor="p-owner">{t("propertyOwner.label")}</label>
-              <select id="p-owner" value={ownerId} onChange={(e) => setOwnerId(e.target.value)}>
+              <FilterSelect id="p-owner" value={ownerId} onChange={(e) => setOwnerId(e.target.value)}>
                 <option value="">{t("propertyOwner.none")}</option>
                 {clients.map((client) => (
                   <option key={client.id} value={client.id}>{client.name}</option>
                 ))}
-              </select>
+              </FilterSelect>
               <span className="form-hint">{t("propertyOwner.hint")}</span>
             </div>
           )}

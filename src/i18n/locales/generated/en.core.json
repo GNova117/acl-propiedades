@@ -726,6 +726,10 @@
   "preferences": "Cookie preferences"
  },
  "agenda": {
+  "reminderLink": "To change or cancel: {{link}}",
+  "movedText": "Hi {{name}}, your appointment \"{{title}}\" is now {{when}}. {{advisor}} from ACL Propiedades will see you.",
+  "moveNotify": "Tell the client the new time on WhatsApp?",
+  "moveConfirm": "Move “{{title}}” to {{when}}?",
   "confirmDelete": "Delete “{{title}}” ({{when}})? The client is not told; use “Cancel” to tell them.",
   "newThisDay": "New appointment this day",
   "newAt": "New appointment {{day}} at {{hour}}",

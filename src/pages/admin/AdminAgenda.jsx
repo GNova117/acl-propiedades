@@ -161,6 +161,21 @@ export default function AdminAgenda() {
   };
 
   const newAt = (fecha, hora) => navigate("/admin/agenda/nueva", { state: { from: "/admin/agenda", prefill: { fecha, hora } } });
+  const moveCita = async (id, fecha, hour) => {
+    const cita = citas.find((c) => c.id === id);
+    if (!cita) return;
+    const hora = `${String(hour).padStart(2, "0")}:${String(cita.hora || "00:00").slice(3, 5) || "00"}`;
+    if (cita.fecha === fecha && String(cita.hora || "").slice(0, 5) === hora) return;
+    const moved = { ...cita, fecha, hora };
+    if (!await confirmDialog(t("agenda.moveConfirm", { title: cita.titulo, when: whenLabel(moved) }))) return;
+    const { advisor_id, client_id, titulo, actividades } = cita;
+    if (!await tryAction(() => db.updateAgendaCita(id, { advisor_id, client_id, titulo, actividades, fecha, hora }), t("common.saveError"))) return;
+    load();
+    const contact = contactOf(cita);
+    if (contact.phone && await confirmDialog(t("agenda.moveNotify"))) {
+      openWhatsApp(contact.phone, t("agenda.movedText", { name: contact.name.split(/\s+/)[0], title: cita.titulo, when: whenLabel(moved), advisor: advisorName(cita.advisor_id) }));
+    }
+  };
   // 1034: al tocar una solicitud se abre la lista ya puesta en ella.
   const [focusId, setFocusId] = useState(null);
   const openRequestInList = (cita) => {
@@ -174,7 +189,9 @@ export default function AdminAgenda() {
     const contact = contactOf(cita);
     const place = cita.lugar ? `\n${t("agenda.reminderPlace", { place: cita.lugar })}\n${mapsUrl(cita.lugar)}` : "";
     const text = t("agenda.reminderText", { name: contact.name.split(/\s+/)[0], title: cita.titulo, when: whenLabel(cita), advisor: advisorName(cita.advisor_id) }) + place;
-    openWhatsApp(contact.phone, text);
+    // 1041: con el enlace para cambiar la hora o cancelar.
+    const link = visitLink(cita, siteOrigin());
+    openWhatsApp(contact.phone, link ? `${text}\n${t("agenda.reminderLink", { link })}` : text);
   };
 
   // Manda por WhatsApp el enlace de la visita (confirmar, cambiar o cancelar) sin depender del correo del cliente.
@@ -623,6 +640,7 @@ export default function AdminAgenda() {
               contactName={(cita) => contactOf(cita).name}
               onOpenRequest={openRequestInList}
               onNewAt={newAt}
+              onMove={moveCita}
             />
           )}
         </div>

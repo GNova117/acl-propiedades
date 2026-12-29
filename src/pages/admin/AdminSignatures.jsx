@@ -1,3 +1,4 @@
+import FilterSelect from "../../components/FilterSelect";
 import { dateLocale } from "../../lib/dateLocale";
 import RowMore from "../../components/RowMore";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -231,14 +232,14 @@ export default function AdminSignatures() {
           <div className="form-row">
             <div className="form-field">
               <label htmlFor="sg-client">{t("signing.admin.client")} *</label>
-              <select id="sg-client" value={form.clientId} onChange={chooseClient}>
+              <FilterSelect id="sg-client" value={form.clientId} onChange={chooseClient}>
                 <option value="">{t("signing.admin.choose")}</option>
                 {clients.map((c) => (
                   <option key={c.id} value={c.id}>
                     {c.name}
                   </option>
                 ))}
-              </select>
+              </FilterSelect>
             </div>
             <div className="form-field">
               <label htmlFor="sg-signer">{t("signing.admin.signerName")} *</label>
@@ -257,14 +258,14 @@ export default function AdminSignatures() {
           <div className="form-row">
             <div className="form-field">
               <label htmlFor="sg-property">{t("signing.admin.property")}</label>
-              <select id="sg-property" value={form.propertyId} onChange={setField("propertyId")}>
+              <FilterSelect id="sg-property" value={form.propertyId} onChange={setField("propertyId")}>
                 <option value="">{t("signing.admin.none")}</option>
                 {properties.map((p) => (
                   <option key={p.id} value={p.id}>
                     {[p.code, p.title].filter(Boolean).join(" · ")}
                   </option>
                 ))}
-              </select>
+              </FilterSelect>
             </div>
             <div className="form-field">
               <label htmlFor="sg-days">{t("signing.admin.validity")}</label>

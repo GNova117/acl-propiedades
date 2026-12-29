@@ -726,6 +726,10 @@
   "preferences": "Preferencias de cookies"
  },
  "agenda": {
+  "reminderLink": "Si necesitas cambiar o cancelar: {{link}}",
+  "movedText": "Hola {{name}}, tu cita \"{{title}}\" quedó para {{when}}. Te atiende {{advisor}} de ACL Propiedades.",
+  "moveNotify": "¿Avisarle al cliente el nuevo horario por WhatsApp?",
+  "moveConfirm": "¿Mover «{{title}}» a {{when}}?",
   "confirmDelete": "¿Eliminar «{{title}}» ({{when}})? No se le avisa al cliente; para avisarle usa «Cancelar».",
   "newThisDay": "Nueva cita este día",
   "newAt": "Nueva cita {{day}} a las {{hour}}",

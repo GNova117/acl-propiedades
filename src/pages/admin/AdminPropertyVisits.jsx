@@ -87,6 +87,7 @@ export default function AdminPropertyVisits() {
   const shownReport = useMemo(() => (report && month ? monthPayload(report, month) : report), [report, month]);
   const periodLabel = month ? monthLabel(month, i18n.language) : "";
   const months = useMemo(() => monthOptions(12, now), [now]);
+  const queue = (searchParams.get("cola") || "").split(",").filter(Boolean);
   const setMonth = (value) => setSearchParams(value ? { mes: value } : {}, { replace: true });
   const back = `/admin/visitas/propiedad/${propertyId}`;
 
@@ -195,6 +196,13 @@ export default function AdminPropertyVisits() {
 
   return (
     <div className="visit-property">
+      {queue.length > 0 && month && (
+        <p className="visit-note">
+          <Link className="btn btn-primary btn-sm" to={`/admin/visitas/propiedad/${queue[0]}?mes=${month}${queue.length > 1 ? `&cola=${queue.slice(1).join(",")}` : ""}`}>
+            {t("visits.monthly.next", { count: queue.length })}
+          </Link>
+        </p>
+      )}
       <div className="admin-header">
         <div>
           <h1>{t("visits.propertyTitle")}</h1>

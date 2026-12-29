@@ -1,3 +1,4 @@
+import FilterSelect from "../../components/FilterSelect";
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -121,14 +122,14 @@ export default function AdminRemodelProjectForm() {
 
         <div className="form-field">
           <label htmlFor="r-client">{t("remodelCalculator.client")}</label>
-          <select id="r-client" value={form.client_id} onChange={handleChange("client_id")}>
+          <FilterSelect id="r-client" value={form.client_id} onChange={handleChange("client_id")}>
             <option value="">{t("remodelCalculator.noClient")}</option>
             {clients.map((client) => (
               <option key={client.id} value={client.id}>
                 {client.name}
               </option>
             ))}
-          </select>
+          </FilterSelect>
         </div>
 
         <div className="form-field">

@@ -22,6 +22,8 @@ import LoadingState from "../../components/LoadingState";
 // pasó ese mes (visitas, interesados, motivo más repetido) y desde ahí se abre
 // el informe (con PDF y enlace) para mandarlo. Por ahora el envío es manual; la
 // marca "Enviado" solo sirve para que el recordatorio del panel sepa qué falta.
+const queuePath = ([first, ...rest], month) => `/admin/visitas/propiedad/${first}?mes=${month}${rest.length ? `&cola=${rest.join(",")}` : ""}`;
+
 export default function AdminVisitReports() {
   const { t, i18n } = useTranslation();
   const now = useMemo(() => new Date(), []);
@@ -71,6 +73,14 @@ export default function AdminVisitReports() {
           <h1>{t("visits.monthly.title")}</h1>
           <p className="form-hint">{t("visits.monthly.subtitle")}</p>
         </div>
+        {/* 1052: se revisan uno por uno, con un botón para pasar al siguiente. */}
+        {rows && pending > 0 && (
+          <div className="admin-header__actions">
+            <Link className="btn btn-primary" to={queuePath(rows.filter((r) => !isReportSent(month, r.property.id)).map((r) => r.property.id), month)}>
+              {t("visits.monthly.prepare", { count: pending })}
+            </Link>
+          </div>
+        )}
       </div>
 
       <div className="form-field" style={{ maxWidth: 280 }}>

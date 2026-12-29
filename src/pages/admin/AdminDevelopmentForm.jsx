@@ -1,3 +1,4 @@
+import SalesSummary from "../../components/SalesSummary";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -349,7 +350,15 @@ export default function AdminDevelopmentForm() {
       </div>
 
       <form className="card admin-form dev-admin-form" onSubmit={handleSubmit} noValidate>
-        <h2>{t("developments.admin.sections.basics")}</h2>
+        {/* 972: índice para saltar a cada parte; «Guardar» se queda a la vista. */}
+        <nav className="dev-admin-index" aria-label={t("developments.admin.index")}>
+          {["basics", "photos", "models", "units", "payment", "publish"].map((key) => (
+            <button key={key} type="button" className="btn btn-outline btn-sm" onClick={() => document.getElementById(`dev-sec-${key}`)?.scrollIntoView({ behavior: "smooth", block: "start" })}>
+              {t(`developments.admin.indexItems.${key}`)}
+            </button>
+          ))}
+        </nav>
+        <h2 id="dev-sec-basics">{t("developments.admin.sections.basics")}</h2>
         <div className="dev-admin-grid">
           <div className="form-field dev-admin-grid__full">
             <label htmlFor="dev-kind">{t("developments.admin.kind")}</label>
@@ -408,7 +417,12 @@ export default function AdminDevelopmentForm() {
           </div>
           <div className="form-field">
             <label htmlFor="dev-delivery">{t("developments.admin.fields.deliveryDate")}</label>
-            <input id="dev-delivery" value={form.delivery_date} onChange={handleChange("delivery_date")} placeholder="Diciembre 2027" />
+            {/^(\d{4}-\d{2}(-\d{2})?)?$/.test(form.delivery_date) ? (
+              <input id="dev-delivery" type="month" value={form.delivery_date.slice(0, 7)} onChange={handleChange("delivery_date")} />
+            ) : (
+              // Un texto ya escrito («Segundo semestre 2027») se respeta; al borrarlo se puede elegir mes y año.
+              <input id="dev-delivery" value={form.delivery_date} onChange={handleChange("delivery_date")} />
+            )}
           </div>
           <div className="form-field">
             <label htmlFor="dev-maintenance">{t("developments.admin.fields.maintenanceFee")}</label>
@@ -461,7 +475,7 @@ export default function AdminDevelopmentForm() {
           </div>
         </div>
 
-        <h2>{t("developments.admin.sections.photos", { context })}</h2>
+        <h2 id="dev-sec-photos">{t("developments.admin.sections.photos", { context })}</h2>
         <div className="form-field">
           <label htmlFor="dev-hero">{t("developments.admin.fields.hero")}</label>
           {heroPreview && <img src={heroPreview} alt="" className="dev-admin-preview" />}
@@ -492,7 +506,7 @@ export default function AdminDevelopmentForm() {
           />
         </div>
 
-        <h2>{t("developments.admin.sections.models")}</h2>
+        <h2 id="dev-sec-models">{t("developments.admin.sections.models")}</h2>
         {errors.models && <span className="form-error">{t(`developments.admin.errors.${errors.models}`)}</span>}
         <div className="dev-admin-models">
           {models.map((model, index) => (
@@ -561,7 +575,7 @@ export default function AdminDevelopmentForm() {
           + {t("developments.admin.model.add")}
         </button>
 
-        <h2>{t("developments.admin.sections.units", { context })}</h2>
+        <h2 id="dev-sec-units">{t("developments.admin.sections.units", { context })}</h2>
         {errors.units && <span className="form-error">{t(`developments.admin.errors.${errors.units}`, { context })}</span>}
         <p className="form-hint">{t("developments.admin.units.hint", { context })}</p>
         <div className="form-field">
@@ -605,6 +619,7 @@ export default function AdminDevelopmentForm() {
           </div>
         )}
 
+        {units.length > 0 && <SalesSummary units={units} models={models} />}
         {units.length > 0 && (
           <details className="dev-admin-units" open={units.length <= 12}>
             <summary>{t("developments.admin.units.table", { count: units.length, context })}</summary>
@@ -752,7 +767,7 @@ export default function AdminDevelopmentForm() {
           </>
         )}
 
-        <h2>{t("developments.admin.sections.payment")}</h2>
+        <h2 id="dev-sec-payment">{t("developments.admin.sections.payment")}</h2>
         <PaymentPlansEditor
           plans={form.payment_plans}
           reservationAmount={form.reservation_amount}
@@ -761,13 +776,13 @@ export default function AdminDevelopmentForm() {
           error={errors.payment_plans}
         />
 
-        <h2>{t("developments.admin.sections.publish")}</h2>
+        <h2 id="dev-sec-publish">{t("developments.admin.sections.publish")}</h2>
         <div className="form-field">
           <label htmlFor="dev-disclaimer">{t("developments.admin.fields.disclaimer")}</label>
           <textarea id="dev-disclaimer" rows={3} value={form.disclaimer} onChange={handleChange("disclaimer")} />
           <p className="form-hint">{t("developments.admin.fields.disclaimerHint")}</p>
         </div>
-        <div className="admin-form__actions">
+        <div className="admin-form__actions dev-admin-save">
           <button type="submit" className="btn btn-primary" disabled={saving}>
             {saving ? <span className="spinner" /> : null}
             {t("common.save")}

@@ -378,3 +378,7 @@
 }
 
 .dev-admin-price { width: 9rem; }
+
+.dev-admin-index { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-3); }
+.admin-form h2[id^="dev-sec-"] { scroll-margin-top: 5rem; }
+@media (min-width: 861px) { .dev-admin-save { position: sticky; bottom: 0; background: var(--color-surface); padding-block: var(--space-2); z-index: 2; } }

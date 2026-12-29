@@ -1,3 +1,4 @@
+import FilterSelect from "./FilterSelect";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -99,14 +100,14 @@ export default function TemplateDocGenerator() {
             </div>
             <div className="form-field">
               <label htmlFor="tdg-property">{t("salesReports.table.property")}</label>
-              <select id="tdg-property" value={propertyId} onChange={(e) => setPropertyId(e.target.value)}>
+              <FilterSelect id="tdg-property" value={propertyId} onChange={(e) => setPropertyId(e.target.value)}>
                 <option value="">—</option>
                 {sortedProperties.map((p) => (
                   <option key={p.id} value={p.id}>
                     {p.title}
                   </option>
                 ))}
-              </select>
+              </FilterSelect>
             </div>
             <div className="form-field">
               <label htmlFor="tdg-advisor">{t("salesReports.table.advisor")}</label>

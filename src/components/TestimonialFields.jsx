@@ -1,3 +1,4 @@
+import FilterSelect from "./FilterSelect";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { TESTIMONIAL_SOURCES, videoLink } from "../lib/testimonialMedia";
@@ -59,12 +60,12 @@ export default function TestimonialFields({ form, setForm, idPrefix, properties 
       </div>
       <div className="form-field">
         <label htmlFor={`${idPrefix}-property`}>{t("testimonials.property")}</label>
-        <select id={`${idPrefix}-property`} value={form.property_id} onChange={set("property_id")}>
+        <FilterSelect id={`${idPrefix}-property`} value={form.property_id} onChange={set("property_id")}>
           <option value="">{t("testimonials.noProperty")}</option>
           {properties.map((property) => (
             <option key={property.id} value={property.id}>{property.code ? `${property.code} · ` : ""}{property.title}</option>
           ))}
-        </select>
+        </FilterSelect>
         <span className="form-hint">{t("testimonials.propertyHint")}</span>
       </div>
       <div className="form-field">

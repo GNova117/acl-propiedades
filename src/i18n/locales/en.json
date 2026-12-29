@@ -920,6 +920,7 @@
     "someFailed": "Some records couldn't be updated — try again."
   },
   "common": {
+    "typeToFilter": "Type to filter…",
     "pageOf": "Page {{page}} of {{total}}",
     "next": "Next",
     "previous": "Previous",
@@ -1181,6 +1182,24 @@
       "scrollHint_other": "{{count}} payment plans; scroll sideways to see them all"
     },
     "admin": {
+      "sales": {
+        "value": "Left to sell",
+        "available": "Available",
+        "reserved": "Reserved",
+        "sold": "Sold",
+        "total": "Total",
+        "model": "Model",
+        "title": "Sales summary"
+      },
+      "indexItems": {
+        "publish": "Publish",
+        "payment": "Payments",
+        "units": "Units",
+        "models": "Models",
+        "photos": "Photos",
+        "basics": "Details"
+      },
+      "index": "Form sections",
       "copyName": "{{name}} (copy)",
       "duplicated": "A draft copy was created.",
       "duplicate": "Duplicate",
@@ -1670,6 +1689,14 @@
     "addSpace": "Add space"
   },
   "clients": {
+    "summary": {
+      "next": "Next appointment",
+      "open": "See documents",
+      "missing": "Still to deliver",
+      "stage": "Process",
+      "looking": "Looking for",
+      "title": "Summary"
+    },
     "created_at": "Added",
     "addedOn": "Added",
     "emptyInvite": "No clients yet. Add the first one or send the sign-up link.",
@@ -2403,6 +2430,10 @@
   "visits": {
     "showMore": "Show more ({{count}} left)",
     "monthly": {
+      "next_other": "Next pending ({{count}} left)",
+      "next_one": "Next pending ({{count}} left)",
+      "prepare_other": "Prepare the {{count}} pending",
+      "prepare_one": "Prepare the pending one",
       "button": "Monthly reports",
       "title": "Monthly reports for owners",
       "subtitle": "What happened at each property during the month: visits, interested visitors and why they did not like it. Open one to download the PDF or share the link.",
@@ -4285,6 +4316,10 @@
     "cancelAdd": "Cancel"
   },
   "agenda": {
+    "reminderLink": "To change or cancel: {{link}}",
+    "movedText": "Hi {{name}}, your appointment \"{{title}}\" is now {{when}}. {{advisor}} from ACL Propiedades will see you.",
+    "moveNotify": "Tell the client the new time on WhatsApp?",
+    "moveConfirm": "Move “{{title}}” to {{when}}?",
     "confirmDelete": "Delete “{{title}}” ({{when}})? The client is not told; use “Cancel” to tell them.",
     "newThisDay": "New appointment this day",
     "newAt": "New appointment {{day}} at {{hour}}",
@@ -5926,6 +5961,8 @@
     "switchLanguage": "Cambiar idioma / Switch language"
   },
   "propertyForm": {
+    "changedByOther_other": "Someone else saved this property {{count}} minutes ago. Saving will overwrite their changes. Save anyway?",
+    "changedByOther_one": "Someone else saved this property {{count}} minute ago. Saving will overwrite their changes. Save anyway?",
     "zoneMedian": "in the area: {{value}} per m² ({{count}}), this one is {{pct}}%",
     "pricePerM2": "{{value}} per m²",
     "pricePositive": "Enter a price greater than zero",

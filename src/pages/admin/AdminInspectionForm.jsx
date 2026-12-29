@@ -1,3 +1,4 @@
+import FilterSelect from "../../components/FilterSelect";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -216,14 +217,14 @@ export default function AdminInspectionForm() {
           <label htmlFor="insp-property">
             {t("inspections.form.property")} ({t("visits.form.optional")})
           </label>
-          <select id="insp-property" value={form.property_id} onChange={handlePropertyChange}>
+          <FilterSelect id="insp-property" value={form.property_id} onChange={handlePropertyChange}>
             <option value="">{t("inspections.form.noProperty")}</option>
             {sortedProperties.map((p) => (
               <option key={p.id} value={p.id}>
                 {[p.code, p.title].filter(Boolean).join(" · ")}
               </option>
             ))}
-          </select>
+          </FilterSelect>
         </div>
 
         <div className="form-field">

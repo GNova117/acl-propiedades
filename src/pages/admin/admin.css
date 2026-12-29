@@ -2169,3 +2169,6 @@ a.admin-stat-card:focus-visible {
 .admin-compact .admin-table--cards tr { row-gap: 0.15rem; }
 .compact-toggle[aria-pressed="true"] { border-color: var(--color-primary); font-weight: 700; }
 @media (max-width: 860px) { .compact-toggle { display: none; } }
+
+/* 913 */
+.filter-select__search { margin-bottom: 0.35rem; }

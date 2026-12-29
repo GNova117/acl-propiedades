@@ -1,3 +1,4 @@
+import FilterSelect from "../../components/FilterSelect";
 import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -277,26 +278,26 @@ export default function AdminSolicitudCredito() {
           <div className="form-row">
             <div className="form-field">
               <label htmlFor="sc-cliente">{t("solicitudCredito.linkClient")}</label>
-              <select id="sc-cliente" value={clienteId} onChange={(e) => handleClienteChange(e.target.value)}>
+              <FilterSelect id="sc-cliente" value={clienteId} onChange={(e) => handleClienteChange(e.target.value)}>
                 <option value="">{t("valuation.history.none")}</option>
                 {clients.map((c) => (
                   <option key={c.id} value={c.id}>
                     {c.name}
                   </option>
                 ))}
-              </select>
+              </FilterSelect>
               <span className="form-hint">{t("solicitudCredito.linkClientHint")}</span>
             </div>
             <div className="form-field">
               <label htmlFor="sc-propiedad">{t("solicitudCredito.linkProperty")}</label>
-              <select id="sc-propiedad" value={propiedadId} onChange={(e) => handlePropiedadChange(e.target.value)}>
+              <FilterSelect id="sc-propiedad" value={propiedadId} onChange={(e) => handlePropiedadChange(e.target.value)}>
                 <option value="">{t("valuation.history.none")}</option>
                 {properties.map((p) => (
                   <option key={p.id} value={p.id}>
                     {p.title}
                   </option>
                 ))}
-              </select>
+              </FilterSelect>
             </div>
           </div>
 
