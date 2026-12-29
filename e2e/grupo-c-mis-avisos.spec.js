@@ -3,7 +3,7 @@ import { test, expect } from "./fixtures.js";
 // Grupo C, tanda 19: «Mis avisos», preferencias de avisos por usuario (464).
 
 test.describe("Grupo C · mis avisos", () => {
-  test("cada quien silencia lo que no quiere y la elección se recuerda (464)", async ({ page, seedAdminSession, go, _press }) => {
+  test("cada quien silencia lo que no quiere y la elección se recuerda (464)", async ({ page, seedAdminSession, go }) => {
     await seedAdminSession();
     await go("/admin/mis-avisos");
     await page.evaluate(() => localStorage.removeItem("acl_local_notification_prefs"));
