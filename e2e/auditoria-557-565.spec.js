@@ -27,10 +27,14 @@ test.describe("Auditoría 557–565", () => {
     for (const path of ["/propiedades", "/rentas", ZONA]) {
       await go(path);
       const mapa = page.locator(".properties-page__view-toggle button").nth(1);
-      await expect(mapa).toBeVisible();
+      // 641: sin resultados (en la demo, /rentas) no hay botones de orden ni de «Lista / Mapa» que tapar.
+      const sinResultados = path === "/rentas";
+      if (sinResultados) await expect(page.getByRole("search")).toBeVisible();
+      else await expect(mapa).toBeVisible();
       // La pantalla con el logo (1.5 s la primera vez) tapa todo mientras está.
       await expect(page.locator(".loading-screen")).toHaveCount(0);
       await expect.poll(() => burbujaTapa(page)).toBe(false);
+      if (sinResultados) continue;
       // El toque en el centro de «Mapa» llega al botón, no a la burbuja.
       const llega = await mapa.evaluate((el) => {
         const r = el.getBoundingClientRect();

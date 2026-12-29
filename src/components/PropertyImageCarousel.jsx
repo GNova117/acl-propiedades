@@ -67,11 +67,12 @@ export default function PropertyImageCarousel({ images, alt, priority = false, h
       onTouchStart={() => setActivated(true)}
       onFocus={() => setActivated(true)}
     >
-      <div className="card-carousel__track" ref={trackRef} onScroll={onScroll}>
-        {visible.map((src, i) => (
-          <PhotoLink key={src} href={href} linkState={linkState} label={alt} className="card-carousel__slide card-carousel__link">
+      <PhotoLink href={href} linkState={linkState} label={alt} className="card-carousel__link">
+        <div className="card-carousel__track" ref={trackRef} onScroll={onScroll}>
+          {visible.map((src, i) => (
             <ResponsiveImg
-              className={href ? undefined : "card-carousel__slide"}
+              key={src}
+              className="card-carousel__slide"
               src={src}
               sizes={CARD_SIZES}
               alt={i === 0 ? alt : ""}
@@ -79,9 +80,9 @@ export default function PropertyImageCarousel({ images, alt, priority = false, h
               decoding="async"
               draggable="false"
             />
-          </PhotoLink>
-        ))}
-      </div>
+          ))}
+        </div>
+      </PhotoLink>
       {index > 0 && (
         <button type="button" className="card-carousel__nav card-carousel__nav--prev" onClick={(e) => go(e, -1)} aria-label={t("gallery.prev")}>
           ‹
