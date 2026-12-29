@@ -2,10 +2,10 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import Seo from "../../components/Seo";
 import LoadingState from "../../components/LoadingState";
+import LoadFailed from "../../components/LoadFailed";
 import { db } from "../../lib/dataStore";
 import { NOTIFICATION_KINDS, isEnabled, setEnabled } from "../../lib/notificationPrefs";
 import { notify } from "../../lib/toast";
-import { notifyLoadError } from "../../lib/loadError";
 import "./admin.css";
 
 // «Mis avisos» (464): cada persona del equipo elige qué avisos quiere recibir. Se guarda al marcar o desmarcar. Lo que no
@@ -15,6 +15,9 @@ export default function AdminNotificationPrefs() {
   const [muted, setMuted] = useState(null);
   const [unavailable, setUnavailable] = useState(false);
   const [busy, setBusy] = useState(false);
+  // 1150: si no se pueden leer las preferencias no se pintan todas encendidas: un toque borraba lo que estaba apagado.
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     db.getNotificationPrefs()
@@ -23,11 +26,21 @@ export default function AdminNotificationPrefs() {
         setUnavailable(Boolean(prefs.unavailable));
       })
       .catch((err) => {
-        notifyLoadError(err);
-        setMuted([]);
+        console.error("No se pudieron cargar las preferencias de avisos", err);
+        setFailed(true);
       });
-  }, []);
+  }, [attempt]);
 
+  if (failed) {
+    return (
+      <LoadFailed
+        onRetry={() => {
+          setFailed(false);
+          setAttempt((n) => n + 1);
+        }}
+      />
+    );
+  }
   if (muted === null) return <LoadingState />;
 
   const toggle = async (id, enabled) => {

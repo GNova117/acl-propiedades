@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { suggestPricePerM2 } from "../../lib/zonePriceSuggestion";
 import { useTranslation } from "react-i18next";
 import { db } from "../../lib/dataStore";
@@ -7,6 +7,7 @@ import { applyPropertyTypeLabels } from "../../lib/propertyTypeLabels";
 import InlineRename from "../../components/InlineRename";
 import EnglishLabelField from "../../components/EnglishLabelField";
 import { cityOfZone } from "../../lib/zones";
+import { mergeDrafts } from "../../lib/mergeDrafts";
 import { useLandingCities } from "../../lib/useLandingCities";
 import "./admin.css";
 import { confirmDialog, notify } from "../../lib/toast";
@@ -38,6 +39,7 @@ export default function AdminZones() {
   const [propertyTypes, setPropertyTypes] = useState([]);
   const [amenities, setAmenities] = useState([]);
   const [drafts, setDrafts] = useState({});
+  const draftsBase = useRef({}); // lo último que se leyó, para saber qué está sin guardar
   const [savingId, setSavingId] = useState(null);
   const [savedId, setSavedId] = useState(null);
   const [newName, setNewName] = useState("");
@@ -64,9 +66,10 @@ export default function AdminZones() {
         setPropertyTypes(typeData);
         applyPropertyTypeLabels(typeData);
         setAmenities(amenityData);
-        setDrafts(
-          Object.fromEntries(zoneData.map((z) => [z.id, { built: z.price_per_m2, land: z.land_price_per_m2 ?? 0 }]))
-        );
+        const fresh = Object.fromEntries(zoneData.map((z) => [z.id, { built: z.price_per_m2, land: z.land_price_per_m2 ?? 0 }]));
+        const base = draftsBase.current;
+        draftsBase.current = fresh;
+        setDrafts((prev) => mergeDrafts(prev, base, fresh));
       }
     ).catch(notifyLoadError);
   };
@@ -93,6 +96,7 @@ export default function AdminZones() {
       // no falla en una base a la que aún no se le agregó esa columna.
       const landChanged = Number(draft.land) !== Number(zone.land_price_per_m2 ?? 0);
       await db.updateZonePrice(zone.id, draft.built, landChanged ? draft.land : undefined);
+      draftsBase.current = { ...draftsBase.current, [zone.id]: draft };
       setSavedId(zone.id);
       setTimeout(() => setSavedId(null), 1500);
       load();

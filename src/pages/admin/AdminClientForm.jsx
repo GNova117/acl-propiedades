@@ -118,7 +118,7 @@ export default function AdminClientForm() {
   // escribió algo en esta pantalla (solo entonces se manda al guardar), `revealed` = se ve en claro.
   const [password, setPassword] = useState({ saved: false, touched: false, revealed: false, busy: false });
   // Cerrar la pestaña con cambios sin guardar pide confirmar.
-  useUnsavedChanges(form, { ready: !loading, enabled: !saving });
+  const markSaved = useUnsavedChanges(form, { ready: !loading, enabled: !saving });
 
   // Borrador automático (igual que en propiedades, ver lib/formDraft.js): lo capturado se guarda en este navegador —sin la
   // contraseña del portal— y al volver se ofrece recuperarlo (nunca se aplica solo).
@@ -357,6 +357,7 @@ export default function AdminClientForm() {
           }
         }
       }
+      markSaved();
       clearDraft(draftStorageKey);
       navigate("/admin/clientes");
     } catch (err) {

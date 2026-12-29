@@ -31,7 +31,7 @@ export default function AdminAdvisorForm() {
   const [saving, setSaving] = useState(false);
   const [loading, setLoading] = useState(isEdit);
   // Cerrar la pestaña con cambios sin guardar pide confirmar.
-  useUnsavedChanges(form, { ready: !loading, enabled: !saving });
+  const markSaved = useUnsavedChanges(form, { ready: !loading, enabled: !saving });
 
   useEffect(() => {
     if (!isEdit) return;
@@ -108,6 +108,7 @@ export default function AdminAdvisorForm() {
       } else {
         await db.addAdvisor(payload);
       }
+      markSaved();
       navigate("/admin/asesores");
     } catch (err) {
       notify(err.message || t("common.saveError"));

@@ -7,6 +7,7 @@ import { resetSeasonModeCache } from "../../lib/useSeasonMode";
 import { applySavedCities } from "../../lib/useLandingCities";
 import { CITIES_SETTING_KEY, DEFAULT_LANDING_CITIES, MAX_LANDING_CITIES, normalizeLandingCities, slugify } from "../../lib/zoneLandingPages";
 import LoadingState from "../../components/LoadingState";
+import LoadFailed from "../../components/LoadFailed";
 import OfficeSettingsForm from "../../components/OfficeSettingsForm";
 import AboutPhotoForm from "../../components/AboutPhotoForm";
 import SiteTextsForm from "../../components/SiteTextsForm";
@@ -29,17 +30,30 @@ export default function AdminSiteSettings() {
   const [cityError, setCityError] = useState("");
   const [zoneNames, setZoneNames] = useState([]);
   const [savingCities, setSavingCities] = useState(false);
+  // 1149: hasta saber qué hay guardado no se enseña el formulario; si falla la lectura se avisa en vez de poner lo de fábrica.
+  const [citiesState, setCitiesState] = useState("loading"); // "loading" | "ready" | "failed"
+  const [citiesAttempt, setCitiesAttempt] = useState(0);
+  const [seasonFailed, setSeasonFailed] = useState(false);
+  const [seasonAttempt, setSeasonAttempt] = useState(0);
 
   useEffect(() => {
     let active = true;
-    Promise.resolve(db.getSiteSetting(CITIES_SETTING_KEY))
+    Promise.resolve(db.getSiteSetting(CITIES_SETTING_KEY, { strict: true }))
       .then((value) => {
         if (!active) return;
         const list = normalizeLandingCities(value);
         setSavedCities(list);
         setCities(list);
+        setCitiesState("ready");
       })
-      .catch(() => {});
+      .catch(() => active && setCitiesState("failed"));
+    return () => {
+      active = false;
+    };
+  }, [citiesAttempt]);
+
+  useEffect(() => {
+    let active = true;
     Promise.resolve(db.getZones())
       .then((zones) => active && setZoneNames(zones.map((z) => z.name)))
       .catch(() => {});
@@ -50,7 +64,7 @@ export default function AdminSiteSettings() {
 
   useEffect(() => {
     let active = true;
-    Promise.resolve(db.getSiteSetting(SEASON_SETTING_KEY))
+    Promise.resolve(db.getSiteSetting(SEASON_SETTING_KEY, { strict: true }))
       .then((value) => {
         if (!active) return;
         const mode = normalizeSeasonMode(value);
@@ -58,12 +72,12 @@ export default function AdminSiteSettings() {
         setChoice(mode === "auto" || mode === "off" ? mode : "pin");
         if (mode !== "auto" && mode !== "off") setPinned(mode);
       })
-      .catch(() => {})
+      .catch(() => active && setSeasonFailed(true))
       .finally(() => active && setLoading(false));
     return () => {
       active = false;
     };
-  }, []);
+  }, [seasonAttempt]);
 
   const mode = choice === "pin" ? pinned : choice;
   const today = getActiveSeason(new Date(), "auto");
@@ -145,6 +159,17 @@ export default function AdminSiteSettings() {
         </div>
       </div>
 
+      {seasonFailed ? (
+        <div className="card admin-form site-settings" data-testid="season-settings">
+          <LoadFailed
+            onRetry={() => {
+              setSeasonFailed(false);
+              setLoading(true);
+              setSeasonAttempt((n) => n + 1);
+            }}
+          />
+        </div>
+      ) : (
       <form className="card admin-form site-settings" onSubmit={save} data-testid="season-settings">
         <fieldset className="site-settings__group">
           <legend>{t("siteSettings.season.title")}</legend>
@@ -189,9 +214,24 @@ export default function AdminSiteSettings() {
           </button>
         </div>
       </form>
+      )}
       <OfficeSettingsForm />
       <SiteTextsForm />
       <AboutPhotoForm />
+      {citiesState !== "ready" ? (
+        <div className="card admin-form site-settings" data-testid="cities-settings">
+          {citiesState === "loading" ? (
+            <LoadingState />
+          ) : (
+            <LoadFailed
+              onRetry={() => {
+                setCitiesState("loading");
+                setCitiesAttempt((n) => n + 1);
+              }}
+            />
+          )}
+        </div>
+      ) : (
       <form className="card admin-form site-settings" onSubmit={saveCities} data-testid="cities-settings">
         <fieldset className="site-settings__group">
           <legend>{t("siteSettings.cities.title")}</legend>
@@ -234,6 +274,7 @@ export default function AdminSiteSettings() {
           </button>
         </div>
       </form>
+      )}
     </div>
   );
 }

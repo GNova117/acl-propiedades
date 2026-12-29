@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { db } from "../../lib/dataStore";
@@ -8,6 +8,7 @@ import LoadingState from "../../components/LoadingState";
 import { confirmDialog, notify } from "../../lib/toast";
 import { notifyLoadError } from "../../lib/loadError";
 import { DEFAULT_RISE_THRESHOLD_PCT, latestPriceChanges, priceRises } from "../../lib/materialPrices";
+import { mergeDrafts } from "../../lib/mergeDrafts";
 
 const THRESHOLD_KEY = "acl_material_rise_pct";
 const readThreshold = () => {
@@ -27,6 +28,7 @@ export default function AdminMaterialsCatalog() {
   const [loading, setLoading] = useState(true);
   const [laborItems, setLaborItems] = useState([]);
   const [laborDrafts, setLaborDrafts] = useState({});
+  const laborBase = useRef({}); // lo último que se leyó, para saber qué está sin guardar
   const [savingLaborId, setSavingLaborId] = useState(null);
   const [savedLaborId, setSavedLaborId] = useState(null);
   const [deletingLaborId, setDeletingLaborId] = useState(null);
@@ -44,7 +46,10 @@ export default function AdminMaterialsCatalog() {
     Promise.resolve(db.getMaterialPriceHistory()).then(setHistory).catch(() => setHistory([]));
     db.getLaborCatalog().then((data) => {
       setLaborItems(data);
-      setLaborDrafts(Object.fromEntries(data.map((item) => [item.id, item.precio_unitario ?? ""])));
+      const fresh = Object.fromEntries(data.map((item) => [item.id, item.precio_unitario ?? ""]));
+      const base = laborBase.current;
+      laborBase.current = fresh;
+      setLaborDrafts((prev) => mergeDrafts(prev, base, fresh));
     }).catch(notifyLoadError);
   };
 
@@ -91,6 +96,7 @@ export default function AdminMaterialsCatalog() {
     setSavingLaborId(item.id);
     try {
       await db.updateLaborPrice(item.id, laborDrafts[item.id]);
+      laborBase.current = { ...laborBase.current, [item.id]: laborDrafts[item.id] };
       setSavedLaborId(item.id);
       setTimeout(() => setSavedLaborId(null), 1500);
       load();

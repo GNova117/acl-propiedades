@@ -34,7 +34,7 @@ export default function AdminBlogForm() {
   const [saving, setSaving] = useState(false);
   const [loading, setLoading] = useState(isEdit);
   // Cerrar la pestaña con cambios sin guardar pide confirmar.
-  useUnsavedChanges(form, { ready: !loading, enabled: !saving });
+  const markSaved = useUnsavedChanges(form, { ready: !loading, enabled: !saving });
 
   useEffect(() => {
     if (!isEdit) return;
@@ -102,6 +102,7 @@ export default function AdminBlogForm() {
       } else {
         await db.addBlogPost(payload);
       }
+      markSaved();
       navigate("/admin/blog");
     } catch (err) {
       notify(err.message === "blog:slug_taken" ? t("blog.admin.slugTaken") : err.message || t("common.saveError"));

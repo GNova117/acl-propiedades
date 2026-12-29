@@ -65,7 +65,7 @@ export default function AdminProspectForm() {
   const [notFound, setNotFound] = useState(false);
   const [saving, setSaving] = useState(false);
   // Cerrar la pestaña con cambios sin guardar pide confirmar.
-  useUnsavedChanges(form, { ready: !loading, enabled: !saving });
+  const markSaved = useUnsavedChanges(form, { ready: !loading, enabled: !saving });
   const [saveError, setSaveError] = useState("");
   // Coincidencias con un prospecto o cliente que ya existe (solo al dar de alta);
   // mientras haya, guardar pide confirmarlo con "Guardar de todos modos".
@@ -145,6 +145,7 @@ export default function AdminProspectForm() {
         }
         await db.addProspect({ ...fields, last_contact_at: null });
       }
+      markSaved();
       navigate("/admin/prospectos");
     } catch (err) {
       setSaveError(err.message || t("prospects.saveError"));

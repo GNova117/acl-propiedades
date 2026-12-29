@@ -4064,5 +4064,10 @@
   "dashboardNote_one": "+ {{count}} prospecto sin convertir",
   "dashboardNote_other": "+ {{count}} prospectos sin convertir",
   "linkProspectConfirm": "{{name}} ya era un prospecto (etapa: {{stage}}). ¿Ligarlo con este cliente nuevo para no tenerlo dos veces?"
+ },
+ "unsaved": {
+  "confirm": "Hay cambios sin guardar. Si sales, se pierden.",
+  "leave": "Salir sin guardar",
+  "stay": "Seguir editando"
  }
 }

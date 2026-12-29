@@ -6888,5 +6888,10 @@
     "dashboardNote_one": "+ {{count}} prospect not converted",
     "dashboardNote_other": "+ {{count}} prospects not converted",
     "linkProspectConfirm": "{{name}} was already a prospect (stage: {{stage}}). Link them to this new client so they are not counted twice?"
+  },
+  "unsaved": {
+    "confirm": "You have unsaved changes. If you leave, they will be lost.",
+    "leave": "Leave without saving",
+    "stay": "Keep editing"
   }
 }
