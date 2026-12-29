@@ -9,6 +9,7 @@ import { MAX_IMPORT_ROWS, isImportable, markRepeats, parseProspectInput, prospec
 import "./PropertyProspectsModal.css";
 import "./ProspectImportModal.css";
 import { selectableAdvisors } from "../lib/selectableAdvisors";
+import FileDrop from "./FileDrop";
 
 const NONE = [];
 const MAX_FILE_BYTES = 1_000_000;
@@ -186,7 +187,7 @@ export default function ProspectImportModal({ onClose, onImported }) {
               </button>
               <label className="btn btn-outline prospect-import__file">
                 {t("prospectImport.file")}
-                <input type="file" accept=".csv,.txt,.vcf,text/csv,text/plain,text/vcard,text/x-vcard" onChange={readFile} aria-label={t("prospectImport.file")} />
+                <FileDrop><input type="file" accept=".csv,.txt,.vcf,text/csv,text/plain,text/vcard,text/x-vcard" onChange={readFile} aria-label={t("prospectImport.file")} /></FileDrop>
               </label>
             </div>
           </>

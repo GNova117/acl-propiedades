@@ -635,3 +635,46 @@ p a:not(.btn),
   cursor: pointer;
   font-weight: 600;
 }
+
+/* 900 */
+.money-input {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.money-input > input {
+  flex: 1;
+  min-width: 0;
+}
+
+/* 905 */
+.file-drop {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.75rem;
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-md, 8px);
+}
+
+.file-drop.is-over {
+  border-color: var(--color-primary);
+}
+
+.file-drop__names {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
+.file-drop input[type="file"] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}

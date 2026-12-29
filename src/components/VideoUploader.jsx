@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import "./VideoUploader.css";
 import { notify } from "../lib/toast";
+import FileDrop from "./FileDrop";
 
 // Tope real de Supabase Storage: el bucket property-videos declara 100 MB
 // pero un límite por bucket no puede pasar del límite global del proyecto,
@@ -43,7 +44,7 @@ export default function VideoUploader({ existingVideos, files, onRemoveExisting,
   return (
     <div className="video-uploader">
       <label className="video-uploader__dropzone">
-        <input type="file" accept="video/*" multiple onChange={handleFileInput} />
+        <FileDrop><input type="file" accept="video/*" multiple onChange={handleFileInput} /></FileDrop>
         <span>{t("admin.uploadVideos")}</span>
       </label>
       <p className="form-hint">{t("admin.videoHint", { max: MAX_VIDEO_MB })}</p>

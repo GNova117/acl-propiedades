@@ -34,6 +34,7 @@ import PropertyFaqsEditor from "../../components/PropertyFaqsEditor";
 import { normalizeOperation } from "../../lib/operationType";
 import { useRecordName } from "../../lib/recordName";
 import { selectableAdvisors } from "../../lib/selectableAdvisors";
+import MoneyInput from "../../components/MoneyInput";
 
 const EMPTY = {
   title: "",
@@ -507,7 +508,7 @@ export default function AdminPropertyForm({
           <div className="form-row">
             <div className="form-field">
               <label htmlFor="p-price">{t("propertyForm.priceMxn")}</label>
-              <input id="p-price" type="number" min="0" value={form.price} onChange={handleChange("price")} />
+              <MoneyInput id="p-price" value={form.price} onChange={handleChange("price")} />
               {errors.price && <span className="form-error">{errors.price}</span>}
               {isEdit && hasSection("prospectos") && Number(form.price) > 0 && Number(form.price) < Number(baselineRef.current.price) && (
                 <label className="form-field--check" htmlFor="p-mute-alerts" data-testid="mute-price-alerts">

@@ -14,6 +14,7 @@ import { confirmDialog, notify } from "../../lib/toast";
 import { notifyLoadError } from "../../lib/loadError";
 import { STALE_PRICE_MONTHS, isPriceStale, priceAgeMonths } from "../../lib/testimonialMedia";
 import { deletePrompt } from "../../lib/deletePrompt";
+import MoneyInput from "../../components/MoneyInput";
 
 const normalize = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
@@ -271,7 +272,7 @@ export default function AdminZones() {
         <div className="form-row">
           <div className="form-field">
             <label htmlFor="zone-new-price">{t("zones.builtPricePerM2")}</label>
-            <input id="zone-new-price" type="number" min="0" value={newPrice} onChange={(e) => setNewPrice(e.target.value)} />
+            <MoneyInput id="zone-new-price" value={newPrice} onChange={(e) => setNewPrice(e.target.value)} />
           </div>
           <div className="form-field">
             <label htmlFor="zone-new-land-price">{t("zones.landPricePerM2")}</label>

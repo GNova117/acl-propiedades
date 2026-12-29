@@ -8,6 +8,7 @@ import { reservationDueDate } from "../../lib/paymentPlans";
 import { confirmDialog } from "../../lib/toast";
 import "../../components/PropertyProspectsModal.css";
 import "../../components/PropertyOffersModal.css";
+import MoneyInput from "../../components/MoneyInput";
 
 const dateLabel = (iso, lang) => new Date(`${iso}T00:00:00`).toLocaleDateString(lang?.startsWith("en") ? "en-US" : "es-MX", { day: "numeric", month: "short", year: "numeric" });
 const errorText = (t, err) => {
@@ -143,7 +144,7 @@ export default function DevelopmentHoldDialog({ development, unit, title, holds,
             <div className="form-row">
               <div className="form-field">
                 <label htmlFor="dev-hold-amount">{t("offers.hold.amount")}</label>
-                <input id="dev-hold-amount" type="number" min="0" inputMode="numeric" value={form.amount} onChange={set("amount")} />
+                <MoneyInput id="dev-hold-amount" value={form.amount} onChange={set("amount")} />
               </div>
               <div className="form-field">
                 <label htmlFor="dev-hold-due">{t("offers.hold.due")}</label>

@@ -13,6 +13,7 @@ import { notifyLoadError } from "../../lib/loadError";
 import { useUnsavedChanges } from "../../lib/useUnsavedChanges";
 import { advisorImpact } from "../../lib/advisorImpact";
 import { useRecordName } from "../../lib/recordName";
+import FileDrop from "../../components/FileDrop";
 
 const EMPTY = { name: "", phone: "", email: "", whatsapp: "", bio: "", active: true, show_in_team: true, sort_order: "" };
 
@@ -164,7 +165,7 @@ export default function AdminAdvisorForm() {
         <div className="form-field">
           <label>Foto</label>
           {preview && <img src={preview} alt="" style={{ width: 96, height: 96, borderRadius: "50%", objectFit: "cover", marginBottom: "0.75rem" }} />}
-          <input type="file" accept="image/*" onChange={(e) => setPhotoFile(e.target.files?.[0] || null)} />
+          <FileDrop><input type="file" accept="image/*" onChange={(e) => setPhotoFile(e.target.files?.[0] || null)} /></FileDrop>
         </div>
 
         <div className="form-field">

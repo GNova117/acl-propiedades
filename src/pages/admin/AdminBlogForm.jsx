@@ -11,6 +11,7 @@ import BlogBody from "../../components/BlogBody";
 import { META_DESCRIPTION_MAX, META_TITLE_MAX, blogSlug, categoriesOf, isScheduled, readMinutesOf, toDatetimeLocal } from "../../lib/blogPosts";
 import { useDraftedForm } from "../../lib/useDraftedForm";
 import { useRecordName } from "../../lib/recordName";
+import FileDrop from "../../components/FileDrop";
 
 const EMPTY = {
   title: "", excerpt: "", body: "", published: false, publishAt: "", slug: "", category: "", tags: "", author_name: "",
@@ -243,14 +244,14 @@ export default function AdminBlogForm() {
               </button>
             </div>
           )}
-          <input
+          <FileDrop><input
             type="file"
             accept="image/*"
             onChange={(e) => {
               setCoverFile(e.target.files?.[0] || null);
               setRemoveCover(false);
             }}
-          />
+          /></FileDrop>
         </div>
 
         {preview && (

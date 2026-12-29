@@ -7083,5 +7083,9 @@
         "a": "Fill in the Sell your home form. An advisor will contact you with a value estimate, free and with no commitment."
       }
     }
+  },
+  "fileDrop": {
+    "choose": "Choose file",
+    "hint": "or drag it here"
   }
 }

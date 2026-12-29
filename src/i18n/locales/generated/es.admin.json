@@ -4116,5 +4116,9 @@
    "reporte-semanal": "Reporte semanal",
    "errores-aviso": "Aviso de errores del sitio"
   }
+ },
+ "fileDrop": {
+  "choose": "Elegir archivo",
+  "hint": "o arrástralo aquí"
  }
 }

@@ -7083,5 +7083,9 @@
         "a": "Llena el formulario de Vende tu casa. Un asesor te contacta con una estimación de valor, sin costo y sin compromiso."
       }
     }
+  },
+  "fileDrop": {
+    "choose": "Elegir archivo",
+    "hint": "o arrástralo aquí"
   }
 }

@@ -10,6 +10,7 @@ import { notifyLoadError } from "../../lib/loadError";
 import { DEFAULT_RISE_THRESHOLD_PCT, latestPriceChanges, priceRises } from "../../lib/materialPrices";
 import { mergeDrafts } from "../../lib/mergeDrafts";
 import { deletePrompt } from "../../lib/deletePrompt";
+import MoneyInput from "../../components/MoneyInput";
 
 const THRESHOLD_KEY = "acl_material_rise_pct";
 const readThreshold = () => {
@@ -235,7 +236,7 @@ export default function AdminMaterialsCatalog() {
           </div>
           <div className="form-field">
             <label htmlFor="labor-new-precio">{t("laborCatalog.precioUnitario")}</label>
-            <input id="labor-new-precio" type="number" min="0" value={newLaborPrecio} onChange={(e) => setNewLaborPrecio(e.target.value)} />
+            <MoneyInput id="labor-new-precio" value={newLaborPrecio} onChange={(e) => setNewLaborPrecio(e.target.value)} />
           </div>
         </div>
         <div className="admin-form__actions">

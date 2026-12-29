@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { ABOUT_PHOTO_KEY, aboutPhotoUrl } from "../lib/aboutPage";
 import { db } from "../lib/dataStore";
 import { confirmDialog, notify } from "../lib/toast";
+import FileDrop from "./FileDrop";
 
 // La foto de la página «Nosotros». Se guarda al elegirla (no hay nada más que llenar).
 export default function AboutPhotoForm() {
@@ -49,7 +50,7 @@ export default function AboutPhotoForm() {
         {url && <img src={url} alt={t("aboutPhoto.current")} className="site-settings__photo" />}
         <div className="form-field">
           <label htmlFor="about-photo-file">{t("aboutPhoto.label")}</label>
-          <input id="about-photo-file" type="file" accept="image/*" onChange={pick} />
+          <FileDrop><input id="about-photo-file" type="file" accept="image/*" onChange={pick} /></FileDrop>
         </div>
         {url && <button type="button" className="btn btn-outline btn-sm" onClick={remove}>{t("aboutPhoto.remove")}</button>}
       </fieldset>
