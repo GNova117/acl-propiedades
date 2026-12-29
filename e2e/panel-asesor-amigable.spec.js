@@ -494,7 +494,7 @@ test.describe("Panel del asesor más amigable (cuarta tanda)", () => {
 
     await page.fill("#pr-want-max-price", "");
     await press(page.getByRole("button", { name: "Guardar" }));
-    await expect(page).toHaveURL(/\/admin\/prospectos$/);
+    await expect(page).toHaveURL(/\/admin\/prospectos\/[^/]+$/);
     const [guardado] = (await leer(page, "acl_local_prospectos")).filter((p) => p.name === "Prospecto Rápido QA");
     expect(guardado).toMatchObject({ next_followup_at: isoDate(1), property_id: "prop-2" });
   });
