@@ -48,7 +48,7 @@ test.describe("Formas de pago y apartados en el panel", () => {
   test("agregar una forma de pago desde una plantilla, con validación, y verla en el sitio", async ({ page, go, press }) => {
     await go(PRIVADA_ADMIN);
     const seccion = page.locator(".dev-admin-payment");
-    await expect(seccion.getByLabel("Monto del apartado")).toHaveValue("20,000");
+    await expect(seccion.getByLabel("Monto del apartado")).toHaveValue("20000");
     await expect(seccion.locator("fieldset")).toHaveCount(3);
     const plantillas = seccion.getByRole("group", { name: "Plantillas:" });
     // Las plantillas que ya están (Contado, Enganche y mensualidades) no se ofrecen otra vez.

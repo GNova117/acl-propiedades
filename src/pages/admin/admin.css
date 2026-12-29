@@ -2193,7 +2193,7 @@ a.admin-stat-card:focus-visible {
 /* 903: en las listas, «Eliminar» ya no llama más que «Editar»; el rojo sólido queda para la confirmación. */
 .admin-table .btn-danger {
   background: transparent;
-  color: var(--color-danger-solid);
+  color: var(--color-danger);
   border: 1px solid currentColor;
 }
 
