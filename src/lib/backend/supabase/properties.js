@@ -79,8 +79,8 @@ export const propertiesMethods = {
           .gte("lng", filters.bounds.west)
           .lte("lng", filters.bounds.east);
       }
-      for (const [column, ascending] of PROPERTY_SORTERS[filters.sortBy] || PROPERTY_SORTERS.newest) {
-        query = query.order(column, { ascending });
+      for (const [column, ascending, extra] of PROPERTY_SORTERS[filters.sortBy] || PROPERTY_SORTERS.newest) {
+        query = query.order(column, { ascending, ...extra });
       }
       if (paginated) {
         const from = (filters.page || 0) * filters.pageSize;

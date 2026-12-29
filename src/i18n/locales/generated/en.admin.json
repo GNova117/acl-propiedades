@@ -2,11 +2,18 @@
  "badges": {
   "wasPrice": "Was {{price}}"
  },
+ "monthlyEstimate": {
+  "perMonth": "≈ {{amount}}/mo"
+ },
+ "zoneStats": {
+  "medianPrice": "typical price"
+ },
  "googleReviews": {
   "soon": "Coming soon",
   "soonText": "Soon you'll see our customers' Google reviews here."
  },
  "detail": {
+  "reportErrorMessage": "I found a mistake in listing {{code}} ({{url}}): ",
   "features": "Features",
   "contactAdvisor": "Contact advisor",
   "advisorCard": "Assigned advisor",

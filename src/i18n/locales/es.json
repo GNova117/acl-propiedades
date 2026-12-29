@@ -30,6 +30,7 @@
     "mySpace": "Mi espacio"
   },
   "hero": {
+    "recentSearches": "Tus últimas búsquedas:",
     "searchCount_other": "Ver {{count}} propiedades",
     "searchCount_one": "Ver {{count}} propiedad",
     "anyBedrooms": "Cualquiera",
@@ -83,6 +84,7 @@
     "whatsappText": "Hola, me interesa {{property}}."
   },
   "monthlyEstimate": {
+    "perMonthWithDown": "≈ {{amount}}/mes con {{down}} % de enganche",
     "infoShort": "¿Cómo se calcula?",
     "perMonth": "≈ {{amount}}/mes",
     "fromPerMonth": "Desde ≈ {{amount}} al mes",
@@ -115,6 +117,7 @@
     "attribution": "Datos de lugares ©"
   },
   "zoneStats": {
+    "medianPriceOf": "Precio típico · {{type}}",
     "title": "Mercado en {{city}}",
     "available_one": "propiedad disponible",
     "available_other": "propiedades disponibles",
@@ -194,6 +197,19 @@
     "rentada": "Rentada"
   },
   "properties": {
+    "alsoIn": "También en…",
+    "mapTapToMove": "Toca para mover el mapa",
+    "mapWheelHint": "Usa Ctrl + rueda para acercar el mapa",
+    "navesElsewhere_other": "¿Buscas nave industrial? Hay {{count}} en Naves",
+    "navesElsewhere_one": "¿Buscas nave industrial? Hay {{count}} en Naves",
+    "searchPlaceholderShort_local_comercial": "plaza, avenida principal",
+    "searchPlaceholder_local_comercial": "plaza, avenida principal, estacionamiento",
+    "searchPlaceholderShort_terreno": "esquina, 200 m²",
+    "searchPlaceholder_terreno": "esquina, 200 m², Senderos",
+    "searchPlaceholderShort_nave_industrial": "andenes, 2",
+    "searchPlaceholder_nave_industrial": "andenes, 2,000 m², parque industrial",
+    "allCredits": "Todos",
+    "anyValue": "Cualquiera",
     "pagination": "Páginas de resultados",
     "rentsTitle": "Propiedades en renta",
     "rentsSubtitle": "Casas, departamentos, locales y naves en renta en La Comarca Lagunera. Filtra por amueblado, mascotas, depósito, plazo y fecha de disponibilidad.",
@@ -271,6 +287,7 @@
     "amenities": "Amenidades",
     "sortBy": "Ordenar por",
     "sort": {
+      "price_drop": "Bajaron de precio",
       "newest": "Más recientes",
       "price_asc": "Precio: menor a mayor",
       "price_desc": "Precio: mayor a menor",
@@ -306,6 +323,11 @@
     "resultsHeading": "Resultados"
   },
   "detail": {
+    "sellFirst": "Tengo una propiedad para vender primero",
+    "spanishContent": "El título y la descripción de esta propiedad están en español.",
+    "reportReasonMessage": "Reporto un error en la propiedad {{code}}: {{reason}}.\n{{url}}",
+    "reportReason": {"price": "El precio está mal", "photos": "Las fotos están mal", "sold": "Ya se vendió", "other": "Otro"},
+    "videoDuration": "Duración: {{time}}",
     "presentationMode": "Modo presentación",
     "presentationExit": "Salir de la presentación",
     "reportError": "Reportar un error",
@@ -775,6 +797,8 @@
     "remove": "Quitar de favoritos"
   },
   "contactRequest": {
+    "whatsappGreetingNamed": "Hola, soy {{name}}. Me interesa {{property}}.\n{{link}}",
+    "whatsappGreeting": "Hola, me interesa {{property}}.\n{{link}}",
     "call": "Llamar",
     "callLabel": "Llamar a la oficina: {{phone}}",
     "title": "¿Te interesa esta propiedad?",
@@ -4031,7 +4055,7 @@
     "title": "Recorrido 360°",
     "dragHint": "Arrastra para mirar alrededor; con la rueda o pellizcando acercas.",
     "viewerLabel": "Foto 360°: usa las flechas para mirar alrededor y + o − para acercar",
-    "loading": "Cargando la foto…",
+    "loading": "Cargando recorrido…",
     "loadError": "No se pudo cargar la foto 360°. Intenta de nuevo en un momento.",
     "noWebgl": "Tu navegador no puede mostrar el recorrido 360°. Aquí está la foto completa.",
     "flatAlt": "Foto 360° completa",
@@ -6587,6 +6611,7 @@
     }
   },
   "rentFilters": {
+    "anyLease": "Cualquier plazo",
     "title": "Datos de la renta",
     "furnished": "Solo amuebladas",
     "pets": "Aceptan mascotas",
@@ -6597,6 +6622,7 @@
     "availableBy": "Disponible a más tardar el"
   },
   "openHouses": {
+    "soon": "Casa abierta: {{when}}",
     "title": "Casa abierta",
     "now": "En curso",
     "addToCalendar": "Agregar a mi calendario",

@@ -36,10 +36,10 @@
   "attribution": "Places data ©"
  },
  "zoneStats": {
+  "medianPriceOf": "Typical price · {{type}}",
   "title": "Market in {{city}}",
   "available_one": "property available",
   "available_other": "properties available",
-  "medianPrice": "typical price",
   "casaPerM2": "houses, per m²",
   "departamentoPerM2": "apartments, per m²"
  },
@@ -67,10 +67,19 @@
   "B": "Type B"
  },
  "detail": {
+  "sellFirst": "I need to sell a property first",
+  "spanishContent": "The title and description of this property are in Spanish.",
+  "reportReasonMessage": "Reporting an error in property {{code}}: {{reason}}.\n{{url}}",
+  "reportReason": {
+   "price": "The price is wrong",
+   "photos": "The photos are wrong",
+   "sold": "Already sold",
+   "other": "Other"
+  },
+  "videoDuration": "Length: {{time}}",
   "presentationMode": "Presentation mode",
   "presentationExit": "Exit presentation",
   "reportError": "Report an error",
-  "reportErrorMessage": "I found a mistake in listing {{code}} ({{url}}): ",
   "priceDropAgo_zero": "Dropped {{amount}} ({{percent}}%) today",
   "priceDropAgo_one": "Dropped {{amount}} ({{percent}}%) {{count}} day ago",
   "priceDropAgo_other": "Dropped {{amount}} ({{percent}}%) {{count}} days ago",
@@ -211,6 +220,8 @@
   }
  },
  "contactRequest": {
+  "whatsappGreetingNamed": "Hi, I am {{name}}. I am interested in {{property}}.\n{{link}}",
+  "whatsappGreeting": "Hi, I am interested in {{property}}.\n{{link}}",
   "call": "Call",
   "callLabel": "Call the office: {{phone}}",
   "title": "Interested in this property?",
@@ -1146,7 +1157,7 @@
   "title": "360° tour",
   "dragHint": "Drag to look around; scroll or pinch to zoom.",
   "viewerLabel": "360° photo: use the arrow keys to look around and + or − to zoom",
-  "loading": "Loading the photo…",
+  "loading": "Loading tour…",
   "loadError": "The 360° photo could not be loaded. Please try again in a moment.",
   "noWebgl": "Your browser cannot show the 360° tour. Here is the full photo.",
   "flatAlt": "Full 360° photo",
@@ -1853,6 +1864,7 @@
   }
  },
  "rentFilters": {
+  "anyLease": "Any lease",
   "title": "Rental details",
   "furnished": "Furnished only",
   "pets": "Pets allowed",
@@ -1863,6 +1875,7 @@
   "availableBy": "Available no later than"
  },
  "openHouses": {
+  "soon": "Open house: {{when}}",
   "title": "Open house",
   "now": "Happening now",
   "addToCalendar": "Add to my calendar",

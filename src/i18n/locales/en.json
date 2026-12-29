@@ -30,6 +30,7 @@
     "mySpace": "My space"
   },
   "hero": {
+    "recentSearches": "Your recent searches:",
     "searchCount_other": "View {{count}} properties",
     "searchCount_one": "View {{count}} property",
     "anyBedrooms": "Any",
@@ -83,6 +84,7 @@
     "whatsappText": "Hi, I'm interested in {{property}}."
   },
   "monthlyEstimate": {
+    "perMonthWithDown": "≈ {{amount}}/mo with {{down}}% down",
     "infoShort": "How is it calculated?",
     "perMonth": "≈ {{amount}}/mo",
     "fromPerMonth": "From ≈ {{amount}} per month",
@@ -115,6 +117,7 @@
     "attribution": "Places data ©"
   },
   "zoneStats": {
+    "medianPriceOf": "Typical price · {{type}}",
     "title": "Market in {{city}}",
     "available_one": "property available",
     "available_other": "properties available",
@@ -194,6 +197,19 @@
     "rentada": "Rented"
   },
   "properties": {
+    "alsoIn": "Also in…",
+    "mapTapToMove": "Tap to move the map",
+    "mapWheelHint": "Use Ctrl + scroll to zoom the map",
+    "navesElsewhere_other": "Looking for a warehouse? There are {{count}} under Warehouses",
+    "navesElsewhere_one": "Looking for a warehouse? There is {{count}} under Warehouses",
+    "searchPlaceholderShort_local_comercial": "plaza, main avenue",
+    "searchPlaceholder_local_comercial": "plaza, main avenue, parking",
+    "searchPlaceholderShort_terreno": "corner, 200 m²",
+    "searchPlaceholder_terreno": "corner, 200 m², Senderos",
+    "searchPlaceholderShort_nave_industrial": "loading docks, 2",
+    "searchPlaceholder_nave_industrial": "loading docks, 2,000 m², industrial park",
+    "allCredits": "All",
+    "anyValue": "Any",
     "pagination": "Result pages",
     "rentsTitle": "Properties for rent",
     "rentsSubtitle": "Houses, apartments, shops and warehouses for rent in La Comarca Lagunera. Filter by furnished, pets, deposit, lease length and move-in date.",
@@ -271,6 +287,7 @@
     "amenities": "Amenities",
     "sortBy": "Sort by",
     "sort": {
+      "price_drop": "Price reduced",
       "newest": "Newest first",
       "price_asc": "Price: low to high",
       "price_desc": "Price: high to low",
@@ -306,6 +323,11 @@
     "resultsHeading": "Results"
   },
   "detail": {
+    "sellFirst": "I need to sell a property first",
+    "spanishContent": "The title and description of this property are in Spanish.",
+    "reportReasonMessage": "Reporting an error in property {{code}}: {{reason}}.\n{{url}}",
+    "reportReason": {"price": "The price is wrong", "photos": "The photos are wrong", "sold": "Already sold", "other": "Other"},
+    "videoDuration": "Length: {{time}}",
     "presentationMode": "Presentation mode",
     "presentationExit": "Exit presentation",
     "reportError": "Report an error",
@@ -775,6 +797,8 @@
     "remove": "Remove from favorites"
   },
   "contactRequest": {
+    "whatsappGreetingNamed": "Hi, I am {{name}}. I am interested in {{property}}.\n{{link}}",
+    "whatsappGreeting": "Hi, I am interested in {{property}}.\n{{link}}",
     "call": "Call",
     "callLabel": "Call the office: {{phone}}",
     "title": "Interested in this property?",
@@ -4031,7 +4055,7 @@
     "title": "360° tour",
     "dragHint": "Drag to look around; scroll or pinch to zoom.",
     "viewerLabel": "360° photo: use the arrow keys to look around and + or − to zoom",
-    "loading": "Loading the photo…",
+    "loading": "Loading tour…",
     "loadError": "The 360° photo could not be loaded. Please try again in a moment.",
     "noWebgl": "Your browser cannot show the 360° tour. Here is the full photo.",
     "flatAlt": "Full 360° photo",
@@ -6587,6 +6611,7 @@
     }
   },
   "rentFilters": {
+    "anyLease": "Any lease",
     "title": "Rental details",
     "furnished": "Furnished only",
     "pets": "Pets allowed",
@@ -6597,6 +6622,7 @@
     "availableBy": "Available no later than"
   },
   "openHouses": {
+    "soon": "Open house: {{when}}",
     "title": "Open house",
     "now": "Happening now",
     "addToCalendar": "Add to my calendar",

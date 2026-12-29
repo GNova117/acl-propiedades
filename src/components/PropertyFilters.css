@@ -191,3 +191,8 @@
   flex: 1;
   min-width: 0;
 }
+
+/* 659: las casillas de renta no van pegadas al campo de depósito. */
+.property-filters__rent > .property-filters__amenity + .form-field {
+  margin-top: 0.75rem;
+}

@@ -56,9 +56,9 @@ export default function PropertyCard({ property, nextVisitSlot, soldInDays, prio
   };
 
   return (
-    <article className="property-card card">
+    <article className="property-card card" data-property-id={property.id}>
       <div className="property-card__image-link" onClick={goToDetail}>
-        <PropertyImageCarousel images={cardImages(property)} alt={property.title} priority={priority} />
+        <PropertyImageCarousel images={cardImages(property)} alt={property.title} priority={priority} href={propertyPath(property)} linkState={linkState} />
         <span className={`badge ${statusBadgeClass(property.status)} property-card__badge`}>
           {t(`propertyStatus.${property.status}`)}
         </span>
@@ -90,7 +90,7 @@ export default function PropertyCard({ property, nextVisitSlot, soldInDays, prio
             className="property-card__monthly"
             title={t("monthlyEstimate.hint", { down: monthly.downPct, years: monthly.years, rate: monthly.rate })}
           >
-            {t("monthlyEstimate.perMonth", { amount: formatMXN(monthly.payment) })}
+            {t("monthlyEstimate.perMonthWithDown", { amount: formatMXN(monthly.payment), down: monthly.downPct })}
           </p>
         )}
         {property.status === "vendida" && soldInDays > 0 && (

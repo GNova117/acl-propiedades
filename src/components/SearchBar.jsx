@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { readRecentSearches } from "../lib/recentSearches";
 import { useTranslation } from "react-i18next";
 import { db } from "../lib/dataStore";
 import { propertyListPath, propertyTypeLabel } from "../lib/format";
@@ -115,6 +116,7 @@ export default function SearchBar() {
   }, [zoneCounts, form.type, propertyTypes]);
 
   const count = useResultCount(form, propertyTypes);
+  const [recent] = useState(readRecentSearches);
 
   const handleChange = (e) => {
     setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
@@ -204,6 +206,15 @@ export default function SearchBar() {
           {count > 0 ? t("hero.searchCount", { count }) : t("hero.searchButton")}
         </button>
       </form>
+
+      {recent.length > 0 && (
+        <p className="search-bar__recent">
+          <span>{t("hero.recentSearches")}</span>
+          {recent.map((search) => (
+            <Link key={search.url} to={search.url}>{search.label}</Link>
+          ))}
+        </p>
+      )}
 
       <form className="search-bar__code" onSubmit={handleCodeSearch}>
         <label htmlFor="search-code">{t("properties.searchByCode")}</label>

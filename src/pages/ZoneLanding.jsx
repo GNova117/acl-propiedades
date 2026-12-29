@@ -75,6 +75,8 @@ export default function ZoneLanding() {
     if (!zoneName) return <NotFound />;
     const { colony } = splitColonyZone(zoneName);
     const summary = list ? colonyMarketSummary(list, zoneName) : null;
+    // 662: con una o dos propiedades, se ofrecen las otras colonias de la ciudad.
+    const others = list && (summary?.available || 0) <= 2 ? coloniesWithListings(list, city).filter((c) => c.zone !== zoneName).slice(0, 6) : [];
     return (
       <Properties
         zoneFilter={zoneName}
@@ -91,6 +93,20 @@ export default function ZoneLanding() {
             <p className="zone-landing__back">
               <Link to={`/propiedades/zona/${zoneSlug}`}>{t("properties.colonyBack", { city })}</Link>
             </p>
+            {others.length > 0 && (
+              <nav className="zone-landing__colonies" aria-label={t("properties.alsoIn")}>
+                <h3>{t("properties.alsoIn")}</h3>
+                <ul>
+                  {others.map(({ zone, colony: name, count, path }) => (
+                    <li key={zone}>
+                      <Link to={path}>
+                        {name} <span>({count})</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            )}
           </>
         }
       />

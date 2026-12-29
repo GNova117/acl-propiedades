@@ -69,7 +69,7 @@ describe("cityMarketSummary", () => {
       prop("Lerdo", 5000000, 100),
       prop("Torreón - E", 1, 1, { status: "vendida" }),
     ];
-    expect(cityMarketSummary(list, "Torreón")).toEqual({ available: 4, medianPrice: 1500000, casaPerM2: 20000, departamentoPerM2: null });
+    expect(cityMarketSummary(list, "Torreón")).toEqual({ priceByType: [{ type: "casa", price: 2000000 }], available: 4, medianPrice: 1500000, casaPerM2: 20000, departamentoPerM2: null });
   });
 
   it("null si la ciudad no tiene propiedades disponibles", () => {

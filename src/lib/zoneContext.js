@@ -84,8 +84,16 @@ function marketSummary(properties, belongs) {
   };
 
   const salePrices = available.filter(isSaleProperty).map((p) => Number(p.price)).filter((n) => n > 0);
+  // 661: un solo «precio típico» mezclaba naves con departamentos; va por tipo (con suficientes comparables).
+  const priceByType = [...new Set(available.map((p) => p.type))]
+    .map((type) => ({ type, prices: available.filter((p) => p.type === type && isSaleProperty(p)).map((p) => Number(p.price)).filter((n) => n > 0) }))
+    .filter((entry) => entry.prices.length >= MIN_ZONE_COMPARABLES)
+    .sort((a, b) => b.prices.length - a.prices.length)
+    .map((entry) => ({ type: entry.type, price: Math.round(median(entry.prices)) }));
+
   return {
     available: available.length,
+    priceByType,
     medianPrice: salePrices.length ? Math.round(median(salePrices)) : null,
     casaPerM2: perType("casa"),
     departamentoPerM2: perType("departamento"),

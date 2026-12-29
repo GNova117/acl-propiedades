@@ -53,7 +53,7 @@ export default function PropertyFilters({ filters, zones, onNeedZones, typeOptio
   // Precio: el campo muestra comas (1,500,000) pero guarda solo los dígitos.
   const handlePrice = (field) => (e) => onChange({ ...filters, [field]: digitsOnly(e.target.value) });
   const rentMode = isRentMode(filters, rentOnly);
-  const ranges = priceRangesFor(rentOnly ? "renta" : filters.operationType);
+  const ranges = priceRangesFor(rentOnly ? "renta" : filters.operationType, filters.type || (countTypes?.length === 1 ? countTypes[0] : ""));
   const activeRange = activeRangeKey(ranges, filters.minPrice, filters.maxPrice);
   const rangeLabel = (range) => {
     if (range.min == null) return t("priceRanges.upTo", { max: formatCompactMXN(range.max) });
@@ -186,7 +186,7 @@ export default function PropertyFilters({ filters, zones, onNeedZones, typeOptio
           <div className="form-field">
             <label htmlFor="filter-max-lease">{t("rentFilters.maxLease")}</label>
             <select id="filter-max-lease" value={filters.maxLease || ""} onChange={handle("maxLease")}>
-              <option value="">—</option>
+              <option value="">{t("rentFilters.anyLease")}</option>
               {RENT_LEASE_OPTIONS.map((months) => (
                 <option key={months} value={String(months)}>{t("rentFilters.leaseMonths", { count: months })}</option>
               ))}
@@ -281,7 +281,7 @@ export default function PropertyFilters({ filters, zones, onNeedZones, typeOptio
             <div className="form-field">
               <label htmlFor="filter-bedrooms">{t("properties.minBedrooms")}</label>
               <select id="filter-bedrooms" value={filters.minBedrooms} onChange={handle("minBedrooms")}>
-                <option value="">—</option>
+                <option value="">{t("properties.anyValue")}</option>
                 {MIN_OPTIONS.map((n) => (
                   <option key={n} value={n}>
                     {n}+
@@ -292,7 +292,7 @@ export default function PropertyFilters({ filters, zones, onNeedZones, typeOptio
             <div className="form-field">
               <label htmlFor="filter-bathrooms">{t("properties.minBathrooms")}</label>
               <select id="filter-bathrooms" value={filters.minBathrooms} onChange={handle("minBathrooms")}>
-                <option value="">—</option>
+                <option value="">{t("properties.anyValue")}</option>
                 {MIN_OPTIONS.map((n) => (
                   <option key={n} value={n}>
                     {n}+
@@ -307,7 +307,7 @@ export default function PropertyFilters({ filters, zones, onNeedZones, typeOptio
           <div className="form-field">
             <label htmlFor="filter-parking">{t("properties.minParking")}</label>
             <select id="filter-parking" value={filters.minParking} onChange={handle("minParking")}>
-              <option value="">—</option>
+              <option value="">{t("properties.anyValue")}</option>
               {MIN_OPTIONS.map((n) => (
                 <option key={n} value={n}>
                   {n}+
@@ -333,7 +333,7 @@ export default function PropertyFilters({ filters, zones, onNeedZones, typeOptio
         <div className="form-field">
           <label htmlFor="filter-credit">{t("properties.creditFilter")}</label>
           <select id="filter-credit" value={filters.credit || ""} onChange={handle("credit")}>
-            <option value="">—</option>
+            <option value="">{t("properties.allCredits")}</option>
             {CREDIT_TYPES.map((credit) => (
               <option key={credit} value={credit}>{t(`propertyExtras.credit.${credit}`)}</option>
             ))}

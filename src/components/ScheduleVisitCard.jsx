@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { fillBlanks, useSharedContact } from "../lib/sharedContact";
 import { errorId, fieldErrorProps, focusFirstError } from "../lib/formErrors";
 import { saveContact, withRemembered } from "../lib/rememberedContact";
@@ -29,6 +29,7 @@ const initialForm = { name: "", email: "", phone: "", date: "", time: "", note: 
 // que el sitio, pero por si acaso), la solicitud cae al camino anterior — un
 // contact_message con la fecha dentro del texto — para no perder nunca el contacto.
 // Llave propia: antes compartía la de Contacto y mandar uno bloqueaba al otro 60 s.
+// 668: la espera es por propiedad (antes pedir visita para otra casa obligaba a esperar un minuto).
 const RATE_LIMIT_KEY = "acl_visit_last_submit";
 const RATE_LIMIT_MS = 60_000;
 
@@ -38,7 +39,7 @@ function buildVisitMessage(property, { date, time, note }) {
     : "";
   const label = property.code ? `${property.title.trim()} (${property.code})` : property.title.trim();
   let message = `Solicitud de visita — ${label}.\nFecha preferida: ${dateLabel}`;
-  if (time) message += ` a las ${time}`;
+  if (time) message += ` a las ${formatSlotTime(time, "es-MX")}`;
   if (note.trim()) message += `\nNota: ${note.trim()}`;
   return message;
 }
@@ -52,6 +53,11 @@ function VisitRequestForm({ property, onBack, noSlots }) {
   const [status, setStatus] = useState("idle");
   const [formError, setFormError] = useState("");
   const [done, setDone] = useState(null);
+  // 670: al enviarse, el formulario desaparece; el foco (y la pantalla) van al mensaje de «listo».
+  const doneRef = useRef(null);
+  useEffect(() => {
+    if (done || status === "success") doneRef.current?.focus();
+  }, [done, status]);
 
   const handleChange = (e) => setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
 
@@ -84,7 +90,7 @@ function VisitRequestForm({ property, onBack, noSlots }) {
       return;
     }
 
-    const lastSubmit = lastSubmitAt(RATE_LIMIT_KEY);
+    const lastSubmit = lastSubmitAt(`${RATE_LIMIT_KEY}:${property.id}`);
     if (Date.now() - lastSubmit < RATE_LIMIT_MS) {
       setStatus("rateLimited");
       return;
@@ -100,7 +106,7 @@ function VisitRequestForm({ property, onBack, noSlots }) {
         result = null; // request_visit aún no está en la base: se usa el camino anterior (abajo).
       }
       if (result?.ok) {
-        markSubmitted(RATE_LIMIT_KEY);
+        markSubmitted(`${RATE_LIMIT_KEY}:${property.id}`);
         saveContact(form);
         trackConversion("visit_requested", { property_id: property.id, property_type: property.type });
         setDone({ ...result });
@@ -123,8 +129,10 @@ function VisitRequestForm({ property, onBack, noSlots }) {
         // propiedad para que llegue al asesor que la tiene asignada.
         property_id: property.id,
       });
-      markSubmitted(RATE_LIMIT_KEY);
-        saveContact(form);
+      markSubmitted(`${RATE_LIMIT_KEY}:${property.id}`);
+      saveContact(form);
+      // 671: el camino de respaldo también cuenta como visita pedida.
+      trackConversion("visit_requested", { property_id: property.id, property_type: property.type });
       setStatus("success");
       setForm(initialForm);
     } catch {
@@ -135,7 +143,7 @@ function VisitRequestForm({ property, onBack, noSlots }) {
   if (done) {
     const when = `${formatSlotDay(done.fecha, locale)} · ${formatSlotTime(done.hora, locale)}`;
     return (
-      <div className="visit-booking__done" role="status">
+      <div className="visit-booking__done" role="status" ref={doneRef} tabIndex={-1}>
         <h4 className="visit-booking__done-title">{t("scheduleVisit.request.doneTitle")}</h4>
         <p className="visit-booking__done-line">{t("scheduleVisit.request.doneBody", { when })}</p>
         <div className="visit-booking__done-actions">
@@ -150,7 +158,7 @@ function VisitRequestForm({ property, onBack, noSlots }) {
     );
   }
 
-  if (status === "success") return <p className="form-hint text-success">{t("scheduleVisit.success")}</p>;
+  if (status === "success") return <p className="form-hint text-success" role="status" ref={doneRef} tabIndex={-1}>{t("scheduleVisit.success")}</p>;
 
   return (
     <form onSubmit={handleSubmit} onBlur={() => shareContact(form)} noValidate>
@@ -205,7 +213,7 @@ function VisitRequestForm({ property, onBack, noSlots }) {
           <select id="visit-time" name="time" value={form.time} onChange={handleChange} {...fieldErrorProps("visit-time", errors.time)}>
             <option value="">{t("scheduleVisit.timePlaceholder")}</option>
             {REQUEST_TIME_OPTIONS.map((hour) => (
-              <option key={hour} value={hour}>{hour}</option>
+              <option key={hour} value={hour}>{formatSlotTime(hour, locale)}</option>
             ))}
           </select>
           {errors.time && <span id={errorId("visit-time")} className="form-error">{errors.time}</span>}

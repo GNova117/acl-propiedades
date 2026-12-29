@@ -36,10 +36,10 @@
   "attribution": "Datos de lugares ©"
  },
  "zoneStats": {
+  "medianPriceOf": "Precio típico · {{type}}",
   "title": "Mercado en {{city}}",
   "available_one": "propiedad disponible",
   "available_other": "propiedades disponibles",
-  "medianPrice": "precio típico",
   "casaPerM2": "casas, por m²",
   "departamentoPerM2": "departamentos, por m²"
  },
@@ -67,10 +67,19 @@
   "B": "Tipo B"
  },
  "detail": {
+  "sellFirst": "Tengo una propiedad para vender primero",
+  "spanishContent": "El título y la descripción de esta propiedad están en español.",
+  "reportReasonMessage": "Reporto un error en la propiedad {{code}}: {{reason}}.\n{{url}}",
+  "reportReason": {
+   "price": "El precio está mal",
+   "photos": "Las fotos están mal",
+   "sold": "Ya se vendió",
+   "other": "Otro"
+  },
+  "videoDuration": "Duración: {{time}}",
   "presentationMode": "Modo presentación",
   "presentationExit": "Salir de la presentación",
   "reportError": "Reportar un error",
-  "reportErrorMessage": "Encontré un error en la publicación {{code}} ({{url}}): ",
   "priceDropAgo_zero": "Bajó {{amount}} ({{percent}} %) hoy",
   "priceDropAgo_one": "Bajó {{amount}} ({{percent}} %) hace {{count}} día",
   "priceDropAgo_other": "Bajó {{amount}} ({{percent}} %) hace {{count}} días",
@@ -211,6 +220,8 @@
   }
  },
  "contactRequest": {
+  "whatsappGreetingNamed": "Hola, soy {{name}}. Me interesa {{property}}.\n{{link}}",
+  "whatsappGreeting": "Hola, me interesa {{property}}.\n{{link}}",
   "call": "Llamar",
   "callLabel": "Llamar a la oficina: {{phone}}",
   "title": "¿Te interesa esta propiedad?",
@@ -1146,7 +1157,7 @@
   "title": "Recorrido 360°",
   "dragHint": "Arrastra para mirar alrededor; con la rueda o pellizcando acercas.",
   "viewerLabel": "Foto 360°: usa las flechas para mirar alrededor y + o − para acercar",
-  "loading": "Cargando la foto…",
+  "loading": "Cargando recorrido…",
   "loadError": "No se pudo cargar la foto 360°. Intenta de nuevo en un momento.",
   "noWebgl": "Tu navegador no puede mostrar el recorrido 360°. Aquí está la foto completa.",
   "flatAlt": "Foto 360° completa",
@@ -1853,6 +1864,7 @@
   }
  },
  "rentFilters": {
+  "anyLease": "Cualquier plazo",
   "title": "Datos de la renta",
   "furnished": "Solo amuebladas",
   "pets": "Aceptan mascotas",
@@ -1863,6 +1875,7 @@
   "availableBy": "Disponible a más tardar el"
  },
  "openHouses": {
+  "soon": "Casa abierta: {{when}}",
   "title": "Casa abierta",
   "now": "En curso",
   "addToCalendar": "Agregar a mi calendario",

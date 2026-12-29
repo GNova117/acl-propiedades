@@ -30,6 +30,7 @@
   "mySpace": "My space"
  },
  "hero": {
+  "recentSearches": "Your recent searches:",
   "searchCount_other": "View {{count}} properties",
   "searchCount_one": "View {{count}} property",
   "anyBedrooms": "Any",
@@ -76,7 +77,7 @@
   "soldInDays_other": "Sold in {{count}} days"
  },
  "monthlyEstimate": {
-  "perMonth": "≈ {{amount}}/mo",
+  "perMonthWithDown": "≈ {{amount}}/mo with {{down}}% down",
   "hint": "Estimated with {{down}}% down, {{years}} years and a {{rate}}% rate. For reference only, not a credit offer or approval."
  },
  "googleReviews": {
@@ -144,6 +145,19 @@
   "rentada": "Rented"
  },
  "properties": {
+  "alsoIn": "Also in…",
+  "mapTapToMove": "Tap to move the map",
+  "mapWheelHint": "Use Ctrl + scroll to zoom the map",
+  "navesElsewhere_other": "Looking for a warehouse? There are {{count}} under Warehouses",
+  "navesElsewhere_one": "Looking for a warehouse? There is {{count}} under Warehouses",
+  "searchPlaceholderShort_local_comercial": "plaza, main avenue",
+  "searchPlaceholder_local_comercial": "plaza, main avenue, parking",
+  "searchPlaceholderShort_terreno": "corner, 200 m²",
+  "searchPlaceholder_terreno": "corner, 200 m², Senderos",
+  "searchPlaceholderShort_nave_industrial": "loading docks, 2",
+  "searchPlaceholder_nave_industrial": "loading docks, 2,000 m², industrial park",
+  "allCredits": "All",
+  "anyValue": "Any",
   "pagination": "Result pages",
   "rentsTitle": "Properties for rent",
   "rentsSubtitle": "Houses, apartments, shops and warehouses for rent in La Comarca Lagunera. Filter by furnished, pets, deposit, lease length and move-in date.",
@@ -221,6 +235,7 @@
   "amenities": "Amenities",
   "sortBy": "Sort by",
   "sort": {
+   "price_drop": "Price reduced",
    "newest": "Newest first",
    "price_asc": "Price: low to high",
    "price_desc": "Price: high to low",

@@ -275,6 +275,7 @@ export const SORTERS = {
   price_desc: (list) => list.slice().sort((a, b) => b.price - a.price),
   area_desc: (list) => list.slice().sort((a, b) => b.area_m2 - a.area_m2),
   price_per_m2: (list) => list.slice().sort(comparePricePerM2),
+  price_drop: (list) => list.slice().sort((a, b) => Number(Boolean(getPriceDrop(b))) - Number(Boolean(getPriceDrop(a)))),
 };
 
 export const authListeners = new Set();

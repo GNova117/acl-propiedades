@@ -3,6 +3,7 @@ import { ALERT_AFTER, alertPlacement } from "../lib/listingAlert";
 import { Link, useLocation, useNavigationType, useSearchParams } from "react-router-dom";
 import { orderedRange } from "../lib/priceRanges";
 import { pageWindow } from "../lib/pageWindow";
+import { addRecentSearch } from "../lib/recentSearches";
 import { useTranslation } from "react-i18next";
 import Seo from "../components/Seo";
 import PropertyFilters from "../components/PropertyFilters";
@@ -84,7 +85,7 @@ const writeLastVisit = (section) => {
 // Filtros que una alerta no puede guardar (623): se avisa en la tarjeta en vez de descartarlos en silencio.
 const NOT_IN_ALERTS = ["q", "bounds", "gated", "dropped", "credit", "furnished", "petsAllowed", "maxDeposit", "maxLease", "availableBy"];
 
-const SORT_OPTIONS = ["newest", "price_asc", "price_desc", "area_desc", "price_per_m2"];
+const SORT_OPTIONS = ["newest", "price_asc", "price_desc", "area_desc", "price_per_m2", "price_drop"];
 
 // Tamaño de página del listado: solo aplica a la vista de lista — la vista
 // de mapa necesita todas las propiedades que cumplen el filtro para poner
@@ -262,6 +263,18 @@ export default function Properties({
   const [reloadKey, setReloadKey] = useState(0);
   const [view, setView] = useState(() => viewFromParam(searchParams.get("vista")));
   const [developments, setDevelopments] = useState([]);
+  const [hoveredId, setHoveredId] = useState(null); // 664
+  const [naveCount, setNaveCount] = useState(0);
+  useEffect(() => {
+    if (fixedType || rentOnly || cityFilter || zoneFilter) return undefined;
+    let active = true;
+    db.getTypeCounts()
+      .then((counts) => active && setNaveCount(counts.nave_industrial || 0))
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [fixedType, rentOnly, cityFilter, zoneFilter]);
   const [searchText, setSearchText] = useState(() => searchParams.get("q") || "");
   const wide = useMediaQuery(SPLIT_MEDIA);
   const phone = useMediaQuery(PHONE_MEDIA);
@@ -286,13 +299,18 @@ export default function Properties({
   useEffect(() => {
     // Torres publicadas: salen como una tarjeta cada una arriba del listado
     // general, no como un departamento por tarjeta (ver DevelopmentCard).
-    db.getDevelopments({ publishedOnly: true }).then(setDevelopments).catch(() => setDevelopments([]));
     db.getAmenities().then(setAmenitiesCatalog).catch(() => setAmenitiesCatalog([]));
     db.getPropertyTypes()
       .then(setPropertyTypes)
       .catch(() => setPropertyTypes([]))
       .finally(() => setTypesLoaded(true));
   }, []);
+
+  // 663: las torres solo salen en el listado general; en las demás secciones ni se piden.
+  useEffect(() => {
+    if (fixedType || rentOnly || cityFilter || zoneFilter) return;
+    db.getDevelopments({ publishedOnly: true }).then(setDevelopments).catch(() => setDevelopments([]));
+  }, [fixedType, rentOnly, cityFilter, zoneFilter]);
 
   // Refleja los filtros en la URL en cada cambio — antes solo se leían al
   // cargar y nunca se volvían a escribir, así que "Volver" desde una ficha
@@ -575,11 +593,22 @@ export default function Properties({
     [filters, t, i18n.language, fixedType, rentOnly, amenitiesCatalog]
   );
 
+  // 643: se recuerda la búsqueda que la persona deja puesta (no cada tecla).
+  useEffect(() => {
+    if (chips.length === 0) return undefined;
+    const timer = setTimeout(() => {
+      const params = new URLSearchParams(window.location.search);
+      params.delete("pagina");
+      addRecentSearch({ url: `${pathname}?${params}`, label: chips.map((chip) => chip.label).join(" · ") });
+    }, 1500);
+    return () => clearTimeout(timer);
+  }, [chips, pathname]);
+
   const ignoredByAlert = useMemo(() => chips.filter((chip) => NOT_IN_ALERTS.includes(chip.key)).map((chip) => chip.label), [chips]);
 
   // Solo en el listado general, sin filtros ni mapa y en la primera página:
   // con una búsqueda activa las torres estorbarían a lo que la persona pidió.
-  const showDevelopments = !fixedType && !cityFilter && !zoneFilter && !hasActiveFilters && page === 0 && effectiveView === "list" && developments.length > 0;
+  const showDevelopments = !fixedType && !rentOnly && !cityFilter && !zoneFilter && !hasActiveFilters && page === 0 && effectiveView === "list" && developments.length > 0;
 
   // Sin resultados: se prueba quitar cada filtro por separado y se sugiere el que más devuelve («sin el precio máximo hay 7»).
   const [relax, setRelax] = useState(null);
@@ -638,6 +667,13 @@ export default function Properties({
 
         {headerExtra}
 
+        {/* 640: /propiedades no incluye las naves; se dice y se enlaza. */}
+        {!fixedType && !rentOnly && !cityFilter && !zoneFilter && naveCount > 0 && (
+          <p className="properties-page__naves">
+            <Link to="/naves-industriales">{t("properties.navesElsewhere", { count: naveCount })}</Link>
+          </p>
+        )}
+
         <div className="properties-page__layout">
           <aside>
             <PropertyFilters
@@ -676,7 +712,7 @@ export default function Properties({
                 type="search"
                 value={searchText}
                 onChange={(e) => setSearchText(e.target.value)}
-                placeholder={t(phone ? "properties.searchPlaceholderShort" : "properties.searchPlaceholder")}
+                placeholder={t(phone ? "properties.searchPlaceholderShort" : "properties.searchPlaceholder", { context: ["nave_industrial", "terreno", "local_comercial"].includes(fixedType) ? fixedType : undefined })}
                 autoComplete="off"
                 enterKeyHint="search"
                 maxLength={80}
@@ -715,6 +751,8 @@ export default function Properties({
                 {t(total === 1 ? "properties.results_one" : "properties.results_other", { count: total })}
                 {newSinceVisit > 0 && <strong className="properties-page__new"> · {t("properties.newSinceVisit", { count: newSinceVisit })}</strong>}
               </span>
+              {/* 641: sin resultados no hay nada que ordenar ni que ver en el mapa. */}
+              {(loading || total > 0 || loadFailed) && (
               <div className="properties-page__toolbar-actions">
                 <select
                   aria-label={t("properties.sortBy")}
@@ -759,6 +797,7 @@ export default function Properties({
                   )}
                 </div>
               </div>
+              )}
             </div>
 
             {loadFailed && !loading ? (
@@ -785,16 +824,21 @@ export default function Properties({
                     {t("activeFilters.clearAll")}
                   </button>
                 )}
-                <NotifyMeCta section={pageTitle} />
+                {/* 658: en /rentas el aviso de abajo ya invita a dejar datos; dos invitaciones seguidas estorban. */}
+                {!rentOnly && <NotifyMeCta section={pageTitle} />}
               </EmptyState>
             ) : effectiveView === "map" ? (
               <Suspense fallback={<LoadingState variant="block" height={560} />}>
-                <PropertyMap properties={pins} height={560} onSearchArea={searchThisArea} areaActive={Boolean(filters.bounds)} />
+                <PropertyMap properties={pins} height={560} storageKey={pathname} onSearchArea={searchThisArea} areaActive={Boolean(filters.bounds)} />
               </Suspense>
             ) : (
               <div className={effectiveView === "split" ? "properties-split" : undefined}>
                 <div className="properties-split__list">
-                  <div className="properties-grid">
+                  <div
+                    className="properties-grid"
+                    onMouseOver={effectiveView === "split" ? (e) => setHoveredId(e.target.closest("[data-property-id]")?.dataset.propertyId || null) : undefined}
+                    onMouseLeave={() => setHoveredId(null)}
+                  >
                     {/* Sin Reveal: las tarjetas del listado arrancaban invisibles y al volver de una ficha (o al imprimir) salían vacías un momento. */}
                     {properties.map((property, index) => (
                       <Fragment key={property.id}>
@@ -839,7 +883,7 @@ export default function Properties({
                 {effectiveView === "split" && (
                   <div className="properties-split__map">
                     <Suspense fallback={<LoadingState variant="block" height="100%" />}>
-                      <PropertyMap properties={pins} height="100%" onSearchArea={searchThisArea} areaActive={Boolean(filters.bounds)} />
+                      <PropertyMap properties={pins} height="100%" storageKey={pathname} highlightId={hoveredId} onSearchArea={searchThisArea} areaActive={Boolean(filters.bounds)} />
                     </Suspense>
                   </div>
                 )}

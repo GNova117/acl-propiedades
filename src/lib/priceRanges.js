@@ -17,9 +17,18 @@ const RENT_RANGES = [
   { key: "r4", min: 20_000, max: null },
 ];
 
-// Rentas tienen escala de precios distinta a las ventas.
-export function priceRangesFor(operationType) {
-  return operationType === "renta" ? RENT_RANGES : SALE_RANGES;
+const ranges = (prefix, cuts) => [null, ...cuts].map((min, i) => ({ key: `${prefix}${i + 1}`, min, max: cuts[i] ?? null }));
+
+// 638: una nave de 10 millones caía siempre en el último rango de casas, y un terreno casi siempre en el primero.
+const TYPE_RANGES = {
+  nave_industrial: { venta: ranges("s", [5_000_000, 10_000_000, 20_000_000]), renta: ranges("r", [30_000, 60_000, 120_000]) },
+  terreno: { venta: ranges("s", [500_000, 1_000_000, 2_000_000, 4_000_000]), renta: RENT_RANGES },
+};
+
+// Rentas tienen escala de precios distinta a las ventas; naves y terrenos, la suya.
+export function priceRangesFor(operationType, type) {
+  const mode = operationType === "renta" ? "renta" : "venta";
+  return TYPE_RANGES[type]?.[mode] || (mode === "renta" ? RENT_RANGES : SALE_RANGES);
 }
 
 export function digitsOnly(value) {

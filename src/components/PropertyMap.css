@@ -174,3 +174,72 @@
   height: 36px;
   line-height: 36px;
 }
+
+.map-marker-wrapper .map-marker__price {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0 0.3rem;
+  border-radius: 999px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+  font-size: 0.7rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.map-marker.is-highlighted,
+.map-cluster.is-highlighted {
+  outline: 4px solid #f59e0b;
+}
+
+.map-marker__price.is-highlighted {
+  background: #f59e0b;
+  color: #111827;
+}
+
+.map-popup--list {
+  max-height: 180px;
+  overflow-y: auto;
+}
+
+.map-popup--list li {
+  margin-bottom: 0.4rem;
+}
+
+.map-wheel-hint,
+.map-tap-to-move {
+  position: absolute;
+  z-index: var(--z-drawer);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0.5rem 0.9rem;
+  border-radius: 999px;
+  background: rgba(10, 17, 32, 0.85);
+  color: #fff;
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+.map-wheel-hint {
+  top: 50%;
+  pointer-events: none;
+}
+
+/* Cubre el mapa: el dedo desplaza la página hasta que se toca. */
+.map-tap-to-move {
+  inset: 0;
+  left: 0;
+  transform: none;
+  width: 100%;
+  border: 0;
+  border-radius: 0;
+  background: rgba(10, 17, 32, 0.15);
+  /* Por debajo de los controles del mapa (capas, zoom, pantalla completa), que siguen tocables. */
+  z-index: calc(var(--z-map-control) - 2);
+  text-shadow: 0 1px 3px #000;
+  font-weight: 700;
+  cursor: pointer;
+}
