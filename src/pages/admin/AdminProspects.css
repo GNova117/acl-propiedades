@@ -919,3 +919,7 @@
     bottom: calc(var(--admin-tabbar-height) + var(--prospect-actionbar-height) + 0.75rem + 3.5rem + 0.6rem + env(safe-area-inset-bottom, 0px));
   }
 }
+
+.prospect-card__stalled { color: var(--color-danger); font-weight: 600; }
+/* 996: en pantallas anchas se ve el borde de la columna siguiente, para saber que hay más. */
+.prospect-board { scroll-padding-inline: 2rem; mask-image: linear-gradient(to right, #000 calc(100% - 1.5rem), rgba(0, 0, 0, 0.4)); }

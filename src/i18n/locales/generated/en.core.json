@@ -133,6 +133,8 @@
   "rentada": "Rented"
  },
  "properties": {
+  "activateNoPhotos": "This property has no photos. Publish it anyway?",
+  "activateCopy": "The title still says “(copia)”. Publish it anyway?",
   "actionGroups": {
    "upkeep": "Upkeep",
    "documents": "Documents",

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { db } from "../../lib/dataStore";
 import { exportToCsv } from "../../lib/csvExport";
+import { stripAccents } from "../../lib/propertySearch";
 import "./admin.css";
 import "./AdminSecretaria.css";
 import LoadingState from "../../components/LoadingState";
@@ -60,8 +61,8 @@ export default function AdminSecretaria() {
 
   const pending = useMemo(() => keys.filter((k) => !k.returned_at), [keys]);
   const matches = (row, fields) => {
-    const q = search.trim().toLowerCase();
-    return !q || fields.some((f) => String(row[f] || "").toLowerCase().includes(q));
+    const q = stripAccents(search.trim());
+    return !q || fields.some((f) => stripAccents(row[f]).includes(q));
   };
   const visibleKeys = keys.filter((k) => (!onlyPending || !k.returned_at) && matches(k, ["address", "key_label", "receiver_name", "receiver_phone"]));
   const visibleDocs = docs.filter((d) => matches(d, ["doc_type", "property_client", "person_name", "person_id", "secretary_name"]));

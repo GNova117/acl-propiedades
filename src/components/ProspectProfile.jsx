@@ -24,6 +24,8 @@ import { propertyPath } from "../lib/propertyUrl.js";
 // acciones de siempre: mensaje rápido, llamar, WhatsApp, registrar contacto,
 // agendar una cita ya llena, cambiar de etapa y convertir en cliente.
 // `onUpdated(prospecto)`: la pantalla de fondo se actualiza con el cambio.
+import { askLostReason } from "../lib/lostReason";
+
 export default function ProspectProfile({ prospect: p, properties, advisors, onUpdated }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -61,10 +63,12 @@ export default function ProspectProfile({ prospect: p, properties, advisors, onU
   const looking = [p.looking_for, criteria].filter(Boolean).join(" · ");
 
   const changeStage = async (stage) => {
+    const lostReason = stage === "perdido" && p.stage !== "perdido" ? await askLostReason(t) : undefined;
+    if (lostReason === null) return;
     setBusy(true);
     setError("");
     try {
-      onUpdated(await db.updateProspect(p.id, { stage, ...(stage === "perdido" ? {} : { lost_reason: null }) }));
+      onUpdated(await db.updateProspect(p.id, { stage, ...(stage === "perdido" ? (lostReason ? { lost_reason: lostReason } : {}) : { lost_reason: null }) }));
     } catch (err) {
       setError(err.message || t("prospects.saveError"));
     } finally {

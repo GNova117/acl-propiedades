@@ -278,6 +278,10 @@ export default function AdminProperties({
   };
 
   const toggleActive = async (property) => {
+    // 962: una copia o una ficha sin fotos no se publica sin avisar.
+    const copy = /\(copia\)/i.test(property.title || "");
+    const noPhotosYet = !property.images?.length && !property.main_image;
+    if (!property.active && (copy || noPhotosYet) && !(await confirmDialog(t(copy ? "properties.activateCopy" : "properties.activateNoPhotos")))) return;
     try {
       await db.setPropertyActive(property.id, !property.active);
     } catch (error) {

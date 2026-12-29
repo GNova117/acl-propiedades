@@ -186,6 +186,8 @@
     "rentada": "Rentada"
   },
   "properties": {
+    "activateNoPhotos": "Esta propiedad no tiene fotos. ¿Publicarla así?",
+    "activateCopy": "El título todavía dice «(copia)». ¿Publicarla así?",
     "actionGroups": {
       "upkeep": "Mantenimiento",
       "documents": "Documentos",
@@ -533,6 +535,9 @@
     "serverLimited": "Se enviaron demasiados mensajes desde tu conexión. Inténtalo de nuevo en un rato o llámanos por teléfono."
   },
   "messages": {
+    "viewProspect": "Ver prospecto",
+    "prospectCreated": "Prospecto creado.",
+    "markHandled": "Marcar atendido",
     "hideAlerts_one": "Ocultar alertas de búsqueda ({{count}})",
     "hideAlerts_other": "Ocultar alertas de búsqueda ({{count}})",
     "channel": "Canal",
@@ -1165,6 +1170,7 @@
       "scrollHint_other": "{{count}} formas de pago; desliza de lado para verlas todas"
     },
     "admin": {
+      "search": "Buscar por nombre o zona",
       "navTitle": "Desarrollos y torres",
       "title": "Desarrollos y torres",
       "subtitle": "Torres de departamentos y privadas residenciales. Las fotos se suben una vez por desarrollo y por modelo, no por unidad.",
@@ -2725,6 +2731,20 @@
     "reminderLink": "Ir a Respaldo"
   },
   "prospects": {
+    "lostReasonAsk": "¿Por qué se perdió?",
+    "inStage_other": "{{count}} días en la etapa",
+    "inStage_one": "{{count}} día en la etapa",
+    "filters": {
+      "showOld": "Mostrar cerrados y perdidos de hace más de 90 días ({{count}})",
+      "lastDays": "Llegaron en {{count}} días",
+      "anyDate": "Cualquier fecha",
+      "since": "Fecha de alta",
+      "rents": "Quiere rentar",
+      "buys": "Quiere comprar",
+      "anyOperation": "Compra o renta",
+      "allSources": "Todas las fuentes",
+      "source": "Fuente"
+    },
     "split": {
       "on": "Vista dividida",
       "off": "Ver tablero",
@@ -5840,6 +5860,7 @@
     "switchLanguage": "Cambiar idioma / Switch language"
   },
   "propertyForm": {
+    "pricePositive": "Escribe un precio mayor a cero",
     "keepEditing": "Seguir editando",
     "saved": "Guardado.",
     "photoWarning": {

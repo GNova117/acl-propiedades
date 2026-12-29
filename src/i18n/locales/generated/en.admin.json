@@ -23,6 +23,9 @@
   "removed": "About us photo removed"
  },
  "messages": {
+  "viewProspect": "View prospect",
+  "prospectCreated": "Prospect created.",
+  "markHandled": "Mark handled",
   "hideAlerts_one": "Hide search alerts ({{count}})",
   "hideAlerts_other": "Hide search alerts ({{count}})",
   "channel": "Channel",
@@ -211,6 +214,7 @@
  },
  "developments": {
   "admin": {
+   "search": "Search by name or area",
    "navTitle": "Developments and towers",
    "title": "Developments and towers",
    "subtitle": "Apartment towers and gated residential communities. Photos are uploaded once per development and per model, not per unit.",
@@ -1464,6 +1468,20 @@
   "reminderLink": "Go to Backup"
  },
  "prospects": {
+  "lostReasonAsk": "Why was it lost?",
+  "inStage_other": "{{count}} days in this stage",
+  "inStage_one": "{{count}} day in this stage",
+  "filters": {
+   "showOld": "Show closed and lost older than 90 days ({{count}})",
+   "lastDays": "Added in the last {{count}} days",
+   "anyDate": "Any date",
+   "since": "Added",
+   "rents": "Wants to rent",
+   "buys": "Wants to buy",
+   "anyOperation": "Buy or rent",
+   "allSources": "All sources",
+   "source": "Source"
+  },
   "split": {
    "on": "Split view",
    "off": "Show board",
@@ -3435,6 +3453,7 @@
   "switchLanguage": "Cambiar idioma / Switch language"
  },
  "propertyForm": {
+  "pricePositive": "Enter a price greater than zero",
   "keepEditing": "Keep editing",
   "saved": "Saved.",
   "photoWarning": {

@@ -67,7 +67,12 @@ function uniqueModelKey(name, models) {
   return `${base}-${n}`;
 }
 
+import { queries } from "../../lib/queries";
+import { useQuery } from "../../lib/useQuery";
+
 export default function AdminDevelopmentForm() {
+  const zonesQ = useQuery(queries.zones);
+  const zones = zonesQ.data ?? [];
   const { id } = useParams();
   const isEdit = Boolean(id);
   const { t, i18n } = useTranslation();
@@ -349,6 +354,14 @@ export default function AdminDevelopmentForm() {
             <input id="dev-name" value={form.name} onChange={handleChange("name")} />
             {fieldError("name")}
           </div>
+          {/* 975: publicado, arriba junto al nombre y con su estado a la vista. */}
+          <div className="form-field dev-admin-grid__full">
+            <label>
+              <input type="checkbox" checked={form.published} onChange={handleChange("published")} className="mr-2" />
+              {t("developments.admin.fields.published")}
+            </label>
+            <p className="form-hint">{t("developments.admin.fields.publishedHint")}</p>
+          </div>
           <div className="form-field dev-admin-grid__wide">
             <label htmlFor="dev-tagline">{t("developments.admin.fields.tagline")}</label>
             <input id="dev-tagline" value={form.tagline} onChange={handleChange("tagline")} />
@@ -361,7 +374,13 @@ export default function AdminDevelopmentForm() {
           </div>
           <div className="form-field">
             <label htmlFor="dev-zone">{t("developments.admin.fields.zone")}</label>
-            <input id="dev-zone" value={form.zone} onChange={handleChange("zone")} />
+            <input id="dev-zone" list="dev-zone-options" value={form.zone} onChange={handleChange("zone")} />
+            {/* 977: las mismas zonas que las propiedades, para que no quede fuera de su colonia por una letra. */}
+            <datalist id="dev-zone-options">
+              {zones.map((z) => (
+                <option key={z.id} value={z.name} />
+              ))}
+            </datalist>
             {fieldError("zone")}
           </div>
           <div className="form-field">
@@ -724,14 +743,6 @@ export default function AdminDevelopmentForm() {
           <textarea id="dev-disclaimer" rows={3} value={form.disclaimer} onChange={handleChange("disclaimer")} />
           <p className="form-hint">{t("developments.admin.fields.disclaimerHint")}</p>
         </div>
-        <div className="form-field">
-          <label>
-            <input type="checkbox" checked={form.published} onChange={handleChange("published")} className="mr-2" />
-            {t("developments.admin.fields.published")}
-          </label>
-          <p className="form-hint">{t("developments.admin.fields.publishedHint")}</p>
-        </div>
-
         <div className="admin-form__actions">
           <button type="submit" className="btn btn-primary" disabled={saving}>
             {saving ? <span className="spinner" /> : null}

@@ -318,7 +318,7 @@ export default function AdminPropertyForm({
     if (!form.title.trim()) next.title = t("contact.required");
     if (!form.zone) next.zone = t("contact.required");
     if (!form.address.trim()) next.address = t("contact.required");
-    if (!form.price || Number(form.price) <= 0) next.price = t("contact.required");
+    if (!form.price || Number(form.price) <= 0) next.price = t("propertyForm.pricePositive");
     if (!form.area_m2 || Number(form.area_m2) <= 0) next.area_m2 = t("contact.required");
     if (form.lat === "" || form.lng === "") next.lat = t("contact.required");
     setErrors(next);

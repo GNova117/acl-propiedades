@@ -1,6 +1,6 @@
 import RowMore from "../../components/RowMore";
 import { useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { db } from "../../lib/dataStore";
 import { useLiveRefresh } from "../../lib/liveUpdates";
@@ -15,6 +15,7 @@ import { useQuery } from "../../lib/useQuery";
 import { useAuth } from "../../context/useAuth.js";
 import QuickReplyButton from "../../components/QuickReplyButton";
 import AdminFilters from "../../components/AdminFilters";
+import { stripAccents } from "../../lib/propertySearch";
 import "./admin.css";
 import LoadingState from "../../components/LoadingState";
 import { confirmDialog, notify } from "../../lib/toast";
@@ -62,6 +63,7 @@ export default function AdminMessages() {
   const [channelFilter, setChannelFilter] = useState("");
   // 416: las alertas de búsqueda llenan la bandeja; con la casilla se esconden (y se dice cuántas hay).
   const [hideAlerts, setHideAlerts] = useState(false);
+  const navigate = useNavigate();
   const [search, setSearch] = useState("");
   const [expandedId, setExpandedId] = useState(null);
   const [updatingId, setUpdatingId] = useState(null);
@@ -119,6 +121,8 @@ export default function AdminMessages() {
       const timeOff = await db.getAllAdvisorTimeOff().catch(() => []);
       const created = await db.addProspect(messageToProspectFields(message, propertyById.get(message.property_id), { absentIds: absentAdvisorIds(timeOff, todayISO()) }));
       setPromotedList((prev) => [created.message_id ?? message.id, ...prev]);
+      // 988: se dice dónde quedó.
+      notify(t("messages.prospectCreated"), { action: { label: t("messages.viewProspect"), onClick: () => navigate(`/admin/prospectos/${created.id}`) } });
     } catch (err) {
       notify(err.message || t("messages.makeProspectError"));
     } finally {
@@ -155,8 +159,8 @@ export default function AdminMessages() {
       if (channelFilter && (m.channel || "contacto") !== channelFilter) return false;
       if (hideAlerts && !channelFilter && m.channel === "alerta") return false;
       if (search.trim()) {
-        const needle = search.trim().toLowerCase();
-        if (![m.name, m.email, m.phone, m.message].some((value) => String(value || "").toLowerCase().includes(needle))) return false;
+        const needle = stripAccents(search.trim());
+        if (![m.name, m.email, m.phone, m.message].some((value) => stripAccents(value).includes(needle))) return false;
       }
       if (advisorFilter) {
         const advisors = messageAdvisors(m);
@@ -403,14 +407,22 @@ export default function AdminMessages() {
                     <td className="cell-status">
                       {spam ? (
                         <span className="badge badge-sold">{t("messages.statusSpam")}</span>
+                      ) : isNew ? (
+                        // 984: un botón que se ve como botón para marcarlo atendido.
+                        <>
+                          <span className="badge badge-reserved">{t("messages.statusNew")}</span>{" "}
+                          <button type="button" className="btn btn-outline btn-sm" onClick={() => handleToggleStatus(message)} disabled={updatingId === message.id}>
+                            {t("messages.markHandled")}
+                          </button>
+                        </>
                       ) : (
                         <button
                           type="button"
-                          className={`badge ${isNew ? "badge-reserved" : "badge-available"}`}
+                          className="badge badge-available"
                           onClick={() => handleToggleStatus(message)}
                           disabled={updatingId === message.id}
                         >
-                          {isNew ? t("messages.statusNew") : t("messages.statusHandled")}
+                          {t("messages.statusHandled")}
                         </button>
                       )}
                       {late && <span className="form-hint d-block m-0 message-late" data-testid="message-unattended">{t(`messages.unattended.${age.unit}`, { count: age.count })}</span>}
@@ -449,7 +461,7 @@ export default function AdminMessages() {
                         {hasSection("prospectos") &&
                           !isVisitChange &&
                           (promotedIds.has(message.id) ? (
-                            <Link to="/admin/prospectos" className="btn btn-outline btn-sm">
+                            <Link to={`/admin/prospectos?q=${encodeURIComponent(message.name || "")}`} className="btn btn-outline btn-sm">
                               {t("messages.isProspect")}
                             </Link>
                           ) : (

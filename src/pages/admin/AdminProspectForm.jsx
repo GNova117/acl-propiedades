@@ -38,6 +38,8 @@ import { useUnsavedChanges } from "../../lib/useUnsavedChanges";
 // queda plegado al final. Al dar de alta solo está el formulario.
 const NONE = [];
 
+import { LOST_REASONS } from "../../lib/lostReason";
+
 export default function AdminProspectForm() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -133,6 +135,8 @@ export default function AdminProspectForm() {
     setSaveError("");
     try {
       const fields = toProspectFields({ ...form, advisor_id: advisorId || form.advisor_id }, { hadCriteria: hadCriteria.current, hadProfile: hadProfile.current });
+      // 998: al guardar se queda en la persona, que es donde sigue el trabajo.
+      let savedId = id;
       if (isEdit) await db.updateProspect(id, fields);
       else {
         if (duplicates.length === 0) {
@@ -143,10 +147,10 @@ export default function AdminProspectForm() {
             return;
           }
         }
-        await db.addProspect({ ...fields, last_contact_at: null });
+        savedId = (await db.addProspect({ ...fields, last_contact_at: null }))?.id;
       }
       markSaved();
-      navigate("/admin/prospectos");
+      navigate(savedId ? `/admin/prospectos/${savedId}` : "/admin/prospectos");
     } catch (err) {
       setSaveError(err.message || t("prospects.saveError"));
       setSaving(false);
@@ -386,7 +390,14 @@ export default function AdminProspectForm() {
       {form.stage === "perdido" && (
         <div className="form-field">
           <label htmlFor="pr-lost">{t("prospects.form.lostReason")}</label>
-          <input id="pr-lost" type="text" value={form.lost_reason} onChange={setField("lost_reason")} />
+          <select id="pr-lost" value={form.lost_reason} onChange={setField("lost_reason")}>
+            <option value="">{t("prospects.profile.unknown")}</option>
+            {/* Lo escrito a mano antes de la lista se conserva. */}
+            {form.lost_reason && !LOST_REASONS.includes(form.lost_reason) && <option value={form.lost_reason}>{form.lost_reason}</option>}
+            {LOST_REASONS.map((reason) => (
+              <option key={reason} value={reason}>{reason}</option>
+            ))}
+          </select>
         </div>
       )}
 

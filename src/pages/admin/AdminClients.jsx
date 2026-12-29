@@ -16,6 +16,7 @@ import { telHref, whatsappLink } from "../../lib/prospectActions";
 import { queries } from "../../lib/queries";
 import { useQuery } from "../../lib/useQuery";
 import { useMediaQuery } from "../../lib/useMediaQuery";
+import { stripAccents } from "../../lib/propertySearch";
 import "./admin.css";
 import LoadingState from "../../components/LoadingState";
 import SortableTh from "../../components/SortableTh";
@@ -79,9 +80,11 @@ export default function AdminClients() {
   }, [clients]);
 
   const filteredClients = useMemo(() => {
-    const term = search.trim().toLowerCase();
+    const term = stripAccents(search.trim());
+    // 1003: «871 123» encuentra «8711234567»: los teléfonos se comparan solo por sus dígitos.
+    const digits = /^[\d\s()+-]+$/.test(term) ? term.replace(/\D/g, "") : "";
     const matching = clients.filter((c) => {
-      if (term && !c.name?.toLowerCase().includes(term) && !c.phone?.includes(term) && !(c.tags || []).some((tag) => tag.includes(term))) return false;
+      if (term && ![c.name, c.phone, c.email, ...(c.tags || [])].some((v) => stripAccents(v).includes(term)) && !(digits && String(c.phone || "").replace(/\D/g, "").includes(digits))) return false;
       if (tagFilter && !(c.tags || []).includes(tagFilter)) return false;
       if (financiamientoFilter && c.financiamiento !== financiamientoFilter) return false;
       if (!c.created_at && (monthFilter || yearFilter)) return false;
@@ -336,7 +339,7 @@ export default function AdminClients() {
                       />
                     </td>
                     <td className="cell-name">
-                      <span className="cell-name__text">{client.name}</span>
+                      <Link to={`/admin/clientes/${client.id}`} className="cell-name__text cell-title__link">{client.name}</Link>
                       {(client.tags || []).length > 0 && (
                         <span className="client-tags" data-testid="client-tags">
                           {client.tags.map((tag) => (
