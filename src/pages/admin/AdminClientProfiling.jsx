@@ -31,8 +31,11 @@ export default function AdminClientProfiling() {
   useEffect(() => {
     db.getClientById(id).then((data) => {
       setClient(data);
+      // 1020: sin pestaña en la dirección se abre la que corresponde a su tipo.
+      if (!tabParam && data?.type === "comprador") setTab("comprador");
       setLoading(false);
     }).catch((err) => { notifyLoadError(err); setLoading(false); });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
 
   const selectTab = (next) => {

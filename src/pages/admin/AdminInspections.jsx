@@ -10,6 +10,8 @@ import { confirmDialog, notify } from "../../lib/toast";
 
 const STATUS_KEY = { verde: "green", amarillo: "yellow", rojo: "red" };
 
+import { stripAccents } from "../../lib/propertySearch";
+
 export default function AdminInspections() {
   const { t, i18n } = useTranslation();
   const [inspections, setInspections] = useState([]);
@@ -17,6 +19,8 @@ export default function AdminInspections() {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
+  const [search, setSearch] = useState(""); // 1062: propiedad o inspector
+  const [since, setSince] = useState("");
   const [busyPdfId, setBusyPdfId] = useState(null);
 
   const load = () => {
@@ -34,7 +38,15 @@ export default function AdminInspections() {
   useEffect(load, []);
 
   const propertyById = useMemo(() => new Map(properties.map((p) => [p.id, p])), [properties]);
-  const visible = useMemo(() => inspections.filter((i) => !statusFilter || i.estatus === statusFilter), [inspections, statusFilter]);
+  const visible = useMemo(() => {
+    const term = stripAccents(search.trim());
+    return inspections.filter(
+      (i) =>
+        (!statusFilter || i.estatus === statusFilter) &&
+        (!term || stripAccents(`${propertyById.get(i.property_id)?.title || ""} ${i.inspector || ""}`).includes(term)) &&
+        (!since || String(i.created_at || "").slice(0, 10) >= since)
+    );
+  }, [inspections, statusFilter, search, since, propertyById]);
 
   const formatDateTime = (iso) =>
     new Date(iso).toLocaleString(i18n.language?.startsWith("en") ? "en-US" : "es-MX", { dateStyle: "medium", timeStyle: "short" });
@@ -78,6 +90,14 @@ export default function AdminInspections() {
       {loadError && <p className="form-error" role="alert">{t("inspections.loadError", { error: loadError })}</p>}
 
       <div className="inspections-filters">
+        <div className="form-field">
+          <label htmlFor="insp-search">{t("inspections.filters.search")}</label>
+          <input id="insp-search" type="search" value={search} onChange={(e) => setSearch(e.target.value)} />
+        </div>
+        <div className="form-field">
+          <label htmlFor="insp-since">{t("inspections.filters.since")}</label>
+          <input id="insp-since" type="date" value={since} onChange={(e) => setSince(e.target.value)} />
+        </div>
         <div className="form-field">
           <label htmlFor="insp-status-filter">{t("inspections.table.status")}</label>
           <select id="insp-status-filter" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>

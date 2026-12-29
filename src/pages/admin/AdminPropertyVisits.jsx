@@ -23,6 +23,8 @@ import { confirmDialog, notify } from "../../lib/toast";
 // propiedad (a diferencia de la Bitácora, que cuelga de /propiedades o
 // /naves-industriales): este apartado se otorga por rol 'visitas', no por el
 // tipo de propiedad, y así no hay dos rutas para lo mismo.
+import { normalizeMxWhatsapp } from "../../lib/format";
+
 export default function AdminPropertyVisits() {
   const { propertyId } = useParams();
   const { t, i18n } = useTranslation();
@@ -44,6 +46,21 @@ export default function AdminPropertyVisits() {
   const [emailTo, setEmailTo] = useState("");
   const [emailStatus, setEmailStatus] = useState("idle"); // idle | sending | sent | error
   const urlInput = useRef(null);
+  // 1047 y 1048: el informe va al dueño ligado a la propiedad, sin escribir su teléfono ni su correo.
+  const [owner, setOwner] = useState(null);
+  useEffect(() => {
+    let cancelled = false;
+    db.getPropertyOwner(propertyId)
+      .then((found) => {
+        if (cancelled || !found) return;
+        setOwner(found);
+        setEmailTo((current) => current || found.email || "");
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [propertyId]);
   // Fijo por carga: los días en el mercado no cambian mientras la página está abierta.
   const now = useMemo(() => new Date(), []);
 
@@ -124,7 +141,8 @@ export default function AdminPropertyVisits() {
     }
   };
 
-  const whatsappHref = `https://wa.me/?text=${encodeURIComponent(t("visits.share.whatsappMessage", { title: propertyTitle, url }))}`;
+  const ownerDigits = normalizeMxWhatsapp(owner?.phone) || "";
+  const whatsappHref = `https://wa.me/${ownerDigits}?text=${encodeURIComponent(t("visits.share.whatsappMessage", { title: propertyTitle, url }))}`;
 
   const sendByEmail = async () => {
     if (!emailTo.trim()) return;

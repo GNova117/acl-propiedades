@@ -21,6 +21,8 @@ import { confirmDialog, notify } from "../../lib/toast";
 // con login vinculado a su perfil ve SOLO las suyas; un correo sin asesor
 // vinculado (oficina, administración) ve las de todos y puede filtrar por
 // asesor. Aquí solo se añade ese selector y los demás filtros de la vista.
+import { whatsappUrl } from "../../lib/format";
+
 export default function AdminVisits() {
   const { t, i18n } = useTranslation();
   const { advisorId } = useAuth();
@@ -249,6 +251,11 @@ export default function AdminVisits() {
                   {seesAll && <td className="visits-table__advisor">{advisorName(visit.advisor_id)}</td>}
                   <td className={`visits-table__comment${visit.comments ? "" : " cell-empty"}`}>{visit.comments ? <span>{visit.comments}</span> : "—"}</td>
                   <td className="admin-table__actions cell-actions">
+                    {whatsappUrl(visit.prospect_phone) && (
+                      <a href={whatsappUrl(visit.prospect_phone)} target="_blank" rel="noreferrer" className="btn btn-outline btn-sm">
+                        WhatsApp
+                      </a>
+                    )}
                     <Link to={`/admin/visitas/${visit.id}`} state={{ from: "/admin/visitas" }} className="btn btn-outline btn-sm">
                       {t("common.edit")}
                     </Link>

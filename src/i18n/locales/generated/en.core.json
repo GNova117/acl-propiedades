@@ -726,6 +726,16 @@
   "preferences": "Cookie preferences"
  },
  "agenda": {
+  "missing": "That appointment no longer exists.",
+  "ranges": {
+   "past": "Past",
+   "month": "This month",
+   "week": "Next 7 days",
+   "today": "Today",
+   "upcoming": "Upcoming",
+   "all": "All dates"
+  },
+  "range": "Period",
   "overlapWarning_one": "This advisor already has \"{{title}}\" at that time. Save anyway?",
   "overlapWarning_other": "This advisor already has {{count}} appointments overlapping at that time (including \"{{title}}\"). Save anyway?",
   "quick": {

@@ -230,7 +230,7 @@ export default function AdminClientDocuments() {
                         </button>
                       ) : (
                         <button type="button" className="admin-doc-card__thumb" onClick={() => setPreviewDoc(doc)}>
-                          <img src={doc.signed_url} alt="" />
+                          <img src={doc.signed_url} alt={`${t(`documentCapture.docTypes.${doc.doc_type}`, { defaultValue: doc.doc_type })} — ${client?.name || ""}`} />
                         </button>
                       )}
                       <span className="form-hint">

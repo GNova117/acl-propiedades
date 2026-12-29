@@ -128,7 +128,8 @@ export default function AdminClientHistory() {
         });
       }
 
-      for (const c of citas.filter((c) => c.client_id === id)) {
+      // 1014: también las citas agendadas solo con nombre y teléfono.
+      for (const c of citas.filter((c) => c.client_id === id || (!c.client_id && isMine(c.contact_phone, c.contact_email)))) {
         list.push({
           id: `a-${c.id}`,
           at: `${c.fecha}T${c.hora || "00:00"}`,

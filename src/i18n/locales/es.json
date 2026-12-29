@@ -1651,6 +1651,8 @@
     "addSpace": "Agregar espacio"
   },
   "clients": {
+    "emptyInvite": "Todavía no hay clientes. Agrega el primero o manda el enlace de registro.",
+    "nothingToExport": "No hay clientes con estos filtros",
     "allFinancing": "Todos los financiamientos",
     "allTags": "Todas las etiquetas",
     "allTypesFilter": "Todos los tipos",
@@ -2576,6 +2578,8 @@
       "status": "Estatus"
     },
     "filters": {
+      "since": "Desde",
+      "search": "Propiedad o inspector",
       "allStatuses": "Todos los estatus"
     },
     "status": {
@@ -4238,6 +4242,16 @@
     "cancelAdd": "Cancelar"
   },
   "agenda": {
+    "missing": "Esa cita ya no existe.",
+    "ranges": {
+      "past": "Pasadas",
+      "month": "Este mes",
+      "week": "Próximos 7 días",
+      "today": "Hoy",
+      "upcoming": "Próximas",
+      "all": "Todas las fechas"
+    },
+    "range": "Periodo",
     "overlapWarning_one": "Este asesor ya tiene «{{title}}» a esa hora. ¿Guardar de todos modos?",
     "overlapWarning_other": "Este asesor ya tiene {{count}} citas que se empalman a esa hora (entre ellas «{{title}}»). ¿Guardar de todos modos?",
     "quick": {

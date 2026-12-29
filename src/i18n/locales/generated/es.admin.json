@@ -668,6 +668,8 @@
   "addSpace": "Agregar espacio"
  },
  "clients": {
+  "emptyInvite": "Todavía no hay clientes. Agrega el primero o manda el enlace de registro.",
+  "nothingToExport": "No hay clientes con estos filtros",
   "allFinancing": "Todos los financiamientos",
   "allTags": "Todas las etiquetas",
   "allTypesFilter": "Todos los tipos",
@@ -1332,6 +1334,8 @@
    "status": "Estatus"
   },
   "filters": {
+   "since": "Desde",
+   "search": "Propiedad o inspector",
    "allStatuses": "Todos los estatus"
   },
   "status": {

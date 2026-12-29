@@ -726,6 +726,16 @@
   "preferences": "Preferencias de cookies"
  },
  "agenda": {
+  "missing": "Esa cita ya no existe.",
+  "ranges": {
+   "past": "Pasadas",
+   "month": "Este mes",
+   "week": "Próximos 7 días",
+   "today": "Hoy",
+   "upcoming": "Próximas",
+   "all": "Todas las fechas"
+  },
+  "range": "Periodo",
   "overlapWarning_one": "Este asesor ya tiene «{{title}}» a esa hora. ¿Guardar de todos modos?",
   "overlapWarning_other": "Este asesor ya tiene {{count}} citas que se empalman a esa hora (entre ellas «{{title}}»). ¿Guardar de todos modos?",
   "quick": {

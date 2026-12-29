@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { db } from "../../lib/dataStore";
@@ -59,6 +59,27 @@ const NONE = [];
 // asesor vinculado desde /admin/roles — en ambos casos se ven TODAS las
 // citas (RLS ya filtra del lado de Supabase; aquí solo se agrega el
 // selector de asesor para poder acotar la vista).
+// 1029 y 1030: periodo de la lista.
+const RANGES = ["upcoming", "today", "week", "month", "past"];
+const inRange = (fecha, range) => {
+  if (!range) return true;
+  const day = (offset) => new Date(Date.now() + offset * 86400000).toLocaleDateString("en-CA");
+  const today = day(0);
+  if (range === "upcoming") return fecha >= today;
+  if (range === "past") return fecha < today;
+  if (range === "today") return fecha === today;
+  if (range === "week") return fecha >= today && fecha <= day(6);
+  return fecha.slice(0, 7) === today.slice(0, 7);
+};
+
+const readFilter = (name, fallback) => {
+  try {
+    return localStorage.getItem(`acl:agenda-filter:${name}`) ?? fallback;
+  } catch {
+    return fallback;
+  }
+};
+
 export default function AdminAgenda() {
   const { t, i18n } = useTranslation();
   const { advisorId, hasSection } = useAuth();
@@ -78,8 +99,11 @@ export default function AdminAgenda() {
   const properties = propertiesQ.data ?? NONE;
   const visits = visitsQ.data ?? NONE;
   const loading = citasQ.loading;
-  const [advisorFilter, setAdvisorFilter] = useState("");
-  const [statusFilter, setStatusFilter] = useState("active"); // active | pending | open | cancelled | all
+  // 1035: los filtros se recuerdan en este dispositivo.
+  const [advisorFilter, setAdvisorFilter] = useState(() => readFilter("advisor", ""));
+  const [statusFilter, setStatusFilter] = useState(() => readFilter("status", "active")); // active | pending | open | cancelled | all
+  // 1029 y 1030: en la lista se separa lo próximo de lo pasado y se puede acotar el periodo.
+  const [range, setRange] = useState("");
   const [busyId, setBusyId] = useState(null);
   const [assignPick, setAssignPick] = useState({}); // cita.id → asesor elegido por administración para una solicitud sin asesor
   // El calendario es la vista de entrada; la lista (con todas las acciones) queda a un toque y se recuerda en
@@ -246,6 +270,16 @@ export default function AdminAgenda() {
     }[statusFilter];
     return citas.filter((c) => byStatus(c) && (!seesAll || !advisorFilter || c.advisor_id === advisorFilter));
   }, [citas, seesAll, advisorFilter, statusFilter]);
+  const listCitas = useMemo(() => visibleCitas.filter((c) => inRange(c.fecha, range)), [visibleCitas, range]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem("acl:agenda-filter:advisor", advisorFilter);
+      localStorage.setItem("acl:agenda-filter:status", statusFilter);
+    } catch {
+      // Sin almacenamiento: se recuerdan mientras la pantalla siga abierta.
+    }
+  }, [advisorFilter, statusFilter]);
 
   const citasByDate = useMemo(() => {
     const map = new Map();
@@ -333,6 +367,17 @@ export default function AdminAgenda() {
             </select>
           </div>
         )}
+        {view === "list" && (
+          <div className="form-field">
+            <label htmlFor="agenda-range">{t("agenda.range")}</label>
+            <select id="agenda-range" value={range} onChange={(e) => setRange(e.target.value)}>
+              <option value="">{t("agenda.ranges.all")}</option>
+              {RANGES.map((key) => (
+                <option key={key} value={key}>{t(`agenda.ranges.${key}`)}</option>
+              ))}
+            </select>
+          </div>
+        )}
         <div className="form-field">
           <label htmlFor="agenda-status-filter">{t("agenda.statusFilter")}</label>
           <select id="agenda-status-filter" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
@@ -362,12 +407,12 @@ export default function AdminAgenda() {
                 <tr>
                   <td colSpan={seesAll ? 5 : 4}><LoadingState variant="rows" /></td>
                 </tr>
-              ) : visibleCitas.length === 0 ? (
+              ) : listCitas.length === 0 ? (
                 <tr>
                   <td colSpan={seesAll ? 5 : 4}>{t("agenda.noAppointments")}</td>
                 </tr>
               ) : (
-                visibleCitas.map((cita) => {
+                listCitas.map((cita) => {
                   const status = citaStatus(cita);
                   const contact = contactOf(cita);
                   const property = propertyOf(cita.property_id);

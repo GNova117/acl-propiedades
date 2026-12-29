@@ -74,7 +74,11 @@ export function reminderWindow(now = new Date()) {
 // "mañana sábado 26 de septiembre a las 11:00" (o sin hora si la cita no la tiene).
 export function formatWhen(fecha: string, hora: string | null, relative: "hoy" | "mañana" = "mañana"): string {
   const day = new Date(`${fecha}T12:00:00Z`).toLocaleDateString("es-MX", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
-  return hora ? `${relative} ${day} a las ${hora.slice(0, 5)}` : `${relative} ${day}`;
+  if (!hora) return `${relative} ${day}`;
+  // 1040: la hora como se dice aquí: «a las 4:00 p. m.».
+  const [h, m] = hora.slice(0, 5).split(":").map(Number);
+  const hour12 = h % 12 || 12;
+  return `${relative} ${day} a ${hour12 === 1 ? "la" : "las"} ${hour12}:${String(m).padStart(2, "0")} ${h < 12 ? "a. m." : "p. m."}`;
 }
 
 const one = <T>(v: T | T[] | null | undefined): T | null => (Array.isArray(v) ? v[0] ?? null : v ?? null);

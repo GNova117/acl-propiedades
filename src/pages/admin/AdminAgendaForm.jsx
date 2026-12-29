@@ -108,12 +108,17 @@ export default function AdminAgendaForm() {
           contact_phone: cita.contact_phone || "",
           contact_email: cita.contact_email || "",
         });
+      } else {
+        // 1026: una cita que ya no existe no se muestra como un formulario vacío (al guardar podía crear otra).
+        notify(t("agenda.missing"));
+        navigate("/admin/agenda", { replace: true });
       }
       setLoading(false);
     }).catch((err) => { notifyLoadError(err); setLoading(false); });
     return () => {
       cancelled = true;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id, isEdit]);
 
   const handleChange = (field) => (e) => {

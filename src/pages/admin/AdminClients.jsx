@@ -175,10 +175,10 @@ export default function AdminClients() {
         onToggle={(key) => changeColumns(toggleColumn(hiddenCols, key, HIDEABLE))}
         onReset={() => changeColumns(new Set())}
       />
-      <button type="button" className="btn btn-outline" onClick={() => handleExport("csv")} disabled={filteredClients.length === 0}>
+      <button type="button" className="btn btn-outline" onClick={() => handleExport("csv")} disabled={filteredClients.length === 0} title={filteredClients.length === 0 ? t("clients.nothingToExport") : undefined}>
         {t("common.exportCsv")}
       </button>
-      <button type="button" className="btn btn-outline" onClick={() => handleExport("xlsx")} disabled={filteredClients.length === 0}>
+      <button type="button" className="btn btn-outline" onClick={() => handleExport("xlsx")} disabled={filteredClients.length === 0} title={filteredClients.length === 0 ? t("clients.nothingToExport") : undefined}>
         {t("common.exportXlsx")}
       </button>
       <button type="button" className="btn btn-outline" onClick={() => setShowPdfModal(true)}>
@@ -322,7 +322,7 @@ export default function AdminClients() {
               </tr>
             ) : filteredClients.length === 0 ? (
               <tr>
-                <td colSpan={7}>{t("clients.noResults")}</td>
+                <td colSpan={7}>{clients.length === 0 ? t("clients.emptyInvite") : t("clients.noResults")}</td>
               </tr>
             ) : (
               filteredClients.map((client) => {

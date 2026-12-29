@@ -14,34 +14,34 @@ export const INSPECTION_CATEGORIES = [
   {
     key: "estructura",
     items: [
-      { key: "grietas", critical: true },
-      { key: "aplanados", critical: false },
-      { key: "uso_habitacional", critical: true },
+      { key: "grietas", critical: true, allowNA: true },
+      { key: "aplanados", critical: false, allowNA: true },
+      { key: "uso_habitacional", critical: true, allowNA: true },
     ],
   },
   {
     key: "servicios",
     items: [
-      { key: "agua", critical: true },
-      { key: "drenaje", critical: true },
-      { key: "electrica", critical: true },
+      { key: "agua", critical: true, allowNA: true },
+      { key: "drenaje", critical: true, allowNA: true },
+      { key: "electrica", critical: true, allowNA: true },
       { key: "gas", critical: true, allowNA: true },
     ],
   },
   {
     key: "habitabilidad",
     items: [
-      { key: "espacios_minimos", critical: true },
-      { key: "ventanas", critical: false },
-      { key: "ventilacion_banos", critical: true },
+      { key: "espacios_minimos", critical: true, allowNA: true },
+      { key: "ventanas", critical: false, allowNA: true },
+      { key: "ventilacion_banos", critical: true, allowNA: true },
     ],
   },
   {
     key: "exteriores",
     items: [
-      { key: "acceso_vial", critical: true },
-      { key: "banqueta", critical: false },
-      { key: "puerta_cerradura", critical: false },
+      { key: "acceso_vial", critical: true, allowNA: true },
+      { key: "banqueta", critical: false, allowNA: true },
+      { key: "puerta_cerradura", critical: false, allowNA: true },
     ],
   },
 ];

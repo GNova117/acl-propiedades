@@ -668,6 +668,8 @@
   "addSpace": "Add space"
  },
  "clients": {
+  "emptyInvite": "No clients yet. Add the first one or send the sign-up link.",
+  "nothingToExport": "No clients match these filters",
   "allFinancing": "All financing types",
   "allTags": "All tags",
   "allTypesFilter": "All types",
@@ -1332,6 +1334,8 @@
    "status": "Status"
   },
   "filters": {
+   "since": "Since",
+   "search": "Property or inspector",
    "allStatuses": "All statuses"
   },
   "status": {

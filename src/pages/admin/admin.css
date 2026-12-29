@@ -2159,3 +2159,6 @@ a.admin-stat-card:focus-visible {
 .admin-dashboard-blocks { display: flex; flex-direction: column; }
 
 .admin-inline-filters { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-3); }
+
+/* 1036: las vistas de la agenda son pestañas; el botón azul queda solo para «Nueva cita». */
+.agenda-view-toggle .btn-primary { background: var(--color-bg-alt); border-color: var(--color-primary); color: var(--color-primary); }
