@@ -1300,6 +1300,8 @@
    "allStatuses": "All statuses"
   },
   "status": {
+   "pending": "No result yet",
+   "pendingNote": "Answer every item to know whether it is ready for appraisal.",
    "green": "Green — Ready for appraisal",
    "greenNote": "Meets 100% of the critical points.",
    "yellow": "Yellow — Ready with observations",
@@ -4069,5 +4071,33 @@
   "confirm": "You have unsaved changes. If you leave, they will be lost.",
   "leave": "Leave without saving",
   "stay": "Keep editing"
+ },
+ "umaSettings": {
+  "title": "UMA for the credit simulator",
+  "hint": "The simulator uses this value to work out the Infonavit rate. INEGI publishes a new one every year, effective February 1.",
+  "monthly": "Monthly UMA (pesos)",
+  "since": "Effective from",
+  "expired": "This value expired on {{date}}: enter the new one so credit figures come out right.",
+  "invalid": "Enter a value above zero and a date no earlier than the built-in one.",
+  "saved": "UMA saved",
+  "dashboard": "The credit simulator's UMA has expired.",
+  "dashboardLink": "Enter the new one"
+ },
+ "jobRuns": {
+  "title": "Automatic sends",
+  "hint": "The last time each one finished successfully. If a daily one has not moved for days, something is wrong.",
+  "never": "No record yet",
+  "jobs": {
+   "agenda-resumen-diario": "Daily agenda summary",
+   "agenda-recordatorio-30min": "30-minute reminder (advisor)",
+   "agenda-recordatorio-cliente": "Appointment reminder to client",
+   "seguimientos-resumen-diario": "Follow-up summary",
+   "visita-recordatorios": "Site visit reminders",
+   "alertas-propiedades": "Property alerts",
+   "prospecto-coincidencias": "“Matches your prospect”",
+   "portal-avisos": "Client portal notices",
+   "reporte-semanal": "Weekly report",
+   "errores-aviso": "Site error notice"
+  }
  }
 }

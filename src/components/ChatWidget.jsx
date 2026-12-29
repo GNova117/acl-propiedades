@@ -3,7 +3,7 @@ import { splitChatCodes } from "../lib/chatLinks";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import ChatIcon from "./icons/ChatIcon";
-import { buildWhatsappHandoffMessage, whatsappHref } from "../lib/chatbot";
+import { buildWhatsappHandoffMessage, whatsappHref, trimChatHistory } from "../lib/chatbot";
 import "./ChatWidget.css";
 import { Link, useLocation } from "react-router-dom";
 import { parsePropertyRef } from "../lib/propertyUrl.js";
@@ -131,7 +131,7 @@ export default function ChatWidget() {
       const res = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ sessionId: sessionIdRef.current, messages: next, page: viewedPropertyCode ? { propertyCode: viewedPropertyCode } : undefined }),
+        body: JSON.stringify({ sessionId: sessionIdRef.current, messages: trimChatHistory(next), page: viewedPropertyCode ? { propertyCode: viewedPropertyCode } : undefined }),
       });
       const data = await res.json().catch(() => null);
       if (data?.configured === false) {

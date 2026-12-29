@@ -9,6 +9,7 @@
 
 import { adminRecipients, buildErrorDigest } from "./digest.js";
 import { isCronAuthorized } from "../_shared/cronAuth.js";
+import { withRunLog } from "../_shared/jobRun.js";
 
 const DEFAULT_SITE_URL = "https://acl-propiedades.vercel.app";
 
@@ -75,5 +76,5 @@ async function handler(req: Request): Promise<Response> {
 // deno-lint-ignore no-explicit-any
 if (typeof (globalThis as any).Deno !== "undefined") {
   // deno-lint-ignore no-explicit-any
-  (globalThis as any).Deno.serve(handler);
+  (globalThis as any).Deno.serve(withRunLog("errores-aviso", handler));
 }

@@ -226,6 +226,9 @@ export default function VisitBooking({ property, slots, onReload, onRequestInste
         {status === "sending" ? <span className="spinner" /> : null}
         {status === "sending" ? t("scheduleVisit.booking.confirming") : t("scheduleVisit.booking.confirm")}
       </button>
+      <p className="form-hint">
+        {t("contact.privacyNotice")} <Link to="/aviso-de-privacidad">{t("contact.privacyLinkLabel")}</Link>.
+      </p>
 
       <p className="visit-booking__alt">
         <button type="button" className="visit-booking__link" onClick={onRequestInstead}>

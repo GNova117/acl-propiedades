@@ -1300,6 +1300,8 @@
    "allStatuses": "Todos los estatus"
   },
   "status": {
+   "pending": "Sin resultado todavía",
+   "pendingNote": "Contesta todos los puntos para saber si es apta para avalúo.",
    "green": "Verde — Apta para avalúo",
    "greenNote": "Cumple el 100% de los puntos críticos.",
    "yellow": "Amarillo — Apta con observaciones",
@@ -4069,5 +4071,33 @@
   "confirm": "Hay cambios sin guardar. Si sales, se pierden.",
   "leave": "Salir sin guardar",
   "stay": "Seguir editando"
+ },
+ "umaSettings": {
+  "title": "UMA del simulador de crédito",
+  "hint": "Con este valor el simulador calcula la tasa de Infonavit. El INEGI publica uno nuevo cada año y rige desde el 1 de febrero.",
+  "monthly": "UMA mensual (pesos)",
+  "since": "Vigente desde",
+  "expired": "Este valor venció el {{date}}: captura el nuevo para que las cuentas del crédito salgan bien.",
+  "invalid": "Escribe un valor mayor que cero y una fecha que no sea anterior a la que ya viene.",
+  "saved": "UMA guardada",
+  "dashboard": "La UMA del simulador de crédito ya venció.",
+  "dashboardLink": "Capturar la nueva"
+ },
+ "jobRuns": {
+  "title": "Envíos automáticos",
+  "hint": "La última vez que cada uno terminó bien. Si uno que debería salir a diario lleva varios días sin fecha nueva, algo falla.",
+  "never": "Todavía sin registro",
+  "jobs": {
+   "agenda-resumen-diario": "Resumen de la agenda",
+   "agenda-recordatorio-30min": "Recordatorio 30 minutos antes (asesor)",
+   "agenda-recordatorio-cliente": "Recordatorio de cita al cliente",
+   "seguimientos-resumen-diario": "Resumen de seguimientos",
+   "visita-recordatorios": "Recordatorios de visitas del sitio",
+   "alertas-propiedades": "Alertas de propiedades",
+   "prospecto-coincidencias": "«Le encaja a tu prospecto»",
+   "portal-avisos": "Avisos del portal del cliente",
+   "reporte-semanal": "Reporte semanal",
+   "errores-aviso": "Aviso de errores del sitio"
+  }
  }
 }

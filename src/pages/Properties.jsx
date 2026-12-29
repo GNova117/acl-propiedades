@@ -357,7 +357,11 @@ export default function Properties({
     );
 
   // Criterios de la alerta de búsqueda = los filtros que la persona tiene puestos.
-  const alertCriteria = useMemo(() => filtersToCriteria(rentOnly ? { ...filters, operationType: "renta" } : filters, { fixedType }), [filters, fixedType, rentOnly]);
+  // En una página de ciudad o colonia la zona la pone la dirección, no un filtro: también se guarda en la alerta (621).
+  const alertCriteria = useMemo(() => {
+    const zone = zoneFilter || filters.zone || cityFilter || "";
+    return filtersToCriteria({ ...filters, zone, ...(rentOnly ? { operationType: "renta" } : {}) }, { fixedType });
+  }, [filters, fixedType, rentOnly, zoneFilter, cityFilter]);
 
   // Renta o venta: en Propiedades y también en Naves Industriales (muchas se rentan); Terrenos casi no se rentan, ahí no se ofrece.
   // Naves y locales comerciales se venden o se rentan: llevan el filtro de Operación.

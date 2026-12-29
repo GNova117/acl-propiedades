@@ -9,6 +9,7 @@ import { CITIES_SETTING_KEY, DEFAULT_LANDING_CITIES, MAX_LANDING_CITIES, normali
 import LoadingState from "../../components/LoadingState";
 import LoadFailed from "../../components/LoadFailed";
 import OfficeSettingsForm from "../../components/OfficeSettingsForm";
+import UmaSettingsForm from "../../components/UmaSettingsForm";
 import AboutPhotoForm from "../../components/AboutPhotoForm";
 import SiteTextsForm from "../../components/SiteTextsForm";
 import { notify } from "../../lib/toast";
@@ -216,6 +217,7 @@ export default function AdminSiteSettings() {
       </form>
       )}
       <OfficeSettingsForm />
+      <UmaSettingsForm />
       <SiteTextsForm />
       <AboutPhotoForm />
       {citiesState !== "ready" ? (

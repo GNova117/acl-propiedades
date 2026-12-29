@@ -3,7 +3,7 @@
 // Infonavit no expone una API pública para consultar UMA/tasas en vivo, así
 // que estos parámetros se investigaron por búsqueda web (2026-09) y quedan
 // fijos aquí, con su fuente — hay que actualizarlos a mano cuando cambien
-// (la UMA se revisa cada febrero; las tasas, cuando Infonavit las ajuste).
+// (la UMA se revisa cada febrero y ya se puede capturar en Ajustes del sitio, ver uma.js; las tasas, cuando Infonavit las ajuste).
 //
 // ⚠️ LIMITACIÓN CONOCIDA: el PDF oficial con la tabla ESCALONADA completa de
 // tasas por nivel salarial (portalmx.infonavit.org.mx) no pudo consultarse
@@ -63,12 +63,12 @@ function num(value) {
 }
 
 // Pura: mismos inputs siempre producen el mismo resultado, nada se guarda.
-export function simularCreditoInfonavit({ edad, sexo, salarioMensual, ssv }) {
+export function simularCreditoInfonavit({ edad, sexo, salarioMensual, ssv }, uma = UMA_2026) {
   const salario = num(salarioMensual);
   const edadNum = num(edad);
   const saldoSsv = num(ssv);
 
-  const salarioEnUma = UMA_2026.mensual > 0 ? salario / UMA_2026.mensual : 0;
+  const salarioEnUma = uma.mensual > 0 ? salario / uma.mensual : 0;
   const tasaAnual = tasaInteresPorUma(salarioEnUma);
 
   const edadLimite = EDAD_LIMITE[sexo] || EDAD_LIMITE.hombre;

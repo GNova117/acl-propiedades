@@ -64,7 +64,7 @@ const autoConfirm = () => typeof globalThis !== "undefined" && globalThis.__ACL_
 export function confirmDialog(message, opts = {}) {
   if (autoConfirm()) return Promise.resolve(true);
   // Si ya hay una pendiente (otra acción la pidió a la vez), esa se cancela: solo una a la vez.
-  if (confirmRequest) resolveConfirm(false);
+  if (confirmRequest) dismissConfirm();
   return new Promise((resolve) => {
     confirmRequest = { id: nextId++, message: String(message ?? ""), opts, resolve };
     emit();
@@ -80,12 +80,23 @@ export function resolveConfirm(answer, value) {
   request.resolve(request.opts.input ? (answer ? String(value ?? "") : null) : Boolean(answer));
 }
 
+// Cerrar sin contestar (Escape, clic fuera o «Cancelar»). En una pregunta de sí o no corriente equivale a «no»; con
+// `opts.dismissible` (cuando «no» también guarda algo, 1151) devuelve null para que quien preguntó no haga nada.
+export function dismissConfirm() {
+  const request = confirmRequest;
+  if (!request) return;
+  if (!request.opts.dismissible) return resolveConfirm(false);
+  confirmRequest = null;
+  emit();
+  request.resolve(null);
+}
+
 // Reemplaza a window.prompt (que en la app instalada del iPhone puede no mostrarse y no se puede validar ni traducir): un diálogo
 // propio con un campo de texto. Devuelve lo escrito (puede ser "") o null si se cancela.
 //   opts: { defaultValue, readOnly, placeholder, confirmLabel, cancelLabel, hideCancel }
 export function promptDialog(message, opts = {}) {
   if (autoConfirm()) return Promise.resolve(opts.defaultValue ?? "");
-  if (confirmRequest) resolveConfirm(false);
+  if (confirmRequest) dismissConfirm();
   return new Promise((resolve) => {
     confirmRequest = { id: nextId++, message: String(message ?? ""), opts: { ...opts, input: true }, resolve };
     emit();

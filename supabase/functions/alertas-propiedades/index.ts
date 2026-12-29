@@ -16,6 +16,7 @@ import { escapeHtml, renderEmail } from "../_shared/emailLayout.js";
 import { isCronAuthorized } from "../_shared/cronAuth.js";
 import { fetchAllRows } from "../_shared/fetchAll.js";
 import { DEFAULT_SITE_URL } from "../_shared/visitEmail.js";
+import { withRunLog } from "../_shared/jobRun.js";
 
 const GRAPH_VERSION = "v25.0";
 const MAX_ITEMS_IN_MESSAGE = 3;
@@ -70,11 +71,21 @@ const num = (v: unknown): number | null => {
 
 export const isAvailable = (p: Property): boolean => p.active !== false && (p.status ?? "disponible") === "disponible";
 
+// La zona como en el listado (622): lo escrito a mano («senderos», «Torreón») vale por parte del nombre y sin acentos; una colonia
+// de la lista («Torreón - Las Villas») se compara completa.
+const foldZone = (value: unknown) => String(value ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+export function zoneMatches(want: unknown, have: unknown): boolean {
+  const w = foldZone(want);
+  if (!w) return true;
+  const h = foldZone(have);
+  return w.includes(" - ") ? h === w : h.includes(w);
+}
+
 // ¿La propiedad cumple los filtros de la búsqueda guardada? Criterios vacíos = todo.
 export function matchesCriteria(p: Property, raw: Record<string, unknown> | null): boolean {
   const c = raw || {};
   const eq = (want: unknown, have: unknown) => !want || String(want) === String(have ?? "");
-  if (!eq(c.type, p.type) || !eq(normalizeOperation(c.operation_type), normalizeOperation(p.operation_type)) || !eq(c.tipo_nave, p.tipo_nave) || !eq(c.zone, p.zone)) return false;
+  if (!eq(c.type, p.type) || !eq(normalizeOperation(c.operation_type), normalizeOperation(p.operation_type)) || !eq(c.tipo_nave, p.tipo_nave) || !zoneMatches(c.zone, p.zone)) return false;
   const price = Number(p.price) || 0;
   const minPrice = num(c.min_price);
   const maxPrice = num(c.max_price);
@@ -331,5 +342,5 @@ async function handler(req: Request): Promise<Response> {
 // deno-lint-ignore no-explicit-any
 if (typeof (globalThis as any).Deno !== "undefined") {
   // deno-lint-ignore no-explicit-any
-  (globalThis as any).Deno.serve(handler);
+  (globalThis as any).Deno.serve(withRunLog("alertas-propiedades", handler));
 }

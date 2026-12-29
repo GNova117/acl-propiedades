@@ -23,11 +23,21 @@ const num = (v) => {
 
 export const isAvailable = (p) => p.active !== false && (p.status ?? "disponible") === "disponible";
 
+// La zona como en el listado (622): lo escrito a mano («senderos», «Torreón») vale por parte del nombre y sin acentos; una colonia
+// de la lista («Torreón - Las Villas») se compara completa.
+const foldZone = (value) => String(value ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+function zoneMatches(want, have) {
+  const w = foldZone(want);
+  if (!w) return true;
+  const h = foldZone(have);
+  return w.includes(" - ") ? h === w : h.includes(w);
+}
+
 // Igual que alertas-propiedades/index.ts: criterios vacíos = todo.
 export function matchesCriteria(p, raw) {
   const c = raw || {};
   const eq = (want, have) => !want || String(want) === String(have ?? "");
-  if (!eq(c.type, p.type) || !eq(c.operation_type, p.operation_type) || !eq(c.tipo_nave, p.tipo_nave) || !eq(c.zone, p.zone)) return false;
+  if (!eq(c.type, p.type) || !eq(c.operation_type, p.operation_type) || !eq(c.tipo_nave, p.tipo_nave) || !zoneMatches(c.zone, p.zone)) return false;
   const price = Number(p.price) || 0;
   const minPrice = num(c.min_price);
   const maxPrice = num(c.max_price);

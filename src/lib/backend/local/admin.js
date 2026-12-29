@@ -10,6 +10,10 @@ export const adminMethods = {
   mode: "local",
 
   // La depuración de papelería vive en la base (migración 0125): el modo demostración no la tiene.
+  async getJobRuns() {
+    return null; // el modo demo no tiene envíos programados
+  },
+
   async getRetentionSummary() {
     return null;
   },

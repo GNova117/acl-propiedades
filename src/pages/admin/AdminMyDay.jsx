@@ -34,6 +34,7 @@ import "./admin.css";
 import "./AdminProspects.css";
 import "./AdminMyDay.css";
 import LoadingState from "../../components/LoadingState";
+import LoadFailed from "../../components/LoadFailed";
 import { confirmDialog } from "../../lib/toast";
 import { siteOrigin } from "../../lib/site";
 
@@ -69,6 +70,8 @@ export default function AdminMyDay() {
   const properties = propertiesQ.data ?? NONE;
   const advisors = advisorsQ.data ?? NONE;
   const loading = (canAgenda && citasQ.loading) || (canProspects && prospectsQ.loading);
+  // 914: si las citas o los prospectos no se pudieron leer, el día no está «libre»: se dice y se ofrece reintentar.
+  const failedLists = [canAgenda && citasQ, canProspects && prospectsQ].filter((q) => q && q.error && q.data === undefined);
   const [now, setNow] = useState(() => new Date());
   // "Registrar contacto" bajo la tarjeta: al guardar, el prospecto deja de estar
   // pendiente (cambia su seguimiento) y sale de esta lista solo.
@@ -474,7 +477,9 @@ export default function AdminMyDay() {
         </p>
       )}
 
-      {plan.isEmpty ? (
+      {failedLists.length > 0 && <LoadFailed onRetry={() => failedLists.forEach((q) => q.reload().catch(() => {}))} />}
+
+      {plan.isEmpty && failedLists.length > 0 ? null : plan.isEmpty ? (
         <div className="card my-day__clear">
           <p>{t("myDay.allClear")}</p>
           {ideas && !ideas.isEmpty && renderIdeas(ideas)}

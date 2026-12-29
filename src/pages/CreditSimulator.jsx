@@ -3,7 +3,8 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import Seo from "../components/Seo";
 import { formatMXN } from "../lib/format";
-import { UMA_2026, simularCreditoInfonavit, calcularSubcuentaViviendaPorEmpleos } from "../lib/infonavitSimulator";
+import { simularCreditoInfonavit, calcularSubcuentaViviendaPorEmpleos } from "../lib/infonavitSimulator";
+import { useUma } from "../lib/useUma";
 import { isValidPhone, sendLead } from "../lib/lead";
 import "./PublicForms.css";
 
@@ -21,7 +22,8 @@ export default function CreditSimulator() {
   const [status, setStatus] = useState("idle");
   const [empleos, setEmpleos] = useState([EMPTY_EMPLEO]);
 
-  const result = useMemo(() => simularCreditoInfonavit(form), [form]);
+  const uma = useUma();
+  const result = useMemo(() => simularCreditoInfonavit(form, uma), [form, uma]);
   const subcuenta = useMemo(() => calcularSubcuentaViviendaPorEmpleos(empleos), [empleos]);
   const change = (field) => (e) => setForm((prev) => ({ ...prev, [field]: e.target.value }));
   const changeLead = (e) => setLead((prev) => ({ ...prev, [e.target.name]: e.target.value }));
@@ -187,7 +189,7 @@ export default function CreditSimulator() {
               {t("creditSim.compare")}
             </Link>
             <p className="form-hint mb-0">
-              {t("creditSim.disclaimer", { uma: formatMXN(UMA_2026.mensual) })}
+              {t("creditSim.disclaimer", { uma: formatMXN(uma.mensual) })}
             </p>
           </div>
         </div>

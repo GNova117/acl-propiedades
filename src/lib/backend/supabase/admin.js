@@ -10,6 +10,16 @@ import { isMissingTable } from "./shared.js";
 export const adminMethods = {
   // Papelería de clientes que ya cumplió el plazo de 3 años y qué pasó en la última depuración (migración 0125). Solo el apartado
   // 'roles'. null si la migración aún no está aplicada: la tarjeta de Roles simplemente no se muestra.
+  // 1217: sin la tabla (falta correr el SQL) devuelve null y la tarjeta no sale.
+  async getJobRuns() {
+    const { data, error } = await supabase.from("job_runs").select("job, last_ok_at");
+    if (error) {
+      if (isMissingTable(error)) return null;
+      throw error;
+    }
+    return data || [];
+  },
+
   async getRetentionSummary() {
     const { data, error } = await supabase.rpc("papeleria_resumen");
     if (error) return null;

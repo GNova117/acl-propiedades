@@ -11,6 +11,7 @@ import { base64ToBytes, dataUrlToBase64 } from "../lib/signing";
 import { buildSignedPdf, signedPdfFileName } from "../lib/signedPdf";
 import "./PublicSign.css";
 import LoadingState from "../components/LoadingState";
+import LoadFailed from "../components/LoadFailed";
 import { notify } from "../lib/toast";
 import LinkExpiry from "../components/LinkExpiry";
 import Seo from "../components/Seo";
@@ -42,11 +43,14 @@ export default function PublicSign() {
   // Página privada: que los buscadores no la indexen.
   usePrivatePage(undefined, { robots: false }); // ya trae su <Seo noindex> y su título; aquí solo falta el «referrer»
 
+  // 828: sin conexión no es «el enlace no existe»: se dice que no cargó y se puede reintentar.
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     db.signingInfo(token)
       .then(setInfo)
-      .catch(() => setInfo(null));
-  }, [token]);
+      .catch(() => setLoadFailed(true));
+  }, [token, attempt]);
 
   // «Mi espacio»: queda anotado este documento por firmar (solo su título; ver lib/mySpace.js).
   useEffect(() => {
@@ -130,7 +134,16 @@ export default function PublicSign() {
   };
 
   let body;
-  if (info === undefined) {
+  if (loadFailed) {
+    body = (
+      <LoadFailed
+        onRetry={() => {
+          setLoadFailed(false);
+          setAttempt((n) => n + 1);
+        }}
+      />
+    );
+  } else if (info === undefined) {
     body = <LoadingState variant="lines" />;
   } else if (info === null) {
     body = <Message title={t("signing.public.notFoundTitle")} text={t("signing.public.notFoundText")} />;

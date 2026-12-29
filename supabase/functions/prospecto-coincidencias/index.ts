@@ -13,6 +13,7 @@
 
 import { EVENT_WINDOW_HOURS, OPEN_STAGES, eventKey, isQuietHour, planMatchPushes } from "../_shared/prospectMatchPush.js";
 import { deriveCronSecret, isCronAuthorized } from "../_shared/cronAuth.js";
+import { withRunLog } from "../_shared/jobRun.js";
 
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
 
@@ -100,5 +101,5 @@ async function handler(req: Request): Promise<Response> {
 // deno-lint-ignore no-explicit-any
 if (typeof (globalThis as any).Deno !== "undefined") {
   // deno-lint-ignore no-explicit-any
-  (globalThis as any).Deno.serve(handler);
+  (globalThis as any).Deno.serve(withRunLog("prospecto-coincidencias", handler));
 }

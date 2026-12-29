@@ -279,14 +279,17 @@ export default function Development() {
   const landOnlyUnits = privada ? development.units.filter((u) => !u.model) : [];
   const landOnlyAvailable = landOnlyUnits.filter((u) => u.status === "disponible");
   const landOnlyFrom = landOnlyAvailable.length ? Math.min(...landOnlyAvailable.map((u) => u.price)) : null;
-  const hasExtra = development.images?.length > 0 || development.amenities?.length > 0;
+  const hasLocation = development.lat != null && development.lng != null;
+  // 700: la ubicación cuenta por sí sola; antes solo salía si había amenidades.
+  const hasExtra = development.images?.length > 0 || development.amenities?.length > 0 || hasLocation;
+  const extraNavKey = development.amenities?.length ? "amenities" : development.images?.length ? "gallery" : "location";
   const navSections = [
     // 536: «Formas de pago» va antes que «Modelos», en el mismo orden que en la página.
     ...(hasPaymentInfo(development) ? [{ id: "formas-de-pago", label: t("developments.nav.payments") }] : []),
     { id: "modelos", label: t("developments.nav.models") },
     { id: "disponibilidad", label: t("developments.nav.availability", { context: showSitePlan ? "plano" : undefined }) },
     { id: listId, label: t("developments.nav.units", { context }) },
-    ...(hasExtra ? [{ id: "amenidades", label: t(development.amenities?.length ? "developments.nav.amenities" : "developments.nav.gallery") }] : []),
+    ...(hasExtra ? [{ id: "amenidades", label: t(`developments.nav.${extraNavKey}`) }] : []),
     { id: "contacto", label: t("developments.nav.contact") },
   ];
 
@@ -646,20 +649,20 @@ export default function Development() {
                     <li key={amenity}>{amenity}</li>
                   ))}
                 </ul>
-                {development.lat != null && development.lng != null && (
-                  <>
-                    <h2>{t("developments.sections.location")}</h2>
-                    <p>{development.address}</p>
-                    <a
-                      className="btn btn-outline btn-sm"
-                      href={`https://www.google.com/maps?q=${development.lat},${development.lng}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      {t("developments.map")}
-                    </a>
-                  </>
-                )}
+              </div>
+            )}
+            {hasLocation && (
+              <div>
+                <h2>{t("developments.sections.location")}</h2>
+                <p>{development.address}</p>
+                <a
+                  className="btn btn-outline btn-sm"
+                  href={`https://www.google.com/maps?q=${development.lat},${development.lng}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {t("developments.map")}
+                </a>
               </div>
             )}
           </div>

@@ -126,3 +126,16 @@ describe("compatibilidad con el nombre viejo de la venta (481)", () => {
     expect(describeCriteria({ operation_type: "compra" }, { money: String })).toEqual([{ key: "operation", value: "venta" }]);
   });
 });
+
+describe("zona de la alerta", () => {
+  const casa = { zone: "Torreón - Senderos del Sol" };
+  it("lo escrito a mano coincide por parte del nombre y sin acentos", () => {
+    for (const zone of ["Torreón", "torreon", "senderos"]) expect(matchesCriteria(casa, { zone })).toBe(true);
+    expect(matchesCriteria(casa, { zone: "Lerdo" })).toBe(false);
+    expect(matchesCriteria({ zone: "" }, { zone: "senderos" })).toBe(false);
+  });
+  it("una colonia completa de la lista se compara exacta", () => {
+    expect(matchesCriteria(casa, { zone: "Torreón - Senderos del Sol" })).toBe(true);
+    expect(matchesCriteria({ zone: "Torreón - Las Villas II" }, { zone: "Torreón - Las Villas" })).toBe(false);
+  });
+});

@@ -1,5 +1,5 @@
 -- ─────────────────────────────────────────────
--- SQL PENDIENTE DE APLICAR en Supabase — migraciones 0120 a 0166 (47 archivos), todo junto.
+-- SQL PENDIENTE DE APLICAR en Supabase — migraciones 0120 a 0167 (48 archivos), todo junto.
 -- Pégalo COMPLETO en el SQL Editor y ejecútalo UNA vez. Cada bloque es re-ejecutable y van en orden: lo que ya exista se respeta.
 -- Al final anota las migraciones como aplicadas y devuelve la cuenta. Se genera con `npm run sql:pendiente`; no lo edites a mano.
 -- ─────────────────────────────────────────────
@@ -5032,6 +5032,34 @@ drop policy if exists "Personal con sitio borra fotos del sitio" on storage.obje
 create policy "Personal con sitio borra fotos del sitio" on storage.objects
   for delete using (bucket_id = 'site-photos' and has_admin_section('sitio'));
 
+
+-- ─────────────────────────────────────────────
+-- Última vez que funcionó cada envío automático (2026-12-29)
+-- Los recordatorios, alertas y reportes podían dejar de salir sin que nadie lo notara. Cada función programada anota aquí
+-- cuándo terminó bien (supabase/functions/_shared/jobRun.js) y el panel lo muestra en Respaldo. Sin correr esto los envíos
+-- siguen igual; solo no queda anotado.
+-- (bloque re-ejecutable: puede copiarse y pegarse solo en el SQL Editor)
+-- ─────────────────────────────────────────────
+
+create table if not exists job_runs (
+  job text primary key check (job ~ '^[a-z0-9-]{1,60}$'),
+  last_ok_at timestamptz not null default now()
+);
+
+alter table job_runs enable row level security;
+
+-- Solo escribe la función con la service role key (no hay políticas para insertar ni cambiar).
+drop policy if exists "Rol con apartado roles lee job_runs" on job_runs;
+create policy "Rol con apartado roles lee job_runs" on job_runs for select using (has_admin_section('roles'));
+
+-- Rol de «solo lectura» (migración 0118): toda tabla lleva sus tres políticas restrictivas, también esta.
+drop policy if exists "Solo lectura: no inserta" on job_runs;
+create policy "Solo lectura: no inserta" on job_runs as restrictive for insert to authenticated with check (not (select is_read_only_admin()));
+drop policy if exists "Solo lectura: no modifica" on job_runs;
+create policy "Solo lectura: no modifica" on job_runs as restrictive for update to authenticated using (not (select is_read_only_admin())) with check (not (select is_read_only_admin()));
+drop policy if exists "Solo lectura: no borra" on job_runs;
+create policy "Solo lectura: no borra" on job_runs as restrictive for delete to authenticated using (not (select is_read_only_admin()));
+
 -- ── Anotar como aplicadas (para llevar la cuenta con `npm run db:migrate`) ──
 create schema if not exists supabase_migrations;
 create table if not exists supabase_migrations.schema_migrations (version text primary key, statements text[], name text);
@@ -5082,8 +5110,9 @@ insert into supabase_migrations.schema_migrations (version, name) values
   ('0163', 'colonias_faltantes_de_torreon_gomez_palacio_y_lerdo'),
   ('0164', 'pagina_y_tarjeta_digital_del_asesor'),
   ('0165', 'aviso_push_cuando_una_propiedad_le_encaja_a_un_prospecto'),
-  ('0166', 'nosotros_con_historia_certificaciones_y_foto')
+  ('0166', 'nosotros_con_historia_certificaciones_y_foto'),
+  ('0167', 'ultima_vez_que_funciono_cada_envio_automatico')
 on conflict (version) do nothing;
 
--- Comprobación: debe devolver 0166 (la última versión anotada).
+-- Comprobación: debe devolver 0167 (la última versión anotada).
 select max(version) as ultima_migracion_anotada from supabase_migrations.schema_migrations;

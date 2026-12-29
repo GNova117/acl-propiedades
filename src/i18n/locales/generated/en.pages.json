@@ -524,6 +524,7 @@
    "delivery": "Delivery: {{date}}."
   },
   "nav": {
+   "location": "Location",
    "label": "Development sections",
    "models": "Models",
    "availability": "Availability",

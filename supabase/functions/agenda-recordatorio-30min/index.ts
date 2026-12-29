@@ -7,6 +7,7 @@
 // salió (se puede reintentar a mano), nunca uno duplicado.
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import { isCronAuthorized } from "../_shared/cronAuth.js";
+import { withRunLog } from "../_shared/jobRun.js";
 
 const GRAPH_VERSION = "v25.0";
 const WINDOW_MINUTES = 5;
@@ -24,7 +25,7 @@ function todayInMexico(): string {
   return new Date().toLocaleDateString("en-CA", { timeZone: "America/Mexico_City" });
 }
 
-Deno.serve(async (req) => {
+Deno.serve(withRunLog("agenda-recordatorio-30min", async (req) => {
   if (!(await isCronAuthorized(req, "agenda-recordatorio-30min"))) {
     return new Response("unauthorized", { status: 401 });
   }
@@ -110,4 +111,4 @@ Deno.serve(async (req) => {
   }
 
   return new Response(JSON.stringify({ fecha, windowStart, windowEnd, results }), { headers: { "Content-Type": "application/json" } });
-});
+}));

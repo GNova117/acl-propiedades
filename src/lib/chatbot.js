@@ -210,6 +210,22 @@ export function validateLeadArgs(args) {
   };
 }
 
+// Lo que el navegador manda al servidor (794): solo lo último de la conversación que cabe en los topes y empezando por la
+// persona. Mandando todo, a partir del mensaje 40 el servidor rechazaba cada envío.
+export function trimChatHistory(messages) {
+  const out = [];
+  let total = 0;
+  for (let i = messages.length - 1; i >= 0 && out.length < CHAT_LIMITS.maxMessages; i -= 1) {
+    const content = String(messages[i].content ?? "").trim().slice(0, CHAT_LIMITS.maxMessageChars);
+    if (!content) continue;
+    if (total + content.length > CHAT_LIMITS.maxTotalChars) break;
+    total += content.length;
+    out.unshift({ role: messages[i].role, content });
+  }
+  while (out.length > 0 && out[0].role !== "user") out.shift();
+  return out;
+}
+
 // Valida/acota la conversación que manda el navegador (se reenvía completa
 // en cada turno — no hay historial guardado en el servidor).
 export function validateIncomingMessages(messages) {

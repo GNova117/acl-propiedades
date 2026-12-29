@@ -13,8 +13,7 @@ import {
   validateIncomingMessages,
   validateLeadArgs,
   whatsappHref,
-  clientIp,
-} from "./chatbot";
+  clientIp, trimChatHistory } from "./chatbot";
 
 describe("buildSystemPrompt", () => {
   it("incluye las zonas y los datos de contacto de la oficina", () => {
@@ -288,5 +287,16 @@ describe("buildSystemPrompt con la ficha abierta", () => {
   it("recorta un resumen enorme", () => {
     const prompt = buildSystemPrompt({ currentProperty: "x".repeat(5000) });
     expect(prompt.length).toBeLessThan(buildSystemPrompt().length + 1000);
+  });
+});
+
+describe("trimChatHistory", () => {
+  it("con una conversación larga manda algo que el servidor acepta", () => {
+    const messages = Array.from({ length: 61 }, (_, i) => ({ role: i % 2 ? "assistant" : "user", content: `mensaje ${i}` }));
+    messages[59].content = "x".repeat(3000);
+    const trimmed = trimChatHistory(messages);
+    expect(validateIncomingMessages(trimmed)).not.toBeNull();
+    expect(trimmed[0].role).toBe("user");
+    expect(trimmed.at(-1).content).toBe("mensaje 60");
   });
 });

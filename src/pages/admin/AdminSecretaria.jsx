@@ -116,7 +116,8 @@ export default function AdminSecretaria() {
   };
 
   const registerReturn = async (row) => {
-    const signed = await confirmDialog(t("secretaria.returnConfirm", { key: row.key_label }), { confirmLabel: t("secretaria.signedYes"), cancelLabel: t("secretaria.signedNo") });
+    const signed = await confirmDialog(t("secretaria.returnConfirm", { key: row.key_label }), { confirmLabel: t("secretaria.signedYes"), cancelLabel: t("secretaria.signedNo"), dismissible: true });
+    if (signed === null) return; // cerrar la pregunta no registra la devolución
     run(() => db.updateSecretariaLog("keys", row.id, { returned_at: new Date().toISOString(), signed_reception: signed }));
   };
 

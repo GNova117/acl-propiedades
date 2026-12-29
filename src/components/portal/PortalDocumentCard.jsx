@@ -69,9 +69,12 @@ export default function PortalDocumentCard({ token, item, officialUrl, backupDoc
 
   const handleConfirm = async () => {
     setSavingConfirm(true);
+    setUploadError("");
     try {
       await db.confirmPortalDocument(token, doc.id, fields, true);
       await onChanged();
+    } catch {
+      setUploadError(t("portal.errors.server_error")); // 841: antes no pasaba nada y parecía enviado
     } finally {
       setSavingConfirm(false);
     }

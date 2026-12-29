@@ -5,6 +5,7 @@ import Seo from "../components/Seo";
 import { db } from "../lib/dataStore";
 import { formatMXN } from "../lib/format";
 import { COMPARE_DEFAULTS, compareCredits } from "../lib/creditCompare";
+import { useUma } from "../lib/useUma";
 import { isValidPhone, sendLead } from "../lib/lead";
 import "./PublicForms.css";
 import "./CreditCompare.css";
@@ -54,7 +55,8 @@ export default function CreditCompare() {
       .catch(() => {});
   }, [propertyId]);
 
-  const result = useMemo(() => compareCredits(form), [form]);
+  const uma = useUma();
+  const result = useMemo(() => compareCredits(form, uma), [form, uma]);
   const change = (field) => (e) => setForm((prev) => ({ ...prev, [field]: e.target.value }));
   const changeLead = (e) => setLead((prev) => ({ ...prev, [e.target.name]: e.target.value }));
   const by = Object.fromEntries(result.options.map((o) => [o.key, o]));
