@@ -25,6 +25,8 @@ import { amenityLabel as amenityLabelFor } from "../lib/amenityLabel";
 import LoadingState from "../components/LoadingState";
 import EmptyState from "../components/EmptyState";
 import { normalizeOperation } from "../lib/operationType";
+import { listingHeading } from "../lib/typeCityPages";
+import { splitColonyZone } from "../lib/zoneLandingPages";
 import { OFFICE_WHATSAPP } from "../lib/office";
 import { itemListJsonLd } from "../lib/structuredData";
 import { propertyPath } from "../lib/propertyUrl";
@@ -199,6 +201,8 @@ export default function Properties({
   zoneFilter,
   noindex = false,
   rentOnly = false,
+  // 876: operación fija de una página por tipo y ciudad.
+  fixedOperation,
 }) {
   const { t, i18n } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -365,7 +369,7 @@ export default function Properties({
 
   // Renta o venta: en Propiedades y también en Naves Industriales (muchas se rentan); Terrenos casi no se rentan, ahí no se ofrece.
   // Naves y locales comerciales se venden o se rentan: llevan el filtro de Operación.
-  const showOperation = !rentOnly && (!fixedType || fixedType === "nave_industrial" || fixedType === "local_comercial");
+  const showOperation = !rentOnly && !fixedOperation && (!fixedType || fixedType === "nave_industrial" || fixedType === "local_comercial");
 
   // Los filtros del listado → lo que se le pide a la base. Es una función para poder probar «¿y si quito este filtro?» (ver abajo).
   const buildQuery = useCallback(
@@ -373,7 +377,7 @@ export default function Properties({
       activeOnly: true,
       type: fixedType || f.type || undefined,
       types: fixedType || f.type ? undefined : sectionTypes,
-      operation_type: rentOnly ? "renta" : showOperation ? f.operationType || undefined : undefined,
+      operation_type: fixedOperation || (rentOnly ? "renta" : showOperation ? f.operationType || undefined : undefined),
       ...rentQueryFilters(f, rentOnly),
       statuses: f.status === "todas" ? undefined : f.status === "disponible" ? ["disponible"] : ["disponible", "apartada"],
       tipo_nave: fixedType === "nave_industrial" ? f.tipoNave || undefined : undefined,
@@ -395,7 +399,7 @@ export default function Properties({
       bounds: f.bounds || undefined,
       sortBy: f.sortBy,
     }),
-    [fixedType, sectionTypes, zoneFilter, showOperation, rentOnly]
+    [fixedType, sectionTypes, zoneFilter, showOperation, rentOnly, fixedOperation]
   );
   // Cada tecla en precio, superficie o zona cambia `filters`; a la base solo se le pregunta cuando la persona hace una pausa. Lo
   // que llega solo (los tipos de la sección) no espera esa pausa: antes la consulta buena salía 300 ms tarde y mientras tanto se
@@ -547,7 +551,17 @@ export default function Properties({
     };
   }, [loading, total, chips, filters, buildQuery]);
 
-  const pageTitle = title || t(titleKey);
+  // 875: con filtros de tipo, operación o zona, el título y el encabezado los dicen («Casas en renta en Lerdo»).
+  const headingOperation = rentOnly ? "renta" : fixedOperation || filters.operationType;
+  const filteredTitle =
+    filters.type || filters.operationType || filters.zone
+      ? listingHeading(t, {
+          type: fixedType || filters.type,
+          operation: headingOperation,
+          place: filters.zone || (zoneFilter ? splitColonyZone(zoneFilter)?.colony || zoneFilter : cityFilter),
+        })
+      : "";
+  const pageTitle = filteredTitle || title || t(titleKey);
   const pageSubtitle = subtitle || t(subtitleKey);
   const pageDescription = seoDescription || (seoDescriptionKey ? t(seoDescriptionKey) : pageSubtitle);
 

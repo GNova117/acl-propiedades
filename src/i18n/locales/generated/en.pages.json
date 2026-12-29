@@ -1934,5 +1934,20 @@
   "scheduleLiked_other": "Schedule visits to the {{count}} I liked",
   "visitLiked": "Hola, quiero agendar visita a las que me gustaron: {{titles}}.",
   "intakeWhy": "We ask for this information to open your file. If you are unsure who sent you the link, call us before filling it in."
+ },
+ "listing": {
+  "types": {
+   "any": "Properties",
+   "casa": "Houses",
+   "departamento": "Apartments",
+   "terreno": "Land",
+   "local_comercial": "Commercial spaces",
+   "nave_industrial": "Industrial buildings"
+  },
+  "venta": "{{what}} for sale",
+  "renta": "{{what}} for rent",
+  "place": "{{what}} in {{place}}",
+  "byType": "Browse by type in {{city}}",
+  "seo": "{{heading}}: photos, prices and location of what is available today. Filter, compare and book your visit with an ACL Propiedades advisor."
  }
 }

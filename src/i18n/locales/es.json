@@ -7011,5 +7011,20 @@
     "scheduleLiked_other": "Agendar visita a las {{count}} que me gustaron",
     "visitLiked": "Hola, quiero agendar visita a las que me gustaron: {{titles}}.",
     "intakeWhy": "Te pedimos estos datos para abrir tu expediente. Si dudas de quién te mandó el enlace, llámanos antes de llenarlo."
+  },
+  "listing": {
+    "types": {
+      "any": "Propiedades",
+      "casa": "Casas",
+      "departamento": "Departamentos",
+      "terreno": "Terrenos",
+      "local_comercial": "Locales comerciales",
+      "nave_industrial": "Naves industriales"
+    },
+    "venta": "{{what}} en venta",
+    "renta": "{{what}} en renta",
+    "place": "{{what}} en {{place}}",
+    "byType": "Busca por tipo en {{city}}",
+    "seo": "{{heading}}: fotos, precios y ubicación de lo disponible hoy. Filtra, compara y agenda tu visita con un asesor de ACL Propiedades."
   }
 }

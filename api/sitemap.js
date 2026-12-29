@@ -9,6 +9,7 @@ import { createClient } from "@supabase/supabase-js";
 import { CITIES_SETTING_KEY, colonyPath, DEFAULT_LANDING_CITIES, normalizeLandingCities, slugify } from "../src/lib/zoneLandingPages.js";
 import { propertyPath } from "../src/lib/propertyUrl.js";
 import { resolveSiteUrl } from "../server/siteUrl.js";
+import { typeCityPages } from "../src/lib/typeCityPages.js";
 import { buildBlogRss, buildSitemapXml, developmentSitemapUrls, propertyInSitemap, sitemapImages } from "../server/sitemapXml.js";
 
 // Dirección pública (variable SITE_URL / VITE_SITE_URL; ver server/siteUrl.js).
@@ -73,6 +74,8 @@ export default async function handler(req, res) {
         if (path) colonyPaths.add(path);
       }
       for (const path of [...colonyPaths].sort()) urls.push({ loc: `${SITE_URL}${path}` });
+      // 876: páginas por tipo y ciudad con al menos tres disponibles.
+      for (const city of cities) for (const page of typeCityPages(data, city)) urls.push({ loc: `${SITE_URL}${page.path}` });
       // Desarrollos publicados (torres y privadas) y su listado /desarrollos, con sus fotos (552). Si la tabla aún no existe,
       // `data` llega nulo y no se agrega nada.
       const { data: developments } = await supabase.from("developments").select("slug, updated_at, hero_image, images").eq("published", true);

@@ -20,6 +20,7 @@ import { parsePropertyRef, propertyPath } from "./src/lib/propertyUrl.js";
 import { CITIES_SETTING_KEY, findCityBySlug, normalizeLandingCities } from "./src/lib/zoneLandingPages.js";
 import { HOME_DESCRIPTION, HOME_TITLE, INDUSTRIAL_DESCRIPTION, PAGE_DESCRIPTIONS, PAGE_TITLES, PREVIEW_EN, cityDescription, colonyDescription } from "./src/lib/siteCopy.js";
 import { developmentSeoDescription, isPrivada, unitFromParams, unitSeoText } from "./src/lib/developments.js";
+import { parseTypeSlug } from "./src/lib/typeCityPages.js";
 import { heroPhoto, heroPreloadLink } from "./src/lib/heroMedia.js";
 
 export const config = {
@@ -316,12 +317,24 @@ async function developmentPreview(slug, url, searchParams) {
 }
 
 // /propiedades/zona/<ciudad>[/<colonia>]: páginas de aterrizaje por ciudad y colonia.
+const TYPE_HEADINGS = { casa: "Casas", departamento: "Departamentos", terreno: "Terrenos", local_comercial: "Locales comerciales", nave_industrial: "Naves industriales" };
+
 async function zonePreview(pathname, url) {
   const [, , , citySlug, colonySlug] = pathname.replace(/\/$/, "").split("/");
   // 506: las ciudades con página propia las define el panel (sin valor o sin la tabla: las de arranque).
   const setting = await fetchRow(`site_settings?key=eq.${CITIES_SETTING_KEY}&select=value`).catch(() => null);
   const city = findCityBySlug(citySlug, normalizeLandingCities(setting?.value));
   if (!city) return null;
+  const typePage = parseTypeSlug(colonySlug);
+  if (typePage) {
+    const heading = `${TYPE_HEADINGS[typePage.type]} en ${typePage.operation} en ${city}`;
+    return renderPreviewHtml({
+      title: `${heading} | ACL Propiedades`,
+      description: `${heading}: fotos, precios y ubicación de lo disponible hoy. Agenda tu visita con un asesor de ACL Propiedades.`,
+      url,
+      image: DEFAULT_IMAGE,
+    });
+  }
   const place = colonySlug ? `${titleCase(colonySlug)}, ${city}` : city;
   return renderPreviewHtml({
     title: `Propiedades en ${place} | ACL Propiedades`,
