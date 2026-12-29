@@ -244,7 +244,7 @@ test.describe("Propiedades: ofertas, apartado, duplicar, lote y ficha completa",
     ]);
     await go("/admin/propiedades");
     const fila = filaProp(page, "Ficha Vacía QA");
-    await expect(fila.locator(".property-completeness")).toContainText("Falta: fotos (mínimo 5)");
+    await expect(fila.locator(".property-completeness-details")).toContainText("Falta: fotos (mínimo 5)"); // 941: se ve al tocar el porcentaje
     if (await page.locator(".admin-filters__toggle").isVisible()) await press(page.locator(".admin-filters__toggle"));
     await page.getByLabel("Solo fichas incompletas").check();
     await expect(fila).toBeVisible();
