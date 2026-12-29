@@ -1,6 +1,7 @@
 import { StrictMode, useState, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
+import { watchBack } from "./lib/navigationGuard";
 import "./fonts.css";
 import "./index.css";
 import "./utilities.css";
@@ -14,6 +15,8 @@ import { ThemeProvider } from "./context/ThemeContext";
 import { FavoritesProvider } from "./context/FavoritesContext";
 import { CompareProvider } from "./context/CompareContext";
 import LoadingScreen from "./components/LoadingScreen";
+
+watchBack(); // antes de que se monte el router (ver navigationGuard.js)
 
 // Después de un despliegue nuevo, una pestaña que ya tenía la página abierta
 // puede intentar cargar un fragmento de código (Vite divide el bundle en
