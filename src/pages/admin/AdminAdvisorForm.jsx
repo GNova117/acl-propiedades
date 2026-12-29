@@ -12,6 +12,7 @@ import { confirmDialog, notify } from "../../lib/toast";
 import { notifyLoadError } from "../../lib/loadError";
 import { useUnsavedChanges } from "../../lib/useUnsavedChanges";
 import { advisorImpact } from "../../lib/advisorImpact";
+import { useRecordName } from "../../lib/recordName";
 
 const EMPTY = { name: "", phone: "", email: "", whatsapp: "", bio: "", active: true, show_in_team: true, sort_order: "" };
 
@@ -32,6 +33,7 @@ export default function AdminAdvisorForm() {
   const [loading, setLoading] = useState(isEdit);
   // Cerrar la pestaña con cambios sin guardar pide confirmar.
   const markSaved = useUnsavedChanges(form, { ready: !loading, enabled: !saving });
+  useRecordName(isEdit ? form.name : "");
 
   useEffect(() => {
     if (!isEdit) return;

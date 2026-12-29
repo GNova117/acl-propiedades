@@ -8,6 +8,7 @@ import "./admin.css";
 import LoadingState from "../../components/LoadingState";
 import { notify } from "../../lib/toast";
 import { notifyLoadError } from "../../lib/loadError";
+import { useRecordName } from "../../lib/recordName";
 
 const EMPTY = { name: "", client_id: "", area_m2: "", notes: "", materials: [], spaces: [] };
 
@@ -84,6 +85,8 @@ export default function AdminRemodelProjectForm() {
       setSaving(false);
     }
   };
+
+  useRecordName(isEdit ? form.name : "");
 
   if (loading) return <LoadingState />;
 

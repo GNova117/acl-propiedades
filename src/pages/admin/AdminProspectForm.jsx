@@ -30,6 +30,8 @@ import "./admin.css";
 import "./AdminProspects.css";
 import { notifyLoadError } from "../../lib/loadError";
 import { useUnsavedChanges } from "../../lib/useUnsavedChanges";
+import { useDraftedForm } from "../../lib/useDraftedForm";
+import { useRecordName } from "../../lib/recordName";
 
 // Alta y edición de un prospecto. El asesor con login vinculado siempre queda
 // como responsable; el correo de oficina (sin asesor vinculado) elige quién lo lleva.
@@ -66,6 +68,8 @@ export default function AdminProspectForm() {
   const [saving, setSaving] = useState(false);
   // Cerrar la pestaña con cambios sin guardar pide confirmar.
   const markSaved = useUnsavedChanges(form, { ready: !loading, enabled: !saving });
+  useRecordName(isEdit ? form.name : "");
+  const draft = useDraftedForm({ name: "prospecto", id, form, setForm, ready: !loading });
   const [saveError, setSaveError] = useState("");
   // Coincidencias con un prospecto o cliente que ya existe (solo al dar de alta);
   // mientras haya, guardar pide confirmarlo con "Guardar de todos modos".
@@ -146,6 +150,7 @@ export default function AdminProspectForm() {
         await db.addProspect({ ...fields, last_contact_at: null });
       }
       markSaved();
+      draft.clear();
       navigate("/admin/prospectos");
     } catch (err) {
       setSaveError(err.message || t("prospects.saveError"));
@@ -451,6 +456,7 @@ export default function AdminProspectForm() {
 
   return (
     <div>
+      {draft.banner}
       <div className="admin-header">
         <h1>{isEdit ? t("prospects.form.editTitle") : t("prospects.form.newTitle")}</h1>
       </div>

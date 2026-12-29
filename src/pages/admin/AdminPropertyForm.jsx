@@ -32,6 +32,7 @@ import { EXTRA_FORM_DEFAULTS, extraToForm } from "../../lib/propertyExtras";
 import PropertyExtrasFields from "../../components/PropertyExtrasFields";
 import PropertyFaqsEditor from "../../components/PropertyFaqsEditor";
 import { normalizeOperation } from "../../lib/operationType";
+import { useRecordName } from "../../lib/recordName";
 
 const EMPTY = {
   title: "",
@@ -192,6 +193,7 @@ export default function AdminPropertyForm({
   const [loading, setLoading] = useState(isEdit);
   // Cerrar la pestaña con cambios sin guardar pide confirmar.
   const markSaved = useUnsavedChanges(form, { ready: !loading, enabled: !saving });
+  useRecordName(isEdit ? form.title : "");
   const [step, setStep] = useState(0);
   // Borrador automático (ver lib/formDraft.js): lo capturado se guarda en este navegador y se ofrece recuperarlo.
   const [searchParams] = useSearchParams();

@@ -9,6 +9,8 @@ import { notifyLoadError } from "../../lib/loadError";
 import { useUnsavedChanges } from "../../lib/useUnsavedChanges";
 import BlogBody from "../../components/BlogBody";
 import { META_DESCRIPTION_MAX, META_TITLE_MAX, blogSlug, categoriesOf, isScheduled, readMinutesOf, toDatetimeLocal } from "../../lib/blogPosts";
+import { useDraftedForm } from "../../lib/useDraftedForm";
+import { useRecordName } from "../../lib/recordName";
 
 const EMPTY = {
   title: "", excerpt: "", body: "", published: false, publishAt: "", slug: "", category: "", tags: "", author_name: "",
@@ -35,6 +37,8 @@ export default function AdminBlogForm() {
   const [loading, setLoading] = useState(isEdit);
   // Cerrar la pestaña con cambios sin guardar pide confirmar.
   const markSaved = useUnsavedChanges(form, { ready: !loading, enabled: !saving });
+  useRecordName(isEdit ? form.title : "");
+  const draft = useDraftedForm({ name: "articulo", id, form, setForm, ready: !loading });
 
   useEffect(() => {
     if (!isEdit) return;
@@ -104,6 +108,7 @@ export default function AdminBlogForm() {
         await db.addBlogPost(payload);
       }
       markSaved();
+      draft.clear();
       navigate("/admin/blog");
     } catch (err) {
       notify(err.message === "blog:slug_taken" ? t("blog.admin.slugTaken") : err.message || t("common.saveError"));
@@ -116,6 +121,7 @@ export default function AdminBlogForm() {
 
   return (
     <div>
+      {draft.banner}
       <div className="admin-header">
         <h1>{isEdit ? t("blog.admin.edit") : t("blog.admin.new")}</h1>
       </div>

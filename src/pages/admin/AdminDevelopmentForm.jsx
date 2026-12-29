@@ -30,6 +30,8 @@ import "./AdminProspects.css"; // las etiquetas de «vence en…» de los aparta
 import LoadingState from "../../components/LoadingState";
 import { confirmDialog, notify } from "../../lib/toast";
 import { notifyLoadError } from "../../lib/loadError";
+import { useDraftedForm } from "../../lib/useDraftedForm";
+import { useRecordName } from "../../lib/recordName";
 
 const EMPTY_MODEL = { name: "", area_m2: "", levels: "", bedrooms: "", bathrooms: "", parking: "", description: "", existingImages: [], imageFiles: [], existingPlan: "", planFile: null };
 
@@ -312,6 +314,7 @@ export default function AdminDevelopmentForm() {
     setSaving(true);
     try {
       await db.saveDevelopment(payload, existing);
+      draft.clear();
       navigate("/admin/desarrollos");
     } catch (err) {
       notify(err.message || t("developments.admin.saveError"));
@@ -320,12 +323,16 @@ export default function AdminDevelopmentForm() {
     }
   };
 
+  useRecordName(isEdit ? form.name : "");
+  const draft = useDraftedForm({ name: "desarrollo", id, form, setForm, ready: !loading });
+
   if (loading) return <LoadingState />;
 
   const fieldError = (name) => errors[name] && <span className="form-error">{t(`developments.admin.errors.${errors[name]}`, { context })}</span>;
 
   return (
     <div>
+      {draft.banner}
       <div className="admin-header">
         <h1>{isEdit ? t("developments.admin.edit") : t("developments.admin.new")}</h1>
       </div>
