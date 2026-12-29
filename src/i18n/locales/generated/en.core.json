@@ -1,4 +1,7 @@
 {
+ "siteNotice": {
+  "label": "Notice"
+ },
  "nav": {
   "rents": "Rentals",
   "developments": "Developments",
@@ -271,6 +274,7 @@
   "seoDescription": "Get a free estimated value for your house, lot or commercial space in Torreón, Gómez Palacio, Lerdo, Matamoros, Francisco I. Madero or San Pedro based on lot size, built area and zone."
  },
  "about": {
+  "closedDates": "Closed: {{dates}}",
   "history": "",
   "credentials": "",
   "photoCaption": "",

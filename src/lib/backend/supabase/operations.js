@@ -271,9 +271,27 @@ export const operationsMethods = {
   // Edita solo los campos de texto/monto/fecha. Para cambiar el comprobante se
   // borra la entrada y se vuelve a capturar — así nunca hay un archivo
   // reemplazado a medias entre Storage y la fila.
-  async updatePropertyLogEntry(id, fields) {
-    const { data, error } = await supabase.from("property_log").update(fields).eq("id", id).select().single();
-    if (error) throw error;
+  async updatePropertyLogEntry(id, fields, file) {
+    // 1077: al corregir se puede poner o cambiar el comprobante; el anterior se borra solo si el cambio se guardó.
+    let patch = fields;
+    let previous = null;
+    let path = null;
+    if (file) {
+      const { data: entry, error: readError } = await supabase.from("property_log").select("property_id, file_path").eq("id", id).single();
+      if (readError) throw readError;
+      previous = entry.file_path;
+      const prepared = await compressImageFile(file);
+      path = `${entry.property_id}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}-${sanitizeFileName(prepared.name)}`;
+      const { error: uploadError } = await supabase.storage.from("property-log-files").upload(path, prepared, { contentType: prepared.type || "application/octet-stream", upsert: false });
+      if (uploadError) throw uploadError;
+      patch = { ...fields, file_path: path, file_name: file.name, file_type: prepared.type || file.type || null };
+    }
+    const { data, error } = await supabase.from("property_log").update(patch).eq("id", id).select().single();
+    if (error) {
+      if (path) await supabase.storage.from("property-log-files").remove([path]);
+      throw error;
+    }
+    if (path && previous) await supabase.storage.from("property-log-files").remove([previous]);
     return data;
   },
 

@@ -35,7 +35,7 @@ npm run preview  # sirve el build de producción localmente
 Antes de subir un cambio, el CI revisa lo mismo que estos comandos:
 
 ```bash
-npm run lint           # máximo 20 avisos
+npm run lint           # sin avisos
 npm run typecheck      # TypeScript
 npm run typecheck:js   # tipos de los .js ya revisados
 npm run i18n:split     # después de cambiar textos en es.json o en.json

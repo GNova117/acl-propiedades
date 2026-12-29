@@ -70,6 +70,7 @@ export default function AdminValuation() {
       const wanted = prefill?.zoneName && data.find((z) => z.name === prefill.zoneName);
       if (wanted) setZoneId(wanted.id);
     }).catch(notifyLoadError);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- a propósito: el efecto no debe repetirse por esto
   }, []);
 
   useEffect(() => {

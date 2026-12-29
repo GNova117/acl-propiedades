@@ -53,7 +53,7 @@ export const documentsMethods = {
   // (código, 5 intentos, vigencia, una sola firma), pero en localStorage.
   async getSigningRequests() {
     return readStore(KEYS.signing, [])
-      .map(({ document_b64, signature_b64, fingerprint_b64, code, ...rest }) => rest)
+      .map(({ document_b64: _document_b64, signature_b64: _signature_b64, fingerprint_b64: _fingerprint_b64, code: _code, ...rest }) => rest)
       .sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
   },
 

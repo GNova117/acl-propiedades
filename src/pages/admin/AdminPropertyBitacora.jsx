@@ -28,6 +28,15 @@ import "./AdminPropertyBitacora.css";
 import LoadingState from "../../components/LoadingState";
 import { confirmDialog, notify } from "../../lib/toast";
 
+function downloadBytes(bytes, name) {
+  const url = URL.createObjectURL(new Blob([bytes], { type: "application/pdf" }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = name;
+  link.click();
+  URL.revokeObjectURL(url);
+}
+
 const emptyForm = (kind = "gasto", entry_date = todayIso()) => ({
   kind,
   entry_date,
@@ -98,6 +107,7 @@ export default function AdminPropertyBitacora({ listPath = "/admin/propiedades" 
   const [errors, setErrors] = useState({});
   const [fileError, setFileError] = useState("");
   const [saving, setSaving] = useState(false);
+  const [pdfBusy, setPdfBusy] = useState(false);
   const [saveError, setSaveError] = useState("");
 
   const [budgetDraft, setBudgetDraft] = useState("");
@@ -202,7 +212,7 @@ export default function AdminPropertyBitacora({ listPath = "/admin/propiedades" 
     setSaveError("");
     try {
       const fields = toLogFields(form);
-      if (editing) await db.updatePropertyLogEntry(editing.id, fields);
+      if (editing) await db.updatePropertyLogEntry(editing.id, fields, form.file);
       else await db.addPropertyLogEntry({ property_id: id, file: form.file, ...fields });
       resetForm(form);
       load();
@@ -252,6 +262,33 @@ export default function AdminPropertyBitacora({ listPath = "/admin/propiedades" 
     ]);
   };
 
+  // 1076: PDF con totales y comprobantes de lo que se está viendo.
+  const handlePdf = async () => {
+    setPdfBusy(true);
+    try {
+      const rows = days.flatMap((day) => day.entries).reverse();
+      const expenses = rows.filter((e) => e.kind === "gasto");
+      const { buildPropertyLogPdf } = await import("../../lib/propertyLogPdf");
+      const { bytes, missing } = await buildPropertyLogPdf(
+        {
+          title: t("propertyLog.pdf.title"),
+          placeDate: property?.title || "",
+          paragraphs: [t("propertyLog.pdf.total", { total: formatMoney(sumExpenses(rows)), count: expenses.length })],
+          data: rows.map((e) => [e.entry_date, [e.concepto || e.descripcion, e.categoria ? categoryLabel(e.categoria) : "", e.kind === "gasto" ? formatMoney(amount(e.monto)) : ""].filter(Boolean).join(" · ")]),
+          clauses: [],
+          signatures: [],
+        },
+        expenses.filter((e) => e.signed_url || e.file_path?.startsWith("data:")).map((e) => ({ label: `${e.entry_date} · ${e.concepto || ""}`, url: e.signed_url || e.file_path }))
+      );
+      downloadBytes(bytes, `bitacora-${property?.code || id}.pdf`);
+      if (missing.length) notify(t("propertyLog.pdf.missing", { count: missing.length }));
+    } catch (err) {
+      notify(err.message || t("propertyLog.saveError"));
+    } finally {
+      setPdfBusy(false);
+    }
+  };
+
   if (loading && !property) return <LoadingState />;
 
   const isGasto = form.kind === "gasto";
@@ -266,6 +303,10 @@ export default function AdminPropertyBitacora({ listPath = "/admin/propiedades" 
         <div className="admin-header__actions">
           <button type="button" className="btn btn-outline" onClick={handleExport} disabled={entries.length === 0}>
             {t("common.exportCsv")}
+          </button>
+          <button type="button" className="btn btn-outline" onClick={handlePdf} disabled={entries.length === 0 || pdfBusy}>
+            {pdfBusy ? <span className="spinner" /> : null}
+            {t("propertyLog.pdf.button")}
           </button>
           <Link to={listPath} className="btn btn-outline">
             {t("detail.back")}
@@ -412,7 +453,7 @@ export default function AdminPropertyBitacora({ listPath = "/admin/propiedades" 
           {errors.descripcion && <span className="form-error">{t("contact.required")}</span>}
         </div>
 
-        {isGasto && !editing && (
+        {isGasto && (
           <div className="form-field">
             <label>{t("propertyLog.form.receipt")}</label>
             <div className="pl-file-pick">

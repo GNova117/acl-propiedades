@@ -270,12 +270,19 @@ export const operationsMethods = {
     return record;
   },
 
-  async updatePropertyLogEntry(id, fields) {
+  async updatePropertyLogEntry(id, fields, file) {
+    // 1077: al corregir se puede poner o cambiar el comprobante.
+    let stored = {};
+    if (file) {
+      const prepared = await compressImageFile(file);
+      const [dataUrl] = await filesToDataUrls([prepared]);
+      stored = { file_path: dataUrl, file_name: file.name, file_type: prepared.type || file.type || null };
+    }
     const items = readStore(KEYS.propertyLog, []);
     const idx = items.findIndex((e) => e.id === id);
     if (idx === -1) throw new Error("Entrada no encontrada");
-    items[idx] = { ...items[idx], ...fields };
-    writeStore(KEYS.propertyLog, items);
+    items[idx] = { ...items[idx], ...fields, ...stored };
+    writeStoreOrThrowFriendly(KEYS.propertyLog, items, FILE_QUOTA_MESSAGE);
     return items[idx];
   },
 

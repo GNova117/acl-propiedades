@@ -8,6 +8,7 @@ import { applySavedCities } from "../../lib/useLandingCities";
 import { CITIES_SETTING_KEY, DEFAULT_LANDING_CITIES, MAX_LANDING_CITIES, normalizeLandingCities, slugify } from "../../lib/zoneLandingPages";
 import LoadingState from "../../components/LoadingState";
 import LoadFailed from "../../components/LoadFailed";
+import SiteNoticeForm from "../../components/SiteNoticeForm";
 import OfficeSettingsForm from "../../components/OfficeSettingsForm";
 import UmaSettingsForm from "../../components/UmaSettingsForm";
 import AboutPhotoForm from "../../components/AboutPhotoForm";
@@ -232,6 +233,7 @@ export default function AdminSiteSettings() {
         </div>
       </form>
       )}
+      <SiteNoticeForm />
       <div id="ajuste-office" />
       <OfficeSettingsForm />
       <div id="ajuste-uma" />

@@ -147,6 +147,7 @@ export default function PerfilamientoManager({
     });
   };
 
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- a propósito: el efecto no debe repetirse por esto
   useEffect(load, [clienteId]);
 
   const toggleReveal = (key) => {

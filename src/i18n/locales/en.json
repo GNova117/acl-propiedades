@@ -1,4 +1,16 @@
 {
+  "siteNotice": {
+    "label": "Notice",
+    "remove": "Remove notice",
+    "invalid": "Write the notice and choose an end date on or after the start.",
+    "saved": "Notice saved.",
+    "to": "Until",
+    "from": "From",
+    "textEn": "Notice in English (optional)",
+    "text": "Notice (Spanish)",
+    "hint": "A bar at the top of the public site between the two dates.",
+    "title": "Temporary site notice"
+  },
   "nav": {
     "rents": "Rentals",
     "developments": "Developments",
@@ -463,6 +475,7 @@
     "removed": "About us photo removed"
   },
   "about": {
+    "closedDates": "Closed: {{dates}}",
     "history": "",
     "credentials": "",
     "photoCaption": "",
@@ -2208,6 +2221,12 @@
     }
   },
   "propertyLog": {
+    "pdf": {
+      "missing": "{{count}} receipts could not be attached.",
+      "total": "Total spent: {{total}} in {{count}} expenses.",
+      "title": "Property log",
+      "button": "PDF with receipts"
+    },
     "title": "Log & expenses",
     "button": "Log",
     "loadError": "Couldn't load the log: {{error}}",
@@ -2264,7 +2283,7 @@
       "changeFile": "Change file",
       "removeFile": "Remove",
       "receiptHint": "Photo or PDF of a ticket, receipt or invoice. Max {{mb}} MB.",
-      "replaceReceiptHint": "To change the receipt, delete the entry and record it again.",
+      "replaceReceiptHint": "This expense already has a receipt. Attaching another one replaces it.",
       "add": "Add"
     },
     "fileErrors": {
@@ -6647,6 +6666,13 @@
     "hint": "Banks, notaries and Infonavit ask for recent proofs (3 months at most). Ask again from the portal link."
   },
   "officeSettings": {
+    "removeClosed": "Remove {{day}}",
+    "closedHint": "Pick a date to add it. The site will show “closed” that day.",
+    "closed": "Closed days (whole office)",
+    "dayTo": "{{day}}: closes",
+    "dayFrom": "{{day}}: opens",
+    "perDayHint": "Leave empty to use the general hours.",
+    "perDay": "Different hours on some days",
     "youtube": "YouTube",
     "tiktok": "TikTok",
     "instagram": "Instagram",

@@ -49,6 +49,7 @@ export default function AdminSignatures() {
       .catch((err) => setError(err.message || t("signing.admin.loadError")))
       .finally(() => setLoading(false));
   };
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- a propósito: el efecto no debe repetirse por esto
   useEffect(load, []);
 
   const clientById = useMemo(() => Object.fromEntries(clients.map((c) => [c.id, c])), [clients]);

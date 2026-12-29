@@ -81,6 +81,15 @@ export function normalizeShifts(shifts) {
   return out;
 }
 
+export const MAX_CLOSED_DATES = 40;
+
+// Fechas «AAAA-MM-DD» que existen, sin repetir y en orden; lo demás se descarta.
+export function normalizeClosed(dates) {
+  const list = Array.isArray(dates) ? dates : [];
+  const real = (d) => /^\d{4}-\d{2}-\d{2}$/.test(d) && !Number.isNaN(Date.parse(d)) && new Date(`${d}T00:00:00Z`).toISOString().startsWith(d);
+  return [...new Set(list.map(String).filter(real))].sort().slice(0, MAX_CLOSED_DATES);
+}
+
 const text = (value, max) => {
   const s = String(value ?? "").replace(/\s+/g, " ").trim();
   return s && s.length <= max ? s : null;
@@ -113,11 +122,20 @@ export function validateOfficeSettings(input) {
   if (!days) errors.days = "days";
   const shifts = normalizeShifts(src.shifts);
   if (!shifts) errors.shifts = "shifts";
+  // 1153: un día con horario distinto se guarda como un turno propio; vacío = el horario general.
+  const dayShifts = {};
+  for (const [day, pair] of Object.entries(src.dayShifts || {})) {
+    if (!days?.includes(Number(day)) || (!pair?.[0] && !pair?.[1])) continue;
+    const own = normalizeShifts([pair]);
+    if (!own) errors.dayShifts = "shifts";
+    else dayShifts[day] = own.map(([from, to]) => [minutesToClock(from), minutesToClock(to)]);
+  }
+  const closed = normalizeClosed(src.closed);
   if (Object.keys(errors).length) return { ok: false, errors, value: null };
   return {
     ok: true,
     errors: {},
-    value: { phone, email, addressShort, streetAddress, postalCode, facebook, days, shifts: shifts.map(([from, to]) => [minutesToClock(from), minutesToClock(to)]), ...social },
+    value: { phone, email, addressShort, streetAddress, postalCode, facebook, days, shifts: shifts.map(([from, to]) => [minutesToClock(from), minutesToClock(to)]), ...social, ...(Object.keys(dayShifts).length ? { dayShifts } : {}), ...(closed.length ? { closed } : {}) },
   };
 }
 
@@ -146,13 +164,21 @@ export function normalizeOfficeSettings(stored) {
     out.days = days;
     out.shifts = shifts;
   }
+  const dayShifts = {};
+  for (const [day, pairs] of Object.entries(s.dayShifts || {})) {
+    const own = /^[0-6]$/.test(day) ? normalizeShifts(pairs) : null;
+    if (own) dayShifts[day] = own;
+  }
+  if (Object.keys(dayShifts).length) out.dayShifts = dayShifts;
+  const closed = normalizeClosed(s.closed);
+  if (closed.length) out.closed = closed;
   return out;
 }
 
 // Pone lo guardado sobre el sitio. `null`/`{}` = valores de fábrica.
 export function applyOfficeSettings(stored) {
   const v = normalizeOfficeSettings(stored);
-  setOfficeSchedule(v.days, v.shifts);
+  setOfficeSchedule(v.days, v.shifts, v.dayShifts, v.closed);
   setOfficeOverrides(v);
   return v;
 }
@@ -173,5 +199,7 @@ export function officeFormValues(stored) {
     youtube: v.youtube ?? "",
     days: v.days ?? [...DEFAULT_OFFICE_DAYS],
     shifts: (v.shifts ?? DEFAULT_OFFICE_SHIFTS).map(([from, to]) => [minutesToClock(from), minutesToClock(to)]),
+    dayShifts: Object.fromEntries(Object.entries(v.dayShifts ?? {}).map(([day, [[from, to]]]) => [day, [minutesToClock(from), minutesToClock(to)]])),
+    closed: v.closed ?? [],
   };
 }

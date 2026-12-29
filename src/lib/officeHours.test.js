@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { isOfficeOpen, officeClock } from "./officeHours";
+import { afterEach, describe, expect, it } from "vitest";
+import { isOfficeOpen, officeClock, setOfficeSchedule } from "./officeHours";
 
 // Torreón está en UTC-6 todo el año (sin horario de verano desde 2022).
 const at = (iso) => new Date(iso);
@@ -21,5 +21,17 @@ describe("isOfficeOpen", () => {
   });
   it("usa la hora de la oficina, no la del visitante", () => {
     expect(officeClock(at("2026-11-23T15:00:00Z"))).toEqual({ weekday: 1, minutes: 9 * 60 });
+  });
+});
+
+describe("horario por día y días cerrados (1153 y 1154)", () => {
+  afterEach(() => setOfficeSchedule());
+
+  it("un día puede tener su propio horario y una fecha cerrada gana", () => {
+    setOfficeSchedule([1, 6], [[480, 840]], { 6: [[540, 600]] }, ["2026-11-23"]);
+    expect(isOfficeOpen(new Date("2026-11-28T15:30:00Z"))).toBe(true); // sábado 9:30
+    expect(isOfficeOpen(new Date("2026-11-28T17:00:00Z"))).toBe(false); // sábado 11:00
+    expect(isOfficeOpen(new Date("2026-11-23T15:00:00Z"))).toBe(false); // lunes cerrado
+    expect(isOfficeOpen(new Date("2026-11-30T15:00:00Z"))).toBe(true);
   });
 });

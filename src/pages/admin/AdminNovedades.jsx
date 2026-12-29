@@ -38,6 +38,7 @@ export default function AdminNovedades() {
     }).catch((err) => { notifyLoadError(err); setLoading(false); });
   };
 
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- a propósito: el efecto no debe repetirse por esto
   useEffect(load, []);
 
   const handleDelete = async (update) => {

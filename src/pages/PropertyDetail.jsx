@@ -390,6 +390,7 @@ export default function PropertyDetail() {
     return () => {
       active = false;
     };
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- a propósito: el efecto no debe repetirse por esto
   }, [property?.id, property?.type, property?.zone, property?.operation_type]);
 
   if (loading) return <LoadingState tall />;

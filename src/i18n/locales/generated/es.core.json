@@ -1,4 +1,7 @@
 {
+ "siteNotice": {
+  "label": "Aviso"
+ },
  "nav": {
   "rents": "Rentas",
   "developments": "Desarrollos",
@@ -271,6 +274,7 @@
   "seoDescription": "Calcula gratis un valor estimado de tu casa, terreno o local en Torreón, Gómez Palacio, Lerdo, Matamoros, Francisco I. Madero o San Pedro según el terreno, la construcción y la zona."
  },
  "about": {
+  "closedDates": "Cerrado: {{dates}}",
   "history": "",
   "credentials": "",
   "photoCaption": "",

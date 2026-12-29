@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import SiteNotice from "./components/SiteNotice";
 import { lazyPage } from "./i18n/lazyPage";
 import { lazyRoute } from "./lib/lazyRoute";
 import { registerPublicRoutes } from "./lib/publicRoutes";
@@ -209,6 +210,7 @@ function PublicLayout({ children }) {
       <a href="#main-content" className="skip-link">{t("a11y.skipToContent")}</a>
       {/* Cada pieza fuera del contenido va en su propio ErrorBoundary: si una falla se quita ella sola y la página sigue (antes un
           error en el encabezado, el pie o el chat dejaba todo en blanco). */}
+      <ErrorBoundary fallback={null}><SiteNotice /></ErrorBoundary>
       <ErrorBoundary fallback={null}><Header /></ErrorBoundary>
       <ErrorBoundary fallback={null}><SeasonalGarland /></ErrorBoundary>
       <main id="main-content" key={page} className="page-transition" style={{ flex: 1 }}>

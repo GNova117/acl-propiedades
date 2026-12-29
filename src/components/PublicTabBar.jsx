@@ -18,6 +18,7 @@ const TABS = [
   { to: "/contacto", icon: "chat", key: "contact", end: true },
 ];
 
+// eslint-disable-next-line react/only-export-components -- ayudante que vive junto a su componente
 export const isPropertyDetailPath = (pathname) => /^\/propiedades\/(?!zona\/)[^/]+\/?$/.test(pathname);
 
 export default function PublicTabBar() {

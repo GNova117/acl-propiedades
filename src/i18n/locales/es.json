@@ -1,4 +1,16 @@
 {
+  "siteNotice": {
+    "label": "Aviso",
+    "remove": "Quitar aviso",
+    "invalid": "Escribe el aviso y elige una fecha final igual o posterior a la inicial.",
+    "saved": "Aviso guardado.",
+    "to": "Hasta",
+    "from": "Desde",
+    "textEn": "Aviso en inglés (opcional)",
+    "text": "Aviso (español)",
+    "hint": "Una barra arriba del sitio público entre las dos fechas. Sirve para «Cerramos el lunes» o «Feria de crédito el sábado».",
+    "title": "Aviso temporal en el sitio"
+  },
   "nav": {
     "rents": "Rentas",
     "developments": "Desarrollos",
@@ -463,6 +475,7 @@
     "removed": "Foto de Nosotros quitada"
   },
   "about": {
+    "closedDates": "Cerrado: {{dates}}",
     "history": "",
     "credentials": "",
     "photoCaption": "",
@@ -2208,6 +2221,12 @@
     }
   },
   "propertyLog": {
+    "pdf": {
+      "missing": "No se pudieron anexar {{count}} comprobantes.",
+      "total": "Total gastado: {{total}} en {{count}} gastos.",
+      "title": "Bitácora de la propiedad",
+      "button": "PDF con comprobantes"
+    },
     "title": "Bitácora y gastos",
     "button": "Bitácora",
     "loadError": "No se pudo cargar la bitácora: {{error}}",
@@ -2264,7 +2283,7 @@
       "changeFile": "Cambiar archivo",
       "removeFile": "Quitar",
       "receiptHint": "Foto o PDF de un ticket, recibo o factura. Máximo {{mb}} MB.",
-      "replaceReceiptHint": "Para cambiar el comprobante, elimina la entrada y vuelve a capturarla.",
+      "replaceReceiptHint": "Este gasto ya tiene comprobante. Si adjuntas otro, lo reemplaza.",
       "add": "Agregar"
     },
     "fileErrors": {
@@ -6647,6 +6666,13 @@
     "hint": "Bancos, notarías y el Infonavit piden comprobantes recientes (máximo 3 meses). Pídelo de nuevo desde el enlace del portal."
   },
   "officeSettings": {
+    "removeClosed": "Quitar {{day}}",
+    "closedHint": "Elige una fecha para agregarla. El sitio dirá «cerrado» ese día.",
+    "closed": "Días cerrados (toda la oficina)",
+    "dayTo": "{{day}}: cierra",
+    "dayFrom": "{{day}}: abre",
+    "perDayHint": "Déjalo vacío para usar el horario general.",
+    "perDay": "Horario distinto en algún día",
     "youtube": "YouTube",
     "tiktok": "TikTok",
     "instagram": "Instagram",
