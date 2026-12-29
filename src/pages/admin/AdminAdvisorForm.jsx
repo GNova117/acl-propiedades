@@ -140,7 +140,7 @@ export default function AdminAdvisorForm() {
         <div className="form-row">
           <div className="form-field">
             <label htmlFor="a-phone">{t("advisorForm.fieldPhone")}</label>
-            <input id="a-phone" value={form.phone} onChange={handleChange("phone")} />
+            <input id="a-phone" type="tel" inputMode="tel" value={form.phone} onChange={handleChange("phone")} />
             {errors.phone && <span className="form-error">{errors.phone}</span>}
           </div>
           <div className="form-field">
