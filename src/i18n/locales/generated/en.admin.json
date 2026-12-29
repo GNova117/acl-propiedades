@@ -134,6 +134,7 @@
   "title": "Testimonials",
   "subtitle": "Shown in the \"What our clients say\" section on the homepage — only the ones marked Active.",
   "new": "New testimonial",
+  "save": "Save testimonial",
   "name": "Name",
   "role": "Context (optional)",
   "rating": "Rating",
@@ -975,7 +976,8 @@
   },
   "summary": {
    "totalSpent": "Total spent",
-   "count": "{{count}} expense(s) recorded",
+   "count_one": "{{count}} expense recorded",
+   "count_other": "{{count}} expenses recorded",
    "withoutReceipt": "{{count}} without receipt",
    "inProfit": "This total is subtracted on the",
    "byCategory": "Spending by category",

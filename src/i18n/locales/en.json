@@ -638,6 +638,7 @@
     "title": "Testimonials",
     "subtitle": "Shown in the \"What our clients say\" section on the homepage — only the ones marked Active.",
     "new": "New testimonial",
+    "save": "Save testimonial",
     "name": "Name",
     "role": "Context (optional)",
     "rating": "Rating",
@@ -2172,7 +2173,8 @@
     },
     "summary": {
       "totalSpent": "Total spent",
-      "count": "{{count}} expense(s) recorded",
+      "count_one": "{{count}} expense recorded",
+      "count_other": "{{count}} expenses recorded",
       "withoutReceipt": "{{count}} without receipt",
       "inProfit": "This total is subtracted on the",
       "byCategory": "Spending by category",
@@ -4910,7 +4912,7 @@
       "greeting": "Día de Muertos: honoring those who made their house a home."
     },
     "navidad": {
-      "greeting": "Merry Christmas and a Happy New Year from ACL Propiedades!"
+      "greeting": "Happy Holidays from ACL Propiedades!"
     },
     "dismiss": "Hide greeting",
     "regionLabel": "Seasonal greeting"
@@ -6575,6 +6577,7 @@
     "pets": "Pets allowed",
     "maxDeposit": "Maximum deposit",
     "maxLease": "Minimum lease length",
+    "anyLease": "Any length",
     "leaseMonths_one": "Up to {{count}} month",
     "leaseMonths_other": "Up to {{count}} months",
     "availableBy": "Available no later than"

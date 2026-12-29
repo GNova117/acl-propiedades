@@ -423,7 +423,7 @@ export default function AdminPropertyForm({
               {t("propertyForm.viewOnSite")}
             </a>
           )}
-          {isEdit && propertyCode && <p className="form-hint">{t("detail.code")}: {propertyCode}</p>}
+          {isEdit && propertyCode && <p className="form-hint mt-2">{t("detail.code")}: {propertyCode}</p>}
         </div>
       </div>
 
