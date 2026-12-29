@@ -2174,6 +2174,8 @@ a.admin-stat-card:focus-visible {
 
 /* 1089: zonas en tabla, con un solo «Guardar cambios» */
 .zones-table td { vertical-align: top; }
+/* En solo lectura la tabla va dentro de un fieldset apagado: que no tenga su propio desplazamiento. */
+.readonly-scope .admin-table-wrapper { max-height: none; }
 .zones-table td .form-hint { display: block; }
 .zones-table input { min-width: 110px; max-width: 160px; }
 .zones-table__row--dirty td { background: color-mix(in srgb, var(--color-primary) 8%, transparent); }
@@ -2183,3 +2185,17 @@ a.admin-stat-card:focus-visible {
 .role-preview summary { cursor: pointer; font-size: 0.9rem; }
 .role-preview ul { margin: 0.25rem 0 0.75rem; }
 .advisor-leaving { padding: 1.25rem; margin-bottom: 1rem; }
+
+/* Zonas en el teléfono: cada zona es una tarjeta con el nombre de cada dato (sin desplazar la tabla). */
+@media (max-width: 860px) {
+  .zones-table tbody td[data-label]:not(:first-child)::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 0.8rem;
+    color: var(--color-text-muted);
+  }
+
+  .zones-table input {
+    max-width: 100%;
+  }
+}
