@@ -30,7 +30,7 @@ test.describe("Grupo C · listado y filtros", () => {
     await go("/propiedades?rebajadas=1");
     const rebajadasAntes = await page.locator(".property-card").count();
     await go("/admin/propiedades/prop-1");
-    const precio = Number(await page.inputValue("#p-price"));
+    const precio = Number((await page.inputValue("#p-price")).replaceAll(",", ""));
     await page.fill("#p-price", String(Math.round(precio * 0.9)));
     await siguiente(page, press);
     await siguiente(page, press);
@@ -55,7 +55,7 @@ test.describe("Grupo C · listado y filtros", () => {
     await expect(page.getByTestId("price-history")).toHaveCount(0); // sin cambios de precio todavía
 
     await go("/admin/propiedades/prop-1");
-    const precio = Number(await page.inputValue("#p-price"));
+    const precio = Number((await page.inputValue("#p-price")).replaceAll(",", ""));
     await page.fill("#p-price", String(Math.round(precio * 0.9)));
     await guardar(page, press);
     await go("/admin/propiedades/prop-1");
