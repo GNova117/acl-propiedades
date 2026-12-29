@@ -32,12 +32,10 @@ export function clientFormSteps(form = {}) {
     { key: "personales", fields: [...CLIENT_NAME_FIELDS, ...CLIENT_PERSONAL_FIELDS] },
     { key: "domicilio", fields: CLIENT_ADDRESS_FIELDS },
   ];
-  if (buyer) {
-    steps.push({ key: "nss", fields: CLIENT_NSS_FIELDS });
-    steps.push({ key: "contrasena", fields: CLIENT_PASSWORD_FIELDS });
-    steps.push({ key: "empresa", fields: CLIENT_COMPANY_FIELDS });
-    steps.push({ key: "referencias", fields: CLIENT_REFERENCE_FIELDS });
-  }
+  steps.push({ key: "nss", fields: CLIENT_NSS_FIELDS });
+  steps.push({ key: "contrasena", fields: CLIENT_PASSWORD_FIELDS });
+  if (buyer) steps.push({ key: "empresa", fields: CLIENT_COMPANY_FIELDS });
+  steps.push({ key: "referencias", fields: CLIENT_REFERENCE_FIELDS });
   if (seller) steps.push({ key: "venta", fields: CLIENT_SELLER_FIELDS });
   steps.push({ key: "seguimiento", keys: FOLLOWUP_KEYS });
   return steps.map((step) => ({ ...step, keys: step.keys || step.fields.map((f) => f.key) }));

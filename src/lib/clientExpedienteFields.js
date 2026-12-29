@@ -1,8 +1,8 @@
 // Datos del expediente que se capturan junto con el cliente: los datos
 // personales (nombre separado en apellidos, fecha de nacimiento, estado civil,
 // RFC, CURP, identificación oficial y domicilio por partes) de cualquier
-// cliente; del comprador además el NSS, la contraseña del portal de crédito,
-// los datos de la empresa donde trabaja y 2 referencias personales; del
+// cliente, el NSS, la contraseña del portal de crédito y 2 referencias
+// personales; del comprador además los datos de la empresa donde trabaja; del
 // vendedor el número de crédito.
 //
 // Estos mismos datos también se capturan en el perfilamiento (a petición
@@ -141,13 +141,15 @@ const REFERENCES_TITLE = "Referencias personales";
 // ── Datos obligatorios ─────────────────────────────────────────────────────────────────────────────────────────────
 // Siempre (cualquier tipo de cliente y de financiamiento): nombre, teléfono, correo, tipo de financiamiento, el nombre separado
 // (apellido paterno y nombre(s); el materno no, hay quien tiene uno solo), los datos personales y el domicilio por partes (el
-// teléfono de casa no). Del comprador, según con qué va a comprar:
-//  · INFONAVIT: NSS, contraseña del portal, la empresa completa (con registro patronal) y las 2 referencias.
-//  · Otro crédito (FOVISSSTE, bancario): la empresa (sin registro patronal, que es del IMSS) y las 2 referencias; NSS y contraseña
-//    se muestran y se pueden capturar, pero no se exigen.
-//  · Contado: lo del crédito se muestra pero nada se exige.
-// Del vendedor con INFONAVIT, el número de crédito. Las llaves son las de la base (`razon_social` completa); el formulario
-// las traduce a sus dos campos de razón social (clientFormSteps.js).
+// teléfono de casa no), y las 2 referencias personales (nombre completo, teléfono y dirección de cada una; el correo no).
+// Además:
+//  · Comprador (o ambos): el teléfono de la empresa donde trabaja, con cualquier financiamiento.
+//  · Comprador con crédito (INFONAVIT, FOVISSSTE, bancario): la empresa (nombre y tipo de sociedad); con INFONAVIT también el
+//    registro patronal (es del IMSS).
+//  · Con INFONAVIT, sea comprador o vendedor: NSS y contraseña del portal; el vendedor además su número de crédito.
+//  · Con otro crédito o de contado, NSS y contraseña se muestran y se pueden capturar, pero no se exigen.
+// Las llaves son las de la base (`razon_social` completa); el formulario las traduce a sus dos campos de razón social
+// (clientFormSteps.js).
 export const CLIENT_BASIC_REQUIRED_KEYS = [
   "name",
   "phone",
@@ -161,20 +163,24 @@ export const CLIENT_BASIC_REQUIRED_KEYS = [
 
 const REFERENCE_REQUIRED_KEYS = CLIENT_REFERENCE_FIELDS.filter((f) => !f.key.endsWith("_correo")).map((f) => f.key);
 
+// Lo exigido además de lo básico, en el orden en que aparece en el formulario (NSS, contraseña, empresa, referencias, venta).
 export function requiredExpedienteKeys(client) {
   const financiamiento = client?.financiamiento || "";
   const infonavit = financiamiento === "infonavit";
   const credit = financiamiento !== "" && financiamiento !== "contado";
+  const buyer = client?.type !== "vendedor";
+  const seller = client?.type !== "comprador";
   const keys = [];
-  if (client?.type !== "vendedor") {
-    if (infonavit) keys.push("nss", "contrasena_portal");
+  if (infonavit) keys.push("nss", "contrasena_portal");
+  if (buyer) {
     if (credit) {
       keys.push("razon_social");
       if (infonavit) keys.push("registro_patronal");
-      keys.push("tel_empresa", ...REFERENCE_REQUIRED_KEYS);
     }
+    keys.push("tel_empresa");
   }
-  if (client?.type !== "comprador" && infonavit) keys.push("numero_credito");
+  keys.push(...REFERENCE_REQUIRED_KEYS);
+  if (seller && infonavit) keys.push("numero_credito");
   return keys;
 }
 
@@ -209,18 +215,19 @@ export function clientSheetSections(client) {
       { key: "email", label: "Correo", type: "email" },
       ...CLIENT_PERSONAL_FIELDS,
       { key: "domicilio", label: "Domicilio", type: "textarea", full: true },
-      ...(client.type !== "vendedor" ? CLIENT_BUYER_FIELDS : []),
+      ...CLIENT_BUYER_FIELDS,
       ...(client.type !== "comprador" ? CLIENT_SELLER_FIELDS : []),
       { key: "notes", label: "Notas", type: "textarea", full: true },
     ],
   };
 
-  if (client.type === "vendedor") return [datos];
+  const referencias = { key: "referencias", title: REFERENCES_TITLE, optional: true, fields: CLIENT_REFERENCE_FIELDS };
+  if (client.type === "vendedor") return [datos, referencias];
   return [
     datos,
     { key: "derechohabiente", title: DERECHOHABIENTE_TITLE, optional: true, fields: CLIENT_DERECHOHABIENTE_FIELDS },
     { key: "empresa", title: COMPANY_TITLE, optional: true, fields: CLIENT_COMPANY_SHEET_FIELDS },
-    { key: "referencias", title: REFERENCES_TITLE, optional: true, fields: CLIENT_REFERENCE_FIELDS },
+    referencias,
   ];
 }
 

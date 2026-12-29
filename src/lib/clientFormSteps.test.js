@@ -60,8 +60,8 @@ describe("clientFormSteps", () => {
     expect(clientFormSteps({ type: "comprador" }).map((s) => s.key)).toEqual(["basicos", "personales", "domicilio", "nss", "contrasena", "empresa", "referencias", "seguimiento"]);
   });
 
-  it("el vendedor no ve lo del comprador; «ambos» ve todo", () => {
-    expect(clientFormSteps({ type: "vendedor" }).map((s) => s.key)).toEqual(["basicos", "personales", "domicilio", "venta", "seguimiento"]);
+  it("el vendedor no ve la empresa, pero sí NSS, contraseña y referencias; «ambos» ve todo", () => {
+    expect(clientFormSteps({ type: "vendedor" }).map((s) => s.key)).toEqual(["basicos", "personales", "domicilio", "nss", "contrasena", "referencias", "venta", "seguimiento"]);
     expect(clientFormSteps({ type: "ambos" }).map((s) => s.key)).toContain("venta");
     expect(clientFormSteps({ type: "ambos" }).map((s) => s.key)).toContain("contrasena");
   });
@@ -99,9 +99,17 @@ describe("obligatorios", () => {
     expect(keys).not.toContain("registro_patronal");
   });
 
-  it("de contado no se exige nada del crédito", () => {
+  it("de contado no se exige NSS, contraseña ni la empresa, pero sí su teléfono y las referencias", () => {
     const keys = requiredFormKeys({ type: "comprador", financiamiento: "contado" });
-    expect(keys.filter((k) => ["nss", "contrasena_portal", "razon_social_nombre", "tel_empresa", "referencia1_nombre"].includes(k))).toEqual([]);
+    expect(keys.filter((k) => ["nss", "contrasena_portal", "razon_social_nombre", "registro_patronal"].includes(k))).toEqual([]);
+    expect(keys).toEqual(expect.arrayContaining(["tel_empresa", "referencia1_nombre", "referencia2_telefono"]));
+  });
+
+  it("el vendedor con INFONAVIT: NSS, contraseña, referencias y número de crédito; nada de la empresa", () => {
+    const keys = requiredFormKeys({ type: "vendedor", financiamiento: "infonavit" });
+    expect(keys).toEqual(expect.arrayContaining(["nss", "contrasena_portal", "referencia1_nombre", "referencia2_telefono", "numero_credito"]));
+    expect(keys).not.toContain("tel_empresa");
+    expect(keys).not.toContain("razon_social_nombre");
   });
 });
 

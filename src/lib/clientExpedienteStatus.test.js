@@ -20,6 +20,12 @@ const full = {
   dh_estado: "COAHUILA",
   dh_codigo_postal: "27000",
   type: "vendedor",
+  referencia1_nombre: "Luis",
+  referencia1_telefono: "8711111111",
+  referencia1_direccion: "Calle 2",
+  referencia2_nombre: "Rosa",
+  referencia2_telefono: "8712222222",
+  referencia2_direccion: "Calle 3",
 };
 
 describe("expedienteStatus", () => {
@@ -36,6 +42,14 @@ describe("expedienteStatus", () => {
   });
   it("faltan muchos → rojo", () => {
     expect(expedienteStatus({ name: "Ana", type: "vendedor" }).level).toBe("low");
+  });
+  it("el comprador, aunque pague de contado, debe dar el teléfono de su empresa", () => {
+    const s = expedienteStatus({ ...full, type: "comprador" });
+    expect(s.missing.map((m) => m.key)).toEqual(["tel_empresa"]);
+  });
+  it("con INFONAVIT también se exige el NSS del vendedor", () => {
+    const s = expedienteStatus({ ...full, financiamiento: "infonavit" });
+    expect(s.missing.map((m) => m.key)).toEqual(["nss", "contrasena_portal", "numero_credito"]);
   });
   it("con INFONAVIT también se exige el NSS del comprador", () => {
     const s = expedienteStatus({ ...full, type: "comprador", financiamiento: "infonavit" });

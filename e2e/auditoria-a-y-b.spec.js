@@ -1,4 +1,4 @@
-import { test, expect, llenarDatosBasicosCliente, abrirFiltros } from "./fixtures.js";
+import { test, expect, llenarDatosBasicosCliente, llenarExpediente, abrirFiltros } from "./fixtures.js";
 
 // Tanda «A y B» de la lista maestra (pendientes sin SQL).
 
@@ -76,6 +76,7 @@ test.describe("Tanda A y B", () => {
     await seedAdminSession();
     await go("/admin/clientes/nuevo");
     await llenarDatosBasicosCliente(page, { nombre: "Cliente semáforo QA", financiamiento: "contado" });
+    await llenarExpediente(page, { financiamiento: "contado" });
     await press(page.getByRole("button", { name: "Guardar" }));
     await expect(page).toHaveURL(/\/admin\/clientes$/);
     await expect(page.locator(".admin-table tbody tr", { hasText: "Cliente semáforo QA" }).locator(".property-completeness")).toContainText("Expediente completo");
@@ -147,6 +148,7 @@ test.describe("Tanda A y B", () => {
     await seedAdminSession();
     await go("/admin/clientes/nuevo");
     await llenarDatosBasicosCliente(page, { nombre: "Cliente Excel QA", financiamiento: "contado" });
+    await llenarExpediente(page, { financiamiento: "contado" });
     await press(page.getByRole("button", { name: "Guardar" }));
     await expect(page).toHaveURL(/\/admin\/clientes$/);
     // En el teléfono exportar va tras «⋯ Más» del encabezado.

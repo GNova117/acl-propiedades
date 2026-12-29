@@ -125,24 +125,35 @@ export async function llenarDatosBasicosCliente(page, { nombre, tipo, financiami
   await siguientePaso(page);
 }
 
-// Comprador con crédito (después de llenarDatosBasicosCliente): NSS y contraseña del portal (INFONAVIT), empresa y las 2
-// referencias. Deja el formulario en el paso que sigue.
-export async function llenarCreditoComprador(page, { infonavit = true } = {}) {
+// El resto de lo obligatorio (después de llenarDatosBasicosCliente, con el mismo tipo y financiamiento), paso por paso: NSS y
+// contraseña del portal (INFONAVIT), la empresa (el comprador: con crédito su nombre y tipo, con INFONAVIT el registro
+// patronal; siempre su teléfono), las 2 referencias y, al vendedor con INFONAVIT, el número de crédito. Deja el formulario en el
+// último paso que llenó (o en el que sigue) para guardar con «Guardar».
+export async function llenarExpediente(page, { tipo = "comprador", financiamiento = "contado" } = {}) {
+  const infonavit = financiamiento === "infonavit";
+  const credito = financiamiento !== "contado";
+  const comprador = tipo !== "vendedor";
+  const vendedor = tipo !== "comprador";
   if (infonavit) await page.fill("#c-nss", "12345678901");
   await siguientePaso(page);
   if (infonavit) await page.fill("#c-contrasena_portal", "Clave-QA-1");
   await siguientePaso(page);
-  await page.fill("#c-razon_social_nombre", "AUTOMOTRIZ ELFER");
-  await page.fill("#c-razon_social_tipo", "S.A. de C.V.");
-  if (infonavit) await page.fill("#c-registro_patronal", "A4081503104");
-  await page.fill("#c-tel_empresa", "8717771234");
-  await siguientePaso(page);
+  if (comprador) {
+    if (credito) {
+      await page.fill("#c-razon_social_nombre", "AUTOMOTRIZ ELFER");
+      await page.fill("#c-razon_social_tipo", "S.A. de C.V.");
+    }
+    if (infonavit) await page.fill("#c-registro_patronal", "A4081503104");
+    await page.fill("#c-tel_empresa", "8717771234");
+    await siguientePaso(page);
+  }
   for (const n of [1, 2]) {
     await page.fill(`#c-referencia${n}_nombre`, `Referencia ${n} QA`);
     await page.fill(`#c-referencia${n}_telefono`, `871555020${n}`);
     await page.fill(`#c-referencia${n}_direccion`, `Calle Referencia ${n}`);
   }
   await siguientePaso(page);
+  if (vendedor && infonavit) await page.fill("#c-numero_credito", "1234567890");
 }
 
 // Revisión de salud común: la pantalla cargó de verdad y no está rota.
