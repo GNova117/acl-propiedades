@@ -56,7 +56,7 @@ describe("precacheManifestPlugin", () => {
   it("emite precache.json con la lista del build", () => {
     const emitted = [];
     const plugin = precacheManifestPlugin();
-    plugin.generateBundle.call({ emitFile: (f) => emitted.push(f) }, {}, { "assets/a.js": chunk("assets/a.js") });
+    plugin.generateBundle.handler.call({ emitFile: (f) => emitted.push(f) }, {}, { "assets/a.js": chunk("assets/a.js") });
     expect(emitted).toHaveLength(1);
     expect(emitted[0].fileName).toBe("precache.json");
     expect(JSON.parse(emitted[0].source).assets).toEqual(["/assets/a.js"]);
