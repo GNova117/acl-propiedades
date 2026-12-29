@@ -1868,6 +1868,12 @@
    "document": "Document captured: {{type}}"
   }
  },
+ "sellHome": {
+  "zone": "Zone",
+  "zoneUnknown": "I'm not sure",
+  "address": "Address or neighborhood",
+  "addressPlaceholder": "E.g. 123 Hidalgo Ave, Centro, Torreón"
+ },
  "socialPost": {
   "button": "Post on social media",
   "title": "Post on social media",

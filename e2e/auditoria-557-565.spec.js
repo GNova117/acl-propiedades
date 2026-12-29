@@ -98,6 +98,8 @@ test.describe("Auditoría 557–565", () => {
     expect(await height(barra)).toBeGreaterThanOrEqual(24);
 
     await go("/simulador-credito");
+    // 737: la calculadora de la subcuenta va plegada.
+    await page.getByRole("heading", { name: /subcuenta/i }).click();
     const casilla = page.locator(".ssv-calc-table__row input").first();
     await expect(casilla).toBeVisible();
     expect(await height(casilla)).toBeGreaterThanOrEqual(24);

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import Seo from "../components/Seo";
 import { db } from "../lib/dataStore";
@@ -16,20 +16,27 @@ export default function Calculator() {
   const [zones, setZones] = useState([]);
   const [propertyTypes, setPropertyTypes] = useState([]);
   // 364: la misma fórmula que «Vende tu casa» (terreno y construcción, cada uno con el precio por m² de la zona).
-  const [landArea, setLandArea] = useState(200);
-  const [builtArea, setBuiltArea] = useState(120);
-  const [zoneId, setZoneId] = useState("");
-  const [type, setType] = useState("casa");
+  // 747: los datos quedan en la dirección, para no perderlos al recargar.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [landArea, setLandArea] = useState(() => searchParams.get("terreno") ?? 200);
+  const [builtArea, setBuiltArea] = useState(() => searchParams.get("construccion") ?? 120);
+  const [zoneId, setZoneId] = useState(() => searchParams.get("zona") ?? "");
+  const [type, setType] = useState(() => searchParams.get("tipo") ?? "casa");
 
   useEffect(() => {
     db.getZones()
       .then((data) => {
         setZones(data);
-        if (data.length > 0) setZoneId(data[0].id);
+        if (data.length > 0) setZoneId((current) => current || data[0].id);
       })
       .catch(() => {});
     db.getPropertyTypes().then(setPropertyTypes).catch(() => {});
   }, []);
+
+  useEffect(() => {
+    if (!zoneId) return;
+    setSearchParams({ tipo: type, zona: zoneId, terreno: String(landArea), construccion: String(builtArea) }, { replace: true });
+  }, [type, zoneId, landArea, builtArea, setSearchParams]);
 
   const selectedZone = zones.find((z) => z.id === zoneId);
 

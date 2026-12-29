@@ -865,7 +865,7 @@ test.describe("Tanda A y B", () => {
 
     await press(page.getByRole("link", { name: "Pedir estimación formal" }));
     await expect(page).toHaveURL(/\/vende-tu-casa\?.*zona=zone-torreon/);
-    await expect(page.locator("#sh-zone")).toHaveValue("zone-torreon");
+    await expect(page.locator("#sh-zone")).toHaveValue("Torreón");
     await expect(page.locator("#sh-land")).toHaveValue("250");
     await expect(page.locator("#sh-built")).toHaveValue("140");
     await expect.poll(async () => cifras(await page.locator(".sell-estimate").innerText())).toEqual(rango);

@@ -44,6 +44,7 @@
   "departamentoPerM2": "departamentos, por m²"
  },
  "buyerGuide": {
+  "previewTitle": "Una muestra de la guía",
   "seoTitle": "Guía del comprador (PDF gratis)",
   "title": "Guía del comprador",
   "subtitle": "Todo lo que conviene saber y revisar antes de comprar tu casa, en un PDF gratuito.",
@@ -884,6 +885,12 @@
   "accept": "Usar esta firma"
  },
  "creditSim": {
+  "rateNote": "La tasa es aproximada: se calcula entre los puntos de una tabla, no con la tabla oficial de Infonavit.",
+  "jointNote": "Se suman las dos estimaciones. Infonavit confirma si pueden unir sus créditos.",
+  "secondPerson": "Segunda persona",
+  "joint": "Sumar otra persona (pareja, familiar o corresidente)",
+  "incomplete": "Llena edad, sexo y salario para ver el resultado.",
+  "example": "Ej. {{value}}",
   "compare": "Comparar con banco y contado",
   "ssvShort": "Ahorro SSV (opcional)",
   "seoTitle": "Simulador de crédito Infonavit",
@@ -899,6 +906,9 @@
   "leadSubmit": "Quiero que me orienten",
   "leadSuccess": "¡Listo! Un asesor te contactará muy pronto.",
   "ssvCalc": {
+   "removeJobN": "Quitar empleo {{n}}",
+   "yearsWorkedN": "Años trabajados, empleo {{n}}",
+   "dailySalaryN": "Salario diario, empleo {{n}}",
    "title": "Calcula tu Subcuenta de Vivienda",
    "subtitle": "Si no conoces tu saldo, estímalo aquí: agrega cada empleo con su salario diario y los años que trabajaste ahí.",
    "dailySalary": "Salario diario",
@@ -914,15 +924,20 @@
   "years_other": "{{count}} años"
  },
  "sellHome": {
+  "streetPlaceholder": "Ej. Av. Hidalgo 123",
+  "street": "Calle y número (opcional)",
+  "colonyPlaceholder": "Ej. Centro, Torreón",
+  "colony": "Colonia",
+  "visit": {
+   "success": "Recibimos tu propuesta. Un asesor te confirma la visita.",
+   "submit": "Pedir visita de valuación",
+   "title": "¿Cuándo vamos a verla?"
+  },
   "rentInstead": "¿Prefieres rentarla en lugar de venderla? Cuéntanos.",
   "seoTitle": "Vende tu casa o conoce cuánto vale",
-  "title": "¿Cuánto vale tu casa?",
+  "title": "Vende tu casa: te decimos cuánto vale",
   "subtitle": "Cuéntanos de tu propiedad y un asesor te contacta con una estimación de valor, sin costo y sin compromiso.",
   "type": "Tipo de propiedad",
-  "zone": "Zona",
-  "zoneUnknown": "No estoy seguro",
-  "address": "Dirección o colonia",
-  "addressPlaceholder": "Ej. Av. Hidalgo 123, col. Centro, Torreón",
   "landArea": "Terreno (m²)",
   "builtArea": "Construcción (m²)",
   "expectedPrice": "Precio que esperas (opcional)",
@@ -974,6 +989,11 @@
   }
  },
  "creditCompare": {
+  "shareLineCash": "{{option}}: {{upfront}} al inicio",
+  "shareLine": "{{option}}: {{upfront}} al inicio y {{payment}} al mes",
+  "shareIntro": "Comparación para una casa de {{price}}:",
+  "print": "Guardar en PDF",
+  "share": "Enviar mi comparación",
   "seoTitle": "Compara Infonavit, banco o contado",
   "title": "Compara cómo comprar tu casa",
   "subtitle": "Mira lado a lado cuánto necesitas al inicio, cuánto pagarías al mes y cuánto te cuesta en total con Infonavit, con un banco o de contado.",

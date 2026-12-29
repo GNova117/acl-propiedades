@@ -176,7 +176,7 @@ function VisitRequestForm({ property, onBack, noSlots }) {
       </div>
 
       <div className="form-field">
-        <label htmlFor="visit-name">{t("contact.name")}</label>
+        <label htmlFor="visit-name">{t("contact.name")} <span aria-hidden="true">*</span></label>
         <input id="visit-name" name="name" autoComplete="name" value={form.name} onChange={handleChange} {...fieldErrorProps("visit-name", errors.name)} />
         {errors.name && <span id={errorId("visit-name")} className="form-error">{errors.name}</span>}
       </div>
@@ -188,7 +188,7 @@ function VisitRequestForm({ property, onBack, noSlots }) {
           {errors.email && <span id={errorId("visit-email")} className="form-error">{errors.email}</span>}
         </div>
         <div className="form-field">
-          <label htmlFor="visit-phone">{t("contact.phone")}</label>
+          <label htmlFor="visit-phone">{t("contact.phone")} <span aria-hidden="true">*</span></label>
           <input id="visit-phone" name="phone" type="tel" autoComplete="tel" value={form.phone} onChange={handleChange} {...fieldErrorProps("visit-phone", errors.phone)} />
           {errors.phone && <span id={errorId("visit-phone")} className="form-error">{errors.phone}</span>}
         </div>
@@ -196,7 +196,7 @@ function VisitRequestForm({ property, onBack, noSlots }) {
 
       <div className="form-row">
         <div className="form-field">
-          <label htmlFor="visit-date">{t("scheduleVisit.date")}</label>
+          <label htmlFor="visit-date">{t("scheduleVisit.date")} <span aria-hidden="true">*</span></label>
           <input
             id="visit-date"
             name="date"
@@ -209,7 +209,7 @@ function VisitRequestForm({ property, onBack, noSlots }) {
           {errors.date && <span id={errorId("visit-date")} className="form-error">{errors.date}</span>}
         </div>
         <div className="form-field">
-          <label htmlFor="visit-time">{t("scheduleVisit.time")}</label>
+          <label htmlFor="visit-time">{t("scheduleVisit.time")} <span aria-hidden="true">*</span></label>
           <select id="visit-time" name="time" value={form.time} onChange={handleChange} {...fieldErrorProps("visit-time", errors.time)}>
             <option value="">{t("scheduleVisit.timePlaceholder")}</option>
             {REQUEST_TIME_OPTIONS.map((hour) => (

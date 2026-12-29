@@ -7,9 +7,13 @@ import { formatMXN } from "../lib/format";
 import { COMPARE_DEFAULTS, compareCredits } from "../lib/creditCompare";
 import { useUma } from "../lib/useUma";
 import { isValidPhone, sendLead } from "../lib/lead";
+import MoneyInput from "../components/MoneyInput";
+import { focusFirstError } from "../lib/focusFirstError";
+import { saveContact, withRemembered } from "../lib/rememberedContact";
 import "./PublicForms.css";
 import "./CreditCompare.css";
 import { propertyPath } from "../lib/propertyUrl.js";
+import { siteOrigin } from "../lib/site";
 
 // Comparador de opciones de compra (Infonavit, banco y contado) para una casa
 // concreta. Se llega desde la ficha de una propiedad (?propiedad=<id>, que trae
@@ -17,11 +21,22 @@ import { propertyPath } from "../lib/propertyUrl.js";
 // Mensajes (canal "comparador") con el resumen.
 export default function CreditCompare() {
   const { t, i18n } = useTranslation();
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const propertyId = searchParams.get("propiedad");
   const [property, setProperty] = useState(null);
-  const [form, setForm] = useState({ price: 1500000, salary: 20000, age: 35, sex: "", ssv: 0, ...COMPARE_DEFAULTS });
-  const [lead, setLead] = useState({ name: "", phone: "", empresa: "" });
+  // 738/747: los datos vienen (y se quedan) en la dirección: del simulador, de un enlace compartido o de recargar.
+  const [form, setForm] = useState(() => {
+    const from = (name, fallback) => searchParams.get(name) ?? fallback;
+    return {
+      price: from("precio", 1500000),
+      salary: from("salario", 20000),
+      age: from("edad", 35),
+      sex: from("sexo", ""),
+      ssv: from("ssv", 0),
+      ...COMPARE_DEFAULTS,
+    };
+  });
+  const [lead, setLead] = useState(() => withRemembered({ name: "", phone: "", empresa: "" }));
   const [errors, setErrors] = useState({});
   const [status, setStatus] = useState("idle");
   const [referenceRate, setReferenceRate] = useState(null);
@@ -50,14 +65,34 @@ export default function CreditCompare() {
       .then((p) => {
         if (!p) return;
         setProperty(p);
-        setForm((prev) => ({ ...prev, price: Number(p.price) || prev.price }));
+        // Un precio que ya venga en el enlace (lo cambió la persona) manda sobre el de la propiedad.
+        if (!searchParams.get("precio")) setForm((prev) => ({ ...prev, price: Number(p.price) || prev.price }));
       })
       .catch(() => {});
+  // Solo al cambiar de propiedad: los parámetros se leen una vez.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [propertyId]);
 
   const uma = useUma();
   const result = useMemo(() => compareCredits(form, uma), [form, uma]);
-  const change = (field) => (e) => setForm((prev) => ({ ...prev, [field]: e.target.value }));
+  const change = (field) => (e) => {
+    setTouched(true);
+    setForm((prev) => ({ ...prev, [field]: e.target.value }));
+  };
+  const setMoney = (field) => (value) => {
+    setTouched(true);
+    setForm((prev) => ({ ...prev, [field]: value }));
+  };
+  const [touched, setTouched] = useState(false);
+  useEffect(() => {
+    if (!touched) return;
+    const next = new URLSearchParams();
+    if (propertyId) next.set("propiedad", propertyId);
+    for (const [name, value] of [["precio", form.price], ["salario", form.salary], ["edad", form.age], ["sexo", form.sex], ["ssv", form.ssv]]) {
+      if (value !== "") next.set(name, String(value));
+    }
+    setSearchParams(next, { replace: true });
+  }, [touched, form, propertyId, setSearchParams]);
   const changeLead = (e) => setLead((prev) => ({ ...prev, [e.target.name]: e.target.value }));
   const by = Object.fromEntries(result.options.map((o) => [o.key, o]));
   const years = (n) => t("creditCompare.years", { count: n });
@@ -92,7 +127,7 @@ export default function CreditCompare() {
     if (!lead.phone.trim()) next.phone = t("contact.required");
     else if (!isValidPhone(lead.phone)) next.phone = t("contactRequest.invalidPhone");
     setErrors(next);
-    if (Object.keys(next).length > 0) return;
+    if (Object.keys(next).length > 0) return focusFirstError(e.target);
 
     setStatus("sending");
     const message = [
@@ -114,7 +149,29 @@ export default function CreditCompare() {
       details: { price: result.price, salary: Number(form.salary), age: Number(form.age), property_id: property?.id || null },
     });
     setStatus(outcome);
-    if (outcome === "success") setLead({ name: "", phone: "", empresa: "" });
+    if (outcome === "success") {
+      saveContact(lead);
+      setLead({ name: "", phone: "", empresa: "" });
+    }
+  };
+
+  const share = () => {
+    const params = new URLSearchParams({ precio: form.price, salario: form.salary, edad: form.age, sexo: form.sex, ssv: form.ssv });
+    if (propertyId) params.set("propiedad", propertyId);
+    const lines = [
+      t("creditCompare.shareIntro", { price: formatMXN(result.price) }),
+      ...["infonavit", "banco", "contado"]
+        .filter((key) => key !== "infonavit" || by.infonavit.available)
+        .map((key) =>
+          t(by[key].payment > 0 ? "creditCompare.shareLine" : "creditCompare.shareLineCash", {
+            option: t(`creditCompare.options.${key}`),
+            upfront: formatMXN(by[key].cashNow),
+            payment: formatMXN(by[key].payment),
+          }),
+        ),
+      `${siteOrigin()}/comparar-creditos?${params}`,
+    ];
+    window.open(`https://wa.me/?text=${encodeURIComponent(lines.join("\n"))}`, "_blank", "noopener");
   };
 
   const badge = (o, key) => {
@@ -146,11 +203,11 @@ export default function CreditCompare() {
           <div className="form-row">
             <div className="form-field">
               <label htmlFor="cc-price">{t("creditCompare.price")}</label>
-              <input id="cc-price" type="number" min="0" inputMode="numeric" value={form.price} onChange={change("price")} />
+              <MoneyInput id="cc-price" value={form.price} onChange={setMoney("price")} />
             </div>
             <div className="form-field">
               <label htmlFor="cc-salary">{t("infonavit.monthlySalary")}</label>
-              <input id="cc-salary" type="number" min="0" inputMode="numeric" value={form.salary} onChange={change("salary")} />
+              <MoneyInput id="cc-salary" value={form.salary} onChange={setMoney("salary")} />
             </div>
           </div>
           <div className="form-row">
@@ -168,7 +225,7 @@ export default function CreditCompare() {
             </div>
             <div className="form-field">
               <label htmlFor="cc-ssv">{t("creditSim.ssvShort")}</label>
-              <input id="cc-ssv" type="number" min="0" inputMode="numeric" value={form.ssv} onChange={change("ssv")} />
+              <MoneyInput id="cc-ssv" value={form.ssv} onChange={setMoney("ssv")} />
             </div>
           </div>
 
@@ -236,7 +293,16 @@ export default function CreditCompare() {
           })}
         </div>
 
-        <p className="form-hint">{t("creditCompare.disclaimer", { closing: form.closingCostsPct })}</p>
+        <p className="form-hint">{t("creditCompare.disclaimer", { closing: form.closingCostsPct })} {t("creditSim.rateNote")}</p>
+        {/* 746: la decisión casi siempre se toma entre dos. */}
+        <div className="credit-compare__share">
+          <button type="button" className="btn btn-outline" onClick={share}>
+            {t("creditCompare.share")}
+          </button>
+          <button type="button" className="btn btn-outline" onClick={() => window.print()}>
+            {t("creditCompare.print")}
+          </button>
+        </div>
 
         <div className="card public-form-card mt-6">
           <h2 className="mt-0">{t("creditCompare.leadTitle")}</h2>
@@ -253,12 +319,12 @@ export default function CreditCompare() {
               </div>
               <div className="form-row">
                 <div className="form-field">
-                  <label htmlFor="cc-name">{t("contact.name")}</label>
+                  <label htmlFor="cc-name">{t("contact.name")} <span aria-hidden="true">*</span></label>
                   <input id="cc-name" name="name" autoComplete="name" value={lead.name} onChange={changeLead} aria-invalid={Boolean(errors.name)} />
                   {errors.name && <span className="form-error">{errors.name}</span>}
                 </div>
                 <div className="form-field">
-                  <label htmlFor="cc-phone">{t("contact.phone")}</label>
+                  <label htmlFor="cc-phone">{t("contact.phone")} <span aria-hidden="true">*</span></label>
                   <input
                     id="cc-phone"
                     name="phone"

@@ -179,7 +179,7 @@ export default function AlertSignupCard({ mode, variant = mode, criteria, proper
           <input id={`alert-${mode}-empresa`} name="empresa" value={form.empresa} onChange={change} tabIndex={-1} autoComplete="off" />
         </div>
         <div className="form-field">
-          <label htmlFor={`alert-${mode}-name`}>{t("contact.name")}</label>
+          <label htmlFor={`alert-${mode}-name`}>{t("contact.name")} <span aria-hidden="true">*</span></label>
           <input id={`alert-${mode}-name`} name="name" autoComplete="name" value={form.name} onChange={change} {...fieldErrorProps(`alert-${mode}-name`, errors.name)} />
           {errors.name && <span id={errorId(`alert-${mode}-name`)} className="form-error">{errors.name}</span>}
         </div>
@@ -200,7 +200,7 @@ export default function AlertSignupCard({ mode, variant = mode, criteria, proper
 
         {contactMethod === "whatsapp" ? (
           <div className="form-field">
-            <label htmlFor={`alert-${mode}-phone`}>{t("alerts.whatsapp")}</label>
+            <label htmlFor={`alert-${mode}-phone`}>{t("alerts.whatsapp")} <span aria-hidden="true">*</span></label>
             <input
               id={`alert-${mode}-phone`}
               name="phone"
@@ -216,7 +216,7 @@ export default function AlertSignupCard({ mode, variant = mode, criteria, proper
           </div>
         ) : (
           <div className="form-field">
-            <label htmlFor={`alert-${mode}-email`}>{t("alerts.email")}</label>
+            <label htmlFor={`alert-${mode}-email`}>{t("alerts.email")} <span aria-hidden="true">*</span></label>
             <input
               id={`alert-${mode}-email`}
               name="email"

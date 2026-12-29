@@ -44,6 +44,7 @@
   "departamentoPerM2": "apartments, per m²"
  },
  "buyerGuide": {
+  "previewTitle": "A sample of the guide",
   "seoTitle": "Home buyer's guide (free PDF)",
   "title": "Home buyer's guide",
   "subtitle": "Everything worth knowing and checking before you buy your home, in a free PDF.",
@@ -884,6 +885,12 @@
   "accept": "Use this signature"
  },
  "creditSim": {
+  "rateNote": "The rate is approximate: it is interpolated between points of a table, not taken from the official Infonavit table.",
+  "jointNote": "Both estimates are added. Infonavit confirms whether you can combine your loans.",
+  "secondPerson": "Second person",
+  "joint": "Add another person (partner, relative or co-resident)",
+  "incomplete": "Fill in age, sex and salary to see the result.",
+  "example": "E.g. {{value}}",
   "compare": "Compare with bank and cash",
   "ssvShort": "SSV savings (optional)",
   "seoTitle": "Infonavit credit simulator",
@@ -899,6 +906,9 @@
   "leadSubmit": "I want guidance",
   "leadSuccess": "Done! An advisor will contact you very soon.",
   "ssvCalc": {
+   "removeJobN": "Remove job {{n}}",
+   "yearsWorkedN": "Years worked, job {{n}}",
+   "dailySalaryN": "Daily salary, job {{n}}",
    "title": "Estimate your Housing Subaccount",
    "subtitle": "If you don't know your balance, estimate it here: add each job with its daily salary and the years you worked there.",
    "dailySalary": "Daily salary",
@@ -914,15 +924,20 @@
   "years_other": "{{count}} years"
  },
  "sellHome": {
+  "streetPlaceholder": "E.g. Av. Hidalgo 123",
+  "street": "Street and number (optional)",
+  "colonyPlaceholder": "E.g. Centro, Torreón",
+  "colony": "Neighborhood",
+  "visit": {
+   "success": "We got your request. An advisor will confirm the visit.",
+   "submit": "Request a valuation visit",
+   "title": "When can we come to see it?"
+  },
   "rentInstead": "Rather rent it out than sell it? Tell us.",
   "seoTitle": "Sell your home or find out what it is worth",
-  "title": "How much is your home worth?",
+  "title": "Sell your home: we tell you what it is worth",
   "subtitle": "Tell us about your property and an advisor will contact you with a value estimate, free and with no commitment.",
   "type": "Property type",
-  "zone": "Zone",
-  "zoneUnknown": "I'm not sure",
-  "address": "Address or neighborhood",
-  "addressPlaceholder": "E.g. 123 Hidalgo Ave, Centro, Torreón",
   "landArea": "Land (m²)",
   "builtArea": "Built area (m²)",
   "expectedPrice": "Price you expect (optional)",
@@ -974,6 +989,11 @@
   }
  },
  "creditCompare": {
+  "shareLineCash": "{{option}}: {{upfront}} upfront",
+  "shareLine": "{{option}}: {{upfront}} upfront and {{payment}} a month",
+  "shareIntro": "Comparison for a {{price}} home:",
+  "print": "Save as PDF",
+  "share": "Send my comparison",
   "seoTitle": "Compare Infonavit, bank or cash",
   "title": "Compare how to buy your home",
   "subtitle": "See side by side how much you need upfront, what you would pay each month and the total cost with Infonavit, a bank or cash.",

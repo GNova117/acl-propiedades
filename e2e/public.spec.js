@@ -324,7 +324,8 @@ test.describe("Formularios de contacto", () => {
     expect(await page.locator("form .form-error").count()).toBeGreaterThanOrEqual(3);
     await page.fill("#sh-name", "Vendedor QA");
     await page.fill("#sh-phone", "8711234567");
-    await page.fill("#sh-address", "Calle Prueba 123, Torreón");
+    await page.fill("#sh-zone", "Centro");
+    await page.fill("#sh-address", "Calle Prueba 123");
     await page.fill("#sh-land", "200");
     await page.fill("#sh-built", "150");
     await page.fill("#sh-price", "1800000");

@@ -1868,6 +1868,12 @@
    "document": "Documento capturado: {{type}}"
   }
  },
+ "sellHome": {
+  "zone": "Zona",
+  "zoneUnknown": "No estoy seguro",
+  "address": "Dirección o colonia",
+  "addressPlaceholder": "Ej. Av. Hidalgo 123, col. Centro, Torreón"
+ },
  "socialPost": {
   "button": "Publicar en redes",
   "title": "Publicar en redes",
