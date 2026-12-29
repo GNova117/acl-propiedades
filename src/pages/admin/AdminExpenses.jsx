@@ -5,6 +5,7 @@ import { db } from "../../lib/dataStore";
 import { formatMXN } from "../../lib/format";
 import { MUNICIPALITIES, PROFILES, TEMPLATE_CONCEPTS, computeBreakdown, creditRefund, rateText, toConceptFields, toReportItems, validateConcept } from "../../lib/expenseBreakdown";
 import "./admin.css";
+import "./AdminSalesReports.css"; // pestañas
 import LoadingState from "../../components/LoadingState";
 import { confirmDialog, notify } from "../../lib/toast";
 
@@ -27,6 +28,8 @@ export default function AdminExpenses() {
   const [properties, setProperties] = useState([]);
   const [form, setForm] = useState(null); // { id?, ...campos } mientras se agrega o edita
   const [formError, setFormError] = useState("");
+  const [view, setView] = useState("calc"); // 1069: «Calcular» para el cliente aparte de las «Tarifas» de toda la oficina
+  const editingRates = view === "rates";
   const [copied, setCopied] = useState(false);
   const [pdfBusy, setPdfBusy] = useState(false);
   const [savingReport, setSavingReport] = useState(false);
@@ -283,6 +286,15 @@ export default function AdminExpenses() {
         </div>
       </div>
 
+      <div className="sr-tabs expenses-tabs" role="tablist">
+        {["calc", "rates"].map((key) => (
+          <button key={key} type="button" role="tab" aria-selected={view === key} className={`sr-tab ${view === key ? "sr-tab--active" : ""}`} onClick={() => { setView(key); setForm(null); setFormError(""); }}>
+            {t(`expenses.tabs.${key}`)}
+          </button>
+        ))}
+      </div>
+      {editingRates && <p className="form-hint">{t("expenses.ratesHint")}</p>}
+
       {/* En el teléfono cada rubro es una tarjeta (admin-table--cards; acomodo en admin.css, .admin-table--expenses). */}
       <div className="card admin-table-wrapper admin-table-wrapper--cards mb-2">
         <table className="admin-table admin-table--cards admin-table--expenses">
@@ -291,17 +303,17 @@ export default function AdminExpenses() {
               <th>{t("expenses.concept")}</th>
               <th>{t("expenses.rate")}</th>
               <th>{t("expenses.amount")}</th>
-              <th>{t("common.actions")}</th>
+              {editingRates && <th>{t("common.actions")}</th>}
             </tr>
           </thead>
           <tbody>
             {loading ? (
               <tr>
-                <td colSpan={4}><LoadingState variant="rows" /></td>
+                <td colSpan={editingRates ? 4 : 3}><LoadingState variant="rows" /></td>
               </tr>
             ) : breakdown.rows.length === 0 ? (
               <tr>
-                <td colSpan={4}>{t("expenses.empty")}</td>
+                <td colSpan={editingRates ? 4 : 3}>{t("expenses.empty")}</td>
               </tr>
             ) : (
               breakdown.rows.map((r) => (
@@ -309,6 +321,7 @@ export default function AdminExpenses() {
                   <td className="cell-name">{r.name}</td>
                   <td className="cell-rate">{rateText(r, t)}</td>
                   <td className="cell-amount">{formatMXN(r.amount)}</td>
+                  {editingRates && (
                   <td className="admin-table__actions cell-actions">
                     <button type="button" className="btn btn-outline btn-sm" onClick={() => setForm({ ...r, value: String(r.value) })}>
                       {t("common.edit")}
@@ -317,6 +330,7 @@ export default function AdminExpenses() {
                       {t("common.delete")}
                     </button>
                   </td>
+                  )}
                 </tr>
               ))
             )}
@@ -325,7 +339,7 @@ export default function AdminExpenses() {
             <tfoot>
               <tr>
                 <th colSpan={2}>{t("expenses.total")}</th>
-                <th colSpan={2}>{formatMXN(breakdown.total)}</th>
+                <th colSpan={editingRates ? 2 : 1}>{formatMXN(breakdown.total)}</th>
               </tr>
             </tfoot>
           )}
@@ -363,11 +377,24 @@ export default function AdminExpenses() {
       <div className="expenses-actions">
         {breakdown.rows.length === 0 && (
           <div className="expenses-actions__group">
-          <button type="button" className={"btn btn-primary"} onClick={loadTemplate} title={t("expenses.templateHint")}>
-            {t("expenses.loadTemplate", { municipality })}
-          </button>
+            <button type="button" className="btn btn-primary" onClick={loadTemplate} title={t("expenses.templateHint")}>
+              {t("expenses.loadTemplate", { municipality })}
+            </button>
           </div>
         )}
+        {editingRates ? (
+          <div className="expenses-actions__group" data-write-only>
+            <button type="button" className="btn btn-outline" onClick={() => setForm(emptyForm(municipality, profile))}>
+              {t("expenses.add")}
+            </button>
+            {breakdown.rows.length > 0 && (
+              <button type="button" className="btn btn-outline" onClick={loadTemplate} title={t("expenses.templateHint")}>
+                {t("expenses.loadTemplate", { municipality })}
+              </button>
+            )}
+          </div>
+        ) : (
+          <>
         <div className="expenses-actions__group">
           <button type="button" className={`btn ${breakdown.rows.length === 0 ? "btn-outline" : "btn-primary"}`} onClick={copyText} disabled={breakdown.rows.length === 0}>
             {copied ? `✓ ${t("expenses.copied")}` : t("expenses.copy")}
@@ -396,26 +423,20 @@ export default function AdminExpenses() {
             {t("expenses.history.save")}
           </button>
         </div>
-        <details className="expenses-more">
-          <summary className="btn btn-outline">{t("common.more")}</summary>
-          <div className="expenses-actions__group">
-          <button type="button" className="btn btn-outline" onClick={downloadPdf} disabled={breakdown.rows.length === 0 || pdfBusy}>
-            {pdfBusy ? <span className="spinner" /> : null}
-            {t("expenses.pdf.download")}
-          </button>
-          {breakdown.rows.length > 0 && (
-          <button type="button" className={"btn btn-outline"} onClick={loadTemplate} title={t("expenses.templateHint")}>
-            {t("expenses.loadTemplate", { municipality })}
-          </button>
-          )}
-          <button type="button" className="btn btn-outline" onClick={() => setForm(emptyForm(municipality, profile))}>
-            {t("expenses.add")}
-          </button>
-          <Link to="/admin/gastos/historial" className="btn btn-outline">
-            {t("expenses.history.view")}
-          </Link>
-          </div>
-        </details>
+            <details className="expenses-more">
+              <summary className="btn btn-outline">{t("common.more")}</summary>
+              <div className="expenses-actions__group">
+                <button type="button" className="btn btn-outline" onClick={downloadPdf} disabled={breakdown.rows.length === 0 || pdfBusy}>
+                  {pdfBusy ? <span className="spinner" /> : null}
+                  {t("expenses.pdf.download")}
+                </button>
+                <Link to="/admin/gastos/historial" className="btn btn-outline">
+                  {t("expenses.history.view")}
+                </Link>
+              </div>
+            </details>
+          </>
+        )}
       </div>
 
       {saveMessage && <p className={saveMessage.error ? "form-error" : "form-hint"}>{saveMessage.text}</p>}

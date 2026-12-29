@@ -627,3 +627,9 @@
   background: var(--color-surface);
   font-size: 0.9rem;
 }
+
+/* 1183: en el teléfono la barra de arriba es solo para buscar y avisos */
+@media (max-width: 860px) {
+  .admin-layout__how { display: none; }
+}
+.admin-layout__how { white-space: nowrap; }

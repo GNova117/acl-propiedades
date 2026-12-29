@@ -48,6 +48,21 @@ export default function AdminCommissions() {
       { label: t("commissions.payDate"), value: (r) => r.paid_on || "" },
     ]);
 
+  // 1143: recibo en PDF de lo que se ve, para un asesor.
+  const receipt = async () => {
+    const total = visible.reduce((sum, r) => sum + Number(r.amount || 0), 0);
+    const { downloadContractPdf } = await import("../../lib/contractPdf");
+    await downloadContractPdf({
+      title: t("commissions.receipt.title"),
+      placeDate: longDate(today),
+      paragraphs: [t("commissions.receipt.body", { name: name(advisorFilter), total: formatMXN(total) })],
+      data: visible.map((r) => [`${title(r.property_id)} · ${t(`commissions.concepts.${r.concept}`)}`, `${formatMXN(r.amount)} · ${r.status === "pagada" ? t("commissions.paidOn", { date: longDate(r.paid_on) }) : t("commissions.pending")}`]),
+      clauses: [],
+      signatures: [{ label: name(advisorFilter) }, { label: "ACL Propiedades" }],
+      fileName: `Recibo_comisiones_${name(advisorFilter).replace(/\s+/g, "_")}.pdf`,
+    });
+  };
+
   const act = async (fn) => {
     setError("");
     try {
@@ -63,6 +78,9 @@ export default function AdminCommissions() {
       <div className="admin-header">
         <h1>{t("commissions.navTitle")}</h1>
         <div className="admin-header__actions">
+          <button type="button" className="btn btn-outline" onClick={() => act(receipt)} disabled={!advisorFilter || visible.length === 0} title={advisorFilter ? undefined : t("commissions.receipt.pickAdvisor")}>
+            {t("commissions.receipt.button")}
+          </button>
           <button type="button" className="btn btn-outline" onClick={exportVisible} disabled={visible.length === 0}>
             {t("common.exportCsv")}
           </button>

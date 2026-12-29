@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { db } from "../../lib/dataStore";
 import { SECTION_KEYS, ADMIN_ROLE_SLUG } from "../../lib/accessControl";
 import "./admin.css";
+import { menuFor } from "../../lib/adminNav";
 import "./AdminLogin.css";
 import { confirmDialog, notify } from "../../lib/toast";
 import { notifyLoadError } from "../../lib/loadError";
@@ -276,6 +277,15 @@ export default function AdminRoles() {
               <p className="form-hint">
                 {role.sections.length > 0 ? role.sections.map((key) => t(`accessControl.sections.${key}`)).join(", ") : "—"}
               </p>
+              <details className="role-preview">
+                <summary>{t("accessControl.preview")}</summary>
+                <ul>
+                  {menuFor(role.sections).map((item) => (
+                    <li key={item.to}>{t(item.labelKey)}</li>
+                  ))}
+                </ul>
+                {role.read_only && <p className="form-hint">{t("accessControl.readOnlyHint")}</p>}
+              </details>
               {locked ? (
                 <p className="form-hint">{t("accessControl.adminRoleLocked")}</p>
               ) : (

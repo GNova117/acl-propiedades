@@ -101,7 +101,8 @@ export function computeFunnel({ prospects, history, periodDays = null, now = new
   const funnel = FUNNEL_STAGES.map((stage, i) => {
     const reachedCount = rows.filter((r) => r.reached >= i).length;
     const prevCount = i === 0 ? total : rows.filter((r) => r.reached >= i - 1).length;
-    return { stage, reached: reachedCount, pctOfTotal: pct(reachedCount, total), conversionFromPrev: i === 0 ? null : pct(reachedCount, prevCount) };
+    const people = rows.filter((r) => r.reached >= i).map((r) => ({ id: r.id, name: r.name }));
+    return { stage, people, reached: reachedCount, pctOfTotal: pct(reachedCount, total), conversionFromPrev: i === 0 ? null : pct(reachedCount, prevCount) };
   });
 
   // Motivos de pérdida (sin distinguir mayúsculas ni espacios de más).

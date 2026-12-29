@@ -13,6 +13,7 @@ import {
 } from "../../lib/solicitudCredito";
 import "./AdminClientProfiling.css";
 import "./admin.css";
+import { useRecordView } from "../../lib/useRecordView";
 import LoadingState from "../../components/LoadingState";
 import { confirmDialog, notify } from "../../lib/toast";
 import { tryAction } from "../../lib/loadError";
@@ -27,8 +28,8 @@ export default function AdminSolicitudCredito() {
   const [properties, setProperties] = useState([]);
   const [loading, setLoading] = useState(true);
   const [loadFailed, setLoadFailed] = useState(false); // 1106: no es lo mismo que «no hay ninguna»
-  const [mode, setMode] = useState("list"); // list | form | read
   const [current, setCurrent] = useState(null);
+  const [mode, setView] = useRecordView(current, (id) => openRecord(id));
   const [form, setForm] = useState(() => emptyForm(SOLICITUD_CREDITO_SECTIONS));
   const [clienteId, setClienteId] = useState("");
   const [propiedadId, setPropiedadId] = useState("");
@@ -67,7 +68,7 @@ export default function AdminSolicitudCredito() {
     setForm(emptyForm(SOLICITUD_CREDITO_SECTIONS));
     setPropiedadId("");
     setErrors({});
-    setMode("form");
+    setView("nueva", { replace: true });
     handleClienteChange(prefillId);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [clients, location.state]);
@@ -128,7 +129,7 @@ export default function AdminSolicitudCredito() {
     setClienteId("");
     setPropiedadId("");
     setErrors({});
-    setMode("form");
+    setView("nueva");
   };
 
   const openRecord = async (id) => {
@@ -143,13 +144,13 @@ export default function AdminSolicitudCredito() {
     setCurrent(full);
     setClienteId(full.cliente_id || "");
     setPropiedadId(full.propiedad_id || "");
-    setMode("read");
+    setView(full.id, { replace: id === new URLSearchParams(window.location.search).get("vista") });
   };
 
   const startEdit = () => {
     setForm({ ...emptyForm(SOLICITUD_CREDITO_SECTIONS), ...toFormValues(current) });
     setErrors({});
-    setMode("form");
+    setView("editar");
   };
 
   const save = async ({ withPdf }) => {
@@ -163,7 +164,7 @@ export default function AdminSolicitudCredito() {
       const saved = current ? await db.updateSolicitudCredito(current.id, payload) : await db.addSolicitudCredito(payload);
       const full = (await db.getSolicitudCreditoById(saved.id)) || saved;
       setCurrent(full);
-      setMode("read");
+      setView(full.id, { replace: true });
       load();
       if (withPdf) {
         await downloadSolicitudCreditoPdf(full, solicitudCreditoNombre(full));
@@ -193,7 +194,7 @@ export default function AdminSolicitudCredito() {
     if (!(await tryAction(() => db.deleteSolicitudCredito(id)))) return;
     if (current?.id === id) {
       setCurrent(null);
-      setMode("list");
+      setView("", { replace: true });
     }
     load();
   };
@@ -328,7 +329,7 @@ export default function AdminSolicitudCredito() {
               className="btn btn-outline"
               onClick={() => {
                 setErrors({});
-                setMode(current ? "read" : "list");
+                setView(current ? current.id : "");
               }}
             >
               {t("common.cancel")}
@@ -365,7 +366,7 @@ export default function AdminSolicitudCredito() {
               {busyPdfId === current.id ? <span className="spinner" /> : null}
               {t("profiling.downloadPdf")}
             </button>
-            <button type="button" className="btn btn-outline" onClick={() => setMode("list")}>
+            <button type="button" className="btn btn-outline" onClick={() => setView("")}>
               {t("profiling.backToList")}
             </button>
           </div>

@@ -1464,6 +1464,7 @@
     "view": "Ver"
   },
   "accessControl": {
+    "preview": "Ver qué ve este rol",
     "copyOf": "{{name}} (copia)",
     "duplicate": "Duplicar",
     "askToLink": "Pide a un administrador que la ligue en «Roles y accesos».",
@@ -1539,6 +1540,12 @@
     }
   },
   "zones": {
+    "saveAll": "Guardar cambios ({{count}})",
+    "pageOf": "Página {{page}} de {{total}}",
+    "nextPage": "Siguiente",
+    "prevPage": "Anterior",
+    "pages": "Páginas de zonas",
+    "status": "Precio y uso",
     "neighborhood": "Colonia",
     "noCity": "Sin ciudad (nombre completo)",
     "city": "Ciudad",
@@ -2073,6 +2080,10 @@
     "clientSheet": "Datos del cliente"
   },
   "salesReports": {
+    "meeting": {
+      "button": "PDF para la junta",
+      "title": "Resumen para la junta"
+    },
     "speed": {
       "concept": "Concepto",
       "days": "Días en promedio",
@@ -2171,6 +2182,8 @@
       "explain": "Estas propiedades están marcadas como \"Vendida\" pero falta decir quién las vendió y cuándo; hasta entonces no cuentan en los reportes."
     },
     "form": {
+      "testimonialMessage": "¡Felicidades por {{title}}! ¿Nos ayudas contando cómo fue tu experiencia con ACL Propiedades? {{link}}",
+      "askTestimonial": "Pedir su testimonio por WhatsApp",
       "seeCommission": "Ver comisión",
       "saved": "Venta registrada: {{title}}.",
       "title": "Registrar una venta",
@@ -2275,6 +2288,11 @@
     }
   },
   "expenses": {
+    "tabs": {
+      "rates": "Tarifas",
+      "calc": "Calcular"
+    },
+    "ratesHint": "Estas tarifas las usa toda la oficina: lo que cambies aquí cambia los cálculos de todos.",
     "creditAmount": "Monto del crédito",
     "refund": {
       "surplus": "Sobrante del crédito",
@@ -2680,6 +2698,15 @@
     "frozenAtSale": "Precio de lista del día en que se registró la venta."
   },
   "infonavit": {
+    "summary": "Simulación Infonavit{{name}}: capacidad total {{total}} (crédito {{credit}} y subcuenta {{ssv}}), pago mensual aproximado {{payment}}, plazo {{years}} años, tasa {{rate}} %. Es una estimación, no una oferta.",
+    "saveError": "No se pudo guardar.",
+    "saved": "Guardado en las notas del cliente.",
+    "save": "Guardar en la ficha del cliente",
+    "send": "Enviar por WhatsApp",
+    "termYears": "{{years}} años",
+    "term": "Plazo",
+    "noClient": "Sin cliente",
+    "client": "Cliente (opcional)",
     "sexChoose": "Elige una opción",
     "title": "Simulador de crédito Infonavit",
     "subtitle": "Estima tu crédito Infonavit tradicional, tu cuota mensual y tu capacidad total de compra a partir de tu edad, salario y ahorro en la Subcuenta de Vivienda.",
@@ -2699,6 +2726,20 @@
     "monthlyPayment": "Cuota / retención mensual estimada"
   },
   "backup": {
+    "check": {
+      "errors": {
+        "bad_password": "La contraseña no es correcta (o el archivo está dañado).",
+        "need_password": "Este respaldo está protegido: escribe su contraseña.",
+        "not_backup": "Ese archivo no es un respaldo de datos o está dañado."
+      },
+      "ok": "El archivo se puede leer. Respaldo del {{date}}: {{rows}} registros en {{tables}} tablas.",
+      "button": "Revisar",
+      "file": "Archivo de respaldo (.json)",
+      "hint": "Elige un archivo de respaldo de datos para ver qué trae. Se lee en este aparato; no se sube ni se restaura nada.",
+      "title": "Revisar un respaldo"
+    },
+    "passwordHint": "Protege el respaldo de datos. Sin ella no se puede abrir, así que guárdala aparte.",
+    "password": "Contraseña del respaldo (opcional)",
     "navTitle": "Respaldo",
     "movedHint": "El respaldo y la retención de papelería ahora tienen su propio apartado:",
     "fullTitle": "Respaldo completo (datos + fotos y documentos)",
@@ -3471,6 +3512,7 @@
     }
   },
   "funnel": {
+    "seePeople": "Ver quiénes son",
     "durationDays": "{{days}} días",
     "durationsTitle": "Cuánto pasan en cada etapa",
     "compare": "Periodo anterior: {{total}} prospectos, {{closed}} cerrados ({{rate}} %).",
@@ -3758,6 +3800,10 @@
     "later": "Ahora no"
   },
   "valuation": {
+    "closed": {
+      "empty": "Todavía no hay ventas cerradas en esta zona ni en su ciudad.",
+      "title": "Ventas parecidas cerradas por la oficina"
+    },
     "chooseZone": "Elige una zona…",
     "title": "Estimación de valor",
     "subtitle": "Mide el terreno y la construcción sobre el mapa (o captura los m² a mano) y obtén un rango de valor con los precios por m² de la zona.",
@@ -5614,6 +5660,12 @@
     "hint": "Movimiento: cambios en la ficha, visitas, citas o prospectos nuevos de esa propiedad."
   },
   "commissions": {
+    "receipt": {
+      "body": "Comisiones de {{name}} por un total de {{total}}.",
+      "title": "Recibo de comisiones",
+      "pickAdvisor": "Elige un asesor para generar su recibo",
+      "button": "Recibo en PDF"
+    },
     "month": "Mes",
     "amount": "Monto",
     "concept": "Concepto",
@@ -5696,6 +5748,8 @@
     "detailSales_other": "{{count}} ventas"
   },
   "help": {
+    "version": "Versión {{version}}",
+    "howTo": "¿Cómo hago…?",
     "navTitle": "Ayuda",
     "title": "Ayuda",
     "hint": "Cómo usar cada parte del panel. Solo salen los temas de los apartados que tu rol tiene.",
@@ -6177,6 +6231,13 @@
     }
   },
   "advisorList": {
+    "leaving": {
+      "without": "Eliminar sin reasignar",
+      "move": "Pasar todo y eliminar",
+      "heir": "¿A quién se le pasan?",
+      "has": "Tiene {{ownedProperties}} propiedades, {{openProspects}} prospectos abiertos y {{upcomingCitas}} citas por venir.",
+      "title": "Eliminar a {{name}}"
+    },
     "deleteWithImpact": "Este asesor tiene {{ownedProperties}} propiedades, {{openProspects}} prospectos abiertos y {{upcomingCitas}} citas por venir. Si lo eliminas quedan sin responsable. ¿Eliminar?",
     "short": {
       "openProspects": "Abiertos",
@@ -6577,6 +6638,8 @@
     "sin_dato": "Sin dato"
   },
   "documentFreshness": {
+    "signing": "firma el {{date}}",
+    "office": "Clientes con documentos por renovar: {{count}}",
     "title_one": "{{count}} documento por actualizar",
     "title_other": "{{count}} documentos por actualizar",
     "stale": "tiene {{days}} días: ya conviene pedirlo de nuevo",

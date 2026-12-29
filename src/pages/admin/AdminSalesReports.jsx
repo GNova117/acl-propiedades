@@ -363,6 +363,27 @@ export default function AdminSalesReports() {
     ]);
   };
 
+  // 1125: el resumen del periodo en una hoja, para la junta.
+  const downloadMeetingPdf = async () => {
+    const { downloadContractPdf } = await import("../../lib/contractPdf");
+    await downloadContractPdf({
+      title: t("salesReports.meeting.title"),
+      placeDate: periodLabel,
+      paragraphs: [],
+      data: [
+        [t("salesReports.kpi.sold", { period: periodLabel }), String(periodRows.length)],
+        [t("salesReports.kpi.volume"), formatMXN(profit.volume)],
+        ...(canSeeProfit ? [[t("salesReports.kpi.officeProfit"), formatMXN(profit.utilidadOficina)]] : []),
+        [t("salesReports.kpi.inventory"), String(inventory.length)],
+        ...performance.map((a) => [a.name ?? t("salesReports.noAdvisor"), `${a.sales} ${t("salesReports.performance.sales")} · ${formatMXN(a.volume || 0)}`]),
+        ...bySource.map((row) => [t(`saleSource.${row.source}`), `${row.count} ${t("salesReports.sources.sales")}`]),
+      ],
+      clauses: [],
+      signatures: [],
+      fileName: `Resumen_junta_${periodLabel.replace(/\s+/g, "_")}.pdf`,
+    });
+  };
+
   const exportProfit = () => {
     exportToCsv("utilidad.csv", monthlyProfitRows.filter((m) => m.sold > 0), [
       { label: t("salesReports.filters.month"), value: (m) => monthLabels[m.month] },
@@ -493,6 +514,9 @@ export default function AdminSalesReports() {
         <>
           <button type="button" className="btn btn-outline btn-sm mb-2" onClick={exportSummary}>
             {t("common.exportCsv")}
+          </button>{" "}
+          <button type="button" className="btn btn-outline btn-sm mb-2" onClick={() => downloadMeetingPdf().catch((err) => notify(err.message))}>
+            {t("salesReports.meeting.button")}
           </button>
           <div className="admin-stats">
             <div className="card admin-stat-card">
@@ -951,6 +975,13 @@ export default function AdminSalesReports() {
             {savedNote && (
               <p className="form-hint" role="status" data-testid="sale-saved">
                 {t("salesReports.form.saved", { title: savedNote.title })}{" "}
+                <a
+                  href={`https://wa.me/?text=${encodeURIComponent(t("salesReports.form.testimonialMessage", { title: savedNote.title, link: import.meta.env.VITE_GOOGLE_REVIEW_URL || "" }).trim())}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {t("salesReports.form.askTestimonial")}
+                </a>{" "}
                 {canSeeProfit && (
                   <Link to={`/admin/propiedades/${savedNote.id}/liquidacion`}>{t("salesReports.form.seeCommission")}</Link>
                 )}{" "}

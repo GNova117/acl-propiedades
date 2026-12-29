@@ -257,6 +257,18 @@ export default function AdminFunnel() {
                   <div className="funnel-bar" role="img" aria-label={`${step.reached} · ${num(step.pctOfTotal)} %`}>
                     <span style={{ width: `${step.pctOfTotal}%` }} />
                   </div>
+                  {step.people.length > 0 && (
+                    <details className="funnel-people">
+                      <summary>{t("funnel.seePeople")}</summary>
+                      <ul>
+                        {step.people.map((p) => (
+                          <li key={p.id}>
+                            <Link to={`/admin/prospectos/${p.id}`}>{p.name}</Link>
+                          </li>
+                        ))}
+                      </ul>
+                    </details>
+                  )}
                   {step.conversionFromPrev != null && (
                     <span className="funnel-step__conv">
                       ↳ {t("funnel.toNext", { pct: num(step.conversionFromPrev) })}

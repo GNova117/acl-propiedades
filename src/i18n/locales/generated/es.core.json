@@ -532,6 +532,15 @@
   }
  },
  "infonavit": {
+  "summary": "Simulación Infonavit{{name}}: capacidad total {{total}} (crédito {{credit}} y subcuenta {{ssv}}), pago mensual aproximado {{payment}}, plazo {{years}} años, tasa {{rate}} %. Es una estimación, no una oferta.",
+  "saveError": "No se pudo guardar.",
+  "saved": "Guardado en las notas del cliente.",
+  "save": "Guardar en la ficha del cliente",
+  "send": "Enviar por WhatsApp",
+  "termYears": "{{years}} años",
+  "term": "Plazo",
+  "noClient": "Sin cliente",
+  "client": "Cliente (opcional)",
   "sexChoose": "Elige una opción",
   "title": "Simulador de crédito Infonavit",
   "subtitle": "Estima tu crédito Infonavit tradicional, tu cuota mensual y tu capacidad total de compra a partir de tu edad, salario y ahorro en la Subcuenta de Vivienda.",

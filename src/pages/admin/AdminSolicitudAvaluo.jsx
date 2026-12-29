@@ -20,6 +20,7 @@ import {
 } from "../../lib/solicitudAvaluo";
 import "./AdminClientProfiling.css";
 import "./admin.css";
+import { useRecordView } from "../../lib/useRecordView";
 import LoadingState from "../../components/LoadingState";
 import { confirmDialog, notify } from "../../lib/toast";
 import { tryAction } from "../../lib/loadError";
@@ -34,8 +35,8 @@ export default function AdminSolicitudAvaluo() {
   const [properties, setProperties] = useState([]);
   const [loading, setLoading] = useState(true);
   const [loadFailed, setLoadFailed] = useState(false); // 1106: no es lo mismo que «no hay ninguna»
-  const [mode, setMode] = useState("list"); // list | form | read
   const [current, setCurrent] = useState(null);
+  const [mode, setView] = useRecordView(current, (id) => openRecord(id));
   const [form, setForm] = useState(() => emptyForm(SOLICITUD_AVALUO_SECTIONS));
   const [clienteId, setClienteId] = useState("");
   const [propietarioClienteId, setPropietarioClienteId] = useState("");
@@ -76,7 +77,7 @@ export default function AdminSolicitudAvaluo() {
     setPropietarioClienteId("");
     setPropiedadId("");
     setErrors({});
-    setMode("form");
+    setView("nueva", { replace: true });
     handleClienteChange(prefillId);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [clients, location.state]);
@@ -153,7 +154,7 @@ export default function AdminSolicitudAvaluo() {
     setPropietarioClienteId("");
     setPropiedadId("");
     setErrors({});
-    setMode("form");
+    setView("nueva");
   };
 
   const openRecord = async (id) => {
@@ -169,13 +170,13 @@ export default function AdminSolicitudAvaluo() {
     setClienteId(full.cliente_id || "");
     setPropietarioClienteId("");
     setPropiedadId(full.propiedad_id || "");
-    setMode("read");
+    setView(full.id, { replace: id === new URLSearchParams(window.location.search).get("vista") });
   };
 
   const startEdit = () => {
     setForm({ ...emptyForm(SOLICITUD_AVALUO_SECTIONS), ...toFormValues(current) });
     setErrors({});
-    setMode("form");
+    setView("editar");
   };
 
   const save = async ({ withPdf }) => {
@@ -189,7 +190,7 @@ export default function AdminSolicitudAvaluo() {
       const saved = current ? await db.updateSolicitudAvaluo(current.id, payload) : await db.addSolicitudAvaluo(payload);
       const full = (await db.getSolicitudAvaluoById(saved.id)) || saved;
       setCurrent(full);
-      setMode("read");
+      setView(full.id, { replace: true });
       load();
       if (withPdf) {
         await downloadSolicitudAvaluoOfficialPdf(full, solicitudAvaluoNombre(full));
@@ -219,7 +220,7 @@ export default function AdminSolicitudAvaluo() {
     if (!(await tryAction(() => db.deleteSolicitudAvaluo(id)))) return;
     if (current?.id === id) {
       setCurrent(null);
-      setMode("list");
+      setView("", { replace: true });
     }
     load();
   };
@@ -366,7 +367,7 @@ export default function AdminSolicitudAvaluo() {
               className="btn btn-outline"
               onClick={() => {
                 setErrors({});
-                setMode(current ? "read" : "list");
+                setView(current ? current.id : "");
               }}
             >
               {t("common.cancel")}
@@ -403,7 +404,7 @@ export default function AdminSolicitudAvaluo() {
               {busyPdfId === current.id ? <span className="spinner" /> : null}
               {t("profiling.downloadPdf")}
             </button>
-            <button type="button" className="btn btn-outline" onClick={() => setMode("list")}>
+            <button type="button" className="btn btn-outline" onClick={() => setView("")}>
               {t("profiling.backToList")}
             </button>
           </div>

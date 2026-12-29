@@ -35,6 +35,31 @@ export function documentFreshness(doc, now = Date.now()) {
   return "ok";
 }
 
+// 1121: toda la oficina. Un renglón por cliente con lo que hay que renovar; primero quienes ya tienen fecha de firma
+// (la más próxima arriba) y después el que tiene documentos vencidos.
+export function officeRenewals(documents, clients, citas, today, now = Date.now()) {
+  const byClient = new Map();
+  for (const doc of documents || []) {
+    if (!byClient.has(doc.client_id)) byClient.set(doc.client_id, []);
+    byClient.get(doc.client_id).push(doc);
+  }
+  return (clients || [])
+    .map((client) => {
+      const items = documentsToRenew(byClient.get(client.id), now);
+      if (items.length === 0) return null;
+      const signing = (citas || [])
+        .filter((c) => c.client_id === client.id && c.kind === "firma" && c.status !== "cancelada" && c.fecha >= today)
+        .map((c) => c.fecha)
+        .sort()[0];
+      return { client, items, signing: signing || null };
+    })
+    .filter(Boolean)
+    .sort((a, b) => {
+      if (a.signing || b.signing) return String(a.signing || "9999").localeCompare(String(b.signing || "9999"));
+      return Number(b.items[0].state === "stale") - Number(a.items[0].state === "stale");
+    });
+}
+
 // Solo cuenta el documento más reciente de cada tipo: si ya subieron uno nuevo,
 // el viejo no hace falta renovarlo. Los respaldos (fotos de apoyo) se ignoran.
 export function documentsToRenew(documents, now = Date.now()) {

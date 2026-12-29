@@ -1,5 +1,8 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { db } from "../../lib/dataStore";
+import { advisorWhatsappHref } from "../../lib/advisorPage";
+import { notify } from "../../lib/toast";
 import { formatMXN } from "../../lib/format";
 import { UMA_2026, simularCreditoInfonavit, calcularSubcuentaViviendaPorEmpleos } from "../../lib/infonavitSimulator";
 import "./AdminInfonavitSimulator.css";
@@ -12,6 +15,13 @@ export default function AdminInfonavitSimulator() {
   const { t } = useTranslation();
   const [form, setForm] = useState(EMPTY);
   const [empleos, setEmpleos] = useState([EMPTY_EMPLEO]);
+  const [clients, setClients] = useState([]);
+  const [clientId, setClientId] = useState("");
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    db.getClients().then(setClients).catch(() => setClients([])); // sin permiso de clientes, solo se simula
+  }, []);
 
   const handleChange = (field) => (e) => {
     setForm((prev) => ({ ...prev, [field]: e.target.value }));
@@ -28,6 +38,30 @@ export default function AdminInfonavitSimulator() {
   const removeEmpleo = (index) => setEmpleos((prev) => prev.filter((_, i) => i !== index));
   const usarSubcuentaEstimada = () => setForm((prev) => ({ ...prev, ssv: Math.round(subcuenta.total) }));
 
+  // 1119: el resultado, en texto, para mandarlo al cliente o dejarlo en su ficha.
+  const client = clients.find((c) => c.id === clientId);
+  const summary = () =>
+    t("infonavit.summary", {
+      name: client ? ` · ${client.name}` : "",
+      total: formatMXN(result.capacidadTotal),
+      credit: formatMXN(result.montoCredito),
+      ssv: formatMXN(result.saldoSsv),
+      payment: formatMXN(result.pagoMensual),
+      years: result.plazoAnios,
+      rate: result.tasaAnual.toFixed(2),
+    });
+  const saveToClient = async () => {
+    setSaving(true);
+    try {
+      await db.addInternalNote({ entityType: "client", entityId: client.id, body: summary() });
+      notify(t("infonavit.saved"));
+    } catch (err) {
+      notify(err.message || t("infonavit.saveError"));
+    } finally {
+      setSaving(false);
+    }
+  };
+
   return (
     <div>
       <div className="admin-header">
@@ -39,6 +73,20 @@ export default function AdminInfonavitSimulator() {
 
       <div className="infonavit-layout">
         <div className="card infonavit-form">
+          {clients.length > 0 && (
+            <div className="form-field">
+              <label htmlFor="inf-client">{t("infonavit.client")}</label>
+              <select id="inf-client" value={clientId} onChange={(e) => setClientId(e.target.value)}>
+                <option value="">{t("infonavit.noClient")}</option>
+                {clients.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+
           <div className="form-row">
             <div className="form-field">
               <label htmlFor="inf-edad">{t("infonavit.age")}</label>
@@ -156,6 +204,17 @@ export default function AdminInfonavitSimulator() {
           </div>
           <div className="infonavit-hero__payment">
             {t("infonavit.monthlyPayment")}: <strong>{formatMXN(result.pagoMensual)}</strong>
+          </div>
+          <div className="infonavit-hero__payment">
+            {t("infonavit.term")}: <strong>{t("infonavit.termYears", { years: result.plazoAnios })}</strong>
+          </div>
+          <div className="infonavit-hero__actions">
+            <a className="btn btn-outline btn-sm" href={advisorWhatsappHref({ phone: client?.phone }, summary()) || `https://wa.me/?text=${encodeURIComponent(summary())}`} target="_blank" rel="noopener noreferrer">
+              {t("infonavit.send")}
+            </a>
+            <button type="button" className="btn btn-outline btn-sm" onClick={saveToClient} disabled={!client || saving} data-write-only>
+              {t("infonavit.save")}
+            </button>
           </div>
         </div>
       </div>

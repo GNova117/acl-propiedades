@@ -95,4 +95,10 @@ export const NAV = [
 
 // ¿Se dibuja esta entrada en el menú? Las marcadas `inProfile` (Seguridad, Mis avisos) no, si la persona tiene «Mi perfil»
 // (login vinculado a un asesor): las abre desde «Tu cuenta» en Mi perfil. La oficina las sigue viendo en el menú.
+// 1163: qué pantallas vería en el menú un rol con estos apartados (sin contar lo que depende de tener asesor vinculado).
+export const menuFor = (sections = []) =>
+  NAV.flatMap((entry) => entry.items || [entry]).filter(
+    (item) => !item.requiresAdvisor && !item.officeOnly && (item.anySection ? item.anySection.some((s) => sections.includes(s)) : !item.section || sections.includes(item.section))
+  );
+
 export const shownInMenu = (entry, advisorId) => !(entry.inProfile && advisorId != null);

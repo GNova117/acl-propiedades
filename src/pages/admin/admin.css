@@ -2171,3 +2171,15 @@ a.admin-stat-card:focus-visible {
   margin-top: 0.75rem;
   flex-wrap: wrap;
 }
+
+/* 1089: zonas en tabla, con un solo «Guardar cambios» */
+.zones-table td { vertical-align: top; }
+.zones-table td .form-hint { display: block; }
+.zones-table input { min-width: 110px; max-width: 160px; }
+.zones-table__row--dirty td { background: color-mix(in srgb, var(--color-primary) 8%, transparent); }
+.zones-table__pages { display: flex; align-items: center; justify-content: center; gap: 0.75rem; margin-top: 0.75rem; }
+.zones-table__save { position: sticky; bottom: 0.75rem; display: flex; justify-content: flex-end; margin-top: 0.75rem; }
+
+.role-preview summary { cursor: pointer; font-size: 0.9rem; }
+.role-preview ul { margin: 0.25rem 0 0.75rem; }
+.advisor-leaving { padding: 1.25rem; margin-bottom: 1rem; }

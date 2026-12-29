@@ -33,9 +33,8 @@ jobs:
         run: |
           node --input-type=module -e "import { readFileSync, existsSync } from 'node:fs'; if (!existsSync('coverage/coverage-summary.json')) process.exit(0); const t = JSON.parse(readFileSync('coverage/coverage-summary.json','utf8')).total; console.log('### Cobertura de pruebas unitarias\n\n| Líneas | Funciones | Ramas |\n|---|---|---|\n| ' + t.lines.pct + ' % | ' + t.functions.pct + ' % | ' + t.branches.pct + ' % |')" >> "$GITHUB_STEP_SUMMARY"
       - run: npm run build
-      # Vulnerabilidades conocidas en dependencias: avisa (no bloquea) las de nivel alto o crítico de lo que se usa en producción.
+      # Vulnerabilidades conocidas en dependencias: detiene el cambio si hay una alta o crítica en lo que se usa en producción.
       - run: npm audit --omit=dev --audit-level=high
-        continue-on-error: true
       # Presupuesto de peso: lo que se baja al abrir el sitio no debe crecer sin que se decida (scripts/bundle-budget.json).
       - run: node scripts/bundleBudget.mjs
 
@@ -144,6 +143,23 @@ jobs:
             playwright-report/
             test-results/
           retention-days: 7
+
+  # 1194: el sitio público y la carga de cada pantalla en WebKit (Safari), que es lo que usan los iPhone.
+  safari:
+    name: safari (iPhone)
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps webkit
+      - run: npm run test:e2e -- --project=safari
+        env:
+          E2E_WEBKIT: "1"
 
   # Resultado único de las pruebas de navegador (falla si cualquiera de los grupos falló o se cortó).
   e2e:

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import ClosedSales from "../../components/ClosedSales";
 import MarketComparables from "../../components/MarketComparables";
 import ValuationMap from "../../components/ValuationMap";
 import { useAuth } from "../../context/useAuth.js";
@@ -501,6 +502,8 @@ export default function AdminValuation() {
           </div>
         </div>
       </div>
+
+      <ClosedSales zoneName={zone?.name} builtArea={builtArea} />
 
       <MarketComparables
         zoneName={zone?.name}

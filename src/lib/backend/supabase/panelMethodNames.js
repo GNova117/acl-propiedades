@@ -14,7 +14,7 @@ export const PANEL_METHOD_NAMES = [
   "getNotificationPrefs", "saveNotificationPrefs",
   // clients.js
   "getClients", "getClientById", "addClient", "updateClient", "getClientPortalPassword", "deleteClient", "trashClient", "restoreClient", "trashClientDocument", "restoreClientDocument",
-  "getTrashedClientDocuments", "deleteTrashedClientDocument", "getClientDocuments", "getClientDocumentUrl",
+  "getTrashedClientDocuments", "deleteTrashedClientDocument", "getClientDocumentDates", "getClientDocuments", "getClientDocumentUrl",
   "addClientDocument", "deleteClientDocument", "getClientLink", "getAllClientLinks", "linkClients", "unlinkClients",
   "getClientPortalToken", "saveClientPortalToken", "revokeClientPortalToken", "getClientIntakeLinks", "createClientIntakeLink",
   "revokeClientIntakeLink", "markClientIntakesSeen", "getClientIntakeStatus", "submitClientIntake", "getClientTramite",

@@ -106,6 +106,11 @@ export const clientsMethods = {
     if (error) throw error;
   },
 
+  // 1121: solo lo necesario para saber qué documentos de toda la oficina hay que renovar.
+  async getClientDocumentDates() {
+    return fetchAll(() => supabase.from("client_documents").select("id, client_id, doc_type, file_kind, captured_at").order("id"));
+  },
+
   async getClientDocuments(clientId) {
     const { data, error } = await supabase
       .from("client_documents")

@@ -14,6 +14,8 @@ import { confirmDialog, notify } from "../../lib/toast";
 import { notifyLoadError } from "../../lib/loadError";
 import { STALE_PRICE_MONTHS, isPriceStale, priceAgeMonths } from "../../lib/testimonialMedia";
 
+const ZONES_PER_PAGE = 25; // 1089: una tabla con páginas en lugar de cientos de tarjetas
+
 const normalize = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
 // 443: «Según N ventas en esta zona: $X/m²» con botón para usarlo (no se guarda hasta pulsar Guardar).
@@ -40,8 +42,9 @@ export default function AdminZones() {
   const [amenities, setAmenities] = useState([]);
   const [drafts, setDrafts] = useState({});
   const draftsBase = useRef({}); // lo último que se leyó, para saber qué está sin guardar
-  const [savingId, setSavingId] = useState(null);
-  const [savedId, setSavedId] = useState(null);
+  const [savingAll, setSavingAll] = useState(false);
+  const [savedAll, setSavedAll] = useState(false);
+  const [page, setPage] = useState(1);
   const [newName, setNewName] = useState("");
   const [newPrice, setNewPrice] = useState("");
   const [newLandPrice, setNewLandPrice] = useState("");
@@ -91,24 +94,38 @@ export default function AdminZones() {
   const propertyCountByType = (typeKey) => properties.filter((p) => p.type === typeKey).length;
   const propertyCountByAmenity = (key) => properties.filter((p) => (p.amenities || []).includes(key)).length;
 
-  const handleSave = async (zone) => {
-    setSavingId(zone.id);
+  const pageCount = Math.max(1, Math.ceil(visibleZones.length / ZONES_PER_PAGE));
+  const currentPage = Math.min(page, pageCount);
+  const pageZones = visibleZones.slice((currentPage - 1) * ZONES_PER_PAGE, currentPage * ZONES_PER_PAGE);
+
+  const isDirty = (zone) => {
+    const draft = drafts[zone.id];
+    return Boolean(draft) && (Number(draft.built) !== Number(zone.price_per_m2) || Number(draft.land) !== Number(zone.land_price_per_m2 ?? 0));
+  };
+  const dirtyZones = zones.filter(isDirty);
+
+  const handleSaveAll = async () => {
+    setSavingAll(true);
     try {
-      const draft = drafts[zone.id];
-      // El precio de terreno solo viaja si cambió: así guardar la construcción
-      // no falla en una base a la que aún no se le agregó esa columna.
-      const landChanged = Number(draft.land) !== Number(zone.land_price_per_m2 ?? 0);
-      await db.updateZonePrice(zone.id, draft.built, landChanged ? draft.land : undefined);
-      draftsBase.current = { ...draftsBase.current, [zone.id]: draft };
-      setSavedId(zone.id);
-      setTimeout(() => setSavedId(null), 1500);
-      load();
+      for (const zone of dirtyZones) {
+        const draft = drafts[zone.id];
+        // El precio de terreno solo viaja si cambió: así guardar la construcción
+        // no falla en una base a la que aún no se le agregó esa columna.
+        const landChanged = Number(draft.land) !== Number(zone.land_price_per_m2 ?? 0);
+        await db.updateZonePrice(zone.id, draft.built, landChanged ? draft.land : undefined);
+        draftsBase.current = { ...draftsBase.current, [zone.id]: draft };
+      }
+      setSavedAll(true);
+      setTimeout(() => setSavedAll(false), 1500);
     } catch (err) {
       notify(err.message || "Error al guardar la zona");
     } finally {
-      setSavingId(null);
+      setSavingAll(false);
+      load();
     }
   };
+
+  const setDraft = (id, field, value) => setDrafts((prev) => ({ ...prev, [id]: { ...prev[id], [field]: value } }));
 
   // Las propiedades guardan el nombre de la zona como texto: renombrarla las
   // renombra también (ver db.renameZone), así que se avisa antes si hay alguna.
@@ -334,7 +351,10 @@ export default function AdminZones() {
             className="field-control admin-zones-toolbar__search"
             placeholder={t("zones.search")}
             value={zoneSearch}
-            onChange={(e) => setZoneSearch(e.target.value)}
+            onChange={(e) => {
+              setZoneSearch(e.target.value);
+              setPage(1);
+            }}
             aria-label={t("zones.search")}
           />
           {availableCities.length > 0 && (
@@ -342,7 +362,10 @@ export default function AdminZones() {
               <button
                 type="button"
                 className={`btn btn-sm ${cityFilter === "" ? "btn-primary" : "btn-outline"}`}
-                onClick={() => setCityFilter("")}
+                onClick={() => {
+                  setCityFilter("");
+                  setPage(1);
+                }}
               >
                 {t("zones.allCities")}
               </button>
@@ -351,7 +374,10 @@ export default function AdminZones() {
                   key={city}
                   type="button"
                   className={`btn btn-sm ${cityFilter === city ? "btn-primary" : "btn-outline"}`}
-                  onClick={() => setCityFilter(city)}
+                  onClick={() => {
+                    setCityFilter(city);
+                    setPage(1);
+                  }}
                 >
                   {city}
                 </button>
@@ -373,62 +399,97 @@ export default function AdminZones() {
         </div>
       )}
 
-      <div className="admin-zones-grid">
-        {visibleZones.map((zone) => {
-          const inUse = propertyCountByZone(zone.name);
-          return (
-            <div key={zone.id} className="card admin-zone-card">
-              <InlineRename value={zone.name} label={t("zones.name")} onSave={(name) => handleRenameZone(zone, name)} />
-              <p className="form-hint">{t("zones.builtPricePerM2")}: {formatMXN(zone.price_per_m2)}</p>
-              <p className="form-hint">{t("zones.landPricePerM2")}: {formatMXN(zone.land_price_per_m2 ?? 0)}</p>
-              {zone.updated_at && (
-                <p className={`form-hint${isPriceStale(zone.updated_at) ? " zone-price-stale" : ""}`} data-testid="zone-price-date">
-                  {t("zones.priceUpdated", { date: new Date(zone.updated_at).toLocaleDateString(i18n.language === "en" ? "en-US" : "es-MX", { day: "numeric", month: "short", year: "numeric" }) })}
-                  {isPriceStale(zone.updated_at) && ` · ${t("zones.priceStale", { months: priceAgeMonths(zone.updated_at) })}`}
-                </p>
-              )}
-              <p className="form-hint">{t(inUse === 1 ? "zones.inUse_one" : "zones.inUse_other", { count: inUse })}</p>
-              <div className="form-field">
-                <label htmlFor={`zone-built-${zone.id}`}>{t("zones.builtPricePerM2")}</label>
-                <input
-                  id={`zone-built-${zone.id}`}
-                  type="number"
-                  min="0"
-                  value={drafts[zone.id]?.built ?? ""}
-                  onChange={(e) => setDrafts((prev) => ({ ...prev, [zone.id]: { ...prev[zone.id], built: e.target.value } }))}
-                />
-                <SuggestionHint zoneName={zone.name} kind="built" properties={properties} current={drafts[zone.id]?.built} onUse={(value) => setDrafts((prev) => ({ ...prev, [zone.id]: { ...prev[zone.id], built: value } }))} />
-              </div>
-              <div className="form-field">
-                <label htmlFor={`zone-land-${zone.id}`}>{t("zones.landPricePerM2")}</label>
-                <input
-                  id={`zone-land-${zone.id}`}
-                  type="number"
-                  min="0"
-                  value={drafts[zone.id]?.land ?? ""}
-                  onChange={(e) => setDrafts((prev) => ({ ...prev, [zone.id]: { ...prev[zone.id], land: e.target.value } }))}
-                />
-                <SuggestionHint zoneName={zone.name} kind="land" properties={properties} current={drafts[zone.id]?.land} onUse={(value) => setDrafts((prev) => ({ ...prev, [zone.id]: { ...prev[zone.id], land: value } }))} />
-              </div>
-              <div className="admin-zone-card__row">
-                <button type="button" className="btn btn-primary btn-sm" onClick={() => handleSave(zone)} disabled={savingId === zone.id}>
-                  {savedId === zone.id ? "✓" : t("common.save")}
-                </button>
-              </div>
-              <button
-                type="button"
-                className="btn btn-danger btn-sm"
-                style={{ marginTop: "0.6rem" }}
-                onClick={() => handleDelete(zone)}
-                disabled={inUse > 0 || deletingId === zone.id}
-                title={inUse > 0 ? t("zones.cannotDelete") : undefined}
-              >
-                {t("common.delete")}
+      {pageZones.length > 0 && (
+        <>
+          <div className="admin-table-wrapper">
+            <table className="admin-table zones-table">
+              <thead>
+                <tr>
+                  <th>{t("zones.name")}</th>
+                  <th>{t("zones.builtPricePerM2")}</th>
+                  <th>{t("zones.landPricePerM2")}</th>
+                  <th>{t("zones.status")}</th>
+                  <th>{t("common.actions")}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {pageZones.map((zone) => {
+                  const inUse = propertyCountByZone(zone.name);
+                  return (
+                    <tr key={zone.id} className={isDirty(zone) ? "zones-table__row--dirty" : ""}>
+                      <td>
+                        <InlineRename value={zone.name} label={t("zones.name")} onSave={(name) => handleRenameZone(zone, name)} />
+                        {cityOfZone(zone.name) && <span className="form-hint">{cityOfZone(zone.name)}</span>}
+                      </td>
+                      <td>
+                        <input
+                          id={`zone-built-${zone.id}`}
+                          className="field-control"
+                          type="number"
+                          min="0"
+                          aria-label={`${t("zones.builtPricePerM2")} · ${zone.name}`}
+                          value={drafts[zone.id]?.built ?? ""}
+                          onChange={(e) => setDraft(zone.id, "built", e.target.value)}
+                        />
+                        <SuggestionHint zoneName={zone.name} kind="built" properties={properties} current={drafts[zone.id]?.built} onUse={(value) => setDraft(zone.id, "built", value)} />
+                      </td>
+                      <td>
+                        <input
+                          id={`zone-land-${zone.id}`}
+                          className="field-control"
+                          type="number"
+                          min="0"
+                          aria-label={`${t("zones.landPricePerM2")} · ${zone.name}`}
+                          value={drafts[zone.id]?.land ?? ""}
+                          onChange={(e) => setDraft(zone.id, "land", e.target.value)}
+                        />
+                        <SuggestionHint zoneName={zone.name} kind="land" properties={properties} current={drafts[zone.id]?.land} onUse={(value) => setDraft(zone.id, "land", value)} />
+                      </td>
+                      <td>
+                        {zone.updated_at && (
+                          <span className={`form-hint${isPriceStale(zone.updated_at) ? " zone-price-stale" : ""}`} data-testid="zone-price-date">
+                            {t("zones.priceUpdated", { date: new Date(zone.updated_at).toLocaleDateString(i18n.language === "en" ? "en-US" : "es-MX", { day: "numeric", month: "short", year: "numeric" }) })}
+                            {isPriceStale(zone.updated_at) && ` · ${t("zones.priceStale", { months: priceAgeMonths(zone.updated_at) })}`}
+                          </span>
+                        )}
+                        <span className="form-hint">{t(inUse === 1 ? "zones.inUse_one" : "zones.inUse_other", { count: inUse })}</span>
+                      </td>
+                      <td>
+                        <button
+                          type="button"
+                          className="btn btn-outline btn-sm"
+                          onClick={() => handleDelete(zone)}
+                          disabled={inUse > 0 || deletingId === zone.id}
+                          title={inUse > 0 ? t("zones.cannotDelete") : undefined}
+                        >
+                          {t("common.delete")}
+                        </button>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+          {pageCount > 1 && (
+            <nav className="zones-table__pages" aria-label={t("zones.pages")}>
+              <button type="button" className="btn btn-outline btn-sm" onClick={() => setPage(currentPage - 1)} disabled={currentPage === 1}>
+                {t("zones.prevPage")}
               </button>
-            </div>
-          );
-        })}
-      </div>
+              <span className="form-hint">{t("zones.pageOf", { page: currentPage, total: pageCount })}</span>
+              <button type="button" className="btn btn-outline btn-sm" onClick={() => setPage(currentPage + 1)} disabled={currentPage === pageCount}>
+                {t("zones.nextPage")}
+              </button>
+            </nav>
+          )}
+          <div className="zones-table__save" data-write-only>
+            <button type="button" className="btn btn-primary" onClick={handleSaveAll} disabled={savingAll || dirtyZones.length === 0} data-testid="zones-save-all">
+              {savingAll ? <span className="spinner" /> : null}
+              {savedAll ? "✓" : t("zones.saveAll", { count: dirtyZones.length })}
+            </button>
+          </div>
+        </>
+      )}
 
       <div className="admin-header mt-10">
         <h2 className="admin-header__section">{t("admin.propertyTypes")}</h2>

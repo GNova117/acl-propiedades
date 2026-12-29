@@ -106,6 +106,10 @@ export const clientsMethods = {
     writeStore(KEYS.clientTramites, readStore(KEYS.clientTramites, []).filter((t) => t.client_id !== id));
   },
 
+  async getClientDocumentDates() {
+    return readStore(KEYS.clientDocuments, []).map(({ id, client_id, doc_type, file_kind, captured_at }) => ({ id, client_id, doc_type, file_kind: file_kind || "document", captured_at }));
+  },
+
   async getClientDocuments(clientId) {
     const docs = readStore(KEYS.clientDocuments, []);
     return docs

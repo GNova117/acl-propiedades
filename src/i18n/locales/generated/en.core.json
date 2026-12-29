@@ -532,6 +532,15 @@
   }
  },
  "infonavit": {
+  "summary": "Infonavit simulation{{name}}: total capacity {{total}} (loan {{credit}} and housing account {{ssv}}), approximate monthly payment {{payment}}, term {{years}} years, rate {{rate}} %. This is an estimate, not an offer.",
+  "saveError": "Could not save.",
+  "saved": "Saved in the client notes.",
+  "save": "Save to client file",
+  "send": "Send by WhatsApp",
+  "termYears": "{{years}} years",
+  "term": "Term",
+  "noClient": "No client",
+  "client": "Client (optional)",
   "sexChoose": "Choose an option",
   "title": "Infonavit credit simulator",
   "subtitle": "Estimate your traditional Infonavit credit, monthly payment and total purchasing power from your age, salary and Housing Subaccount balance.",

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { documentAgeDays, documentFreshness, documentsToRenew } from "./documentFreshness";
+import { documentAgeDays, documentFreshness, documentsToRenew, officeRenewals } from "./documentFreshness";
 
 const NOW = new Date("2026-12-01T12:00:00Z").getTime();
 const daysAgo = (n) => new Date(NOW - n * 86400000).toISOString();
@@ -41,5 +41,21 @@ describe("documentFreshness", () => {
   it("ordena primero los vencidos, del más viejo al más nuevo", () => {
     const out = documentsToRenew([doc("agua", 100), doc("luz", 85), doc("cuenta_bancaria", 300)], NOW);
     expect(out.map((x) => x.docType)).toEqual(["cuenta_bancaria", "agua", "luz"]);
+  });
+});
+
+describe("officeRenewals (1121)", () => {
+  const now = new Date("2026-12-29T12:00:00Z").getTime();
+  const old = "2026-01-01T00:00:00Z";
+  const clients = [{ id: "a" }, { id: "b" }, { id: "c" }];
+  const documents = [
+    { client_id: "a", doc_type: "luz", captured_at: old },
+    { client_id: "b", doc_type: "luz", captured_at: old },
+  ];
+
+  it("lista solo a quien tiene algo por renovar y sube a quien ya tiene firma", () => {
+    const citas = [{ client_id: "b", kind: "firma", fecha: "2027-01-10" }];
+    const rows = officeRenewals(documents, clients, citas, "2026-12-29", now);
+    expect(rows.map((r) => [r.client.id, r.signing])).toEqual([["b", "2027-01-10"], ["a", null]]);
   });
 });

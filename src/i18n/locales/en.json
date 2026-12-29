@@ -1464,6 +1464,7 @@
     "view": "View"
   },
   "accessControl": {
+    "preview": "See what this role sees",
     "copyOf": "{{name}} (copy)",
     "duplicate": "Duplicate",
     "askToLink": "Ask an administrator to link it in “Roles and access”.",
@@ -1539,6 +1540,12 @@
     }
   },
   "zones": {
+    "saveAll": "Save changes ({{count}})",
+    "pageOf": "Page {{page}} of {{total}}",
+    "nextPage": "Next",
+    "prevPage": "Previous",
+    "pages": "Zone pages",
+    "status": "Price and use",
     "neighborhood": "Neighborhood",
     "noCity": "No city (full name)",
     "city": "City",
@@ -2073,6 +2080,10 @@
     "clientSheet": "Client data"
   },
   "salesReports": {
+    "meeting": {
+      "button": "Meeting PDF",
+      "title": "Meeting summary"
+    },
     "speed": {
       "concept": "Concept",
       "days": "Average days",
@@ -2171,6 +2182,8 @@
       "explain": "These properties are marked \"Sold\" but who sold them and when is missing; until then they don't count in the reports."
     },
     "form": {
+      "testimonialMessage": "Congratulations on {{title}}! Would you tell us about your experience with ACL Propiedades? {{link}}",
+      "askTestimonial": "Ask for a testimonial by WhatsApp",
       "seeCommission": "See commission",
       "saved": "Sale recorded: {{title}}.",
       "title": "Record a sale",
@@ -2275,6 +2288,11 @@
     }
   },
   "expenses": {
+    "tabs": {
+      "rates": "Rates",
+      "calc": "Calculate"
+    },
+    "ratesHint": "The whole office uses these rates: changes here affect everyone’s calculations.",
     "creditAmount": "Loan amount",
     "refund": {
       "surplus": "Credit surplus",
@@ -2680,6 +2698,15 @@
     "frozenAtSale": "List price on the day the sale was recorded."
   },
   "infonavit": {
+    "summary": "Infonavit simulation{{name}}: total capacity {{total}} (loan {{credit}} and housing account {{ssv}}), approximate monthly payment {{payment}}, term {{years}} years, rate {{rate}} %. This is an estimate, not an offer.",
+    "saveError": "Could not save.",
+    "saved": "Saved in the client notes.",
+    "save": "Save to client file",
+    "send": "Send by WhatsApp",
+    "termYears": "{{years}} years",
+    "term": "Term",
+    "noClient": "No client",
+    "client": "Client (optional)",
     "sexChoose": "Choose an option",
     "title": "Infonavit credit simulator",
     "subtitle": "Estimate your traditional Infonavit credit, monthly payment and total purchasing power from your age, salary and Housing Subaccount balance.",
@@ -2699,6 +2726,20 @@
     "monthlyPayment": "Estimated monthly payroll deduction"
   },
   "backup": {
+    "check": {
+      "errors": {
+        "bad_password": "Wrong password (or the file is damaged).",
+        "need_password": "This backup is protected: enter its password.",
+        "not_backup": "That file is not a data backup or it is damaged."
+      },
+      "ok": "The file is readable. Backup from {{date}}: {{rows}} records in {{tables}} tables.",
+      "button": "Check",
+      "file": "Backup file (.json)",
+      "hint": "Choose a data backup file to see what it contains. It is read on this device; nothing is uploaded or restored.",
+      "title": "Check a backup"
+    },
+    "passwordHint": "Protects the data backup. The file cannot be opened without it, so keep it somewhere else.",
+    "password": "Backup password (optional)",
     "navTitle": "Backup",
     "movedHint": "Backup and records retention now have their own page:",
     "fullTitle": "Full backup (data + photos and documents)",
@@ -3471,6 +3512,7 @@
     }
   },
   "funnel": {
+    "seePeople": "See who they are",
     "durationDays": "{{days}} days",
     "durationsTitle": "Time spent in each stage",
     "compare": "Previous period: {{total}} prospects, {{closed}} closed ({{rate}}%).",
@@ -3758,6 +3800,10 @@
     "later": "Not now"
   },
   "valuation": {
+    "closed": {
+      "empty": "There are no closed sales in this area or its city yet.",
+      "title": "Similar sales closed by the office"
+    },
     "chooseZone": "Choose a zone…",
     "title": "Value estimate",
     "subtitle": "Measure the land and the building on the map (or type the m² by hand) and get a value range from the zone's price per m².",
@@ -5614,6 +5660,12 @@
     "hint": "Activity: listing changes, visits, appointments or new prospects for that property."
   },
   "commissions": {
+    "receipt": {
+      "body": "Commissions of {{name}} for a total of {{total}}.",
+      "title": "Commission receipt",
+      "pickAdvisor": "Choose an advisor to create the receipt",
+      "button": "PDF receipt"
+    },
     "month": "Month",
     "amount": "Amount",
     "concept": "Concept",
@@ -5696,6 +5748,8 @@
     "detailSales_other": "{{count}} sales"
   },
   "help": {
+    "version": "Version {{version}}",
+    "howTo": "How do I…?",
     "navTitle": "Help",
     "title": "Help",
     "hint": "How to use each part of the panel. Only the topics for the sections your role has are shown.",
@@ -6177,6 +6231,13 @@
     }
   },
   "advisorList": {
+    "leaving": {
+      "without": "Delete without reassigning",
+      "move": "Reassign and delete",
+      "heir": "Who takes them over?",
+      "has": "Has {{ownedProperties}} properties, {{openProspects}} open prospects and {{upcomingCitas}} upcoming appointments.",
+      "title": "Delete {{name}}"
+    },
     "deleteWithImpact": "This advisor has {{ownedProperties}} properties, {{openProspects}} open prospects and {{upcomingCitas}} upcoming appointments. Deleting leaves them unassigned. Delete?",
     "short": {
       "openProspects": "Open",
@@ -6577,6 +6638,8 @@
     "sin_dato": "No data"
   },
   "documentFreshness": {
+    "signing": "signing on {{date}}",
+    "office": "Clients with documents to renew: {{count}}",
     "title_one": "{{count}} document to refresh",
     "title_other": "{{count}} documents to refresh",
     "stale": "is {{days}} days old: time to ask for a new one",

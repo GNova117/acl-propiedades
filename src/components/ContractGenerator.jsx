@@ -181,7 +181,7 @@ export default function ContractGenerator() {
     <div className="card" style={{ padding: "1.25rem", marginTop: "2rem" }}>
       <h2 className="mt-0">{t("contracts.title")}</h2>
       <p className="form-hint">{t("contracts.subtitle")}</p>
-      <p className="form-hint text-danger">
+      <p className="form-hint">
         {t("contracts.disclaimer")}
       </p>
 

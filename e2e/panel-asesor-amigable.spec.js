@@ -397,9 +397,10 @@ test.describe("Panel del asesor más amigable (tercera tanda)", () => {
     }
     await expect(copiar).toBeEnabled();
     await expect(copiar).toHaveClass(/btn-primary/);
-    // 1070: con rubros, «Cargar rubros base» pasa a «Más».
+    // 1069: las tarifas (agregar, editar, eliminar y cargar la base) van en su pestaña, aparte de «Calcular».
     await expect(base).toBeHidden();
-    await press(page.locator(".expenses-more > summary"));
+    await expect(page.locator(".admin-table--expenses").getByRole("button", { name: "Eliminar" })).toHaveCount(0);
+    await press(page.getByRole("tab", { name: "Tarifas" }));
     await expect(base).not.toHaveClass(/btn-primary/);
     await dentroDeLaPantalla(page, page.locator(".admin-table--expenses tbody tr.admin-row").first().getByRole("button", { name: "Eliminar" }));
     await sinDesborde(page);

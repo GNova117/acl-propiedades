@@ -17,6 +17,7 @@ import {
   supportsDiskSink,
   writeBackupZip,
 } from "./backupFiles";
+import { encryptBackup } from "./backupCrypto";
 
 export const TABLES = [
   "zones", "advisors", "properties", "property_advisors", "property_types", "amenities_catalog",
@@ -125,15 +126,17 @@ export const isBackupStale = () => {
 };
 
 // Genera el respaldo y dispara la descarga. Devuelve el resumen (meta).
-export async function downloadBackup() {
+export async function downloadBackup({ password = "" } = {}) {
   const backup = await collectBackup();
-  const blob = new Blob([JSON.stringify(backup)], { type: "application/json" });
+  const json = JSON.stringify(backup);
+  // 1190: con contraseña, el archivo sale cifrado.
+  const blob = new Blob([password ? await encryptBackup(json, password) : json], { type: "application/json" });
   const url = URL.createObjectURL(blob);
   const now = new Date();
   const stamp = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, "0")}${String(now.getDate()).padStart(2, "0")}`;
   const link = document.createElement("a");
   link.href = url;
-  link.download = `Respaldo_ACL_${stamp}.json`;
+  link.download = `Respaldo_ACL_${stamp}${password ? "_protegido" : ""}.json`;
   document.body.appendChild(link);
   link.click();
   link.remove();
