@@ -193,7 +193,7 @@ export default function AdminDashboard() {
   const myVentasStats = useMemo(() => {
     const year = new Date().getFullYear();
     const thisYear = myVentas.filter((v) => v.fecha_venta?.slice(0, 4) === String(year));
-    const volume = thisYear.reduce((sum, v) => sum + (ventaProperty(v.property_id)?.price || 0), 0);
+    const volume = thisYear.reduce((sum, v) => sum + (Number(v.final_price ?? ventaProperty(v.property_id)?.price) || 0), 0);
     const recent = myVentas
       .slice()
       .sort((a, b) => (b.fecha_venta || "").localeCompare(a.fecha_venta || ""))
@@ -327,7 +327,7 @@ export default function AdminDashboard() {
                     return (
                       <Link key={v.id} to="/admin/mis-ventas" className="admin-dashboard-panel__row">
                         <span>{property?.title || "—"}</span>
-                        <span className="admin-dashboard-panel__row-meta">{property ? formatMXN(property.price) : "—"}</span>
+                        <span className="admin-dashboard-panel__row-meta">{property ? formatMXN(v.final_price ?? property.price) : "—"}</span>
                       </Link>
                     );
                   })}
