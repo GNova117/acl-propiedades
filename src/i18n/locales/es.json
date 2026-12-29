@@ -1932,7 +1932,7 @@
       "revoked_token": "Este enlace fue desactivado.",
       "expired_token": "Este enlace ya venció.",
       "rate_limited": "Demasiados intentos. Espera un poco y vuelve a intentar.",
-      "file_too_large": "El archivo es muy grande (máximo 3 MB).",
+      "file_too_large": "El archivo es muy grande (máximo 3 MB). Si no puedes hacerlo más ligero, mándaselo a tu asesor por WhatsApp.",
       "invalid_file_type": "El archivo no es un PDF/foto válido.",
       "suspicious_pdf": "Este PDF no se pudo procesar. Si lo descargaste del sitio oficial, contacta a tu asesor.",
       "not_configured": "La subida de documentos no está disponible en este momento.",
@@ -3432,7 +3432,11 @@
       "unavailable_expirado": "Este enlace venció",
       "unavailable_bloqueado": "Enlace bloqueado",
       "unavailable_cancelado": "Solicitud cancelada",
-      "unavailableText": "Comunícate con tu asesor de ACL Propiedades para que te genere uno nuevo."
+      "unavailableText": "Comunícate con tu asesor de ACL Propiedades para que te genere uno nuevo.",
+      "missing": "Para firmar falta: {{items}}.",
+      "missingAgree": "aceptar que leíste el documento",
+      "missingName": "tu nombre completo",
+      "missingSignature": "dibujar tu firma"
     },
     "progress": {
       "unseen": "Aún sin abrir el enlace",
@@ -3670,7 +3674,11 @@
       "doneText": "Cancelamos el aviso. Si cambias de opinión, puedes pedir uno nuevo cuando quieras desde el listado de propiedades.",
       "browse": "Ver propiedades",
       "notFoundTitle": "Enlace no válido",
-      "notFoundText": "Este enlace no corresponde a ningún aviso activo. Puede que ya te hayas dado de baja."
+      "notFoundText": "Este enlace no corresponde a ningún aviso activo. Puede que ya te hayas dado de baja.",
+      "pause": "Pausar 30 días",
+      "paused": "Listo: no te mandaremos avisos en los próximos 30 días.",
+      "change": "Cambiar mi búsqueda",
+      "anyProperty": "Cualquier propiedad nueva"
     },
     "admin": {
       "title": "Alertas de clientes",
@@ -5192,7 +5200,9 @@
       "consent_required": "Para enviar tus datos debes aceptar el aviso de privacidad.",
       "rate_limited": "Se enviaron demasiados formularios desde tu conexión. Inténtalo de nuevo más tarde.",
       "generic": "No pudimos enviar tus datos. Inténtalo de nuevo."
-    }
+    },
+    "fixFields_one": "Revisa {{count}} campo marcado.",
+    "fixFields_other": "Revisa los {{count}} campos marcados."
   },
   "survey": {
     "pageTitle": "Tu opinión",
@@ -5242,6 +5252,13 @@
         "title": "¡Ya recibimos tu opinión!",
         "body": "Gracias por tomarte el tiempo."
       }
+    },
+    "reasonsLabel": "¿Qué pesó más? (opcional)",
+    "reasons": {
+      "precio": "Precio",
+      "tamano": "Tamaño",
+      "ubicacion": "Ubicación",
+      "estado": "Estado de la propiedad"
     }
   },
   "surveyAdmin": {
@@ -6965,5 +6982,23 @@
     "payment": "¿Cuánto pagaría al mes?",
     "compare": "Compara los créditos",
     "homes": "Ver qué casa me alcanza"
+  },
+  "linkHelp": {
+    "askNew": "Escríbenos y te mandamos uno nuevo",
+    "newLinkMessage": "Hola, el enlace que me mandaron ya no me sirve. ¿Me pueden mandar uno nuevo?",
+    "notForMe": "¿Este enlace no es para ti? Avísanos",
+    "notForMeMessage": "Hola, me llegó un enlace de ACL Propiedades que no es para mí.",
+    "replyAdvisor": "Escribirle a mi asesor",
+    "reportReply": "Hola, acabo de ver el informe de visitas de «{{property}}» y quiero comentarlo.",
+    "talkToSomeone": "Hablar con alguien",
+    "badVisit": "Hola, califiqué mi visita y quiero platicar con alguien sobre lo que pasó.",
+    "askChanges": "No estoy de acuerdo: pedir cambios",
+    "signChanges": "Hola, antes de firmar «{{title}}» quiero pedir cambios.",
+    "unpublished_one": "Una propiedad de esta lista ya no está publicada.",
+    "unpublished_other": "{{count}} propiedades de esta lista ya no están publicadas.",
+    "scheduleLiked_one": "Agendar visita a la que me gustó",
+    "scheduleLiked_other": "Agendar visita a las {{count}} que me gustaron",
+    "visitLiked": "Hola, quiero agendar visita a las que me gustaron: {{titles}}.",
+    "intakeWhy": "Te pedimos estos datos para abrir tu expediente. Si dudas de quién te mandó el enlace, llámanos antes de llenarlo."
   }
 }

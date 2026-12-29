@@ -16,6 +16,8 @@ import { PORTAL_OFFICIAL_LINKS, PORTAL_CONSENT_VERSION, checklistSummary, client
 import "./PortalDocuments.css";
 import LoadingState from "../components/LoadingState";
 import LinkExpiry from "../components/LinkExpiry";
+import LinkNotice from "../components/LinkNotice";
+import NotForMe from "../components/NotForMe";
 
 const CONSENT_KEY_PREFIX = "acl_portal_consent_";
 
@@ -45,7 +47,7 @@ export default function PortalDocuments() {
 
   useEffect(() => {
     try {
-      setConsentDone(sessionStorage.getItem(CONSENT_KEY_PREFIX + token) === "1");
+      setConsentDone(localStorage.getItem(CONSENT_KEY_PREFIX + token) === PORTAL_CONSENT_VERSION);
     } catch {
       setConsentDone(false);
     }
@@ -54,7 +56,7 @@ export default function PortalDocuments() {
   const handleAcceptConsent = async () => {
     await db.registerPortalConsent(token, PORTAL_CONSENT_VERSION);
     try {
-      sessionStorage.setItem(CONSENT_KEY_PREFIX + token, "1");
+      localStorage.setItem(CONSENT_KEY_PREFIX + token, PORTAL_CONSENT_VERSION);
     } catch {
       /* localStorage/sessionStorage puede fallar (modo privado) — no bloquea seguir */
     }
@@ -100,30 +102,10 @@ export default function PortalDocuments() {
       <main className="portal-page__main">
         {state.status === "loading" && <LoadingState variant="lines" />}
 
-        {state.status === "invalido" && (
-          <div className="card portal-page__notice">
-            <h2>{t("portal.invalidTitle")}</h2>
-            <p>{t("portal.invalidBody")}</p>
-          </div>
-        )}
-        {state.status === "desactivado" && (
-          <div className="card portal-page__notice">
-            <h2>{t("portal.revokedTitle")}</h2>
-            <p>{t("portal.revokedBody")}</p>
-          </div>
-        )}
-        {state.status === "expirado" && (
-          <div className="card portal-page__notice">
-            <h2>{t("portal.expiredTitle")}</h2>
-            <p>{t("portal.expiredBody")}</p>
-          </div>
-        )}
-        {state.status === "error" && (
-          <div className="card portal-page__notice">
-            <h2>{t("portal.errorTitle")}</h2>
-            <p>{t("portal.errorBody")}</p>
-          </div>
-        )}
+        {state.status === "invalido" && <LinkNotice className="portal-page__notice" title={t("portal.invalidTitle")} text={t("portal.invalidBody")} />}
+        {state.status === "desactivado" && <LinkNotice className="portal-page__notice" title={t("portal.revokedTitle")} text={t("portal.revokedBody")} />}
+        {state.status === "expirado" && <LinkNotice className="portal-page__notice" title={t("portal.expiredTitle")} text={t("portal.expiredBody")} />}
+        {state.status === "error" && <LinkNotice className="portal-page__notice" title={t("portal.errorTitle")} text={t("portal.errorBody")} onRetry={() => window.location.reload()} />}
 
         {state.status === "activo" && !consentDone && <PortalPrivacyConsent onAccept={handleAcceptConsent} />}
 
@@ -168,6 +150,8 @@ export default function PortalDocuments() {
           </>
         )}
       </main>
+
+      <NotForMe />
 
       <footer className="portal-page__footer">
         <span>ACL Propiedades</span>

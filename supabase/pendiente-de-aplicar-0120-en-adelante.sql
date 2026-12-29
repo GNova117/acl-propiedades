@@ -1,5 +1,5 @@
 -- ─────────────────────────────────────────────
--- SQL PENDIENTE DE APLICAR en Supabase — migraciones 0120 a 0169 (50 archivos), todo junto.
+-- SQL PENDIENTE DE APLICAR en Supabase — migraciones 0120 a 0170 (51 archivos), todo junto.
 -- Pégalo COMPLETO en el SQL Editor y ejecútalo UNA vez. Cada bloque es re-ejecutable y van en orden: lo que ya exista se respeta.
 -- Al final anota las migraciones como aplicadas y devuelve la cuenta. Se genera con `npm run sql:pendiente`; no lo edites a mano.
 -- ─────────────────────────────────────────────
@@ -5111,6 +5111,48 @@ $$;
 alter table blog_posts add column if not exists cover_alt text;
 alter table blog_posts add column if not exists cover_caption text;
 
+
+-- ─────────────────────────────────────────────
+-- Ver y pausar una alerta desde su enlace de baja (2026-12-29)
+-- La página de baja dice cuál alerta es y permite pausarla 30 días. Solo responde a quien tiene el token del enlace; no entrega
+-- nombre ni teléfono. ⚠️ Antes de pausar alertas, volver a publicar la función «alertas-propiedades» (la que respeta la pausa).
+-- (bloque re-ejecutable)
+-- ─────────────────────────────────────────────
+
+alter table property_alerts add column if not exists paused_until timestamptz;
+
+create or replace function alert_describe(p_token text)
+returns jsonb
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select jsonb_build_object('kind', a.kind, 'criteria', a.criteria, 'property', p.title, 'active', a.active, 'paused_until', a.paused_until)
+  from property_alerts a
+  left join properties p on p.id = a.property_id and p.active = true
+  where a.unsubscribe_token = p_token;
+$$;
+
+create or replace function alert_pause(p_token text)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare until_date timestamptz := now() + interval '30 days';
+begin
+  update property_alerts set paused_until = until_date where unsubscribe_token = p_token and active = true;
+  if not found then return jsonb_build_object('ok', false); end if;
+  return jsonb_build_object('ok', true, 'paused_until', until_date);
+end;
+$$;
+
+revoke all on function alert_describe(text) from public;
+revoke all on function alert_pause(text) from public;
+grant execute on function alert_describe(text) to anon, authenticated;
+grant execute on function alert_pause(text) to anon, authenticated;
+
 -- ── Anotar como aplicadas (para llevar la cuenta con `npm run db:migrate`) ──
 create schema if not exists supabase_migrations;
 create table if not exists supabase_migrations.schema_migrations (version text primary key, statements text[], name text);
@@ -5164,8 +5206,9 @@ insert into supabase_migrations.schema_migrations (version, name) values
   ('0166', 'nosotros_con_historia_certificaciones_y_foto'),
   ('0167', 'ultima_vez_que_funciono_cada_envio_automatico'),
   ('0168', 'orden_del_equipo_en_nosotros'),
-  ('0169', 'descripcion_y_pie_de_la_portada_del_blog')
+  ('0169', 'descripcion_y_pie_de_la_portada_del_blog'),
+  ('0170', 'ver_y_pausar_una_alerta')
 on conflict (version) do nothing;
 
--- Comprobación: debe devolver 0169 (la última versión anotada).
+-- Comprobación: debe devolver 0170 (la última versión anotada).
 select max(version) as ultima_migracion_anotada from supabase_migrations.schema_migrations;

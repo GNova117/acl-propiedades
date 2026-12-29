@@ -524,7 +524,7 @@
    "revoked_token": "Este enlace fue desactivado.",
    "expired_token": "Este enlace ya venció.",
    "rate_limited": "Demasiados intentos. Espera un poco y vuelve a intentar.",
-   "file_too_large": "El archivo es muy grande (máximo 3 MB).",
+   "file_too_large": "El archivo es muy grande (máximo 3 MB). Si no puedes hacerlo más ligero, mándaselo a tu asesor por WhatsApp.",
    "invalid_file_type": "El archivo no es un PDF/foto válido.",
    "suspicious_pdf": "Este PDF no se pudo procesar. Si lo descargaste del sitio oficial, contacta a tu asesor.",
    "not_configured": "La subida de documentos no está disponible en este momento.",

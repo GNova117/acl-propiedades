@@ -606,3 +606,22 @@ p a:not(.btn),
   margin: 1.5rem auto 3rem;
   font-weight: 600;
 }
+
+.link-notice__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem;
+  margin-top: 1rem;
+}
+
+.not-for-me {
+  text-align: center;
+  margin: 1.5rem 0;
+}
+
+.not-for-me a {
+  display: inline-block;
+  padding: 0.4rem;
+  text-decoration: underline;
+}

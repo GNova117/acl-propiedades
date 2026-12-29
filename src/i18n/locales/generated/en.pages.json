@@ -917,7 +917,11 @@
    "unavailable_expirado": "This link has expired",
    "unavailable_bloqueado": "Link locked",
    "unavailable_cancelado": "Request cancelled",
-   "unavailableText": "Contact your ACL Propiedades advisor to get a new one."
+   "unavailableText": "Contact your ACL Propiedades advisor to get a new one.",
+   "missing": "Still needed to sign: {{items}}.",
+   "missingAgree": "accepting that you read the document",
+   "missingName": "your full name",
+   "missingSignature": "drawing your signature"
   }
  },
  "creditCompare": {
@@ -1076,7 +1080,11 @@
    "doneText": "We cancelled the alert. If you change your mind, you can ask for a new one anytime from the property list.",
    "browse": "See properties",
    "notFoundTitle": "Invalid link",
-   "notFoundText": "This link does not match any active alert. You may have already unsubscribed."
+   "notFoundText": "This link does not match any active alert. You may have already unsubscribed.",
+   "pause": "Pause for 30 days",
+   "paused": "Done: no alerts for the next 30 days.",
+   "change": "Change my search",
+   "anyProperty": "Any new property"
   },
   "admin": {
    "title": "Client alerts",
@@ -1589,7 +1597,9 @@
     "title": "We couldn't open the form",
     "body": "Check your connection and try again in a few minutes."
    }
-  }
+  },
+  "fixFields_one": "Check {{count}} highlighted field.",
+  "fixFields_other": "Check the {{count}} highlighted fields."
  },
  "survey": {
   "pageTitle": "Your feedback",
@@ -1639,6 +1649,13 @@
     "title": "We already got your feedback!",
     "body": "Thank you for taking the time."
    }
+  },
+  "reasonsLabel": "What mattered most? (optional)",
+  "reasons": {
+   "precio": "Price",
+   "tamano": "Size",
+   "ubicacion": "Location",
+   "estado": "Condition"
   }
  },
  "duplicate": {
@@ -1896,5 +1913,23 @@
   "payment": "What would I pay per month?",
   "compare": "Compare loans",
   "homes": "See what I can afford"
+ },
+ "linkHelp": {
+  "askNew": "Write to us and we’ll send a new one",
+  "newLinkMessage": "Hola, el enlace que me mandaron ya no me sirve. ¿Me pueden mandar uno nuevo?",
+  "notForMe": "Not meant for you? Let us know",
+  "notForMeMessage": "Hola, me llegó un enlace de ACL Propiedades que no es para mí.",
+  "replyAdvisor": "Message my advisor",
+  "reportReply": "Hola, acabo de ver el informe de visitas de «{{property}}» y quiero comentarlo.",
+  "talkToSomeone": "Talk to someone",
+  "badVisit": "Hola, califiqué mi visita y quiero platicar con alguien sobre lo que pasó.",
+  "askChanges": "I don’t agree: request changes",
+  "signChanges": "Hola, antes de firmar «{{title}}» quiero pedir cambios.",
+  "unpublished_one": "One property in this list is no longer listed.",
+  "unpublished_other": "{{count}} properties in this list are no longer listed.",
+  "scheduleLiked_one": "Schedule a visit to the one I liked",
+  "scheduleLiked_other": "Schedule visits to the {{count}} I liked",
+  "visitLiked": "Hola, quiero agendar visita a las que me gustaron: {{titles}}.",
+  "intakeWhy": "We ask for this information to open your file. If you are unsure who sent you the link, call us before filling it in."
  }
 }
