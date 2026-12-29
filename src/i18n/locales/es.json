@@ -935,7 +935,8 @@
     "search": "Buscar",
     "exportCsv": "Exportar CSV",
     "exportXlsx": "Exportar Excel",
-    "undo": "Deshacer"
+    "undo": "Deshacer",
+    "confirmDeleteNamed": "¿Seguro que deseas eliminar «{{name}}»?"
   },
   "developments": {
     "listTitle": "Torres y desarrollos",
@@ -3067,7 +3068,8 @@
       "visits": "Visitas",
       "keys": "Llaves",
       "docs": "Documentos (Secretaría)"
-    }
+    },
+    "placeholderTouch": "Buscar…"
   },
   "photoFreshness": {
     "chip_one": "Revisar fotos: {{count}} mes sin cambios",
@@ -5831,7 +5833,9 @@
     "breadcrumb": "Migas de pan",
     "backTo": "Volver a {{section}}",
     "signedInAs": "Sesión de {{email}}",
-    "noRole": "Sin rol"
+    "noRole": "Sin rol",
+    "panelHome": "Ir al inicio del panel",
+    "viewSite": "Ver el sitio"
   },
   "a11y": {
     "closeMenu": "Cerrar menú",

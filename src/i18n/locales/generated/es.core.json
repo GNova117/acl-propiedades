@@ -654,7 +654,8 @@
    "visits": "Visitas",
    "keys": "Llaves",
    "docs": "Documentos (Secretaría)"
-  }
+  },
+  "placeholderTouch": "Buscar…"
  },
  "novedades": {
   "admin": {

@@ -19,6 +19,7 @@ import "./admin.css";
 import LoadingState from "../../components/LoadingState";
 import { confirmDialog, notify } from "../../lib/toast";
 import { notifyLoadError } from "../../lib/loadError";
+import { deletePrompt } from "../../lib/deletePrompt";
 
 const PREVIEW_LENGTH = 80;
 
@@ -232,7 +233,7 @@ export default function AdminMessages() {
   };
 
   const handleDelete = async (id) => {
-    if (!await confirmDialog(t("common.confirmDelete"))) return;
+    if (!await confirmDialog(deletePrompt(t, messages.find((row) => row.id === id)?.name))) return;
     setDeletingId(id);
     try {
       await db.deleteContactMessage(id);

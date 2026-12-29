@@ -9,6 +9,7 @@ import { confirmDialog, notify } from "../../lib/toast";
 import { notifyLoadError } from "../../lib/loadError";
 import { DEFAULT_RISE_THRESHOLD_PCT, latestPriceChanges, priceRises } from "../../lib/materialPrices";
 import { mergeDrafts } from "../../lib/mergeDrafts";
+import { deletePrompt } from "../../lib/deletePrompt";
 
 const THRESHOLD_KEY = "acl_material_rise_pct";
 const readThreshold = () => {
@@ -70,7 +71,7 @@ export default function AdminMaterialsCatalog() {
   };
 
   const handleDelete = async (id) => {
-    if (!await confirmDialog(t("common.confirmDelete"))) return;
+    if (!await confirmDialog(deletePrompt(t, items.find((row) => row.id === id)?.name))) return;
     await db.deleteMaterialCatalogItem(id);
     load();
   };
@@ -106,7 +107,7 @@ export default function AdminMaterialsCatalog() {
   };
 
   const handleDeleteLabor = async (id) => {
-    if (!await confirmDialog(t("common.confirmDelete"))) return;
+    if (!await confirmDialog(deletePrompt(t, laborItems.find((row) => row.id === id)?.name))) return;
     setDeletingLaborId(id);
     try {
       await db.deleteLaborCatalogItem(id);

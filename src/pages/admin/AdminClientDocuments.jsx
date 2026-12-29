@@ -17,6 +17,7 @@ import "./admin.css";
 import LoadingState from "../../components/LoadingState";
 import { confirmDialog } from "../../lib/toast";
 import { notifyLoadError } from "../../lib/loadError";
+import { deletePrompt } from "../../lib/deletePrompt";
 
 // Tope de Supabase Storage para el bucket client-documents: arriba de esto
 // el servidor rechaza la subida, así que se avisa antes de intentarla (un
@@ -102,7 +103,7 @@ export default function AdminClientDocuments() {
   };
 
   const handleDeleteDoc = async (docId) => {
-    if (!await confirmDialog(t("common.confirmDelete"))) return;
+    if (!await confirmDialog(deletePrompt(t, t(`documentCapture.docTypes.${documents.find((row) => row.id === docId)?.doc_type}`, "")))) return;
     await db.deleteClientDocument(docId);
     load();
   };

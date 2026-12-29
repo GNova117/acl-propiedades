@@ -627,3 +627,19 @@
   background: var(--color-surface);
   font-size: 0.9rem;
 }
+
+/* 891 y 892 */
+.admin-breadcrumb__current {
+  margin-left: 0.75rem;
+  color: var(--color-text-muted);
+  overflow-wrap: anywhere;
+}
+
+.admin-layout__site-link {
+  display: inline-block;
+  margin: 0 0 0.5rem;
+  padding: 0.25rem 0.75rem;
+  color: inherit;
+  font-size: var(--text-sm);
+  opacity: 0.85;
+}

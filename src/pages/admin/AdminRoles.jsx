@@ -7,6 +7,7 @@ import "./admin.css";
 import "./AdminLogin.css";
 import { confirmDialog, notify } from "../../lib/toast";
 import { notifyLoadError } from "../../lib/loadError";
+import { deletePrompt } from "../../lib/deletePrompt";
 
 export default function AdminRoles() {
   const { t } = useTranslation();
@@ -91,7 +92,7 @@ export default function AdminRoles() {
   };
 
   const handleDeleteRole = async (role) => {
-    if (!await confirmDialog(t("common.confirmDelete"))) return;
+    if (!await confirmDialog(deletePrompt(t, role.name))) return;
     setDeletingRoleId(role.id);
     try {
       await db.deleteRole(role.id);
@@ -160,7 +161,7 @@ export default function AdminRoles() {
   };
 
   const handleDeleteAccess = async (accessRow) => {
-    if (!await confirmDialog(t("common.confirmDelete"))) return;
+    if (!await confirmDialog(deletePrompt(t, accessRow.email))) return;
     setDeletingAccessId(accessRow.id);
     try {
       await db.deleteAccess(accessRow.id);

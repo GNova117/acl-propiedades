@@ -22,6 +22,7 @@ import { confirmDialog, notify, promptDialog } from "../../lib/toast";
 import { siteOrigin } from "../../lib/site";
 import { propertyPath } from "../../lib/propertyUrl.js";
 import { CITA_KINDS, citaKind } from "../../lib/citaKinds";
+import { deletePrompt } from "../../lib/deletePrompt";
 
 const pad2 = (n) => String(n).padStart(2, "0");
 const isoOf = (date) => `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}`;
@@ -114,7 +115,7 @@ export default function AdminAgenda() {
   const load = () => citasQ.reload().catch(() => {});
 
   const handleDelete = async (id) => {
-    if (!await confirmDialog(t("common.confirmDelete"))) return;
+    if (!await confirmDialog(deletePrompt(t, citas.find((row) => row.id === id)?.titulo))) return;
     await db.deleteAgendaCita(id);
     load();
   };

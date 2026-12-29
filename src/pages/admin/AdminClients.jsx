@@ -23,6 +23,7 @@ import ColumnPicker from "../../components/ColumnPicker";
 import { loadHiddenColumns, nextSort, saveHiddenColumns, sortRows, toggleColumn } from "../../lib/tableTools";
 import { confirmDialog, notify } from "../../lib/toast";
 import { tagCounts } from "../../lib/clientFollowup";
+import { deletePrompt } from "../../lib/deletePrompt";
 
 function clientTypeLabel(t, type) {
   return t(`clients.${type === "comprador" ? "buyer" : type === "vendedor" ? "seller" : "both"}`);
@@ -94,7 +95,7 @@ export default function AdminClients() {
   const tags = useMemo(() => tagCounts(clients), [clients]);
 
   const handleDelete = async (id) => {
-    if (!await confirmDialog(t("common.confirmDelete"))) return;
+    if (!await confirmDialog(deletePrompt(t, clients.find((row) => row.id === id)?.name))) return;
     await db.deleteClient(id);
     load();
   };

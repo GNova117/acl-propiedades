@@ -8,6 +8,7 @@ import { confirmDialog, notify } from "../../lib/toast";
 import { notifyLoadError } from "../../lib/loadError";
 import { useAuth } from "../../context/useAuth.js";
 import { announceNewsSeen, unreadUpdates } from "../../lib/siteUpdatesUnread";
+import { deletePrompt } from "../../lib/deletePrompt";
 
 const formatDate = (iso, locale) =>
   new Date(iso).toLocaleString(locale === "en" ? "en-US" : "es-MX", { dateStyle: "long", timeStyle: "short" });
@@ -41,7 +42,7 @@ export default function AdminNovedades() {
   useEffect(load, []);
 
   const handleDelete = async (update) => {
-    if (!await confirmDialog(t("common.confirmDelete"))) return;
+    if (!await confirmDialog(deletePrompt(t, update.title))) return;
     setDeletingId(update.id);
     try {
       await db.deleteSiteUpdate(update.id);

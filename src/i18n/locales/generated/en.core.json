@@ -654,7 +654,8 @@
    "visits": "Visits",
    "keys": "Keys",
    "docs": "Documents (Front desk)"
-  }
+  },
+  "placeholderTouch": "Search…"
  },
  "novedades": {
   "admin": {

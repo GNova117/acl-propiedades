@@ -13,6 +13,7 @@ import "./admin.css";
 import { confirmDialog, notify } from "../../lib/toast";
 import { notifyLoadError } from "../../lib/loadError";
 import { STALE_PRICE_MONTHS, isPriceStale, priceAgeMonths } from "../../lib/testimonialMedia";
+import { deletePrompt } from "../../lib/deletePrompt";
 
 const normalize = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
@@ -154,7 +155,7 @@ export default function AdminZones() {
   };
 
   const handleDelete = async (zone) => {
-    if (!await confirmDialog(t("common.confirmDelete"))) return;
+    if (!await confirmDialog(deletePrompt(t, zone.name))) return;
     setDeletingId(zone.id);
     try {
       await db.deleteZone(zone.id);
@@ -182,7 +183,7 @@ export default function AdminZones() {
   };
 
   const handleDeleteType = async (type) => {
-    if (!await confirmDialog(t("common.confirmDelete"))) return;
+    if (!await confirmDialog(deletePrompt(t, type.label))) return;
     setDeletingTypeId(type.id);
     try {
       await db.deletePropertyType(type.id);
@@ -235,7 +236,7 @@ export default function AdminZones() {
   };
 
   const handleDeleteAmenity = async (amenity) => {
-    if (!await confirmDialog(t("common.confirmDelete"))) return;
+    if (!await confirmDialog(deletePrompt(t, amenity.label))) return;
     setDeletingAmenityId(amenity.id);
     try {
       await db.deleteAmenity(amenity.id);

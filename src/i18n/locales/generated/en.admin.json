@@ -191,7 +191,8 @@
   "photo": "Photo",
   "search": "Search",
   "exportCsv": "Export CSV",
-  "exportXlsx": "Export Excel"
+  "exportXlsx": "Export Excel",
+  "confirmDeleteNamed": "Are you sure you want to delete “{{name}}”?"
  },
  "developments": {
   "admin": {
@@ -3396,7 +3397,9 @@
   "breadcrumb": "Breadcrumb",
   "backTo": "Back to {{section}}",
   "signedInAs": "Signed in as {{email}}",
-  "noRole": "No role"
+  "noRole": "No role",
+  "panelHome": "Go to the panel home",
+  "viewSite": "View the site"
  },
  "a11y": {
   "removeImage": "Remove image",

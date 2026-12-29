@@ -10,6 +10,7 @@ import TestimonialFields from "../../components/TestimonialFields";
 import { queries } from "../../lib/queries";
 import { useQuery } from "../../lib/useQuery";
 import { monthYear, videoLink } from "../../lib/testimonialMedia";
+import { deletePrompt } from "../../lib/deletePrompt";
 
 const EMPTY_FORM = { name: "", role: "", quote: "", rating: 5, source: "directo", testimonial_date: "", property_id: "", video_url: "", photo_url: "", photoFile: null, removePhoto: false };
 const NONE = [];
@@ -90,7 +91,7 @@ export default function AdminTestimonials() {
   };
 
   const handleDelete = async (id) => {
-    if (!await confirmDialog(t("common.confirmDelete"))) return;
+    if (!await confirmDialog(deletePrompt(t, testimonials.find((row) => row.id === id)?.name))) return;
     setDeletingId(id);
     try {
       await db.deleteTestimonial(id);
