@@ -152,8 +152,14 @@ export default function AdminSolicitudAvaluo() {
   };
 
   const openRecord = async (id) => {
-    const full = await db.getSolicitudAvaluoById(id);
-    if (!full) return;
+    let full;
+    try {
+      full = await db.getSolicitudAvaluoById(id);
+      if (!full) throw new Error(t("solicitudAvaluo.notFound"));
+    } catch (err) {
+      notify(err.message || t("solicitudAvaluo.notFound"));
+      return;
+    }
     setCurrent(full);
     setClienteId(full.cliente_id || "");
     setPropietarioClienteId("");
@@ -222,6 +228,13 @@ export default function AdminSolicitudAvaluo() {
           <h1>{t("solicitudAvaluo.title")}</h1>
           <p className="form-hint">{t("solicitudAvaluo.subtitle")}</p>
         </div>
+        {mode === "list" && (
+          <div className="admin-header__actions">
+            <button type="button" className="btn btn-primary" onClick={startNew}>
+              {t("solicitudAvaluo.new")}
+            </button>
+          </div>
+        )}
       </div>
 
       {mode === "list" && (
@@ -276,11 +289,6 @@ export default function AdminSolicitudAvaluo() {
             </table>
           </div>
 
-          <div className="profiling-actions">
-            <button type="button" className="btn btn-primary" onClick={startNew}>
-              {t("solicitudAvaluo.new")}
-            </button>
-          </div>
         </>
       )}
 

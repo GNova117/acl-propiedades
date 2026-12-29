@@ -357,6 +357,9 @@
   "homeEyebrow": "Blog",
   "homeTitle": "Últimos artículos",
   "admin": {
+   "viewOnSite": "Ver en el sitio",
+   "category": "Categoría",
+   "all": "Todos",
    "title": "Blog",
    "subtitle": "Artículos públicos del sitio — solo se ven en /blog los que están marcados como Publicado.",
    "new": "Nuevo artículo",
@@ -412,6 +415,7 @@
   "byAuthor": "Por {{name}}"
  },
  "errorBoundary": {
+  "whatsapp": "Escríbenos por WhatsApp",
   "message": "Hubo un problema al mostrar esta página. Intenta recargarla.",
   "reload": "Recargar página",
   "goHome": "Ir al inicio"

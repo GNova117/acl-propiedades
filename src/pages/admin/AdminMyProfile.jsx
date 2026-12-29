@@ -12,6 +12,7 @@ import "./admin.css";
 import LoadingState from "../../components/LoadingState";
 import { notify } from "../../lib/toast";
 import { notifyLoadError } from "../../lib/loadError";
+import NotLinked from "../../components/NotLinked";
 
 const EMPTY = { name: "", phone: "", email: "", whatsapp: "", bio: "" };
 
@@ -108,7 +109,7 @@ export default function AdminMyProfile() {
     }
   };
 
-  if (advisorId == null) return <div className="empty-state">{t("accessControl.restricted")}</div>;
+  if (advisorId == null) return <NotLinked />;
   if (loading) return <LoadingState />;
   if (notFound) return <div className="empty-state">{t("accessControl.restricted")}</div>;
 

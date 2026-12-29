@@ -131,7 +131,12 @@ export default function AdminAdvisors() {
                   <td className="cell-photo">{advisor.photo_url && <img src={advisor.photo_url} alt="" />}</td>
                   <td className="cell-name">
                     <strong>{advisor.name}</strong>
-                    <span className="advisor-contact">{[advisor.phone, advisor.email].filter(Boolean).join(" · ")}</span>
+                    {advisor.phone && <span className="advisor-contact">{advisor.phone}</span>}
+                    {advisor.email && (
+                      <span className="advisor-contact advisor-contact--email" title={advisor.email} tabIndex={0}>
+                        {advisor.email}
+                      </span>
+                    )}
                     {absentUntil && <span className="advisor-away" data-away="1">{t("absences.awayUntil", { date: dayLabel(absentUntil) })}</span>}
                   </td>
                   <td className="cell-stat cell-open" data-label={t("advisorList.short.openProspects")}>

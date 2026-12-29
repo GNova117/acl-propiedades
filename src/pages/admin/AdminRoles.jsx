@@ -136,6 +136,8 @@ export default function AdminRoles() {
   };
 
   const handleChangeAccessRole = async (accessRow, roleId) => {
+    const roleName = roles.find((r) => r.id === roleId)?.name || "";
+    if (!await confirmDialog(t("accessControl.confirmRole", { email: accessRow.email, role: roleName }))) return;
     setChangingAccessId(accessRow.id);
     try {
       await db.updateAccess(accessRow.id, { role_id: roleId });
@@ -160,7 +162,8 @@ export default function AdminRoles() {
   };
 
   const handleDeleteAccess = async (accessRow) => {
-    if (!await confirmDialog(t("common.confirmDelete"))) return;
+    const roleName = roles.find((r) => r.id === accessRow.role_id)?.name || "";
+    if (!await confirmDialog(t("accessControl.confirmRemove", { email: accessRow.email, role: roleName }))) return;
     setDeletingAccessId(accessRow.id);
     try {
       await db.deleteAccess(accessRow.id);

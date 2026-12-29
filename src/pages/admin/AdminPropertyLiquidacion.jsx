@@ -28,9 +28,11 @@ export default function AdminPropertyLiquidacion() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [loadError, setLoadError] = useState("");
 
   const load = () => {
     setLoading(true);
+    setLoadError("");
     Promise.all([
       db.getPropertyById(id),
       db.getAdvisors(),
@@ -44,16 +46,13 @@ export default function AdminPropertyLiquidacion() {
       setAdvisors(advisorsData);
       setExisting(liquidacionData);
       const baseForm = toLiquidacionFormValues(liquidacionData);
-      setForm({
-        ...baseForm,
-        // Si todavía no hay liquidación guardada, se sugiere el precio de
-        // la propiedad como punto de partida editable — no es un valor
-        // fijo, se puede cambiar libremente y de ahí en adelante ya no se
-        // vuelve a tocar solo.
-        costo_total: liquidacionData ? baseForm.costo_total : propertyData?.price ?? "",
-      });
+      // El costo empieza vacío: sugerir el precio de venta dejaba la ganancia en cero.
+      setForm(baseForm);
       setRemodelProject(remodelData);
       setGastosTotal(sumExpenses(expensesData.map((e) => ({ ...e, kind: "gasto" }))));
+      setLoading(false);
+    }).catch((err) => {
+      setLoadError(err.message || "Error");
       setLoading(false);
     });
   };
@@ -112,6 +111,13 @@ export default function AdminPropertyLiquidacion() {
   };
 
   if (loading) return <LoadingState />;
+  if (loadError)
+    return (
+      <div className="card empty-state">
+        <p className="form-error" role="alert">{loadError}</p>
+        <button type="button" className="btn btn-outline" onClick={load}>{t("common.retry")}</button>
+      </div>
+    );
 
   return (
     <div>

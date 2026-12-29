@@ -19,7 +19,7 @@ export default function AdminExpenses() {
   const [concepts, setConcepts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
-  const [municipality, setMunicipality] = useState(MUNICIPALITIES[0]);
+  const [municipality, setMunicipality] = useState("Torreón");
   const [profile, setProfile] = useState(PROFILES[0]);
   const [price, setPrice] = useState("");
   const [credit, setCredit] = useState("");

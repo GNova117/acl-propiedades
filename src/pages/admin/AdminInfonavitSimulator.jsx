@@ -5,7 +5,7 @@ import { UMA_2026, simularCreditoInfonavit, calcularSubcuentaViviendaPorEmpleos 
 import "./AdminInfonavitSimulator.css";
 import "./admin.css";
 
-const EMPTY = { edad: 30, sexo: "hombre", salarioMensual: 12000, ssv: 30000 };
+const EMPTY = { edad: 30, sexo: "hombre", salarioMensual: 12000, ssv: 0 };
 const EMPTY_EMPLEO = { salarioDiario: "", aniosTrabajados: "" };
 
 export default function AdminInfonavitSimulator() {

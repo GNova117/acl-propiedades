@@ -127,8 +127,14 @@ export default function AdminSolicitudCredito() {
   };
 
   const openRecord = async (id) => {
-    const full = await db.getSolicitudCreditoById(id);
-    if (!full) return;
+    let full;
+    try {
+      full = await db.getSolicitudCreditoById(id);
+      if (!full) throw new Error(t("solicitudCredito.notFound"));
+    } catch (err) {
+      notify(err.message || t("solicitudCredito.notFound"));
+      return;
+    }
     setCurrent(full);
     setClienteId(full.cliente_id || "");
     setPropiedadId(full.propiedad_id || "");
@@ -196,6 +202,13 @@ export default function AdminSolicitudCredito() {
           <h1>{t("solicitudCredito.title")}</h1>
           <p className="form-hint">{t("solicitudCredito.subtitle")}</p>
         </div>
+        {mode === "list" && (
+          <div className="admin-header__actions">
+            <button type="button" className="btn btn-primary" onClick={startNew}>
+              {t("solicitudCredito.new")}
+            </button>
+          </div>
+        )}
       </div>
 
       {mode === "list" && (
@@ -250,11 +263,6 @@ export default function AdminSolicitudCredito() {
             </table>
           </div>
 
-          <div className="profiling-actions">
-            <button type="button" className="btn btn-primary" onClick={startNew}>
-              {t("solicitudCredito.new")}
-            </button>
-          </div>
         </>
       )}
 

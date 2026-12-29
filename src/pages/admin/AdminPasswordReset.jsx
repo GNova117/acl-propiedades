@@ -58,6 +58,11 @@ export default function AdminPasswordReset() {
             <p className="form-error" role="alert">
               {isDemoMode ? t("passwordReset.demo") : t("passwordReset.invalidLink")}
             </p>
+            {!isDemoMode && (
+              <Link to="/admin/login" state={{ forgot: true }} className="btn btn-primary btn-block">
+                {t("passwordReset.sendAnother")}
+              </Link>
+            )}
             <Link to="/admin/login" className="btn btn-outline btn-block">
               {t("passwordReset.backToLogin")}
             </Link>

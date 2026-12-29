@@ -124,12 +124,16 @@ export function previousPeriod({ year, month = null }) {
 
 const pct = (current, previous) => (previous > 0 ? Math.round(((current - previous) / previous) * 100) : null);
 
-export function comparePeriods(rows, { year, month = null, type = "" }) {
+export function comparePeriods(rows, { year, month = null, type = "", today = null }) {
   const sum = (set) => ({ count: set.length, volume: set.reduce((total, r) => total + r.price, 0) });
   const current = sum(filterRows(rows, { year, month, type }));
   const before = previousPeriod({ year, month });
-  const previous = sum(filterRows(rows, { ...before, type }));
+  // El año en curso va a medias: se compara contra los mismos días del año anterior, no contra el año completo.
+  const partial = month == null && Boolean(today) && year === Number(today.slice(0, 4));
+  const limit = partial ? `${before.year}${today.slice(4)}` : null;
+  const previous = sum(filterRows(rows, { ...before, type }).filter((r) => !limit || String(r.fecha).slice(0, 10) <= limit));
   return {
+    partial,
     previous: before,
     current,
     prior: previous,

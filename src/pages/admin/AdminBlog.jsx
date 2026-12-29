@@ -17,6 +17,11 @@ export default function AdminBlog() {
   const [posts, setPosts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [deletingId, setDeletingId] = useState(null);
+  const [state, setState] = useState("");
+  const [category, setCategory] = useState("");
+  const stateOf = (post) => (isScheduled(post) ? "scheduled" : post.published ? "published" : "draft");
+  const categories = [...new Set(posts.map((p) => p.category).filter(Boolean))].sort();
+  const visible = posts.filter((p) => (!state || stateOf(p) === state) && (!category || p.category === category));
 
   const load = () => {
     setLoading(true);
@@ -53,13 +58,40 @@ export default function AdminBlog() {
       </div>
       <p className="form-hint mt-n3 mb-5">{t("blog.admin.subtitle")}</p>
 
+      {posts.length > 0 && (
+        <div className="agenda-filters">
+          <div className="form-field">
+            <label htmlFor="blog-state">{t("common.status")}</label>
+            <select id="blog-state" value={state} onChange={(e) => setState(e.target.value)}>
+              <option value="">{t("blog.admin.all")}</option>
+              <option value="published">{t("blog.admin.published")}</option>
+              <option value="draft">{t("blog.admin.draft")}</option>
+              <option value="scheduled">{t("blog.admin.scheduled")}</option>
+            </select>
+          </div>
+          {categories.length > 0 && (
+            <div className="form-field">
+              <label htmlFor="blog-category">{t("blog.admin.category")}</label>
+              <select id="blog-category" value={category} onChange={(e) => setCategory(e.target.value)}>
+                <option value="">{t("blog.admin.all")}</option>
+                {categories.map((c) => (
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+        </div>
+      )}
+
       {loading ? (
         <LoadingState variant="lines" />
       ) : posts.length === 0 ? (
         <p className="form-hint">{t("blog.admin.empty")}</p>
       ) : (
         <div className="admin-zones-grid">
-          {posts.map((post) => (
+          {visible.map((post) => (
             <div key={post.id} className="card admin-zone-card">
               {post.cover_image && <img src={post.cover_image} alt="" className="admin-zone-card__thumb" />}
               <h2>{post.title}</h2>
@@ -78,6 +110,11 @@ export default function AdminBlog() {
                 <Link to={`/admin/blog/${post.id}`} className="btn btn-outline btn-sm">
                   {readOnly ? t("readOnly.view") : t("common.edit")}
                 </Link>
+                {stateOf(post) === "published" && (
+                  <a href={`/blog/${post.slug}`} target="_blank" rel="noreferrer" className="btn btn-outline btn-sm">
+                    {t("blog.admin.viewOnSite")}
+                  </a>
+                )}
                 <button
                   type="button"
                   className="btn btn-danger btn-sm"

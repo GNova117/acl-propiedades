@@ -64,7 +64,6 @@ export default function AdminValuation() {
       setZones(data);
       const wanted = prefill?.zoneName && data.find((z) => z.name === prefill.zoneName);
       if (wanted) setZoneId(wanted.id);
-      else if (data.length > 0) setZoneId(data[0].id);
     }).catch(notifyLoadError);
   }, []);
 
@@ -341,7 +340,7 @@ export default function AdminValuation() {
               <>
                 <div className="form-field">
                   <label htmlFor="val-zone">{t("valuation.zone")}</label>
-                  <ZoneSelect id="val-zone" value={zoneId} onChange={(e) => setZoneId(e.target.value)} zones={zones} valueKey="id" />
+                  <ZoneSelect id="val-zone" value={zoneId} onChange={(e) => setZoneId(e.target.value)} zones={zones} valueKey="id" emptyLabel={t("valuation.chooseZone")} />
                 </div>
 
                 <dl className="valuation-rates" aria-label={t("valuation.zoneRates")}>

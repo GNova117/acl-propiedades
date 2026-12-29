@@ -185,10 +185,26 @@ export default function AdminSalesReports() {
   const [loadError, setLoadError] = useState("");
 
   const now = new Date();
-  const [tab, setTab] = useState("summary");
-  const [year, setYear] = useState(now.getFullYear());
-  const [month, setMonth] = useState(null);
-  const [type, setType] = useState("");
+  // La pestaña y los filtros viven en la dirección: al recargar o volver con «Atrás» se conservan.
+  const tab = TABS.includes(searchParams.get("tab")) ? searchParams.get("tab") : "summary";
+  const year = Number(searchParams.get("anio")) || now.getFullYear();
+  const monthParam = searchParams.get("mes");
+  const month = monthParam && monthParam >= 1 && monthParam <= 12 ? Number(monthParam) - 1 : null;
+  const type = searchParams.get("tipo") || "";
+  const setView = (key, value) =>
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        if (value === "" || value == null) next.delete(key);
+        else next.set(key, String(value));
+        return next;
+      },
+      { replace: true }
+    );
+  const setTab = (value) => setView("tab", value === "summary" ? "" : value);
+  const setYear = (value) => setView("anio", value === now.getFullYear() ? "" : value);
+  const setMonth = (value) => setView("mes", value == null ? "" : value + 1);
+  const setType = (value) => setView("tipo", value);
 
   const [form, setForm] = useState(EMPTY_FORM);
   const [editing, setEditing] = useState(null); // venta que se está corrigiendo
@@ -225,9 +241,8 @@ export default function AdminSalesReports() {
     const target = searchParams.get("vender");
     if (!target || loading) return;
     const property = properties.find((p) => p.id === target);
-    setTab("sales");
     if (property && !soldIds.has(property.id)) startRegister(property);
-    setSearchParams({}, { replace: true });
+    setSearchParams({ tab: "sales" }, { replace: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loading, searchParams]);
 
@@ -248,7 +263,7 @@ export default function AdminSalesReports() {
   const performance = useMemo(() => advisorPerformance(periodRows, team, { year, month }), [periodRows, team, year, month]);
   const profit = useMemo(() => profitSummary(periodRows), [periodRows]);
   const monthlyProfitRows = useMemo(() => monthlyProfit(allRows, { year, type }), [allRows, year, type]);
-  const comparison = useMemo(() => comparePeriods(allRows, { year, month, type }), [allRows, year, month, type]);
+  const comparison = useMemo(() => comparePeriods(allRows, { year, month, type, today: todayIso() }), [allRows, year, month, type]);
   const series = useMemo(() => inventorySeries(properties, allRows, { year, type }), [properties, allRows, year, type]);
   const inventory = useMemo(() => currentInventory(properties, ventas, { type }), [properties, ventas, type]);
   const pending = useMemo(() => pendingSales(properties, ventas), [properties, ventas]);
@@ -262,7 +277,7 @@ export default function AdminSalesReports() {
   const visibleTabs = TABS.filter((key) => key !== "profit" || canSeeProfit);
 
   function startRegister(property) {
-    const advisorId = (property.advisor_ids || []).find((id) => advisors.some((a) => a.id === id)) || "";
+    const advisorId = (property.advisor_ids || []).find((id) => advisors.some((a) => a.id === id && a.active !== false)) || "";
     setEditing(null);
     setFormError("");
     setForm({ ...EMPTY_FORM, propertyId: property.id, advisorId, fecha: todayIso() });
@@ -288,7 +303,7 @@ export default function AdminSalesReports() {
       // Al elegir propiedad se sugiere su primer asesor asignado (editable).
       if (field === "propertyId") {
         const property = properties.find((p) => p.id === value);
-        next.advisorId = (property?.advisor_ids || []).find((id) => advisors.some((a) => a.id === id)) || "";
+        next.advisorId = (property?.advisor_ids || []).find((id) => advisors.some((a) => a.id === id && a.active !== false)) || "";
         if (!next.fecha) next.fecha = todayIso();
       }
       return next;
@@ -484,7 +499,7 @@ export default function AdminSalesReports() {
           {(comparison.prior.count > 0 || comparison.current.count > 0) && (
             <p className="form-hint sr-compare" role="status">
               {t("salesReports.compare.line", {
-                period: month == null ? String(comparison.previous.year) : `${monthLabels[month]} ${comparison.previous.year}`,
+                period: comparison.partial ? t("salesReports.compare.sameDays", { year: comparison.previous.year }) : month == null ? String(comparison.previous.year) : `${monthLabels[month]} ${comparison.previous.year}`,
                 sold: comparison.prior.count,
                 countDelta: `${comparison.countDelta > 0 ? "+" : ""}${comparison.countDelta}`,
                 volume: formatMXN(comparison.prior.volume),
@@ -549,7 +564,7 @@ export default function AdminSalesReports() {
                     {inventory.slice(0, INVENTORY_PREVIEW_ROWS).map(({ property, days }) => (
                       <tr key={property.id}>
                         <td>{property.code || "—"}</td>
-                        <td>{property.title}</td>
+                        <td><Link to={`/admin/propiedades/${property.id}`}>{property.title}</Link></td>
                         <td>{propertyTypeLabel(t, property.type)}</td>
                         <td>{t(`propertyStatus.${property.status}`)}</td>
                         <td>{formatMXN(property.price)}</td>
@@ -563,7 +578,7 @@ export default function AdminSalesReports() {
             {inventory.length > INVENTORY_PREVIEW_ROWS && (
               <p className="form-hint">
                 {t("salesReports.inventory.more", { count: inventory.length - INVENTORY_PREVIEW_ROWS })}{" "}
-                <Link to="/admin/propiedades">{t("admin.properties")}</Link>
+                <Link to="/admin/propiedades?orden=antiguas">{t("admin.properties")}</Link>
               </p>
             )}
           </div>
@@ -772,7 +787,7 @@ export default function AdminSalesReports() {
                     {periodRows.map((r) => (
                       <tr key={r.id}>
                         <td>{formatDate(r.fecha, i18n.language)}</td>
-                        <td>{r.property.title}</td>
+                        <td><Link to={`/admin/propiedades/${r.property.id}`}>{r.property.title}</Link></td>
                         <td>
                           {r.advisorName ?? t("salesReports.noAdvisor")}
                           {r.profit?.advisorMismatch && (
@@ -845,7 +860,7 @@ export default function AdminSalesReports() {
                 <label htmlFor="sr-form-advisor">{t("salesReports.form.advisor")}</label>
                 <select id="sr-form-advisor" value={form.advisorId} onChange={handleFormChange("advisorId")}>
                   <option value="">—</option>
-                  {advisors.map((a) => (
+                  {advisors.filter((a) => a.active !== false || a.id === form.advisorId).map((a) => (
                     <option key={a.id} value={a.id}>
                       {a.name}
                     </option>
@@ -913,7 +928,7 @@ export default function AdminSalesReports() {
                     {periodRows.map((r) => (
                       <tr key={r.id}>
                         <td>{formatDate(r.fecha, i18n.language)}</td>
-                        <td>{propertyLabel(r.property)}</td>
+                        <td><Link to={`/admin/propiedades/${r.property.id}`}>{propertyLabel(r.property)}</Link></td>
                         <td>{propertyTypeLabel(t, r.property.type)}</td>
                         <td>{r.advisorName ?? t("salesReports.noAdvisor")}</td>
                         <td>

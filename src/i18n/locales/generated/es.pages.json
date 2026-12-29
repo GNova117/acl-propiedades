@@ -963,6 +963,7 @@
   "leadSubtitle": "Déjanos tu nombre y tu teléfono y un asesor te contacta para revisar tus opciones, sin costo ni compromiso."
  },
  "monthly": {
+  "incomplete": "Reporte incompleto: no se pudo cargar {{sections}}. Recarga la página.",
   "title": "Reporte mensual",
   "subtitle": "Qué pasó en el mes y cómo se compara con el anterior: ventas, visitas, prospectos, estimaciones, firmas y mensajes.",
   "month": "Mes",

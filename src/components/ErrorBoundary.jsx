@@ -2,6 +2,7 @@ import { Component } from "react";
 import i18n from "../i18n";
 import { trackException } from "../lib/analytics";
 import { reportError } from "../lib/errorReporter";
+import { OFFICE } from "../lib/office";
 import "./ErrorBoundary.css";
 
 // Evita que un error de render en una página deje al visitante viendo una
@@ -42,6 +43,11 @@ export default class ErrorBoundary extends Component {
           <a href={homePath} className="btn btn-outline">
             {i18n.t("errorBoundary.goHome")}
           </a>
+          {homePath === "/" && (
+            <a href={OFFICE.whatsappUrl} target="_blank" rel="noreferrer" className="btn btn-outline">
+              {i18n.t("errorBoundary.whatsapp")}
+            </a>
+          )}
         </div>
       </div>
     );

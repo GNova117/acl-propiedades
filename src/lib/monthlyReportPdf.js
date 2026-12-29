@@ -46,7 +46,7 @@ export function formatChange(current, previous, money) {
   const sign = ch.diff > 0 ? "+" : "-";
   const amount = money ? mxn(Math.abs(ch.diff)) : int(Math.abs(ch.diff));
   // En pesos el porcentaje sobra (cifras grandes); en conteos sí ayuda.
-  return `${sign}${amount}${!money && ch.pct != null ? ` (${ch.pct > 0 ? "+" : ""}${String(ch.pct).replace(".", ",")} %)` : ""}`;
+  return `${sign}${amount}${!money && ch.pct != null ? ` (${ch.pct > 0 ? "+" : ""}${ch.pct} %)` : ""}`;
 }
 
 export async function buildMonthlyReportPdf(report, labels, { template } = {}) {

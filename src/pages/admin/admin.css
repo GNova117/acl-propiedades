@@ -2143,3 +2143,16 @@ a.admin-stat-card:focus-visible {
 .my-profile__account-link small {
   color: var(--color-text-muted);
 }
+
+/* El correo largo se recorta con puntos; al tocarlo (o con el teclado) se ve completo. */
+.advisor-contact--email {
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.advisor-contact--email:focus {
+  overflow: visible;
+  white-space: normal;
+}

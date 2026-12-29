@@ -66,8 +66,7 @@ jobs:
           node scripts/testDb.mjs
 
   # Lighthouse (rendimiento, accesibilidad, SEO) sobre el build, en PC. Falla por accesibilidad < 0.9 o desplazamiento de diseño
-  # > 0.1; lo demás solo avisa. Aviso: la config (lighthouserc.json) NO se ha corrido todavía: los umbrales son una primera
-  # propuesta y puede haber que ajustarlos tras el primer resultado real.
+  # > 0.1; lo demás solo avisa.
   lighthouse:
     runs-on: ubuntu-latest
     timeout-minutes: 15

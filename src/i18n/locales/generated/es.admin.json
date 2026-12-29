@@ -177,6 +177,8 @@
   "someFailed": "Algunos registros no se pudieron actualizar — vuelve a intentar."
  },
  "common": {
+  "retry": "Reintentar",
+  "loadError": "No se pudo cargar la información.",
   "exportCsvEmpty": "No hay nada que exportar con los filtros actuales",
   "saveError": "No se pudo guardar. Inténtalo de nuevo.",
   "more": "Más",
@@ -468,6 +470,11 @@
   "hidePassword": "Ocultar"
  },
  "accessControl": {
+  "askToLink": "Pide a un administrador que la ligue en «Roles y accesos».",
+  "linkAccount": "Ligar mi cuenta",
+  "notLinked": "Tu cuenta no está ligada a un asesor, por eso esta pantalla está vacía.",
+  "confirmRemove": "¿Quitar el acceso de {{email}} (rol «{{role}}»)?",
+  "confirmRole": "¿Cambiar el rol de {{email}} a «{{role}}»?",
   "sections": {
    "propiedades": "Propiedades",
    "naves_industriales": "Naves Industriales",
@@ -586,6 +593,7 @@
   ]
  },
  "materialsCatalog": {
+  "allCategories": "Todas",
   "rises": {
    "title": "Alzas de precio",
    "threshold": "Avisar si sube más de (%)",
@@ -841,6 +849,7 @@
  },
  "salesReports": {
   "compare": {
+   "sameDays": "los mismos días de {{year}}",
    "line": "Contra {{period}}: {{sold}} ventas ({{countDelta}}), volumen {{volume}} ({{volumeChange}}).",
    "noBase": "sin base de comparación"
   },
@@ -1896,6 +1905,10 @@
    "whatsappNote": "El mensaje de WhatsApp lleva solo el enlace, nunca el código."
   },
   "admin": {
+   "noMatches": "Ninguna solicitud coincide con la búsqueda.",
+   "allStatuses": "Todos",
+   "noPhone": "Este cliente no tiene un teléfono completo. Agrégalo en su ficha para mandarle el recordatorio.",
+   "missing": "Falta: {{fields}}.",
    "waiting_one": "Sin firmar hace {{count}} día",
    "waiting_other": "Sin firmar hace {{count}} días",
    "remind": "Recordar por WhatsApp",
@@ -2033,6 +2046,7 @@
   "button": "Instalar app"
  },
  "valuation": {
+  "chooseZone": "Elige una zona…",
   "title": "Estimación de valor",
   "subtitle": "Mide el terreno y la construcción sobre el mapa (o captura los m² a mano) y obtén un rango de valor con los precios por m² de la zona.",
   "zone": "Zona",
@@ -3057,6 +3071,7 @@
   "copyError": "No se pudo copiar; selecciónala y cópiala a mano."
  },
  "passwordReset": {
+  "sendAnother": "Mandar otro enlace",
   "forgot": "¿Olvidaste tu contraseña?",
   "sendLink": "Enviarme el enlace",
   "backToLogin": "Volver a iniciar sesión",
@@ -3476,6 +3491,7 @@
   "subtitle": "Protege el panel: guarda INE, CURP y contraseñas de portales de tus clientes."
  },
  "mfa": {
+  "lostPhone": "¿Perdiste el teléfono con tu código? Pide a un administrador de la oficina que te reinicie la verificación en dos pasos.",
   "title": "Verificación en dos pasos",
   "intro": "Además de tu contraseña, el panel pide un código de 6 dígitos de una app (Google Authenticator, Authy, Microsoft Authenticator…). Aunque alguien conozca tu contraseña, no puede entrar ni ver los datos de clientes sin tu teléfono.",
   "demoNote": "Estás en modo demo: el código funciona de verdad, pero se guarda solo en este navegador.",
@@ -3654,6 +3670,7 @@
   }
  },
  "advisorForm": {
+  "phoneInvalid": "Escribe los diez dígitos del teléfono.",
   "fieldName": "Nombre",
   "fieldPhone": "Teléfono",
   "fieldEmail": "Correo",

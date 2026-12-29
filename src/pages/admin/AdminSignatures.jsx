@@ -24,6 +24,8 @@ export default function AdminSignatures() {
   const [properties, setProperties] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState("");
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState({ clientId: "", signerName: "", title: "", propertyId: "", days: "7" });
   const [file, setFile] = useState(null);
@@ -50,6 +52,12 @@ export default function AdminSignatures() {
   useEffect(load, []);
 
   const clientById = useMemo(() => Object.fromEntries(clients.map((c) => [c.id, c])), [clients]);
+  const plain = (v) => String(v || "").normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
+  const visible = requests.filter(
+    (r) =>
+      (!statusFilter || effectiveStatus(r) === statusFilter) &&
+      plain(`${r.title} ${r.signer_name} ${clientById[r.client_id]?.name || ""}`).includes(plain(search.trim()))
+  );
   const setField = (key) => (e) => setForm((prev) => ({ ...prev, [key]: e.target.value }));
 
   const chooseClient = (e) => {
@@ -66,8 +74,14 @@ export default function AdminSignatures() {
   const handleCreate = async (e) => {
     e.preventDefault();
     setFormError("");
-    if (!form.clientId || !form.signerName.trim() || !form.title.trim() || !file) {
-      setFormError(t("signing.admin.formRequired"));
+    const missing = [
+      !form.clientId && t("signing.admin.client"),
+      !form.signerName.trim() && t("signing.admin.signerName"),
+      !form.title.trim() && t("signing.admin.docTitle"),
+      !file && t("signing.admin.pdf"),
+    ].filter(Boolean);
+    if (missing.length > 0) {
+      setFormError(t("signing.admin.missing", { fields: missing.join(", ") }));
       return;
     }
     if (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) {
@@ -141,6 +155,8 @@ export default function AdminSignatures() {
   const remind = (r) => {
     let digits = whatsappDigits(clientById[r.client_id]?.phone);
     if (digits.length === 10) digits = `52${digits}`;
+    // Sin teléfono completo no se abre WhatsApp ni se anota como enviado.
+    if (digits.length < 12) return notify(t("signing.admin.noPhone"));
     window.open(`https://wa.me/${digits}?text=${encodeURIComponent(signingReminderText(r))}`, "_blank", "noopener,noreferrer");
     const fields = signingReminderFields(r);
     setRequests((prev) => prev.map((x) => (x.id === r.id ? { ...x, ...fields } : x)));
@@ -219,7 +235,7 @@ export default function AdminSignatures() {
         </div>
       </div>
 
-      <p className="form-hint text-danger">
+      <p className="form-hint">
         {t("signing.admin.legalNote")}
       </p>
 
@@ -309,6 +325,24 @@ export default function AdminSignatures() {
 
       {error && <p className="form-error" role="alert">{error}</p>}
 
+      <div className="agenda-filters">
+        <div className="form-field">
+          <label htmlFor="sg-search">{t("common.search")}</label>
+          <input id="sg-search" type="search" value={search} onChange={(e) => setSearch(e.target.value)} />
+        </div>
+        <div className="form-field">
+          <label htmlFor="sg-status">{t("common.status")}</label>
+          <select id="sg-status" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
+            <option value="">{t("signing.admin.allStatuses")}</option>
+            {["pendiente", "firmado", "expirado", "cancelado", "bloqueado"].map((key) => (
+              <option key={key} value={key}>
+                {t(`signing.status.${key}`)}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+
       <div className="card admin-table-wrapper">
         <table className="admin-table">
           <thead>
@@ -325,12 +359,12 @@ export default function AdminSignatures() {
               <tr>
                 <td colSpan={5}><LoadingState variant="rows" /></td>
               </tr>
-            ) : requests.length === 0 ? (
+            ) : visible.length === 0 ? (
               <tr>
-                <td colSpan={5}>{t("signing.admin.empty")}</td>
+                <td colSpan={5}>{t(requests.length === 0 ? "signing.admin.empty" : "signing.admin.noMatches")}</td>
               </tr>
             ) : (
-              requests.map((r) => {
+              visible.map((r) => {
                 const status = effectiveStatus(r);
                 const progress = signingProgress(r);
                 return (

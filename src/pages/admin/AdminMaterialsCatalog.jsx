@@ -55,6 +55,12 @@ export default function AdminMaterialsCatalog() {
 
   useEffect(load, []);
 
+  const [search, setSearch] = useState("");
+  const [category, setCategory] = useState("");
+  const categories = [...new Set(items.map((m) => m.category).filter(Boolean))].sort();
+  const plain = (v) => String(v || "").normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
+  const visible = items.filter((m) => (!category || m.category === category) && plain(m.name).includes(plain(search.trim())));
+
   // 452: el último cambio de precio de cada material y las alzas que pasan del umbral.
   const changes = useMemo(() => latestPriceChanges(history), [history]);
   const rises = useMemo(() => priceRises(history, threshold), [history, threshold]);
@@ -153,6 +159,24 @@ export default function AdminMaterialsCatalog() {
         <p className="form-hint">{t("materialsCatalog.rises.hint")}</p>
       </section>
 
+      <div className="agenda-filters">
+        <div className="form-field">
+          <label htmlFor="mat-search">{t("common.search")}</label>
+          <input id="mat-search" type="search" value={search} onChange={(e) => setSearch(e.target.value)} />
+        </div>
+        <div className="form-field">
+          <label htmlFor="mat-category">{t("remodelCalculator.category")}</label>
+          <select id="mat-category" value={category} onChange={(e) => setCategory(e.target.value)}>
+            <option value="">{t("materialsCatalog.allCategories")}</option>
+            {categories.map((c) => (
+              <option key={c} value={c}>
+                {c}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+
       <div className="card admin-table-wrapper">
         <table className="admin-table">
           <thead>
@@ -172,12 +196,12 @@ export default function AdminMaterialsCatalog() {
               <tr>
                 <td colSpan={8}><LoadingState variant="rows" /></td>
               </tr>
-            ) : items.length === 0 ? (
+            ) : visible.length === 0 ? (
               <tr>
                 <td colSpan={8}>{t("materialsCatalog.noResults")}</td>
               </tr>
             ) : (
-              items.map((item) => (
+              visible.map((item) => (
                 <tr key={item.id}>
                   <td>{item.name}</td>
                   <td>{item.category}</td>

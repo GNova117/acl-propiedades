@@ -25,12 +25,16 @@ export default function AdminArco() {
   const [error, setError] = useState("");
   const [done, setDone] = useState(null);
   const [requests, setRequests] = useState(null);
+  const [requestsError, setRequestsError] = useState(false);
 
   const loadRequests = () =>
     db
       .getArcoRequests()
-      .then(setRequests)
-      .catch(() => setRequests([]));
+      .then((rows) => {
+        setRequests(rows);
+        setRequestsError(false);
+      })
+      .catch(() => setRequestsError(true));
   useEffect(() => {
     loadRequests();
   }, []);
@@ -165,7 +169,12 @@ export default function AdminArco() {
 
       <div className="card" style={{ marginTop: "1.25rem" }}>
         <h2>{t("arco.historyTitle")}</h2>
-        {requests === null ? (
+        {requestsError ? (
+          <p className="form-error" role="alert">
+            {t("common.loadError")}{" "}
+            <button type="button" className="btn btn-outline btn-sm" onClick={loadRequests}>{t("common.retry")}</button>
+          </p>
+        ) : requests === null ? (
           <LoadingState />
         ) : requests.length === 0 ? (
           <p className="form-hint">{t("arco.historyEmpty")}</p>

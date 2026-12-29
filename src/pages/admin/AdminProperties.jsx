@@ -81,6 +81,7 @@ const SORT_BY = {
   area: (p) => (p.area_m2 == null ? null : Number(p.area_m2)),
   status: (p) => p.status,
   active: (p) => Boolean(p.active),
+  published: (p) => p.created_at,
 };
 
 export default function AdminProperties({
@@ -99,7 +100,6 @@ export default function AdminProperties({
   const [offersProperty, setOffersProperty] = useState(null);
   const [contractProperty, setContractProperty] = useState(null);
   const [stallDays, setStallDays] = useState(0); // 0 = sin filtro
-  const [sort, setSort] = useState(null);
   const tableKey = `propiedades:${basePath}`;
   const [hiddenCols, setHiddenCols] = useState(() => loadHiddenColumns(`propiedades:${basePath}`, HIDEABLE));
   const col = (key) => ({ "data-col": key, hidden: hiddenCols.has(key) || undefined });
@@ -114,6 +114,7 @@ export default function AdminProperties({
   const [zoneFilter, setZoneFilter] = useState("");
   const [operationFilter, setOperationFilter] = useState("");
   const [urlParams] = useSearchParams();
+  const [sort, setSort] = useState(() => (urlParams.get("orden") === "antiguas" ? { key: "published", dir: "asc" } : null));
   // 425: Mi día enlaza aquí con ?estatus=negociacion (o cualquier estatus válido).
   const [statusFilter, setStatusFilter] = useState(() => (["disponible", "apartada", "vendida", "rentada", "negociacion"].includes(urlParams.get("estatus")) ? urlParams.get("estatus") : ""));
   const [minPrice, setMinPrice] = useState("");

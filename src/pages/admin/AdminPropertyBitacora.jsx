@@ -241,7 +241,7 @@ export default function AdminPropertyBitacora({ listPath = "/admin/propiedades" 
   };
 
   const handleExport = () => {
-    exportToCsv(`bitacora-${property?.code || id}.csv`, entries.slice().reverse(), [
+    exportToCsv(`bitacora-${property?.code || id}.csv`, days.flatMap((day) => day.entries).reverse(), [
       { label: t("propertyLog.form.date"), key: "entry_date" },
       { label: t("propertyLog.table.type"), value: (e) => t(`propertyLog.kinds.${e.kind}`) },
       { label: t("propertyLog.form.category"), value: (e) => (e.categoria ? categoryLabel(e.categoria) : "") },

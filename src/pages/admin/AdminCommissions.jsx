@@ -16,7 +16,7 @@ const NONE = [];
 // «Comisiones»: todas las comisiones registradas desde las liquidaciones, por asesor y estado, con lo que se debe y lo
 // que ya se pagó. Solo la ven y manejan los socios (RLS; el apartado de Liquidaciones da la ruta, la base decide).
 export default function AdminCommissions() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const commissionsQ = useQuery(queries.commissions);
   const advisorsQ = useQuery(queries.advisors);
   const propertiesQ = useQuery(queries.properties);
@@ -28,6 +28,7 @@ export default function AdminCommissions() {
   const advisors = advisorsQ.data ?? NONE;
   const properties = propertiesQ.data ?? NONE;
   const today = new Date().toLocaleDateString("en-CA");
+  const longDate = (day) => (day ? new Date(`${day}T00:00:00`).toLocaleDateString(i18n.language?.startsWith("en") ? "en-US" : "es-MX", { dateStyle: "long" }) : "—");
 
   const visible = useMemo(() => rows.filter((r) => (!advisorFilter || r.advisor_id === advisorFilter) && (!statusFilter || r.status === statusFilter)), [rows, advisorFilter, statusFilter]);
   const totals = useMemo(() => summarizeByAdvisor(rows), [rows]);
@@ -101,7 +102,7 @@ export default function AdminCommissions() {
             <li key={r.id} className="card commissions-card__item">
               <div>
                 <strong>{name(r.advisor_id)}</strong> · {t(`commissions.concepts.${r.concept}`)} · <strong>{formatMXN(r.amount)}</strong>{" "}
-                <span className={`prospect-chip${r.status === "pagada" ? "" : " prospect-chip--today"}`}>{r.status === "pagada" ? t("commissions.paidOn", { date: r.paid_on }) : t("commissions.pending")}</span>
+                <span className={`prospect-chip${r.status === "pagada" ? "" : " prospect-chip--today"}`}>{r.status === "pagada" ? t("commissions.paidOn", { date: longDate(r.paid_on) }) : t("commissions.pending")}</span>
                 <p className="form-hint">
                   <Link to={`/admin/propiedades/${r.property_id}/liquidacion`}>{title(r.property_id)}</Link>
                 </p>

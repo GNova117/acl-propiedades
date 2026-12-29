@@ -18,7 +18,7 @@ export default function AdminLogin() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  const [forgot, setForgot] = useState(false);
+  const [forgot, setForgot] = useState(() => Boolean(location.state?.forgot));
   const [resetInfo, setResetInfo] = useState("");
   const [code, setCode] = useState("");
 
@@ -75,6 +75,8 @@ export default function AdminLogin() {
       setResetInfo(t("passwordReset.sent"));
     } catch (err) {
       if (err?.message === "passwordReset:demo") setError(t("passwordReset.demo"));
+      // Sin red no se mandó nada; en cualquier otro caso el mensaje no revela si la cuenta existe.
+      else if (isLoginNetworkError(err)) setError(t("admin.loginNetworkError"));
       else setResetInfo(t("passwordReset.sent"));
     } finally {
       setLoading(false);
@@ -110,6 +112,7 @@ export default function AdminLogin() {
             {loading ? <span className="spinner" /> : null}
             {t("mfa.verify")}
           </button>
+          <p className="form-hint">{t("mfa.lostPhone")}</p>
           <button type="button" className="admin-login__forgot" onClick={() => { setCode(""); setError(""); logout(); }}>
             {t("mfa.useOtherAccount")}
           </button>

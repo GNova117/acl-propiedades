@@ -685,6 +685,9 @@
     "homeEyebrow": "Blog",
     "homeTitle": "Latest articles",
     "admin": {
+      "viewOnSite": "View on site",
+      "category": "Category",
+      "all": "All",
       "title": "Blog",
       "subtitle": "Public site articles — only the ones marked Published show on /blog.",
       "new": "New article",
@@ -749,6 +752,7 @@
     "button": "History"
   },
   "errorBoundary": {
+    "whatsapp": "Message us on WhatsApp",
     "message": "There was a problem showing this page. Try reloading it.",
     "reload": "Reload page",
     "goHome": "Go home"
@@ -883,6 +887,8 @@
     "someFailed": "Some records couldn't be updated — try again."
   },
   "common": {
+    "retry": "Try again",
+    "loadError": "The information could not be loaded.",
     "exportCsvEmpty": "There is nothing to export with the current filters",
     "saveError": "Could not save. Please try again.",
     "more": "More",
@@ -1443,6 +1449,11 @@
     "view": "View"
   },
   "accessControl": {
+    "askToLink": "Ask an administrator to link it in “Roles and access”.",
+    "linkAccount": "Link my account",
+    "notLinked": "Your account is not linked to an advisor, so this screen is empty.",
+    "confirmRemove": "Remove access for {{email}} (role “{{role}}”)?",
+    "confirmRole": "Change the role of {{email}} to “{{role}}”?",
     "restricted": "You don't have access to this section.",
     "sections": {
       "propiedades": "Properties",
@@ -1555,6 +1566,7 @@
     "months": ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
   },
   "materialsCatalog": {
+    "allCategories": "All",
     "rises": {
       "title": "Price increases",
       "threshold": "Warn if it rises more than (%)",
@@ -2038,6 +2050,7 @@
   },
   "salesReports": {
     "compare": {
+      "sameDays": "the same days of {{year}}",
       "line": "Versus {{period}}: {{sold}} sales ({{countDelta}}), volume {{volume}} ({{volumeChange}}).",
       "noBase": "no basis to compare"
     },
@@ -3319,6 +3332,10 @@
       "whatsappNote": "The WhatsApp message carries only the link, never the code."
     },
     "admin": {
+      "noMatches": "No request matches the search.",
+      "allStatuses": "All",
+      "noPhone": "This client has no complete phone number. Add it to their record to send the reminder.",
+      "missing": "Missing: {{fields}}.",
       "waiting_one": "Unsigned for {{count}} day",
       "waiting_other": "Unsigned for {{count}} days",
       "remind": "Remind on WhatsApp",
@@ -3538,6 +3555,7 @@
     "leadSubtitle": "Leave your name and phone and an advisor will contact you to review your options, at no cost and with no commitment."
   },
   "monthly": {
+    "incomplete": "Incomplete report: {{sections}} could not be loaded. Reload the page.",
     "title": "Monthly report",
     "subtitle": "What happened in the month and how it compares with the previous one: sales, visits, prospects, estimates, signatures and messages.",
     "month": "Month",
@@ -3694,6 +3712,7 @@
     "later": "Not now"
   },
   "valuation": {
+    "chooseZone": "Choose a zone…",
     "title": "Value estimate",
     "subtitle": "Measure the land and the building on the map (or type the m² by hand) and get a value range from the zone's price per m².",
     "zone": "Zone",
@@ -5470,6 +5489,7 @@
     "copyError": "Could not copy; select it and copy it by hand."
   },
   "passwordReset": {
+    "sendAnother": "Send another link",
     "forgot": "Forgot your password?",
     "sendLink": "Email me the link",
     "backToLogin": "Back to sign in",
@@ -5895,6 +5915,7 @@
     "subtitle": "Protect the panel: it stores your clients' ID, CURP and portal passwords."
   },
   "mfa": {
+    "lostPhone": "Lost the phone with your code? Ask an office administrator to reset your two-step verification.",
     "title": "Two-step verification",
     "intro": "On top of your password, the panel asks for a 6-digit code from an app (Google Authenticator, Authy, Microsoft Authenticator…). Even if someone knows your password, they can't get in or see client data without your phone.",
     "demoNote": "You are in demo mode: the code really works, but it is stored only in this browser.",
@@ -6305,6 +6326,7 @@
     "photos_other": "{{count}} photos"
   },
   "advisorForm": {
+    "phoneInvalid": "Enter the ten digits of the phone number.",
     "fieldName": "Name",
     "fieldPhone": "Phone",
     "fieldEmail": "Email",
