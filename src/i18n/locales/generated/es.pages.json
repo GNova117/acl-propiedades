@@ -330,6 +330,13 @@
   "alberca_en_azotea": "Alberca en azotea"
  },
  "developments": {
+  "listFilters": {
+   "none": "Ningún desarrollo coincide con estos filtros.",
+   "sortDelivery": "Entrega más próxima",
+   "sortDefault": "Como vienen",
+   "year": "Entrega",
+   "city": "Ciudad"
+  },
   "heroAlt": "Foto principal de {{name}}",
   "about": "Sobre el desarrollo",
   "compare": {

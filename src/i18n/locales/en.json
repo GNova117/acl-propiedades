@@ -961,6 +961,13 @@
     "alberca_en_azotea": "Rooftop pool"
   },
   "developments": {
+    "listFilters": {
+      "none": "No developments match these filters.",
+      "sortDelivery": "Soonest delivery",
+      "sortDefault": "Default order",
+      "year": "Delivery",
+      "city": "City"
+    },
     "heroAlt": "Main photo of {{name}}",
     "about": "About the development",
     "compare": {

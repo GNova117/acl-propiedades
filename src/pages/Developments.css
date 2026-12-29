@@ -36,3 +36,18 @@
   background: var(--color-primary-solid);
   color: var(--color-on-primary);
 }
+
+.developments-page__filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+
+.developments-page__filters label {
+  display: flex;
+  flex: 1 1 11rem;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.85rem;
+}
