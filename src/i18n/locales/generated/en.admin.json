@@ -1,4 +1,33 @@
 {
+ "tracking": {
+  "statuses": {
+   "rechazada": "Rejected",
+   "firmada": "Signed",
+   "dictaminada": "Assessed",
+   "ingresada": "Submitted",
+   "capturada": "Captured",
+   "cancelado": "Cancelled",
+   "entregado": "Delivered",
+   "visita": "Visit",
+   "pedido": "Requested"
+  },
+  "promised": "Promised date",
+  "cost": "Cost",
+  "appraiser": "Appraiser",
+  "prospect": "Linked lead",
+  "followUp": "Follow up on",
+  "error": "Could not save.",
+  "saved": "Follow-up saved.",
+  "save": "Save follow-up",
+  "status": "Status",
+  "title": "Follow-up"
+ },
+ "paymentMethods": {
+  "cheque": "Check",
+  "tarjeta": "Card",
+  "transferencia": "Bank transfer",
+  "efectivo": "Cash"
+ },
  "siteNotice": {
   "remove": "Remove notice",
   "invalid": "Write the notice and choose an end date on or after the start.",
@@ -149,6 +178,10 @@
   "waitingHours_other": "Waiting for {{count}} hours"
  },
  "testimonials": {
+  "featured": "Feature: shown first on the home page",
+  "order": "Order (lowest first)",
+  "consentHint": "Leave empty if not yet authorized.",
+  "consent": "Allowed publishing name and photo on",
   "title": "Testimonials",
   "subtitle": "Shown in the \"What our clients say\" section on the homepage — only the ones marked Active.",
   "new": "New testimonial",
@@ -491,6 +524,8 @@
   "hidePassword": "Hide"
  },
  "accessControl": {
+  "neverSignedIn": "Never signed in",
+  "lastSignIn": "Last sign-in",
   "preview": "See what this role sees",
   "copyOf": "{{name}} (copy)",
   "duplicate": "Duplicate",
@@ -1060,6 +1095,9 @@
    "remodelHint": "Only spending in the \"Remodeling\" category is compared against the project's materials total."
   },
   "form": {
+   "reimbursed": "Already reimbursed",
+   "method": "Payment method",
+   "supplier": "Supplier",
    "title": "Add to the log",
    "editTitle": "Correct entry",
    "date": "Date",
@@ -1114,9 +1152,12 @@
   },
   "houseRequired": "Enter the house name before saving the history.",
   "history": {
+   "showOld": "Show previous versions",
+   "newVersion": "corrected version",
+   "oldVersion": "previous version",
    "exportItems": "Export line items",
    "editTitle": "Edit history record",
-   "editHint": "The items are the ones saved that day. Only the amount of each one, the price, the credit and the house name can be changed.",
+   "editHint": "Items are the ones saved that day. You can only change each amount, the price, the credit and the house name. It is saved as a new version and the previous one is kept.",
    "recalculate": "Recalculate with these figures",
    "recalculateHint": "Recomputes the percentage items with the price/credit above and the rate that was saved. Fixed-amount items do not change.",
    "save": "Save history",
@@ -3238,6 +3279,8 @@
   "hint": "Activity: listing changes, visits, appointments or new prospects for that property."
  },
  "commissions": {
+  "reference": "Reference",
+  "method": "Payment method",
   "receipt": {
    "body": "Commissions of {{name}} for a total of {{total}}.",
    "title": "Commission receipt",

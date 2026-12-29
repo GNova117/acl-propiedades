@@ -1,5 +1,6 @@
 // Backend de modo demo (localStorage): métodos de «content» (30). Se juntan en localBackend.js; `this` es el objeto completo, así que
 // un método puede llamar a los de otros módulos como siempre.
+import { sortTestimonials } from "../../testimonialMedia";
 import { DEMO_ADMIN } from "../../seedData";
 import { messageToProspectFields } from "../../prospects";
 import { compressImageFiles } from "../../imageCompression";
@@ -14,7 +15,7 @@ import { blogFields, blogSlug, isLive, resolvePublication } from "../../blogPost
 export const contentMethods = {
   async getTestimonials() {
     const testimonials = readStore(KEYS.testimonials, []);
-    return testimonials.slice().sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+    return sortTestimonials(testimonials);
   },
 
   async addTestimonial(data) {

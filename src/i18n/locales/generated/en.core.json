@@ -1031,6 +1031,13 @@
   }
  },
  "arco": {
+  "resolved": "Handled",
+  "resolve": "Mark as handled",
+  "open": "Open",
+  "due": "Open, due {{date}}",
+  "status": "Status",
+  "registerOpposition": "Log an objection request",
+  "registerFix": "Log a rectification request",
   "pdfTitle": "Your personal data",
   "downloadPdf": "Download as PDF",
   "navTitle": "ARCO rights",
@@ -1056,6 +1063,8 @@
   "kind": "Type",
   "who": "Handled by",
   "kinds": {
+   "oposicion": "Objection",
+   "rectificacion": "Rectification",
    "acceso": "Access",
    "cancelacion": "Cancellation"
   },
@@ -1116,6 +1125,14 @@
   "homeTitle": "Upcoming open houses"
  },
  "secretaria": {
+  "dueOn": "Due: {{date}}",
+  "overdue": "Overdue",
+  "signAgain": "Sign again",
+  "signHere": "Sign with finger",
+  "edited_other": "Edited {{count}} times",
+  "edited_one": "Edited {{count}} time",
+  "edit": "Edit",
+  "editing": "Correct entry (a trace is kept)",
   "title": "Front desk",
   "yes": "Yes",
   "no": "No",
@@ -1163,6 +1180,8 @@
    "out": "Out"
   },
   "field": {
+   "due": "Due back",
+   "property": "Property (optional)",
    "address": "Address / House",
    "keyLabel": "Key ID / name",
    "receiverName": "Name of the person receiving",

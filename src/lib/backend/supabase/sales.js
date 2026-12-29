@@ -7,7 +7,7 @@ import { validatePayment } from "../../commissions";
 import { commissionFields, propertyStatusAfterHoldAdded, propertyStatusAfterHoldChange } from "../../backendRules";
 
 const DEVELOPMENT_HOLDS_MISSING = "Para apartar unidades de desarrollos falta correr en Supabase el bloque «Formas de pago y apartados de desarrollos» (migración 0159).";
-import { fetchAll, fetchAllOrEmpty, isMissingColumn, isMissingTable } from "./shared.js";
+import { saveWithNewColumns, fetchAll, fetchAllOrEmpty, isMissingColumn, isMissingTable } from "./shared.js";
 import { saveVentaWithFallback } from "../../saleSource";
 
 export const salesMethods = {
@@ -215,14 +215,17 @@ export const salesMethods = {
   },
 
   // paidOn = fecha de pago → «pagada»; null → vuelve a «pendiente».
-  async setCommissionPaid(id, paidOn) {
-    let patch = { status: "pendiente", paid_on: null };
+  async setCommissionPaid(id, paidOn, { method, reference } = {}) {
+    let patch = { status: "pendiente", paid_on: null, paid_method: null, paid_reference: null };
     if (paidOn) {
       const checked = validatePayment(paidOn);
       if (checked.error) throw new Error(`commission:${checked.error}`);
       patch = { status: "pagada", paid_on: checked.value };
+      // 1141: cómo se pagó (método y referencia).
+      patch.paid_method = method || null;
+      patch.paid_reference = String(reference || "").trim().slice(0, 120) || null;
     }
-    const { data, error } = await supabase.from("commissions").update({ ...patch, updated_at: new Date().toISOString() }).eq("id", id).select().single();
+    const { data, error } = await saveWithNewColumns({ ...patch, updated_at: new Date().toISOString() }, ["paid_method", "paid_reference"], (values) => supabase.from("commissions").update(values).eq("id", id).select().single());
     if (error) throw error;
     return data;
   },

@@ -10,10 +10,11 @@ import { confirmDialog, notify } from "../../lib/toast";
 import { notifyLoadError } from "../../lib/loadError";
 
 export default function AdminRoles() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [roles, setRoles] = useState([]);
   const [access, setAccess] = useState([]);
   const [advisors, setAdvisors] = useState([]);
+  const [lastSignIns, setLastSignIns] = useState({}); // 1166: por correo en minúsculas
   const [newRoleName, setNewRoleName] = useState("");
   const [newRoleSections, setNewRoleSections] = useState([]);
   const [newRoleReadOnly, setNewRoleReadOnly] = useState(false);
@@ -43,6 +44,11 @@ export default function AdminRoles() {
   };
 
   useEffect(load, []);
+  useEffect(() => {
+    db.getLastSignIns()
+      .then((rows) => setLastSignIns(Object.fromEntries(rows.map((r) => [String(r.email).toLowerCase(), r.last_sign_in_at]))))
+      .catch(() => {});
+  }, []);
 
   const toggleNewRoleSection = (key) => {
     setNewRoleSections((prev) => (prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key]));
@@ -379,6 +385,7 @@ export default function AdminRoles() {
               <th>{t("accessControl.accessEmail")}</th>
               <th>{t("accessControl.accessRole")}</th>
               <th>{t("accessControl.accessAdvisor")}</th>
+              {Object.keys(lastSignIns).length > 0 && <th>{t("accessControl.lastSignIn")}</th>}
               <th><span className="visually-hidden-cell">{t("common.actions")}</span></th>
             </tr>
           </thead>
@@ -411,6 +418,11 @@ export default function AdminRoles() {
                     ))}
                   </select>
                 </td>
+                {Object.keys(lastSignIns).length > 0 && (
+                  <td>
+                    {lastSignIns[row.email?.toLowerCase()] ? new Date(lastSignIns[row.email.toLowerCase()]).toLocaleString(i18n.language) : t("accessControl.neverSignedIn")}
+                  </td>
+                )}
                 <td className="admin-table__actions">
                   <button
                     type="button"

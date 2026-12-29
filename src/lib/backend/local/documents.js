@@ -177,11 +177,12 @@ export const documentsMethods = {
 
   // Solicitudes de avalúo (modo demo: localStorage).
   async getSolicitudesAvaluo() {
-    return readStore(KEYS.solicitudesAvaluo, []).sort((a, b) => String(b.fecha_creacion).localeCompare(String(a.fecha_creacion)));
+    return readStore(KEYS.solicitudesAvaluo, []).map((r) => ({ estatus: "pedido", ...r })).sort((a, b) => String(b.fecha_creacion).localeCompare(String(a.fecha_creacion)));
   },
 
   async getSolicitudAvaluoById(id) {
-    return readStore(KEYS.solicitudesAvaluo, []).find((r) => r.id === id) || null;
+    const record = readStore(KEYS.solicitudesAvaluo, []).find((r) => r.id === id);
+    return record ? { estatus: "pedido", ...record } : null;
   },
 
   async addSolicitudAvaluo(payload) {
@@ -208,11 +209,12 @@ export const documentsMethods = {
 
   // Solicitudes de crédito (modo demo: localStorage).
   async getSolicitudesCredito() {
-    return readStore(KEYS.solicitudesCredito, []).sort((a, b) => String(b.fecha_creacion).localeCompare(String(a.fecha_creacion)));
+    return readStore(KEYS.solicitudesCredito, []).map((r) => ({ estatus: "capturada", ...r })).sort((a, b) => String(b.fecha_creacion).localeCompare(String(a.fecha_creacion)));
   },
 
   async getSolicitudCreditoById(id) {
-    return readStore(KEYS.solicitudesCredito, []).find((r) => r.id === id) || null;
+    const record = readStore(KEYS.solicitudesCredito, []).find((r) => r.id === id);
+    return record ? { estatus: "capturada", ...record } : null;
   },
 
   async addSolicitudCredito(payload) {

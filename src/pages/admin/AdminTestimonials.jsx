@@ -11,7 +11,7 @@ import { queries } from "../../lib/queries";
 import { useQuery } from "../../lib/useQuery";
 import { monthYear, videoLink } from "../../lib/testimonialMedia";
 
-const EMPTY_FORM = { name: "", role: "", quote: "", rating: 5, source: "directo", testimonial_date: "", property_id: "", video_url: "", photo_url: "", photoFile: null, removePhoto: false };
+const EMPTY_FORM = { name: "", role: "", quote: "", rating: 5, source: "directo", testimonial_date: "", property_id: "", video_url: "", photo_url: "", photoFile: null, removePhoto: false, consent_on: "", featured: false, sort_order: 0 };
 const NONE = [];
 
 export default function AdminTestimonials() {
@@ -59,6 +59,7 @@ export default function AdminTestimonials() {
       name: testimonial.name, role: testimonial.role || "", quote: testimonial.quote, rating: testimonial.rating,
       source: testimonial.source || "directo", testimonial_date: testimonial.testimonial_date || "", property_id: testimonial.property_id || "",
       video_url: testimonial.video_url || "", photo_url: testimonial.photo_url || "", photoFile: null, removePhoto: false,
+      consent_on: testimonial.consent_on || "", featured: Boolean(testimonial.featured), sort_order: testimonial.sort_order || 0,
     });
   };
 

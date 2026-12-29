@@ -1031,6 +1031,13 @@
   }
  },
  "arco": {
+  "resolved": "Atendida",
+  "resolve": "Marcar atendida",
+  "open": "Abierta",
+  "due": "Abierta, vence el {{date}}",
+  "status": "Estado",
+  "registerOpposition": "Anotar solicitud de oposición",
+  "registerFix": "Anotar solicitud de rectificación",
   "pdfTitle": "Sus datos personales",
   "downloadPdf": "Descargar en PDF",
   "navTitle": "Derechos ARCO",
@@ -1056,6 +1063,8 @@
   "kind": "Tipo",
   "who": "Atendió",
   "kinds": {
+   "oposicion": "Oposición",
+   "rectificacion": "Rectificación",
    "acceso": "Acceso",
    "cancelacion": "Cancelación"
   },
@@ -1116,6 +1125,14 @@
   "homeTitle": "Próximas casas abiertas"
  },
  "secretaria": {
+  "dueOn": "Devolver: {{date}}",
+  "overdue": "Atrasada",
+  "signAgain": "Volver a firmar",
+  "signHere": "Firmar con el dedo",
+  "edited_other": "Corregido {{count}} veces",
+  "edited_one": "Corregido {{count}} vez",
+  "edit": "Editar",
+  "editing": "Corregir registro (queda el rastro)",
   "title": "Secretaría",
   "yes": "Sí",
   "no": "No",
@@ -1163,6 +1180,8 @@
    "out": "Salida"
   },
   "field": {
+   "due": "Devolver antes de",
+   "property": "Propiedad (opcional)",
    "address": "Dirección / Casa",
    "keyLabel": "ID / Nombre de llave",
    "receiverName": "Nombre de quien recibe",

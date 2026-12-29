@@ -362,9 +362,11 @@ export const operationsMethods = {
     const items = readStore(KEYS.expenseReports, []);
     const idx = items.findIndex((r) => r.id === id);
     if (idx === -1) throw new Error("Registro no encontrado");
-    items[idx] = { ...items[idx], ...fields, updated_at: new Date().toISOString() };
+    // 1162: versión nueva; la anterior se conserva.
+    const record = { ...items[idx], ...fields, id: uid("historial"), replaces_id: id, created_by: DEMO_ADMIN.email, created_at: new Date().toISOString() };
+    items.push(record);
     writeStore(KEYS.expenseReports, items);
-    return items[idx];
+    return record;
   },
 
   // Cotejo de inspección previo a avalúo (modo demo: localStorage). Cada foto
@@ -472,7 +474,11 @@ export const operationsMethods = {
     const items = readStore(key, []);
     const idx = items.findIndex((r) => r.id === id);
     if (idx === -1) throw new Error("Registro no encontrado");
-    items[idx] = { ...items[idx], ...fields };
+    // 1072: rastro de las correcciones (como el disparador secretaria_keep_edit de la base).
+    const skip = ["edits", "signature", "returned_at", "signed_reception"];
+    const before = Object.fromEntries(Object.keys(fields).filter((k) => !skip.includes(k) && (items[idx][k] ?? null) !== (fields[k] ?? null)).map((k) => [k, items[idx][k] ?? null]));
+    const edits = Object.keys(before).length ? [...(items[idx].edits || []), { at: new Date().toISOString(), by: DEMO_ADMIN.email, before }] : items[idx].edits || [];
+    items[idx] = { ...items[idx], ...fields, edits };
     writeStore(key, items);
     return items[idx];
   },

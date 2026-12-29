@@ -1,4 +1,33 @@
 {
+  "tracking": {
+    "statuses": {
+      "rechazada": "Rejected",
+      "firmada": "Signed",
+      "dictaminada": "Assessed",
+      "ingresada": "Submitted",
+      "capturada": "Captured",
+      "cancelado": "Cancelled",
+      "entregado": "Delivered",
+      "visita": "Visit",
+      "pedido": "Requested"
+    },
+    "promised": "Promised date",
+    "cost": "Cost",
+    "appraiser": "Appraiser",
+    "prospect": "Linked lead",
+    "followUp": "Follow up on",
+    "error": "Could not save.",
+    "saved": "Follow-up saved.",
+    "save": "Save follow-up",
+    "status": "Status",
+    "title": "Follow-up"
+  },
+  "paymentMethods": {
+    "cheque": "Check",
+    "tarjeta": "Card",
+    "transferencia": "Bank transfer",
+    "efectivo": "Cash"
+  },
   "siteNotice": {
     "label": "Notice",
     "remove": "Remove notice",
@@ -649,6 +678,10 @@
     "waitingHours_other": "Waiting for {{count}} hours"
   },
   "testimonials": {
+    "featured": "Feature: shown first on the home page",
+    "order": "Order (lowest first)",
+    "consentHint": "Leave empty if not yet authorized.",
+    "consent": "Allowed publishing name and photo on",
     "pageTitle": "What our clients say",
     "pageSubtitle": "Opinions from people who have already bought, sold or rented with us.",
     "pageSeoDescription": "Opinions and testimonials from ACL Propiedades clients who bought, sold or rented a property in La Comarca Lagunera.",
@@ -1477,6 +1510,8 @@
     "view": "View"
   },
   "accessControl": {
+    "neverSignedIn": "Never signed in",
+    "lastSignIn": "Last sign-in",
     "preview": "See what this role sees",
     "copyOf": "{{name}} (copy)",
     "duplicate": "Duplicate",
@@ -2268,6 +2303,9 @@
       "remodelHint": "Only spending in the \"Remodeling\" category is compared against the project's materials total."
     },
     "form": {
+      "reimbursed": "Already reimbursed",
+      "method": "Payment method",
+      "supplier": "Supplier",
       "title": "Add to the log",
       "editTitle": "Correct entry",
       "date": "Date",
@@ -2322,9 +2360,12 @@
     },
     "houseRequired": "Enter the house name before saving the history.",
     "history": {
+      "showOld": "Show previous versions",
+      "newVersion": "corrected version",
+      "oldVersion": "previous version",
       "exportItems": "Export line items",
       "editTitle": "Edit history record",
-      "editHint": "The items are the ones saved that day. Only the amount of each one, the price, the credit and the house name can be changed.",
+      "editHint": "Items are the ones saved that day. You can only change each amount, the price, the credit and the house name. It is saved as a new version and the previous one is kept.",
       "recalculate": "Recalculate with these figures",
       "recalculateHint": "Recomputes the percentage items with the price/credit above and the rate that was saved. Fixed-amount items do not change.",
       "save": "Save history",
@@ -5679,6 +5720,8 @@
     "hint": "Activity: listing changes, visits, appointments or new prospects for that property."
   },
   "commissions": {
+    "reference": "Reference",
+    "method": "Payment method",
     "receipt": {
       "body": "Commissions of {{name}} for a total of {{total}}.",
       "title": "Commission receipt",
@@ -6367,6 +6410,13 @@
     "pages": "{{count}} pages"
   },
   "arco": {
+    "resolved": "Handled",
+    "resolve": "Mark as handled",
+    "open": "Open",
+    "due": "Open, due {{date}}",
+    "status": "Status",
+    "registerOpposition": "Log an objection request",
+    "registerFix": "Log a rectification request",
     "pdfTitle": "Your personal data",
     "downloadPdf": "Download as PDF",
     "navTitle": "ARCO rights",
@@ -6392,6 +6442,8 @@
     "kind": "Type",
     "who": "Handled by",
     "kinds": {
+      "oposicion": "Objection",
+      "rectificacion": "Rectification",
       "acceso": "Access",
       "cancelacion": "Cancellation"
     },
@@ -6951,6 +7003,14 @@
     "openList": "View in Properties"
   },
   "secretaria": {
+    "dueOn": "Due: {{date}}",
+    "overdue": "Overdue",
+    "signAgain": "Sign again",
+    "signHere": "Sign with finger",
+    "edited_other": "Edited {{count}} times",
+    "edited_one": "Edited {{count}} time",
+    "edit": "Edit",
+    "editing": "Correct entry (a trace is kept)",
     "title": "Front desk",
     "yes": "Yes",
     "no": "No",
@@ -6998,6 +7058,8 @@
       "out": "Out"
     },
     "field": {
+      "due": "Due back",
+      "property": "Property (optional)",
       "address": "Address / House",
       "keyLabel": "Key ID / name",
       "receiverName": "Name of the person receiving",

@@ -4,14 +4,14 @@ import { supabase } from "../../supabaseClient";
 import { developmentSlug, resolveDevelopmentMedia, buildDevelopmentPayload } from "../../developments";
 import { fetchAll, isMissingColumn, isMissingTable, uploadFiles, discardUploads, loadBackendRules } from "./shared.js";
 import { ABOUT_PHOTO_KEY, aboutPhotoUrl } from "../../aboutPage";
-import { saveTestimonialWithFallback } from "../../testimonialMedia";
+import { sortTestimonials, saveTestimonialWithFallback } from "../../testimonialMedia";
 import { blogFields, blogSlug, isLive, resolvePublication, saveBlogWithFallback } from "../../blogPosts";
 
 export const contentMethods = {
   async getTestimonials() {
     const { data, error } = await supabase.from("testimonials").select("*").order("created_at", { ascending: false });
     if (error) throw error;
-    return data || [];
+    return sortTestimonials(data);
   },
 
   async addTestimonial(data) {

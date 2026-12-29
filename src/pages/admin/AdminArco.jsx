@@ -115,6 +115,28 @@ export default function AdminArco() {
     }
   };
 
+  // 1169: se anota lo que pide (rectificación u oposición) con su fecha límite.
+  const register = async (kind) => {
+    setBusy(true);
+    try {
+      await db.arcoRegister(searched, kind);
+      await loadRequests();
+    } catch (err) {
+      notify(err.message || t("arco.error"));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const resolve = async (id) => {
+    try {
+      await db.arcoResolve(id);
+      await loadRequests();
+    } catch (err) {
+      notify(err.message || t("arco.error"));
+    }
+  };
+
   const erase = async () => {
     if (!(await confirmDialog(t("arco.confirm", { count: erasable })))) return;
     setBusy(true);
@@ -187,6 +209,12 @@ export default function AdminArco() {
             </section>
           ))}
           {total > 0 && (
+            <p>
+              <button type="button" className="btn btn-outline btn-sm" onClick={() => register("rectificacion")} disabled={busy}>{t("arco.registerFix")}</button>{" "}
+              <button type="button" className="btn btn-outline btn-sm" onClick={() => register("oposicion")} disabled={busy}>{t("arco.registerOpposition")}</button>
+            </p>
+          )}
+          {total > 0 && (
             <div className="admin-actions" style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
               <button type="button" className="btn btn-outline" onClick={download} disabled={busy}>
                 {t("arco.download")}
@@ -222,6 +250,7 @@ export default function AdminArco() {
                 <th>{t("arco.when")}</th>
                 <th>{t("arco.kind")}</th>
                 <th>{t("arco.who")}</th>
+                <th>{t("arco.status")}</th>
               </tr>
             </thead>
             <tbody>
@@ -230,6 +259,16 @@ export default function AdminArco() {
                   <td>{new Date(r.created_at).toLocaleString(i18n.language)}</td>
                   <td>{t(`arco.kinds.${r.kind}`, { defaultValue: r.kind })}</td>
                   <td>{r.performed_by}</td>
+                  <td>
+                    {r.status === "abierta" ? (
+                      <>
+                        {r.due_on ? t("arco.due", { date: new Date(`${r.due_on}T00:00:00`).toLocaleDateString(i18n.language) }) : t("arco.open")}{" "}
+                        <button type="button" className="btn btn-outline btn-sm" onClick={() => resolve(r.id)}>{t("arco.resolve")}</button>
+                      </>
+                    ) : (
+                      t("arco.resolved")
+                    )}
+                  </td>
                 </tr>
               ))}
             </tbody>

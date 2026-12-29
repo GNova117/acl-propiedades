@@ -25,6 +25,7 @@ import LoadingState from "../../components/LoadingState";
 import { confirmDialog, notify } from "../../lib/toast";
 import { tryAction } from "../../lib/loadError";
 import LoadFailed from "../../components/LoadFailed";
+import SolicitudSeguimiento from "../../components/SolicitudSeguimiento";
 
 export default function AdminSolicitudAvaluo() {
   const { t } = useTranslation();
@@ -255,13 +256,14 @@ export default function AdminSolicitudAvaluo() {
                   <th>{t("solicitudAvaluo.list.vivienda")}</th>
                   <th>{t("solicitudAvaluo.list.destino")}</th>
                   <th>{t("solicitudAvaluo.list.createdAt")}</th>
+                  <th>{t("tracking.status")}</th>
                   <th>{t("common.actions")}</th>
                 </tr>
               </thead>
               <tbody>
                 {list.length === 0 ? (
                   <tr>
-                    <td colSpan={5}>{t("solicitudAvaluo.list.empty")}</td>
+                    <td colSpan={6}>{t("solicitudAvaluo.list.empty")}</td>
                   </tr>
                 ) : (
                   list.map((item) => (
@@ -273,6 +275,7 @@ export default function AdminSolicitudAvaluo() {
                       <td>{item.viv_calle || propertyById[item.propiedad_id]?.title || "—"}</td>
                       <td>{item.destino_credito || "—"}</td>
                       <td>{formatFecha(item.fecha_creacion)}</td>
+                      <td>{item.estatus ? t(`tracking.statuses.${item.estatus}`) : "—"}</td>
                       <td className="admin-table__actions">
                         <button type="button" className="btn btn-outline btn-sm" onClick={() => openRecord(item.id)}>
                           {t("profiling.open")}
@@ -388,6 +391,11 @@ export default function AdminSolicitudAvaluo() {
               <p>{propertyById[current.propiedad_id]?.title || "—"}</p>
             </div>
           </div>
+
+          {/* Sin la columna (SQL 0169 sin correr) no se ofrece. */}
+          {"estatus" in current && (
+            <SolicitudSeguimiento key={current.id} kind="avaluo" record={current} save={(id, values) => db.updateSolicitudAvaluo(id, values)} onSaved={(saved) => { setCurrent((c) => ({ ...c, ...saved })); load(); }} />
+          )}
 
           {SOLICITUD_AVALUO_SECTIONS.map((section) => (
             <div key={section.key}>

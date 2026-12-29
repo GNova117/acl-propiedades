@@ -40,13 +40,17 @@ export default function AdminExpenseHistory() {
     load();
   }, []);
 
+  const [showOld, setShowOld] = useState(false);
+  // 1162: las versiones que ya se corrigieron se esconden, pero se pueden ver.
+  const replaced = useMemo(() => new Set((reports || []).map((r) => r.replaces_id).filter(Boolean)), [reports]);
+
   const visible = useMemo(() => {
     if (!reports) return [];
     const needle = house.trim().toLowerCase();
     return reports.filter(
-      (r) => (!needle || r.house_name.toLowerCase().includes(needle)) && (!municipality || r.municipality === municipality) && (!profile || r.profile === profile)
+      (r) => (showOld || !replaced.has(r.id)) && (!needle || r.house_name.toLowerCase().includes(needle)) && (!municipality || r.municipality === municipality) && (!profile || r.profile === profile)
     );
-  }, [reports, house, municipality, profile]);
+  }, [reports, house, municipality, profile, showOld, replaced]);
 
   const remove = async (id) => {
     if (!await confirmDialog(t("expenses.history.confirmDelete"))) return;
@@ -242,6 +246,13 @@ export default function AdminExpenseHistory() {
 
       {error && <p className="form-error" role="alert">{t("expenses.history.loadError", { error })}</p>}
 
+      {replaced.size > 0 && (
+        <label className="access-control__checkbox mb-2">
+          <input type="checkbox" checked={showOld} onChange={(e) => setShowOld(e.target.checked)} />
+          {t("expenses.history.showOld")}
+        </label>
+      )}
+
       <div className="card admin-table-wrapper">
         <table className="admin-table">
           <thead>
@@ -267,7 +278,10 @@ export default function AdminExpenseHistory() {
               visible.map((r) => (
                 <tr key={r.id}>
                   <td>{formatVisitDateTime(r.created_at, i18n.language)}</td>
-                  <td>{r.house_name}</td>
+                  <td>
+                    {r.house_name}
+                    {replaced.has(r.id) ? <span className="form-hint"> · {t("expenses.history.oldVersion")}</span> : r.replaces_id ? <span className="form-hint"> · {t("expenses.history.newVersion")}</span> : null}
+                  </td>
                   <td>{r.municipality}</td>
                   <td>{t(`expenses.${r.profile}`)}</td>
                   <td>{formatMXN(r.total)}</td>

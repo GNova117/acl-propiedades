@@ -3,8 +3,11 @@
 import { supabase } from "../../supabaseClient";
 import { isRemodelToken, newRemodelToken, remodelShareExpiry } from "../../remodelShare";
 import { compressImageFile } from "../../imageCompression";
-import { fetchAll, sanitizeFileName, discardUploads, isMissingTable, SECRETARIA_TABLES, signInspectionChecklist, uploadInspectionChecklistPhotos } from "./shared.js";
+import { saveWithNewColumns, fetchAll, sanitizeFileName, discardUploads, isMissingTable, SECRETARIA_TABLES, signInspectionChecklist, uploadInspectionChecklistPhotos } from "./shared.js";
 import { materialFields, laborFields } from "../../backendRules";
+
+const SECRETARIA_NEW_COLUMNS = ["property_id", "due_at", "signature"];
+const LOG_NEW_COLUMNS = ["proveedor", "forma_pago", "reembolsado"];
 
 export const operationsMethods = {
   async getRemodelProjects(filters = {}) {
@@ -259,7 +262,7 @@ export const operationsMethods = {
       file_type: uploaded?.type || null,
       created_by: sessionData?.session?.user?.email || null,
     };
-    const { data, error } = await supabase.from("property_log").insert(row).select().single();
+    const { data, error } = await saveWithNewColumns(row, LOG_NEW_COLUMNS, (values) => supabase.from("property_log").insert(values).select().single());
     if (error) {
       // El archivo ya estaba arriba pero la fila no se guardó: no dejarlo huérfano.
       if (uploaded) await discardUploads([{ bucket: "property-log-files", path: uploaded.path }]);
@@ -286,7 +289,7 @@ export const operationsMethods = {
       if (uploadError) throw uploadError;
       patch = { ...fields, file_path: path, file_name: file.name, file_type: prepared.type || file.type || null };
     }
-    const { data, error } = await supabase.from("property_log").update(patch).eq("id", id).select().single();
+    const { data, error } = await saveWithNewColumns(patch, LOG_NEW_COLUMNS, (values) => supabase.from("property_log").update(values).eq("id", id).select().single());
     if (error) {
       if (path) await supabase.storage.from("property-log-files").remove([path]);
       throw error;
@@ -430,7 +433,14 @@ export const operationsMethods = {
   // final una vez que se conoce). Reemplaza sus renglones por completo: es más
   // simple que hacer un update fino y el resultado es el mismo, un registro con
   // exactamente los renglones que se le pasan.
+  // 1162: corregir guarda una versión nueva y la anterior se conserva. Sin la columna (SQL 0169 sin correr), se corrige encima.
   async updateExpenseReport(id, { items, ...fields }) {
+    const { data: previous, error: readError } = await supabase.from("expense_reports").select("*").eq("id", id).single();
+    if (readError) throw readError;
+    if ("replaces_id" in previous) {
+      const { id: _old, created_at: _created, updated_at: _updated, created_by: _by, ...rest } = previous;
+      return this.saveExpenseReport({ ...rest, ...fields, replaces_id: id, items });
+    }
     const { data: report, error } = await supabase
       .from("expense_reports")
       .update({ ...fields, updated_at: new Date().toISOString() })
@@ -565,13 +575,13 @@ export const operationsMethods = {
   async addSecretariaLog(kind, fields) {
     const { data: sessionData } = await supabase.auth.getSession();
     const row = { ...fields, created_by: sessionData?.session?.user?.email || null };
-    const { data, error } = await supabase.from(SECRETARIA_TABLES[kind]).insert(row).select().single();
+    const { data, error } = await saveWithNewColumns(row, SECRETARIA_NEW_COLUMNS, (values) => supabase.from(SECRETARIA_TABLES[kind]).insert(values).select().single());
     if (error) throw error;
     return data;
   },
 
   async updateSecretariaLog(kind, id, fields) {
-    const { data, error } = await supabase.from(SECRETARIA_TABLES[kind]).update(fields).eq("id", id).select().single();
+    const { data, error } = await saveWithNewColumns(fields, SECRETARIA_NEW_COLUMNS, (values) => supabase.from(SECRETARIA_TABLES[kind]).update(values).eq("id", id).select().single());
     if (error) throw error;
     return data;
   },

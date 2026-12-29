@@ -1,4 +1,33 @@
 {
+  "tracking": {
+    "statuses": {
+      "rechazada": "Rechazada",
+      "firmada": "Firmada",
+      "dictaminada": "Dictaminada",
+      "ingresada": "Ingresada",
+      "capturada": "Capturada",
+      "cancelado": "Cancelado",
+      "entregado": "Entregado",
+      "visita": "Visita",
+      "pedido": "Pedido"
+    },
+    "promised": "Fecha prometida",
+    "cost": "Costo",
+    "appraiser": "Valuador",
+    "prospect": "Prospecto ligado",
+    "followUp": "Dar seguimiento el",
+    "error": "No se pudo guardar.",
+    "saved": "Seguimiento guardado.",
+    "save": "Guardar seguimiento",
+    "status": "Estatus",
+    "title": "Seguimiento"
+  },
+  "paymentMethods": {
+    "cheque": "Cheque",
+    "tarjeta": "Tarjeta",
+    "transferencia": "Transferencia",
+    "efectivo": "Efectivo"
+  },
   "siteNotice": {
     "label": "Aviso",
     "remove": "Quitar aviso",
@@ -649,6 +678,10 @@
     "waitingHours_other": "Esperando hace {{count}} horas"
   },
   "testimonials": {
+    "featured": "Destacar: sale primero en el inicio",
+    "order": "Orden (menor primero)",
+    "consentHint": "Déjalo vacío si todavía no autoriza.",
+    "consent": "Autorizó publicar su nombre y foto el",
     "pageTitle": "Lo que dicen nuestros clientes",
     "pageSubtitle": "Opiniones de quienes ya compraron, vendieron o rentaron con nosotros.",
     "pageSeoDescription": "Opiniones y testimonios de clientes de ACL Propiedades que compraron, vendieron o rentaron una propiedad en La Comarca Lagunera.",
@@ -1477,6 +1510,8 @@
     "view": "Ver"
   },
   "accessControl": {
+    "neverSignedIn": "Nunca ha entrado",
+    "lastSignIn": "Último ingreso",
     "preview": "Ver qué ve este rol",
     "copyOf": "{{name}} (copia)",
     "duplicate": "Duplicar",
@@ -2268,6 +2303,9 @@
       "remodelHint": "Se compara solo lo gastado en la categoría \"Remodelación\" contra el total de materiales del proyecto."
     },
     "form": {
+      "reimbursed": "Ya se reembolsó",
+      "method": "Forma de pago",
+      "supplier": "Proveedor",
       "title": "Agregar a la bitácora",
       "editTitle": "Corregir entrada",
       "date": "Fecha",
@@ -2322,9 +2360,12 @@
     },
     "houseRequired": "Escribe el nombre de la casa antes de guardar el historial.",
     "history": {
+      "showOld": "Ver versiones anteriores",
+      "newVersion": "versión corregida",
+      "oldVersion": "versión anterior",
       "exportItems": "Exportar desglose",
       "editTitle": "Editar registro del historial",
-      "editHint": "Los rubros son los que se guardaron ese día. Solo se puede cambiar el monto de cada uno, el precio, el crédito y el nombre de la casa.",
+      "editHint": "Los rubros son los que se guardaron ese día. Solo se puede cambiar el monto de cada uno, el precio, el crédito y el nombre de la casa. Se guarda como versión nueva y la anterior se conserva.",
       "recalculate": "Recalcular con estas cifras",
       "recalculateHint": "Vuelve a calcular los rubros de porcentaje con el precio/crédito de arriba y la tarifa que se guardó. Los de monto fijo no cambian.",
       "save": "Guardar historial",
@@ -5679,6 +5720,8 @@
     "hint": "Movimiento: cambios en la ficha, visitas, citas o prospectos nuevos de esa propiedad."
   },
   "commissions": {
+    "reference": "Referencia",
+    "method": "Forma de pago",
     "receipt": {
       "body": "Comisiones de {{name}} por un total de {{total}}.",
       "title": "Recibo de comisiones",
@@ -6367,6 +6410,13 @@
     "pages": "{{count}} páginas"
   },
   "arco": {
+    "resolved": "Atendida",
+    "resolve": "Marcar atendida",
+    "open": "Abierta",
+    "due": "Abierta, vence el {{date}}",
+    "status": "Estado",
+    "registerOpposition": "Anotar solicitud de oposición",
+    "registerFix": "Anotar solicitud de rectificación",
     "pdfTitle": "Sus datos personales",
     "downloadPdf": "Descargar en PDF",
     "navTitle": "Derechos ARCO",
@@ -6392,6 +6442,8 @@
     "kind": "Tipo",
     "who": "Atendió",
     "kinds": {
+      "oposicion": "Oposición",
+      "rectificacion": "Rectificación",
       "acceso": "Acceso",
       "cancelacion": "Cancelación"
     },
@@ -6951,6 +7003,14 @@
     "openList": "Ver en Propiedades"
   },
   "secretaria": {
+    "dueOn": "Devolver: {{date}}",
+    "overdue": "Atrasada",
+    "signAgain": "Volver a firmar",
+    "signHere": "Firmar con el dedo",
+    "edited_other": "Corregido {{count}} veces",
+    "edited_one": "Corregido {{count}} vez",
+    "edit": "Editar",
+    "editing": "Corregir registro (queda el rastro)",
     "title": "Secretaría",
     "yes": "Sí",
     "no": "No",
@@ -6998,6 +7058,8 @@
       "out": "Salida"
     },
     "field": {
+      "due": "Devolver antes de",
+      "property": "Propiedad (opcional)",
       "address": "Dirección / Casa",
       "keyLabel": "ID / Nombre de llave",
       "receiverName": "Nombre de quien recibe",

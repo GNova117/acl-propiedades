@@ -9,6 +9,7 @@ import { queries } from "../../lib/queries";
 import { useQuery } from "../../lib/useQuery";
 import "./admin.css";
 import "../../components/CommissionsCard.css";
+import { PAYMENT_METHODS } from "../../lib/paymentMethods";
 import LoadingState from "../../components/LoadingState";
 import { confirmDialog } from "../../lib/toast";
 import LoadFailed from "../../components/LoadFailed";
@@ -27,6 +28,9 @@ export default function AdminCommissions() {
   const [monthFilter, setMonthFilter] = useState("");
   const [error, setError] = useState("");
   const [payDate, setPayDate] = useState({});
+  const [payInfo, setPayInfo] = useState({}); // 1141: método y referencia por comisión
+  const setInfo = (id, key, value) => setPayInfo((all) => ({ ...all, [id]: { ...all[id], [key]: value } }));
+  const howPaid = (r) => [r.paid_method && t(`paymentMethods.${r.paid_method}`), r.paid_reference].filter(Boolean).join(" · ");
   const rows = commissionsQ.data ?? NONE;
   const advisors = advisorsQ.data ?? NONE;
   const properties = propertiesQ.data ?? NONE;
@@ -46,6 +50,8 @@ export default function AdminCommissions() {
       { label: t("commissions.amount"), value: (r) => r.amount },
       { label: t("commissions.status"), value: (r) => (r.status === "pagada" ? t("commissions.paidState") : t("commissions.pending")) },
       { label: t("commissions.payDate"), value: (r) => r.paid_on || "" },
+      { label: t("commissions.method"), value: (r) => (r.paid_method ? t(`paymentMethods.${r.paid_method}`) : "") },
+      { label: t("commissions.reference"), value: (r) => r.paid_reference || "" },
     ]);
 
   // 1143: recibo en PDF de lo que se ve, para un asesor.
@@ -56,7 +62,7 @@ export default function AdminCommissions() {
       title: t("commissions.receipt.title"),
       placeDate: longDate(today),
       paragraphs: [t("commissions.receipt.body", { name: name(advisorFilter), total: formatMXN(total) })],
-      data: visible.map((r) => [`${title(r.property_id)} · ${t(`commissions.concepts.${r.concept}`)}`, `${formatMXN(r.amount)} · ${r.status === "pagada" ? t("commissions.paidOn", { date: longDate(r.paid_on) }) : t("commissions.pending")}`]),
+      data: visible.map((r) => [`${title(r.property_id)} · ${t(`commissions.concepts.${r.concept}`)}`, `${formatMXN(r.amount)} · ${r.status === "pagada" ? [t("commissions.paidOn", { date: longDate(r.paid_on) }), howPaid(r)].filter(Boolean).join(" · ") : t("commissions.pending")}`]),
       clauses: [],
       signatures: [{ label: name(advisorFilter) }, { label: "ACL Propiedades" }],
       fileName: `Recibo_comisiones_${name(advisorFilter).replace(/\s+/g, "_")}.pdf`,
@@ -147,13 +153,23 @@ export default function AdminCommissions() {
                 <span className={`prospect-chip${r.status === "pagada" ? "" : " prospect-chip--today"}`}>{r.status === "pagada" ? t("commissions.paidOn", { date: longDate(r.paid_on) }) : t("commissions.pending")}</span>
                 <p className="form-hint">
                   <Link to={`/admin/propiedades/${r.property_id}/liquidacion`}>{title(r.property_id)}</Link>
+                  {howPaid(r) ? ` · ${howPaid(r)}` : ""}
                 </p>
               </div>
               <div className="commissions-card__actions">
                 {r.status === "pendiente" ? (
                   <>
                     <input type="date" max={today} value={payDate[r.id] ?? today} onChange={(e) => setPayDate((d) => ({ ...d, [r.id]: e.target.value }))} aria-label={t("commissions.payDate")} />
-                    <button type="button" className="btn btn-primary btn-sm" onClick={() => act(() => db.setCommissionPaid(r.id, payDate[r.id] ?? today))}>
+                    <select value={payInfo[r.id]?.method || ""} onChange={(e) => setInfo(r.id, "method", e.target.value)} aria-label={t("commissions.method")}>
+                      <option value="">{t("commissions.method")}</option>
+                      {PAYMENT_METHODS.map((m) => (
+                        <option key={m} value={m}>
+                          {t(`paymentMethods.${m}`)}
+                        </option>
+                      ))}
+                    </select>
+                    <input maxLength={120} value={payInfo[r.id]?.reference || ""} onChange={(e) => setInfo(r.id, "reference", e.target.value)} placeholder={t("commissions.reference")} aria-label={t("commissions.reference")} />
+                    <button type="button" className="btn btn-primary btn-sm" onClick={() => act(() => db.setCommissionPaid(r.id, payDate[r.id] ?? today, payInfo[r.id]))}>
                       {t("commissions.markPaid")}
                     </button>
                   </>

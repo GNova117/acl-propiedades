@@ -3,7 +3,7 @@
 import { supabase } from "../../supabaseClient";
 import { slugify } from "../../format";
 import { cleanMuted } from "../../notificationPrefs";
-import { isMissingTable } from "./shared.js";
+import { isMissingColumn, isMissingTable } from "./shared.js";
 
 // `mode` y `onAuthStateChange` (que responde sin esperar: devuelve cómo dejar de escuchar) viven en session.js, que siempre se
 // carga; este módulo se baja solo cuando alguien usa uno de sus métodos (519, ver supabaseBackend.js).
@@ -39,8 +39,28 @@ export const adminMethods = {
     return data || {};
   },
 
+  // 1169: rectificación y oposición quedan abiertas con su fecha límite.
+  async arcoRegister(query, kind) {
+    const { error } = await supabase.rpc("arco_registrar", { p_query: query, p_kind: kind });
+    if (error) throw error;
+  },
+
+  async arcoResolve(id) {
+    const { error } = await supabase.rpc("arco_atender", { p_id: id });
+    if (error) throw error;
+  },
+
+  // 1166: último ingreso de cada correo (sin el SQL 0169, no se muestra).
+  async getLastSignIns() {
+    const { data, error } = await supabase.rpc("admin_last_sign_ins");
+    if (error) return [];
+    return data || [];
+  },
+
   async getArcoRequests(limit = 20) {
-    const { data, error } = await supabase.from("arco_requests").select("id, created_at, kind, performed_by, result").order("created_at", { ascending: false }).limit(limit);
+    const run = (columns) => supabase.from("arco_requests").select(columns).order("created_at", { ascending: false }).limit(limit);
+    let { data, error } = await run("id, created_at, kind, performed_by, result, status, due_on");
+    if (error && isMissingColumn(error)) ({ data, error } = await run("id, created_at, kind, performed_by, result"));
     if (error) throw error;
     return data || [];
   },
