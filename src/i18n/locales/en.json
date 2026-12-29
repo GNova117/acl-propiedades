@@ -1,4 +1,18 @@
 {
+  "publications": {
+    "channels": {
+      "otro": "Other",
+      "lona": "Street banner",
+      "facebook": "Facebook",
+      "portal": "Listing portal"
+    },
+    "open": "Open",
+    "add": "Add listing",
+    "since": "Since",
+    "url": "Link or detail",
+    "channel": "Where",
+    "title": "Where it is published ({{count}})"
+  },
   "photoCheck": {
     "portraitCover": "The cover is vertical; a horizontal one looks better.",
     "few_other": "There are only {{count}} photos; 5 or more make the listing complete.",
@@ -778,6 +792,16 @@
     "byAuthor": "By {{name}}"
   },
   "propertyHistory": {
+    "fields": {
+      "main_image": "main photo",
+      "title": "title",
+      "status": "status",
+      "price": "price",
+      "advisor_id": "advisor",
+      "description": "description",
+      "images": "photos"
+    },
+    "edits": "All edits ({{count}})",
     "title": "Change history",
     "field": "Field",
     "before": "Before",
@@ -1190,6 +1214,7 @@
       "scrollHint_other": "{{count}} payment plans; scroll sideways to see them all"
     },
     "admin": {
+      "priceLog": "Unit price changes ({{count}})",
       "duplicateModel": "Duplicate model",
       "sales": {
         "value": "Left to sell",
@@ -1540,6 +1565,8 @@
     "view": "View"
   },
   "accessControl": {
+    "displayNameOf": "Name of {{email}}",
+    "displayName": "Name for signatures",
     "restricted": "You don't have access to this section.",
     "sections": {
       "propiedades": "Properties",
@@ -3074,6 +3101,8 @@
     "overdueOnly": "Overdue follow-ups only",
     "notFound": "Prospect not found.",
     "form": {
+      "secondMaxPrice": "Maximum price",
+      "secondSearch": "Also looking for something else",
       "tagsPlaceholder": "Comma separated: investor, urgent",
       "tags": "Tags",
       "newTitle": "New prospect",
@@ -3295,6 +3324,7 @@
     "empty": "No activity for these filters.",
     "loadMore": "Load more",
     "actions": {
+      "EXPORT": "Export",
       "INSERT": "Created",
       "UPDATE": "Edited",
       "DELETE": "Deleted"
@@ -3815,6 +3845,7 @@
       "notFoundText": "This link does not match any active alert. You may have already unsubscribed."
     },
     "admin": {
+      "sendFailed": "The {{date}} send failed: {{error}}",
       "matchesToday_other": "{{count}} properties match today",
       "matchesToday_one": "{{count}} property matches today",
       "title": "Client alerts",
@@ -6182,6 +6213,7 @@
     "limit": "The list shows devices that have signed in since this screen existed. For now you can only sign out of all the others at once, not one by one."
   },
   "errors": {
+    "seeScreenshot": "View screenshot",
     "title": "Site errors",
     "navTitle": "Site errors",
     "subtitle": "Failures that visitors' or team members' browsers ran into, grouped. New ones are emailed to the administrators.",
@@ -6226,6 +6258,7 @@
     "newProspect": "New lead {{name}}"
   },
   "reportProblem": {
+    "screenshot": "Screenshot (optional)",
     "button": "Report a problem",
     "title": "Report a problem",
     "hint": "Did something go wrong, does some data look odd or does a button not do what it should? Tell us in your own words. The administrators will see it.",
@@ -6602,6 +6635,7 @@
     "saveFailed": "The property was saved, but it could not be linked to the owner: {{message}}"
   },
   "propertyTrash": {
+    "reasonPlaceholder": "Reason (optional): sold elsewhere, duplicate, owner withdrew…",
     "title": "Trash and archive",
     "back": "Back to Properties",
     "button": "Trash and archive",

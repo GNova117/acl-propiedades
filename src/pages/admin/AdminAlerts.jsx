@@ -209,6 +209,11 @@ export default function AdminAlerts() {
                     <span className="d-block">
                       {t("alerts.admin.lastNotified")}: {fmt(a.last_notified_at)}
                     </span>
+                    {a.last_send_error && (
+                      <span className="d-block form-error" title={a.last_send_error} data-testid="alert-send-error">
+                        {t("alerts.admin.sendFailed", { date: fmt(a.last_send_at), error: a.last_send_error.slice(0, 80) })}
+                      </span>
+                    )}
                   </td>
                   <td>
                     <span className={`badge ${a.active ? "badge-available" : "badge-sold"}`}>{t(a.active ? "alerts.admin.active" : "alerts.admin.off")}</span>

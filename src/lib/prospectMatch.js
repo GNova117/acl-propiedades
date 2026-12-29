@@ -12,7 +12,14 @@ import { getLandingCities, propertyMatchesCity } from "./zoneLandingPages";
 
 // «Tiene criterios»: algo en «qué busca» o varias zonas de interés. (El crédito, el monto y la urgencia no cuentan: sin criterios, un prospecto
 // no coincidiría con propiedad alguna en vez de con todas.)
-export const hasCriteria = (prospect) => Object.keys(prospect?.search_criteria || {}).length > 0 || (prospect?.interest_zones || []).length > 0;
+const hasSecond = (prospect) => Object.keys(prospect?.second_search || {}).length > 0;
+const hasFirst = (prospect) => Object.keys(prospect?.search_criteria || {}).length > 0 || (prospect?.interest_zones || []).length > 0;
+export const hasCriteria = (prospect) => hasFirst(prospect) || hasSecond(prospect);
+
+// 1002: le encaja si cumple la primera búsqueda o la segunda.
+const fits = (property, prospect) =>
+  (hasFirst(prospect) && matches(property, prospect.search_criteria || {}, prospect.interest_zones)) ||
+  (hasSecond(prospect) && matches(property, prospect.second_search, []));
 
 // Igual que alertMatch.matchesCriteria, salvo la zona: quien busca en una ciudad
 // ("Torreón") quiere ver también las colonias de esa ciudad ("Torreón - Las
@@ -36,7 +43,7 @@ function matches(property, criteria, extraZones = []) {
 export function matchingProperties(prospect, properties) {
   if (!isOpenStage(prospect.stage) || !hasCriteria(prospect)) return [];
   return properties
-    .filter((p) => isAvailable(p) && p.id !== prospect.property_id && matches(p, prospect.search_criteria || {}, prospect.interest_zones))
+    .filter((p) => isAvailable(p) && p.id !== prospect.property_id && fits(p, prospect))
     .sort((a, b) => String(b.created_at || "").localeCompare(String(a.created_at || "")));
 }
 
@@ -46,7 +53,7 @@ export function matchingProperties(prospect, properties) {
 export function matchingProspects(property, prospects) {
   if (!isAvailable(property)) return [];
   return prospects
-    .filter((p) => isOpenStage(p.stage) && hasCriteria(p) && p.property_id !== property.id && matches(property, p.search_criteria || {}, p.interest_zones))
+    .filter((p) => isOpenStage(p.stage) && hasCriteria(p) && p.property_id !== property.id && fits(property, p))
     .sort((a, b) => OPEN_STAGES.indexOf(b.stage) - OPEN_STAGES.indexOf(a.stage) || String(a.name || "").localeCompare(String(b.name || "")));
 }
 

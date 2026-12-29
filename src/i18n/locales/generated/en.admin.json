@@ -1,4 +1,18 @@
 {
+ "publications": {
+  "channels": {
+   "otro": "Other",
+   "lona": "Street banner",
+   "facebook": "Facebook",
+   "portal": "Listing portal"
+  },
+  "open": "Open",
+  "add": "Add listing",
+  "since": "Since",
+  "url": "Link or detail",
+  "channel": "Where",
+  "title": "Where it is published ({{count}})"
+ },
  "photoCheck": {
   "portraitCover": "The cover is vertical; a horizontal one looks better.",
   "few_other": "There are only {{count}} photos; 5 or more make the listing complete.",
@@ -176,6 +190,16 @@
   "hasVideo": "With video"
  },
  "propertyHistory": {
+  "fields": {
+   "main_image": "main photo",
+   "title": "title",
+   "status": "status",
+   "price": "price",
+   "advisor_id": "advisor",
+   "description": "description",
+   "images": "photos"
+  },
+  "edits": "All edits ({{count}})",
   "title": "Change history",
   "field": "Field",
   "before": "Before",
@@ -229,6 +253,7 @@
  },
  "developments": {
   "admin": {
+   "priceLog": "Unit price changes ({{count}})",
    "duplicateModel": "Duplicate model",
    "sales": {
     "value": "Left to sell",
@@ -546,6 +571,8 @@
   "hidePassword": "Hide"
  },
  "accessControl": {
+  "displayNameOf": "Name of {{email}}",
+  "displayName": "Name for signatures",
   "sections": {
    "propiedades": "Properties",
    "naves_industriales": "Industrial Warehouses",
@@ -1920,6 +1947,7 @@
   "empty": "No activity for these filters.",
   "loadMore": "Load more",
   "actions": {
+   "EXPORT": "Export",
    "INSERT": "Created",
    "UPDATE": "Edited",
    "DELETE": "Deleted"
@@ -3704,6 +3732,7 @@
   "newProspect": "New lead {{name}}"
  },
  "reportProblem": {
+  "screenshot": "Screenshot (optional)",
   "button": "Report a problem",
   "title": "Report a problem",
   "hint": "Did something go wrong, does some data look odd or does a button not do what it should? Tell us in your own words. The administrators will see it.",
@@ -3868,6 +3897,7 @@
   "saveFailed": "The property was saved, but it could not be linked to the owner: {{message}}"
  },
  "propertyTrash": {
+  "reasonPlaceholder": "Reason (optional): sold elsewhere, duplicate, owner withdrew…",
   "title": "Trash and archive",
   "back": "Back to Properties",
   "button": "Trash and archive",

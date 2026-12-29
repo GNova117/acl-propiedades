@@ -1,3 +1,4 @@
+import PropertyPublications from "../../components/PropertyPublications";
 import PropertyKeys from "../../components/PropertyKeys";
 import FilterSelect from "../../components/FilterSelect";
 import { useEffect, useRef, useState } from "react";
@@ -184,6 +185,7 @@ export default function AdminPropertyForm({
   const [mainIndex, setMainIndex] = useState(0);
   // 256/468: descripción y espacio de cada foto ya guardada, { [clave de la foto]: { alt, space } } (lib/photoMeta.js).
   const [imageMeta, setImageMeta] = useState({});
+  const [newImageMeta, setNewImageMeta] = useState(() => new Map()); // 961
   const [existingVideos, setExistingVideos] = useState([]);
   const [newVideoFiles, setNewVideoFiles] = useState([]);
   const [existingTour360, setExistingTour360] = useState([]);
@@ -370,6 +372,7 @@ export default function AdminPropertyForm({
         existingImages,
         imageMeta,
         imageFiles: newFiles,
+        newImageMeta: newFiles.map((file) => newImageMeta.get(file) || null),
         mainImageIndex: mainIndex,
         existingVideos,
         videoFiles: newVideoFiles,
@@ -450,6 +453,7 @@ export default function AdminPropertyForm({
       </div>
 
       {isEdit && hasSection("secretaria") && <PropertyKeys propertyId={id} />}
+      {isEdit && <PropertyPublications propertyId={id} />}
 
       {duplicateOf && (
         <p className="card admin-form__notice" role="status">
@@ -812,6 +816,8 @@ export default function AdminPropertyForm({
               meta={imageMeta}
               onMetaChange={(url, patch) => setImageMeta((prev) => ({ ...prev, [imageKey(url)]: { ...prev[imageKey(url)], ...patch } }))}
               files={newFiles}
+              newMeta={newImageMeta}
+              onNewMetaChange={(file, patch) => setNewImageMeta((prev) => new Map(prev).set(file, { ...prev.get(file), ...patch }))}
               mainIndex={mainIndex}
               onAddFiles={(files) => {
                 setNewFiles((prev) => [...prev, ...files]);

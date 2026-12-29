@@ -166,6 +166,8 @@ export default function AdminClients() {
   };
 
   const handleExport = (ext = "csv") => {
+    // 1008: la descarga de datos personales queda anotada en Actividad.
+    Promise.resolve(db.logDataExport("clients", filteredClients.length)).catch(() => {});
     exportToCsv(`clientes.${ext}`, filteredClients, [
       { label: t("clients.name"), key: "name" },
       { label: t("clients.type"), value: (c) => clientTypeLabel(t, c.type) },

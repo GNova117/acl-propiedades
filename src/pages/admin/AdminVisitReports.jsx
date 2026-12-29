@@ -54,7 +54,8 @@ export default function AdminVisitReports() {
         const list = reportableProperties(properties, visits, month);
         // getVisitReport junta las visitas de TODOS los asesores (ya anonimizadas):
         // un asesor que solo ve las suyas también obtiene cifras completas.
-        const payloads = await Promise.all(list.map((p) => db.getVisitReport(p.id).catch(() => null)));
+        const byId = await Promise.resolve(db.getVisitReports(list.map((p) => p.id))).catch(() => ({}));
+        const payloads = list.map((p) => byId[p.id] || null);
         if (cancelled) return;
         setRows(
           list.map((property, i) => {

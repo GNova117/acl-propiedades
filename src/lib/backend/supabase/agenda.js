@@ -90,6 +90,16 @@ export const agendaMethods = {
     return data;
   },
 
+  // 1051: los informes de varias propiedades en una sola consulta; sin la migración 0171, una por una.
+  async getVisitReports(propertyIds) {
+    if (!propertyIds.length) return {};
+    const { data, error } = await supabase.rpc("visit_reports", { p_ids: propertyIds });
+    if (!error) return data || {};
+    if (error.code !== "PGRST202") throw error;
+    const pairs = await Promise.all(propertyIds.map((id) => this.getVisitReport(id).then((r) => [id, r]).catch(() => [id, null])));
+    return Object.fromEntries(pairs);
+  },
+
   async getReportLink(propertyId) {
     const { data, error } = await supabase.from("property_report_links").select("*").eq("property_id", propertyId).maybeSingle();
     if (error) throw error;

@@ -48,6 +48,61 @@ export const operationsMethods = {
     if (error && !isMissingTable(error)) throw error;
   },
 
+  // 966: por qué se mandó a la papelera (migración 0171; sin ella no se guarda).
+  async getPropertyTrashNotes() {
+    const { data, error } = await supabase.from("property_trash_notes").select("property_id, reason, actor, at");
+    if (error) {
+      if (isMissingTable(error)) return [];
+      throw error;
+    }
+    return data || [];
+  },
+  async setPropertyTrashNote(id, reason) {
+    const { data: sessionData } = await supabase.auth.getSession();
+    const row = { property_id: id, reason, actor: sessionData?.session?.user?.email || null, at: new Date().toISOString() };
+    const { error } = await supabase.from("property_trash_notes").upsert(row, { onConflict: "property_id" });
+    if (error && !isMissingTable(error)) throw error;
+  },
+
+  // 967: dónde está publicada cada propiedad.
+  async getPropertyPublications(propertyId) {
+    const { data, error } = await supabase.from("property_publications").select("*").eq("property_id", propertyId).order("since");
+    if (error) {
+      if (isMissingTable(error)) return [];
+      throw error;
+    }
+    return data || [];
+  },
+  async addPropertyPublication(fields) {
+    const { data, error } = await supabase.from("property_publications").insert(fields).select().single();
+    if (error) throw error;
+    return data;
+  },
+  async deletePropertyPublication(id) {
+    const { error } = await supabase.from("property_publications").delete().eq("id", id);
+    if (error) throw error;
+  },
+
+  // 965: quién cambió qué, además del precio y el estatus.
+  async getPropertyEdits(propertyId) {
+    const { data, error } = await supabase.rpc("get_property_edits", { p_id: propertyId });
+    if (error) {
+      if (error.code === "PGRST202") return [];
+      throw error;
+    }
+    return data || [];
+  },
+
+  // 971: cambios de precio de las unidades de un desarrollo.
+  async getDevelopmentPriceLog(developmentId) {
+    const { data, error } = await supabase.from("development_price_log").select("*").eq("development_id", developmentId).order("at", { ascending: false }).limit(200);
+    if (error) {
+      if (isMissingTable(error)) return [];
+      throw error;
+    }
+    return data || [];
+  },
+
   async addRemodelProject(data) {
     const payload = {
       name: data.name,

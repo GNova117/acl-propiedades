@@ -37,6 +37,13 @@ export default function AdminInspectionForm() {
   const recordId = useRef(crypto.randomUUID());
 
   const [properties, setProperties] = useState([]);
+  // 1059: quien no es asesor firma con el nombre de su acceso, no con su correo.
+  const [displayName, setDisplayName] = useState("");
+  const accessEmail = session?.user?.email;
+  useEffect(() => {
+    if (advisorId || !accessEmail) return;
+    Promise.resolve(db.getMyAccess(accessEmail)).then((access) => setDisplayName(access?.display_name || "")).catch(() => {});
+  }, [advisorId, accessEmail]);
   const [form, setForm] = useState(() => emptyInspectionForm({ property_id: presetProperty }));
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(true);
@@ -114,6 +121,10 @@ export default function AdminInspectionForm() {
     const notes = failed.map((entry) => `- ${t(`inspections.checklist.${entry.category}.${entry.key}`)}`).join("\n");
     navigate("/admin/remodelaciones/nuevo", { state: { prefill: { name: t("inspections.form.fixListName", { address: form.direccion }), property_id: form.property_id || null, notes } } });
   };
+
+  useEffect(() => {
+    if (!isEdit && displayName) setForm((prev) => (prev.inspector === accessEmail ? { ...prev, inspector: displayName } : prev));
+  }, [displayName, accessEmail, isEdit, form.inspector]);
 
   const setField = (field) => (e) => {
     const value = e.target.value;

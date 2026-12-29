@@ -24,6 +24,10 @@ export default function AdminPropertyHistory() {
   const [property, setProperty] = useState(null);
   const [changes, setChanges] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [edits, setEdits] = useState([]);
+  useEffect(() => {
+    Promise.resolve(db.getPropertyEdits(id)).then(setEdits).catch(() => {});
+  }, [id]);
 
   useEffect(() => {
     setLoading(true);
@@ -72,6 +76,20 @@ export default function AdminPropertyHistory() {
           </tbody>
         </table>
       </div>
+
+      {edits.length > 0 && (
+        <details className="card mt-5" data-testid="property-edits">
+          <summary>{t("propertyHistory.edits", { count: edits.length })}</summary>
+          <ul>
+            {edits.map((edit, index) => (
+              <li key={index}>
+                {new Date(edit.at).toLocaleString(dateLocale())} · {edit.actor || "—"} · {t(`activity.actions.${edit.action}`, { defaultValue: edit.action })}
+                {edit.changed?.length > 0 && <span className="form-hint"> ({edit.changed.map((field) => t(`propertyHistory.fields.${field}`, { defaultValue: field.replace(/_/g, " ") })).join(", ")})</span>}
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
     </div>
   );
 }

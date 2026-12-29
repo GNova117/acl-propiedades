@@ -36,4 +36,27 @@ test.describe("Auditoría: campos nuevos del panel", () => {
     await page.locator("#dev-video_url").fill("http://ejemplo.com/video");
     await expect(page.getByText("El enlace debe empezar con https://")).toBeVisible();
   });
+
+  test("la propiedad anota dónde está publicada", async ({ page, go }) => {
+    await go("/admin/propiedades");
+    await page.locator(".admin-table tbody tr.admin-row").first().getByRole("link", { name: "Editar" }).click();
+    const panel = page.getByTestId("property-publications");
+    await panel.locator("summary").click();
+    await panel.locator("#pub-channel").selectOption("lona");
+    await panel.locator("#pub-url").fill("Fachada principal");
+    await panel.getByRole("button", { name: "Agregar publicación" }).click();
+    await expect(panel.getByRole("listitem")).toContainText("Lona en la fachada");
+  });
+
+  test("un prospecto puede tener una segunda búsqueda", async ({ page, go }) => {
+    await go("/admin/prospectos/nuevo");
+    await page.locator("#pr-name").fill("Doble QA");
+    await page.locator("#pr-phone").fill("871 555 0198");
+    await page.locator(".prospect-form__more > summary").click();
+    await page.locator("#pr-want-type").selectOption({ index: 1 });
+    await page.getByText("Busca también otra cosa").click();
+    await page.locator("#pr-want2-type").selectOption({ index: 2 });
+    await page.locator("form").getByRole("button", { name: /Guardar|Agregar|Crear/ }).last().click();
+    await expect.poll(() => page.evaluate(() => Object.keys(JSON.parse(localStorage.getItem("acl_local_prospectos") || "[]").find((p) => p.name === "Doble QA")?.second_search || {}))).toEqual(["type"]);
+  });
 });

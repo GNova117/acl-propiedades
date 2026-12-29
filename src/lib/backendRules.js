@@ -4,7 +4,7 @@
 import { numOrNull } from "./format";
 import { normalizeOperation } from "./operationType";
 import { extraFields } from "./propertyExtras";
-import { buildImageMeta } from "./photoMeta";
+import { buildImageMeta, imageKey } from "./photoMeta";
 import { testimonialExtras } from "./testimonialMedia";
 import { COMMISSION_CONCEPTS } from "./commissions";
 import { CLIENT_EXPEDIENTE_KEYS } from "./clientExpedienteFields";
@@ -18,6 +18,16 @@ const optionalNumber = (value) => (value === "" ? null : Number(value));
 // Los campos que se guardan igual al crear y al editar. `media`: { images, videos, tour_360_images } ya resueltas por cada backend
 // (en demo son data URLs, en Supabase son rutas de Storage). `isNew`: al crear, estatus y «activa» tienen valor de partida;
 // al editar se respeta lo que mande el formulario. Antes el modo demo olvidaba `location_approximate` al editar: por eso hay una sola.
+// 961: las fotos nuevas se pueden describir antes de guardar; llegan en el orden de `imageFiles`, después de las que ya había.
+function withNewMeta(data, images) {
+  const meta = { ...(data.imageMeta ?? data.image_meta) };
+  const first = data.existingImages?.length || 0;
+  (data.newImageMeta || []).forEach((entry, n) => {
+    if (entry && images[first + n]) meta[imageKey(images[first + n])] = entry;
+  });
+  return meta;
+}
+
 export function propertyFields(data, media, { isNew = false } = {}) {
   const { images, videos, tour_360_images } = media;
   return {
@@ -64,7 +74,7 @@ export function propertyFields(data, media, { isNew = false } = {}) {
     ...extraFields(data),
     // 256/468: descripción y espacio de cada foto (solo las que siguen en la propiedad).
     // `image_meta` (sin camel) llega cuando se guarda la propiedad completa tal cual (activar/desactivar, cambios en lote): no se pierde.
-    image_meta: buildImageMeta(images, data.imageMeta ?? data.image_meta),
+    image_meta: buildImageMeta(images, withNewMeta(data, images)),
   };
 }
 

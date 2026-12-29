@@ -7,7 +7,7 @@ import { MAX_ALT, PHOTO_SPACES, imageKey } from "../lib/photoMeta";
 // de un modelo de departamento), así que no se ofrece el botón de elegirla.
 // `meta` + `onMetaChange(url, patch)` (opcionales, 256/468): descripción y espacio de cada foto YA guardada (las nuevas se describen después de
 // guardar la propiedad: su dirección todavía no existe).
-export default function ImageUploader({ existingImages, files, mainIndex, onRemoveExisting, onAddFiles, onRemoveNew, onSetMain, onMoveExisting, onMoveNew, showMain = true, meta = null, onMetaChange = null }) {
+export default function ImageUploader({ existingImages, files, mainIndex, onRemoveExisting, onAddFiles, onRemoveNew, onSetMain, onMoveExisting, onMoveNew, showMain = true, meta = null, onMetaChange = null, newMeta = null, onNewMetaChange = null }) {
   const { t } = useTranslation();
   const [previews, setPreviews] = useState([]);
 
@@ -24,6 +24,10 @@ export default function ImageUploader({ existingImages, files, mainIndex, onRemo
     ],
     [existingImages, previews]
   );
+
+  // Las nuevas todavía no tienen dirección: su descripción va ligada al archivo.
+  const metaFor = (item) => (item.kind === "new" ? newMeta?.get(files[item.index]) : meta?.[imageKey(item.src)]) || {};
+  const changeMeta = (item, patch) => (item.kind === "new" ? onNewMetaChange(files[item.index], patch) : onMetaChange(item.src, patch));
 
   const moveToStart = (item) => {
     const move = item.kind === "existing" ? onMoveExisting : onMoveNew;
@@ -81,12 +85,12 @@ export default function ImageUploader({ existingImages, files, mainIndex, onRemo
                   </button>
                 </div>
               )}
-              {meta && onMetaChange && item.kind === "existing" && (
+              {meta && onMetaChange && (item.kind === "existing" || onNewMetaChange) && (
                 <div className="image-uploader__meta">
                   <select
                     aria-label={t("photoMeta.spaceOf", { n: flatIndex + 1 })}
-                    value={meta[imageKey(item.src)]?.space || ""}
-                    onChange={(e) => onMetaChange(item.src, { space: e.target.value })}
+                    value={metaFor(item).space || ""}
+                    onChange={(e) => changeMeta(item, { space: e.target.value })}
                   >
                     <option value="">{t("photoMeta.noSpace")}</option>
                     {PHOTO_SPACES.map((space) => (
@@ -97,12 +101,12 @@ export default function ImageUploader({ existingImages, files, mainIndex, onRemo
                     aria-label={t("photoMeta.altOf", { n: flatIndex + 1 })}
                     placeholder={t("photoMeta.altPlaceholder")}
                     maxLength={MAX_ALT}
-                    value={meta[imageKey(item.src)]?.alt || ""}
-                    onChange={(e) => onMetaChange(item.src, { alt: e.target.value })}
+                    value={metaFor(item).alt || ""}
+                    onChange={(e) => changeMeta(item, { alt: e.target.value })}
                   />
                 </div>
               )}
-              {meta && item.kind === "new" && <span className="form-hint image-uploader__meta-hint">{t("photoMeta.saveFirst")}</span>}
+              {meta && !onNewMetaChange && item.kind === "new" && <span className="form-hint image-uploader__meta-hint">{t("photoMeta.saveFirst")}</span>}
               {showMain &&
                 (flatIndex === mainIndex ? (
                   <span className="image-uploader__main-badge">★ {t("admin.mainImage")}</span>

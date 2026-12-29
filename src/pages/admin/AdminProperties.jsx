@@ -41,7 +41,7 @@ import { queries } from "../../lib/queries";
 import { useQuery } from "../../lib/useQuery";
 import "./admin.css";
 import LoadingState from "../../components/LoadingState";
-import { confirmDialog, notify } from "../../lib/toast";
+import { confirmDialog, notify, promptDialog } from "../../lib/toast";
 import { normalizeOperation, operationLabel } from "../../lib/operationType";
 import ZoneSelect from "../../components/ZoneSelect";
 
@@ -255,8 +255,11 @@ export default function AdminProperties({
 
   // 454: «eliminar» manda a la papelera (se puede restaurar); el borrado para siempre vive en la papelera.
   const handleDelete = async (id) => {
-    if (!await confirmDialog(t("propertyTrash.toTrashConfirm"))) return;
+    // 966: el motivo es opcional; cancelar no borra nada.
+    const reason = await promptDialog(t("propertyTrash.toTrashConfirm"), { placeholder: t("propertyTrash.reasonPlaceholder") });
+    if (reason === null) return;
     await db.trashProperty(id);
+    if (reason.trim()) await db.setPropertyTrashNote(id, reason.trim()).catch(() => notify(t("common.saveError")));
     load();
   };
 
@@ -348,8 +351,12 @@ export default function AdminProperties({
 
   const handleBulkDelete = async () => {
     if (selected.size === 0) return;
-    if (!await confirmDialog(t("propertyTrash.bulkToTrashConfirm", { count: selected.size }))) return;
-    runBulk((property) => db.trashProperty(property.id));
+    const reason = await promptDialog(t("propertyTrash.bulkToTrashConfirm", { count: selected.size }), { placeholder: t("propertyTrash.reasonPlaceholder") });
+    if (reason === null) return;
+    runBulk(async (property) => {
+      await db.trashProperty(property.id);
+      if (reason.trim()) await db.setPropertyTrashNote(property.id, reason.trim()).catch(() => {});
+    });
   };
 
   const handleBulkActive = (active) =>

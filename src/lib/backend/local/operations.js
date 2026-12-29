@@ -124,6 +124,31 @@ export const operationsMethods = {
     writeStore("acl_report_sends", sent ? [...rest, { month, property_id: propertyId }] : rest);
   },
 
+  async getPropertyTrashNotes() {
+    return readStore("acl_trash_notes", []);
+  },
+  async setPropertyTrashNote(id, reason) {
+    writeStore("acl_trash_notes", [...readStore("acl_trash_notes", []).filter((n) => n.property_id !== id), { property_id: id, reason, actor: null, at: new Date().toISOString() }]);
+  },
+  async getPropertyPublications(propertyId) {
+    return readStore("acl_publications", []).filter((p) => p.property_id === propertyId);
+  },
+  async addPropertyPublication(fields) {
+    const record = { id: uid("publication"), ...fields };
+    writeStore("acl_publications", [...readStore("acl_publications", []), record]);
+    return record;
+  },
+  async deletePropertyPublication(id) {
+    writeStore("acl_publications", readStore("acl_publications", []).filter((p) => p.id !== id));
+  },
+  // El modo demo no lleva registro de actividad ni historial de unidades.
+  async getPropertyEdits() {
+    return [];
+  },
+  async getDevelopmentPriceLog() {
+    return [];
+  },
+
   async addRemodelProgress({ remodel_project_id, entry_type, blob, note, stage }) {
     const entries = readStore(KEYS.remodelProgress, []);
     const file_path = await fileToDataUrl(blob);

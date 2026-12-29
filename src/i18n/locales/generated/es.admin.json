@@ -1,4 +1,18 @@
 {
+ "publications": {
+  "channels": {
+   "otro": "Otro",
+   "lona": "Lona en la fachada",
+   "facebook": "Facebook",
+   "portal": "Portal inmobiliario"
+  },
+  "open": "Abrir",
+  "add": "Agregar publicación",
+  "since": "Desde",
+  "url": "Enlace o detalle",
+  "channel": "Dónde",
+  "title": "Dónde está publicada ({{count}})"
+ },
  "photoCheck": {
   "portraitCover": "La portada está en vertical; se ve mejor una horizontal.",
   "few_other": "Solo hay {{count}} fotos; con 5 o más la ficha se ve completa.",
@@ -176,6 +190,16 @@
   "hasVideo": "Con video"
  },
  "propertyHistory": {
+  "fields": {
+   "main_image": "foto principal",
+   "title": "título",
+   "status": "estatus",
+   "price": "precio",
+   "advisor_id": "asesor",
+   "description": "descripción",
+   "images": "fotos"
+  },
+  "edits": "Todas las ediciones ({{count}})",
   "title": "Historial de cambios",
   "field": "Campo",
   "before": "Antes",
@@ -229,6 +253,7 @@
  },
  "developments": {
   "admin": {
+   "priceLog": "Cambios de precio de unidades ({{count}})",
    "duplicateModel": "Duplicar modelo",
    "sales": {
     "value": "Por vender",
@@ -546,6 +571,8 @@
   "hidePassword": "Ocultar"
  },
  "accessControl": {
+  "displayNameOf": "Nombre de {{email}}",
+  "displayName": "Nombre para firmar",
   "sections": {
    "propiedades": "Propiedades",
    "naves_industriales": "Naves Industriales",
@@ -1920,6 +1947,7 @@
   "empty": "Sin actividad para estos filtros.",
   "loadMore": "Cargar más",
   "actions": {
+   "EXPORT": "Exportación",
    "INSERT": "Creó",
    "UPDATE": "Editó",
    "DELETE": "Eliminó"
@@ -3704,6 +3732,7 @@
   "newProspect": "Nuevo prospecto {{name}}"
  },
  "reportProblem": {
+  "screenshot": "Captura de pantalla (opcional)",
   "button": "Reportar un problema",
   "title": "Reportar un problema",
   "hint": "¿Algo no salió bien, un dato se ve raro o un botón no hace lo que debe? Cuéntanoslo con tus palabras. Lo verán los administradores.",
@@ -3868,6 +3897,7 @@
   "saveFailed": "La propiedad se guardó, pero no se pudo ligar al propietario: {{message}}"
  },
  "propertyTrash": {
+  "reasonPlaceholder": "Motivo (opcional): vendida por otro, duplicada, el dueño se retiró…",
   "title": "Papelera y archivo",
   "back": "Volver a Propiedades",
   "button": "Papelera y archivo",

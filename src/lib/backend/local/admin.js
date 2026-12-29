@@ -44,6 +44,8 @@ export const adminMethods = {
   },
 
   // Registro de actividad: en modo demo no hay base ni triggers, así que no hay registro.
+  async logDataExport() {},
+
   async getAuditLog() {
     return [];
   },
@@ -118,7 +120,7 @@ export const adminMethods = {
     throw new Error("invite:demo");
   },
 
-  async updateAccess(id, { role_id, advisor_id } = {}) {
+  async updateAccess(id, { role_id, advisor_id, display_name } = {}) {
     const roles = readStore(KEYS.adminRoles, ADMIN_ROLES_SEED);
     const access = readStore(KEYS.adminAccess, ADMIN_ACCESS_SEED);
     const idx = access.findIndex((a) => a.id === id);
@@ -126,6 +128,7 @@ export const adminMethods = {
     const patch = {};
     if (role_id !== undefined) patch.role_id = role_id;
     if (advisor_id !== undefined) patch.advisor_id = advisor_id || null;
+    if (display_name !== undefined) patch.display_name = display_name || null;
     access[idx] = { ...access[idx], ...patch };
     if (role_id !== undefined) keepOneAdmin(roles, access);
     writeStore(KEYS.adminAccess, access);
@@ -184,6 +187,14 @@ export const adminMethods = {
       errors.push({ id: uid("error"), ...payload, count: 1, status: "nuevo", first_seen: now, last_seen: now, notified_at: null });
     }
     writeStore(KEYS.clientErrors, errors);
+  },
+
+  // El modo demo no tiene almacén de archivos.
+  async uploadProblemScreenshot() {
+    return null;
+  },
+  async getProblemScreenshotUrl() {
+    return null;
   },
 
   async reportUserProblem({ message, url, userAgent, release }) {

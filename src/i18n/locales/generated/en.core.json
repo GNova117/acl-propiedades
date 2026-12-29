@@ -557,6 +557,8 @@
  },
  "prospects": {
   "form": {
+   "secondMaxPrice": "Maximum price",
+   "secondSearch": "Also looking for something else",
    "tagsPlaceholder": "Comma separated: investor, urgent",
    "tags": "Tags",
    "newTitle": "New prospect",
@@ -998,6 +1000,7 @@
   "favoritesCount_other": "{{count}} favorites"
  },
  "errors": {
+  "seeScreenshot": "View screenshot",
   "title": "Site errors",
   "navTitle": "Site errors",
   "subtitle": "Failures that visitors' or team members' browsers ran into, grouped. New ones are emailed to the administrators.",

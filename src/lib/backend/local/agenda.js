@@ -68,6 +68,11 @@ export const agendaMethods = {
     return this._visitReportPayload(propertyId);
   },
 
+  async getVisitReports(propertyIds) {
+    const pairs = await Promise.all(propertyIds.map((id) => this.getVisitReport(id).then((r) => [id, r]).catch(() => [id, null])));
+    return Object.fromEntries(pairs);
+  },
+
   async getReportLink(propertyId) {
     return readStore(KEYS.reportLinks, []).find((l) => l.property_id === propertyId) || null;
   },

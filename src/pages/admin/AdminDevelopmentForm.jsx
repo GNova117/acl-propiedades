@@ -1,3 +1,4 @@
+import UnitPriceLog from "../../components/UnitPriceLog";
 import { videoLink } from "../../lib/testimonialMedia";
 import { DEVELOPMENT_LINKS } from "../../lib/developments";
 import SalesSummary from "../../components/SalesSummary";
@@ -817,6 +818,8 @@ export default function AdminDevelopmentForm() {
           </button>
         </div>
       </form>
+
+      {isEdit && <UnitPriceLog developmentId={id} />}
     </div>
   );
 }

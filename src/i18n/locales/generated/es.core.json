@@ -557,6 +557,8 @@
  },
  "prospects": {
   "form": {
+   "secondMaxPrice": "Precio máximo",
+   "secondSearch": "Busca también otra cosa",
    "tagsPlaceholder": "Separadas por comas: inversionista, urge",
    "tags": "Etiquetas",
    "newTitle": "Nuevo prospecto",
@@ -998,6 +1000,7 @@
   "favoritesCount_other": "{{count}} favoritos"
  },
  "errors": {
+  "seeScreenshot": "Ver captura",
   "title": "Errores del sitio",
   "navTitle": "Errores del sitio",
   "subtitle": "Fallos que el navegador de los visitantes o del equipo encontró, agrupados. Los nuevos se avisan por correo a los administradores.",

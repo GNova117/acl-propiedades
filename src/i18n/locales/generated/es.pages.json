@@ -1079,6 +1079,7 @@
    "notFoundText": "Este enlace no corresponde a ningún aviso activo. Puede que ya te hayas dado de baja."
   },
   "admin": {
+   "sendFailed": "El envío del {{date}} falló: {{error}}",
    "matchesToday_other": "Hoy le tocarían {{count}} propiedades",
    "matchesToday_one": "Hoy le tocaría {{count}} propiedad",
    "title": "Alertas de clientes",

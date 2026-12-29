@@ -1079,6 +1079,7 @@
    "notFoundText": "This link does not match any active alert. You may have already unsubscribed."
   },
   "admin": {
+   "sendFailed": "The {{date}} send failed: {{error}}",
    "matchesToday_other": "{{count}} properties match today",
    "matchesToday_one": "{{count}} property matches today",
    "title": "Client alerts",

@@ -6,7 +6,7 @@ import { cleanSelectionInput } from "../../selections";
 import { fetchAll, isMissingColumn, isMissingTable } from "./shared.js";
 
 // Sin la migración 0170 la tabla no tiene `tags`: se guarda lo demás.
-const withoutTags = ({ tags: _tags, ...row }) => row;
+const withoutTags = ({ tags: _tags, second_search: _second, ...row }) => row;
 
 export const prospectsMethods = {
   // Fusiona dos prospectos duplicados (merge_prospects, schema.sql). Devuelve { ok } o lanza `merge:<motivo>`.
@@ -157,7 +157,7 @@ export const prospectsMethods = {
     const row = { ...fields, created_by: sessionData?.session?.user?.email || null };
     const save = (values) => supabase.from("prospectos").insert(values).select().single();
     let { data, error } = await save(row);
-    if (error && row.tags && isMissingColumn(error)) ({ data, error } = await save(withoutTags(row)));
+    if (error && (row.tags || "second_search" in row) && isMissingColumn(error)) ({ data, error } = await save(withoutTags(row)));
     if (error) throw error;
     return data;
   },
@@ -175,7 +175,7 @@ export const prospectsMethods = {
     const row = { ...fields, updated_at: new Date().toISOString() };
     const save = (values) => supabase.from("prospectos").update(values).eq("id", id).select().single();
     let { data, error } = await save(row);
-    if (error && row.tags && isMissingColumn(error)) ({ data, error } = await save(withoutTags(row)));
+    if (error && (row.tags || "second_search" in row) && isMissingColumn(error)) ({ data, error } = await save(withoutTags(row)));
     if (error) throw error;
     return data;
   },
