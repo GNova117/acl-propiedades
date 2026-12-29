@@ -24,6 +24,7 @@
 
 .notification-bell__badge--warn {
   background: var(--color-danger);
+  color: var(--color-surface); /* en modo oscuro el rojo es claro y el blanco no se lee */
 }
 
 .notification-bell__menu {
