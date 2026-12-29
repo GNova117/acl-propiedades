@@ -1,4 +1,21 @@
 {
+ "fileShare": {
+  "public": {
+   "errors": {
+    "server": "No se pudo abrir. Intenta de nuevo.",
+    "invalid_request": "Escribe los 6 números.",
+    "not_found": "Este enlace ya no sirve.",
+    "locked": "El enlace se bloqueó por varios códigos equivocados. Pide uno nuevo.",
+    "invalid_code": "Ese código no es."
+   },
+   "privacy": "Son datos personales: úsalos solo para el trámite. Cada apertura queda registrada.",
+   "empty": "Todavía no hay documentos en este expediente.",
+   "open": "Ver documentos",
+   "code": "Código de 6 números",
+   "of": "Expediente de {{name}}",
+   "title": "Expediente compartido"
+  }
+ },
  "mobileBar": {
   "chat": "Chat",
   "schedule": "Agendar visita",

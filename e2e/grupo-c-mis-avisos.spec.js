@@ -13,7 +13,7 @@ test.describe("Grupo C · mis avisos", () => {
     const citas = page.getByRole("checkbox", { name: /Citas del día/ });
     // Sin nada guardado, todo está encendido.
     // Cinco avisos (encendidos) y el horario de silencio (1158, apagado).
-    await expect(page.getByRole("checkbox")).toHaveCount(6);
+    await expect(page.getByRole("checkbox")).toHaveCount(7);
     await expect(page.getByRole("checkbox", { name: /9 p\. m\./ })).not.toBeChecked();
     await expect(mensajes).toBeChecked();
     await expect(citas).toBeChecked();

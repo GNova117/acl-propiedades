@@ -1,4 +1,21 @@
 {
+ "fileShare": {
+  "public": {
+   "errors": {
+    "server": "Could not open it. Try again.",
+    "invalid_request": "Type the 6 digits.",
+    "not_found": "This link no longer works.",
+    "locked": "The link was locked after several wrong codes. Ask for a new one.",
+    "invalid_code": "That code is not right."
+   },
+   "privacy": "This is personal data: use it only for this process. Each opening is logged.",
+   "empty": "There are no documents in this file yet.",
+   "open": "View documents",
+   "code": "6-digit code",
+   "of": "Client file: {{name}}",
+   "title": "Shared client file"
+  }
+ },
  "mobileBar": {
   "chat": "Chat",
   "schedule": "Schedule a visit",

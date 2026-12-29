@@ -1,4 +1,44 @@
 {
+  "fileShare": {
+    "public": {
+      "errors": {
+        "server": "Could not open it. Try again.",
+        "invalid_request": "Type the 6 digits.",
+        "not_found": "This link no longer works.",
+        "locked": "The link was locked after several wrong codes. Ask for a new one.",
+        "invalid_code": "That code is not right."
+      },
+      "privacy": "This is personal data: use it only for this process. Each opening is logged.",
+      "empty": "There are no documents in this file yet.",
+      "open": "View documents",
+      "code": "6-digit code",
+      "of": "Client file: {{name}}",
+      "title": "Shared client file"
+    },
+    "status": {
+      "locked": "Locked after wrong codes",
+      "revoked": "Revoked",
+      "expired": "Expired",
+      "active": "Active"
+    },
+    "opened_other": "Opened {{count}} times, last: {{date}}.",
+    "opened_one": "Opened {{count}} time, last: {{date}}.",
+    "neverOpened": "Nobody has opened it.",
+    "expires": "Expires: {{date}}.",
+    "noLabel": "No name",
+    "confirmRevoke": "Revoke this link? It will stop working.",
+    "revoke": "Revoke",
+    "copy": "Copy link",
+    "codeOnce": "Code (shown only once):",
+    "create": "Create link",
+    "dayCount_other": "{{count}} days",
+    "dayCount_one": "{{count}} day",
+    "days": "Valid for",
+    "forPlaceholder": "Notary, bank…",
+    "for": "Who it is for",
+    "hint": "Create an expiring link for the notary or bank. It asks for a 6-digit code: send it separately.",
+    "title": "Share the client file"
+  },
   "rentals": {
     "saveError": "Could not save the date.",
     "soon": "Ending soon",
@@ -6908,6 +6948,8 @@
     }
   },
   "notificationPrefs": {
+    "emailDigestHint": "It only carries counts, no client data. It starts arriving once the site email is enabled.",
+    "emailDigest": "Daily email summary (8:00 a.m.)",
     "quietNight": "Do not send phone alerts from 9 p.m. to 8 a.m.",
     "navTitle": "My notifications",
     "title": "My notifications",

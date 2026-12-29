@@ -16,7 +16,7 @@ export const PANEL_METHOD_NAMES = [
   "getClients", "getClientById", "addClient", "updateClient", "getClientPortalPassword", "deleteClient", "trashClient", "restoreClient", "trashClientDocument", "restoreClientDocument",
   "getTrashedClientDocuments", "deleteTrashedClientDocument", "getClientDocumentDates", "getClientDocuments", "getClientDocumentUrl",
   "addClientDocument", "deleteClientDocument", "getClientLink", "getAllClientLinks", "linkClients", "unlinkClients",
-  "getClientPortalToken", "saveClientPortalToken", "revokeClientPortalToken", "getClientIntakeLinks", "createClientIntakeLink",
+  "getClientPortalToken", "getClientFileShares", "createClientFileShare", "revokeClientFileShare", "openClientFileShare", "saveClientPortalToken", "revokeClientPortalToken", "getClientIntakeLinks", "createClientIntakeLink",
   "revokeClientIntakeLink", "markClientIntakesSeen", "getClientIntakeStatus", "submitClientIntake", "getClientTramite",
   "saveClientTramite", "reviewClientDocument", "getPortalStatus", "registerPortalConsent", "confirmPortalDocument",
   "uploadPortalDocument", "getPerfilamientosVendedor", "getPerfilamientoVendedorById", "addPerfilamientoVendedor",

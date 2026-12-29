@@ -1,4 +1,44 @@
 {
+  "fileShare": {
+    "public": {
+      "errors": {
+        "server": "No se pudo abrir. Intenta de nuevo.",
+        "invalid_request": "Escribe los 6 números.",
+        "not_found": "Este enlace ya no sirve.",
+        "locked": "El enlace se bloqueó por varios códigos equivocados. Pide uno nuevo.",
+        "invalid_code": "Ese código no es."
+      },
+      "privacy": "Son datos personales: úsalos solo para el trámite. Cada apertura queda registrada.",
+      "empty": "Todavía no hay documentos en este expediente.",
+      "open": "Ver documentos",
+      "code": "Código de 6 números",
+      "of": "Expediente de {{name}}",
+      "title": "Expediente compartido"
+    },
+    "status": {
+      "locked": "Bloqueado por códigos equivocados",
+      "revoked": "Cortado",
+      "expired": "Vencido",
+      "active": "Activo"
+    },
+    "opened_other": "Abierto {{count}} veces, la última: {{date}}.",
+    "opened_one": "Abierto {{count}} vez, la última: {{date}}.",
+    "neverOpened": "Nadie lo ha abierto.",
+    "expires": "Vence: {{date}}.",
+    "noLabel": "Sin nombre",
+    "confirmRevoke": "¿Cortar este enlace? Dejará de abrir.",
+    "revoke": "Cortar",
+    "copy": "Copiar enlace",
+    "codeOnce": "Código (solo se muestra esta vez):",
+    "create": "Crear enlace",
+    "dayCount_other": "{{count}} días",
+    "dayCount_one": "{{count}} día",
+    "days": "Vigencia",
+    "forPlaceholder": "Notaría 5, banco…",
+    "for": "Para quién",
+    "hint": "Crea un enlace que vence para el notario o el banco. Pide un código de 6 números: mándalo por separado.",
+    "title": "Compartir el expediente"
+  },
   "rentals": {
     "saveError": "No se pudo guardar la fecha.",
     "soon": "Vence pronto",
@@ -6908,6 +6948,8 @@
     }
   },
   "notificationPrefs": {
+    "emailDigestHint": "Solo lleva cuántos pendientes hay, sin datos de clientes. Empieza a llegar cuando el correo del sitio esté activado.",
+    "emailDigest": "Resumen diario por correo (8:00 a. m.)",
     "quietNight": "No molestar con avisos al teléfono de 9 p. m. a 8 a. m.",
     "navTitle": "Mis avisos",
     "title": "Mis avisos",

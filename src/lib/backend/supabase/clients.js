@@ -5,7 +5,7 @@ import { PERFILAMIENTO_VENDEDOR_LIST_FIELDS } from "../../perfilamientoVendedor"
 import { PERFILAMIENTO_COMPRADOR_LIST_FIELDS } from "../../perfilamientoComprador";
 import { generatePortalToken, PORTAL_TOKEN_PATTERN, PORTAL_TOKEN_TTL_DAYS, PortalUploadError, blobToBase64 } from "../../clientPortal";
 import { generateIntakeToken, intakeExpiry, INTAKE_TOKEN_PATTERN } from "../../clientIntake";
-import { fetchAll, isMissingColumn } from "./shared.js";
+import { fetchAll, isMissingColumn, isMissingTable } from "./shared.js";
 import { clientExpedientePayload, withoutPortalPassword } from "../../backendRules";
 import { clientExtraFields, saveClientWithFallback } from "../../clientFollowup";
 
@@ -84,6 +84,40 @@ export const clientsMethods = {
   },
 
   // 1006: borrar un cliente lo manda a la papelera (se conserva todo y se puede restaurar).
+  // 1122: enlaces del expediente para el notario o el banco (migración 0172). Sin la migración, ninguno.
+  async getClientFileShares(clientId) {
+    const { data, error } = await supabase
+      .from("client_file_shares")
+      .select("id, token, label, expires_at, revoked_at, failed_attempts, created_at, client_file_share_opens(opened_at)")
+      .eq("client_id", clientId)
+      .order("created_at", { ascending: false });
+    if (error) {
+      if (isMissingTable(error)) return [];
+      throw error;
+    }
+    return (data || []).map(({ client_file_share_opens: opens, ...share }) => ({ ...share, opens: (opens || []).map((o) => o.opened_at).sort() }));
+  },
+
+  async createClientFileShare(clientId, days, label) {
+    const { data, error } = await supabase.rpc("client_share_create", { p_client_id: clientId, p_days: days, p_label: label || null });
+    if (error) throw error;
+    return data;
+  },
+
+  async revokeClientFileShare(id) {
+    const { error } = await supabase.from("client_file_shares").update({ revoked_at: new Date().toISOString() }).eq("id", id).select("id").single();
+    if (error) throw error;
+  },
+
+  // Lo que ve quien recibe el enlace (función edge `expediente-compartido`). { error } = código malo, bloqueado o enlace que ya no sirve.
+  async openClientFileShare(token, code) {
+    const { data, error } = await supabase.functions.invoke("expediente-compartido", { body: { token, code } });
+    if (!error) return data;
+    const body = await error.context?.json?.().catch(() => null);
+    if (body?.error && body.error !== "server_error") return { error: body.error };
+    throw error;
+  },
+
   async trashClient(id) {
     const { error } = await supabase.from("clients").update({ deleted_at: new Date().toISOString() }).eq("id", id).select("id").single();
     if (error) throw error;

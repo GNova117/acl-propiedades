@@ -4,7 +4,7 @@ import Seo from "../../components/Seo";
 import LoadingState from "../../components/LoadingState";
 import LoadFailed from "../../components/LoadFailed";
 import { db } from "../../lib/dataStore";
-import { NOTIFICATION_KINDS, hasQuietNight, isEnabled, setEnabled, setQuietNight } from "../../lib/notificationPrefs";
+import { NOTIFICATION_KINDS, hasEmailDigest, hasQuietNight, isEnabled, setEmailDigest, setEnabled, setQuietNight } from "../../lib/notificationPrefs";
 import { notify } from "../../lib/toast";
 import "./admin.css";
 
@@ -71,6 +71,11 @@ export default function AdminNotificationPrefs() {
         <input type="checkbox" checked={hasQuietNight(muted)} disabled={busy || unavailable} onChange={(e) => save(setQuietNight(muted, e.target.checked))} />
         {t("notificationPrefs.quietNight")}
       </label>
+        <label className="checkbox-row">
+          <input type="checkbox" checked={hasEmailDigest(muted)} disabled={busy || unavailable} onChange={(e) => save(setEmailDigest(muted, e.target.checked))} />
+          {t("notificationPrefs.emailDigest")}
+        </label>
+        <p className="form-hint">{t("notificationPrefs.emailDigestHint")}</p>
 
       {channels.map((channel) => (
         <section key={channel} className="card notification-prefs" data-testid={`prefs-${channel}`} aria-labelledby={`np-${channel}`}>
