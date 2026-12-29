@@ -6,7 +6,7 @@ import { formatMXN, propertyTypeLabel } from "../../lib/format";
 import { suspiciousPrice, titleStyleWarning } from "../../lib/priceCheck";
 import ZoneSelect from "../../components/ZoneSelect";
 import { searchAddress } from "../../lib/geocode";
-import { moveItem, moveWithMain } from "../../lib/imageOrder";
+import { mainAfterRemove, moveItem, moveWithMain } from "../../lib/imageOrder";
 import { imageKey, sortBySpace } from "../../lib/photoMeta";
 import { addressQuery, formatCoordinate } from "../../lib/addressSearch";
 import ImageUploader from "../../components/ImageUploader";
@@ -21,7 +21,7 @@ import LoadingState from "../../components/LoadingState";
 import { confirmDialog, notify } from "../../lib/toast";
 import { STEPS, clampStep, firstStepWithErrors, progressPercent, stepsWithErrors } from "../../lib/propertyFormSteps";
 import { clearDraft, draftKey, isMeaningful, loadDraft, saveDraft } from "../../lib/formDraft";
-import { notifyLoadError } from "../../lib/loadError";
+import { notifyLoadError, notifyMissing } from "../../lib/loadError";
 import { useUnsavedChanges } from "../../lib/useUnsavedChanges";
 import SaleDataModal from "../../components/SaleDataModal";
 import { needsSaleData } from "../../lib/saleData";
@@ -215,7 +215,11 @@ export default function AdminPropertyForm({
   useEffect(() => {
     if (!isEdit) return;
     db.getPropertyById(id).then((property) => {
-      if (!property) return;
+      if (!property) {
+        notifyMissing();
+        navigate(fixedType === "nave_industrial" ? "/admin/naves" : "/admin/propiedades", { replace: true });
+        return;
+      }
       baselineRef.current = propertyToForm(property);
       setForm(baselineRef.current);
       setExistingImages(property.images || []);
@@ -230,7 +234,7 @@ export default function AdminPropertyForm({
       ownerBaselineRef.current = owner?.id || "";
       setOwnerId(owner?.id || "");
     }).catch(() => {});
-  }, [id, isEdit]);
+  }, [id, isEdit, navigate, fixedType]);
 
   // /nueva?duplicar=<id>: una propiedad nueva con los datos de otra parecida (los de siempre se copian; fotos, videos,
   // recorrido 360°, plano, código y notas NO). Queda inactiva hasta que se publique, para no salir al sitio a medias.
@@ -450,7 +454,11 @@ export default function AdminPropertyForm({
           <div className="form-steps__summary">
             <strong>{t("propertyForm.stepLabel", { current: step + 1, total: STEPS.length })}</strong>
             <span>{t(`propertyForm.steps.${STEPS[step]}`)}</span>
-            {draftSavedAt && <span className="form-steps__saved" role="status">{t("propertyForm.draftSaved")}</span>}
+            {draftSavedAt && (
+              <span className="form-steps__saved" role="status">
+                {t(newFiles.length + newVideoFiles.length + newTour360Files.length > 0 || floorPlanFile ? "propertyForm.draftSavedWithoutFiles" : "propertyForm.draftSaved")}
+              </span>
+            )}
           </div>
           <div className="form-steps__bar" role="progressbar" aria-label={t("propertyForm.progress")} aria-valuemin={0} aria-valuemax={100} aria-valuenow={progressPercent(step)}>
             <div className="form-steps__fill" style={{ width: `${progressPercent(step)}%` }} />
@@ -790,11 +798,11 @@ export default function AdminPropertyForm({
               }}
               onRemoveExisting={(index) => {
                 setExistingImages((prev) => prev.filter((_, i) => i !== index));
-                setMainIndex(0);
+                setMainIndex((m) => mainAfterRemove(m, index));
               }}
               onRemoveNew={(index) => {
                 setNewFiles((prev) => prev.filter((_, i) => i !== index));
-                setMainIndex(0);
+                setMainIndex((m) => mainAfterRemove(m, existingImages.length + index));
               }}
               onSetMain={setMainIndex}
               onMoveExisting={(index, delta) => {

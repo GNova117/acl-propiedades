@@ -50,9 +50,10 @@ export function buildSaleRows({ ventas, properties, advisors, liquidaciones = []
     const property = propertyById.get(venta.property_id);
     if (!property) continue;
     const { year, month } = dateParts(venta.fecha_venta);
-    const listPrice = Number(property.price) || 0;
+    // 1080: el precio de lista que tenía al venderse; si cambia después, la ganancia ya registrada no se mueve.
+    const listPrice = Number(venta.precio_lista ?? property.price) || 0;
     // 441: si se capturó el precio de cierre, ese es el monto de la venta en los reportes (volumen, ticket); la liquidación sigue
-    // calculándose con el precio de lista de la propiedad, como antes.
+    // calculándose con el precio de lista.
     const finalPrice = venta.final_price == null ? null : Number(venta.final_price);
     const price = finalPrice ?? listPrice;
 

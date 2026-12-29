@@ -16,7 +16,8 @@ import { documentAgeDays, documentFreshness, documentsToRenew } from "../../lib/
 import "./admin.css";
 import LoadingState from "../../components/LoadingState";
 import { confirmDialog } from "../../lib/toast";
-import { notifyLoadError } from "../../lib/loadError";
+import { notifyLoadError, tryAction } from "../../lib/loadError";
+import TrashPanel from "../../components/TrashPanel";
 
 // Tope de Supabase Storage para el bucket client-documents: arriba de esto
 // el servidor rechaza la subida, así que se avisa antes de intentarla (un
@@ -42,9 +43,9 @@ export default function AdminClientDocuments() {
   const [monthFilter, setMonthFilter] = useState("");
   const [yearFilter, setYearFilter] = useState("");
   const [tramite, setTramite] = useState(null);
+  const [trashTick, setTrashTick] = useState(0);
 
   const load = () => {
-    setLoading(true);
     Promise.all([db.getClientById(id), db.getClientDocuments(id)]).then(([clientData, docs]) => {
       setClient(clientData);
       setDocuments(docs);
@@ -102,8 +103,11 @@ export default function AdminClientDocuments() {
   };
 
   const handleDeleteDoc = async (docId) => {
-    if (!await confirmDialog(t("common.confirmDelete"))) return;
-    await db.deleteClientDocument(docId);
+    const doc = documents.find((d) => d.id === docId);
+    const name = `${t(`documentCapture.docTypes.${doc?.doc_type}`)} — ${client?.name || ""}`;
+    if (!await confirmDialog(t("trash.documentConfirm", { name }))) return;
+    if (!(await tryAction(() => db.trashClientDocument(docId)))) return;
+    setTrashTick((n) => n + 1);
     load();
   };
 
@@ -286,6 +290,15 @@ export default function AdminClientDocuments() {
           );
         })}
       </div>
+
+      <TrashPanel
+        load={() => db.getTrashedClientDocuments(id)}
+        describe={(d) => ({ name: t(`documentCapture.docTypes.${d.doc_type}`, { defaultValue: d.doc_type }), detail: d.captured_at ? new Date(d.captured_at).toLocaleDateString(i18n.language) : "" })}
+        onRestore={(docId) => db.restoreClientDocument(docId)}
+        onDelete={(docId) => db.deleteTrashedClientDocument(docId)}
+        onChanged={load}
+        reload={trashTick}
+      />
 
       {capturingType && (
         <DocumentCapture

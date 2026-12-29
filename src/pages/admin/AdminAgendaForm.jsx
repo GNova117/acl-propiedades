@@ -18,9 +18,10 @@ import { enqueueCita, isOfflineError, isOnline, newId, withTimeout } from "../..
 import "./admin.css";
 import LoadingState from "../../components/LoadingState";
 import { confirmDialog, notify } from "../../lib/toast";
-import { notifyLoadError } from "../../lib/loadError";
+import { notifyLoadError, tryAction } from "../../lib/loadError";
 import { siteOrigin } from "../../lib/site";
 import { useUnsavedChanges } from "../../lib/useUnsavedChanges";
+import { absenceFor, todayISO } from "../../lib/absences";
 
 const EMPTY = { advisor_id: "", client_id: "", property_id: "", prospecto_id: "", kind: "visita", titulo: "", fecha: "", hora: "", actividades: "", lugar: "", contact_name: "", contact_phone: "", contact_email: "" };
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -56,6 +57,7 @@ export default function AdminAgendaForm() {
   const advisors = useQuery(queries.advisors).data ?? NONE;
   const clients = useQuery(queries.clients()).data ?? NONE;
   const properties = useQuery(queries.properties).data ?? NONE;
+  const timeOff = useQuery(queries.timeOff).data ?? NONE;
   const [errors, setErrors] = useState({});
   // El título se llena solo (tipo, propiedad y persona: lib/citaTitle.js) hasta que se escribe uno propio. Al editar, o si
   // la cita llega con título (Agendar desde un prospecto o un mensaje), se respeta el que trae.
@@ -158,6 +160,16 @@ export default function AdminAgendaForm() {
       notify(t("agenda.repeat.needsConnection"));
       return;
     }
+    // 1025: el asesor marcado como ausente ese día.
+    const away = dates.map((date) => absenceFor(timeOff, form.advisor_id, date)).find(Boolean);
+    if (away && !(await confirmDialog(t("agenda.absentWarning", { name: advisors.find((a) => a.id === form.advisor_id)?.name || "", from: away.fecha_inicio, to: away.fecha_fin })))) return;
+    // 1023: una fecha que ya pasó se pregunta: «Sí» la guarda como realizada, «No» la deja pendiente, Escape no guarda.
+    let alreadyDone = false;
+    if (!isEdit && form.fecha < todayISO()) {
+      const answer = await confirmDialog(t("agenda.pastDate"), { confirmLabel: t("agenda.pastDateDone"), cancelLabel: t("agenda.pastDatePending"), dismissible: true });
+      if (answer === null) return;
+      alreadyDone = answer;
+    }
     // Aviso de empalmes: otra cita del mismo asesor a esa hora (la reserva en línea ya los evita; a mano no).
     if (isOnline()) {
       try {
@@ -212,16 +224,21 @@ export default function AdminAgendaForm() {
           const serie_id = dates.length > 1 ? newId() : undefined;
           const created = await withTimeout(db.addAgendaCita(serie_id ? { ...record, serie_id } : record));
           let made = 1;
+          const past = alreadyDone ? [created.id] : [];
           if (serie_id) {
             try {
               for (const fecha of dates.slice(1)) {
-                await withTimeout(db.addAgendaCita({ ...record, id: newId(), fecha, serie_id }));
+                const next = await withTimeout(db.addAgendaCita({ ...record, id: newId(), fecha, serie_id }));
+                if (alreadyDone && fecha < todayISO()) past.push(next.id);
                 made += 1;
               }
             } catch (err) {
               notify(t("agenda.repeat.partial", { made, total: dates.length, message: err.message || "" }));
             }
             if (made === dates.length) notify(t("agenda.repeat.created", { count: made }));
+          }
+          for (const citaId of past) {
+            await tryAction(() => db.setAgendaCitaStatus(citaId, "realizada"), t("myDay.close.error"));
           }
           markSaved();
           navigate(`/admin/agenda/${created.id}`, { state: { saved: true, from: location.state?.from } });

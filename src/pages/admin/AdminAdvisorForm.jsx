@@ -9,7 +9,7 @@ import AbsenceCard from "../../components/AbsenceCard";
 import "./admin.css";
 import LoadingState from "../../components/LoadingState";
 import { confirmDialog, notify } from "../../lib/toast";
-import { notifyLoadError } from "../../lib/loadError";
+import { notifyLoadError, notifyMissing } from "../../lib/loadError";
 import { useUnsavedChanges } from "../../lib/useUnsavedChanges";
 import { advisorImpact } from "../../lib/advisorImpact";
 
@@ -36,7 +36,11 @@ export default function AdminAdvisorForm() {
   useEffect(() => {
     if (!isEdit) return;
     db.getAdvisorById(id).then((advisor) => {
-      if (!advisor) return;
+      if (!advisor) {
+        notifyMissing();
+        navigate("/admin/asesores", { replace: true });
+        return;
+      }
       setForm({
         name: advisor.name,
         phone: advisor.phone,
@@ -50,7 +54,7 @@ export default function AdminAdvisorForm() {
       setWasActive(advisor.active !== false);
       setLoading(false);
     }).catch((err) => { notifyLoadError(err); setLoading(false); });
-  }, [id, isEdit]);
+  }, [id, isEdit, navigate]);
 
   useEffect(() => {
     if (!photoFile) {

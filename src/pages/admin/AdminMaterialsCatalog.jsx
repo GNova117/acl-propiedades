@@ -6,7 +6,7 @@ import { formatMXN } from "../../lib/format";
 import "./admin.css";
 import LoadingState from "../../components/LoadingState";
 import { confirmDialog, notify } from "../../lib/toast";
-import { notifyLoadError } from "../../lib/loadError";
+import { notifyLoadError, tryAction } from "../../lib/loadError";
 import { DEFAULT_RISE_THRESHOLD_PCT, latestPriceChanges, priceRises } from "../../lib/materialPrices";
 import { mergeDrafts } from "../../lib/mergeDrafts";
 
@@ -77,7 +77,7 @@ export default function AdminMaterialsCatalog() {
 
   const handleDelete = async (id) => {
     if (!await confirmDialog(t("common.confirmDelete"))) return;
-    await db.deleteMaterialCatalogItem(id);
+    await tryAction(() => db.deleteMaterialCatalogItem(id));
     load();
   };
 
