@@ -143,6 +143,11 @@ export const agendaMethods = {
     return record;
   },
 
+  async markCitaConfirmAsked(id, by) {
+    const patch = { confirm_asked_at: new Date().toISOString(), confirm_asked_by: by || null };
+    writeStore(KEYS.agendaCitas, readStore(KEYS.agendaCitas, []).map((c) => (c.id === id ? { ...c, ...patch } : c)));
+    return patch;
+  },
   async updateAgendaCita(id, { advisor_id, client_id, titulo, fecha, hora, actividades, lugar, contact_name, contact_phone, contact_email, property_id, kind }) {
     const citas = readStore(KEYS.agendaCitas, []);
     const idx = citas.findIndex((c) => c.id === id);

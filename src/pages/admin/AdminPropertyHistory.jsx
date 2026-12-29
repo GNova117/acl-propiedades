@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { db } from "../../lib/dataStore";
 import { formatMXN } from "../../lib/format";
@@ -17,7 +17,7 @@ function formatValue(field, value, t) {
   return value;
 }
 
-export default function AdminPropertyHistory({ listPath = "/admin/propiedades" }) {
+export default function AdminPropertyHistory() {
   const { id } = useParams();
   const { t } = useTranslation();
   const [property, setProperty] = useState(null);
@@ -37,9 +37,6 @@ export default function AdminPropertyHistory({ listPath = "/admin/propiedades" }
     <div>
       <div className="admin-header">
         <h1>{t("propertyHistory.title")}{property ? ` — ${property.title}` : ""}</h1>
-        <Link to={listPath} className="btn btn-outline">
-          {t("detail.back")}
-        </Link>
       </div>
 
       {!loading && <PriceHistoryChart changes={changes} property={property} />}

@@ -186,6 +186,18 @@
     "rentada": "Rented"
   },
   "properties": {
+    "actionGroups": {
+      "upkeep": "Upkeep",
+      "documents": "Documents",
+      "sales": "Sales",
+      "share": "Share"
+    },
+    "noPhotos": "Without photos only",
+    "allPublication": "All (active and inactive)",
+    "publication": "Publication",
+    "allTypes": "All types",
+    "allAdvisors": "All advisors",
+    "advisorFilter": "Advisor",
     "rentsTitle": "Properties for rent",
     "rentsSubtitle": "Houses, apartments, shops and warehouses for rent in La Comarca Lagunera. Filter by furnished, pets, deposit, lease length and move-in date.",
     "mapLegend": "Marker colors by property type",
@@ -867,6 +879,8 @@
     "creditNotice": "Prices in Mexican pesos (MXN). For financed purchases, the final total price depends on variable credit and notarial costs, which must be confirmed with our sales advisors."
   },
   "bulkActions": {
+    "failedList": "Could not be updated:",
+    "progress": "{{done}} of {{total}}…",
     "selectAll": "Select all",
     "selectRow": "Select row",
     "selectedCount_one": "{{count}} selected",
@@ -883,6 +897,11 @@
     "someFailed": "Some records couldn't be updated — try again."
   },
   "common": {
+    "pageOf": "Page {{page}} of {{total}}",
+    "next": "Next",
+    "previous": "Previous",
+    "pages": "Pages",
+    "undo": "Undo",
     "exportCsvEmpty": "There is nothing to export with the current filters",
     "saveError": "Could not save. Please try again.",
     "more": "More",
@@ -1339,6 +1358,18 @@
     }
   },
   "admin": {
+    "pushBlocked": "Alerts are blocked. Tap the lock next to the address (or open your phone settings), allow notifications for this site and try again.",
+    "moveUp": "Move {{name}} up",
+    "blocks": {
+      "panels": "Lists",
+      "charts": "Charts",
+      "stats": "Figures",
+      "pending": "Today’s to-dos"
+    },
+    "customize": "Customize",
+    "totalPropertiesNote": "{{count}} in total",
+    "availableProperties": "Available properties",
+    "analyticsChange": "{{change}} vs. the previous 30 days",
     "moveImageLeft": "Move photo left",
     "moveImageRight": "Move photo right",
     "loginNetworkError": "Could not connect. Check your connection and try again.",
@@ -1366,7 +1397,7 @@
     "pushEnable": "Enable notifications on this device",
     "pushDisable": "Disable notifications on this device",
     "pushDemoUnavailable": "Push notifications aren't available in demo mode (they require Supabase to be configured).",
-    "pushError": "Couldn't change the notification status.",
+    "pushError": "Couldn’t turn on alerts on this device. Check your connection and try again.",
     "dashboard": "Dashboard",
     "myProfile": "My profile",
     "myDay": "My day",
@@ -1379,7 +1410,7 @@
     "noAppointmentsToday": "No appointments today.",
     "recentProperties": "Recent properties",
     "viewAll": "View all",
-    "analyticsTitle": "Site traffic (last 7 days)",
+    "analyticsTitle": "Site visits (last 30 days)",
     "analyticsUsers": "Users",
     "analyticsPageViews": "Page views",
     "analyticsNotConfigured": "Google Analytics isn't connected to the admin panel yet.",
@@ -1605,6 +1636,9 @@
     "addSpace": "Add space"
   },
   "clients": {
+    "allFinancing": "All financing types",
+    "allTags": "All tags",
+    "allTypesFilter": "All types",
     "expediente": {
       "complete": "File complete",
       "pending_one": "{{count}} item missing",
@@ -2967,6 +3001,8 @@
     "unattendedLate_one": "{{count}} has gone over 4 hours without a reply",
     "unattendedLate_other": "{{count}} have gone over 4 hours without a reply",
     "items": {
+      "contracts": "Contracts ending",
+      "holds": "Holds expiring",
       "postsale": "After-sale follow-ups",
       "signatures": "Unfinished signatures (3 days or more)",
       "messages": "Unanswered messages",
@@ -4488,6 +4524,9 @@
     "finish": "Done"
   },
   "team": {
+    "summaryCopied": "Summary copied.",
+    "copySummary": "Copy summary",
+    "nothingToday": "Nothing pending today",
     "reassignAway": "Reassign their prospects…",
     "navTitle": "Team today",
     "title": "Team today",
@@ -4645,6 +4684,7 @@
       "logVisit": "Log visit"
     },
     "confirm": {
+      "askedAt": "Messaged on {{time}} ({{who}})",
       "today": "today",
       "tomorrow": "tomorrow",
       "at": "at",
@@ -5299,6 +5339,8 @@
     "missing": "Missing: {{items}}",
     "onlyIncomplete": "Incomplete listings only",
     "items": {
+      "specs_terreno": "land details (utilities, boundaries)",
+      "specs_nave_industrial": "warehouse details (height, docks, office)",
       "photos": "photos (at least 5)",
       "description": "a longer description",
       "location": "address and map location",
@@ -5779,6 +5821,8 @@
     "switchLanguage": "Cambiar idioma / Switch language"
   },
   "propertyForm": {
+    "keepEditing": "Keep editing",
+    "saved": "Saved.",
     "photoWarning": {
       "dark": "“{{name}}” looks very dark: a bright photo sells better.",
       "bright": "“{{name}}” looks overexposed (too much light).",

@@ -15,7 +15,7 @@ export default function BarChart({ title, items, ariaLabel, orientation = "horiz
 
   return (
     <figure className="bar-chart">
-      <figcaption className="bar-chart__title">{title}</figcaption>
+      {title && <figcaption className="bar-chart__title">{title}</figcaption>}
       {empty ? (
         <p className="form-hint">{emptyText || t("charts.empty")}</p>
       ) : (
@@ -25,7 +25,7 @@ export default function BarChart({ title, items, ariaLabel, orientation = "horiz
               const pct = Math.round((item.value / max) * 100);
               return (
                 <div key={item.key} className="bar-chart__item">
-                  <span className="bar-chart__label">{item.label}</span>
+                  <span className="bar-chart__label">{(orientation === "vertical" && item.shortLabel) || item.label}</span>
                   <span className="bar-chart__track">
                     <span className={`bar-chart__bar${item.value === 0 ? " is-zero" : ""}`} style={orientation === "horizontal" ? { width: `${pct}%` } : { height: `${pct}%` }} />
                   </span>

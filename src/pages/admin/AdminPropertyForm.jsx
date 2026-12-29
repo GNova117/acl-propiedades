@@ -20,6 +20,7 @@ import ReadOnlyScope from "../../components/ReadOnlyScope";
 import "./admin.css";
 import LoadingState from "../../components/LoadingState";
 import { confirmDialog, notify } from "../../lib/toast";
+import { lastListQuery } from "../../lib/listQuery";
 import { STEPS, clampStep, firstStepWithErrors, progressPercent, stepsWithErrors } from "../../lib/propertyFormSteps";
 import { clearDraft, draftKey, isMeaningful, loadDraft, saveDraft } from "../../lib/formDraft";
 import { notifyLoadError } from "../../lib/loadError";
@@ -398,7 +399,10 @@ export default function AdminPropertyForm({
           // Sin permiso para ver las ventas o sin conexión: se sigue como siempre (la venta se registra desde Reportes).
         }
       }
-      navigate(listPath);
+      // 952: se avisa que quedó guardada y se regresa a la lista tal como estaba (filtros y página).
+      const savedId = isEdit ? id : saved?.id;
+      notify(t("propertyForm.saved"), savedId ? { action: { label: t("propertyForm.keepEditing"), onClick: () => navigate(`${listPath}/${savedId}`) } } : undefined);
+      navigate(listPath + lastListQuery(listPath));
     } catch (err) {
       notify(err.message || t("common.saveError"));
     } finally {
@@ -493,6 +497,25 @@ export default function AdminPropertyForm({
             )}
           </div>
 
+          <div className="form-row">
+            <div className="form-field">
+              <label htmlFor="p-status">{t("common.status")}</label>
+              <select id="p-status" value={form.status} onChange={handleChange("status")}>
+                <option value="disponible">{t("propertyStatus.disponible")}</option>
+                <option value="apartada">{t("propertyStatus.apartada")}</option>
+                <option value="vendida">{t("propertyStatus.vendida")}</option>
+                <option value="rentada">{t("propertyStatus.rentada")}</option>
+              </select>
+            </div>
+            <div className="form-field">
+              <label htmlFor="p-operation">{t("properties.operationType")}</label>
+              <select id="p-operation" value={form.operation_type} onChange={handleChange("operation_type")}>
+                <option value="venta">{t("propertyOperation.venta")}</option>
+                <option value="renta">{t("propertyOperation.renta")}</option>
+              </select>
+            </div>
+          </div>
+
           <div className="form-field">
             <label htmlFor="p-description">{t("detail.description")}</label>
             <textarea id="p-description" rows={4} value={form.description} onChange={handleChange("description")} />
@@ -529,23 +552,6 @@ export default function AdminPropertyForm({
               <ZoneSelect id="p-zone" value={form.zone} onChange={handleChange("zone")} zones={zones} emptyLabel="—" />
               {errors.zone && <span className="form-error">{errors.zone}</span>}
             </div>
-            <div className="form-field">
-              <label htmlFor="p-status">{t("common.status")}</label>
-              <select id="p-status" value={form.status} onChange={handleChange("status")}>
-                <option value="disponible">{t("propertyStatus.disponible")}</option>
-                <option value="apartada">{t("propertyStatus.apartada")}</option>
-                <option value="vendida">{t("propertyStatus.vendida")}</option>
-                <option value="rentada">{t("propertyStatus.rentada")}</option>
-              </select>
-            </div>
-          </div>
-
-          <div className="form-field">
-            <label htmlFor="p-operation">{t("properties.operationType")}</label>
-            <select id="p-operation" value={form.operation_type} onChange={handleChange("operation_type")}>
-              <option value="venta">{t("propertyOperation.venta")}</option>
-              <option value="renta">{t("propertyOperation.renta")}</option>
-            </select>
           </div>
 
           <div className="form-field">

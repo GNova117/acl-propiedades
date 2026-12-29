@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useState } from "react";
-import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { db } from "../../lib/dataStore";
 import { daysInTrash, isArchived } from "../../lib/propertyTrash";
@@ -132,9 +131,6 @@ export default function AdminPropertyTrash() {
     <div>
       <div className="admin-header">
         <h1>{t("propertyTrash.title")}</h1>
-        <div className="admin-header__actions">
-          <Link to="/admin/propiedades" className="btn btn-outline">{t("propertyTrash.back")}</Link>
-        </div>
       </div>
 
       <section aria-labelledby="trash-heading">

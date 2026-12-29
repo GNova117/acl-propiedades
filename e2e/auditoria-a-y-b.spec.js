@@ -380,12 +380,12 @@ test.describe("Tanda A y B", () => {
   test("inicio del panel: las cifras enlazan a su lista y muestran las altas de este mes", async ({ page, seedAdminSession, go, press }) => {
     await seedAdminSession();
     await go("/admin");
-    const propiedades = page.locator("a.admin-stat-card[href='/admin/propiedades']").first();
+    const propiedades = page.locator("a.admin-stat-card[href='/admin/propiedades?estatus=disponible&activa=si']");
     await expect(propiedades).toBeVisible();
     // Las propiedades de demostración se dan de alta ahora: el renglón de tendencia dice «+N este mes».
     await expect(propiedades.locator(".admin-stat-card__trend")).toContainText("este mes");
     await press(propiedades);
-    await expect(page).toHaveURL(/\/admin\/propiedades$/);
+    await expect(page).toHaveURL(/\/admin\/propiedades\?estatus=disponible&activa=si$/);
   });
   test("panel: las pantallas internas traen «Volver a …» a su lista y las listas no", async ({ page, seedAdminSession, go, press }) => {
     await seedAdminSession();
@@ -734,8 +734,7 @@ test.describe("Tanda A y B", () => {
     await go("/admin/propiedades/prop-2");
     // (Sin nada guardado todavía, la lista de ventas es la de demostración: se cuenta solo la de esta propiedad.)
     expect((await ventas()).some((v) => v.property_id === "prop-2")).toBe(false);
-    // El estatus está en el segundo paso del formulario (ubicación).
-    await press(page.getByRole("button", { name: "Siguiente", exact: true }));
+    // 953: el estatus está en el primer paso del formulario (datos básicos).
     await expect(page.locator("#p-status")).toBeVisible();
     await page.selectOption("#p-status", "vendida");
     await press(page.locator("form.admin-form button[type=submit]").last());
@@ -758,7 +757,6 @@ test.describe("Tanda A y B", () => {
   test("al omitir los datos de la venta la propiedad queda vendida y aparece pendiente en Reportes (459)", async ({ page, seedAdminSession, go, press }) => {
     await seedAdminSession();
     await go("/admin/propiedades/prop-3");
-    await press(page.getByRole("button", { name: "Siguiente", exact: true }));
     await expect(page.locator("#p-status")).toBeVisible();
     await page.selectOption("#p-status", "vendida");
     await press(page.locator("form.admin-form button[type=submit]").last());

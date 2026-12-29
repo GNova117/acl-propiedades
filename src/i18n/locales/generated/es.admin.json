@@ -161,6 +161,8 @@
   "button": "Historial"
  },
  "bulkActions": {
+  "failedList": "No se pudieron actualizar:",
+  "progress": "{{done}} de {{total}}…",
   "selectAll": "Seleccionar todos",
   "selectRow": "Seleccionar fila",
   "selectedCount_one": "{{count}} seleccionado",
@@ -177,6 +179,11 @@
   "someFailed": "Algunos registros no se pudieron actualizar — vuelve a intentar."
  },
  "common": {
+  "pageOf": "Página {{page}} de {{total}}",
+  "next": "Siguiente",
+  "previous": "Anterior",
+  "pages": "Páginas",
+  "undo": "Deshacer",
   "exportCsvEmpty": "No hay nada que exportar con los filtros actuales",
   "saveError": "No se pudo guardar. Inténtalo de nuevo.",
   "more": "Más",
@@ -371,6 +378,18 @@
   }
  },
  "admin": {
+  "pushBlocked": "Los avisos están bloqueados. Toca el candado junto a la dirección (o abre los Ajustes del teléfono), permite las notificaciones de este sitio y vuelve a intentarlo.",
+  "moveUp": "Subir {{name}}",
+  "blocks": {
+   "panels": "Listas",
+   "charts": "Gráficas",
+   "stats": "Cifras",
+   "pending": "Pendientes de hoy"
+  },
+  "customize": "Personalizar",
+  "totalPropertiesNote": "{{count}} en total",
+  "availableProperties": "Propiedades disponibles",
+  "analyticsChange": "{{change}} contra los 30 días anteriores",
   "moveImageLeft": "Mover foto a la izquierda",
   "moveImageRight": "Mover foto a la derecha",
   "loginNetworkError": "No se pudo conectar. Revisa tu conexión e inténtalo de nuevo.",
@@ -398,7 +417,7 @@
   "pushEnable": "Activar notificaciones en este dispositivo",
   "pushDisable": "Desactivar notificaciones en este dispositivo",
   "pushDemoUnavailable": "Las notificaciones push no están disponibles en modo demo (requieren Supabase configurado).",
-  "pushError": "No se pudo cambiar el estado de las notificaciones.",
+  "pushError": "No se pudieron activar los avisos en este equipo. Revisa tu conexión e inténtalo otra vez.",
   "dashboard": "Panel principal",
   "myProfile": "Mi perfil",
   "myDay": "Mi día",
@@ -411,7 +430,7 @@
   "noAppointmentsToday": "No hay citas para hoy.",
   "recentProperties": "Propiedades recientes",
   "viewAll": "Ver todo",
-  "analyticsTitle": "Visitas del sitio (últimos 7 días)",
+  "analyticsTitle": "Visitas del sitio (últimos 30 días)",
   "analyticsUsers": "Usuarios",
   "analyticsPageViews": "Vistas de página",
   "analyticsNotConfigured": "Google Analytics todavía no está conectado con el panel.",
@@ -636,6 +655,9 @@
   "addSpace": "Agregar espacio"
  },
  "clients": {
+  "allFinancing": "Todos los financiamientos",
+  "allTags": "Todas las etiquetas",
+  "allTypesFilter": "Todos los tipos",
   "expediente": {
    "complete": "Expediente completo",
    "pending_one": "Falta {{count}} dato",
@@ -2424,6 +2446,9 @@
   "finish": "Listo"
  },
  "team": {
+  "summaryCopied": "Resumen copiado.",
+  "copySummary": "Copiar resumen",
+  "nothingToday": "Sin pendientes hoy",
   "reassignAway": "Reasignar sus prospectos…",
   "navTitle": "Equipo hoy",
   "title": "Equipo hoy",
@@ -2581,6 +2606,7 @@
    "logVisit": "Registrar visita"
   },
   "confirm": {
+   "askedAt": "Se le escribió el {{time}} ({{who}})",
    "today": "hoy",
    "tomorrow": "mañana",
    "at": "a las",
@@ -2885,6 +2911,8 @@
   "missing": "Falta: {{items}}",
   "onlyIncomplete": "Solo fichas incompletas",
   "items": {
+   "specs_terreno": "datos del terreno (servicios, colindancias)",
+   "specs_nave_industrial": "datos de la nave (altura, andenes, oficina)",
    "photos": "fotos (mínimo 5)",
    "description": "descripción más larga",
    "location": "dirección y ubicación en el mapa",
@@ -3392,6 +3420,8 @@
   "switchLanguage": "Cambiar idioma / Switch language"
  },
  "propertyForm": {
+  "keepEditing": "Seguir editando",
+  "saved": "Guardado.",
   "photoWarning": {
    "dark": "«{{name}}» parece muy oscura: una foto clara vende mejor.",
    "bright": "«{{name}}» parece muy quemada (demasiada luz).",

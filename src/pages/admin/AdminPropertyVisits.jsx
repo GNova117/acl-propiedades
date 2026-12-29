@@ -189,9 +189,6 @@ export default function AdminPropertyVisits() {
             {pdfBusy ? <span className="spinner" /> : null}
             {t("visits.report.downloadPdf")}
           </button>
-          <Link to="/admin/visitas" className="btn btn-outline">
-            {t("visits.backToList")}
-          </Link>
         </div>
       </div>
 

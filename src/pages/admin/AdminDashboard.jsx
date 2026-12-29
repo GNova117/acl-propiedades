@@ -2,9 +2,10 @@ import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { db } from "../../lib/dataStore";
-import { formatMXN, propertyTypeLabel } from "../../lib/format";
+import { formatMXN, propertyListPath, propertyTypeLabel } from "../../lib/format";
 import { useAuth } from "../../context/useAuth.js";
 import { isBackupStale } from "../../lib/backup";
+import { loadLayout, moveBlock, saveLayout, toggleBlock } from "../../lib/dashboardLayout";
 import { OPEN_STAGES } from "../../lib/prospects";
 import { unconvertedProspects } from "../../lib/contacts";
 import { activeCitas } from "../../lib/agendaCitas";
@@ -32,6 +33,20 @@ export default function AdminDashboard() {
   const [myVentas, setMyVentas] = useState([]);
   const [ventaProperties, setVentaProperties] = useState([]);
   const [myProspects, setMyProspects] = useState([]);
+
+  const userKey = session?.user?.email;
+  const [layout, setLayout] = useState(() => loadLayout(userKey));
+  const changeLayout = (next) => {
+    setLayout(next);
+    saveLayout(userKey, next);
+  };
+  // El orden se aplica con `order` de flexbox; lo oculto no se pinta.
+  const block = (key, children) =>
+    layout.hidden.includes(key) ? null : (
+      <div key={key} data-block={key} style={{ order: layout.order.indexOf(key) }}>
+        {children}
+      </div>
+    );
 
   const sectionsKey = sections.join(",");
   const seesAllAgendas = advisorId == null;
@@ -138,6 +153,9 @@ export default function AdminDashboard() {
     count: properties.filter((p) => p.type === pt.key).length,
   }));
 
+  // 922: la cifra grande son las que hoy se pueden ofrecer (sin naves, que tienen su propio apartado).
+  const availableCount = properties.filter((p) => p.type !== "nave_industrial" && (p.status ?? "disponible") === "disponible" && p.active && !p.archived_at).length;
+
   const newMessagesCount = messages.filter((m) => (m.status || "nuevo") === "nuevo").length;
 
   const todayCitas = useMemo(() => {
@@ -177,6 +195,22 @@ export default function AdminDashboard() {
     <div>
       <div className="admin-header">
         <h1>{t("admin.dashboard")}</h1>
+        <details className="column-picker">
+          <summary className="btn btn-outline">{t("admin.customize")}</summary>
+          <div className="column-picker__panel card">
+            {layout.order.map((key, i) => (
+              <div key={key} className="column-picker__option">
+                <label className="column-picker__option">
+                  <input type="checkbox" checked={!layout.hidden.includes(key)} onChange={() => changeLayout(toggleBlock(layout, key))} />
+                  {t(`admin.blocks.${key}`)}
+                </label>
+                <button type="button" className="btn btn-outline btn-sm" disabled={i === 0} aria-label={t("admin.moveUp", { name: t(`admin.blocks.${key}`) })} onClick={() => changeLayout(moveBlock(layout, key, -1))}>
+                  ↑
+                </button>
+              </div>
+            ))}
+          </div>
+        </details>
       </div>
 
       {hasSection("roles") && isBackupStale() && (
@@ -188,13 +222,15 @@ export default function AdminDashboard() {
       )}
 
       {hasSection("sitio") && <UmaExpiredNotice />}
-      <PendingToday />
+      <div className="admin-dashboard-blocks">
+      {block("pending", <PendingToday />)}
 
-      <div className="admin-stats">
+      {block("stats", <div className="admin-stats">
         {hasSection("propiedades") && (
-          <Link to="/admin/propiedades" className="card admin-stat-card">
-            <span className="admin-stat-card__value">{properties.length}</span>
-            <span className="admin-stat-card__label">{t("admin.totalProperties")}</span>
+          <Link to="/admin/propiedades?estatus=disponible&activa=si" className="card admin-stat-card">
+            <span className="admin-stat-card__value">{availableCount}</span>
+            <span className="admin-stat-card__label">{t("admin.availableProperties")}</span>
+            <span className="admin-stat-card__note">{t("admin.totalPropertiesNote", { count: properties.length })}</span>
             <MonthTrend items={properties} pending={!propertiesLoaded} />
           </Link>
         )}
@@ -237,16 +273,16 @@ export default function AdminDashboard() {
           ))}
         {hasSection("propiedades") &&
           byType.map(({ type, count }) => (
-            <Link to="/admin/propiedades" className="card admin-stat-card" key={type}>
+            <Link to={type === "nave_industrial" ? propertyListPath(type) : `/admin/propiedades?tipo=${encodeURIComponent(type)}`} className="card admin-stat-card" key={type}>
               <span className="admin-stat-card__value">{count}</span>
               <span className="admin-stat-card__label">{propertyTypeLabel(t, type)}</span>
             </Link>
           ))}
-      </div>
+      </div>)}
 
-      <DashboardCharts />
+      {block("charts", <DashboardCharts />)}
 
-      {(hasSection("agenda") || hasSection("propiedades") || analytics.data || advisorId != null) && (
+      {block("panels", (hasSection("agenda") || hasSection("propiedades") || analytics.data || advisorId != null) && (
         <div className="admin-dashboard-panels">
           {advisorId != null && (
             <div className="card admin-dashboard-panel">
@@ -273,10 +309,10 @@ export default function AdminDashboard() {
                   {myVentasStats.recent.map((v) => {
                     const property = ventaProperty(v.property_id);
                     return (
-                      <div key={v.id} className="admin-dashboard-panel__row">
+                      <Link key={v.id} to="/admin/mis-ventas" className="admin-dashboard-panel__row">
                         <span>{property?.title || "—"}</span>
                         <span className="admin-dashboard-panel__row-meta">{property ? formatMXN(property.price) : "—"}</span>
-                      </div>
+                      </Link>
                     );
                   })}
                 </div>
@@ -320,10 +356,12 @@ export default function AdminDashboard() {
                     <div>
                       <span className="admin-stat-card__value">{analytics.data.activeUsers}</span>
                       <span className="admin-stat-card__label">{t("admin.analyticsUsers")}</span>
+                      <AnalyticsChange now={analytics.data.activeUsers} before={analytics.data.previousActiveUsers} />
                     </div>
                     <div>
                       <span className="admin-stat-card__value">{analytics.data.pageViews}</span>
                       <span className="admin-stat-card__label">{t("admin.analyticsPageViews")}</span>
+                      <AnalyticsChange now={analytics.data.pageViews} before={analytics.data.previousPageViews} />
                     </div>
                   </div>
                   {analytics.data.topPages?.length > 0 && (
@@ -384,7 +422,7 @@ export default function AdminDashboard() {
               ) : (
                 <div className="admin-dashboard-panel__list">
                   {recentProperties.map((property) => (
-                    <div key={property.id} className="admin-dashboard-panel__row">
+                    <Link key={property.id} to={`${propertyListPath(property.type)}/${property.id}`} className="admin-dashboard-panel__row">
                       <span>
                         {property.title}
                         <span className="admin-dashboard-panel__row-meta">
@@ -393,16 +431,25 @@ export default function AdminDashboard() {
                         </span>
                       </span>
                       <span className="admin-dashboard-panel__row-meta">{formatMXN(property.price)}</span>
-                    </div>
+                    </Link>
                   ))}
                 </div>
               )}
             </div>
           )}
         </div>
-      )}
+      ))}
+      </div>
     </div>
   );
+}
+
+// 926: cuánto subieron o bajaron las visitas contra los 30 días anteriores.
+function AnalyticsChange({ now, before }) {
+  const { t } = useTranslation();
+  if (!before) return null;
+  const pct = Math.round(((now - before) / before) * 100);
+  return <span className="admin-stat-card__trend">{t("admin.analyticsChange", { change: `${pct > 0 ? "+" : ""}${pct} %` })}</span>;
 }
 
 // 331: «+N este mes» (y cuántos fueron el mes pasado) bajo una cifra del inicio; no sale si no hay fechas o no hubo altas.

@@ -2143,3 +2143,17 @@ a.admin-stat-card:focus-visible {
 .my-profile__account-link small {
   color: var(--color-text-muted);
 }
+
+/* 939, 941, 942, 944, 946, 938: lista de propiedades. */
+.cell-title__link { color: inherit; text-decoration: none; }
+.cell-title__link:hover { text-decoration: underline; }
+.property-completeness-details > summary { cursor: pointer; list-style: none; }
+.property-completeness-details > summary::-webkit-details-marker { display: none; }
+.row-more__title { flex: 1 1 100%; font-size: var(--text-sm); font-weight: 600; color: var(--color-text-muted); }
+.bulk-failed { padding: var(--space-3); margin-bottom: var(--space-3); }
+.admin-pager { display: flex; align-items: center; justify-content: center; gap: var(--space-3); margin-top: var(--space-3); }
+@media (min-width: 861px) {
+  .admin-table--properties td.cell-actions { position: sticky; right: 0; background: var(--color-surface); }
+}
+
+.admin-dashboard-blocks { display: flex; flex-direction: column; }

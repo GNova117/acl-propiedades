@@ -180,6 +180,16 @@ export const agendaMethods = {
   },
 
   // `lugar`: undefined = no tocarlo; texto vacío = borrarlo.
+  // 917: deja marca de que ya se le escribió para confirmar.
+  async markCitaConfirmAsked(id, by) {
+    const patch = { confirm_asked_at: new Date().toISOString(), confirm_asked_by: by || null };
+    const { error } = await supabase.from("agenda_citas").update(patch).eq("id", id);
+    if (error) {
+      if (error.code === "42703" || error.code === "PGRST204") return null; // aún sin el SQL 0168
+      throw error;
+    }
+    return patch;
+  },
   async updateAgendaCita(id, { advisor_id, client_id, titulo, fecha, hora, actividades, lugar, contact_name, contact_phone, contact_email, property_id, kind }) {
     const payload = {
       advisor_id,

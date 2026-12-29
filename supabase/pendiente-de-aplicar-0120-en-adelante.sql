@@ -1,5 +1,5 @@
 -- ─────────────────────────────────────────────
--- SQL PENDIENTE DE APLICAR en Supabase — migraciones 0120 a 0167 (48 archivos), todo junto.
+-- SQL PENDIENTE DE APLICAR en Supabase — migraciones 0120 a 0168 (49 archivos), todo junto.
 -- Pégalo COMPLETO en el SQL Editor y ejecútalo UNA vez. Cada bloque es re-ejecutable y van en orden: lo que ya exista se respeta.
 -- Al final anota las migraciones como aplicadas y devuelve la cuenta. Se genera con `npm run sql:pendiente`; no lo edites a mano.
 -- ─────────────────────────────────────────────
@@ -5060,6 +5060,17 @@ create policy "Solo lectura: no modifica" on job_runs as restrictive for update 
 drop policy if exists "Solo lectura: no borra" on job_runs;
 create policy "Solo lectura: no borra" on job_runs as restrictive for delete to authenticated using (not (select is_read_only_admin()));
 
+
+-- ─────────────────────────────────────────────
+-- Quién y cuándo pidió confirmar una cita (2026-12-29)
+-- Desde «Mi día» se pide la confirmación por WhatsApp y no quedaba marca: dos personas podían escribirle al mismo cliente.
+-- Sin correr esto se sigue escribiendo igual; solo no se ve quién ya lo hizo.
+-- (bloque re-ejecutable: puede copiarse y pegarse solo en el SQL Editor)
+-- ─────────────────────────────────────────────
+
+alter table agenda_citas add column if not exists confirm_asked_at timestamptz;
+alter table agenda_citas add column if not exists confirm_asked_by text;
+
 -- ── Anotar como aplicadas (para llevar la cuenta con `npm run db:migrate`) ──
 create schema if not exists supabase_migrations;
 create table if not exists supabase_migrations.schema_migrations (version text primary key, statements text[], name text);
@@ -5111,8 +5122,9 @@ insert into supabase_migrations.schema_migrations (version, name) values
   ('0164', 'pagina_y_tarjeta_digital_del_asesor'),
   ('0165', 'aviso_push_cuando_una_propiedad_le_encaja_a_un_prospecto'),
   ('0166', 'nosotros_con_historia_certificaciones_y_foto'),
-  ('0167', 'ultima_vez_que_funciono_cada_envio_automatico')
+  ('0167', 'ultima_vez_que_funciono_cada_envio_automatico'),
+  ('0168', 'quien_y_cuando_pidio_confirmar_una_cita')
 on conflict (version) do nothing;
 
--- Comprobación: debe devolver 0167 (la última versión anotada).
+-- Comprobación: debe devolver 0168 (la última versión anotada).
 select max(version) as ultima_migracion_anotada from supabase_migrations.schema_migrations;

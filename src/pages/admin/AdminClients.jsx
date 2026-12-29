@@ -215,7 +215,7 @@ export default function AdminClients() {
         <div className="form-field">
           <label htmlFor="client-type-filter">{t("clients.type")}</label>
           <select id="client-type-filter" value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)}>
-            <option value="">—</option>
+            <option value="">{t("clients.allTypesFilter")}</option>
             <option value="comprador">{t("clients.buyer")}</option>
             <option value="vendedor">{t("clients.seller")}</option>
             <option value="ambos">{t("clients.both")}</option>
@@ -225,7 +225,7 @@ export default function AdminClients() {
           <div className="form-field">
             <label htmlFor="client-tag-filter">{t("clients.tag")}</label>
             <select id="client-tag-filter" value={tagFilter} onChange={(e) => setTagFilter(e.target.value)}>
-              <option value="">—</option>
+              <option value="">{t("clients.allTags")}</option>
               {tags.map(({ tag, count }) => (
                 <option key={tag} value={tag}>{tag} ({count})</option>
               ))}
@@ -239,7 +239,7 @@ export default function AdminClients() {
             value={financiamientoFilter}
             onChange={(e) => setFinanciamientoFilter(e.target.value)}
           >
-            <option value="">—</option>
+            <option value="">{t("clients.allFinancing")}</option>
             {FINANCIAMIENTO_TYPES.map((value) => (
               <option key={value} value={value}>
                 {t(`clients.financiamientoOptions.${value}`)}

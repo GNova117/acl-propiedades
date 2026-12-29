@@ -133,6 +133,18 @@
   "rentada": "Rented"
  },
  "properties": {
+  "actionGroups": {
+   "upkeep": "Upkeep",
+   "documents": "Documents",
+   "sales": "Sales",
+   "share": "Share"
+  },
+  "noPhotos": "Without photos only",
+  "allPublication": "All (active and inactive)",
+  "publication": "Publication",
+  "allTypes": "All types",
+  "allAdvisors": "All advisors",
+  "advisorFilter": "Advisor",
   "rentsTitle": "Properties for rent",
   "rentsSubtitle": "Houses, apartments, shops and warehouses for rent in La Comarca Lagunera. Filter by furnished, pets, deposit, lease length and move-in date.",
   "mapLegend": "Marker colors by property type",
@@ -589,6 +601,8 @@
   "unattendedLate_one": "{{count}} has gone over 4 hours without a reply",
   "unattendedLate_other": "{{count}} have gone over 4 hours without a reply",
   "items": {
+   "contracts": "Contracts ending",
+   "holds": "Holds expiring",
    "postsale": "After-sale follow-ups",
    "signatures": "Unfinished signatures (3 days or more)",
    "messages": "Unanswered messages",

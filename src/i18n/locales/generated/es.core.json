@@ -133,6 +133,18 @@
   "rentada": "Rentada"
  },
  "properties": {
+  "actionGroups": {
+   "upkeep": "Mantenimiento",
+   "documents": "Documentos",
+   "sales": "Ventas",
+   "share": "Compartir"
+  },
+  "noPhotos": "Solo sin fotos",
+  "allPublication": "Todas (activas e inactivas)",
+  "publication": "Publicación",
+  "allTypes": "Todos los tipos",
+  "allAdvisors": "Todos los asesores",
+  "advisorFilter": "Asesor",
   "rentsTitle": "Propiedades en renta",
   "rentsSubtitle": "Casas, departamentos, locales y naves en renta en La Comarca Lagunera. Filtra por amueblado, mascotas, depósito, plazo y fecha de disponibilidad.",
   "mapLegend": "Colores de los marcadores por tipo de propiedad",
@@ -589,6 +601,8 @@
   "unattendedLate_one": "{{count}} lleva más de 4 horas sin atenderse",
   "unattendedLate_other": "{{count}} llevan más de 4 horas sin atenderse",
   "items": {
+   "contracts": "Contratos por terminar",
+   "holds": "Apartados por vencer",
    "postsale": "Posventa por hacer",
    "signatures": "Firmas sin completar (3 días o más)",
    "messages": "Mensajes sin contestar",

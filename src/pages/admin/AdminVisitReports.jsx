@@ -71,11 +71,6 @@ export default function AdminVisitReports() {
           <h1>{t("visits.monthly.title")}</h1>
           <p className="form-hint">{t("visits.monthly.subtitle")}</p>
         </div>
-        <div className="admin-header__actions">
-          <Link to="/admin/visitas" className="btn btn-outline">
-            {t("visits.backToList")}
-          </Link>
-        </div>
       </div>
 
       <div className="form-field" style={{ maxWidth: 280 }}>

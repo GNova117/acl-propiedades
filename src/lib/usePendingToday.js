@@ -6,6 +6,8 @@ import { activeCitas } from "./agendaCitas";
 import { daysSince, followUpState, todayISO, unattendedAge, unattendedState } from "./prospects";
 import { signingAgeDays, signingNeedsReminder } from "./signing";
 import { postsaleDue } from "./postsale";
+import { contractsNeedingAttention } from "./contracts";
+import { holdsNeedingAttention } from "./offers";
 import { useLiveRefresh } from "./liveUpdates";
 import { unattendedMessages } from "./messageFollowup";
 import { unreadUpdates } from "./siteUpdatesUnread";
@@ -43,7 +45,9 @@ export function usePendingToday() {
       settle("prospectos", () => db.getProspectStageHistory()),
       settle("clientes", () => db.getClientIntakeLinks()),
       settle("novedades", () => Promise.all([db.getSiteUpdates(), db.getSiteUpdatesSeen()])),
-    ]).then(([messages, citas, visits, keys, prospects, properties, signings, stageHistory, intakes, news]) => {
+      settle("propiedades", () => db.getPropertyContracts()),
+      settle("propiedades", () => Promise.all([db.getPropertyHolds(), db.getDevelopmentHolds()])),
+    ]).then(([messages, citas, visits, keys, prospects, properties, signings, stageHistory, intakes, news, contracts, holds]) => {
       if (cancelled) return;
       const list = [];
 
@@ -62,6 +66,17 @@ export function usePendingToday() {
             lines: ordered.slice(0, MAX_LINES).map((m) => m.name || m.email),
           });
         }
+      }
+
+      // 930: apartados que vencen y contratos de intermediación por terminar, con su fecha.
+      const titleOf = (id) => (properties || []).find((p) => p.id === id)?.title || "—";
+      if (holds) {
+        const due = holdsNeedingAttention(holds.flat().filter((h) => advisorId == null || h.advisor_id === advisorId));
+        if (due.length) list.push({ key: "holds", count: due.length, to: "/admin/mi-dia", tone: "warn", lines: due.slice(0, MAX_LINES).map(({ hold }) => `${hold.buyer_name} · ${hold.due_date}`) });
+      }
+      if (contracts) {
+        const due = contractsNeedingAttention(contracts);
+        if (due.length) list.push({ key: "contracts", count: due.length, to: "/admin/propiedades", tone: "warn", lines: due.slice(0, MAX_LINES).map(({ contract }) => `${titleOf(contract.property_id)} · ${contract.expires_on}`) });
       }
 
       // 471: Novedades del sitio que esta persona aún no ha leído.

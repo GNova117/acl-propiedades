@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { db } from "../../lib/dataStore";
 import { compareInspections, sortByImportance, suggestPair } from "../../lib/inspectionCompare";
@@ -56,11 +56,6 @@ export default function AdminInspectionCompare() {
     <div>
       <div className="admin-header">
         <h1>{t("inspections.compare.title")}</h1>
-        <div className="admin-header__actions">
-          <Link to="/admin/inspecciones" className="btn btn-outline">
-            {t("inspections.backToList")}
-          </Link>
-        </div>
       </div>
       <p className="form-hint">{t("inspections.compare.hint")}</p>
 

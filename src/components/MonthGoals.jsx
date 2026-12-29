@@ -19,7 +19,7 @@ const STATUS_ICON = { done: "✓", ahead: "▲", onTrack: "●", behind: "▼" }
 // El avance sale de datos que ya existen: contactos, visitas, prospectos nuevos y,
 // con el apartado de reportes, ventas. El estado ("vas por delante", "te conviene
 // acelerar") va en texto y con símbolo, no solo con el color de la barra.
-export default function MonthGoals({ advisorId }) {
+export default function MonthGoals({ advisorId, compact = false }) {
   const { t, i18n } = useTranslation();
   const { hasSection } = useAuth();
   // Clave en texto para que la lista solo cambie si cambian los permisos, no en cada render.
@@ -85,6 +85,15 @@ export default function MonthGoals({ advisorId }) {
   if (loading || metrics.length === 0) return null;
 
   const monthName = now.toLocaleDateString(i18n.language?.startsWith("en") ? "en-US" : "es-MX", { month: "long" });
+
+  if (compact) {
+    if (rows.length === 0) return null;
+    return (
+      <p className="month-goals__summary">
+        <strong>{t("goals.title", { month: monthName })}:</strong> {rows.map((r) => `${t(`goals.metrics.${r.key}`)} ${r.actual}/${r.target}`).join(" · ")}
+      </p>
+    );
+  }
 
   return (
     <section className="month-goals card" aria-label={t("goals.title")}>

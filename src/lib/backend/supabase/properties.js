@@ -355,6 +355,14 @@ export const propertiesMethods = {
     }
     return data?.clients || null;
   },
+  async getPropertyOwnerNames() {
+    const { data, error } = await supabase.from("property_owners").select("property_id, clients(name)");
+    if (error) {
+      if (isMissingTable(error)) return {};
+      throw error;
+    }
+    return Object.fromEntries((data || []).map((o) => [o.property_id, o.clients?.name]));
+  },
   async setPropertyOwner(propertyId, clientId) {
     if (!clientId) {
       const { error } = await supabase.from("property_owners").delete().eq("property_id", propertyId);

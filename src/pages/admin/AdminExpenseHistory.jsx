@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { db } from "../../lib/dataStore";
 import { exportToCsv } from "../../lib/csvExport";
@@ -181,9 +181,6 @@ export default function AdminExpenseHistory() {
           <button type="button" className="btn btn-outline" onClick={handleExport} disabled={visible.length === 0}>
             {t("common.exportCsv")}
           </button>
-          <Link to="/admin/gastos" className="btn btn-outline">
-            {t("expenses.history.backToExpenses")}
-          </Link>
         </div>
       </div>
 
