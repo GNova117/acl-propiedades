@@ -4,7 +4,7 @@
 export const PUBLICAS = [
   "/", "/propiedades", "/propiedades?vista=mapa", "/propiedades/prop-1", "/propiedades/zona/torreon", "/desarrollos", "/desarrollos/torre-aurora", "/desarrollos/privada-los-encinos", "/testimonios",
   "/calculadora", "/vende-tu-casa", "/comparar-creditos", "/simulador-credito", "/guia-del-comprador", "/blog", "/contacto", "/nosotros", "/favoritos", "/comparar",
-  "/aviso-de-privacidad", "/ruta-que-no-existe",
+  "/aviso-de-privacidad", "/ruta-que-no-existe", "/admin/descargar",
 ];
 export const PANEL = [
   "/admin", "/admin/mi-dia", "/admin/propiedades", "/admin/propiedades/nueva", "/admin/desarrollos", "/admin/desarrollos/dev-privada-los-encinos", "/admin/zonas", "/admin/asesores", "/admin/clientes",

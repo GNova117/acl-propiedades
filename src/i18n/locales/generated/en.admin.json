@@ -2027,6 +2027,56 @@
   "lostTip": "Write the reason when you mark a prospect as lost so it shows up here.",
   "historyNote": "Prospects created before September 25, 2026 only have their current stage: their closing times may be approximate."
  },
+ "crmApp": {
+  "title": "Download ACL CRM",
+  "lead": "Leads, clients, calendar, properties and sales in an app with its own icon, on your computer and your phone.",
+  "thisComputer": "On this computer",
+  "thisPhone": "On this phone",
+  "onPhone": "On your phone",
+  "installNow": "Install ACL CRM",
+  "installNowHint": "The browser will ask you to confirm. No administrator permission needed.",
+  "installed": "ACL CRM is already installed on this device. Look for its blue icon.",
+  "qrAlt": "QR code to open this page on your phone",
+  "qrHint": "Scan it with the camera and follow the steps on the phone.",
+  "allDevices": "Steps for each device",
+  "note": "You use the same email and password on all your devices, and the information is the same on all of them. The app updates itself. It may ask you to sign in the first time you open it.",
+  "openCrm": "Open the CRM",
+  "signIn": "Sign in",
+  "loginLink": "Download the CRM app",
+  "guides": {
+   "windows": {
+    "title": "Windows computer",
+    "steps": [
+     "Open this page in Chrome or Edge (Firefox does not install this kind of app).",
+     "Click the install icon on the right of the address bar. If you don't see it, open the browser menu and look for “Install page as app” (in Edge it is under “Apps”).",
+     "Confirm with “Install”. It appears in the Start menu, where you can pin it to the taskbar."
+    ]
+   },
+   "mac": {
+    "title": "Mac",
+    "steps": [
+     "In Safari: “File” menu, then “Add to Dock” (macOS Sonoma or later).",
+     "In Chrome or Edge: click the install icon on the right of the address bar and confirm with “Install”."
+    ]
+   },
+   "android": {
+    "title": "Android phone",
+    "steps": [
+     "Open this page in Chrome.",
+     "Tap the ⋮ menu and choose “Add to Home screen” or “Install app”.",
+     "Confirm with “Install”. The icon sits with your other apps."
+    ]
+   },
+   "ios": {
+    "title": "iPhone or iPad",
+    "steps": [
+     "Open this page in Safari.",
+     "Tap the “Share” button (the square with an arrow pointing up).",
+     "Choose “Add to Home Screen” and confirm with “Add”."
+    ]
+   }
+  }
+ },
  "installApp": {
   "button": "Install app"
  },
@@ -3316,7 +3366,8 @@
     "points": [
      "Forgot your password? On the sign-in page use “Forgot your password?”: you get a link to choose a new one.",
      "The “Show” button next to the password lets you see what you type (handy on a phone).",
-     "Language and light or dark mode are changed at the top right."
+     "Language and light or dark mode are changed at the top right.",
+     "To have the CRM as an app on your computer or phone, use “Install app” or open /admin/descargar."
     ]
    }
   }

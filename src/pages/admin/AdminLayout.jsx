@@ -359,7 +359,7 @@ export default function AdminLayout() {
           {/* Teléfono: instalar, tema e idioma viven aquí (en «Más») para que la barra de arriba solo lleve buscar y avisos.
               Van al final de la lista que se desliza, para no quitarle espacio fijo a los apartados. */}
           <div className="admin-layout__drawer-prefs">
-            <InstallAppButton inlineHint />
+            <InstallAppButton />
             <ThemeToggle />
             <LanguageToggle />
           </div>

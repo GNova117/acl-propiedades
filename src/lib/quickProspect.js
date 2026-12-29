@@ -50,7 +50,7 @@ export function quickProspectFields({ name, phone, lookingFor, pasted }, { advis
   };
 }
 
-// ── «Compartir → ACL Panel» (Android: la app instalada aparece al compartir desde WhatsApp, Contactos, etc.) ──
+// ── «Compartir → ACL CRM» (Android: la app instalada aparece al compartir desde WhatsApp, Contactos, etc.) ──
 
 export const SHARE_MAX_TEXT = 1000;
 

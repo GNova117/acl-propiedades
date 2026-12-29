@@ -2027,6 +2027,56 @@
   "lostTip": "Anota el motivo al marcar un prospecto como perdido para que aparezca aquí.",
   "historyNote": "Los prospectos anteriores al 25 de septiembre de 2026 solo tienen su etapa actual: sus tiempos de cierre pueden ser aproximados."
  },
+ "crmApp": {
+  "title": "Descarga ACL CRM",
+  "lead": "Prospectos, clientes, agenda, propiedades y ventas en una aplicación con su propio ícono, en tu computadora y en tu teléfono.",
+  "thisComputer": "En esta computadora",
+  "thisPhone": "En este teléfono",
+  "onPhone": "En tu teléfono",
+  "installNow": "Instalar ACL CRM",
+  "installNowHint": "El navegador te pedirá confirmar. No necesita permisos de administrador.",
+  "installed": "ACL CRM ya está instalada en este dispositivo. Búscala por su ícono azul.",
+  "qrAlt": "Código QR para abrir esta página en el teléfono",
+  "qrHint": "Escanéalo con la cámara y sigue los pasos en el teléfono.",
+  "allDevices": "Pasos para cada dispositivo",
+  "note": "Usas el mismo correo y contraseña en todos tus dispositivos, y la información es la misma en todos. La aplicación se actualiza sola. La primera vez que la abras te puede pedir iniciar sesión.",
+  "openCrm": "Abrir el CRM",
+  "signIn": "Iniciar sesión",
+  "loginLink": "Descargar la app del CRM",
+  "guides": {
+   "windows": {
+    "title": "Computadora con Windows",
+    "steps": [
+     "Abre esta página en Chrome o Edge (Firefox no instala aplicaciones de este tipo).",
+     "Toca el ícono de instalar que sale a la derecha de la barra de direcciones. Si no lo ves, abre el menú del navegador y busca «Instalar página como aplicación» (en Edge está en «Aplicaciones»).",
+     "Confirma con «Instalar». Queda en el menú Inicio; ahí mismo la puedes anclar a la barra de tareas."
+    ]
+   },
+   "mac": {
+    "title": "Mac",
+    "steps": [
+     "En Safari: menú «Archivo» y luego «Agregar al Dock» (macOS Sonoma o más reciente).",
+     "En Chrome o Edge: toca el ícono de instalar a la derecha de la barra de direcciones y confirma con «Instalar»."
+    ]
+   },
+   "android": {
+    "title": "Teléfono Android",
+    "steps": [
+     "Abre esta página en Chrome.",
+     "Toca el menú ⋮ y elige «Agregar a la pantalla principal» o «Instalar aplicación».",
+     "Confirma con «Instalar». El ícono queda junto a tus demás aplicaciones."
+    ]
+   },
+   "ios": {
+    "title": "iPhone o iPad",
+    "steps": [
+     "Abre esta página en Safari.",
+     "Toca el botón «Compartir» (el cuadro con la flecha hacia arriba).",
+     "Elige «Agregar a inicio» y confirma con «Agregar»."
+    ]
+   }
+  }
+ },
  "installApp": {
   "button": "Instalar app"
  },
@@ -3316,7 +3366,8 @@
     "points": [
      "¿Olvidaste tu contraseña? En el inicio de sesión usa «¿Olvidaste tu contraseña?»: te llega un enlace para elegir una nueva.",
      "El botón «Mostrar» junto a la contraseña deja ver lo que escribes (útil en el teléfono).",
-     "El idioma y el modo claro u oscuro se cambian arriba a la derecha."
+     "El idioma y el modo claro u oscuro se cambian arriba a la derecha.",
+     "Para tener el CRM como aplicación en la computadora o el teléfono, usa «Instalar app» o abre /admin/descargar."
     ]
    }
   }

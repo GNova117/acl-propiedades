@@ -91,3 +91,14 @@
   text-decoration: underline;
   cursor: pointer;
 }
+
+.admin-login__download {
+  display: block;
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--color-border);
+  color: var(--color-primary);
+  font-size: 0.9rem;
+  text-align: center;
+  text-decoration: underline;
+}
