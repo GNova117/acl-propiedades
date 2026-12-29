@@ -19,10 +19,10 @@ export default function SalesSummary({ units, models }) {
   });
   const columns = ["model", "total", "sold", "reserved", "available", "value"];
   return (
-    <details className="dev-admin-units">
+    <details className="dev-admin-sales">
       <summary>{t("developments.admin.sales.title")}</summary>
-      <div className="dev-admin-units__scroll">
-        <table className="dev-admin-table">
+      <div className="admin-table-wrapper">
+        <table className="admin-table">
           <thead>
             <tr>{columns.map((c) => <th key={c}>{t(`developments.admin.sales.${c}`)}</th>)}</tr>
           </thead>
