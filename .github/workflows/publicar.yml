@@ -1,0 +1,77 @@
+name: Publicar en Supabase
+
+# Aplica las migraciones que falten y sube las funciones de Supabase al aceptar un PR, para no pegar SQL ni desplegar a mano.
+# Nace APAGADO: solo corre solo cuando existe la variable del repositorio PUBLICAR_AUTOMATICO con el valor «si».
+# A mano: Actions → Publicar en Supabase → Run workflow, con «revisar» (solo lee), «marcar» (anota lo que ya se corrió a mano) o «publicar».
+# Pasos para encenderlo: docs/publicacion-automatica.md. El sitio lo sigue publicando Vercel por su lado.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "supabase/migrations/**"
+      - "supabase/functions/**"
+      - "supabase/config.toml"
+  workflow_dispatch:
+    inputs:
+      accion:
+        description: "Qué hacer"
+        type: choice
+        options: [revisar, marcar, publicar]
+        default: revisar
+      hasta:
+        description: "Solo para «marcar»: última migración que la base ya tiene (por ejemplo 0166)"
+        type: string
+
+permissions:
+  contents: read
+  issues: write # solo para el aviso de que falló
+
+# Una a la vez y sin cancelar: dos publicaciones juntas podrían pisarse y una cancelada quedaría a medias.
+concurrency:
+  group: publicar-supabase
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    if: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || vars.PUBLICAR_AUTOMATICO == 'si') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Base de datos y funciones
+        shell: bash
+        env:
+          ACCION: ${{ github.event_name == 'push' && 'publicar' || inputs.accion }}
+          HASTA: ${{ inputs.hasta }}
+          DATABASE_URL: ${{ secrets.SUPABASE_DB_URL }}
+          DATABASE_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          { echo "### $ACCION"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          trap "echo '\`\`\`' >> \"$GITHUB_STEP_SUMMARY\"" EXIT
+          bash scripts/publicar.sh "$ACCION" 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Avisar si falló
+        if: ${{ failure() && github.event_name == 'push' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          NOTICE_TITLE: La publicación automática en Supabase está fallando
+          NOTICE_BODY: "La publicación automática falló: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }} — el sitio nuevo puede estar esperando SQL o funciones que todavía no están. La corrida dice qué falta; los pasos están en `docs/publicacion-automatica.md`. Este aviso se cierra solo cuando vuelva a salir bien."
+        run: bash scripts/backupNotice.sh failed
+
+      - name: Cerrar el aviso si ya funciona
+        if: ${{ success() && (github.event_name == 'push' || inputs.accion == 'publicar') }}
+        continue-on-error: true # lo importante ya quedó publicado
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          NOTICE_TITLE: La publicación automática en Supabase está fallando
+        run: bash scripts/backupNotice.sh ok
