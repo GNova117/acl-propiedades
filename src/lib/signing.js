@@ -3,6 +3,8 @@
 // estado efectivo de una solicitud y lectura de imágenes de huella.
 import { siteOrigin } from "./site";
 
+import { whatsappDate } from "./whatsappDate";
+
 export const SIGNING_MAX_PDF_BYTES = 8 * 1024 * 1024; // el límite en la base es ~10 MB de base64
 export const SIGNING_CODE_MAX_ATTEMPTS = 5;
 
@@ -80,14 +82,19 @@ export const signingReminderFields = (request, now = new Date()) => ({
 
 // Mensaje para mandar por WhatsApp: SOLO el enlace. El código se le da aparte
 // (por llamada o en otro mensaje), para que un enlace filtrado no baste.
+const expiresLine = (date) => {
+  const text = whatsappDate(date);
+  return text ? `El enlace vence el ${text}. ` : "";
+};
+
 export function signingWhatsappText(request) {
-  return `Hola ${request.signer_name}, te comparto el documento "${request.title}" de ACL Propiedades para que lo revises y lo firmes desde tu celular:\n${signingLink(request.token)}\n\nEl código para abrirlo te lo doy por separado.`;
+  return `Hola ${request.signer_name}, te comparto el documento "${request.title}" de ACL Propiedades para que lo revises y lo firmes desde tu celular:\n${signingLink(request.token)}\n\n${expiresLine(request.expires_at)}El código para abrirlo te lo doy por separado.`;
 }
 
 // Recordatorio para el cliente que aún no firma. Lleva el enlace pero no el
 // código: si lo perdió, el asesor genera uno nuevo.
 export function signingReminderText(request) {
-  return `Hola ${request.signer_name}, te recuerdo que tienes pendiente firmar el documento "${request.title}" de ACL Propiedades:\n${signingLink(request.token)}\n\nSi ya no tienes el código, avísame y te doy uno nuevo.`;
+  return `Hola ${request.signer_name}, te recuerdo que tienes pendiente firmar el documento "${request.title}" de ACL Propiedades:\n${signingLink(request.token)}\n\n${expiresLine(request.expires_at)}Si ya no tienes el código, avísame y te doy uno nuevo.`;
 }
 
 // Días completos desde que se creó la solicitud.

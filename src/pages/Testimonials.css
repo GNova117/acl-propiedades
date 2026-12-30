@@ -37,3 +37,8 @@
   border-radius: var(--radius-sm);
   background: #000;
 }
+
+.testimonials-page__leave {
+  text-align: center;
+  margin-top: 1.75rem;
+}

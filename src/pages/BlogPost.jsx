@@ -9,11 +9,12 @@ import LoadingState from "../components/LoadingState";
 import EmptyState from "../components/EmptyState";
 import { articleJsonLd } from "../lib/structuredData";
 import BlogBody from "../components/BlogBody";
-import { metaDescriptionOf, metaTitleOf, postText, readMinutesOf, relatedPosts } from "../lib/blogPosts";
+import BlogCard from "../components/BlogCard";
+import { headingsOf } from "../lib/blogMarkdown";
+import { urlSlug } from "../lib/slug";
+import { blogListPath, formatPostDate, metaDescriptionOf, metaTitleOf, postText, readMinutesOf, relatedPosts, updatedLaterThanPublished } from "../lib/blogPosts";
 import { siteOrigin } from "../lib/site";
 import ShareButton from "../components/ShareButton";
-
-const formatDate = (iso, locale) => new Date(iso).toLocaleDateString(locale === "en" ? "en-US" : "es-MX", { dateStyle: "long" });
 
 export default function BlogPost() {
   const { slug } = useParams();
@@ -49,10 +50,29 @@ export default function BlogPost() {
     };
   }, [post]);
 
+  // 775: si quien firma es alguien del equipo, se presenta con su foto y su página.
+  const [author, setAuthor] = useState(null);
+  useEffect(() => {
+    setAuthor(null);
+    if (!post?.author_name) return undefined;
+    let active = true;
+    db.getAdvisors()
+      .then((list) => active && setAuthor(list.find((a) => a.active !== false && a.show_in_team !== false && urlSlug(a.name) === urlSlug(post.author_name)) || null))
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [post]);
+
   const jsonLd = useMemo(() => {
     if (!post || typeof window === "undefined") return undefined;
-    return articleJsonLd({ post: { ...post, ...postText(post, i18n.language) }, url: `${siteOrigin()}/blog/${slug}`, siteUrl: siteOrigin() });
-  }, [post, slug, i18n.language]);
+    const authorUrl = author?.slug ? `${siteOrigin()}/asesor/${author.slug}` : undefined;
+    return articleJsonLd({ post: { ...post, ...postText(post, i18n.language) }, url: `${siteOrigin()}/blog/${slug}`, siteUrl: siteOrigin(), authorUrl });
+  }, [post, slug, i18n.language, author]);
+  const article = useMemo(
+    () => (post ? { publishedTime: post.published_at, modifiedTime: post.updated_at || post.published_at, author: post.author_name || "" } : undefined),
+    [post],
+  );
 
   if (loading) return <LoadingState tall />; // 521: un artículo es largo; así el pie no queda a la vista mientras carga
   if (loadFailed) {
@@ -77,28 +97,53 @@ export default function BlogPost() {
   }
 
   const text = postText(post, i18n.language);
+  const headings = headingsOf(text.body);
   return (
     <>
-      <Seo title={metaTitleOf(post, i18n.language)} description={metaDescriptionOf(post, i18n.language)} image={post.cover_image || undefined} jsonLd={jsonLd} />
+      <Seo title={metaTitleOf(post, i18n.language)} description={metaDescriptionOf(post, i18n.language)} image={post.cover_image || undefined} imageAlt={post.cover_alt || undefined} article={article} jsonLd={jsonLd} />
 
       <section className="section">
         <div className="container blog-post">
           <Link to="/blog" className="blog-post__back">{t("blog.back")}</Link>
           {i18n.resolvedLanguage === "en" && !text.translated && <p className="form-hint" role="note">{t("blog.spanishOnly")}</p>}
           <p className="blog-post__date">
-            {formatDate(post.published_at, i18n.language)} · {t("blog.readTime", { count: readMinutesOf(post, i18n.language) })} · {post.author_name ? t("blog.byAuthor", { name: post.author_name }) : t("blog.byline")}
+            {formatPostDate(post.published_at, i18n.language)} · {t("blog.readTime", { count: readMinutesOf(post, i18n.language) })} · {post.author_name ? t("blog.byAuthor", { name: post.author_name }) : t("blog.byline")}
+            {updatedLaterThanPublished(post) && <> · {t("blog.updatedOn", { date: formatPostDate(post.updated_at, i18n.language) })}</>}
           </p>
           <h1>{text.title}</h1>
           {(post.category || (post.tags || []).length > 0) && (
             <p className="blog-post__labels">
               {post.category && <Link to={`/blog?categoria=${encodeURIComponent(post.category)}`} className="blog-label blog-label--category">{post.category}</Link>}
               {(post.tags || []).map((tag) => (
-                <span key={tag} className="blog-label">#{tag}</span>
+                <Link key={tag} to={blogListPath({ tag })} className="blog-label">#{tag}</Link>
               ))}
             </p>
           )}
-          {post.cover_image && <img src={post.cover_image} alt="" className="blog-post__cover" decoding="async" />}
+          {post.cover_image && <img src={post.cover_image} alt={post.cover_alt || ""} className="blog-post__cover" decoding="async" />}
+          {post.cover_image && post.cover_caption && <p className="blog-post__caption">{post.cover_caption}</p>}
+          {headings.length > 3 && (
+            <nav className="card blog-post__toc" aria-label={t("blog.toc")}>
+              <strong>{t("blog.toc")}</strong>
+              <ul>
+                {headings.map((heading) => (
+                  <li key={heading.id} className={heading.level === 3 ? "is-sub" : undefined}>
+                    <a href={`#${heading.id}`}>{heading.text}</a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )}
           <BlogBody body={text.body} lang={text.lang} />
+          {author && (
+            <aside className="card blog-post__author">
+              {author.photo_url && <img src={author.photo_url} alt="" loading="lazy" decoding="async" />}
+              <div>
+                <p><strong>{author.name}</strong></p>
+                {author.bio && <p className="form-hint">{author.bio}</p>}
+                {author.slug && <p><Link to={`/asesor/${author.slug}`}>{t("advisorPage.viewProfileOf", { name: author.name })}</Link></p>}
+              </div>
+            </aside>
+          )}
           <div className="blog-post__share">
             <ShareButton title={text.title} url={`${siteOrigin()}/blog/${slug}`} openUpward />
           </div>
@@ -106,13 +151,11 @@ export default function BlogPost() {
           {related.length > 0 && (
             <nav className="blog-post__related" aria-labelledby="blog-related-title">
               <h2 id="blog-related-title">{t("blog.related")}</h2>
-              <ul>
+              <div className="blog-post__related-grid">
                 {related.map((item) => (
-                  <li key={item.id}>
-                    <Link to={`/blog/${item.slug}`}>{postText(item, i18n.language).title}</Link>
-                  </li>
+                  <BlogCard key={item.id} post={item} heading="h3" />
                 ))}
-              </ul>
+              </div>
             </nav>
           )}
         </div>

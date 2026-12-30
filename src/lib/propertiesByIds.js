@@ -5,7 +5,7 @@ import { db } from "./dataStore";
 export async function loadPropertiesInOrder(ids) {
   const wanted = (ids || []).filter(Boolean);
   if (wanted.length === 0) return [];
-  const rows = await db.getPropertiesByIds(wanted).catch(() => []);
+  const rows = await db.getPropertiesByIds(wanted); // si falla, quien llama lo dice (no es lo mismo que «ya no existe»)
   const byId = new Map(rows.map((property) => [property.id, property]));
   return wanted.map((id) => byId.get(id)).filter(Boolean);
 }

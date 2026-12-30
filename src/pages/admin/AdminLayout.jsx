@@ -16,6 +16,9 @@ import ReportProblem from "../../components/ReportProblem";
 import MfaNudge from "../../components/MfaNudge";
 import TourBanner from "../../components/TourBanner";
 import NavIcon from "../../components/NavIcon";
+import { useFormGuard } from "../../lib/useFormGuard";
+import { useStackedTables } from "../../lib/useStackedTables";
+import { useCurrentRecordName } from "../../lib/recordName";
 import { ICON_BY_GROUP, ICON_BY_PATH } from "../../lib/navIcons";
 import { NAV, shownInMenu } from "../../lib/adminNav";
 import { isTypingTarget, nextShortcutState } from "../../lib/adminShortcuts";
@@ -36,6 +39,7 @@ import { HOME_MY_DAY, mobileTabs } from "../../lib/adminHome";
 import { useAdminHome } from "../../lib/useAdminHome";
 import "./AdminLayout.css";
 import { confirmDialog, notify } from "../../lib/toast";
+import { useFocusText } from "../../lib/useFocusText";
 
 const OPEN_KEY = "acl_admin_nav_open";
 const COMPACT_KEY = "acl_admin_nav_compact";
@@ -53,7 +57,8 @@ export default function AdminLayout() {
   const { t } = useTranslation();
   const { logout, hasSection, advisorId, session, role, readOnly } = useAuth();
   const navigate = useNavigate();
-  const { pathname } = useLocation();
+  const location = useLocation();
+  const { pathname } = location;
 
   // Atajos «G» + letra para ir a una pantalla (ver lib/adminShortcuts.js y la Ayuda).
   useEffect(() => {
@@ -165,9 +170,11 @@ export default function AdminLayout() {
   // Título de la pestaña = la pantalla donde está (antes todas decían lo mismo y con varias abiertas no se distinguían).
   const currentItem = allItems.filter((i) => (i.end ? pathname === i.to : isInside(pathname, i.to))).sort((a, b) => b.to.length - a.to.length)[0];
   const currentLabel = currentItem ? currentItem.label || t(currentItem.labelKey) : "";
+  const recordName = useCurrentRecordName();
   useEffect(() => {
-    document.title = currentLabel ? `${currentLabel} · ${t("admin.tabSuffix")}` : t("admin.tabSuffix");
-  }, [currentLabel, t]);
+    const screen = [recordName, currentLabel].filter(Boolean).join(" · ");
+    document.title = screen ? `${screen} · ${t("admin.tabSuffix")}` : t("admin.tabSuffix");
+  }, [recordName, currentLabel, t]);
   const pinnedSet = new Set(pins.filter((to) => itemPaths.includes(to)));
   // Un elemento fijado se mueve arriba: ya no se repite en su carpeta (ni como enlace suelto).
   // Con «Mi perfil» (asesor), Seguridad y Mis avisos se abren desde ahí: no se dibujan en el menú (pero cuentan para el
@@ -301,6 +308,10 @@ export default function AdminLayout() {
   const visiblePaths = new Set([...navWithoutPinned.filter((e) => !e.items).map((e) => e.to), ...navWithoutPinned.filter((e) => e.items && openGroups.includes(e.key)).flatMap((e) => e.items.map((i) => i.to))]);
   const shortcuts = resolveShortcuts(allItems, [...pinnedSet], recents, visiblePaths);
 
+  useFormGuard();
+  useStackedTables(contentRef);
+  useFocusText(contentRef, location.state?.focusText, location.key);
+
   const handleLogout = async () => {
     // Lo que se capturó sin señal y aún no se envía se queda en este dispositivo: se avisa antes de salir.
     const waiting = getQueue(session?.user?.email).length;
@@ -313,25 +324,17 @@ export default function AdminLayout() {
   return (
     <div className={`admin-layout${compact ? " is-compact" : ""}${readOnly ? " is-readonly" : ""}`}>
       <aside id="admin-sidebar" className={`admin-layout__sidebar${menuOpen ? " is-open" : ""}`}>
-        <NavLink to="/" className="admin-layout__logo">
+        <Link to="/admin" className="admin-layout__logo" aria-label={t("adminNav.panelHome")} onClick={() => setMenuOpen(false)}>
           <Logo variant="white" size="sm" />
-        </NavLink>
+        </Link>
+        <a className="admin-layout__site-link" href="/" target="_blank" rel="noreferrer">
+          {t("adminNav.viewSite")} <span aria-hidden="true">↗</span>
+        </a>
         <nav>
           {shortcuts.pinned.length > 0 && (
             <div className="admin-layout__shortcuts" role="group" aria-label={t("adminNav.pinned")}>
               <div className="admin-layout__shortcuts-title">{t("adminNav.pinned")}</div>
               {shortcuts.pinned.map((item) => renderRow(item, true))}
-            </div>
-          )}
-          {shortcuts.recent.length > 0 && (
-            <div className="admin-layout__shortcuts" role="group" aria-label={t("adminNav.recent")}>
-              <div className="admin-layout__shortcuts-title">{t("adminNav.recent")}</div>
-              {shortcuts.recent.map((item) => (
-                <NavLink key={item.to} to={item.to} end={item.end} className="admin-layout__recent" onClick={() => setMenuOpen(false)} title={compact ? labelOf(item) : undefined}>
-                  <NavIcon name={iconFor(item)} />
-                  <span className="admin-layout__nav-label">{labelOf(item)}</span>
-                </NavLink>
-              ))}
             </div>
           )}
           {navWithoutPinned.map((entry) => {
@@ -356,6 +359,17 @@ export default function AdminLayout() {
               </div>
             );
           })}
+          {shortcuts.recent.length > 0 && (
+            <div className="admin-layout__shortcuts" role="group" aria-label={t("adminNav.recent")}>
+              <div className="admin-layout__shortcuts-title">{t("adminNav.recent")}</div>
+              {shortcuts.recent.map((item) => (
+                <NavLink key={item.to} to={item.to} end={item.end} className="admin-layout__recent" onClick={() => setMenuOpen(false)} title={compact ? labelOf(item) : undefined}>
+                  <NavIcon name={iconFor(item)} />
+                  <span className="admin-layout__nav-label">{labelOf(item)}</span>
+                </NavLink>
+              ))}
+            </div>
+          )}
           {/* Teléfono: instalar, tema e idioma viven aquí (en «Más») para que la barra de arriba solo lleve buscar y avisos.
               Van al final de la lista que se desliza, para no quitarle espacio fijo a los apartados. */}
           <div className="admin-layout__drawer-prefs">
@@ -414,6 +428,7 @@ export default function AdminLayout() {
               <Link to={currentItem.to} className="admin-breadcrumb__back">
                 <span aria-hidden="true">‹</span> {t("adminNav.backTo", { section: currentLabel })}
               </Link>
+              {recordName && <span className="admin-breadcrumb__current">{recordName}</span>}
             </nav>
           )}
           <ErrorBoundary key={pathname} homePath="/admin">
@@ -426,7 +441,7 @@ export default function AdminLayout() {
       <nav className="admin-tabbar" aria-label={t("adminTabs.label")}>
         {mobileTabs({ hasSection, home }).map((tab) => (
           <NavLink key={tab.key} to={tab.to} end={tab.end} className="admin-tabbar__item">
-            <span className="admin-tabbar__icon" aria-hidden="true">{tab.icon}</span>
+            <span className="admin-tabbar__icon" aria-hidden="true"><NavIcon name={ICON_BY_PATH[tab.to] || "dashboard"} /></span>
             <span className="admin-tabbar__label">{t(tab.labelKey)}</span>
           </NavLink>
         ))}
@@ -437,7 +452,7 @@ export default function AdminLayout() {
           aria-controls="admin-sidebar"
           onClick={toggleMenu}
         >
-          <span className="admin-tabbar__icon" aria-hidden="true">☰</span>
+          <span className="admin-tabbar__icon" aria-hidden="true"><NavIcon name="menu" /></span>
           <span className="admin-tabbar__label">{t("adminTabs.more")}</span>
           {newMessagesCount + unreadNews > 0 && <span className="admin-layout__nav-badge admin-tabbar__badge">{newMessagesCount + unreadNews}</span>}
         </button>

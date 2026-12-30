@@ -116,3 +116,19 @@ export function advisorQrUrl(advisor, origin) {
   const url = advisorUrl(advisor, origin);
   return url ? `${url}?utm_source=qr&utm_medium=tarjeta&utm_campaign=${encodeURIComponent(advisor.slug)}` : null;
 }
+
+// «Ana María Pérez» → «AM»: lo que se enseña mientras no haya foto.
+export const initialsOf = (name) =>
+  String(name || "")
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((word) => word.charAt(0).toUpperCase())
+    .join("");
+
+// Las colonias donde tiene propiedades publicadas, las que más se repiten primero.
+export function advisorZones(properties, limit = 4) {
+  const count = new Map();
+  for (const property of properties || []) if (property.zone) count.set(property.zone, (count.get(property.zone) || 0) + 1);
+  return [...count.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "es")).slice(0, limit).map(([zone]) => zone);
+}

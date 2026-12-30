@@ -6,6 +6,7 @@ import "./admin.css";
 import LoadingState from "../../components/LoadingState";
 import { confirmDialog, notify } from "../../lib/toast";
 import { notifyLoadError } from "../../lib/loadError";
+import { deletePrompt } from "../../lib/deletePrompt";
 
 export default function AdminDocumentTemplates() {
   const { t } = useTranslation();
@@ -24,7 +25,7 @@ export default function AdminDocumentTemplates() {
   useEffect(load, []);
 
   const handleDelete = async (template) => {
-    if (!await confirmDialog(t("common.confirmDelete"))) return;
+    if (!await confirmDialog(deletePrompt(t, template.name))) return;
     setDeletingId(template.id);
     try {
       await db.deleteDocumentTemplate(template.id);

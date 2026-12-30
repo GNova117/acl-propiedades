@@ -9,10 +9,13 @@ import { notifyLoadError, notifyMissing } from "../../lib/loadError";
 import { useUnsavedChanges } from "../../lib/useUnsavedChanges";
 import BlogBody from "../../components/BlogBody";
 import { META_DESCRIPTION_MAX, META_TITLE_MAX, blogSlug, categoriesOf, isScheduled, readMinutesOf, toDatetimeLocal } from "../../lib/blogPosts";
+import { useDraftedForm } from "../../lib/useDraftedForm";
+import { useRecordName } from "../../lib/recordName";
+import FileDrop from "../../components/FileDrop";
 
 const EMPTY = {
   title: "", excerpt: "", body: "", published: false, publishAt: "", slug: "", category: "", tags: "", author_name: "",
-  meta_title: "", meta_description: "", title_en: "", excerpt_en: "", body_en: "",
+  meta_title: "", meta_description: "", title_en: "", excerpt_en: "", body_en: "", cover_alt: "", cover_caption: "",
 };
 
 export default function AdminBlogForm() {
@@ -35,6 +38,8 @@ export default function AdminBlogForm() {
   const [loading, setLoading] = useState(isEdit);
   // Cerrar la pestaña con cambios sin guardar pide confirmar.
   const markSaved = useUnsavedChanges(form, { ready: !loading, enabled: !saving });
+  useRecordName(isEdit ? form.title : "");
+  const draft = useDraftedForm({ name: "articulo", id, form, setForm, ready: !loading });
 
   useEffect(() => {
     if (!isEdit) return;
@@ -53,6 +58,7 @@ export default function AdminBlogForm() {
         slug: post.slug || "", category: post.category || "", tags: (post.tags || []).join(", "), author_name: post.author_name || "",
         meta_title: post.meta_title || "", meta_description: post.meta_description || "",
         title_en: post.title_en || "", excerpt_en: post.excerpt_en || "", body_en: post.body_en || "",
+        cover_alt: post.cover_alt || "", cover_caption: post.cover_caption || "",
       });
       setExistingCover(post.cover_image || "");
       setLoading(false);
@@ -107,6 +113,7 @@ export default function AdminBlogForm() {
         await db.addBlogPost(payload);
       }
       markSaved();
+      draft.clear();
       navigate("/admin/blog");
     } catch (err) {
       notify(err.message === "blog:slug_taken" ? t("blog.admin.slugTaken") : err.message || t("common.saveError"));
@@ -119,6 +126,7 @@ export default function AdminBlogForm() {
 
   return (
     <div>
+      {draft.banner}
       <div className="admin-header">
         <h1>{isEdit ? t("blog.admin.edit") : t("blog.admin.new")}</h1>
       </div>
@@ -240,15 +248,28 @@ export default function AdminBlogForm() {
               </button>
             </div>
           )}
-          <input
+          <FileDrop><input
             type="file"
             accept="image/*"
             onChange={(e) => {
               setCoverFile(e.target.files?.[0] || null);
               setRemoveCover(false);
             }}
-          />
+          /></FileDrop>
         </div>
+
+        {preview && (
+          <>
+            <div className="form-field">
+              <label htmlFor="blog-cover-alt">{t("blog.coverAlt")}</label>
+              <input id="blog-cover-alt" value={form.cover_alt} onChange={handleChange("cover_alt")} maxLength={200} />
+            </div>
+            <div className="form-field">
+              <label htmlFor="blog-cover-caption">{t("blog.coverCaption")}</label>
+              <input id="blog-cover-caption" value={form.cover_caption} onChange={handleChange("cover_caption")} maxLength={200} />
+            </div>
+          </>
+        )}
 
         <div className="form-field">
           <label>

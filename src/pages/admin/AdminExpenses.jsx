@@ -7,6 +7,7 @@ import { MUNICIPALITIES, PROFILES, TEMPLATE_CONCEPTS, computeBreakdown, creditRe
 import "./admin.css";
 import LoadingState from "../../components/LoadingState";
 import { confirmDialog, notify } from "../../lib/toast";
+import MoneyInput from "../../components/MoneyInput";
 
 const emptyForm = (municipality, profile) => ({ municipality, profile, name: "", kind: "fixed", base: "price", value: "", sort_order: 0 });
 
@@ -264,12 +265,12 @@ export default function AdminExpenses() {
         </div>
         <div className="form-field">
           <label htmlFor="ex-price">{t("expenses.price")}</label>
-          <input id="ex-price" type="number" min="0" inputMode="decimal" value={price} onChange={(e) => setPrice(e.target.value)} />
+          <MoneyInput id="ex-price" value={price} onChange={(e) => setPrice(e.target.value)} />
         </div>
         {profile === "comprador" && (
           <div className="form-field">
             <label htmlFor="ex-credit">{t("expenses.credit")}</label>
-            <input id="ex-credit" type="number" min="0" inputMode="decimal" value={credit} onChange={(e) => setCredit(e.target.value)} />
+            <MoneyInput id="ex-credit" value={credit} onChange={(e) => setCredit(e.target.value)} />
           </div>
         )}
         <div className="form-field">

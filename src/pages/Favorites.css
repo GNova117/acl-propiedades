@@ -14,13 +14,25 @@
 }
 
 .favorites-banner__actions,
-.favorites-share {
+.favorites-share,
+.favorites-tools {
   display: flex;
   align-items: center;
   gap: 0.75rem;
   flex-wrap: wrap;
 }
 
-.favorites-share {
+.favorites-share,
+.favorites-tools {
   margin-bottom: 1.25rem;
+}
+
+.favorites-order {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.favorites-order select {
+  width: auto;
 }

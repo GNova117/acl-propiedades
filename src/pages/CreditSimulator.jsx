@@ -2,14 +2,17 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import Seo from "../components/Seo";
+import { freeToolJsonLd } from "../lib/structuredData";
+import { siteOrigin } from "../lib/site";
 import { formatMXN } from "../lib/format";
 import { simularCreditoInfonavit, calcularSubcuentaViviendaPorEmpleos } from "../lib/infonavitSimulator";
 import { useUma } from "../lib/useUma";
 import { isValidPhone, sendLead } from "../lib/lead";
-import MoneyInput from "../components/MoneyInput";
+import MoneyInput from "../components/MoneyDigitsInput";
 import { focusFirstError } from "../lib/focusFirstError";
 import { saveContact, withRemembered } from "../lib/rememberedContact";
 import "./PublicForms.css";
+import NextStep from "../components/NextStep";
 
 // 736: empieza vacío (el ejemplo va en gris) y calcula cuando están los datos.
 const isComplete = (person) => Boolean(person.edad && person.sexo && Number(person.salarioMensual) > 0);
@@ -126,7 +129,11 @@ export default function CreditSimulator() {
 
   return (
     <>
-      <Seo title={t("creditSim.seoTitle")} description={t("creditSim.subtitle")} />
+      <Seo
+        title={t("creditSim.seoTitle")}
+        description={t("creditSim.seoDescription")}
+        jsonLd={freeToolJsonLd({ name: t("creditSim.seoTitle"), description: t("creditSim.seoDescription"), url: `${siteOrigin()}/simulador-credito` })}
+      />
       <div className="container public-form-page">
         <div className="section-heading m-section">
           <h1 style={{ fontSize: "2rem" }}>{t("creditSim.title")}</h1>
@@ -347,6 +354,7 @@ export default function CreditSimulator() {
           )}
         </div>
       </div>
+      <NextStep from="simulador" />
     </>
   );
 }

@@ -36,6 +36,7 @@ export type Alert = {
   price_at_subscribe: number | null;
   active: boolean;
   unsubscribe_token: string;
+  paused_until?: string | null;
   created_at: string;
 };
 
@@ -56,6 +57,8 @@ export type Property = {
   active?: boolean | null;
   status?: string | null;
   created_at: string;
+  previous_price?: number | null;
+  price_changed_at?: string | null;
 };
 
 export type Delivery = { alert_id: string; property_id: string; kind: string; price: number | null };
@@ -123,6 +126,29 @@ const money = (v: number) => new Intl.NumberFormat("es-MX", { style: "currency",
 const priceText = (p: Property, value: number = Number(p.price)) => `${money(value)}${normalizeOperation(p.operation_type) === "renta" ? " al mes" : ""}`;
 const oneLine = (s: string) => s.replace(/\s+/g, " ").trim();
 
+// 816: los filtros de la búsqueda en la dirección del listado (mismos nombres que usa /propiedades).
+const LIST_PARAMS: Record<string, string> = {
+  type: "tipo", operation_type: "operacion", tipo_nave: "navetipo", zone: "zona", min_price: "min", max_price: "max", min_area: "minm2",
+  max_area: "maxm2", min_bedrooms: "recamaras", min_bathrooms: "banos", min_parking: "estacionamiento",
+};
+export function searchPath(criteria: Record<string, unknown> | null): string {
+  const c = criteria || {};
+  const params = new URLSearchParams();
+  for (const [key, name] of Object.entries(LIST_PARAMS)) {
+    const value = key === "operation_type" ? normalizeOperation(c[key]) : c[key];
+    if (value !== undefined && value !== null && value !== "") params.set(name, String(value));
+  }
+  if (Array.isArray(c.amenities) && c.amenities.length) params.set("amenidades", c.amenities.join(","));
+  const search = params.toString();
+  return search ? `/propiedades?${search}` : "/propiedades";
+}
+
+// 820: una casa que ya estaba y, al bajar de precio después de la suscripción, ENTRA en el presupuesto.
+const droppedIntoBudget = (p: Property, criteria: Record<string, unknown> | null, since: number): boolean => {
+  const max = num(criteria?.max_price);
+  return max != null && p.previous_price != null && Number(p.previous_price) > max && Date.parse(p.price_changed_at || "") >= since;
+};
+
 export type Notification = {
   alert: Alert;
   kind: "search" | "price" | "available";
@@ -152,7 +178,7 @@ export function planNotifications({
   }
   const out: Notification[] = [];
 
-  for (const alert of alerts.filter((a) => a.active)) {
+  for (const alert of alerts.filter((a) => a.active && !(a.paused_until && Date.parse(a.paused_until) > Date.now()))) {
     if (out.length >= MAX_NOTIFICATIONS_PER_RUN) break;
     if (alert.kind === "price") {
       const p = alert.property_id ? byId.get(alert.property_id) : undefined;
@@ -194,7 +220,7 @@ export function planNotifications({
     // que coinciden y de las que aún no se le avisó.
     const since = Date.parse(alert.created_at);
     const matches = properties
-      .filter((p) => isAvailable(p) && Date.parse(p.created_at) >= since && matchesCriteria(p, alert.criteria) && !sent.has(`${alert.id}|${p.id}|search`))
+      .filter((p) => isAvailable(p) && (Date.parse(p.created_at) >= since || droppedIntoBudget(p, alert.criteria, since)) && matchesCriteria(p, alert.criteria) && !sent.has(`${alert.id}|${p.id}|search`))
       .sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at));
     if (matches.length === 0) continue;
     const shown = matches.slice(0, MAX_ITEMS_IN_MESSAGE).map((p) => oneLine(`${p.title}${p.zone ? ` (${p.zone})` : ""} — ${priceText(p)}`));
@@ -206,7 +232,7 @@ export function planNotifications({
       propertyIds: matches.map((p) => p.id),
       prices: {},
       aviso: matches.length === 1 ? `hay una propiedad nueva que coincide con tu búsqueda: ${list}.` : `hay ${matches.length} propiedades nuevas que coinciden con tu búsqueda: ${list}.`,
-      link: matches.length === 1 ? `${siteUrl}/propiedades/${matches[0].id}` : `${siteUrl}/propiedades`,
+      link: matches.length === 1 ? `${siteUrl}/propiedades/${matches[0].id}` : `${siteUrl}${searchPath(alert.criteria)}`,
     });
   }
   return out;

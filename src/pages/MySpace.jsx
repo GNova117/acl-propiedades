@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { loadPropertiesInOrder } from "../lib/propertiesByIds";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import Seo from "../components/Seo";
@@ -15,6 +16,20 @@ export default function MySpace() {
   const { favorites } = useFavorites();
   const [items, setItems] = useState(() => getItems());
   const groups = groupItems(items);
+  // Se cuentan solo las que siguen publicadas (igual que la lista de Favoritos). Sin señal se queda el número guardado.
+  const [alive, setAlive] = useState(null);
+  const favoriteKey = favorites.join(",");
+  useEffect(() => {
+    let active = true;
+    loadPropertiesInOrder(favoriteKey ? favoriteKey.split(",") : [])
+      .then((list) => active && setAlive(list.length))
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [favoriteKey]);
+  const count = alive ?? favorites.length;
+  const empty = groups.length === 0 && count === 0;
   const locale = i18n.language?.startsWith("en") ? "en-US" : "es-MX";
 
   const forget = (item) => {
@@ -37,13 +52,15 @@ export default function MySpace() {
           <p>{t("mySpace.subtitle")}</p>
         </div>
 
+        {!empty && (
         <section className="card my-space__block" aria-labelledby="my-space-fav">
           <h2 id="my-space-fav">{t("mySpace.favorites")}</h2>
-          <p>{t("mySpace.favoritesCount", { count: favorites.length })}</p>
+          <p>{t("mySpace.favoritesCount", { count })}</p>
           <Link to="/favoritos" className="btn btn-outline btn-sm">
             {t("mySpace.openFavorites")}
           </Link>
         </section>
+        )}
 
         {groups.map((group) => (
           <section className="card my-space__block" key={group.kind} aria-labelledby={`my-space-${group.kind}`}>
@@ -67,7 +84,7 @@ export default function MySpace() {
           </section>
         ))}
 
-        {groups.length === 0 && (
+        {empty && (
           <EmptyState illustration="heart" title={t("emptyState.mySpaceTitle")} text={t("mySpace.empty")}>
             <Link to="/propiedades" className="btn btn-primary">
               {t("favorites.browseCta")}

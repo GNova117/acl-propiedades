@@ -94,11 +94,11 @@ test.describe("Página pública del asesor", () => {
     const formulario = page.locator(".advisor-page__form");
 
     await press(formulario.getByRole("button", { name: "Enviar mensaje" }));
-    await expect(formulario.getByText("Este campo es obligatorio.")).toHaveCount(3);
+    await expect(formulario.getByText("Este campo es obligatorio.")).toHaveCount(2); // el mensaje es opcional
 
     await formulario.getByLabel(/Tu nombre/).fill("Luis Visitante QA");
     await formulario.getByLabel(/Tu teléfono/).fill("123");
-    await formulario.getByLabel(/¿En qué te ayuda\?/).fill("Busco casa en Lerdo");
+    await formulario.getByLabel(/^Mensaje/).fill("Busco casa en Lerdo");
     await press(formulario.getByRole("button", { name: "Enviar mensaje" }));
     await expect(formulario.getByText("Escribe un teléfono de 10 dígitos.")).toBeVisible();
 

@@ -32,6 +32,7 @@ import SecretInput from "../../components/SecretInput";
 import { NO_AUTOFILL_PROPS } from "../../lib/noAutofill";
 import ReadOnlyScope from "../../components/ReadOnlyScope";
 import { useAuth } from "../../context/useAuth.js";
+import { useRecordName } from "../../lib/recordName";
 
 // Un campo del expediente (mismos tipos que el perfilamiento, ver FieldInput en PerfilamientoManager.jsx, más la lista con
 // texto libre del tipo de sociedad). Ninguno deja que el navegador rellene datos guardados: es el expediente de OTRA persona.
@@ -119,6 +120,7 @@ export default function AdminClientForm() {
   const [password, setPassword] = useState({ saved: false, touched: false, revealed: false, busy: false });
   // Cerrar la pestaña con cambios sin guardar pide confirmar.
   const markSaved = useUnsavedChanges(form, { ready: !loading, enabled: !saving });
+  useRecordName(isEdit ? form.name : "");
 
   // Borrador automático (igual que en propiedades, ver lib/formDraft.js): lo capturado se guarda en este navegador —sin la
   // contraseña del portal— y al volver se ofrece recuperarlo (nunca se aplica solo).

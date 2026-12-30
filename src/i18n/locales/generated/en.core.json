@@ -268,7 +268,9 @@
   "searchPlaceholderShort": "Neighborhood, street or keyword",
   "listViewShort": "List",
   "mapViewShort": "Map",
-  "resultsHeading": "Results"
+  "resultsHeading": "Results",
+  "rentsSeoDescription": "Houses, apartments and commercial spaces for rent in Torreón, Gómez Palacio, Lerdo and La Comarca Lagunera. Filter by price, pets and furnishing, and book a visit.",
+  "industrialSeoDescription": "Industrial buildings, warehouses and space for rent and sale in Torreón and La Comarca Lagunera. Check size, loading docks and location, and ask for advice."
  },
  "detail": {
   "share": "Share",
@@ -318,7 +320,8 @@
   "viewOnMaps": "View on Google Maps",
   "paymentMethodsTitle": "Payment methods",
   "paymentMethodsBody": "We accept cash payment, bank financing, INFONAVIT credit, and FOVISSSTE credit, subject to each institution's conditions and required documentation. Check with your advisor for the options available for each property.",
-  "seoDescription": "Real estate agency in La Comarca Lagunera: buying and selling houses, apartments, land and industrial warehouses in Torreón, Gómez Palacio, Lerdo, Matamoros, Francisco I. Madero and San Pedro."
+  "seoDescription": "Real estate agency in La Comarca Lagunera: buying and selling houses, apartments, land and industrial warehouses in Torreón, Gómez Palacio, Lerdo, Matamoros, Francisco I. Madero and San Pedro.",
+  "seoTitle": "About us: real estate advisors in La Laguna"
  },
  "contact": {
   "callCta": "Call",
@@ -360,7 +363,9 @@
   "showMap": "Show map",
   "mapNotice": "The map is provided by Google, which receives your IP address when you view it.",
   "mapTitle": "ACL Propiedades location",
-  "serverLimited": "Too many messages were sent from your connection. Please try again later or call us."
+  "serverLimited": "Too many messages were sent from your connection. Please try again later or call us.",
+  "directions": "Get directions",
+  "seoTitle": "Contact: real estate agency in Torreón"
  },
  "testimonials": {
   "viewAll": "See all testimonials",
@@ -437,7 +442,18 @@
   "prevPage": "Previous",
   "nextPage": "Next",
   "pageOf": "Page {{page}} of {{pages}}",
-  "byAuthor": "By {{name}}"
+  "byAuthor": "By {{name}}",
+  "search": "Search the blog",
+  "noMatches": "No articles match that filter.",
+  "rss": "Follow the blog via RSS",
+  "updatedOn": "Updated {{date}}",
+  "toc": "In this article",
+  "coverAlt": "What the cover shows (for screen readers and Google)",
+  "coverCaption": "Photo caption (optional)",
+  "seoTitle": "Tips for buying, selling and renting in Torreón",
+  "seoCategoryTitle": "{{category}}: real estate tips blog",
+  "seoCategoryDescription": "Articles about {{category}}: tips for buying, selling and renting in Torreón and La Comarca Lagunera, by ACL Propiedades.",
+  "seoPage": "{{title}} (page {{page}})"
  },
  "errorBoundary": {
   "message": "There was a problem showing this page. Try reloading it.",
@@ -454,7 +470,17 @@
   "empty": "You haven't saved any properties yet.",
   "browseCta": "Browse properties",
   "add": "Save to favorites",
-  "remove": "Remove from favorites"
+  "remove": "Remove from favorites",
+  "missing_one": "One of your saved properties is no longer listed.",
+  "missing_other": "{{count}} of your saved properties are no longer listed.",
+  "sort": "Sort",
+  "sortSaved": "As you saved them",
+  "sortCheap": "Price: lowest first",
+  "sortExpensive": "Price: highest first",
+  "clearAll": "Remove all",
+  "cleared": "All favorites removed.",
+  "removed": "Removed from favorites.",
+  "otherDevice": "Take them to another device"
  },
  "compare": {
   "title": "Compare properties",
@@ -476,11 +502,13 @@
   "rights": "All rights reserved.",
   "privacyLink": "Privacy Notice",
   "rightsLink": "Consumer Rights Notice",
-  "creditNotice": "Prices in Mexican pesos (MXN). For financed purchases, the final total price depends on variable credit and notarial costs, which must be confirmed with our sales advisors."
+  "creditNotice": "Prices in Mexican pesos (MXN). For financed purchases, the final total price depends on variable credit and notarial costs, which must be confirmed with our sales advisors.",
+  "faqLink": "FAQ"
  },
  "common": {
   "loading": "Loading...",
-  "close": "Close"
+  "close": "Close",
+  "undo": "Undo"
  },
  "developments": {
   "viewAll": "See all developments",
@@ -657,8 +685,13 @@
    "messages": "Messages",
    "visits": "Visits",
    "keys": "Keys",
-   "docs": "Documents (Front desk)"
-  }
+   "docs": "Documents (Front desk)",
+   "remodels": "Remodels",
+   "signatures": "Signatures",
+   "creditRequests": "Loan applications",
+   "appraisalRequests": "Appraisal requests"
+  },
+  "placeholderTouch": "Search…"
  },
  "novedades": {
   "admin": {
@@ -727,7 +760,10 @@
   "typing": "Typing...",
   "talkToAdvisor": "Talk to an advisor on WhatsApp",
   "unavailable": "Chat isn't available right now. Message us directly on WhatsApp and we'll be happy to help.",
-  "error": "Something went wrong. Try again or message us on WhatsApp."
+  "error": "Something went wrong. Try again or message us on WhatsApp.",
+  "cleared": "You started a new conversation.",
+  "charsLeft_one": "{{count}} character left.",
+  "charsLeft_other": "{{count}} characters left."
  },
  "gallery": {
   "prev": "Previous photo",

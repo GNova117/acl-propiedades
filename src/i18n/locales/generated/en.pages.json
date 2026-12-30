@@ -218,7 +218,9 @@
    "whatsapp": "WhatsApp",
    "facebook": "Facebook",
    "instagram": "Instagram"
-  }
+  },
+  "leave": "Leave my review",
+  "leaveMessage": "I want to share my review of ACL Propiedades: "
  },
  "contactRequest": {
   "whatsappGreetingNamed": "Hi, I am {{name}}. I am interested in {{property}}.\n{{link}}",
@@ -304,7 +306,10 @@
   "removeOne": "Remove",
   "clearAll": "Clear comparison",
   "price": "Price",
-  "parking": "Parking"
+  "parking": "Parking",
+  "amenities": "Amenities",
+  "onlyDifferent": "Show only the differences",
+  "cleared": "Comparison cleared."
  },
  "common": {
   "cancel": "Cancel",
@@ -921,7 +926,8 @@
    "disclaimer": "Simple estimate (daily salary × 30.4 = month × 12 = year × 5%, for the years worked at each job). It does not include interest or withdrawals; your real balance is confirmed in the Mi Cuenta Infonavit app."
   },
   "years_one": "{{count}} year",
-  "years_other": "{{count}} years"
+  "years_other": "{{count}} years",
+  "seoDescription": "Work out how much Infonavit credit you could get, your monthly payment and the home price you can afford in Torreón and La Laguna. Free and no sign-up."
  },
  "sellHome": {
   "streetPlaceholder": "E.g. Av. Hidalgo 123",
@@ -946,7 +952,8 @@
   "submit": "I want my estimate",
   "successTitle": "We received your request!",
   "success": "An advisor will review your property details and contact you very soon with your estimate.",
-  "another": "Send another property"
+  "another": "Send another property",
+  "seoDescription": "Sell your house, land or commercial space in Torreón and La Comarca Lagunera. We estimate its value, promote it and stay with you until closing, with no commitment."
  },
  "signing": {
   "public": {
@@ -985,7 +992,11 @@
    "unavailable_expirado": "This link has expired",
    "unavailable_bloqueado": "Link locked",
    "unavailable_cancelado": "Request cancelled",
-   "unavailableText": "Contact your ACL Propiedades advisor to get a new one."
+   "unavailableText": "Contact your ACL Propiedades advisor to get a new one.",
+   "missing": "Still needed to sign: {{items}}.",
+   "missingAgree": "accepting that you read the document",
+   "missingName": "your full name",
+   "missingSignature": "drawing your signature"
   }
  },
  "creditCompare": {
@@ -1151,7 +1162,11 @@
    "doneText": "We cancelled the alert. If you change your mind, you can ask for a new one anytime from the property list.",
    "browse": "See properties",
    "notFoundTitle": "Invalid link",
-   "notFoundText": "This link does not match any active alert. You may have already unsubscribed."
+   "notFoundText": "This link does not match any active alert. You may have already unsubscribed.",
+   "pause": "Pause for 30 days",
+   "paused": "Done: no alerts for the next 30 days.",
+   "change": "Change my search",
+   "anyProperty": "Any new property"
   },
   "admin": {
    "title": "Client alerts",
@@ -1258,7 +1273,7 @@
    },
    {
     "title": "ARCO rights",
-    "body": "You have the right to Access, Rectify, and Cancel your personal data, as well as to Object to its use (ARCO rights). To exercise them, write to us at {{email}} stating your name and your request; we will respond within a reasonable time as required by the LFPDPPP."
+    "body": "You have the right to Access, Rectify, and Cancel your personal data, as well as to Object to its use (ARCO rights). To exercise them, write to us at {{email}} stating your name and your request; we will reply within 20 business days, as required by the LFPDPPP."
    },
    {
     "title": "Cookies and tracking technologies",
@@ -1664,7 +1679,9 @@
     "title": "We couldn't open the form",
     "body": "Check your connection and try again in a few minutes."
    }
-  }
+  },
+  "fixFields_one": "Check {{count}} highlighted field.",
+  "fixFields_other": "Check the {{count}} highlighted fields."
  },
  "survey": {
   "pageTitle": "Your feedback",
@@ -1714,6 +1731,13 @@
     "title": "We already got your feedback!",
     "body": "Thank you for taking the time."
    }
+  },
+  "reasonsLabel": "What mattered most? (optional)",
+  "reasons": {
+   "precio": "Price",
+   "tamano": "Size",
+   "ubicacion": "Location",
+   "estado": "Condition"
   }
  },
  "duplicate": {
@@ -1800,7 +1824,9 @@
    "another": "Send another message",
    "rateLimited": "You just sent a message. Wait a minute before sending another.",
    "error": "The message couldn't be sent. Try again."
-  }
+  },
+  "viewProfileOf": "View profile of {{name}}",
+  "zones": "Areas with listings: {{zones}}"
  },
  "loadError": {
   "title": "We couldn't load this page",
@@ -1856,7 +1882,8 @@
     "title": "Governing law and jurisdiction",
     "body": "These conditions are governed by the laws of the United Mexican States. For any dispute, the parties submit to the competent courts of Torreón, Coahuila, without prejudice to consumer rights before the Federal Consumer Protection Agency (PROFECO)."
    }
-  ]
+  ],
+  "seoDescription": "Terms of use for the ACL Propiedades website, a real estate agency in Torreón and La Comarca Lagunera: property information, prices, visits and data."
  },
  "pdfViewer": {
   "pages": "{{count}} pages"
@@ -1932,12 +1959,12 @@
   }
  },
  "rentFilters": {
+  "anyLease": "Any length",
   "title": "Rental details",
   "furnished": "Furnished only",
   "pets": "Pets allowed",
   "maxDeposit": "Maximum deposit",
   "maxLease": "Minimum lease length",
-  "anyLease": "Any length",
   "leaseMonths_one": "Up to {{count}} month",
   "leaseMonths_other": "Up to {{count}} months",
   "availableBy": "Available no later than"
@@ -1961,5 +1988,84 @@
   "openPhoto": "Open the photo full size",
   "photoAlt": "Project progress from {{date}}",
   "footer": "Private link, just for you"
+ },
+ "legal": {
+  "index": "On this page"
+ },
+ "nextStep": {
+  "label": "Next step:",
+  "amount": "How much can I borrow?",
+  "payment": "What would I pay per month?",
+  "compare": "Compare loans",
+  "homes": "See what I can afford"
+ },
+ "linkHelp": {
+  "askNew": "Write to us and we’ll send a new one",
+  "newLinkMessage": "Hola, el enlace que me mandaron ya no me sirve. ¿Me pueden mandar uno nuevo?",
+  "notForMe": "Not meant for you? Let us know",
+  "notForMeMessage": "Hola, me llegó un enlace de ACL Propiedades que no es para mí.",
+  "replyAdvisor": "Message my advisor",
+  "reportReply": "Hola, acabo de ver el informe de visitas de «{{property}}» y quiero comentarlo.",
+  "talkToSomeone": "Talk to someone",
+  "badVisit": "Hola, califiqué mi visita y quiero platicar con alguien sobre lo que pasó.",
+  "askChanges": "I don’t agree: request changes",
+  "signChanges": "Hola, antes de firmar «{{title}}» quiero pedir cambios.",
+  "unpublished_one": "One property in this list is no longer listed.",
+  "unpublished_other": "{{count}} properties in this list are no longer listed.",
+  "scheduleLiked_one": "Schedule a visit to the one I liked",
+  "scheduleLiked_other": "Schedule visits to the {{count}} I liked",
+  "visitLiked": "Hola, quiero agendar visita a las que me gustaron: {{titles}}.",
+  "intakeWhy": "We ask for this information to open your file. If you are unsure who sent you the link, call us before filling it in."
+ },
+ "listing": {
+  "types": {
+   "any": "Properties",
+   "casa": "Houses",
+   "departamento": "Apartments",
+   "terreno": "Land",
+   "local_comercial": "Commercial spaces",
+   "nave_industrial": "Industrial buildings"
+  },
+  "venta": "{{what}} for sale",
+  "renta": "{{what}} for rent",
+  "place": "{{what}} in {{place}}",
+  "byType": "Browse by type in {{city}}",
+  "seo": "{{heading}}: photos, prices and location of what is available today. Filter, compare and book your visit with an ACL Propiedades advisor."
+ },
+ "faqPage": {
+  "title": "Frequently asked questions",
+  "subtitle": "What people ask us most about buying, selling and renting in La Laguna. This is general information: every case is different.",
+  "seoDescription": "Closing costs, documents, timing and loans: answers to the most common questions when buying or selling a home in Torreón and La Laguna.",
+  "more": "Have another question? Write to us",
+  "items": {
+   "gastos": {
+    "q": "What costs are there besides the price?",
+    "a": "The main ones are the down payment, closing costs at the notary (taxes, fees and charges), the appraisal and, if you use a loan, the lender's fees. They depend on the property and the loan, so ask your advisor for an estimate and confirm it with the notary. The loan comparison tool gives you an idea."
+   },
+   "documentos": {
+    "q": "What documents do I need to buy?",
+    "a": "You are usually asked for official ID, CURP, your tax status certificate, proof of address and birth certificate (and marriage certificate if it applies). A bank loan also needs proof of income and bank statements; Infonavit or FOVISSSTE need your social security number and loan information. Your advisor will tell you which apply to you."
+   },
+   "tiempos": {
+    "q": "How long does buying a home take?",
+    "a": "It depends on the loan and the lender. With a loan it usually takes several weeks: you reserve, the loan is approved, you sign at the notary and the property is handed over."
+   },
+   "creditos": {
+    "q": "Can I buy with Infonavit, FOVISSSTE or a bank loan?",
+    "a": "Yes, and also with cash, subject to each lender's and each property's conditions. You can compare the options in Compare loans."
+   },
+   "revisar": {
+    "q": "What should I check before reserving?",
+    "a": "That the deed is in the seller's name, the property has no liens and property tax and water are paid up. Also check for damp, cracks and the state of installations. When you reserve, always ask for a receipt and make clear what happens to the deposit if the deal falls through."
+   },
+   "visita": {
+    "q": "How do I book a visit?",
+    "a": "Open the property you like and pick a day and time under “Book a visit”, or message us on WhatsApp."
+   },
+   "vender": {
+    "q": "How do I sell my property with you?",
+    "a": "Fill in the Sell your home form. An advisor will contact you with a value estimate, free and with no commitment."
+   }
+  }
  }
 }

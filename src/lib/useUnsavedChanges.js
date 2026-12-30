@@ -12,6 +12,10 @@ export function isDirty(baseline, value) {
   return baseline !== undefined && JSON.stringify(value) !== baseline;
 }
 
+// Cuántas pantallas vigilan ya su propio formulario: la red general del panel (useFormGuard) no pregunta encima de ellas.
+let ownGuards = 0;
+export const hasOwnFormGuard = () => ownGuards > 0;
+
 export function useUnsavedChanges(value, { ready = true, enabled = true } = {}) {
   const baseline = useRef(undefined);
   if (ready && baseline.current === undefined) baseline.current = JSON.stringify(value);
@@ -23,6 +27,13 @@ export function useUnsavedChanges(value, { ready = true, enabled = true } = {}) 
 
   const { navigator } = useContext(UNSAFE_NavigationContext);
   const { t } = useTranslation();
+
+  useEffect(() => {
+    ownGuards += 1;
+    return () => {
+      ownGuards -= 1;
+    };
+  }, []);
 
   useEffect(() => {
     if (!dirty) return undefined;

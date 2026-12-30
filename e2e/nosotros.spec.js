@@ -31,8 +31,7 @@ test.describe("Nosotros", () => {
   test("sin datos no deja títulos vacíos: ni ventas, ni historia, ni certificaciones, ni equipo", async ({ page, go }) => {
     await go("/");
     await page.evaluate(() => {
-      const asesores = JSON.parse(localStorage.getItem("acl_local_advisors")).map((a) => ({ ...a, photo_url: null }));
-      localStorage.setItem("acl_local_advisors", JSON.stringify(asesores));
+      localStorage.setItem("acl_local_advisors", "[]"); // sin foto ya salen con sus iniciales: el equipo vacío es sin asesores
     });
     await go("/nosotros");
     await expect(page.getByRole("heading", { name: "Cómo trabajamos" })).toBeVisible();

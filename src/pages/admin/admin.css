@@ -2168,3 +2168,62 @@ a.admin-stat-card:focus-visible {
 .admin-card-pad {
   padding: 1.25rem 1.5rem;
 }
+
+/* 899: tablas sin versión propia, como tarjetas en el teléfono. */
+@media (max-width: 640px) {
+  .admin-table--stack,
+  .admin-table--stack tbody,
+  .admin-table--stack tr,
+  .admin-table--stack td {
+    display: block;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .admin-table--stack thead {
+    display: none;
+  }
+
+  .admin-table--stack tbody tr {
+    padding: 0.6rem 0.9rem;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .admin-table.admin-table--stack td {
+    border: 0;
+    padding: 0.2rem 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: left;
+  }
+
+  .admin-table--stack td[data-label]:not([data-label=""])::before {
+    content: attr(data-label) ": ";
+    font-weight: 600;
+    color: var(--color-text-muted);
+  }
+}
+
+/* 902: todo el encabezado se puede tocar. */
+.admin-table th[aria-sort] {
+  padding: 0;
+}
+
+.admin-table th[aria-sort] .sort-button {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.75rem 1rem;
+}
+
+/* 903: en las listas, «Eliminar» ya no llama más que «Editar»; el rojo sólido queda para la confirmación. */
+.admin-table .btn-danger {
+  background: transparent;
+  color: var(--color-danger);
+  border: 1px solid currentColor;
+}
+
+/* 897 */
+.admin-found {
+  outline: 3px solid var(--color-primary);
+  outline-offset: -3px;
+}

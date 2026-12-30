@@ -6,6 +6,7 @@ import { buildTemplateContent } from "../lib/documentTemplates";
 import { downloadContractPdf } from "../lib/contractPdf";
 import { notify } from "../lib/toast";
 import { notifyLoadError } from "../lib/loadError";
+import { selectableAdvisors } from "../lib/selectableAdvisors";
 
 // Generación de documentos a partir de una plantilla personalizada (creada
 // en /admin/plantillas-documentos, sin tocar código). A diferencia de
@@ -112,7 +113,7 @@ export default function TemplateDocGenerator() {
               <label htmlFor="tdg-advisor">{t("salesReports.table.advisor")}</label>
               <select id="tdg-advisor" value={advisorId} onChange={(e) => setAdvisorId(e.target.value)}>
                 <option value="">—</option>
-                {advisors.map((a) => (
+                {selectableAdvisors(advisors, advisorId).map((a) => (
                   <option key={a.id} value={a.id}>
                     {a.name}
                   </option>

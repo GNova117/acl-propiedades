@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { parseBlogBody } from "../lib/blogMarkdown";
+import { headingsOf, parseBlogBody } from "../lib/blogMarkdown";
 
 // Texto en línea del artículo: enlaces internos con <Link>, externos en pestaña nueva, negritas.
 function Inline({ parts }) {
@@ -18,11 +18,11 @@ function Inline({ parts }) {
   });
 }
 
-function BlogBlock({ block }) {
+function BlogBlock({ block, id }) {
   if (block.type === "heading") {
     const Tag = block.level === 2 ? "h2" : "h3";
     return (
-      <Tag>
+      <Tag id={id}>
         <Inline parts={block.inline} />
       </Tag>
     );
@@ -49,10 +49,12 @@ function BlogBlock({ block }) {
 
 // El cuerpo de un artículo ya armado (lo usan la página pública y la vista previa del panel).
 export default function BlogBody({ body, lang = "es" }) {
+  const anchors = headingsOf(body);
+  let next = 0;
   return (
     <div className="blog-post__body" lang={lang}>
       {parseBlogBody(body).map((block, i) => (
-        <BlogBlock key={i} block={block} />
+        <BlogBlock key={i} block={block} id={block.type === "heading" ? anchors[next++]?.id : undefined} />
       ))}
     </div>
   );

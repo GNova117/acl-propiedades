@@ -1,6 +1,11 @@
-import { digitsOnly, formatThousands } from "../lib/priceRanges";
+import { rawMoney, showMoney } from "../lib/moneyText";
 
-// 745: un solo campo de dinero: se ve con comas («1,500,000») y `onChange` recibe solo los dígitos.
-export default function MoneyInput({ value, onChange, ...rest }) {
-  return <input type="text" inputMode="numeric" autoComplete="off" value={formatThousands(value)} onChange={(e) => onChange(digitsOnly(e.target.value))} {...rest} />;
+// 900: campo de dinero único. `onChange` recibe el mismo evento de siempre, con el número sin comas en `target.value`.
+export default function MoneyInput({ value, onChange, name, ...props }) {
+  return (
+    <span className="money-input">
+      <span aria-hidden="true">$</span>
+      <input {...props} name={name} type="text" inputMode="decimal" value={showMoney(value)} onChange={(e) => onChange({ target: { name, value: rawMoney(e.target.value), type: "text" } })} />
+    </span>
+  );
 }

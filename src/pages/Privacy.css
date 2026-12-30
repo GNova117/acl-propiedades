@@ -43,3 +43,26 @@
 .privacy-page__rights-list li:last-child {
   margin-bottom: 0;
 }
+
+.privacy-page__block {
+  scroll-margin-top: 6rem;
+}
+
+.privacy-page__block > :last-child {
+  margin-bottom: 0;
+}
+
+.privacy-page__index {
+  padding: 1.25rem 1.75rem;
+  margin-bottom: 1.25rem;
+}
+
+.privacy-page__index ul {
+  margin: 0.5rem 0 0;
+  padding-left: 1.1rem;
+}
+
+.privacy-page__index a {
+  display: inline-block;
+  padding: 0.3rem 0;
+}

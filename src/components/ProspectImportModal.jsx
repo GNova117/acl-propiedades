@@ -8,6 +8,8 @@ import { isOnline } from "../lib/offlineQueue";
 import { MAX_IMPORT_ROWS, isImportable, markRepeats, parseProspectInput, prospectFieldsFromRow, rowIssues } from "../lib/prospectImport";
 import "./PropertyProspectsModal.css";
 import "./ProspectImportModal.css";
+import { selectableAdvisors } from "../lib/selectableAdvisors";
+import FileDrop from "./FileDrop";
 
 const NONE = [];
 const MAX_FILE_BYTES = 1_000_000;
@@ -185,7 +187,7 @@ export default function ProspectImportModal({ onClose, onImported }) {
               </button>
               <label className="btn btn-outline prospect-import__file">
                 {t("prospectImport.file")}
-                <input type="file" accept=".csv,.txt,.vcf,text/csv,text/plain,text/vcard,text/x-vcard" onChange={readFile} aria-label={t("prospectImport.file")} />
+                <FileDrop><input type="file" accept=".csv,.txt,.vcf,text/csv,text/plain,text/vcard,text/x-vcard" onChange={readFile} aria-label={t("prospectImport.file")} /></FileDrop>
               </label>
             </div>
           </>
@@ -202,7 +204,7 @@ export default function ProspectImportModal({ onClose, onImported }) {
                 <label htmlFor="import-advisor">{t("prospectImport.assignTo")}</label>
                 <select id="import-advisor" value={assignTo} onChange={(e) => setAssignTo(e.target.value)}>
                   <option value="">{t("prospectImport.noAdvisor")}</option>
-                  {advisors.map((a) => (
+                  {selectableAdvisors(advisors).map((a) => (
                     <option key={a.id} value={a.id}>
                       {a.name}
                     </option>

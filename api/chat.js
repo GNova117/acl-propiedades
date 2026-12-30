@@ -10,7 +10,7 @@
 // La llave ANTHROPIC_API_KEY vive solo en las variables de entorno de Vercel.
 import { createHmac } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
-import { CHAT_LIMITS, clientIp, normalizePropertyCode, summarizePropertiesForChat, validateIncomingMessages } from "../src/lib/chatbot.js";
+import { CHAT_LIMITS, clientIp, normalizePropertyCode, summarizePropertiesForChat, validateIncomingMessages, summarizeConversation, withAmenities } from "../src/lib/chatbot.js";
 import { accentPattern } from "../src/lib/propertySearch.js";
 import { ChatbotError, DEFAULT_MODEL, runChat } from "../server/chatbot.js";
 
@@ -42,8 +42,13 @@ function parseBody(req) {
 
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
+  // 803: el chat pregunta al abrirse si está encendido.
+  if (req.method === "GET") {
+    res.status(200).json({ configured: Boolean(process.env.ANTHROPIC_API_KEY && process.env.VITE_SUPABASE_URL && process.env.VITE_SUPABASE_ANON_KEY && process.env.SUPABASE_SERVICE_ROLE_KEY) });
+    return;
+  }
   if (req.method !== "POST") {
-    res.setHeader("Allow", "POST");
+    res.setHeader("Allow", "GET, POST");
     res.status(405).json({ error: "method" });
     return;
   }
@@ -118,30 +123,68 @@ export default async function handler(req, res) {
   if (logError) await service.from("chat_rate_limits").insert({ session_id: sessionId }); // sin la columna ip_hash todavía
 
   const searchProperties = async (args) => {
-    let query = anon.from("properties").select("code, title, price, zone, bedrooms, area_m2, type, operation_type").eq("active", true).eq("status", "disponible").limit(MAX_PROPERTIES_FETCHED);
+    let query = anon.from("properties").select("code, title, price, zone, bedrooms, area_m2, type, operation_type, amenities").eq("active", true).eq("status", "disponible").limit(MAX_PROPERTIES_FETCHED);
     if (args.type) query = query.eq("type", args.type);
     if (args.operation) query = query.eq("operation_type", args.operation);
     if (args.zone) query = query.filter("zone", "imatch", accentPattern(args.zone)); // 809
     if (args.minPrice != null) query = query.gte("price", args.minPrice);
     if (args.maxPrice != null) query = query.lte("price", args.maxPrice);
     if (args.minBedrooms != null) query = query.gte("bedrooms", args.minBedrooms);
+    if (args.minBathrooms != null) query = query.gte("bathrooms", args.minBathrooms);
+    if (args.minParking != null) query = query.gte("parking", args.minParking);
+    // Las amenidades se comparan sin acentos aquí, así que se piden más renglones; siempre de la más barata a la más cara.
+    query = query.order("price", { ascending: true });
+    if (args.amenities.length) query = query.limit(200);
     const { data, error } = await query;
+    return error ? [] : withAmenities(data, args.amenities).slice(0, MAX_PROPERTIES_FETCHED);
+  };
+  const searchDevelopments = async () => {
+    const { data, error } = await anon.from("developments").select("slug, name, zone, stage, delivery_date, units").eq("published", true);
     return error ? [] : data || [];
   };
 
   const onLead = async (lead) => {
-    const { error } = await service.from("prospectos").insert({
-      name: lead.name,
-      phone: lead.phone,
-      email: lead.email,
-      source: "chatbot",
-      stage: "nuevo",
-      looking_for: lead.interest,
-      created_by: "chatbot",
-    });
+    const talk = summarizeConversation(messages);
+    const note = talk ? `Del chat del sitio: ${talk}` : null;
+    // 806: si ese teléfono o correo ya es un prospecto, la nota va a ese en lugar de crear otro.
+    const existing = await findProspect(lead);
+    const today = new Date().toLocaleDateString("en-CA", { timeZone: "America/Mexico_City" });
+    const { error } = existing
+      ? await service
+          .from("prospectos")
+          .update({
+            notes: [existing.notes, `${today} · Volvió a escribir en el chat. ${lead.interest || ""}`.trim(), note].filter(Boolean).join("\n"),
+            next_followup_at: today,
+            updated_at: new Date().toISOString(),
+          })
+          .eq("id", existing.id)
+      : await service.from("prospectos").insert({
+          name: lead.name,
+          phone: lead.phone,
+          email: lead.email,
+          source: "chatbot",
+          stage: "nuevo",
+          looking_for: lead.interest,
+          notes: note,
+          created_by: "chatbot",
+        });
     // Si no se guardó, que falle la herramienta: el modelo recibe el error y NO le dice a la persona "ya quedó
     // registrado" cuando el prospecto se perdió (ver runTool en server/chatbot.js).
     if (error) throw new Error("No se pudo guardar el prospecto");
+  };
+  // El teléfono puede estar guardado con espacios o guiones: se buscan sus 10 dígitos en orden y se confirma aquí.
+  const findProspect = async (lead) => {
+    const columns = "id, phone, email, notes";
+    if (lead.phone) {
+      const { data } = await service.from("prospectos").select(columns).ilike("phone", `%${lead.phone.split("").join("%")}%`).limit(20);
+      const found = (data || []).find((row) => String(row.phone).replace(/\D/g, "").slice(-10) === lead.phone);
+      if (found) return found;
+    }
+    if (lead.email) {
+      const { data } = await service.from("prospectos").select(columns).eq("email", lead.email).limit(1);
+      if (data?.[0]) return data[0];
+    }
+    return null;
   };
 
   // Agendar visitas desde el chat: el código de la propiedad (el que ve en los resultados) se resuelve aquí y las
@@ -187,7 +230,7 @@ export default async function handler(req, res) {
 
   try {
     const result = await runChat(
-      { messages, searchProperties, onLead, listVisitSlots, bookVisit, currentProperty },
+      { messages, searchProperties, searchDevelopments, onLead, listVisitSlots, bookVisit, currentProperty },
       { model: process.env.CHAT_MODEL || DEFAULT_MODEL }
     );
     res.status(200).json({ configured: true, reply: result.reply, leadCaptured: result.leadCaptured, handoff: result.handoff, visitBooked: result.visitBooked });
