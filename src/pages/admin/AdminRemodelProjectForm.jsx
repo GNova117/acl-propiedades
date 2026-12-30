@@ -7,7 +7,7 @@ import SpacesEditor from "../../components/SpacesEditor";
 import "./admin.css";
 import LoadingState from "../../components/LoadingState";
 import { notify } from "../../lib/toast";
-import { notifyLoadError } from "../../lib/loadError";
+import { notifyLoadError, notifyMissing } from "../../lib/loadError";
 
 const EMPTY = { name: "", client_id: "", area_m2: "", notes: "", materials: [], spaces: [] };
 
@@ -31,7 +31,11 @@ export default function AdminRemodelProjectForm() {
   useEffect(() => {
     if (!isEdit) return;
     db.getRemodelProjectById(id).then((project) => {
-      if (!project) return;
+      if (!project) {
+        notifyMissing();
+        navigate("/admin/remodelaciones", { replace: true });
+        return;
+      }
       setForm({
         name: project.name,
         client_id: project.client_id || "",
@@ -48,7 +52,7 @@ export default function AdminRemodelProjectForm() {
       }
       setLoading(false);
     }).catch((err) => { notifyLoadError(err); setLoading(false); });
-  }, [id, isEdit]);
+  }, [id, isEdit, navigate]);
 
   const handleChange = (field) => (e) => {
     setForm((prev) => ({ ...prev, [field]: e.target.value }));

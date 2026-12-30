@@ -271,6 +271,8 @@ export const salesMethods = {
       usuario_registro: DEMO_ADMIN.email,
       created_at: idx === -1 ? new Date().toISOString() : items[idx].created_at,
       ...(idx === -1 ? {} : { source: items[idx].source, final_price: items[idx].final_price }),
+      // 1080: el precio de lista del día en que se registró la venta (como el disparador de la base).
+      precio_lista: idx === -1 ? (readStore(KEYS.properties, PROPERTIES).find((p) => p.id === propertyId)?.price ?? null) : (items[idx].precio_lista ?? null),
       ...(source !== undefined ? { source } : {}),
       ...(final_price !== undefined ? { final_price } : {}),
     };

@@ -5,7 +5,7 @@ import { db } from "../../lib/dataStore";
 import "./admin.css";
 import LoadingState from "../../components/LoadingState";
 import { notify } from "../../lib/toast";
-import { notifyLoadError } from "../../lib/loadError";
+import { notifyLoadError, notifyMissing } from "../../lib/loadError";
 import { useUnsavedChanges } from "../../lib/useUnsavedChanges";
 import BlogBody from "../../components/BlogBody";
 import { META_DESCRIPTION_MAX, META_TITLE_MAX, blogSlug, categoriesOf, isScheduled, readMinutesOf, toDatetimeLocal } from "../../lib/blogPosts";
@@ -41,7 +41,11 @@ export default function AdminBlogForm() {
     db.getBlogPosts().then((posts) => {
       setCategories(categoriesOf(posts));
       const post = posts.find((p) => p.id === id);
-      if (!post) return;
+      if (!post) {
+        notifyMissing();
+        navigate("/admin/blog", { replace: true });
+        return;
+      }
       setExisting(post);
       setForm({
         title: post.title, excerpt: post.excerpt || "", body: post.body, published: post.published,
@@ -53,7 +57,7 @@ export default function AdminBlogForm() {
       setExistingCover(post.cover_image || "");
       setLoading(false);
     }).catch((err) => { notifyLoadError(err); setLoading(false); });
-  }, [id, isEdit]);
+  }, [id, isEdit, navigate]);
 
   useEffect(() => {
     if (coverFile) {

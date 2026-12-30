@@ -383,7 +383,9 @@ export const contentMethods = {
 
   // Solo el número (sin bajar los mensajes): lo usa el contador del menú.
   async countNewContactMessages() {
-    const { count, error } = await supabase.from("contact_messages").select("id", { count: "exact", head: true }).eq("status", "nuevo");
+    const count_ = () => supabase.from("contact_messages").select("id", { count: "exact", head: true }).eq("status", "nuevo");
+    let { count, error } = await count_().is("deleted_at", null);
+    if (error) ({ count, error } = await count_()); // base sin la columna (SQL 0168 sin correr)
     if (error) throw error;
     return count || 0;
   },
@@ -400,14 +402,37 @@ export const contentMethods = {
     };
   },
 
-  async getContactMessages() {
-    return fetchAll(() => supabase.from("contact_messages").select("*").order("created_at", { ascending: false }).order("id"));
+  async getContactMessages(filters = {}) {
+    const all = (withTrashFilter) =>
+      fetchAll(() => {
+        let query = supabase.from("contact_messages").select("*").order("created_at", { ascending: false }).order("id");
+        // 986: la papelera solo sale al pedirla.
+        if (filters.trashed) query = query.not("deleted_at", "is", null);
+        else if (withTrashFilter) query = query.is("deleted_at", null);
+        return query;
+      });
+    try {
+      return await all(true);
+    } catch (err) {
+      if (!isMissingColumn(err)) throw err;
+      return filters.trashed ? [] : all(false); // base sin la columna (SQL 0168 sin correr)
+    }
   },
 
   async updateContactMessageStatus(id, status) {
     const { data, error } = await supabase.from("contact_messages").update({ status }).eq("id", id).select().single();
     if (error) throw error;
     return data;
+  },
+
+  async trashContactMessage(id) {
+    const { error } = await supabase.from("contact_messages").update({ deleted_at: new Date().toISOString() }).eq("id", id).select("id").single();
+    if (error) throw error;
+  },
+
+  async restoreContactMessage(id) {
+    const { error } = await supabase.from("contact_messages").update({ deleted_at: null }).eq("id", id).select("id").single();
+    if (error) throw error;
   },
 
   async deleteContactMessage(id) {
