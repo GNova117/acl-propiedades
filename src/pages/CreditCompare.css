@@ -102,3 +102,16 @@
 .credit-compare__note--warn {
   color: color-mix(in srgb, #b7791f 55%, var(--color-text));
 }
+
+.credit-compare__share {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+@media print {
+  .credit-compare__share,
+  .credit-compare form {
+    display: none;
+  }
+}

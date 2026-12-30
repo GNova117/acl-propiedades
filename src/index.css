@@ -415,6 +415,13 @@ summary {
   gap: var(--space-4);
 }
 
+/* 750: apilados en el teléfono, el espacio entre campos es el de cada campo (no se suma el de la fila). */
+@media (max-width: 640px) {
+  .form-row {
+    row-gap: 0;
+  }
+}
+
 .skip-link {
   position: absolute;
   left: -999px;

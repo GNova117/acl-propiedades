@@ -29,6 +29,10 @@
     font-size: var(--text-xs);
     font-weight: var(--weight-medium);
     text-decoration: none;
+    border: 0;
+    background: none;
+    font-family: inherit;
+    cursor: pointer;
   }
 
   .public-tab-bar__tab.is-active {

@@ -5,6 +5,7 @@ import "./ShareButton.css";
 import { trackConversion } from "../lib/conversions";
 import { copyFallback } from "../lib/toast";
 import { useDismissDetails } from "../lib/useDismissDetails";
+import { withLanguage } from "../lib/publicNav";
 
 // Con Web Share API (la mayoría de navegadores móviles y algunos de
 // escritorio) un solo botón abre la hoja nativa de compartir del sistema
@@ -17,12 +18,13 @@ import { useDismissDetails } from "../lib/useDismissDetails";
 // arma uno genérico con solo título y URL, para no romper otros usos
 // futuros de este botón que no tengan un texto propio que armar.
 // `propertyId`: si es de una propiedad, cada vez que se comparte cuenta para su informe de interés.
-export default function ShareButton({ title, text, url, openUpward = false, propertyId }) {
-  const { t } = useTranslation();
+export default function ShareButton({ title, text, url: baseUrl, openUpward = false, propertyId }) {
+  const { t, i18n } = useTranslation();
+  const url = withLanguage(baseUrl, i18n.language);
   const [copied, setCopied] = useState(false);
   const { ref: menuRef, close: closeMenu } = useDismissDetails();
   const canNativeShare = typeof navigator !== "undefined" && typeof navigator.share === "function";
-  const shareText = text || `${title} — ${url}`;
+  const shareText = (text && baseUrl ? text.split(baseUrl).join(url) : text) || `${title} — ${url}`;
 
   const handleNativeShare = async () => {
     trackPropertyEvent("share", propertyId);

@@ -2,11 +2,18 @@
  "badges": {
   "wasPrice": "Was {{price}}"
  },
+ "monthlyEstimate": {
+  "perMonth": "≈ {{amount}}/mo"
+ },
+ "zoneStats": {
+  "medianPrice": "typical price"
+ },
  "googleReviews": {
   "soon": "Coming soon",
   "soonText": "Soon you'll see our customers' Google reviews here."
  },
  "detail": {
+  "reportErrorMessage": "I found a mistake in listing {{code}} ({{url}}): ",
   "features": "Features",
   "contactAdvisor": "Contact advisor",
   "advisorCard": "Assigned advisor",
@@ -167,6 +174,9 @@
   "changedBy": "Changed by",
   "noResults": "No changes recorded yet for this property.",
   "button": "History"
+ },
+ "footer": {
+  "quickLinks": "Quick links"
  },
  "bulkActions": {
   "selectAll": "Select all",
@@ -339,6 +349,7 @@
     "imageAlt": "Site plan: click where the selected lot goes"
    },
    "payment": {
+    "nameEn": "Name in English (optional)",
     "hint": "How buyers can pay during presale. Shown on the development page and on each unit's sheet, with amounts calculated from its price.",
     "reservationAmount": "Reservation amount",
     "reservationAmountHint": "In pesos; it counts toward the down payment. Optional.",
@@ -1870,6 +1881,12 @@
    "document": "Document captured: {{type}}"
   },
   "missing": "Couldn't load: {{items}}. The history may be incomplete."
+ },
+ "sellHome": {
+  "zone": "Zone",
+  "zoneUnknown": "I'm not sure",
+  "address": "Address or neighborhood",
+  "addressPlaceholder": "E.g. 123 Hidalgo Ave, Centro, Torreón"
  },
  "socialPost": {
   "button": "Post on social media",

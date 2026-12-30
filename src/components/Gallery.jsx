@@ -1,4 +1,5 @@
 import ResponsiveImg from "./ResponsiveImg";
+import { responsiveProps } from "../lib/imageVariants";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
@@ -24,7 +25,7 @@ const distance = (a, b) => Math.hypot(a.clientX - b.clientX, a.clientY - b.clien
 // a <body> — igual que el mapa en pantalla completa — para no quedar atrapado
 // detrás de algún ancestro de la página que cree su propio stacking context.
 // `altFor(index)` (opcional, 256/468): texto alternativo propio de cada foto; sin él, «Título - número».
-export function Lightbox({ images, index, onIndexChange, onClose, alt, altFor = null }) {
+export function Lightbox({ images, index, onIndexChange, onClose, alt, altFor = null, captionFor = null, action = null }) {
   const { t } = useTranslation();
   const [view, setView] = useState({ scale: 1, x: 0, y: 0 });
   const [gesturing, setGesturing] = useState(false);
@@ -39,7 +40,13 @@ export function Lightbox({ images, index, onIndexChange, onClose, alt, altFor = 
   useEffect(() => {
     for (const offset of [1, -1]) {
       const src = images[index + offset];
-      if (src) new Image().src = src;
+      // 675: se adelanta el tamaño que le toca a la pantalla, no el archivo original.
+      if (src) {
+        const { src: fallback, srcSet, sizes } = responsiveProps(src, "100vw");
+        const next = new Image();
+        if (srcSet) Object.assign(next, { sizes, srcset: srcSet });
+        next.src = fallback;
+      }
     }
   }, [images, index]);
 
@@ -172,6 +179,7 @@ export function Lightbox({ images, index, onIndexChange, onClose, alt, altFor = 
       <div className="gallery-lightbox__backdrop" onClick={onClose} aria-hidden="true" />
       <div className="gallery-lightbox__top">
         <span className="gallery-lightbox__counter">{t("gallery.counter", { current: index + 1, total: images.length })}</span>
+        {action}
         <a className="gallery-lightbox__download" href={images[index]} target="_blank" rel="noopener noreferrer" download aria-label={t("gallery.download")}>
           ⬇
         </a>
@@ -195,7 +203,7 @@ export function Lightbox({ images, index, onIndexChange, onClose, alt, altFor = 
         )}
         <img
           ref={imgRef}
-          src={images[index]}
+          {...responsiveProps(images[index], "100vw")}
           alt={altFor ? altFor(index) : `${alt} - ${index + 1}`}
           className={`gallery-lightbox__image ${zoomed ? "gallery-lightbox__image--zoomed" : ""} ${gesturing ? "is-gesturing" : ""}`}
           style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.scale})` }}
@@ -208,6 +216,7 @@ export function Lightbox({ images, index, onIndexChange, onClose, alt, altFor = 
           </button>
         )}
       </div>
+      {captionFor?.(index) && <p className="gallery-lightbox__caption">{captionFor(index)}</p>}
       <p className="gallery-lightbox__hint">{t("gallery.zoomHint")}</p>
 
       {images.length > 1 && (
@@ -233,7 +242,7 @@ export function Lightbox({ images, index, onIndexChange, onClose, alt, altFor = 
 // Foto de reemplazo propia (sin texto, sin servicio externo): antes venía de placehold.co, en inglés y con un tercero.
 export const NO_PHOTO = "/sin-foto.svg";
 
-export default function Gallery({ images, alt, altFor = null }) {
+export default function Gallery({ images, alt, altFor = null, captionFor = null, action = null }) {
   const [active, setActive] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const list = images && images.length > 0 ? images : [NO_PHOTO];
@@ -328,7 +337,7 @@ export default function Gallery({ images, alt, altFor = null }) {
       )}
 
       {lightboxOpen && (
-        <Lightbox images={list} index={active} onIndexChange={setLightboxIndex} onClose={() => setLightboxOpen(false)} alt={alt} altFor={altFor} />
+        <Lightbox images={list} index={active} onIndexChange={setLightboxIndex} onClose={() => setLightboxOpen(false)} alt={alt} altFor={altFor} captionFor={captionFor} action={action} />
       )}
     </div>
   );

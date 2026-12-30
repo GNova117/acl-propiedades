@@ -178,12 +178,19 @@ test.describe("Vendidas recientemente: cuántos días tardó cada venta", () => 
 test.describe("Simulador de crédito público", () => {
   test("está en el pie, calcula al cambiar los datos y deja el contacto", async ({ page, go, press }) => {
     await go("/");
+    // En el teléfono los grupos del pie van plegados: se abren antes de tocar el enlace.
+    await expect(page.locator(".site-footer")).toBeVisible();
+    await page.locator(".site-footer details").evaluateAll((groups) => groups.forEach((group) => (group.open = true)));
     await press(page.locator(".site-footer").getByRole("link", { name: "Simulador de crédito" }));
     await page.waitForURL("**/simulador-credito");
     await expect(page.getByRole("heading", { level: 1 })).toContainText("Simulador de crédito Infonavit");
 
-    const resultado = page.locator(".card", { hasText: "Plazo" }).first();
-    await expect(resultado).toBeVisible();
+    // 736: empieza vacío y calcula cuando están edad, sexo y salario.
+    await expect(page.getByText("Llena edad, sexo y salario para ver el resultado.")).toBeVisible();
+    await page.fill("#cs-edad", "30");
+    await page.selectOption("#cs-sexo", "mujer");
+    await page.fill("#cs-salario", "12000");
+    await expect(page.locator(".public-form-result__rows")).toContainText("Plazo");
     const antes = await page.locator("main").innerText();
     await page.fill("#cs-salario", "30000");
     await expect.poll(() => page.locator("main").innerText()).not.toBe(antes);
@@ -207,7 +214,7 @@ test.describe("«Vende tu casa»: estimado al instante", () => {
     const caja = page.locator(".sell-estimate");
     await expect(caja).toContainText("Elige tu zona");
 
-    await page.selectOption("#sh-zone", { label: "Torreón" });
+    await page.fill("#sh-zone", "Torreón");
     await page.fill("#sh-land", "200");
     await expect(caja, "una casa necesita también la construcción").toContainText("Elige tu zona");
     await page.fill("#sh-built", "150");

@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from "react";
-import { NavLink, useLocation } from "react-router-dom";
+import { Link, NavLink, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import Logo from "./Logo";
 import ThemeToggle from "./ThemeToggle";
@@ -10,6 +10,8 @@ import PropertyTypeIcon from "./PropertyTypeIcon";
 import { db } from "../lib/dataStore";
 import { OFFICE } from "../lib/office.js";
 import { useMediaQuery } from "../lib/useMediaQuery";
+import { useSectionVisibility } from "../lib/useSectionVisibility";
+import { OPEN_MENU_EVENT, showsHeaderSearch } from "../lib/publicNav";
 import "./Header.css";
 
 // `typeKey`: si el tipo de propiedad correspondiente está desactivado
@@ -42,8 +44,6 @@ const NAV_ITEMS = [
   // 270: en teléfono el corazón de arriba pasa al menú con su nombre (en pantalla grande basta el ícono con su contador).
   { to: "/favoritos", key: "nav.favorites", mobileOnly: true },
 ];
-
-const NAV_TYPE_KEYS = PROPERTY_GROUP.filter((item) => item.typeKey).map((item) => item.typeKey);
 
 // ¿La página abierta es de algún apartado de propiedades? (para marcar «Propiedades ▾» como activo, fichas incluidas).
 const inPropertyGroup = (pathname) => PROPERTY_GROUP.some(({ to }) => pathname === to || pathname.startsWith(`${to}/`));
@@ -171,16 +171,13 @@ export default function Header() {
   const [open, setOpen] = useState(false);
   // 318: en teléfono el encabezado solo lleva logotipo, favoritos y menú; tema e idioma viven dentro del menú.
   const narrow = useMediaQuery("(max-width: 1180px)");
-  const [propertyTypes, setPropertyTypes] = useState([]);
+  const isSectionVisible = useSectionVisibility();
+  const { pathname } = useLocation();
   const [hasDevelopments, setHasDevelopments] = useState(false);
   // 586: al girar o ensanchar la ventana el menú del teléfono desaparece; si seguía «abierto», la página no se desplazaba.
   useEffect(() => {
     if (!narrow) setOpen(false);
   }, [narrow]);
-  // null = aún no llega (o falló): en ese caso no se oculta nada por
-  // conteo, igual que isTypeActive con propertyTypes vacío.
-  const [typeCounts, setTypeCounts] = useState(null);
-
   // Menú del teléfono abierto: Escape lo cierra y el fondo no se desplaza detrás.
   useEffect(() => {
     if (!open) return undefined;
@@ -194,24 +191,19 @@ export default function Header() {
     };
   }, [open]);
 
+  // 607: «Menú» en la barra inferior del teléfono abre este mismo menú.
   useEffect(() => {
-    db.getPropertyTypes().then(setPropertyTypes).catch(() => setPropertyTypes([]));
-    db.getDevelopments({ publishedOnly: true }).then((list) => setHasDevelopments(list.length > 0)).catch(() => setHasDevelopments(false));
-    // Solo los conteos por tipo (antes bajaba todas las propiedades activas).
-    db.getTypeCounts()
-      .then((counts) => setTypeCounts(Object.fromEntries(NAV_TYPE_KEYS.map((key) => [key, counts[key] || 0]))))
-      .catch(() => setTypeCounts(null));
+    const onOpen = () => setOpen(true);
+    window.addEventListener(OPEN_MENU_EVENT, onOpen);
+    return () => window.removeEventListener(OPEN_MENU_EVENT, onOpen);
   }, []);
 
-  const isTypeActive = (key) => {
-    const type = propertyTypes.find((pt) => pt.key === key);
-    return !type || type.active !== false;
-  };
-
-  const hasListings = (key) => !typeCounts || typeCounts[key] > 0;
+  useEffect(() => {
+    db.getDevelopments({ publishedOnly: true }).then((list) => setHasDevelopments(list.length > 0)).catch(() => setHasDevelopments(false));
+  }, []);
 
   const isVisible = (item) =>
-    (!item.mobileOnly || narrow) && (!item.needsDevelopments || hasDevelopments) && (!item.typeKey || (isTypeActive(item.typeKey) && hasListings(item.typeKey)));
+    (!item.mobileOnly || narrow) && (!item.needsDevelopments || hasDevelopments) && (!item.typeKey || isSectionVisible(item.typeKey));
   const visibleNavItems = NAV_ITEMS.filter(isVisible);
   const visibleGroup = PROPERTY_GROUP.filter(isVisible);
   const closeMenu = () => setOpen(false);
@@ -223,7 +215,7 @@ export default function Header() {
           <Logo size="sm" />
         </NavLink>
 
-        <nav className={`site-nav ${open ? "site-nav--open" : ""}`} aria-label={t("a11y.mainNav")}>
+        <nav id="site-nav" className={`site-nav ${open ? "site-nav--open" : ""}`} aria-label={t("a11y.mainNav")}>
           <ul>
             {visibleNavItems.map((item) =>
               item.group ? (
@@ -262,6 +254,15 @@ export default function Header() {
               <span>{OFFICE.phoneDisplay}</span>
             </a>
           )}
+          {/* 609: fuera de la portada y los listados no había buscador a la mano. */}
+          {showsHeaderSearch(pathname) && (
+            <Link to="/propiedades" state={{ focusSearch: true }} className="icon-toggle site-header__search" aria-label={t("a11y.searchProperties")} title={t("a11y.searchProperties")}>
+              <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                <circle cx="11" cy="11" r="7" />
+                <path d="m21 21-4.5-4.5" />
+              </svg>
+            </Link>
+          )}
           <CompareLink />
           <FavoritesLink />
           {!narrow && (
@@ -274,6 +275,7 @@ export default function Header() {
             type="button"
             className="site-header__burger"
             onClick={() => setOpen((v) => !v)}
+            aria-controls="site-nav"
             aria-label={t(open ? "a11y.closeMenu" : "a11y.openMenu")}
             aria-expanded={open}
           >

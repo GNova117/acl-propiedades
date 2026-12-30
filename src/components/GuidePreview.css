@@ -1,0 +1,54 @@
+.guide-preview {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.6rem;
+  margin-top: 1rem;
+}
+
+/* Hojas a escala: se ve el formato y el arranque del texto; lo demás queda cortado a propósito. */
+.guide-preview__page {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  aspect-ratio: 17 / 22;
+  overflow: hidden;
+  padding: 0.6rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: #fff;
+  color: #1f2937;
+  font-size: 0.75rem;
+  line-height: 1.35;
+}
+
+.guide-preview__page p,
+.guide-preview__page ul {
+  margin: 0;
+}
+
+.guide-preview__page ul {
+  padding-left: 0.9rem;
+}
+
+.guide-preview__page--cover {
+  justify-content: center;
+  text-align: center;
+  background: #0d3b73;
+  color: #fff;
+}
+
+.guide-preview__page--cover strong {
+  font-size: 0.95rem;
+}
+
+.guide-preview__brand {
+  margin-top: 0.6rem;
+  font-weight: 700;
+}
+
+/* La hoja es blanca en los dos temas. */
+.guide-preview__page p,
+.guide-preview__page li,
+.guide-preview__page strong {
+  color: inherit;
+}

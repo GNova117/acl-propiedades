@@ -42,7 +42,8 @@ export async function sendLead({ rateKey, honeypot, name, phone, message, channe
       /* sin almacenamiento */
     }
     return "success";
-  } catch {
-    return "error";
+  } catch (err) {
+    // 733: el límite del servidor se explica como el del navegador («espera un minuto»).
+    return err?.code === "rate_limited" ? "rateLimited" : "error";
   }
 }

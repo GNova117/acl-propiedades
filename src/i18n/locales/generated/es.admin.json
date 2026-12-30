@@ -2,11 +2,18 @@
  "badges": {
   "wasPrice": "Antes {{price}}"
  },
+ "monthlyEstimate": {
+  "perMonth": "≈ {{amount}}/mes"
+ },
+ "zoneStats": {
+  "medianPrice": "precio típico"
+ },
  "googleReviews": {
   "soon": "Próximamente",
   "soonText": "Muy pronto verás aquí las reseñas de nuestros clientes en Google."
  },
  "detail": {
+  "reportErrorMessage": "Encontré un error en la publicación {{code}} ({{url}}): ",
   "features": "Características",
   "contactAdvisor": "Contactar al asesor",
   "advisorCard": "Asesor asignado",
@@ -167,6 +174,9 @@
   "changedBy": "Modificado por",
   "noResults": "Aún no hay cambios registrados para esta propiedad.",
   "button": "Historial"
+ },
+ "footer": {
+  "quickLinks": "Enlaces rápidos"
  },
  "bulkActions": {
   "selectAll": "Seleccionar todos",
@@ -339,6 +349,7 @@
     "imageAlt": "Plano de lotificación: haz clic en el lugar del lote elegido"
    },
    "payment": {
+    "nameEn": "Nombre en inglés (opcional)",
     "hint": "Cómo se puede pagar en preventa. Se muestran en la página del desarrollo y en la ficha de cada unidad, con los montos calculados con su precio.",
     "reservationAmount": "Monto del apartado",
     "reservationAmountHint": "En pesos; se abona al enganche. Opcional.",
@@ -1870,6 +1881,12 @@
    "document": "Documento capturado: {{type}}"
   },
   "missing": "No se pudo cargar: {{items}}. El historial puede estar incompleto."
+ },
+ "sellHome": {
+  "zone": "Zona",
+  "zoneUnknown": "No estoy seguro",
+  "address": "Dirección o colonia",
+  "addressPlaceholder": "Ej. Av. Hidalgo 123, col. Centro, Torreón"
  },
  "socialPost": {
   "button": "Publicar en redes",

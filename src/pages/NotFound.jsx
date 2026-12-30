@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import Seo from "../components/Seo";
 import EmptyState from "../components/EmptyState";
 import PropertyCard from "../components/PropertyCard";
 import LoadingState from "../components/LoadingState";
 import { db } from "../lib/dataStore";
+import { suggestForPath } from "../lib/notFoundSuggestions";
+import { reportNotFound } from "../lib/errorReporter";
 import "./NotFound.css";
 
 const FEATURED_COUNT = 3;
@@ -14,18 +16,25 @@ const FEATURED_COUNT = 3;
 export default function NotFound() {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
   const [query, setQuery] = useState("");
   const [featured, setFeatured] = useState(null); // null: cargando
 
+  // 620: queda registrada la dirección que se pidió, para verla en «Errores del sitio».
+  useEffect(() => {
+    reportNotFound(pathname);
+  }, [pathname]);
+
+  // 618/619: solo los candidatos del inicio (no todo el catálogo), según la dirección buscada o mezclando tipos.
   useEffect(() => {
     let active = true;
-    db.getProperties({ activeOnly: true })
-      .then((rows) => active && setFeatured(rows.filter((p) => p.status === "disponible").slice(0, FEATURED_COUNT)))
+    db.getHomeData()
+      .then((home) => active && setFeatured(suggestForPath(home.featuredPool, pathname, FEATURED_COUNT)))
       .catch(() => active && setFeatured([]));
     return () => {
       active = false;
     };
-  }, []);
+  }, [pathname]);
 
   const handleSearch = (e) => {
     e.preventDefault();
@@ -42,7 +51,7 @@ export default function NotFound() {
           <input id="not-found-q" className="field-control" type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t("notFound.searchPlaceholder")} />
           <button type="submit" className="btn btn-primary">{t("notFound.search")}</button>
         </form>
-        <Link to="/" className="btn btn-primary">{t("notFound.home")}</Link>
+        <Link to="/" className="btn btn-outline">{t("notFound.home")}</Link>
         <Link to="/propiedades" className="btn btn-outline">{t("notFound.browse")}</Link>
       </EmptyState>
 

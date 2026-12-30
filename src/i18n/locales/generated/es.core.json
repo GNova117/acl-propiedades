@@ -30,6 +30,14 @@
   "mySpace": "Mi espacio"
  },
  "hero": {
+  "recentSearches": "Tus últimas búsquedas:",
+  "searchCount_other": "Ver {{count}} propiedades",
+  "searchCount_one": "Ver {{count}} propiedad",
+  "anyBedrooms": "Cualquiera",
+  "searchBedrooms": "Recámaras",
+  "rent": "Rentar",
+  "buy": "Comprar",
+  "searchOperation": "Quiero",
   "callPrompt": "¿Prefieres hablar con alguien? Llámanos al",
   "maxPricePlaceholder": "Sin límite",
   "title": "Encuentra tu próxima propiedad en La Comarca Lagunera",
@@ -69,7 +77,7 @@
   "soldInDays_other": "Vendida en {{count}} días"
  },
  "monthlyEstimate": {
-  "perMonth": "≈ {{amount}}/mes",
+  "perMonthWithDown": "≈ {{amount}}/mes con {{down}} % de enganche",
   "hint": "Estimado con {{down}}% de enganche, a {{years}} años y tasa de {{rate}}%. Es solo una referencia, no una oferta ni una aprobación de crédito."
  },
  "googleReviews": {
@@ -87,6 +95,10 @@
   "videoLabel": "Recorrido en video de {{title}}"
  },
  "categories": {
+  "renta": {
+   "title": "Rentas",
+   "desc": "Casas, departamentos y locales en renta."
+  },
   "eyebrow": "Explora por categoría",
   "title": "Encuentra el tipo de propiedad ideal para ti",
   "properties_one": "{{count}} propiedad disponible",
@@ -133,6 +145,20 @@
   "rentada": "Rentada"
  },
  "properties": {
+  "alsoIn": "También en…",
+  "mapTapToMove": "Toca para mover el mapa",
+  "mapWheelHint": "Usa Ctrl + rueda para acercar el mapa",
+  "navesElsewhere_other": "¿Buscas nave industrial? Hay {{count}} en Naves",
+  "navesElsewhere_one": "¿Buscas nave industrial? Hay {{count}} en Naves",
+  "searchPlaceholderShort_local_comercial": "plaza, avenida principal",
+  "searchPlaceholder_local_comercial": "plaza, avenida principal, estacionamiento",
+  "searchPlaceholderShort_terreno": "esquina, 200 m²",
+  "searchPlaceholder_terreno": "esquina, 200 m², Senderos",
+  "searchPlaceholderShort_nave_industrial": "andenes, 2",
+  "searchPlaceholder_nave_industrial": "andenes, 2,000 m², parque industrial",
+  "allCredits": "Todos",
+  "anyValue": "Cualquiera",
+  "pagination": "Páginas de resultados",
   "rentsTitle": "Propiedades en renta",
   "rentsSubtitle": "Casas, departamentos, locales y naves en renta en La Comarca Lagunera. Filtra por amueblado, mascotas, depósito, plazo y fecha de disponibilidad.",
   "mapLegend": "Colores de los marcadores por tipo de propiedad",
@@ -209,6 +235,7 @@
   "amenities": "Amenidades",
   "sortBy": "Ordenar por",
   "sort": {
+   "price_drop": "Bajaron de precio",
    "newest": "Más recientes",
    "price_asc": "Precio: menor a mayor",
    "price_desc": "Precio: mayor a menor",
@@ -437,9 +464,12 @@
   "full": "Ya tienes {{max}} propiedades en comparación"
  },
  "footer": {
+  "testimonials": "Testimonios",
+  "groupCompany": "La empresa",
+  "groupTools": "Herramientas",
+  "groupSearch": "Buscar",
   "termsLink": "Términos y condiciones",
   "tagline": "Compra y venta de casas, departamentos, terrenos y naves industriales en La Comarca Lagunera.",
-  "quickLinks": "Enlaces rápidos",
   "zones": "Zonas",
   "contactInfo": "Contacto",
   "followUs": "Síguenos",
@@ -458,6 +488,7 @@
   "stripTitle": "Torres y desarrollos",
   "stripSubtitle": "Torres de departamentos y privadas residenciales, con su disponibilidad al día, desde un mismo lugar.",
   "card": {
+   "delivery": "Entrega: {{date}}",
    "from": "Desde {{price}}",
    "availability": "{{available}} de {{total}} disponibles",
    "soldOut": "Todos los departamentos vendidos",
@@ -941,6 +972,8 @@
   "list": "Zonas"
  },
  "a11y": {
+  "backToTop": "Volver arriba",
+  "searchProperties": "Buscar propiedades",
   "closeMenu": "Cerrar menú",
   "switchToEnglish": "EN · Switch to English",
   "switchToSpanish": "ES · Cambiar a español",
@@ -950,6 +983,7 @@
   "loadingSite": "Cargando ACL Propiedades…"
  },
  "tabBar": {
+  "menu": "Menú",
   "label": "Navegación rápida",
   "search": "Buscar",
   "favorites": "Favoritos",

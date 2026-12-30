@@ -594,3 +594,56 @@ body.presentation-mode .property-detail__nav {
     display: none;
   }
 }
+
+/* 681: aire entre el icono y «¿Cómo se calcula?». */
+.property-detail__monthly-info summary span[aria-hidden] {
+  margin-right: 0.3rem;
+}
+
+/* 688: «Reportar un error» con área de toque suficiente. */
+.report-error .property-detail__report {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 0.4rem;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.report-error__options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.4rem;
+}
+
+.property-detail__video {
+  margin: 0;
+}
+
+.property-detail__video video {
+  width: 100%;
+}
+
+.property-detail__video video.property-detail__video--vertical {
+  width: auto;
+}
+
+.property-detail__loading-tour {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-drawer);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(10, 17, 32, 0.85);
+  color: #fff;
+}
+
+.property-detail__sell-first {
+  margin-top: 0.75rem;
+  font-size: 0.9rem;
+}

@@ -5,6 +5,9 @@ import Seo from "../components/Seo";
 import { BUYER_GUIDE } from "../lib/buyerGuide";
 import { isValidPhone } from "../lib/lead";
 import { retryPendingGuideLead, sendGuideLead } from "../lib/guideLead";
+import GuidePreview from "../components/GuidePreview";
+import { focusFirstError } from "../lib/focusFirstError";
+import { saveContact, withRemembered } from "../lib/rememberedContact";
 import "./PublicForms.css";
 
 // Guía del comprador en PDF a cambio de nombre y teléfono. El PDF se arma en
@@ -15,7 +18,7 @@ const initialLead = { name: "", phone: "", empresa: "" };
 
 export default function BuyerGuide() {
   const { t } = useTranslation();
-  const [lead, setLead] = useState(initialLead);
+  const [lead, setLead] = useState(() => withRemembered(initialLead));
   const [errors, setErrors] = useState({});
   const [status, setStatus] = useState("idle"); // idle | sending | done | pdfError
   const [downloading, setDownloading] = useState(false);
@@ -47,11 +50,12 @@ export default function BuyerGuide() {
     if (!lead.phone.trim()) next.phone = t("contact.required");
     else if (!isValidPhone(lead.phone)) next.phone = t("contactRequest.invalidPhone");
     setErrors(next);
-    if (Object.keys(next).length > 0) return;
+    if (Object.keys(next).length > 0) return focusFirstError(e.target);
 
     setStatus("sending");
     // 752: la guía se entrega aunque falle el registro; ese se reintenta aparte.
     await sendGuideLead(lead);
+    saveContact(lead);
     setStatus((await download()) ? "done" : "pdfError");
     setLead(initialLead);
   };
@@ -75,6 +79,7 @@ export default function BuyerGuide() {
             ))}
           </ul>
           <p className="form-hint">{t("buyerGuide.spanishNote")}</p>
+          <GuidePreview />
         </div>
 
         <div className="card public-form-card mt-6">
@@ -100,12 +105,12 @@ export default function BuyerGuide() {
               </div>
               <div className="form-row">
                 <div className="form-field">
-                  <label htmlFor="bg-name">{t("contact.name")}</label>
+                  <label htmlFor="bg-name">{t("contact.name")} <span aria-hidden="true">*</span></label>
                   <input id="bg-name" name="name" autoComplete="name" value={lead.name} onChange={changeLead} aria-invalid={Boolean(errors.name)} />
                   {errors.name && <span className="form-error">{errors.name}</span>}
                 </div>
                 <div className="form-field">
-                  <label htmlFor="bg-phone">{t("contact.phone")}</label>
+                  <label htmlFor="bg-phone">{t("contact.phone")} <span aria-hidden="true">*</span></label>
                   <input
                     id="bg-phone"
                     name="phone"

@@ -47,3 +47,13 @@
     scroll-snap-align: center;
   }
 }
+
+/* 596: tarjetas de una fila a la misma altura, con los botones alineados abajo. */
+.featured-properties__grid > .reveal,
+.featured-properties__grid .property-card {
+  height: 100%;
+}
+
+.featured-properties__grid .property-card__footer {
+  margin-top: auto;
+}

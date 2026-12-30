@@ -953,3 +953,40 @@
   padding: 0.85rem 0.95rem;
 }
 
+
+.dev-dialog__plan {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+}
+
+.dev-dialog__plan img {
+  width: 100%;
+}
+
+.dev-dialog__plan span {
+  display: block;
+  padding: 0.4rem;
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+}
+
+.dev-lot-sketch {
+  max-width: 100%;
+  height: auto;
+  margin: 0.5rem 0;
+  font-size: 12px;
+  fill: currentColor;
+}
+
+.dev-lot-sketch rect {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+
+.dev-lot-sketch__street {
+  font-size: 10px;
+  opacity: 0.7;
+}

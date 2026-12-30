@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { developmentStats, isPrivada } from "../lib/developments";
-import { formatMXN, formatArea } from "../lib/format";
+import { formatMXN, formatArea, formatDeliveryDate } from "../lib/format";
 import Logo from "./Logo";
 import ResponsiveImg from "./ResponsiveImg";
 import "./DevelopmentCard.css";
@@ -14,7 +14,7 @@ import "./DevelopmentCard.css";
 // 553: `headingLevel` 2 donde la tarjeta va justo debajo del título de la página (/desarrollos); 3 debajo de una sección.
 export default function DevelopmentCard({ development, headingLevel = 3 }) {
   const Heading = `h${headingLevel}`;
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const stats = developmentStats(development);
   const privada = isPrivada(development);
   const context = privada ? "privada" : undefined;
@@ -33,6 +33,10 @@ export default function DevelopmentCard({ development, headingLevel = 3 }) {
           <Link to={to}>{development.name}</Link>
         </Heading>
         {development.tagline && <p className="development-card__tagline">{development.tagline}</p>}
+        {/* 706 */}
+        {development.delivery_date && (
+          <p className="development-card__delivery">{t("developments.card.delivery", { date: formatDeliveryDate(development.delivery_date, i18n.language) })}</p>
+        )}
         <p className="development-card__price">
           {stats.fromPrice != null ? t("developments.card.from", { price: formatMXN(stats.fromPrice) }) : t("developments.card.soldOut", { context })}
         </p>

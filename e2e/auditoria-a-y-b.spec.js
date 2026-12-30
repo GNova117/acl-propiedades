@@ -15,11 +15,13 @@ test.describe("Tanda A y B", () => {
     await expect(page.locator(".blog-post__share")).toContainText("Compartir");
   });
 
-  test("«Reportar un error» abre Contacto con el mensaje empezado", async ({ page, go, press }) => {
+  test("«Reportar un error» ofrece motivos y arma el mensaje de WhatsApp", async ({ page, go, press }) => {
     await go("/propiedades/prop-1");
+    // 689: se elige el motivo sin salir de la ficha y se manda por WhatsApp.
     await press(page.locator(".property-detail__report"));
-    await page.waitForURL("**/contacto?mensaje=**");
-    await expect(page.locator("textarea[name=message]")).toHaveValue(/Encontré un error en la publicación ACL-/);
+    const motivo = page.locator(".report-error__options a").first();
+    await expect(motivo).toHaveAttribute("href", /wa\.me\/.*ACL-/);
+    await expect(page).toHaveURL(/\/propiedades\/[^?]+$/);
   });
 
   test("una propiedad que no existe sugiere otras disponibles", async ({ page, go }) => {
@@ -830,8 +832,8 @@ test.describe("Tanda A y B", () => {
     await expect(tarjeta).toBeVisible();
     // HTML válido: ningún botón (favoritos, comparar, siguiente/anterior) dentro de un <a>.
     expect(await page.locator(".property-card a button, .property-card a [role=button], .property-card a summary").count()).toBe(0);
-    // Antes eran tres enlaces a la misma ficha (foto, título y «Ver detalle»); ahora dos.
-    const enlaces = await page.locator(".property-card").evaluateAll((cards) => cards.map((card) => card.querySelectorAll("a[href^='/propiedades/']").length));
+    // Con teclado y lector de pantalla son dos enlaces (título y «Ver detalle»); el de la foto (647) queda fuera del tabulador.
+    const enlaces = await page.locator(".property-card").evaluateAll((cards) => cards.map((card) => card.querySelectorAll("a[href^='/propiedades/']:not([tabindex='-1'])").length));
     expect(Math.max(...enlaces)).toBeLessThanOrEqual(2);
     // Favoritos no navega: solo se marca.
     const favorito = tarjeta.locator(".favorite-button").first();
@@ -868,7 +870,7 @@ test.describe("Tanda A y B", () => {
 
     await press(page.getByRole("link", { name: "Pedir estimación formal" }));
     await expect(page).toHaveURL(/\/vende-tu-casa\?.*zona=zone-torreon/);
-    await expect(page.locator("#sh-zone")).toHaveValue("zone-torreon");
+    await expect(page.locator("#sh-zone")).toHaveValue("Torreón");
     await expect(page.locator("#sh-land")).toHaveValue("250");
     await expect(page.locator("#sh-built")).toHaveValue("140");
     await expect.poll(async () => cifras(await page.locator(".sell-estimate").innerText())).toEqual(rango);

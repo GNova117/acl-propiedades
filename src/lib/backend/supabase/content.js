@@ -8,8 +8,12 @@ import { saveTestimonialWithFallback } from "../../testimonialMedia";
 import { blogFields, blogSlug, isLive, resolvePublication, saveBlogWithFallback } from "../../blogPosts";
 
 export const contentMethods = {
-  async getTestimonials() {
-    const { data, error } = await supabase.from("testimonials").select("*").order("created_at", { ascending: false });
+  // `activeOnly` y `limit` (593): el inicio pide solo los que va a pintar.
+  async getTestimonials({ activeOnly = false, limit } = {}) {
+    let query = supabase.from("testimonials").select("*").order("created_at", { ascending: false });
+    if (activeOnly) query = query.eq("active", true);
+    if (limit) query = query.limit(limit);
+    const { data, error } = await query;
     if (error) throw error;
     return data || [];
   },
@@ -74,13 +78,16 @@ export const contentMethods = {
     if (error) throw error;
   },
 
-  async getBlogPosts({ publishedOnly = false } = {}) {
+  async getBlogPosts({ publishedOnly = false, limit } = {}) {
     let query = supabase.from("blog_posts").select("*");
     query = publishedOnly ? query.eq("published", true).order("published_at", { ascending: false }) : query.order("created_at", { ascending: false });
+    // Se piden unos de más: el filtro de abajo puede descartar alguno programado si la base no tiene ese SQL.
+    if (limit) query = query.limit(limit + 3);
     const { data, error } = await query;
     if (error) throw error;
     // La base ya oculta lo programado (política de lectura, migración 0137); el filtro cubre también una base sin ese SQL.
-    return publishedOnly ? (data || []).filter((p) => isLive(p)) : data || [];
+    const list = publishedOnly ? (data || []).filter((p) => isLive(p)) : data || [];
+    return limit ? list.slice(0, limit) : list;
   },
 
   async getBlogPostBySlug(slug) {

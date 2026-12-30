@@ -14,8 +14,9 @@ test.describe("Auditoría 161–180", () => {
   test("el buscador del inicio sin filtros va a /propiedades sin signo colgando", async ({ page, go, press }) => {
     await go("/");
     await press(page.locator(".search-bar__submit").first());
-    await page.waitForURL("**/propiedades");
-    expect(new URL(page.url()).search).toBe("");
+    await page.waitForURL("**/propiedades**");
+    // 589: el buscador abre en «Comprar», así que las rentas ya no salen mezcladas.
+    expect(new URL(page.url()).search).toBe("?operacion=venta");
   });
 
   test("con el precio mínimo mayor al máximo se acomodan", async ({ page, go, press }) => {

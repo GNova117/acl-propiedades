@@ -8,6 +8,9 @@ import { analyticsAvailable } from "../lib/analytics";
 import { openConsentPreferences } from "../lib/consent";
 import "./Footer.css";
 import { OFFICE, officeCityLine, officeStreetLine } from "../lib/office";
+import OfficeHoursLines from "./OfficeHoursLines";
+import { useSectionVisibility } from "../lib/useSectionVisibility";
+import { useMediaQuery } from "../lib/useMediaQuery";
 
 // Redes con dirección configurada en el build (variables VITE_*, ver .env.example); sin ella, el icono no se muestra.
 const httpsOnly = (value) => {
@@ -47,10 +50,37 @@ function LinkedInIcon() {
   );
 }
 
+// 615: los enlaces en tres grupos con título. `typeKey`: se oculta igual que en el menú de arriba (610).
+const LINK_GROUPS = [
+  { title: "footer.groupSearch", links: [["/", "nav.home"], ["/propiedades", "nav.properties"], ["/rentas", "nav.rents"], ["/terrenos", "nav.land", "terreno"], ["/locales-comerciales", "nav.commercial", "local_comercial"], ["/favoritos", "favorites.title"]] },
+  { title: "footer.groupTools", links: [["/calculadora", "nav.calculator"], ["/simulador-credito", "nav.creditSim"], ["/comparar-creditos", "nav.compareCredits"], ["/guia-del-comprador", "nav.buyerGuide"], ["/mi-espacio", "nav.mySpace"]] },
+  { title: "footer.groupCompany", links: [["/vende-tu-casa", "nav.sellHome"], ["/nosotros", "nav.about"], ["/testimonios", "footer.testimonials"], ["/blog", "nav.blog"], ["/contacto", "nav.contact"]] },
+];
+
+// 613: en el teléfono cada grupo se abre al tocarlo; en pantalla grande siempre abierto.
+function FooterGroup({ title, narrow, children }) {
+  if (narrow) {
+    return (
+      <details className="site-footer__group">
+        <summary className="site-footer__title">{title}</summary>
+        {children}
+      </details>
+    );
+  }
+  return (
+    <div>
+      <h2 className="site-footer__title">{title}</h2>
+      {children}
+    </div>
+  );
+}
+
 export default function Footer() {
   const { t } = useTranslation();
   const { cities } = useLandingCities(); // 506
   const year = new Date().getFullYear();
+  const isSectionVisible = useSectionVisibility();
+  const narrow = useMediaQuery("(max-width: 640px)");
 
   return (
     <footer className="site-footer">
@@ -60,28 +90,19 @@ export default function Footer() {
           <p>{t("footer.tagline")}</p>
         </div>
 
-        <div>
-          <h2 className="site-footer__title">{t("footer.quickLinks")}</h2>
-          <ul className="site-footer__links">
-            <li><NavLink to="/">{t("nav.home")}</NavLink></li>
-            <li><NavLink to="/propiedades">{t("nav.properties")}</NavLink></li>
-            <li><NavLink to="/terrenos">{t("nav.land")}</NavLink></li>
-            <li><NavLink to="/locales-comerciales">{t("nav.commercial")}</NavLink></li>
-            <li><NavLink to="/favoritos">{t("favorites.title")}</NavLink></li>
-            <li><NavLink to="/blog">{t("nav.blog")}</NavLink></li>
-            <li><NavLink to="/calculadora">{t("nav.calculator")}</NavLink></li>
-            <li><NavLink to="/simulador-credito">{t("nav.creditSim")}</NavLink></li>
-            <li><NavLink to="/comparar-creditos">{t("nav.compareCredits")}</NavLink></li>
-            <li><NavLink to="/guia-del-comprador">{t("nav.buyerGuide")}</NavLink></li>
-            <li><NavLink to="/vende-tu-casa">{t("nav.sellHome")}</NavLink></li>
-            <li><NavLink to="/nosotros">{t("nav.about")}</NavLink></li>
-            <li><NavLink to="/mi-espacio">{t("nav.mySpace")}</NavLink></li>
-            <li><NavLink to="/contacto">{t("nav.contact")}</NavLink></li>
-          </ul>
-        </div>
+        {LINK_GROUPS.map((group) => (
+          <FooterGroup key={group.title} title={t(group.title)} narrow={narrow}>
+            <ul className="site-footer__links">
+              {group.links
+                .filter(([, , typeKey]) => !typeKey || isSectionVisible(typeKey))
+                .map(([to, key]) => (
+                  <li key={to}><NavLink to={to}>{t(key)}</NavLink></li>
+                ))}
+            </ul>
+          </FooterGroup>
+        ))}
 
-        <div>
-          <h2 className="site-footer__title">{t("footer.zones")}</h2>
+        <FooterGroup title={t("footer.zones")} narrow={narrow}>
           <ul className="site-footer__links">
             {cities.map((city) => (
               <li key={city}>
@@ -89,7 +110,7 @@ export default function Footer() {
               </li>
             ))}
           </ul>
-        </div>
+        </FooterGroup>
 
         <div>
           <h2 className="site-footer__title">{t("footer.contactInfo")}</h2>
@@ -100,6 +121,8 @@ export default function Footer() {
             <li><a href={`tel:${OFFICE.phoneTel}`}>{OFFICE.phoneDisplay}</a></li>
             <li><a href={`mailto:${OFFICE.email}`}>{OFFICE.email}</a></li>
           </ul>
+          {/* 612: el horario solo estaba en Contacto y Nosotros. */}
+          <OfficeHoursLines className="site-footer__hours" />
         </div>
 
         <div>

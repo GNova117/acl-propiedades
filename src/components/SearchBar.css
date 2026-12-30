@@ -1,6 +1,6 @@
 .search-bar {
   display: grid;
-  grid-template-columns: repeat(4, 1fr) auto;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 0.9rem;
   background: var(--color-surface);
   padding: 1.25rem;
@@ -37,6 +37,7 @@
 
 .search-bar__submit {
   height: 42px;
+  grid-column: span 2;
 }
 
 @media (max-width: 980px) {
@@ -150,5 +151,22 @@
 
 .search-bar__code .btn-outline:hover {
   border-color: var(--color-on-primary);
+  color: var(--color-on-primary);
+}
+
+.search-bar__recent {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.75rem 0 0;
+  font-size: 0.8rem;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.search-bar__recent a {
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.45);
   color: var(--color-on-primary);
 }

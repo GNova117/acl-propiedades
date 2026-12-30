@@ -13,9 +13,9 @@ export const DEFAULT_RESERVATION_DAYS = 7;
 
 // Plantillas que el panel ofrece para no empezar de cero (los porcentajes se ajustan después).
 export const PLAN_TEMPLATES = [
-  { key: "contado", name: "Contado", down_pct: 100, months: 0, monthly_pct: 0, discount_pct: 5 },
-  { key: "preventa", name: "Enganche y mensualidades", down_pct: 20, months: 12, monthly_pct: 30, discount_pct: 0 },
-  { key: "credito", name: "Crédito hipotecario", down_pct: 10, months: 0, monthly_pct: 0, discount_pct: 0 },
+  { key: "contado", name: "Contado", name_en: "Cash", down_pct: 100, months: 0, monthly_pct: 0, discount_pct: 5 },
+  { key: "preventa", name: "Enganche y mensualidades", name_en: "Down payment and installments", down_pct: 20, months: 12, monthly_pct: 30, discount_pct: 0 },
+  { key: "credito", name: "Crédito hipotecario", name_en: "Mortgage loan", down_pct: 10, months: 0, monthly_pct: 0, discount_pct: 0 },
 ];
 
 const num = (value) => {
@@ -29,6 +29,8 @@ const round2 = (n) => Math.round(n * 100) / 100;
 export function planFields(plan = {}) {
   return {
     name: String(plan.name ?? "").trim(),
+    // 716: nombre en inglés, opcional.
+    ...(String(plan.name_en ?? "").trim() ? { name_en: String(plan.name_en).trim().slice(0, 60) } : {}),
     down_pct: num(plan.down_pct) ?? 0,
     months: num(plan.months) ?? 0,
     monthly_pct: num(plan.monthly_pct) ?? 0,
@@ -79,7 +81,7 @@ export function paymentFields({ payment_plans: plans = [], reservation_amount: a
       .map(planFields)
       .filter((p) => p.name && !planProblem(p))
       .slice(0, MAX_PAYMENT_PLANS)
-      .map((p) => ({ name: p.name, down_pct: round2(p.down_pct), months: p.months, monthly_pct: round2(p.monthly_pct), discount_pct: round2(p.discount_pct) })),
+      .map((p) => ({ name: p.name, ...(p.name_en ? { name_en: p.name_en } : {}), down_pct: round2(p.down_pct), months: p.months, monthly_pct: round2(p.monthly_pct), discount_pct: round2(p.discount_pct) })),
     reservation_amount: a > 0 ? Math.round(a) : null,
     reservation_days: Number.isInteger(d) && d >= 1 && d <= MAX_RESERVATION_DAYS ? d : null,
   };
@@ -143,4 +145,11 @@ export function withPlanKey(plan) {
 // 536: si el desarrollo tiene algo que mostrar en «Formas de pago» (planes o monto de apartado); la barra de secciones lo usa.
 export function hasPaymentInfo(development) {
   return developmentPlans(development).length > 0 || Number(development?.reservation_amount) > 0;
+}
+
+// 716: el nombre del plan en el idioma de quien navega: el capturado en inglés o, para las plantillas, su traducción.
+export function planLabel(plan, language) {
+  if (!String(language || "").startsWith("en")) return plan.name;
+  const known = PLAN_TEMPLATES.find((template) => template.name.toLowerCase() === String(plan.name).trim().toLowerCase());
+  return plan.name_en || known?.name_en || plan.name;
 }

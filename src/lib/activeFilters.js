@@ -1,7 +1,7 @@
 // Chips de "filtros activos" arriba de los resultados del listado: uno por cada
 // filtro puesto, con su ✕ para quitarlo solo. Función pura: recibe los textos
 // ya traducidos y devuelve qué mostrar y qué cambiar al tocar el ✕.
-import { formatCompactMXN } from "./priceRanges";
+import { formatCompactMXN, orderedRange } from "./priceRanges";
 import { isRentMode } from "./rentFilters";
 
 // `labels`: { t, typeLabel(key), zoneLabel?, amenityLabel(key) } — lo que
@@ -16,14 +16,12 @@ export function buildActiveFilterChips(filters, { t, typeLabel, amenityLabel, fi
   if (filters.tipoNave) add("tipoNave", t(`naveTipo.${filters.tipoNave}`), { tipoNave: "" });
   if (filters.zone) add("zone", filters.zone, { zone: "" });
 
-  const min = filters.minPrice ? Number(filters.minPrice) : null;
-  const max = filters.maxPrice ? Number(filters.maxPrice) : null;
+  const [min, max] = orderedRange(filters.minPrice, filters.maxPrice).map((v) => (v ? Number(v) : null));
   if (min && max) add("price", t("activeFilters.priceBetween", { min: formatCompactMXN(min), max: formatCompactMXN(max) }), { minPrice: "", maxPrice: "" });
   else if (min) add("price", t("activeFilters.priceFrom", { min: formatCompactMXN(min) }), { minPrice: "", maxPrice: "" });
   else if (max) add("price", t("activeFilters.priceUpTo", { max: formatCompactMXN(max) }), { minPrice: "", maxPrice: "" });
 
-  const minArea = filters.minArea ? Number(filters.minArea) : null;
-  const maxArea = filters.maxArea ? Number(filters.maxArea) : null;
+  const [minArea, maxArea] = orderedRange(filters.minArea, filters.maxArea).map((v) => (v ? Number(v) : null));
   if (minArea && maxArea) add("area", t("activeFilters.areaBetween", { min: minArea, max: maxArea }), { minArea: "", maxArea: "" });
   else if (minArea) add("area", t("activeFilters.areaFrom", { min: minArea }), { minArea: "", maxArea: "" });
   else if (maxArea) add("area", t("activeFilters.areaUpTo", { max: maxArea }), { minArea: "", maxArea: "" });

@@ -9,6 +9,7 @@ import HomeDevelopments from "../components/HomeDevelopments";
 import CategoryCard from "../components/CategoryCard";
 import Reveal from "../components/Reveal";
 import Stars from "../components/Stars";
+import Logo from "../components/Logo";
 import RecentlyViewed from "../components/RecentlyViewed";
 import FeaturedProperties from "../components/FeaturedProperties";
 import TrustStats from "../components/TrustStats";
@@ -44,6 +45,7 @@ export default function Home() {
   const [propertyTypes, setPropertyTypes] = useState([]);
   const [testimonials, setTestimonials] = useState([]);
   const [blogPosts, setBlogPosts] = useState([]);
+  const [rentCount, setRentCount] = useState(0);
   // Lectura síncrona de localStorage: evita renderizar la sección vacía
   // (con su padding) mientras RecentlyViewed todavía pide los datos frescos.
   const [hasRecentlyViewed] = useState(() => getRecentlyViewedIds().length > 0);
@@ -69,17 +71,20 @@ export default function Home() {
         if (active) setSoldProperties(sold);
       })
       .catch(() => {});
+    db.getProperties({ activeOnly: true, operation_type: "renta", statuses: ["disponible"], page: 0, pageSize: 1 })
+      .then(({ total }) => active && setRentCount(total))
+      .catch(() => {});
     db.getPropertyTypes()
       .then((data) => {
         if (active) setPropertyTypes(data);
       })
       .catch(() => {});
-    db.getTestimonials()
+    db.getTestimonials({ activeOnly: true, limit: MAX_HOME_TESTIMONIALS })
       .then((data) => {
         if (active) setTestimonials(data.filter((tst) => tst.active).slice(0, MAX_HOME_TESTIMONIALS));
       })
       .catch(() => {});
-    db.getBlogPosts({ publishedOnly: true })
+    db.getBlogPosts({ publishedOnly: true, limit: MAX_HOME_BLOG_POSTS })
       .then((data) => {
         if (active) setBlogPosts(data.slice(0, MAX_HOME_BLOG_POSTS));
       })
@@ -125,7 +130,7 @@ export default function Home() {
             <span className="section-heading__eyebrow">{t("categories.eyebrow")}</span>
             <h2>{t("categories.title")}</h2>
           </Reveal>
-          <div className="home-categories" style={{ "--home-categories-cols": Math.min(visibleCategoryTypes.length, 3) }}>
+          <div className="home-categories" style={{ "--home-categories-cols": Math.min(visibleCategoryTypes.length + (rentCount > 0 ? 1 : 0), 3) }}>
             {visibleCategoryTypes.map((type, index) => {
               const typeRecord = typeByKey(type);
               return (
@@ -139,6 +144,12 @@ export default function Home() {
                 </Reveal>
               );
             })}
+            {/* 598: «Rentas» tiene su propia página; aparece cuando hay alguna publicada. */}
+            {rentCount > 0 && (
+              <Reveal>
+                <CategoryCard type="renta" count={rentCount} />
+              </Reveal>
+            )}
           </div>
         </div>
       </section>
@@ -203,7 +214,9 @@ export default function Home() {
                     {post.cover_image ? (
                       <img src={post.cover_image} alt="" className="blog-card__image" loading="lazy" decoding="async" />
                     ) : (
-                      <div className="blog-card__image blog-card__image--placeholder" />
+                      <div className="blog-card__image blog-card__image--placeholder" aria-hidden="true">
+                        <Logo size="sm" />
+                      </div>
                     )}
                     <div className="blog-card__body">
                       <p className="blog-card__date">
