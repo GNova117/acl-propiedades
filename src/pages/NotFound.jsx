@@ -39,7 +39,7 @@ export default function NotFound() {
       <EmptyState illustration="signpost" title={`404 · ${t("notFound.title")}`} text={t("notFound.text")} as="h1" className="not-found">
         <form className="not-found__search" role="search" onSubmit={handleSearch}>
           <label htmlFor="not-found-q" className="visually-hidden">{t("notFound.searchLabel")}</label>
-          <input id="not-found-q" type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t("notFound.searchPlaceholder")} />
+          <input id="not-found-q" className="field-control" type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t("notFound.searchPlaceholder")} />
           <button type="submit" className="btn btn-primary">{t("notFound.search")}</button>
         </form>
         <Link to="/" className="btn btn-primary">{t("notFound.home")}</Link>

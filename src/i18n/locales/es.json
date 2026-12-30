@@ -638,6 +638,7 @@
     "title": "Testimonios",
     "subtitle": "Se muestran en la sección \"Lo que dicen nuestros clientes\" del inicio — solo los marcados como Activos.",
     "new": "Nuevo testimonio",
+    "save": "Guardar testimonio",
     "name": "Nombre",
     "role": "Contexto (opcional)",
     "rating": "Calificación",
@@ -2172,7 +2173,8 @@
     },
     "summary": {
       "totalSpent": "Total gastado",
-      "count": "{{count}} gasto(s) registrados",
+      "count_one": "{{count}} gasto registrado",
+      "count_other": "{{count}} gastos registrados",
       "withoutReceipt": "{{count}} sin comprobante",
       "inProfit": "Este total se resta en la pantalla de",
       "byCategory": "Gasto por categoría",
@@ -6610,6 +6612,7 @@
     "pets": "Aceptan mascotas",
     "maxDeposit": "Depósito máximo",
     "maxLease": "Plazo mínimo del contrato",
+    "anyLease": "Cualquier plazo",
     "leaseMonths_one": "Hasta {{count}} mes",
     "leaseMonths_other": "Hasta {{count}} meses",
     "availableBy": "Disponible a más tardar el"

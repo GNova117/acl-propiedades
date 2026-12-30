@@ -1,6 +1,7 @@
 /* Tarjetas extra de Mi día: ruta de hoy, propiedades nuevas para prospectos y apartados por vencer */
 .day-panel {
   padding: 1rem 1.25rem;
+  margin-top: 1.25rem; /* 919: no pegada a la tarjeta de arriba */
   margin-bottom: 1.25rem;
 }
 
