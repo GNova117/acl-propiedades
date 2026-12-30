@@ -119,6 +119,8 @@ export const isQuietHour = (now = new Date()): boolean => {
 };
 
 const money = (v: number) => new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN", maximumFractionDigits: 0 }).format(v);
+// 821: en una renta la cifra sola parece precio de venta.
+const priceText = (p: Property, value: number = Number(p.price)) => `${money(value)}${normalizeOperation(p.operation_type) === "renta" ? " al mes" : ""}`;
 const oneLine = (s: string) => s.replace(/\s+/g, " ").trim();
 
 export type Notification = {
@@ -166,7 +168,7 @@ export function planNotifications({
         kind: "price",
         propertyIds: [p.id],
         prices: { [p.id]: price },
-        aviso: oneLine(`la propiedad ${p.title} bajó de precio: ahora ${money(price)} (antes ${money(baseline)}).`),
+        aviso: oneLine(`la propiedad ${p.title} bajó de precio: ahora ${priceText(p, price)} (antes ${priceText(p, baseline)}).`),
         link: `${siteUrl}/propiedades/${p.id}`,
       });
       continue;
@@ -182,7 +184,7 @@ export function planNotifications({
         kind: "available",
         propertyIds: [p.id],
         prices: {},
-        aviso: oneLine(`la propiedad ${p.title} ya está disponible otra vez (${money(Number(p.price))}).`),
+        aviso: oneLine(`la propiedad ${p.title} ya está disponible otra vez (${priceText(p)}).`),
         link: `${siteUrl}/propiedades/${p.id}`,
       });
       continue;
@@ -195,7 +197,7 @@ export function planNotifications({
       .filter((p) => isAvailable(p) && Date.parse(p.created_at) >= since && matchesCriteria(p, alert.criteria) && !sent.has(`${alert.id}|${p.id}|search`))
       .sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at));
     if (matches.length === 0) continue;
-    const shown = matches.slice(0, MAX_ITEMS_IN_MESSAGE).map((p) => oneLine(`${p.title}${p.zone ? ` (${p.zone})` : ""} — ${money(Number(p.price))}`));
+    const shown = matches.slice(0, MAX_ITEMS_IN_MESSAGE).map((p) => oneLine(`${p.title}${p.zone ? ` (${p.zone})` : ""} — ${priceText(p)}`));
     const extra = matches.length - shown.length;
     const list = extra > 0 ? `${shown.join(" · ")} · y ${extra} más` : shown.join(" · ");
     out.push({

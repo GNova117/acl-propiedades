@@ -5,7 +5,7 @@ import { FEATURED_POOL, VIDEO_POOL, buildHomeData } from "../../homeData";
 import { supabase } from "../../supabaseClient";
 import { normalizeOperation } from "../../operationType";
 import { getOrCreateVisitorId } from "../../visitorId";
-import { isValidBounds, supabaseSearchFilters } from "../../propertySearch";
+import { isValidBounds, accentPattern, supabaseSearchFilters } from "../../propertySearch";
 import { saveWithExtrasFallback } from "../../propertyExtras";
 import { countByZone } from "../../zoneCounts";
 import { PRICE_DROP_DAYS } from "../../propertyBadges";
@@ -40,9 +40,9 @@ export const propertiesMethods = {
       if (filters.statuses?.length) query = query.in("status", filters.statuses);
       if (filters.tipo_nave) query = query.eq("tipo_nave", filters.tipo_nave);
       if (filters.zone) {
-        // Colonia exacta (páginas de aterrizaje) o parte del nombre, sin importar mayúsculas (lo que se escribe en el filtro).
+        // Colonia exacta (páginas de aterrizaje) o parte del nombre, sin importar mayúsculas ni acentos (lo que se escribe en el filtro).
         if (filters.zoneExact) query = query.eq("zone", filters.zone);
-        else query = query.ilike("zone", `%${String(filters.zone).replace(/[\\%_]/g, (c) => `\\${c}`)}%`);
+        else query = query.filter("zone", "imatch", accentPattern(filters.zone)); // 629
       }
       if (filters.minPrice != null) query = query.gte("price", filters.minPrice);
       if (filters.maxPrice != null) query = query.lte("price", filters.maxPrice);

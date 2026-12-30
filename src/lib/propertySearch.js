@@ -57,6 +57,15 @@ export function stripAccents(value) {
     .toLowerCase();
 }
 
+// 629 / 809: patrón (expresión regular de Postgres, sin distinguir mayúsculas) que encuentra un texto con o sin acentos:
+// «Torreon» encuentra «Torreón» y «Gómez» encuentra «Gomez».
+const ACCENT_CLASSES = { a: "[aáàä]", e: "[eéèë]", i: "[iíìï]", o: "[oóòö]", u: "[uúùü]", n: "[nñ]" };
+export function accentPattern(text) {
+  return stripAccents(text)
+    .replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+    .replace(/[aeioun]/g, (c) => ACCENT_CLASSES[c]);
+}
+
 // Palabras de la búsqueda, ya limpias de lo que rompería un filtro de
 // PostgREST (, ( ) { } : " \) o actuaría de comodín (% * _), y sin las de relleno.
 export function searchTokens(query) {

@@ -184,7 +184,7 @@ export default function PropertyFilters({ filters, zones, onNeedZones, typeOptio
           <div className="form-field">
             <label htmlFor="filter-max-lease">{t("rentFilters.maxLease")}</label>
             <select id="filter-max-lease" value={filters.maxLease || ""} onChange={handle("maxLease")}>
-              <option value="">—</option>
+              <option value="">{t("rentFilters.anyLease")}</option>
               {RENT_LEASE_OPTIONS.map((months) => (
                 <option key={months} value={String(months)}>{t("rentFilters.leaseMonths", { count: months })}</option>
               ))}

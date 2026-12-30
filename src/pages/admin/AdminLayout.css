@@ -190,6 +190,10 @@
   display: none;
 }
 
+.install-crm {
+  white-space: nowrap;
+}
+
 .admin-layout__topbar-spacer {
   flex: 1;
 }
@@ -290,6 +294,12 @@
     border-color: rgba(255, 255, 255, 0.2);
     background: transparent;
     color: #c9d3e2;
+  }
+
+  .admin-layout__drawer-prefs .install-crm {
+    border-color: transparent;
+    background: var(--color-primary-solid);
+    color: var(--color-on-primary);
   }
 
   .admin-layout__sidebar nav a,

@@ -17,17 +17,14 @@ export default function Calculator() {
   const [zones, setZones] = useState([]);
   const [propertyTypes, setPropertyTypes] = useState([]);
   // 364: la misma fórmula que «Vende tu casa» (terreno y construcción, cada uno con el precio por m² de la zona).
-  const [landArea, setLandArea] = useState(200);
-  const [builtArea, setBuiltArea] = useState(120);
+  const [landArea, setLandArea] = useState(""); // 726: vacíos, para que la cifra no parezca la de su casa
+  const [builtArea, setBuiltArea] = useState("");
   const [zoneId, setZoneId] = useState("");
   const [type, setType] = useState("casa");
 
   useEffect(() => {
     db.getZones()
-      .then((data) => {
-        setZones(data);
-        if (data.length > 0) setZoneId(data[0].id);
-      })
+      .then(setZones)
       .catch(() => {});
     db.getPropertyTypes().then(setPropertyTypes).catch(() => {});
   }, []);
@@ -69,7 +66,7 @@ export default function Calculator() {
 
             <div className="form-field">
               <label htmlFor="calc-zone">{t("calculator.zone")}</label>
-              <ZoneSelect id="calc-zone" value={zoneId} onChange={(e) => setZoneId(e.target.value)} zones={zones} valueKey="id" />
+              <ZoneSelect id="calc-zone" value={zoneId} onChange={(e) => setZoneId(e.target.value)} zones={zones} valueKey="id" emptyLabel={t("calculator.chooseZone")} />
               {selectedZone && (
                 <span className="form-hint">
                   {t("calculator.pricePerM2")}: {formatMXN(selectedZone.price_per_m2)}

@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { ADMIN_MANIFEST, PUBLIC_MANIFEST, appTitleFor, applyManifest, manifestFor } from "./manifest";
+import { ADMIN_MANIFEST, PUBLIC_MANIFEST, appTitleFor, applyManifest, manifestFor, touchIconFor } from "./manifest";
 
 describe("manifestFor", () => {
   it("el panel usa el suyo y todo lo demás el público", () => {
@@ -9,17 +9,17 @@ describe("manifestFor", () => {
     expect(manifestFor("/administracion")).toBe(PUBLIC_MANIFEST);
     expect(manifestFor("/")).toBe(PUBLIC_MANIFEST);
     expect(manifestFor("/propiedades/casa-ACL-1")).toBe(PUBLIC_MANIFEST);
-    expect(appTitleFor("/admin/agenda")).toBe("ACL Panel");
+    expect(appTitleFor("/admin/agenda")).toBe("ACL CRM");
     expect(appTitleFor("/contacto")).toBe("ACL Propiedades");
   });
 
   it("applyManifest cambia el enlace y el nombre de iOS solo si hace falta", () => {
-    const attrs = { link: PUBLIC_MANIFEST, title: "ACL Propiedades" };
-    const doc = { querySelector: (sel) => (sel.includes("manifest") ? { getAttribute: () => attrs.link, setAttribute: (_k, v) => (attrs.link = v) } : { setAttribute: (_k, v) => (attrs.title = v) }) };
+    const values = { 'link[rel="manifest"]': PUBLIC_MANIFEST, 'meta[name="apple-mobile-web-app-title"]': "ACL Propiedades", 'link[rel="apple-touch-icon"]': touchIconFor("/") };
+    const doc = { querySelector: (sel) => ({ getAttribute: () => values[sel], setAttribute: (_k, v) => (values[sel] = v) }) };
     applyManifest("/admin/login", doc);
-    expect(attrs).toEqual({ link: ADMIN_MANIFEST, title: "ACL Panel" });
+    expect(Object.values(values)).toEqual([ADMIN_MANIFEST, "ACL CRM", "/apple-touch-icon-crm.png"]);
     applyManifest("/", doc);
-    expect(attrs).toEqual({ link: PUBLIC_MANIFEST, title: "ACL Propiedades" });
+    expect(Object.values(values)).toEqual([PUBLIC_MANIFEST, "ACL Propiedades", "/apple-touch-icon.png"]);
   });
 });
 
@@ -36,13 +36,24 @@ describe("los manifiestos y el script de arranque", () => {
     });
   }
 
-  it("la app pública se llama ACL Propiedades y la del panel ACL Panel, con inicios distintos", () => {
+  it("la app pública se llama ACL Propiedades y la del panel ACL CRM, con inicios distintos", () => {
     const pub = read("manifest-public.webmanifest");
     const admin = read("manifest.webmanifest");
     expect(pub.short_name).toBe("ACL");
-    expect(admin.short_name).toBe("ACL Panel");
+    expect(admin.short_name).toBe("ACL CRM");
     expect(pub.start_url).not.toBe(admin.start_url);
     expect(admin.start_url).toBe("/admin");
+  });
+
+  // El navegador reconoce la app instalada por su id: si cambia, quien ya la tenía se queda con dos.
+  it("el CRM conserva su identidad y tiene íconos distintos a los de la app pública", () => {
+    const pub = read("manifest-public.webmanifest");
+    const admin = read("manifest.webmanifest");
+    expect(admin.id).toBe("/admin");
+    const publicIcons = pub.icons.map((i) => i.src);
+    for (const icon of admin.icons) expect(publicIcons).not.toContain(icon.src);
+    for (const path of ["/admin", "/"]) expect(existsSync(new URL(`../../public${touchIconFor(path)}`, import.meta.url))).toBe(true);
+    expect(touchIconFor("/admin/login")).not.toBe(touchIconFor("/"));
   });
 
   it("index.html enlaza el manifiesto público y carga el script que elige entre ambos", () => {
@@ -52,5 +63,6 @@ describe("los manifiestos y el script de arranque", () => {
     const script = readFileSync(new URL("../../public/manifest-switch.js", import.meta.url), "utf8");
     expect(script).toContain("/manifest.webmanifest");
     expect(script).toContain("/manifest-public.webmanifest");
+    expect(script).toContain(touchIconFor("/admin"));
   });
 });

@@ -414,6 +414,7 @@
     }
   },
   "calculator": {
+    "chooseZone": "Choose your area",
     "askFormal": "Request a formal estimate",
     "talkToAdvisor": "Talk to an advisor",
     "whatsappText": "Hi, I used the calculator on your site: {{type}} of {{area}} m² in {{zone}}, estimate {{value}}. I would like a formal estimate.",
@@ -639,6 +640,7 @@
     "title": "Testimonials",
     "subtitle": "Shown in the \"What our clients say\" section on the homepage — only the ones marked Active.",
     "new": "New testimonial",
+    "save": "Save testimonial",
     "name": "Name",
     "role": "Context (optional)",
     "rating": "Rating",
@@ -2196,7 +2198,8 @@
     },
     "summary": {
       "totalSpent": "Total spent",
-      "count": "{{count}} expense(s) recorded",
+      "count_one": "{{count}} expense recorded",
+      "count_other": "{{count}} expenses recorded",
       "withoutReceipt": "{{count}} without receipt",
       "inProfit": "This total is subtracted on the",
       "byCategory": "Spending by category",
@@ -3540,6 +3543,7 @@
       "contado": "You pay everything at once, no interest."
     },
     "infonavitUnavailable": "Enter your salary and age to calculate your Infonavit credit.",
+    "infonavitNeedsSex": "Choose your sex: at your age it changes the Infonavit loan term.",
     "coversAll": "Your credit and savings cover the whole home.",
     "needsDown": "You would need {{amount}} as a down payment.",
     "upfront": "You need upfront",
@@ -3709,8 +3713,43 @@
       "success": "Done! We'll write to you by {{channel}} if this property frees up."
     }
   },
+  "crmApp": {
+    "title": "Download ACL CRM",
+    "lead": "Leads, clients, calendar, properties and sales in an app with its own icon, on your computer and your phone.",
+    "thisComputer": "On this computer",
+    "thisPhone": "On this phone",
+    "onPhone": "On your phone",
+    "installNow": "Install ACL CRM",
+    "installNowHint": "The browser will ask you to confirm. No administrator permission needed.",
+    "installed": "ACL CRM is already installed on this device. Look for its blue icon.",
+    "qrAlt": "QR code to open this page on your phone",
+    "qrHint": "Scan it with the camera and follow the steps on the phone.",
+    "allDevices": "Steps for each device",
+    "note": "You use the same email and password on all your devices, and the information is the same on all of them. The app updates itself. It may ask you to sign in the first time you open it.",
+    "openCrm": "Open the CRM",
+    "signIn": "Sign in",
+    "loginLink": "INSTALL CRM",
+    "guides": {
+      "windows": {
+        "title": "Windows computer",
+        "steps": ["Open this page in Chrome or Edge (Firefox does not install this kind of app).", "Click the install icon on the right of the address bar. If you don't see it, open the browser menu and look for “Install page as app” (in Edge it is under “Apps”).", "Confirm with “Install”. It appears in the Start menu, where you can pin it to the taskbar."]
+      },
+      "mac": {
+        "title": "Mac",
+        "steps": ["In Safari: “File” menu, then “Add to Dock” (macOS Sonoma or later).", "In Chrome or Edge: click the install icon on the right of the address bar and confirm with “Install”."]
+      },
+      "android": {
+        "title": "Android phone",
+        "steps": ["Open this page in Chrome.", "Tap the ⋮ menu and choose “Add to Home screen” or “Install app”.", "Confirm with “Install”. The icon sits with your other apps."]
+      },
+      "ios": {
+        "title": "iPhone or iPad",
+        "steps": ["Open this page in Safari.", "Tap the “Share” button (the square with an arrow pointing up).", "Choose “Add to Home Screen” and confirm with “Add”."]
+      }
+    }
+  },
   "installApp": {
-    "button": "Install app",
+    "button": "INSTALL CRM",
     "iosHint": "On iPhone or iPad: tap the browser's Share button and choose “Add to Home Screen”.",
     "title": "Install ACL Propiedades on your phone",
     "text": "Open it with one tap, keep your favorites and book your visit without searching for the site again.",
@@ -4937,7 +4976,7 @@
       "greeting": "Día de Muertos: honoring those who made their house a home."
     },
     "navidad": {
-      "greeting": "Merry Christmas and a Happy New Year from ACL Propiedades!"
+      "greeting": "Happy Holidays from ACL Propiedades!"
     },
     "dismiss": "Hide greeting",
     "regionLabel": "Seasonal greeting"
@@ -5716,7 +5755,7 @@
       },
       "account": {
         "title": "My account",
-        "points": ["Forgot your password? On the sign-in page use “Forgot your password?”: you get a link to choose a new one.", "The “Show” button next to the password lets you see what you type (handy on a phone).", "Language and light or dark mode are changed at the top right."]
+        "points": ["Forgot your password? On the sign-in page use “Forgot your password?”: you get a link to choose a new one.", "The “Show” button next to the password lets you see what you type (handy on a phone).", "Language and light or dark mode are changed at the top right.", "To have the CRM as an app on your computer or phone, use “INSTALL CRM” or open /admin/descargar."]
       }
     }
   },
@@ -6606,6 +6645,7 @@
     "pets": "Pets allowed",
     "maxDeposit": "Maximum deposit",
     "maxLease": "Minimum lease length",
+    "anyLease": "Any length",
     "leaseMonths_one": "Up to {{count}} month",
     "leaseMonths_other": "Up to {{count}} months",
     "availableBy": "Available no later than"

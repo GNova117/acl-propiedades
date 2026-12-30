@@ -1,5 +1,5 @@
-// robots.txt con la dirección pública del sitio. public/robots.txt es la plantilla (con la dirección de Vercel); al
-// construir, si hay SITE_URL o VITE_SITE_URL (https) se cambia la línea «Sitemap:» por la del dominio propio.
+// robots.txt con la dirección pública del sitio. public/robots.txt es la plantilla (con el dominio propio); al
+// construir, si hay SITE_URL o VITE_SITE_URL (https) se cambia la línea «Sitemap:» por la que resulte (ver server/siteUrl.js).
 import { readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { resolveSiteUrl } from "../server/siteUrl.js";

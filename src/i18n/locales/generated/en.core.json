@@ -250,6 +250,7 @@
   "copyLinkManual": "Copy this text:"
  },
  "calculator": {
+  "chooseZone": "Choose your area",
   "askFormal": "Request a formal estimate",
   "talkToAdvisor": "Talk to an advisor",
   "whatsappText": "Hi, I used the calculator on your site: {{type}} of {{area}} m² in {{zone}}, estimate {{value}}. I would like a formal estimate.",
@@ -920,7 +921,7 @@
    "greeting": "Día de Muertos: honoring those who made their house a home."
   },
   "navidad": {
-   "greeting": "Merry Christmas and a Happy New Year from ACL Propiedades!"
+   "greeting": "Happy Holidays from ACL Propiedades!"
   },
   "dismiss": "Hide greeting",
   "regionLabel": "Seasonal greeting"
