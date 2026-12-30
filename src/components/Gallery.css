@@ -277,3 +277,21 @@
   text-decoration: none;
   padding: 0.4rem 0.6rem;
 }
+
+.gallery-lightbox__caption {
+  margin: 0;
+  padding-top: 0.35rem;
+  text-align: center;
+  color: var(--color-on-primary);
+  font-size: 0.9rem;
+}
+
+.gallery-lightbox__action {
+  margin-left: auto;
+  margin-right: 0.75rem;
+  padding: 0.35rem 0.8rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  color: var(--color-on-primary);
+  font-size: 0.85rem;
+}

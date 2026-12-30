@@ -125,3 +125,50 @@
   font-weight: 600;
   color: var(--color-text);
 }
+
+.public-form-check {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+}
+
+.public-form-second {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: 1rem 1rem 0;
+}
+
+.public-form-details > summary {
+  cursor: pointer;
+}
+
+.public-form-details > summary h2 {
+  display: inline;
+  font-size: 1.15rem;
+}
+
+.ssv-calc-table__cell {
+  min-width: 0;
+}
+
+/* En computadora el encabezado de la tabla basta; en el teléfono cada dato lleva su nombre (748). */
+.ssv-calc-table__cell > span {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .ssv-calc-table__row--head {
+    display: none;
+  }
+
+  .ssv-calc-table__cell > span {
+    display: block;
+    font-size: 0.78rem;
+    color: var(--color-text-muted);
+  }
+}
+
+.sell-visit {
+  margin: 1.25rem 0;
+}

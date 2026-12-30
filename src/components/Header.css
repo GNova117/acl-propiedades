@@ -373,3 +373,20 @@
     display: none;
   }
 }
+
+.site-header__search {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 603: el teléfono del encabezado responde al toque en al menos 44 px de alto, sin cambiar cómo se ve. */
+.site-header__phone {
+  position: relative;
+}
+
+.site-header__phone::after {
+  content: "";
+  position: absolute;
+  inset: -14px -4px;
+}

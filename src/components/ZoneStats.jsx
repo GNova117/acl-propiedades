@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { formatMXN } from "../lib/format";
+import { formatMXN, propertyTypeLabel } from "../lib/format";
 import "./ZoneStats.css";
 
 // Franja de mercado de la página de una ciudad (/propiedades/zona/:ciudad):
@@ -29,7 +29,7 @@ export default function ZoneStats({ summary, city, loading = false }) {
 
   const items = [
     { value: summary.available, label: t("zoneStats.available", { count: summary.available }) },
-    summary.medianPrice && { value: formatMXN(summary.medianPrice), label: t("zoneStats.medianPrice") },
+    ...(summary.priceByType || []).slice(0, 2).map(({ type, price }) => ({ value: formatMXN(price), label: t("zoneStats.medianPriceOf", { type: propertyTypeLabel(t, type) }) })),
     summary.casaPerM2 && { value: formatMXN(summary.casaPerM2), label: t("zoneStats.casaPerM2") },
     summary.departamentoPerM2 && { value: formatMXN(summary.departamentoPerM2), label: t("zoneStats.departamentoPerM2") },
   ].filter(Boolean);

@@ -9,9 +9,13 @@ import { isValidPhone, sendLead } from "../lib/lead";
 import { readSellPrefill } from "../lib/sellPrefill";
 import "./PublicForms.css";
 import { trackConversion } from "../lib/conversions";
-import ZoneSelect from "../components/ZoneSelect";
+import MoneyInput from "../components/MoneyInput";
+import ValuationVisit from "../components/ValuationVisit";
+import { focusFirstError } from "../lib/focusFirstError";
+import { saveContact, withRemembered } from "../lib/rememberedContact";
+import { zoneDisplayName } from "../lib/zones";
 
-const INITIAL = { name: "", phone: "", type: "casa", zoneId: "", address: "", landArea: "", builtArea: "", expectedPrice: "", comments: "", empresa: "" };
+const INITIAL = { name: "", phone: "", type: "casa", zoneId: "", colony: "", address: "", landArea: "", builtArea: "", expectedPrice: "", comments: "", empresa: "" };
 
 // "¿Cuánto vale tu casa?": el dueño deja los datos de su propiedad y la
 // solicitud llega a Mensajes (canal "estimacion") con los datos estructurados
@@ -22,7 +26,7 @@ export default function SellYourHome() {
   const [types, setTypes] = useState([]);
   // 364: viene de la calculadora de valor con tipo, zona y superficies ya puestos (?tipo=…&zona=…&terreno=…&construccion=…).
   const [searchParams] = useSearchParams();
-  const [form, setForm] = useState(() => ({ ...INITIAL, ...readSellPrefill(searchParams) }));
+  const [form, setForm] = useState(() => withRemembered({ ...INITIAL, ...readSellPrefill(searchParams) }));
   const [errors, setErrors] = useState({});
   const [status, setStatus] = useState("idle");
 
@@ -30,6 +34,21 @@ export default function SellYourHome() {
     db.getZones().then(setZones).catch(() => setZones([]));
     db.getPropertyTypes().then(setTypes).catch(() => setTypes([]));
   }, []);
+
+  // 728: un solo control para la colonia. Si lo escrito es una zona con tabulador, se calcula el estimado.
+  const zoneByName = (value) => zones.find((z) => zoneDisplayName(z).toLowerCase() === value.trim().toLowerCase() || String(z.name).toLowerCase() === value.trim().toLowerCase());
+  const changeColony = (e) => {
+    const value = e.target.value;
+    setForm((prev) => ({ ...prev, colony: value, zoneId: zoneByName(value)?.id || "" }));
+  };
+  // Lo que llega de la calculadora trae la zona: se escribe su nombre cuando cargan las zonas.
+  useEffect(() => {
+    setForm((prev) => {
+      const zone = prev.zoneId && !prev.colony && zones.find((z) => z.id === prev.zoneId);
+      return zone ? { ...prev, colony: zoneDisplayName(zone) } : prev;
+    });
+  }, [zones]);
+  const [sentContact, setSentContact] = useState(null);
 
   const change = (e) => setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
   const isLand = form.type === "terreno";
@@ -46,17 +65,17 @@ export default function SellYourHome() {
     if (!form.name.trim()) next.name = t("contact.required");
     if (!form.phone.trim()) next.phone = t("contact.required");
     else if (!isValidPhone(form.phone)) next.phone = t("contactRequest.invalidPhone");
-    if (!form.address.trim()) next.address = t("contact.required");
+    if (!form.colony.trim()) next.colony = t("contact.required");
     // El terreno ya no es obligatorio (muchos dueños no saben los m²): el asesor lo confirma en la visita.
     setErrors(next);
-    if (Object.keys(next).length > 0) return;
+    if (Object.keys(next).length > 0) return focusFirstError(e.target);
 
     setStatus("sending");
     const zone = zones.find((z) => z.id === form.zoneId);
     const details = {
       tipo: form.type,
       zona: zone?.name || "",
-      direccion: form.address.trim(),
+      direccion: [form.address.trim(), form.colony.trim()].filter(Boolean).join(", "),
       terreno_m2: Number(form.landArea) || 0,
       construccion_m2: isLand ? 0 : Number(form.builtArea) || 0,
       precio_esperado: Number(form.expectedPrice) || 0,
@@ -66,7 +85,13 @@ export default function SellYourHome() {
       "Solicitud de estimación de valor — quiere vender o conocer el valor de su propiedad.",
       `Tipo: ${propertyTypeLabel(t, form.type)}${zone ? ` · Zona: ${zone.name}` : ""}`,
       `Dirección / colonia: ${details.direccion}`,
-      `Terreno: ${formatArea(details.terreno_m2)}${details.construccion_m2 ? ` · Construcción: ${formatArea(details.construccion_m2)}` : ""}`,
+      // 732: lo que se dejó vacío no se escribe.
+      [
+        details.terreno_m2 ? `Terreno: ${formatArea(details.terreno_m2)}` : null,
+        details.construccion_m2 ? `Construcción: ${formatArea(details.construccion_m2)}` : null,
+      ]
+        .filter(Boolean)
+        .join(" · ") || null,
       details.precio_esperado ? `Precio que espera: $${details.precio_esperado.toLocaleString("es-MX")}` : null,
       estimate ? `Estimado orientativo que vio en el sitio: ${formatMXN(estimate.low)} a ${formatMXN(estimate.high)}` : null,
       form.comments.trim() ? `Comentarios: ${form.comments.trim()}` : null,
@@ -87,7 +112,9 @@ export default function SellYourHome() {
     if (outcome === "success") {
       trackConversion("lead_form", { form: "vende_tu_casa" });
       setSentEstimate(estimate);
-      setForm(INITIAL);
+      saveContact(form);
+      setSentContact({ name: form.name, phone: form.phone, address: details.direccion });
+      setForm(withRemembered(INITIAL));
     }
   };
 
@@ -113,7 +140,8 @@ export default function SellYourHome() {
               {sentEstimate && (
                 <p className="sell-estimate__after">{t("sellEstimate.afterSend", { low: formatMXN(sentEstimate.low), high: formatMXN(sentEstimate.high) })}</p>
               )}
-              <button type="button" className="btn btn-outline" onClick={() => { setStatus("idle"); setSentEstimate(null); }}>
+              {sentContact && <ValuationVisit contact={sentContact} />}
+              <button type="button" className="btn btn-outline" onClick={() => { setStatus("idle"); setSentEstimate(null); setSentContact(null); }}>
                 {t("sellHome.another")}
               </button>
             </>
@@ -159,15 +187,20 @@ export default function SellYourHome() {
                   </select>
                 </div>
                 <div className="form-field">
-                  <label htmlFor="sh-zone">{t("sellHome.zone")}</label>
-                  <ZoneSelect id="sh-zone" name="zoneId" value={form.zoneId} onChange={change} zones={zones} valueKey="id" emptyLabel={t("sellHome.zoneUnknown")} />
+                  <label htmlFor="sh-zone">{t("sellHome.colony")} *</label>
+                  <input id="sh-zone" name="colony" list="sh-zones" autoComplete="off" value={form.colony} onChange={changeColony} placeholder={t("sellHome.colonyPlaceholder")} aria-invalid={Boolean(errors.colony)} />
+                  <datalist id="sh-zones">
+                    {zones.map((zone) => (
+                      <option key={zone.id} value={zoneDisplayName(zone)} />
+                    ))}
+                  </datalist>
+                  {errors.colony && <span className="form-error">{errors.colony}</span>}
                 </div>
               </div>
 
               <div className="form-field">
-                <label htmlFor="sh-address">{t("sellHome.address")} *</label>
-                <input id="sh-address" name="address" autoComplete="street-address" value={form.address} onChange={change} placeholder={t("sellHome.addressPlaceholder")} aria-invalid={Boolean(errors.address)} />
-                {errors.address && <span className="form-error">{errors.address}</span>}
+                <label htmlFor="sh-address">{t("sellHome.street")}</label>
+                <input id="sh-address" name="address" autoComplete="street-address" value={form.address} onChange={change} placeholder={t("sellHome.streetPlaceholder")} />
               </div>
 
               <div className="form-row">
@@ -198,7 +231,7 @@ export default function SellYourHome() {
 
               <div className="form-field">
                 <label htmlFor="sh-price">{t("sellHome.expectedPrice")}</label>
-                <input id="sh-price" name="expectedPrice" type="number" min="0" inputMode="numeric" value={form.expectedPrice} onChange={change} />
+                <MoneyInput id="sh-price" name="expectedPrice" value={form.expectedPrice} onChange={(value) => setForm((prev) => ({ ...prev, expectedPrice: value }))} />
                 <span className="form-hint">{t("sellHome.expectedPriceHint")}</span>
               </div>
 

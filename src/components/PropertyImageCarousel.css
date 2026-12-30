@@ -91,3 +91,9 @@
 .card-carousel__dots span.is-active {
   background: #fff;
 }
+
+.card-carousel__link {
+  display: block;
+  width: 100%;
+  height: 100%;
+}

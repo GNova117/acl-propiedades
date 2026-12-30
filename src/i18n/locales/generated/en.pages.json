@@ -36,14 +36,15 @@
   "attribution": "Places data ©"
  },
  "zoneStats": {
+  "medianPriceOf": "Typical price · {{type}}",
   "title": "Market in {{city}}",
   "available_one": "property available",
   "available_other": "properties available",
-  "medianPrice": "typical price",
   "casaPerM2": "houses, per m²",
   "departamentoPerM2": "apartments, per m²"
  },
  "buyerGuide": {
+  "previewTitle": "A sample of the guide",
   "seoTitle": "Home buyer's guide (free PDF)",
   "title": "Home buyer's guide",
   "subtitle": "Everything worth knowing and checking before you buy your home, in a free PDF.",
@@ -67,10 +68,19 @@
   "B": "Type B"
  },
  "detail": {
+  "sellFirst": "I need to sell a property first",
+  "spanishContent": "The title and description of this property are in Spanish.",
+  "reportReasonMessage": "Reporting an error in property {{code}}: {{reason}}.\n{{url}}",
+  "reportReason": {
+   "price": "The price is wrong",
+   "photos": "The photos are wrong",
+   "sold": "Already sold",
+   "other": "Other"
+  },
+  "videoDuration": "Length: {{time}}",
   "presentationMode": "Presentation mode",
   "presentationExit": "Exit presentation",
   "reportError": "Report an error",
-  "reportErrorMessage": "I found a mistake in listing {{code}} ({{url}}): ",
   "priceDropAgo_zero": "Dropped {{amount}} ({{percent}}%) today",
   "priceDropAgo_one": "Dropped {{amount}} ({{percent}}%) {{count}} day ago",
   "priceDropAgo_other": "Dropped {{amount}} ({{percent}}%) {{count}} days ago",
@@ -211,6 +221,8 @@
   }
  },
  "contactRequest": {
+  "whatsappGreetingNamed": "Hi, I am {{name}}. I am interested in {{property}}.\n{{link}}",
+  "whatsappGreeting": "Hi, I am interested in {{property}}.\n{{link}}",
   "call": "Call",
   "callLabel": "Call the office: {{phone}}",
   "title": "Interested in this property?",
@@ -299,7 +311,45 @@
   "actions": "Actions",
   "status": "Status"
  },
+ "developmentAmenities": {
+  "acceso_controlado_con_caseta_24_h": "24-hour gated entrance",
+  "barda_perimetral": "Perimeter wall",
+  "areas_verdes": "Green areas",
+  "casa_club": "Clubhouse",
+  "alberca": "Pool",
+  "juegos_infantiles": "Playground",
+  "asadores": "Grill area",
+  "gimnasio": "Gym",
+  "cancha_deportiva": "Sports court",
+  "andador": "Walking path",
+  "elevador": "Elevator",
+  "seguridad_24_h": "24-hour security",
+  "estacionamiento_techado": "Covered parking",
+  "roof_garden": "Roof garden",
+  "salon_de_eventos": "Event room",
+  "area_de_lavado": "Laundry area",
+  "alberca_en_azotea": "Rooftop pool"
+ },
  "developments": {
+  "listFilters": {
+   "none": "No developments match these filters.",
+   "sortDelivery": "Soonest delivery",
+   "sortDefault": "Default order",
+   "year": "Delivery",
+   "city": "City"
+  },
+  "heroAlt": "Main photo of {{name}}",
+  "about": "About the development",
+  "compare": {
+   "available": "Available",
+   "levels": "Levels",
+   "parking": "Parking",
+   "bathrooms": "Bathrooms",
+   "bedrooms": "Bedrooms",
+   "area": "Built area",
+   "from": "Price from",
+   "title": "Compare the models"
+  },
   "listTitle": "Towers and developments",
   "listSeoDescription": "Apartment towers and gated communities in La Comarca Lagunera with up-to-date availability. Choose your apartment or your lot.",
   "listEmptyTitle": "Developments coming soon",
@@ -402,6 +452,7 @@
   "blockLabel": "Block {{block}}",
   "blockLabelNone": "Lots",
   "filters": {
+   "range": "From {{min}} to {{max}}",
    "model": "Model",
    "all": "All",
    "bedrooms": "Bedrooms",
@@ -438,6 +489,8 @@
   "noResults": "No apartment matches those filters.",
   "noResults_privada": "No lot matches those filters.",
   "unit": {
+   "sketchStreet": "Street",
+   "sketchAlt": "Lot sketch: {{front}} m wide by {{depth}} m deep",
    "title": "Apt. {{number}}",
    "floor": "Floor {{floor}}",
    "view": "{{view}} view",
@@ -454,6 +507,9 @@
    "orientation": "Faces {{view}}"
   },
   "dialog": {
+   "waitMessage": "I am interested in {{unit}} at {{name}}. Please tell me if it becomes available.",
+   "waitButton": "Tell me if it becomes available",
+   "zoomPlan": "Enlarge floor plan",
    "photos": "Model photos",
    "plan": "Floor plan",
    "close": "Close",
@@ -478,6 +534,9 @@
    "photoN": "Photo {{n}} of {{total}}"
   },
   "contact": {
+   "watchMessage": "Please tell me if prices or availability change at {{name}}.",
+   "watch": "Keep me posted",
+   "visitMessage": "I would like to schedule a visit to {{name}}.",
    "formTitle": "Or leave your details and we will contact you",
    "formMessage": "I am interested in the {{name}} development. I would like more information.",
    "title": "Interested in {{name}}?",
@@ -826,6 +885,12 @@
   "accept": "Use this signature"
  },
  "creditSim": {
+  "rateNote": "The rate is approximate: it is interpolated between points of a table, not taken from the official Infonavit table.",
+  "jointNote": "Both estimates are added. Infonavit confirms whether you can combine your loans.",
+  "secondPerson": "Second person",
+  "joint": "Add another person (partner, relative or co-resident)",
+  "incomplete": "Fill in age, sex and salary to see the result.",
+  "example": "E.g. {{value}}",
   "compare": "Compare with bank and cash",
   "ssvShort": "SSV savings (optional)",
   "seoTitle": "Infonavit credit simulator",
@@ -841,6 +906,9 @@
   "leadSubmit": "I want guidance",
   "leadSuccess": "Done! An advisor will contact you very soon.",
   "ssvCalc": {
+   "removeJobN": "Remove job {{n}}",
+   "yearsWorkedN": "Years worked, job {{n}}",
+   "dailySalaryN": "Daily salary, job {{n}}",
    "title": "Estimate your Housing Subaccount",
    "subtitle": "If you don't know your balance, estimate it here: add each job with its daily salary and the years you worked there.",
    "dailySalary": "Daily salary",
@@ -856,15 +924,20 @@
   "years_other": "{{count}} years"
  },
  "sellHome": {
+  "streetPlaceholder": "E.g. Av. Hidalgo 123",
+  "street": "Street and number (optional)",
+  "colonyPlaceholder": "E.g. Centro, Torreón",
+  "colony": "Neighborhood",
+  "visit": {
+   "success": "We got your request. An advisor will confirm the visit.",
+   "submit": "Request a valuation visit",
+   "title": "When can we come to see it?"
+  },
   "rentInstead": "Rather rent it out than sell it? Tell us.",
   "seoTitle": "Sell your home or find out what it is worth",
-  "title": "How much is your home worth?",
+  "title": "Sell your home: we tell you what it is worth",
   "subtitle": "Tell us about your property and an advisor will contact you with a value estimate, free and with no commitment.",
   "type": "Property type",
-  "zone": "Zone",
-  "zoneUnknown": "I'm not sure",
-  "address": "Address or neighborhood",
-  "addressPlaceholder": "E.g. 123 Hidalgo Ave, Centro, Torreón",
   "landArea": "Land (m²)",
   "builtArea": "Built area (m²)",
   "expectedPrice": "Price you expect (optional)",
@@ -916,6 +989,11 @@
   }
  },
  "creditCompare": {
+  "shareLineCash": "{{option}}: {{upfront}} upfront",
+  "shareLine": "{{option}}: {{upfront}} upfront and {{payment}} a month",
+  "shareIntro": "Comparison for a {{price}} home:",
+  "print": "Save as PDF",
+  "share": "Send my comparison",
   "seoTitle": "Compare Infonavit, bank or cash",
   "title": "Compare how to buy your home",
   "subtitle": "See side by side how much you need upfront, what you would pay each month and the total cost with Infonavit, a bank or cash.",
@@ -1014,6 +1092,7 @@
   }
  },
  "alerts": {
+  "notIncluded": "The alert does not include: {{filters}}.",
   "whatsapp": "WhatsApp",
   "email": "Email",
   "contactMethod": "How do you want to get the alert?",
@@ -1146,7 +1225,7 @@
   "title": "360° tour",
   "dragHint": "Drag to look around; scroll or pinch to zoom.",
   "viewerLabel": "360° photo: use the arrow keys to look around and + or − to zoom",
-  "loading": "Loading the photo…",
+  "loading": "Loading tour…",
   "loadError": "The 360° photo could not be loaded. Please try again in a moment.",
   "noWebgl": "Your browser cannot show the 360° tour. Here is the full photo.",
   "flatAlt": "Full 360° photo",
@@ -1864,6 +1943,7 @@
   "availableBy": "Available no later than"
  },
  "openHouses": {
+  "soon": "Open house: {{when}}",
   "title": "Open house",
   "now": "Happening now",
   "addToCalendar": "Add to my calendar",

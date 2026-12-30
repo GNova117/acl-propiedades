@@ -233,3 +233,10 @@
 .chat-widget__bubble a {
   text-decoration: underline;
 }
+
+/* 751: en el teléfono la burbuja no tapa las listas mientras se llena un formulario. */
+@media (max-width: 640px) {
+  body:has(input:focus, select:focus, textarea:focus) .chat-widget__toggle[aria-expanded="false"] {
+    visibility: hidden;
+  }
+}

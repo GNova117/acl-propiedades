@@ -11,6 +11,7 @@ const IMAGES = {
   nave_industrial: "https://images.unsplash.com/photo-1553413077-190dd305871c?w=900&q=80",
   terreno: "https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=900&q=80",
   local_comercial: "https://images.unsplash.com/photo-1528698827591-e19ccd7bc23d?w=900&q=80",
+  renta: "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=900&q=80",
 };
 
 // `active`/`imageUrl` vienen del tipo de propiedad correspondiente
@@ -20,7 +21,7 @@ const IMAGES = {
 // nada que mostrar.
 export default function CategoryCard({ type, count, active = true, imageUrl }) {
   const { t } = useTranslation();
-  const path = type === "casa" || type === "departamento" ? `/propiedades?tipo=${type}` : propertyListPath(type);
+  const path = type === "renta" ? "/rentas" : type === "casa" || type === "departamento" ? `/propiedades?tipo=${type}` : propertyListPath(type);
   const image = imageUrl || IMAGES[type];
 
   const content = (

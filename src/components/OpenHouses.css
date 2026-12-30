@@ -45,3 +45,9 @@
   gap: 0.25rem;
   padding: 0.85rem 1rem;
 }
+
+.open-houses__soon {
+  margin: 0.25rem 0 0;
+  font-weight: 700;
+  color: var(--color-primary);
+}

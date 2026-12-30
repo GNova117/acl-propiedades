@@ -1,4 +1,5 @@
 // Piezas compartidas por los módulos de Backend de modo demo (localStorage) (ver localBackend.js): constantes y ayudantes de este lado.
+import { propertyMatchesCity } from "../../zoneLandingPages.js";
 import { matchesBounds, matchesSearch } from "../../propertySearch";
 import { comparePricePerM2 } from "../../propertyExtras";
 import { getPriceDrop } from "../../propertyBadges";
@@ -241,6 +242,8 @@ export function matchesFilters(property, filters = {}) {
     const fold = (text) => String(text ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
     if (filters.zoneExact ? property.zone !== filters.zone : !fold(property.zone).includes(fold(filters.zone))) return false;
   }
+  if (filters.city && !propertyMatchesCity(property, filters.city)) return false;
+  if (filters.createdAfter && !(Date.parse(property.created_at) > filters.createdAfter)) return false;
   if (filters.minPrice != null && property.price < filters.minPrice) return false;
   if (filters.maxPrice != null && property.price > filters.maxPrice) return false;
   if (filters.minArea != null && property.area_m2 < filters.minArea) return false;
@@ -273,6 +276,7 @@ export const SORTERS = {
   price_desc: (list) => list.slice().sort((a, b) => b.price - a.price),
   area_desc: (list) => list.slice().sort((a, b) => b.area_m2 - a.area_m2),
   price_per_m2: (list) => list.slice().sort(comparePricePerM2),
+  price_drop: (list) => list.slice().sort((a, b) => Number(Boolean(getPriceDrop(b))) - Number(Boolean(getPriceDrop(a)))),
 };
 
 export const authListeners = new Set();

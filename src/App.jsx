@@ -11,6 +11,7 @@ import { useSiteTexts } from "./lib/useSiteTexts";
 import Header from "./components/Header";
 import Footer from "./components/Footer";
 import PublicTabBar from "./components/PublicTabBar";
+import BackToTop from "./components/BackToTop";
 import PublicInstallBanner from "./components/PublicInstallBanner";
 import { applyManifest } from "./lib/manifest";
 import ChatWidget from "./components/ChatWidget";
@@ -219,6 +220,7 @@ function PublicLayout({ children }) {
       <ErrorBoundary fallback={null}><Footer /></ErrorBoundary>
       <ErrorBoundary fallback={null}><PublicTabBar /></ErrorBoundary>
       <ErrorBoundary fallback={null}><ChatWidget /></ErrorBoundary>
+      <ErrorBoundary fallback={null}><BackToTop /></ErrorBoundary>
       <ErrorBoundary fallback={null}><CookieBanner /></ErrorBoundary>
     </>
   );

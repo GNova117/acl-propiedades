@@ -52,11 +52,23 @@ export function applyPriceChange(current, newPrice, now = Date.now()) {
 // fijadas a mano (455: `featured_at`, la más reciente arriba), luego las
 // que bajaron de precio y luego las más recientes. Así la sección nunca queda
 // vacía mientras haya inventario, y lo que se ve arriba es lo más atractivo.
+// 597: como mucho `max` del mismo tipo entre las primeras; los que sobran van al final (así no quedan huecos si solo hay de uno).
+export function capPerType(properties, max) {
+  const count = {};
+  const first = [];
+  const rest = [];
+  for (const p of properties) {
+    count[p.type] = (count[p.type] || 0) + 1;
+    (p.featured_at || count[p.type] <= max ? first : rest).push(p);
+  }
+  return [...first, ...rest];
+}
+
 export function pickFeaturedProperties(properties, { limit = MAX_FEATURED, now = Date.now() } = {}) {
-  return (properties || [])
+  const sorted = (properties || [])
     .filter((p) => p.status === "disponible" && p.active !== false && p.main_image)
     .map((p) => ({ property: p, pinned: Date.parse(p.featured_at || "") || 0, dropped: getPriceDrop(p, now) ? 0 : 1, created: new Date(p.created_at).getTime() || 0 }))
     .sort((a, b) => Number(Boolean(b.pinned)) - Number(Boolean(a.pinned)) || b.pinned - a.pinned || a.dropped - b.dropped || b.created - a.created)
-    .slice(0, limit)
     .map((entry) => entry.property);
+  return capPerType(sorted, Math.ceil(limit / 2)).slice(0, limit);
 }

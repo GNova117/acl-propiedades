@@ -13,6 +13,14 @@ import WhatsAppIcon from "../components/icons/WhatsAppIcon";
 import PaymentPlans from "../components/development/PaymentPlans";
 import { hasPaymentInfo } from "../lib/paymentPlans";
 import { db } from "../lib/dataStore";
+import CollapsibleOnPhone from "../components/CollapsibleOnPhone";
+import DevelopmentLocation from "../components/development/DevelopmentLocation";
+import ModelCompare from "../components/development/ModelCompare";
+import MobileContactBar from "../components/MobileContactBar";
+import ResponsiveImg from "../components/ResponsiveImg";
+import { developmentAmenityLabel } from "../lib/amenityLabel";
+import { digitsOnly, formatThousands } from "../lib/priceRanges";
+import { unitFiltersFromParams, unitFiltersToParams } from "../lib/unitFilterParams";
 import {
   developmentStats,
   modelStats,
@@ -149,6 +157,10 @@ export default function Development() {
   const [loadFailed, setLoadFailed] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
   const [filters, setFilters] = useState(EMPTY_UNIT_FILTERS);
+  const [amenitiesCatalog, setAmenitiesCatalog] = useState([]);
+  useEffect(() => {
+    db.getAmenities().then(setAmenitiesCatalog).catch(() => setAmenitiesCatalog([]));
+  }, []);
   const [visible, setVisible] = useState(PAGE_SIZE);
   // 527: en celular los filtros de lotes (hasta 7 campos) van plegados tras un botón.
   const [filtersOpen, setFiltersOpen] = useState(false);
@@ -169,7 +181,8 @@ export default function Development() {
         if (!active) return;
         setDevelopment(data);
         // Una privada se ordena por manzana y lote; una torre, por piso.
-        setFilters(emptyUnitFilters(developmentKind(data)));
+        // 703: los filtros que vengan en la dirección.
+        setFilters(unitFiltersFromParams(new URLSearchParams(window.location.search), developmentKind(data)));
       })
       // 698: un fallo de red no es «no existe».
       .catch(() => {
@@ -253,7 +266,9 @@ export default function Development() {
 
   const updateFilters = (patch) => {
     setVisible(PAGE_SIZE);
-    setFilters((prev) => ({ ...prev, ...patch }));
+    const next = { ...filters, ...patch };
+    setFilters(next);
+    setSearchParams((params) => unitFiltersToParams(params, next, kind), { replace: true });
   };
 
   const listId = privada ? "lotes" : "departamentos";
@@ -306,8 +321,11 @@ export default function Development() {
   const landOnlyFrom = landOnlyAvailable.length ? Math.min(...landOnlyAvailable.map((u) => u.price)) : null;
   const hasLocation = development.lat != null && development.lng != null;
   // 700: la ubicación cuenta por sí sola; antes solo salía si había amenidades.
-  const hasExtra = development.images?.length > 0 || development.amenities?.length > 0 || hasLocation;
-  const extraNavKey = development.amenities?.length ? "amenities" : development.images?.length ? "gallery" : "location";
+  const hasExtra = development.images?.length > 0 || development.amenities?.length > 0;
+  const extraNavKey = development.amenities?.length ? "amenities" : "gallery";
+  const prices = development.units.map((u) => Number(u.price)).filter((n) => n > 0);
+  const lands = development.units.map((u) => Number(u.land_m2)).filter((n) => n > 0);
+  const agendar = () => requestCallback(t("developments.contact.visitMessage", { name: development.name }));
   const navSections = [
     // 536: «Formas de pago» va antes que «Modelos», en el mismo orden que en la página.
     ...(hasPaymentInfo(development) ? [{ id: "formas-de-pago", label: t("developments.nav.payments") }] : []),
@@ -315,6 +333,7 @@ export default function Development() {
     { id: "disponibilidad", label: t("developments.nav.availability", { context: showSitePlan ? "plano" : undefined }) },
     { id: listId, label: t("developments.nav.units", { context }) },
     ...(hasExtra ? [{ id: "amenidades", label: t(`developments.nav.${extraNavKey}`) }] : []),
+    ...(hasLocation ? [{ id: "ubicacion", label: t("developments.nav.location") }] : []),
     { id: "contacto", label: t("developments.nav.contact") },
   ];
 
@@ -331,7 +350,10 @@ export default function Development() {
         jsonLd={jsonLd}
       />
 
-      <header className="dev-hero" style={development.hero_image ? { backgroundImage: `url("${development.hero_image}")` } : undefined}>
+      <header className="dev-hero">
+        {development.hero_image && (
+          <ResponsiveImg className="dev-hero__image" src={development.hero_image} sizes="100vw" alt={t("developments.heroAlt", { name: development.name })} fetchPriority="high" decoding="async" />
+        )}
         <div className="dev-hero__shade" />
         <div className="container dev-hero__content">
           <span className="dev-hero__stage">{t(`developments.stage.${development.stage}`)}</span>
@@ -386,14 +408,18 @@ export default function Development() {
         </section>
       )}
 
+
+
       <PaymentPlans development={development} fromPrice={stats.fromPrice} />
 
       {development.description && (
-        <section className="container dev-intro">
-          {development.description.split(/\n{2,}/).map((paragraph, index) => (
-            <p key={index}>{paragraph}</p>
-          ))}
-        </section>
+        <CollapsibleOnPhone title={t("developments.about")}>
+          <section className="container dev-intro">
+            {development.description.split(/\n{2,}/).map((paragraph, index) => (
+              <p key={index}>{paragraph}</p>
+            ))}
+          </section>
+        </CollapsibleOnPhone>
       )}
 
       <section className="section dev-section" id="modelos">
@@ -466,6 +492,7 @@ export default function Development() {
               </Reveal>
             )}
           </div>
+          <ModelCompare models={models} privada={privada} />
         </div>
       </section>
 
@@ -565,14 +592,14 @@ export default function Development() {
                   <label>
                     <span>{t("developments.filters.minLand")}</span>
                     <input
-                      type="number"
-                      inputMode="numeric"
-                      min="0"
-                      step="10"
-                      placeholder={t("developments.filters.anyLand")}
-                      value={filters.minLand}
-                      onChange={(e) => updateFilters({ minLand: e.target.value })}
+                    type="text"
+                    inputMode="numeric"
+                    autoComplete="off"
+                    placeholder={t("developments.filters.anyLand")}
+                    value={formatThousands(filters.minLand)}
+                    onChange={(e) => updateFilters({ minLand: digitsOnly(e.target.value) })}
                     />
+                    {lands.length > 0 && <small className="dev-filters__range">{t("developments.filters.range", { min: formatArea(Math.min(...lands)), max: formatArea(Math.max(...lands)) })}</small>}
                   </label>
                 )}
               </>
@@ -592,14 +619,14 @@ export default function Development() {
             <label>
               <span>{t("developments.filters.maxPrice")}</span>
               <input
-                type="number"
-                inputMode="numeric"
-                min="0"
-                step="100000"
-                placeholder={t("developments.filters.anyPrice")}
-                value={filters.maxPrice}
-                onChange={(e) => updateFilters({ maxPrice: e.target.value })}
+              type="text"
+              inputMode="numeric"
+              autoComplete="off"
+              placeholder={t("developments.filters.anyPrice")}
+              value={formatThousands(filters.maxPrice)}
+              onChange={(e) => updateFilters({ maxPrice: digitsOnly(e.target.value) })}
               />
+              {prices.length > 0 && <small className="dev-filters__range">{t("developments.filters.range", { min: formatMXN(Math.min(...prices)), max: formatMXN(Math.max(...prices)) })}</small>}
             </label>
             <label>
               <span>{t("developments.filters.sortBy")}</span>
@@ -671,25 +698,20 @@ export default function Development() {
                 <h2>{t("developments.sections.amenities", { context })}</h2>
                 <ul className="dev-amenities">
                   {development.amenities.map((amenity) => (
-                    <li key={amenity}>{amenity}</li>
+                    <li key={amenity}>{developmentAmenityLabel(t, i18n.language, amenity, amenitiesCatalog)}</li>
                   ))}
                 </ul>
               </div>
             )}
-            {hasLocation && (
-              <div>
-                <h2>{t("developments.sections.location")}</h2>
-                <p>{development.address}</p>
-                <a
-                  className="btn btn-outline btn-sm"
-                  href={`https://www.google.com/maps?q=${development.lat},${development.lng}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  {t("developments.map")}
-                </a>
-              </div>
-            )}
+          </div>
+        </section>
+      )}
+
+      {hasLocation && (
+        <section className="section dev-section" id="ubicacion">
+          <div className="container dev-location">
+            <h2>{t("developments.sections.location")}</h2>
+            <DevelopmentLocation development={development} fromPrice={stats.fromPrice} />
           </div>
         </section>
       )}
@@ -704,6 +726,10 @@ export default function Development() {
             <WhatsAppIcon size={18} />
             {t("developments.contact.whatsapp")}
           </a>
+          {/* 719: el pedido llega al asesor, que avisa cuando haya cambios. */}
+          <button type="button" className="btn btn-outline" onClick={() => requestCallback(t("developments.contact.watchMessage", { name: development.name }))}>
+            {t("developments.contact.watch")}
+          </button>
         </div>
         <div className="container dev-cta__form">
           <h3>{t("developments.contact.formTitle")}</h3>
@@ -711,10 +737,14 @@ export default function Development() {
         </div>
       </section>
 
-      <section className="container dev-disclaimer">
-        <h3>{t("developments.disclaimer.title")}</h3>
-        <p>{development.disclaimer || t("developments.disclaimer.default")}</p>
-      </section>
+      <CollapsibleOnPhone title={t("developments.disclaimer.title")}>
+        <section className="container dev-disclaimer">
+          <h3>{t("developments.disclaimer.title")}</h3>
+          <p>{development.disclaimer || t("developments.disclaimer.default")}</p>
+        </section>
+      </CollapsibleOnPhone>
+
+      {!openUnit && <MobileContactBar whatsappText={developmentWhatsappText(development, pageUrl)} onSchedule={agendar} />}
 
       {openUnit && <UnitDialog development={development} unit={openUnit} onSelect={openUnitDialog} onClose={closeUnitDialog} onCallback={requestCallback} />}
     </>

@@ -9,6 +9,8 @@ import EmptyState from "../components/EmptyState";
 import LoadFailed from "../components/LoadFailed";
 import { db } from "../lib/dataStore";
 import { developmentKind } from "../lib/developments";
+import { EMPTY_LIST_FILTERS, filterDevelopmentList, listOptions, MIN_TO_FILTER } from "../lib/developmentListFilters";
+import { digitsOnly, formatThousands } from "../lib/priceRanges";
 import { itemListJsonLd } from "../lib/structuredData";
 import { siteOrigin } from "../lib/site";
 import "./Developments.css";
@@ -44,7 +46,12 @@ export default function Developments() {
   const showTabs = kinds.length > 1;
   const requested = Object.keys(KIND_PARAM).find((kind) => KIND_PARAM[kind] === searchParams.get("tipo")) || "";
   const activeKind = showTabs ? requested : "";
-  const visible = activeKind ? developments.filter((d) => developmentKind(d) === activeKind) : developments;
+  const [filters, setFilters] = useState(EMPTY_LIST_FILTERS);
+  const showFilters = developments.length >= MIN_TO_FILTER;
+  const options = listOptions(developments);
+  const byKind = activeKind ? developments.filter((d) => developmentKind(d) === activeKind) : developments;
+  const visible = showFilters ? filterDevelopmentList(byKind, filters) : byKind;
+  const change = (key) => (e) => setFilters((prev) => ({ ...prev, [key]: key === "maxPrice" ? digitsOnly(e.target.value) : e.target.value }));
   const chooseKind = (kind) => setSearchParams(kind ? { tipo: KIND_PARAM[kind] } : {}, { replace: true });
 
   // 544: como en /propiedades, la lista de desarrollos (los que se ven) para que Google entienda la página como un listado.
@@ -86,6 +93,41 @@ export default function Developments() {
                   ))}
                 </div>
               )}
+              {showFilters && (
+                <div className="developments-page__filters">
+                  <label>
+                    <span>{t("developments.listFilters.city")}</span>
+                    <select value={filters.zone} onChange={change("zone")}>
+                      <option value="">{t("developments.filters.all")}</option>
+                      {options.zones.map((zone) => (
+                        <option key={zone}>{zone}</option>
+                      ))}
+                    </select>
+                  </label>
+                  <label>
+                    <span>{t("developments.filters.maxPrice")}</span>
+                    <input type="text" inputMode="numeric" autoComplete="off" placeholder={t("developments.filters.anyPrice")} value={formatThousands(filters.maxPrice)} onChange={change("maxPrice")} />
+                  </label>
+                  <label>
+                    <span>{t("developments.listFilters.year")}</span>
+                    <select value={filters.year} onChange={change("year")}>
+                      <option value="">{t("developments.filters.all")}</option>
+                      {options.years.map((year) => (
+                        <option key={year}>{year}</option>
+                      ))}
+                    </select>
+                  </label>
+                  <label>
+                    <span>{t("developments.filters.sortBy")}</span>
+                    <select value={filters.sort} onChange={change("sort")}>
+                      <option value="">{t("developments.listFilters.sortDefault")}</option>
+                      <option value="price">{t("developments.filters.sort.price_asc")}</option>
+                      <option value="delivery">{t("developments.listFilters.sortDelivery")}</option>
+                    </select>
+                  </label>
+                </div>
+              )}
+              {visible.length === 0 && <p className="empty-state">{t("developments.listFilters.none")}</p>}
               <div className="developments-page__grid">
                 {visible.map((development) => (
                   <DevelopmentCard key={development.id} development={development} headingLevel={2} />

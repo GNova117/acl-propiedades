@@ -25,7 +25,7 @@ test.describe("Auditoría 301–506", () => {
     await page.waitForURL("**/propiedades?**");
     await go("/");
     await expect(page.locator("input[name=zone]").first()).toHaveValue("Torreón");
-    await expect(page.locator("input[name=maxPrice]").first()).toHaveValue("2000000");
+    await expect(page.locator("input[name=maxPrice]").first()).toHaveValue("2,000,000");
   });
 
   test("«Vistos recientemente» se puede borrar", async ({ page, go, press }) => {

@@ -29,7 +29,12 @@ export default function DevelopmentSectionNav({ sections, label }) {
 
   // La pestaña activa a la vista dentro de la barra (en celular la barra se desliza de lado).
   useEffect(() => {
-    if (!active) return;
+    // 711: de vuelta arriba (sin sección activa) la barra regresa al principio.
+    if (!active) {
+      const list = document.querySelector(".dev-section-nav ul");
+      if (list) list.scrollLeft = 0;
+      return;
+    }
     const link = document.querySelector(`.dev-section-nav a[data-section="${active}"]`);
     const bar = link?.parentElement?.parentElement;
     if (!link || !bar || bar.scrollWidth <= bar.clientWidth) return;

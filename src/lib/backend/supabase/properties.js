@@ -44,6 +44,13 @@ export const propertiesMethods = {
         if (filters.zoneExact) query = query.eq("zone", filters.zone);
         else query = query.filter("zone", "imatch", accentPattern(filters.zone)); // 629
       }
+      // Página de ciudad (628): la zona es la ciudad sola o «Ciudad - Colonia». Se filtra en la base, no en el teléfono.
+      if (filters.city) {
+        const city = String(filters.city).replace(/["\\%_*(),]/g, "");
+        query = query.or(`zone.ilike."${city}",zone.ilike."${city} - %"`);
+      }
+      // 631: «nuevas desde tu última visita».
+      if (filters.createdAfter) query = query.gt("created_at", new Date(filters.createdAfter).toISOString());
       if (filters.minPrice != null) query = query.gte("price", filters.minPrice);
       if (filters.maxPrice != null) query = query.lte("price", filters.maxPrice);
       if (filters.minArea != null) query = query.gte("area_m2", filters.minArea);
@@ -72,8 +79,8 @@ export const propertiesMethods = {
           .gte("lng", filters.bounds.west)
           .lte("lng", filters.bounds.east);
       }
-      for (const [column, ascending] of PROPERTY_SORTERS[filters.sortBy] || PROPERTY_SORTERS.newest) {
-        query = query.order(column, { ascending });
+      for (const [column, ascending, extra] of PROPERTY_SORTERS[filters.sortBy] || PROPERTY_SORTERS.newest) {
+        query = query.order(column, { ascending, ...extra });
       }
       if (paginated) {
         const from = (filters.page || 0) * filters.pageSize;

@@ -54,8 +54,6 @@
 .hero__call a {
   color: var(--color-on-primary);
   font-weight: 700;
-  text-decoration: underline;
-  text-underline-offset: 2px;
 }
 
 .home-categories {
@@ -73,6 +71,28 @@
   .hero {
     min-height: auto;
   }
+}
+
+/* 595: la mitad del aire entre secciones (en computadora quedaban huecos de unos 150 px). */
+.home-page .section {
+  padding: var(--space-8) 0;
+}
+
+/* 602: teléfono y WhatsApp de la portada como botones de al menos 44 px. */
+.hero__call {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.hero__call a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 1rem;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  border-radius: var(--radius-sm);
 }
 
 .testimonials-grid {
@@ -123,16 +143,11 @@
     font-size: 1.75rem;
   }
 
-  /* Menos aire entre secciones del inicio en teléfono (el relleno general es de 4rem arriba y abajo). */
-  .home-page .section {
-    padding: 2.5rem 0;
-  }
-
   .home-page .section-heading {
     margin-bottom: 1.5rem;
   }
 
-  .testimonials-grid > :nth-child(n + 4),
+  .testimonials-grid > :nth-child(n + 3),
   .blog-grid > :nth-child(n + 3) {
     display: none;
   }

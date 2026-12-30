@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { developmentPlans, formatPct, planBreakdown } from "../../lib/paymentPlans";
+import { developmentPlans, formatPct, planBreakdown, planLabel } from "../../lib/paymentPlans";
 import { formatMXN } from "../../lib/format";
 
 // Barra con las tres partes de un plan (enganche, mensualidades y entrega); es decorativa, el texto dice lo mismo.
@@ -103,7 +103,7 @@ export default function PaymentPlans({ development, fromPrice }) {
               return (
                 <article key={plan.name} className="dev-pay">
                   <div className="dev-pay__head">
-                    <h3>{plan.name}</h3>
+                    <h3>{planLabel(plan, i18n.language)}</h3>
                     {plan.discount_pct > 0 && (
                       <span className="dev-pay__discount">{t("developments.plans.discount", { pct: formatPct(plan.discount_pct, i18n.language) })}</span>
                     )}

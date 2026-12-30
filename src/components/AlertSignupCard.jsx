@@ -31,7 +31,7 @@ const ERRORS = {
 // siendo "search" o "price" para que el backend/la Edge Function de avisos no
 // necesiten un tercer caso) — lo usa PropertyDetail para "avísame de algo
 // similar" en una propiedad ya vendida/apartada, reusando mode="search".
-export default function AlertSignupCard({ mode, variant = mode, criteria, property, matchCount }) {
+export default function AlertSignupCard({ mode, variant = mode, criteria, property, matchCount, ignored = [] }) {
   const { t } = useTranslation();
   // «price» (avísame si baja) y «available» (avísame si se libera, 387) son de una propiedad; «search», de un listado.
   const forProperty = mode === "price" || mode === "available";
@@ -164,6 +164,7 @@ export default function AlertSignupCard({ mode, variant = mode, criteria, proper
           {typeof matchCount === "number" && <span className="form-hint">{t("alerts.todayMatches", { count: matchCount })}</span>}
         </p>
       )}
+      {mode === "search" && ignored.length > 0 && <p className="form-hint">{t("alerts.notIncluded", { filters: ignored.join(", ") })}</p>}
       {forProperty && (
         <p className="alert-signup__criteria">
           <span className="alert-signup__chip">
@@ -178,7 +179,7 @@ export default function AlertSignupCard({ mode, variant = mode, criteria, proper
           <input id={`alert-${mode}-empresa`} name="empresa" value={form.empresa} onChange={change} tabIndex={-1} autoComplete="off" />
         </div>
         <div className="form-field">
-          <label htmlFor={`alert-${mode}-name`}>{t("contact.name")}</label>
+          <label htmlFor={`alert-${mode}-name`}>{t("contact.name")} <span aria-hidden="true">*</span></label>
           <input id={`alert-${mode}-name`} name="name" autoComplete="name" value={form.name} onChange={change} {...fieldErrorProps(`alert-${mode}-name`, errors.name)} />
           {errors.name && <span id={errorId(`alert-${mode}-name`)} className="form-error">{errors.name}</span>}
         </div>
@@ -199,7 +200,7 @@ export default function AlertSignupCard({ mode, variant = mode, criteria, proper
 
         {contactMethod === "whatsapp" ? (
           <div className="form-field">
-            <label htmlFor={`alert-${mode}-phone`}>{t("alerts.whatsapp")}</label>
+            <label htmlFor={`alert-${mode}-phone`}>{t("alerts.whatsapp")} <span aria-hidden="true">*</span></label>
             <input
               id={`alert-${mode}-phone`}
               name="phone"
@@ -215,7 +216,7 @@ export default function AlertSignupCard({ mode, variant = mode, criteria, proper
           </div>
         ) : (
           <div className="form-field">
-            <label htmlFor={`alert-${mode}-email`}>{t("alerts.email")}</label>
+            <label htmlFor={`alert-${mode}-email`}>{t("alerts.email")} <span aria-hidden="true">*</span></label>
             <input
               id={`alert-${mode}-email`}
               name="email"

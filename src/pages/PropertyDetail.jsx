@@ -13,7 +13,6 @@ import ContactRequestCard from "../components/ContactRequestCard";
 import PropertyCard from "../components/PropertyCard";
 import PropertyTypeIcon from "../components/PropertyTypeIcon";
 import ShareButton from "../components/ShareButton";
-import { contactPathWithMessage } from "../lib/contactPrefill";
 import FavoriteButton from "../components/FavoriteButton";
 import CompareButton from "../components/CompareButton";
 import ScheduleVisitCard from "../components/ScheduleVisitCard";
@@ -48,6 +47,9 @@ import { colonyPath } from "../lib/zoneLandingPages.js";
 import Breadcrumbs from "../components/Breadcrumbs";
 import PropertyExtrasDetail from "../components/PropertyExtrasDetail";
 import PropertyOpenHouses from "../components/PropertyOpenHouses";
+import ReportListingError from "../components/ReportListingError";
+import { OFFICE_WHATSAPP } from "../lib/office";
+import { metaOf } from "../lib/photoMeta";
 import { amenityLabel } from "../lib/amenityLabel";
 import { photoAlt } from "../lib/photoMeta";
 import { operationLabel } from "../lib/operationType";
@@ -70,16 +72,6 @@ const Panorama360 = lazy(() => import("../components/Panorama360"));
 // Emoji por amenidad para el texto de "Compartir" — cubre las 8 sembradas
 // de fábrica; cualquier amenidad nueva que se dé de alta desde
 // /admin/zonas cae en el genérico "✅" en vez de romper o quedar sin ícono.
-const AMENITY_EMOJI = {
-  alberca: "🏊",
-  seguridad_24h: "🔒",
-  acepta_mascotas: "🐾",
-  amueblado: "🛋️",
-  estacionamiento_techado: "🚗",
-  area_comun: "🌳",
-  aire_acondicionado: "❄️",
-  bodega: "📦",
-};
 
 const SPEC_FIELDS = [
   { key: "colindancias", labelKey: "detail.colindancias" },
@@ -318,7 +310,8 @@ export default function PropertyDetail() {
   // 297: la misma lista alimenta las migas que se ven y los datos estructurados para Google.
   const crumbs = useMemo(() => {
     if (!property) return [];
-    const listName = property.type === "terreno" ? t("nav.land") : property.type === "nave_industrial" ? t("nav.industrial") : t("nav.properties");
+    const LIST_NAMES = { terreno: "nav.land", nave_industrial: "nav.industrial", local_comercial: "nav.commercial" };
+    const listName = t(LIST_NAMES[property.type] || "nav.properties");
     return [
       { name: t("nav.home"), path: "/" },
       { name: listName, path: propertyListPath(property.type) },
@@ -349,10 +342,9 @@ export default function PropertyDetail() {
   const shareText = useMemo(() => {
     if (!property || typeof window === "undefined") return "";
     const lines = propertyShareLines(property, t);
-    propertyAmenities.forEach((amenity) => lines.push(`${AMENITY_EMOJI[amenity.key] || "✅"} ${amenityLabel(t, i18n.language, amenity)}`));
     lines.push("", `${siteOrigin()}${propertyPath(property)}`);
     return lines.join("\n");
-  }, [property, propertyAmenities, t, i18n.language]);
+  }, [property, t]);
 
   // Propiedades similares: mismo tipo, disponibles, priorizando la misma zona.
   // No es una recomendación "inteligente" — es un filtro simple y honesto.
@@ -435,7 +427,7 @@ export default function PropertyDetail() {
       <div className="container property-detail">
         <div className="property-detail__nav">
           <Breadcrumbs items={crumbs} />
-          <Link to={listFrom || "/propiedades"} onClick={handleBack} className="property-detail__back">
+          <Link to={listFrom || propertyListPath(property.type)} onClick={handleBack} className="property-detail__back">
             &larr; {t("detail.back")}
           </Link>
         </div>
@@ -447,7 +439,19 @@ export default function PropertyDetail() {
         )}
         <div className="property-detail__layout">
           <div className="property-detail__main">
-            <Gallery images={property.images} alt={property.title} altFor={(i) => photoAlt(property, i, { spaceLabel: (s) => t(`photoMeta.spaces.${s}`), fallback: t("gallery.imageAlt", { alt: property.title, number: i + 1 }) })} />
+            <Gallery images={property.images} alt={property.title} altFor={(i) => photoAlt(property, i, { spaceLabel: (s) => t(`photoMeta.spaces.${s}`), fallback: t("gallery.imageAlt", { alt: property.title, number: i + 1 }) })}
+              captionFor={(i) => {
+                const space = metaOf(property, property.images?.[i])?.space;
+                return space ? t(`photoMeta.spaces.${space}`) : "";
+              }}
+              action={
+                !isClosedStatus(property.status) && (
+                  <a className="gallery-lightbox__action" href={`https://wa.me/${OFFICE_WHATSAPP}?text=${encodeURIComponent(t("contactRequest.whatsappGreeting", { property: property.title, link: `${siteOrigin()}${propertyPath(property)}` }))}`} target="_blank" rel="noopener noreferrer">
+                    WhatsApp
+                  </a>
+                )
+              }
+            />
 
             {property.tour_360_images?.length > 0 && (
               <button type="button" className="btn btn-outline property-detail__tour360-btn" onClick={() => setShowPanorama(true)}>
@@ -471,9 +475,7 @@ export default function PropertyDetail() {
                     {showsPublishedAgo(daysSince(property.created_at)) && ` · ${t("detail.publishedAgo", { count: daysSince(property.created_at) })}`}
                     {property.updated_at && daysSince(property.updated_at) !== daysSince(property.created_at) && ` · ${t("detail.updatedOn", { date: new Date(property.updated_at).toLocaleDateString(i18n.language) })}`}
                     {" · "}
-                    <Link to={contactPathWithMessage(t("detail.reportErrorMessage", { code: property.code, url: `${siteOrigin()}${propertyPath(property)}` }))} className="property-detail__report">
-                      {t("detail.reportError")}
-                    </Link>
+                    <ReportListingError code={property.code} url={`${siteOrigin()}${propertyPath(property)}`} />
                   </p>
                 )}
                 <RecentViewsBadge count={recentViews} />
@@ -504,6 +506,7 @@ export default function PropertyDetail() {
                     </span>
                   </p>
                 )}
+                <PropertyOpenHouses property={property} compact />
                 {monthly && (
                   <div className="property-detail__monthly">
                     <strong>{t("monthlyEstimate.fromPerMonth", { amount: formatMXN(monthly.payment) })}</strong>
@@ -544,6 +547,8 @@ export default function PropertyDetail() {
 
             <section>
               <h2>{t("detail.description")}</h2>
+              {/* 692: el título y la descripción se capturan solo en español. */}
+              {i18n.language?.startsWith("en") && <p className="form-hint">{t("detail.spanishContent")}</p>}
               <RichDescription text={property.description} />
               <DownloadFichaButton property={property} />
             </section>
@@ -628,7 +633,7 @@ export default function PropertyDetail() {
             <section>
               <h2>{t("detail.location")}</h2>
               <Suspense fallback={<LoadingState variant="block" height={360} />}>
-                <PropertyMap properties={[property]} height={360} />
+                <PropertyMap properties={[property]} height={360} tapToMove />
               </Suspense>
               {property.location_approximate && <p className="form-hint">{t("detail.locationApproximate")}</p>}
               {!property.location_approximate && directionsUrl(property) && (
@@ -708,6 +713,9 @@ export default function PropertyDetail() {
                     calculadora y los avisos). Los datos del asesor no se publican: se llama a la oficina, y el asesor
                     asignado se sigue viendo en el panel y en la ficha en PDF. */}
                 <ContactRequestCard property={property} />
+                <p className="property-detail__sell-first">
+                  <Link to="/vende-tu-casa">{t("detail.sellFirst")}</Link>
+                </p>
               </>
             )}
           </aside>
@@ -737,7 +745,7 @@ export default function PropertyDetail() {
       )}
 
       {showPanorama && (
-        <Suspense fallback={null}>
+        <Suspense fallback={<div className="property-detail__loading-tour" role="status">{t("panorama360.loading")}</div>}>
           <Panorama360 images={property.tour_360_images} onClose={() => setShowPanorama(false)} />
         </Suspense>
       )}

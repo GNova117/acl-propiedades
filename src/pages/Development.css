@@ -25,6 +25,20 @@
   letter-spacing: 0.04em;
 }
 
+/* 705 */
+.dev-hero__image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.dev-hero__shade,
+.dev-hero__content {
+  z-index: 1;
+}
+
 .dev-hero__stage {
   display: inline-block;
   padding: 0.25rem 0.8rem;
@@ -204,9 +218,13 @@
   background: var(--color-bg-alt);
 }
 
+/* 713: mismo margen izquierdo que el resto de la página; solo el texto se limita a lo ancho. */
 .dev-intro {
-  max-width: 760px;
   padding-top: 1.75rem;
+}
+
+.dev-intro p {
+  max-width: 760px;
 }
 
 .dev-intro p {
@@ -780,4 +798,55 @@
     margin: 0.2rem 0 0.5rem;
     padding-top: 0;
   }
+}
+
+.dev-filters__range {
+  color: var(--color-text-muted);
+  font-size: 0.78rem;
+}
+
+.dev-compare {
+  margin-top: 2rem;
+}
+
+.dev-compare__scroll {
+  overflow-x: auto;
+}
+
+.dev-compare table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.dev-compare th,
+.dev-compare td {
+  padding: 0.55rem 0.75rem;
+  border-bottom: 1px solid var(--color-border);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.dev-location__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 0.8rem;
+}
+
+.dev-amenities li::before {
+  content: "✓ ";
+  color: var(--color-primary);
+  font-weight: 700;
+}
+
+/* 719: sobre el fondo oscuro, el segundo botón va con borde y texto claros. */
+.dev-cta__inner .btn-outline {
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.7);
+  background: transparent;
+}
+
+/* 701: el crédito del mapa, legible sobre su fondo blanco en los dos temas. */
+.dev-location .leaflet-container .leaflet-control-attribution a {
+  color: #0b4a8f;
 }

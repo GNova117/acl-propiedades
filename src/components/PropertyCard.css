@@ -198,3 +198,11 @@
   font-weight: 600;
   pointer-events: none;
 }
+
+/* 648: en teléfono el código va en su propio renglón. */
+@media (max-width: 640px) {
+  .property-card__code {
+    flex-basis: 100%;
+    white-space: nowrap;
+  }
+}

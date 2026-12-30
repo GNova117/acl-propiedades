@@ -49,9 +49,10 @@ function buildWhatsappLogMessage(property) {
   return `Contacto por WhatsApp — ${propertyLabel(property)}.\nAbrió el chat de WhatsApp desde la ficha de la propiedad.\n${propertyLink(property)}`;
 }
 
-function buildWhatsappUrl(property, name) {
-  const greeting = name.trim() ? `Hola, soy ${name.trim()}. ` : "Hola, ";
-  const text = `${greeting}Me interesa ${propertyLabel(property)}.\n${propertyLink(property)}`;
+// 691: el mensaje sale en el idioma que la persona está viendo.
+function buildWhatsappUrl(property, name, t) {
+  const who = name.trim();
+  const text = t(who ? "contactRequest.whatsappGreetingNamed" : "contactRequest.whatsappGreeting", { name: who, property: propertyLabel(property), link: propertyLink(property) });
   return `https://wa.me/${OFFICE_WHATSAPP}?text=${encodeURIComponent(text)}`;
 }
 
@@ -135,7 +136,7 @@ export default function ContactRequestCard({ property }) {
 
   const directActions = (
     <div className="contact-request-card__direct">
-      <a className="btn btn-primary" href={buildWhatsappUrl(property, form.name)} target="_blank" rel="noopener noreferrer" onClick={handleWhatsapp}>
+      <a className="btn btn-primary" href={buildWhatsappUrl(property, form.name, t)} target="_blank" rel="noopener noreferrer" onClick={handleWhatsapp}>
         <WhatsAppIcon size={16} />
         {t("mobileBar.whatsapp")}
       </a>

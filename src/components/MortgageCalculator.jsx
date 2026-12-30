@@ -74,7 +74,7 @@ export default function MortgageCalculator({ property }) {
 
         <div className="mortgage-calc__result" aria-live="polite">
           <span className="mortgage-calc__result-label">{t("mortgageCalc.monthly")}</span>
-          <strong className="mortgage-calc__payment">{formatMXN(Math.round(result.payment))}</strong>
+          <strong className="mortgage-calc__payment">{formatMXN(Math.ceil(result.payment / 100) * 100)}</strong>
           <dl>
             <div><dt>{t("mortgageCalc.loan")}</dt><dd>{formatMXN(Math.round(result.loan))}</dd></div>
             <div><dt>{t("mortgageCalc.interest")}</dt><dd>{formatMXN(Math.round(result.interest))}</dd></div>

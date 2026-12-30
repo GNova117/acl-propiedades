@@ -30,6 +30,14 @@
     "mySpace": "My space"
   },
   "hero": {
+    "recentSearches": "Your recent searches:",
+    "searchCount_other": "View {{count}} properties",
+    "searchCount_one": "View {{count}} property",
+    "anyBedrooms": "Any",
+    "searchBedrooms": "Bedrooms",
+    "rent": "Rent",
+    "buy": "Buy",
+    "searchOperation": "I want to",
     "callPrompt": "Prefer to talk to someone? Call us at",
     "maxPricePlaceholder": "No limit",
     "title": "Find your next property in La Comarca Lagunera",
@@ -76,6 +84,7 @@
     "whatsappText": "Hi, I'm interested in {{property}}."
   },
   "monthlyEstimate": {
+    "perMonthWithDown": "≈ {{amount}}/mo with {{down}}% down",
     "infoShort": "How is it calculated?",
     "perMonth": "≈ {{amount}}/mo",
     "fromPerMonth": "From ≈ {{amount}} per month",
@@ -108,6 +117,7 @@
     "attribution": "Places data ©"
   },
   "zoneStats": {
+    "medianPriceOf": "Typical price · {{type}}",
     "title": "Market in {{city}}",
     "available_one": "property available",
     "available_other": "properties available",
@@ -116,6 +126,7 @@
     "departamentoPerM2": "apartments, per m²"
   },
   "buyerGuide": {
+    "previewTitle": "A sample of the guide",
     "seoTitle": "Home buyer's guide (free PDF)",
     "title": "Home buyer's guide",
     "subtitle": "Everything worth knowing and checking before you buy your home, in a free PDF.",
@@ -151,6 +162,7 @@
     "videoLabel": "Video tour of {{title}}"
   },
   "categories": {
+    "renta": {"title": "Rentals", "desc": "Houses, apartments and commercial spaces for rent."},
     "eyebrow": "Browse by category",
     "title": "Find the right type of property for you",
     "properties_one": "{{count}} property available",
@@ -186,6 +198,20 @@
     "rentada": "Rented"
   },
   "properties": {
+    "alsoIn": "Also in…",
+    "mapTapToMove": "Tap to move the map",
+    "mapWheelHint": "Use Ctrl + scroll to zoom the map",
+    "navesElsewhere_other": "Looking for a warehouse? There are {{count}} under Warehouses",
+    "navesElsewhere_one": "Looking for a warehouse? There is {{count}} under Warehouses",
+    "searchPlaceholderShort_local_comercial": "plaza, main avenue",
+    "searchPlaceholder_local_comercial": "plaza, main avenue, parking",
+    "searchPlaceholderShort_terreno": "corner, 200 m²",
+    "searchPlaceholder_terreno": "corner, 200 m², Senderos",
+    "searchPlaceholderShort_nave_industrial": "loading docks, 2",
+    "searchPlaceholder_nave_industrial": "loading docks, 2,000 m², industrial park",
+    "allCredits": "All",
+    "anyValue": "Any",
+    "pagination": "Result pages",
     "rentsTitle": "Properties for rent",
     "rentsSubtitle": "Houses, apartments, shops and warehouses for rent in La Comarca Lagunera. Filter by furnished, pets, deposit, lease length and move-in date.",
     "mapLegend": "Marker colors by property type",
@@ -262,6 +288,7 @@
     "amenities": "Amenities",
     "sortBy": "Sort by",
     "sort": {
+      "price_drop": "Price reduced",
       "newest": "Newest first",
       "price_asc": "Price: low to high",
       "price_desc": "Price: high to low",
@@ -297,6 +324,11 @@
     "resultsHeading": "Results"
   },
   "detail": {
+    "sellFirst": "I need to sell a property first",
+    "spanishContent": "The title and description of this property are in Spanish.",
+    "reportReasonMessage": "Reporting an error in property {{code}}: {{reason}}.\n{{url}}",
+    "reportReason": {"price": "The price is wrong", "photos": "The photos are wrong", "sold": "Already sold", "other": "Other"},
+    "videoDuration": "Length: {{time}}",
     "presentationMode": "Presentation mode",
     "presentationExit": "Exit presentation",
     "reportError": "Report an error",
@@ -775,6 +807,8 @@
     "remove": "Remove from favorites"
   },
   "contactRequest": {
+    "whatsappGreetingNamed": "Hi, I am {{name}}. I am interested in {{property}}.\n{{link}}",
+    "whatsappGreeting": "Hi, I am interested in {{property}}.\n{{link}}",
     "call": "Call",
     "callLabel": "Call the office: {{phone}}",
     "title": "Interested in this property?",
@@ -864,6 +898,10 @@
     "parking": "Parking"
   },
   "footer": {
+    "testimonials": "Testimonials",
+    "groupCompany": "Company",
+    "groupTools": "Tools",
+    "groupSearch": "Search",
     "termsLink": "Terms and conditions",
     "tagline": "Buying and selling houses, apartments, land and industrial warehouses in La Comarca Lagunera.",
     "quickLinks": "Quick links",
@@ -916,7 +954,45 @@
     "notFound": "That no longer exists. It may have been deleted on another device.",
     "undo": "Undo"
   },
+  "developmentAmenities": {
+    "acceso_controlado_con_caseta_24_h": "24-hour gated entrance",
+    "barda_perimetral": "Perimeter wall",
+    "areas_verdes": "Green areas",
+    "casa_club": "Clubhouse",
+    "alberca": "Pool",
+    "juegos_infantiles": "Playground",
+    "asadores": "Grill area",
+    "gimnasio": "Gym",
+    "cancha_deportiva": "Sports court",
+    "andador": "Walking path",
+    "elevador": "Elevator",
+    "seguridad_24_h": "24-hour security",
+    "estacionamiento_techado": "Covered parking",
+    "roof_garden": "Roof garden",
+    "salon_de_eventos": "Event room",
+    "area_de_lavado": "Laundry area",
+    "alberca_en_azotea": "Rooftop pool"
+  },
   "developments": {
+    "listFilters": {
+      "none": "No developments match these filters.",
+      "sortDelivery": "Soonest delivery",
+      "sortDefault": "Default order",
+      "year": "Delivery",
+      "city": "City"
+    },
+    "heroAlt": "Main photo of {{name}}",
+    "about": "About the development",
+    "compare": {
+      "available": "Available",
+      "levels": "Levels",
+      "parking": "Parking",
+      "bathrooms": "Bathrooms",
+      "bedrooms": "Bedrooms",
+      "area": "Built area",
+      "from": "Price from",
+      "title": "Compare the models"
+    },
     "listTitle": "Towers and developments",
     "listSeoDescription": "Apartment towers and gated communities in La Comarca Lagunera with up-to-date availability. Choose your apartment or your lot.",
     "listEmptyTitle": "Developments coming soon",
@@ -934,6 +1010,7 @@
     "notFound": "We couldn't find this development.",
     "backToProperties": "See all properties",
     "card": {
+      "delivery": "Delivery: {{date}}",
       "from": "From {{price}}",
       "availability": "{{available}} of {{total}} available",
       "soldOut": "All apartments sold",
@@ -1039,6 +1116,7 @@
     "blockLabel": "Block {{block}}",
     "blockLabelNone": "Lots",
     "filters": {
+      "range": "From {{min}} to {{max}}",
       "model": "Model",
       "all": "All",
       "bedrooms": "Bedrooms",
@@ -1075,6 +1153,8 @@
     "noResults": "No apartment matches those filters.",
     "noResults_privada": "No lot matches those filters.",
     "unit": {
+      "sketchStreet": "Street",
+      "sketchAlt": "Lot sketch: {{front}} m wide by {{depth}} m deep",
       "title": "Apt. {{number}}",
       "floor": "Floor {{floor}}",
       "view": "{{view}} view",
@@ -1091,6 +1171,9 @@
       "orientation": "Faces {{view}}"
     },
     "dialog": {
+      "waitMessage": "I am interested in {{unit}} at {{name}}. Please tell me if it becomes available.",
+      "waitButton": "Tell me if it becomes available",
+      "zoomPlan": "Enlarge floor plan",
       "photos": "Model photos",
       "plan": "Floor plan",
       "close": "Close",
@@ -1115,6 +1198,9 @@
       "photoN": "Photo {{n}} of {{total}}"
     },
     "contact": {
+      "watchMessage": "Please tell me if prices or availability change at {{name}}.",
+      "watch": "Keep me posted",
+      "visitMessage": "I would like to schedule a visit to {{name}}.",
       "formTitle": "Or leave your details and we will contact you",
       "formMessage": "I am interested in the {{name}} development. I would like more information.",
       "title": "Interested in {{name}}?",
@@ -1282,6 +1368,7 @@
         "imageAlt": "Site plan: click where the selected lot goes"
       },
       "payment": {
+        "nameEn": "Name in English (optional)",
         "hint": "How buyers can pay during presale. Shown on the development page and on each unit's sheet, with amounts calculated from its price.",
         "reservationAmount": "Reservation amount",
         "reservationAmountHint": "In pesos; it counts toward the down payment. Optional.",
@@ -3246,6 +3333,12 @@
     "accept": "Use this signature"
   },
   "creditSim": {
+    "rateNote": "The rate is approximate: it is interpolated between points of a table, not taken from the official Infonavit table.",
+    "jointNote": "Both estimates are added. Infonavit confirms whether you can combine your loans.",
+    "secondPerson": "Second person",
+    "joint": "Add another person (partner, relative or co-resident)",
+    "incomplete": "Fill in age, sex and salary to see the result.",
+    "example": "E.g. {{value}}",
     "compare": "Compare with bank and cash",
     "ssvShort": "SSV savings (optional)",
     "seoTitle": "Infonavit credit simulator",
@@ -3261,6 +3354,9 @@
     "leadSubmit": "I want guidance",
     "leadSuccess": "Done! An advisor will contact you very soon.",
     "ssvCalc": {
+      "removeJobN": "Remove job {{n}}",
+      "yearsWorkedN": "Years worked, job {{n}}",
+      "dailySalaryN": "Daily salary, job {{n}}",
       "title": "Estimate your Housing Subaccount",
       "subtitle": "If you don't know your balance, estimate it here: add each job with its daily salary and the years you worked there.",
       "dailySalary": "Daily salary",
@@ -3276,9 +3372,18 @@
     "years_other": "{{count}} years"
   },
   "sellHome": {
+    "streetPlaceholder": "E.g. Av. Hidalgo 123",
+    "street": "Street and number (optional)",
+    "colonyPlaceholder": "E.g. Centro, Torreón",
+    "colony": "Neighborhood",
+    "visit": {
+      "success": "We got your request. An advisor will confirm the visit.",
+      "submit": "Request a valuation visit",
+      "title": "When can we come to see it?"
+    },
     "rentInstead": "Rather rent it out than sell it? Tell us.",
     "seoTitle": "Sell your home or find out what it is worth",
-    "title": "How much is your home worth?",
+    "title": "Sell your home: we tell you what it is worth",
     "subtitle": "Tell us about your property and an advisor will contact you with a value estimate, free and with no commitment.",
     "type": "Property type",
     "zone": "Zone",
@@ -3506,6 +3611,11 @@
     "historyNote": "Prospects created before September 25, 2026 only have their current stage: their closing times may be approximate."
   },
   "creditCompare": {
+    "shareLineCash": "{{option}}: {{upfront}} upfront",
+    "shareLine": "{{option}}: {{upfront}} upfront and {{payment}} a month",
+    "shareIntro": "Comparison for a {{price}} home:",
+    "print": "Save as PDF",
+    "share": "Send my comparison",
     "seoTitle": "Compare Infonavit, bank or cash",
     "title": "Compare how to buy your home",
     "subtitle": "See side by side how much you need upfront, what you would pay each month and the total cost with Infonavit, a bank or cash.",
@@ -3604,6 +3714,7 @@
     }
   },
   "alerts": {
+    "notIncluded": "The alert does not include: {{filters}}.",
     "whatsapp": "WhatsApp",
     "email": "Email",
     "contactMethod": "How do you want to get the alert?",
@@ -4068,7 +4179,7 @@
     "title": "360° tour",
     "dragHint": "Drag to look around; scroll or pinch to zoom.",
     "viewerLabel": "360° photo: use the arrow keys to look around and + or − to zoom",
-    "loading": "Loading the photo…",
+    "loading": "Loading tour…",
     "loadError": "The 360° photo could not be loaded. Please try again in a moment.",
     "noWebgl": "Your browser cannot show the 360° tour. Here is the full photo.",
     "flatAlt": "Full 360° photo",
@@ -5826,6 +5937,8 @@
     "noRole": "No role"
   },
   "a11y": {
+    "backToTop": "Back to top",
+    "searchProperties": "Search properties",
     "closeMenu": "Close menu",
     "switchToEnglish": "EN · Switch to English",
     "switchToSpanish": "ES · Cambiar a español",
@@ -5942,6 +6055,7 @@
     "sortBy": "Sort by {{column}}"
   },
   "tabBar": {
+    "menu": "Menu",
     "label": "Quick navigation",
     "search": "Search",
     "favorites": "Favorites",
@@ -6641,6 +6755,7 @@
     "availableBy": "Available no later than"
   },
   "openHouses": {
+    "soon": "Open house: {{when}}",
     "title": "Open house",
     "now": "Happening now",
     "addToCalendar": "Add to my calendar",

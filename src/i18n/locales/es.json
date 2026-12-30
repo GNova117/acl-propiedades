@@ -30,6 +30,14 @@
     "mySpace": "Mi espacio"
   },
   "hero": {
+    "recentSearches": "Tus últimas búsquedas:",
+    "searchCount_other": "Ver {{count}} propiedades",
+    "searchCount_one": "Ver {{count}} propiedad",
+    "anyBedrooms": "Cualquiera",
+    "searchBedrooms": "Recámaras",
+    "rent": "Rentar",
+    "buy": "Comprar",
+    "searchOperation": "Quiero",
     "callPrompt": "¿Prefieres hablar con alguien? Llámanos al",
     "maxPricePlaceholder": "Sin límite",
     "title": "Encuentra tu próxima propiedad en La Comarca Lagunera",
@@ -76,6 +84,7 @@
     "whatsappText": "Hola, me interesa {{property}}."
   },
   "monthlyEstimate": {
+    "perMonthWithDown": "≈ {{amount}}/mes con {{down}} % de enganche",
     "infoShort": "¿Cómo se calcula?",
     "perMonth": "≈ {{amount}}/mes",
     "fromPerMonth": "Desde ≈ {{amount}} al mes",
@@ -108,6 +117,7 @@
     "attribution": "Datos de lugares ©"
   },
   "zoneStats": {
+    "medianPriceOf": "Precio típico · {{type}}",
     "title": "Mercado en {{city}}",
     "available_one": "propiedad disponible",
     "available_other": "propiedades disponibles",
@@ -116,6 +126,7 @@
     "departamentoPerM2": "departamentos, por m²"
   },
   "buyerGuide": {
+    "previewTitle": "Una muestra de la guía",
     "seoTitle": "Guía del comprador (PDF gratis)",
     "title": "Guía del comprador",
     "subtitle": "Todo lo que conviene saber y revisar antes de comprar tu casa, en un PDF gratuito.",
@@ -151,6 +162,7 @@
     "videoLabel": "Recorrido en video de {{title}}"
   },
   "categories": {
+    "renta": {"title": "Rentas", "desc": "Casas, departamentos y locales en renta."},
     "eyebrow": "Explora por categoría",
     "title": "Encuentra el tipo de propiedad ideal para ti",
     "properties_one": "{{count}} propiedad disponible",
@@ -186,6 +198,20 @@
     "rentada": "Rentada"
   },
   "properties": {
+    "alsoIn": "También en…",
+    "mapTapToMove": "Toca para mover el mapa",
+    "mapWheelHint": "Usa Ctrl + rueda para acercar el mapa",
+    "navesElsewhere_other": "¿Buscas nave industrial? Hay {{count}} en Naves",
+    "navesElsewhere_one": "¿Buscas nave industrial? Hay {{count}} en Naves",
+    "searchPlaceholderShort_local_comercial": "plaza, avenida principal",
+    "searchPlaceholder_local_comercial": "plaza, avenida principal, estacionamiento",
+    "searchPlaceholderShort_terreno": "esquina, 200 m²",
+    "searchPlaceholder_terreno": "esquina, 200 m², Senderos",
+    "searchPlaceholderShort_nave_industrial": "andenes, 2",
+    "searchPlaceholder_nave_industrial": "andenes, 2,000 m², parque industrial",
+    "allCredits": "Todos",
+    "anyValue": "Cualquiera",
+    "pagination": "Páginas de resultados",
     "rentsTitle": "Propiedades en renta",
     "rentsSubtitle": "Casas, departamentos, locales y naves en renta en La Comarca Lagunera. Filtra por amueblado, mascotas, depósito, plazo y fecha de disponibilidad.",
     "mapLegend": "Colores de los marcadores por tipo de propiedad",
@@ -262,6 +288,7 @@
     "amenities": "Amenidades",
     "sortBy": "Ordenar por",
     "sort": {
+      "price_drop": "Bajaron de precio",
       "newest": "Más recientes",
       "price_asc": "Precio: menor a mayor",
       "price_desc": "Precio: mayor a menor",
@@ -297,6 +324,11 @@
     "resultsHeading": "Resultados"
   },
   "detail": {
+    "sellFirst": "Tengo una propiedad para vender primero",
+    "spanishContent": "El título y la descripción de esta propiedad están en español.",
+    "reportReasonMessage": "Reporto un error en la propiedad {{code}}: {{reason}}.\n{{url}}",
+    "reportReason": {"price": "El precio está mal", "photos": "Las fotos están mal", "sold": "Ya se vendió", "other": "Otro"},
+    "videoDuration": "Duración: {{time}}",
     "presentationMode": "Modo presentación",
     "presentationExit": "Salir de la presentación",
     "reportError": "Reportar un error",
@@ -775,6 +807,8 @@
     "remove": "Quitar de favoritos"
   },
   "contactRequest": {
+    "whatsappGreetingNamed": "Hola, soy {{name}}. Me interesa {{property}}.\n{{link}}",
+    "whatsappGreeting": "Hola, me interesa {{property}}.\n{{link}}",
     "call": "Llamar",
     "callLabel": "Llamar a la oficina: {{phone}}",
     "title": "¿Te interesa esta propiedad?",
@@ -864,6 +898,10 @@
     "parking": "Estacionamiento"
   },
   "footer": {
+    "testimonials": "Testimonios",
+    "groupCompany": "La empresa",
+    "groupTools": "Herramientas",
+    "groupSearch": "Buscar",
     "termsLink": "Términos y condiciones",
     "tagline": "Compra y venta de casas, departamentos, terrenos y naves industriales en La Comarca Lagunera.",
     "quickLinks": "Enlaces rápidos",
@@ -916,7 +954,45 @@
     "notFound": "Eso ya no existe. Quizá se borró desde otro aparato.",
     "undo": "Deshacer"
   },
+  "developmentAmenities": {
+    "acceso_controlado_con_caseta_24_h": "Acceso controlado con caseta 24 h",
+    "barda_perimetral": "Barda perimetral",
+    "areas_verdes": "Áreas verdes",
+    "casa_club": "Casa club",
+    "alberca": "Alberca",
+    "juegos_infantiles": "Juegos infantiles",
+    "asadores": "Asadores",
+    "gimnasio": "Gimnasio",
+    "cancha_deportiva": "Cancha deportiva",
+    "andador": "Andador",
+    "elevador": "Elevador",
+    "seguridad_24_h": "Seguridad 24 h",
+    "estacionamiento_techado": "Estacionamiento techado",
+    "roof_garden": "Roof garden",
+    "salon_de_eventos": "Salón de eventos",
+    "area_de_lavado": "Área de lavado",
+    "alberca_en_azotea": "Alberca en azotea"
+  },
   "developments": {
+    "listFilters": {
+      "none": "Ningún desarrollo coincide con estos filtros.",
+      "sortDelivery": "Entrega más próxima",
+      "sortDefault": "Como vienen",
+      "year": "Entrega",
+      "city": "Ciudad"
+    },
+    "heroAlt": "Foto principal de {{name}}",
+    "about": "Sobre el desarrollo",
+    "compare": {
+      "available": "Disponibles",
+      "levels": "Niveles",
+      "parking": "Estacionamiento",
+      "bathrooms": "Baños",
+      "bedrooms": "Recámaras",
+      "area": "Construcción",
+      "from": "Precio desde",
+      "title": "Compara los modelos"
+    },
     "listTitle": "Torres y desarrollos",
     "listSeoDescription": "Torres de departamentos y privadas residenciales en La Comarca Lagunera, con su disponibilidad al día. Elige tu departamento o tu lote.",
     "listEmptyTitle": "Pronto habrá desarrollos",
@@ -934,6 +1010,7 @@
     "notFound": "No encontramos este desarrollo.",
     "backToProperties": "Ver todas las propiedades",
     "card": {
+      "delivery": "Entrega: {{date}}",
       "from": "Desde {{price}}",
       "availability": "{{available}} de {{total}} disponibles",
       "soldOut": "Todos los departamentos vendidos",
@@ -1039,6 +1116,7 @@
     "blockLabel": "Manzana {{block}}",
     "blockLabelNone": "Lotes",
     "filters": {
+      "range": "De {{min}} a {{max}}",
       "model": "Modelo",
       "all": "Todos",
       "bedrooms": "Recámaras",
@@ -1075,6 +1153,8 @@
     "noResults": "Ningún departamento cumple con esos filtros.",
     "noResults_privada": "Ningún lote cumple con esos filtros.",
     "unit": {
+      "sketchStreet": "Calle",
+      "sketchAlt": "Croquis del lote: {{front}} m de frente por {{depth}} m de fondo",
       "title": "Depto. {{number}}",
       "floor": "Piso {{floor}}",
       "view": "Vista {{view}}",
@@ -1091,6 +1171,9 @@
       "orientation": "Orientación {{view}}"
     },
     "dialog": {
+      "waitMessage": "Me interesa {{unit}} de {{name}}. Avísenme si se desocupa.",
+      "waitButton": "Avísame si se desocupa",
+      "zoomPlan": "Ampliar plano",
       "photos": "Fotos del modelo",
       "plan": "Plano",
       "close": "Cerrar",
@@ -1115,6 +1198,9 @@
       "photoN": "Foto {{n}} de {{total}}"
     },
     "contact": {
+      "watchMessage": "Avísenme si cambian los precios o la disponibilidad de {{name}}.",
+      "watch": "Avísenme de cambios",
+      "visitMessage": "Quiero agendar una visita a {{name}}.",
       "formTitle": "O déjanos tus datos y te contactamos",
       "formMessage": "Me interesa el desarrollo {{name}}. Quisiera recibir más información.",
       "title": "¿Te interesa {{name}}?",
@@ -1282,6 +1368,7 @@
         "imageAlt": "Plano de lotificación: haz clic en el lugar del lote elegido"
       },
       "payment": {
+        "nameEn": "Nombre en inglés (opcional)",
         "hint": "Cómo se puede pagar en preventa. Se muestran en la página del desarrollo y en la ficha de cada unidad, con los montos calculados con su precio.",
         "reservationAmount": "Monto del apartado",
         "reservationAmountHint": "En pesos; se abona al enganche. Opcional.",
@@ -3246,6 +3333,12 @@
     "accept": "Usar esta firma"
   },
   "creditSim": {
+    "rateNote": "La tasa es aproximada: se calcula entre los puntos de una tabla, no con la tabla oficial de Infonavit.",
+    "jointNote": "Se suman las dos estimaciones. Infonavit confirma si pueden unir sus créditos.",
+    "secondPerson": "Segunda persona",
+    "joint": "Sumar otra persona (pareja, familiar o corresidente)",
+    "incomplete": "Llena edad, sexo y salario para ver el resultado.",
+    "example": "Ej. {{value}}",
     "compare": "Comparar con banco y contado",
     "ssvShort": "Ahorro SSV (opcional)",
     "seoTitle": "Simulador de crédito Infonavit",
@@ -3261,6 +3354,9 @@
     "leadSubmit": "Quiero que me orienten",
     "leadSuccess": "¡Listo! Un asesor te contactará muy pronto.",
     "ssvCalc": {
+      "removeJobN": "Quitar empleo {{n}}",
+      "yearsWorkedN": "Años trabajados, empleo {{n}}",
+      "dailySalaryN": "Salario diario, empleo {{n}}",
       "title": "Calcula tu Subcuenta de Vivienda",
       "subtitle": "Si no conoces tu saldo, estímalo aquí: agrega cada empleo con su salario diario y los años que trabajaste ahí.",
       "dailySalary": "Salario diario",
@@ -3276,9 +3372,18 @@
     "years_other": "{{count}} años"
   },
   "sellHome": {
+    "streetPlaceholder": "Ej. Av. Hidalgo 123",
+    "street": "Calle y número (opcional)",
+    "colonyPlaceholder": "Ej. Centro, Torreón",
+    "colony": "Colonia",
+    "visit": {
+      "success": "Recibimos tu propuesta. Un asesor te confirma la visita.",
+      "submit": "Pedir visita de valuación",
+      "title": "¿Cuándo vamos a verla?"
+    },
     "rentInstead": "¿Prefieres rentarla en lugar de venderla? Cuéntanos.",
     "seoTitle": "Vende tu casa o conoce cuánto vale",
-    "title": "¿Cuánto vale tu casa?",
+    "title": "Vende tu casa: te decimos cuánto vale",
     "subtitle": "Cuéntanos de tu propiedad y un asesor te contacta con una estimación de valor, sin costo y sin compromiso.",
     "type": "Tipo de propiedad",
     "zone": "Zona",
@@ -3506,6 +3611,11 @@
     "historyNote": "Los prospectos anteriores al 25 de septiembre de 2026 solo tienen su etapa actual: sus tiempos de cierre pueden ser aproximados."
   },
   "creditCompare": {
+    "shareLineCash": "{{option}}: {{upfront}} al inicio",
+    "shareLine": "{{option}}: {{upfront}} al inicio y {{payment}} al mes",
+    "shareIntro": "Comparación para una casa de {{price}}:",
+    "print": "Guardar en PDF",
+    "share": "Enviar mi comparación",
     "seoTitle": "Compara Infonavit, banco o contado",
     "title": "Compara cómo comprar tu casa",
     "subtitle": "Mira lado a lado cuánto necesitas al inicio, cuánto pagarías al mes y cuánto te cuesta en total con Infonavit, con un banco o de contado.",
@@ -3604,6 +3714,7 @@
     }
   },
   "alerts": {
+    "notIncluded": "El aviso no toma en cuenta: {{filters}}.",
     "whatsapp": "WhatsApp",
     "email": "Correo electrónico",
     "contactMethod": "¿Cómo quieres recibir el aviso?",
@@ -4068,7 +4179,7 @@
     "title": "Recorrido 360°",
     "dragHint": "Arrastra para mirar alrededor; con la rueda o pellizcando acercas.",
     "viewerLabel": "Foto 360°: usa las flechas para mirar alrededor y + o − para acercar",
-    "loading": "Cargando la foto…",
+    "loading": "Cargando recorrido…",
     "loadError": "No se pudo cargar la foto 360°. Intenta de nuevo en un momento.",
     "noWebgl": "Tu navegador no puede mostrar el recorrido 360°. Aquí está la foto completa.",
     "flatAlt": "Foto 360° completa",
@@ -5826,6 +5937,8 @@
     "noRole": "Sin rol"
   },
   "a11y": {
+    "backToTop": "Volver arriba",
+    "searchProperties": "Buscar propiedades",
     "closeMenu": "Cerrar menú",
     "switchToEnglish": "EN · Switch to English",
     "switchToSpanish": "ES · Cambiar a español",
@@ -5942,6 +6055,7 @@
     "sortBy": "Ordenar por {{column}}"
   },
   "tabBar": {
+    "menu": "Menú",
     "label": "Navegación rápida",
     "search": "Buscar",
     "favorites": "Favoritos",
@@ -6641,6 +6755,7 @@
     "availableBy": "Disponible a más tardar el"
   },
   "openHouses": {
+    "soon": "Casa abierta: {{when}}",
     "title": "Casa abierta",
     "now": "En curso",
     "addToCalendar": "Agregar a mi calendario",

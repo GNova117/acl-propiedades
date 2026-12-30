@@ -184,6 +184,8 @@ export const PROPERTY_SORTERS = {
   area_desc: [["area_m2", false], ["id", true]],
   // Las que no tienen superficie (precio por m² nulo) quedan al final: en orden ascendente Postgres pone los nulos al último.
   price_per_m2: [["price_per_m2", true], ["id", true]],
+  // 644: primero las que bajaron de precio (solo ellas guardan `previous_price`).
+  price_drop: [["previous_price", false, { nullsFirst: false }], ["price_changed_at", false], ["id", true]],
 };
 
 export const SECRETARIA_TABLES = { keys: "secretaria_llaves", docs: "secretaria_documentos" };
