@@ -23,9 +23,9 @@ test("un mensaje de /contacto entra solo a Prospectos con asesor, y el segundo n
   expect(luis[0].advisor_id).toBeTruthy();
   expect(luis[0].notes).toContain("¿Siguen ahí?");
 
-  // En Mensajes ya no ofrece «Pasar a prospecto»: lleva a su ficha.
+  // En Mensajes ya no ofrece «Pasar a prospecto»: lleva a su ficha. El primer renglón: en el teléfono el «+» flotante tapa el «Más» del segundo.
   await go("/admin/mensajes");
-  const fila = page.locator("tbody tr", { hasText: "Busco casa en Torreón" });
+  const fila = page.locator("tbody tr", { hasText: "¿Siguen ahí?" });
   await press(fila.locator("details.row-more summary"));
   await expect(fila.getByRole("button", { name: "Pasar a prospecto" })).toHaveCount(0);
   await press(fila.getByRole("link", { name: "Ya es prospecto" }));
