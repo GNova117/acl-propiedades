@@ -163,7 +163,7 @@
 .properties-page__developments-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 380px));
-  justify-content: center;
+  justify-content: start;
   gap: 1.25rem;
 }
 

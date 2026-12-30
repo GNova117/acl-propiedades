@@ -100,7 +100,7 @@ export default function AdminArco() {
         </div>
       </div>
 
-      <form className="card" onSubmit={search} style={{ marginBottom: "1.25rem" }}>
+      <form className="card admin-card-pad" onSubmit={search} style={{ marginBottom: "1.25rem" }}>
         <div className="form-field">
           <label htmlFor="arco-q">{t("arco.queryLabel")}</label>
           <input id="arco-q" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t("arco.queryPlaceholder")} autoComplete="off" />
@@ -115,7 +115,7 @@ export default function AdminArco() {
       {error && <p className="form-error" role="alert">{error}</p>}
 
       {done && (
-        <div className="card" role="status">
+        <div className="card admin-card-pad" role="status">
           <h2>{t("arco.doneTitle")}</h2>
           <ul>
             {Object.entries(done).map(([key, n]) => (
@@ -129,7 +129,7 @@ export default function AdminArco() {
       )}
 
       {result && (
-        <div className="card">
+        <div className="card admin-card-pad">
           <h2>{t("arco.resultsTitle", { count: total })}</h2>
           {total === 0 && <p>{t("arco.none")}</p>}
           {SOURCES.filter((s) => result[s]?.filas?.length).map((s) => (
@@ -163,7 +163,7 @@ export default function AdminArco() {
         </div>
       )}
 
-      <div className="card" style={{ marginTop: "1.25rem" }}>
+      <div className="card admin-card-pad" style={{ marginTop: "1.25rem" }}>
         <h2>{t("arco.historyTitle")}</h2>
         {requests === null ? (
           <LoadingState />

@@ -76,7 +76,7 @@ export default function BuyerGuide() {
 
         <div className="card public-form-card">
           <h2 className="mt-0">{t("buyerGuide.includesTitle")}</h2>
-          <ul style={{ margin: 0, paddingLeft: "1.25rem", display: "grid", gap: "0.35rem" }}>
+          <ul style={{ margin: "0 0 1.25rem", paddingLeft: "1.25rem", listStyle: "disc", display: "grid", gap: "0.35rem" }}>
             {BUYER_GUIDE.sections.map((section) => (
               <li key={section.title}>{section.title.replace(/^\d+\.\s*/, "")}</li>
             ))}

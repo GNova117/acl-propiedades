@@ -8,6 +8,7 @@ import { getDeviceId } from "../../lib/deviceInfo";
 import { idleLimitMs } from "../../lib/idleSession";
 import { qrCanvas, qrMatrix } from "../../lib/propertyQr";
 import { confirmDialog, notify } from "../../lib/toast";
+import "./admin.css";
 
 // QR (en el modo demo, o si Supabase no manda su imagen) dibujado con la misma librería que los letreros de propiedades.
 function QrFromUri({ uri, label }) {
