@@ -2,6 +2,19 @@
 
 Supuesto: producción tiene **hasta aproximadamente el 6 de noviembre** (Agendar visita, fases 1 a 8). Ya se vio que **le falta al menos «Selección de propiedades en un solo enlace» (13 de nov.)**, así que el archivo de abajo empieza más atrás y es seguro aunque ya tenga parte.
 
+## 0. Publicación automática — para dejar de hacer a mano lo de abajo
+
+El SQL y las funciones ya se pueden aplicar solos al aceptar un cambio. Se enciende una vez, siguiendo `docs/publicacion-automatica.md` (la única llave nueva es `SUPABASE_ACCESS_TOKEN`). Mientras no se encienda, sigue valiendo lo de abajo.
+
+## 1H. «Cada mensaje se vuelve prospecto solo» (migración 0168) — agregado después
+
+**Solo SQL**, sin funciones ni variables nuevas: con la publicación automática se aplica sola. A mano: pega `supabase/migrations/0168_cada_mensaje_del_sitio_se_vuelve_prospecto_solo.sql` en el SQL Editor (es re-ejecutable) y anótalo:
+```sql
+insert into supabase_migrations.schema_migrations (version, name) values
+  ('0168', 'cada_mensaje_del_sitio_se_vuelve_prospecto_solo') on conflict do nothing;
+```
+Sin ella todo sigue como antes, con el botón «Pasar a prospecto».
+
 ## 1. SQL (Supabase → SQL Editor)
 
 Archivo: **`supabase/pendiente-de-aplicar.sql`** (migraciones 0099 a 0114, ~2,700 líneas) — pégalo **completo** y ejecútalo **una vez**.

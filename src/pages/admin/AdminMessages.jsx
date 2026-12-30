@@ -103,11 +103,12 @@ export default function AdminMessages() {
     if (liveTick > 0) load({ silent: true });
   }, [liveTick]);
 
-  // Mensajes que ya son prospecto (para no ofrecer el botón dos veces).
+  // Mensajes que ya son prospecto (para no ofrecer el botón dos veces). Los nuevos pasan solos y traen `prospecto_id`; marcar uno como
+  // spam quita su prospecto, así que se vuelve a preguntar cada vez que cambia la lista.
   useEffect(() => {
     if (hasSection("prospectos")) db.getPromotedMessageIds().then(setPromotedList).catch(() => setPromotedList([]));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [messages]);
   const promotedIds = useMemo(() => new Set(promotedList), [promotedList]);
 
   const handleMakeProspect = async (message) => {
@@ -426,8 +427,8 @@ export default function AdminMessages() {
                       <RowMore>
                         {hasSection("prospectos") &&
                           !isVisitChange &&
-                          (promotedIds.has(message.id) ? (
-                            <Link to="/admin/prospectos" className="btn btn-outline btn-sm">
+                          (message.prospecto_id || promotedIds.has(message.id) ? (
+                            <Link to={message.prospecto_id ? `/admin/prospectos/${message.prospecto_id}` : "/admin/prospectos"} className="btn btn-outline btn-sm">
                               {t("messages.isProspect")}
                             </Link>
                           ) : (
