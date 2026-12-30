@@ -334,6 +334,8 @@ test.describe("Ficha: calculadora, cómo llegar y plano", () => {
     await expect(page.locator(".gallery-lightbox")).toBeVisible();
     await press(page.locator(".gallery-lightbox__close"));
     await expect(page.locator(".gallery-lightbox")).toHaveCount(0);
+    // 674: el visor quita su entrada del historial al cerrarse; se espera antes de navegar.
+    await expect.poll(() => page.evaluate(() => Boolean(window.history.state?.aclOverlay))).toBe(false);
 
     // Quitarlo desde el formulario.
     await go("/admin/propiedades/prop-1");

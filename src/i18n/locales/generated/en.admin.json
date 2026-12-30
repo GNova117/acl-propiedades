@@ -128,12 +128,20 @@
    "error": "The template could not be saved.",
    "confirmUnknown": "The text uses {{vars}}, which don't exist and would show as written. Save anyway?",
    "priceNote": "This template is only offered when the message comes from a property."
-  }
+  },
+  "markHandledAsk": "Did you reply to {{name}}? It will be marked as handled.",
+  "markHandledYes": "Mark as handled",
+  "markHandledNo": "Not yet",
+  "waitingMinutes_one": "Waiting for {{count}} minute",
+  "waitingMinutes_other": "Waiting for {{count}} minutes",
+  "waitingHours_one": "Waiting for {{count}} hour",
+  "waitingHours_other": "Waiting for {{count}} hours"
  },
  "testimonials": {
   "title": "Testimonials",
   "subtitle": "Shown in the \"What our clients say\" section on the homepage — only the ones marked Active.",
   "new": "New testimonial",
+  "save": "Save testimonial",
   "name": "Name",
   "role": "Context (optional)",
   "rating": "Rating",
@@ -191,7 +199,10 @@
   "photo": "Photo",
   "search": "Search",
   "exportCsv": "Export CSV",
-  "exportXlsx": "Export Excel"
+  "exportXlsx": "Export Excel",
+  "deleteError": "Couldn't delete it. Please try again.",
+  "notFound": "That no longer exists. It may have been deleted on another device.",
+  "undo": "Undo"
  },
  "developments": {
   "admin": {
@@ -975,7 +986,8 @@
   },
   "summary": {
    "totalSpent": "Total spent",
-   "count": "{{count}} expense(s) recorded",
+   "count_one": "{{count}} expense recorded",
+   "count_other": "{{count}} expenses recorded",
    "withoutReceipt": "{{count}} without receipt",
    "inProfit": "This total is subtracted on the",
    "byCategory": "Spending by category",
@@ -1399,7 +1411,8 @@
   "autoFromRemodel": "Taken automatically from the total materials cost of the linked remodel project.",
   "editInProperty": "Edit price in Properties",
   "editInRemodel": "Edit in Remodel projects",
-  "noRemodelProject": "This property doesn't have a linked remodel project yet."
+  "noRemodelProject": "This property doesn't have a linked remodel project yet.",
+  "frozenAtSale": "List price on the day the sale was recorded."
  },
  "backup": {
   "navTitle": "Backup",
@@ -1855,7 +1868,8 @@
    "valuation": "Value estimate",
    "agenda": "Appointment: {{title}}",
    "document": "Document captured: {{type}}"
-  }
+  },
+  "missing": "Couldn't load: {{items}}. The history may be incomplete."
  },
  "socialPost": {
   "button": "Post on social media",
@@ -2641,7 +2655,9 @@
    "done": "Done",
    "noShow": "No-show",
    "register": "Log visit",
-   "error": "The appointment could not be updated."
+   "error": "The appointment could not be updated.",
+   "doneToast": "“{{title}}” marked as done",
+   "noShowToast": "“{{title}}” marked as no-show"
   },
   "sections": {
    "close": "Visits to close",
@@ -2659,7 +2675,9 @@
    "today": "Today's follow-ups",
    "todayHint": "Scheduled for today."
   },
-  "homeToggle": "Open the panel on My day (on this device)"
+  "homeToggle": "Open the panel on My day (on this device)",
+  "openDeals_one": "No appointments or messages pending, but you have {{count}} open item below.",
+  "openDeals_other": "No appointments or messages pending, but you have {{count}} open items below."
  },
  "visitSchedule": {
   "absencesNote": "Your time off is entered in the \"Time off and vacations\" card above: it is respected here when offering times.",
@@ -3489,7 +3507,8 @@
   "draftSaved": "Draft saved in this browser",
   "draftFound": "An unsaved draft from {{when}} was left behind.",
   "draftRestore": "Restore draft",
-  "draftDiscard": "Discard"
+  "draftDiscard": "Discard",
+  "draftSavedWithoutFiles": "Draft saved, without the new photos, videos or floor plan"
  },
  "charts": {
   "title": "Charts",
@@ -4150,5 +4169,21 @@
    "reporte-semanal": "Weekly report",
    "errores-aviso": "Site error notice"
   }
+ },
+ "trash": {
+  "title_one": "Trash ({{count}})",
+  "title_other": "Trash ({{count}})",
+  "hint": "Nothing here is deleted automatically. You can restore it or delete it forever.",
+  "deletedOn": "deleted on {{date}}",
+  "restore": "Restore",
+  "deleteForever": "Delete forever",
+  "deleteForeverConfirm": "Delete “{{name}}” forever? This cannot be undone.",
+  "actionError": "Couldn't complete that. Please try again.",
+  "loadError": "Couldn't load the trash.",
+  "clientConfirm": "Move “{{name}}” to the trash? Their portal link is turned off. You can restore them.",
+  "clientsConfirm_one": "Move {{count}} client to the trash? Their portal link is turned off. You can restore them.",
+  "clientsConfirm_other": "Move {{count}} clients to the trash? Their portal links are turned off. You can restore them.",
+  "documentConfirm": "Move “{{name}}” to the trash? You can restore it.",
+  "messageConfirm": "Move the message from “{{name}}” to the trash? You can restore it."
  }
 }

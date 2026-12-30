@@ -250,6 +250,7 @@
   "copyLinkManual": "Copia este texto:"
  },
  "calculator": {
+  "chooseZone": "Elige tu zona",
   "askFormal": "Pedir estimación formal",
   "talkToAdvisor": "Hablar con un asesor",
   "whatsappText": "Hola, usé la calculadora del sitio: {{type}} de {{area}} m² en {{zone}}, estimación {{value}}. Me gustaría una estimación formal.",
@@ -869,7 +870,11 @@
    "cancelPrompt_other": "Se cancelarán {{count}} citas (esta y las siguientes de la serie). Motivo (opcional):",
    "cancelled_one": "Se canceló 1 cita.",
    "cancelled_other": "Se cancelaron {{count}} citas."
-  }
+  },
+  "pastDate": "Esa fecha ya pasó. ¿La guardas como realizada?",
+  "pastDateDone": "Sí, ya se realizó",
+  "pastDatePending": "No, dejarla pendiente",
+  "absentWarning": "{{name}} tiene una ausencia registrada del {{from}} al {{to}}. ¿Agendar de todos modos?"
  },
  "visitLink": {
   "whatsappTextCita": "Hola {{name}}, soy {{advisor}} de ACL Propiedades. Tu cita ({{title}}) quedó para el {{when}}. En este enlace puedes confirmar que asistirás, cambiar el horario o cancelarla: {{link}}",

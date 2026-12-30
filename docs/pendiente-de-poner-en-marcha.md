@@ -6,12 +6,12 @@ Supuesto: producción tiene **hasta aproximadamente el 6 de noviembre** (Agendar
 
 El SQL y las funciones ya se pueden aplicar solos al aceptar un cambio. Se enciende una vez, siguiendo `docs/publicacion-automatica.md` (la única llave nueva es `SUPABASE_ACCESS_TOKEN`). Mientras no se encienda, sigue valiendo lo de abajo.
 
-## 1H. «Cada mensaje se vuelve prospecto solo» (migración 0168) — agregado después
+## 1H. «Cada mensaje se vuelve prospecto solo» (migración 0169) — agregado después
 
-**Solo SQL**, sin funciones ni variables nuevas: con la publicación automática se aplica sola. A mano: pega `supabase/migrations/0168_cada_mensaje_del_sitio_se_vuelve_prospecto_solo.sql` en el SQL Editor (es re-ejecutable) y anótalo:
+**Solo SQL**, sin funciones ni variables nuevas: con la publicación automática se aplica sola. A mano: pega `supabase/migrations/0169_cada_mensaje_del_sitio_se_vuelve_prospecto_solo.sql` en el SQL Editor (es re-ejecutable) y anótalo:
 ```sql
 insert into supabase_migrations.schema_migrations (version, name) values
-  ('0168', 'cada_mensaje_del_sitio_se_vuelve_prospecto_solo') on conflict do nothing;
+  ('0169', 'cada_mensaje_del_sitio_se_vuelve_prospecto_solo') on conflict do nothing;
 ```
 Sin ella todo sigue como antes, con el botón «Pasar a prospecto».
 
@@ -101,7 +101,7 @@ Esta sí lleva una **función** (el SQL va después de desplegarla):
    - **Nuevas** (con la verificación de JWT **desactivada**, `--no-verify-jwt`): `errores-aviso`, `portal-avisos`.
    - **Nueva** (con JWT activado, la llama el panel): `invitar-usuario`.
    - **Volver a desplegar** (cambió la plantilla de correo): `visita-correo`, `visita-recordatorios`, `alertas-propiedades`, `reporte-semanal`, `enviar-correo`.
-3. **Secretos de las funciones:** ya deben existir `CRON_SECRET`, `RESEND_API_KEY`. Agregar/revisar: `SITE_URL` (`supabase secrets set SITE_URL=https://tu-dominio`; **obligatoria**: la dirección por omisión, `acl-propiedades.vercel.app`, ya no existe y los enlaces de los correos no abrirían), opcional `RESEND_FROM` (con el dominio verificado en Resend) y `ERRORS_REPORT_TO` (a quién avisar de errores; por omisión, los administradores).
+3. **Secretos de las funciones:** ya deben existir `CRON_SECRET`, `RESEND_API_KEY`. Agregar/revisar: `SITE_URL` (`supabase secrets set SITE_URL=https://www.acl-propiedades.com`; si conserva la dirección vieja, `acl-propiedades.vercel.app`, los enlaces de los correos no abren), opcional `RESEND_FROM` (con el dominio verificado en Resend) y `ERRORS_REPORT_TO` (a quién avisar de errores; por omisión, los administradores).
 4. **Vault** (para los crons nuevos): deben existir `project_url`, `publishable_key` y `agenda_cron_secret` (ya los usan los avisos anteriores).
 
 ## 3. Vercel (variables de entorno)

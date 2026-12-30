@@ -941,6 +941,7 @@
    "contado": "Pagas todo de una vez, sin intereses."
   },
   "infonavitUnavailable": "Captura tu salario y tu edad para calcular tu crédito Infonavit.",
+  "infonavitNeedsSex": "Elige tu sexo: a tu edad cambia el plazo del crédito Infonavit.",
   "coversAll": "Tu crédito y tu ahorro cubren toda la casa.",
   "needsDown": "Te faltarían {{amount}} de enganche.",
   "upfront": "Necesitas al inicio",
@@ -1857,6 +1858,7 @@
   "pets": "Aceptan mascotas",
   "maxDeposit": "Depósito máximo",
   "maxLease": "Plazo mínimo del contrato",
+  "anyLease": "Cualquier plazo",
   "leaseMonths_one": "Hasta {{count}} mes",
   "leaseMonths_other": "Hasta {{count}} meses",
   "availableBy": "Disponible a más tardar el"

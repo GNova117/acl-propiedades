@@ -8,6 +8,7 @@ test.describe("Grupo C · testimonios y zonas", () => {
   test("un testimonio con foto, origen, fecha, propiedad y video se captura en el panel y se ve completo en el sitio (374, 419)", async ({ page, seedAdminSession, go, press }) => {
     await seedAdminSession();
     await go("/admin/testimonios");
+    await press(page.getByRole("button", { name: "Nuevo testimonio" }));
     const form = page.locator("form.admin-form");
     await form.locator("#testimonial-new-name").fill("Rosa Compradora QA");
     await form.locator("#testimonial-new-role").fill("Compró en Torreón");
@@ -43,6 +44,7 @@ test.describe("Grupo C · testimonios y zonas", () => {
   test("el enlace del video debe ser https: lo demás se rechaza al guardar (374)", async ({ page, seedAdminSession, go, press }) => {
     await seedAdminSession();
     await go("/admin/testimonios");
+    await press(page.getByRole("button", { name: "Nuevo testimonio" }));
     const form = page.locator("form.admin-form");
     await form.locator("#testimonial-new-name").fill("Beto Video QA");
     await form.locator("#testimonial-new-quote").fill("Probando el enlace.");
@@ -56,6 +58,7 @@ test.describe("Grupo C · testimonios y zonas", () => {
   test("un testimonio sin extras se ve como siempre (sin origen, fecha, propiedad ni video)", async ({ page, seedAdminSession, go, press }) => {
     await seedAdminSession();
     await go("/admin/testimonios");
+    await press(page.getByRole("button", { name: "Nuevo testimonio" }));
     const form = page.locator("form.admin-form");
     await form.locator("#testimonial-new-name").fill("Sin Extras QA");
     await form.locator("#testimonial-new-quote").fill("Solo texto.");

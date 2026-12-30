@@ -5,7 +5,7 @@ begin;
 insert into chat_rate_limits (session_id, created_at, ip_hash) values
   (gen_random_uuid(), now() - interval '8 days', 'a'), (gen_random_uuid(), now() - interval '2 days', 'b');
 
--- Canal «visita»: así el mensaje no crea su propio prospecto (migración 0168).
+-- Canal «visita»: así el mensaje no crea su propio prospecto (migración 0169).
 insert into contact_messages (id, name, email, phone, message, channel, created_at) values
   ('00000000-0000-0000-0000-0000000000b1', 'Mensaje viejo', 'v@x.mx', '8711111111', 'hola', 'visita', now() - interval '8 days'),
   ('00000000-0000-0000-0000-0000000000b2', 'Mensaje reciente', 'r@x.mx', '8712222222', 'hola', 'visita', now() - interval '2 days');

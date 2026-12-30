@@ -250,6 +250,7 @@
   "copyLinkManual": "Copy this text:"
  },
  "calculator": {
+  "chooseZone": "Choose your area",
   "askFormal": "Request a formal estimate",
   "talkToAdvisor": "Talk to an advisor",
   "whatsappText": "Hi, I used the calculator on your site: {{type}} of {{area}} m² in {{zone}}, estimate {{value}}. I would like a formal estimate.",
@@ -869,7 +870,11 @@
    "cancelPrompt_other": "{{count}} appointments will be cancelled (this one and the following in the series). Reason (optional):",
    "cancelled_one": "1 appointment cancelled.",
    "cancelled_other": "{{count}} appointments cancelled."
-  }
+  },
+  "pastDate": "That date has passed. Save it as done?",
+  "pastDateDone": "Yes, it happened",
+  "pastDatePending": "No, leave it pending",
+  "absentWarning": "{{name}} has time off from {{from}} to {{to}}. Schedule anyway?"
  },
  "visitLink": {
   "whatsappTextCita": "Hi {{name}}, this is {{advisor}} from ACL Propiedades. Your appointment ({{title}}) is set for {{when}}. Use this link to confirm you'll attend, change the time or cancel: {{link}}",
@@ -898,7 +903,7 @@
    "greeting": "Día de Muertos: honoring those who made their house a home."
   },
   "navidad": {
-   "greeting": "Merry Christmas and a Happy New Year from ACL Propiedades!"
+   "greeting": "Happy Holidays from ACL Propiedades!"
   },
   "dismiss": "Hide greeting",
   "regionLabel": "Seasonal greeting"

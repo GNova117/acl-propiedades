@@ -9,7 +9,7 @@ import { buildAdvisorStats } from "../../lib/advisorStats";
 import "./admin.css";
 import LoadingState from "../../components/LoadingState";
 import { confirmDialog } from "../../lib/toast";
-import { notifyLoadError } from "../../lib/loadError";
+import { notifyLoadError, tryAction } from "../../lib/loadError";
 
 const NONE = [];
 
@@ -64,7 +64,7 @@ export default function AdminAdvisors() {
 
   const handleDelete = async (id) => {
     if (!await confirmDialog(t("common.confirmDelete"))) return;
-    await db.deleteAdvisor(id);
+    await tryAction(() => db.deleteAdvisor(id));
     load();
   };
 

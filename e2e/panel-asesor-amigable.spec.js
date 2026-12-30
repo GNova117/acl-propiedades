@@ -213,6 +213,8 @@ test.describe("Panel del asesor más amigable (segunda tanda)", () => {
     await go("/admin/visitas");
     await page.evaluate((hace) => {
       localStorage.setItem("acl_local_agenda_citas", "[]");
+      // 915: sin apartados, exclusivas ni ofertas abiertas el día sí está libre.
+      for (const clave of ["property_offers", "property_holds", "development_holds", "property_contracts"]) localStorage.setItem(`acl_local_${clave}`, "[]");
       const olvidado = { id: "olvidado-qa", name: "Olvidado QA", stage: "contactado", advisor_id: "advisor-1", phone: "8710000001", last_contact_at: hace, created_at: hace };
       localStorage.setItem("acl_local_prospectos", JSON.stringify([olvidado]));
     }, new Date(Date.now() - 10 * 864e5).toISOString());

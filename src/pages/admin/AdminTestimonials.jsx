@@ -21,6 +21,7 @@ export default function AdminTestimonials() {
   const [loading, setLoading] = useState(true);
   const [newForm, setNewForm] = useState(EMPTY_FORM);
   const [adding, setAdding] = useState(false);
+  const [showNew, setShowNew] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [editForm, setEditForm] = useState(EMPTY_FORM);
   const [savingId, setSavingId] = useState(null);
@@ -45,6 +46,7 @@ export default function AdminTestimonials() {
     try {
       await db.addTestimonial(newForm);
       setNewForm(EMPTY_FORM);
+      setShowNew(false);
       load();
     } catch (err) {
       notify(err.message || "Error al agregar el testimonio");
@@ -106,19 +108,27 @@ export default function AdminTestimonials() {
     <div>
       <div className="admin-header">
         <h1>{t("testimonials.title")}</h1>
+        {!showNew && (
+          <div className="admin-header__actions">
+            <button type="button" className="btn btn-primary" data-write-only onClick={() => setShowNew(true)}>{t("testimonials.new")}</button>
+          </div>
+        )}
       </div>
       <p className="form-hint mt-n3 mb-5">{t("testimonials.subtitle")}</p>
 
-      <form data-write-only className="card admin-form" onSubmit={handleAdd} style={{ maxWidth: 640, marginBottom: "1.5rem" }}>
+      {showNew && <form data-write-only className="card admin-form" onSubmit={handleAdd} style={{ maxWidth: 640, marginBottom: "1.5rem" }}>
         <h2 className="profiling-section-title">{t("testimonials.new")}</h2>
         <TestimonialFields form={newForm} setForm={setNewForm} idPrefix="testimonial-new" properties={properties} />
         <div className="admin-form__actions">
           <button type="submit" className="btn btn-primary" disabled={adding || !newForm.name.trim() || !newForm.quote.trim()}>
             {adding ? <span className="spinner" /> : null}
-            {t("testimonials.new")}
+            {t("testimonials.save")}
+          </button>
+          <button type="button" className="btn btn-outline" onClick={() => { setShowNew(false); setNewForm(EMPTY_FORM); }}>
+            {t("common.cancel")}
           </button>
         </div>
-      </form>
+      </form>}
 
       {loading ? (
         <LoadingState variant="lines" />

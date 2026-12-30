@@ -178,6 +178,8 @@
 }
 
 .property-filters__money input {
+  width: 100%;
+  min-width: 0;
   padding-left: 1.5rem;
 }
 
@@ -190,4 +192,9 @@
 .english-label-field__row input {
   flex: 1;
   min-width: 0;
+}
+
+/* 659: la casilla «Aceptan mascotas» no se pega al campo «Depósito máximo». */
+.property-filters__rent .property-filters__amenity + .form-field {
+  margin-top: var(--space-4);
 }

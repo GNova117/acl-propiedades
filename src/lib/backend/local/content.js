@@ -272,7 +272,7 @@ export const contentMethods = {
     return true;
   },
 
-  // El mensaje de un interesado se vuelve prospecto solo (o se suma al que ya tenía abierto), igual que el trigger de la migración 0168.
+  // El mensaje de un interesado se vuelve prospecto solo (o se suma al que ya tenía abierto), igual que el trigger de la migración 0169.
   async _promoteMessage(message) {
     if (message.prospecto_id) return;
     const [prospects, advisors, properties, timeOff] = await Promise.all([this.getProspects(), this.getAdvisors(), this.getProperties({}), this.getAllAdvisorTimeOff()]);
@@ -351,7 +351,7 @@ export const contentMethods = {
   },
 
   async countNewContactMessages() {
-    return readStore(KEYS.messages, []).filter((m) => (m.status || "nuevo") === "nuevo").length;
+    return readStore(KEYS.messages, []).filter((m) => !m.deleted_at && (m.status || "nuevo") === "nuevo").length;
   },
 
   // Tiempo real (demo): no hay servidor, pero lo que otra pestaña del mismo navegador guarda (evento «storage») o esta misma
@@ -368,9 +368,9 @@ export const contentMethods = {
     };
   },
 
-  async getContactMessages() {
+  async getContactMessages(filters = {}) {
     const messages = readStore(KEYS.messages, []);
-    return messages.slice().sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+    return messages.filter((m) => Boolean(m.deleted_at) === Boolean(filters.trashed)).sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
   },
 
   async updateContactMessageStatus(id, status) {
@@ -398,6 +398,14 @@ export const contentMethods = {
       await this._promoteMessage(messages[idx]);
     }
     return messages[idx];
+  },
+
+  async trashContactMessage(id) {
+    writeStore(KEYS.messages, readStore(KEYS.messages, []).map((m) => (m.id === id ? { ...m, deleted_at: new Date().toISOString() } : m)));
+  },
+
+  async restoreContactMessage(id) {
+    writeStore(KEYS.messages, readStore(KEYS.messages, []).map((m) => (m.id === id ? { ...m, deleted_at: null } : m)));
   },
 
   async deleteContactMessage(id) {

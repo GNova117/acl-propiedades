@@ -1,4 +1,4 @@
-// Cada mensaje del sitio se vuelve prospecto solo. En Supabase lo hace un trigger (promote_contact_message, migración 0168); aquí están
+// Cada mensaje del sitio se vuelve prospecto solo. En Supabase lo hace un trigger (promote_contact_message, migración 0169); aquí están
 // las mismas reglas para el modo demo, y la lista de canales que usan los dos.
 import { absentAdvisorIds, todayISO } from "./absences";
 import { planAssignments } from "./assignAdvisor";

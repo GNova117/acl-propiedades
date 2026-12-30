@@ -6,7 +6,7 @@ import { AVAILABLE_PLACEHOLDERS } from "../../lib/documentTemplates";
 import "./admin.css";
 import LoadingState from "../../components/LoadingState";
 import { notify } from "../../lib/toast";
-import { notifyLoadError } from "../../lib/loadError";
+import { notifyLoadError, notifyMissing } from "../../lib/loadError";
 
 const EMPTY = { name: "", body: "", custom_fields: [], requires_signatures: true, active: true };
 const FIELD_TYPES = ["text", "number", "date"];
@@ -28,7 +28,11 @@ export default function AdminDocumentTemplateForm() {
     if (!isEdit) return;
     db.getDocumentTemplates().then((templates) => {
       const template = templates.find((tpl) => tpl.id === id);
-      if (!template) return;
+      if (!template) {
+        notifyMissing();
+        navigate("/admin/plantillas-documentos", { replace: true });
+        return;
+      }
       setForm({
         name: template.name,
         body: template.body,
@@ -38,7 +42,7 @@ export default function AdminDocumentTemplateForm() {
       });
       setLoading(false);
     }).catch((err) => { notifyLoadError(err); setLoading(false); });
-  }, [id, isEdit]);
+  }, [id, isEdit, navigate]);
 
   const handleChange = (field) => (e) => {
     const value = e.target.type === "checkbox" ? e.target.checked : e.target.value;

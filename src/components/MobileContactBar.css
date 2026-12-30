@@ -17,6 +17,10 @@
     box-shadow: 0 -4px 14px rgba(0, 0, 0, 0.12);
   }
 
+  .mobile-contact-bar.is-hidden {
+    visibility: hidden;
+  }
+
   .mobile-contact-bar__schedule {
     flex: 1 1 42%;
   }
@@ -58,8 +62,8 @@
   }
 }
 
-/* 508: con el logotipo, «WhatsApp» ya no cabía junto a «Agendar visita» y «Chat» en teléfonos angostos (a 320 px el botón del
-   chat quedaba cortado). Menos relleno, y por debajo de 390 px solo el logotipo (el nombre sigue ahí para lectores de pantalla). */
+/* 508, 673: en el teléfono «WhatsApp» con su logotipo no cabe junto a «Agendar visita» y «Chat» sin tocar los bordes: ahí va solo
+   el logotipo (el nombre sigue para lectores de pantalla). */
 @media (max-width: 420px) {
   .mobile-contact-bar {
     gap: 0.5rem;
@@ -69,9 +73,7 @@
   .mobile-contact-bar .btn {
     padding-inline: 0.7rem;
   }
-}
 
-@media (max-width: 389px) {
   .mobile-contact-bar__whatsapp {
     flex: 0 0 auto;
   }

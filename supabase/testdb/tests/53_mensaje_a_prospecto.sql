@@ -1,4 +1,4 @@
--- Cada mensaje del sitio se vuelve prospecto solo (migración 0168): asesor por propiedad y carga, sin duplicar a quien ya está abierto,
+-- Cada mensaje del sitio se vuelve prospecto solo (migración 0169): asesor por propiedad y carga, sin duplicar a quien ya está abierto,
 -- spam, canales que no aplican, y el formulario nunca falla por esto.
 begin;
 

@@ -296,3 +296,13 @@
   min-width: 200px;
   max-width: 360px;
 }
+
+/* 1079: el campo del presupuesto con el mismo estilo que los demás. */
+.pl-budget-edit input {
+  padding: 0.5rem 0.65rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font: inherit;
+}
