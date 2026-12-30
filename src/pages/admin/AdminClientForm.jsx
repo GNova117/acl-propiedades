@@ -1,3 +1,4 @@
+import ClientSummary from "../../components/ClientSummary";
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -596,6 +597,8 @@ export default function AdminClientForm() {
           </div>
         )}
       </div>
+
+      {isEdit && <ClientSummary client={{ id, type: form.type }} />}
 
       {draft && (
         <div className="card admin-form__notice admin-form__draft" role="status">

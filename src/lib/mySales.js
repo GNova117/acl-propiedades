@@ -6,7 +6,7 @@
 //   comisiones    — `commissions`, las que la oficina registró para el asesor (RLS «Cada asesor lee sus commissions»), con su
 //                   estado: «pendiente» (por cobrar) o «pagada» (con su fecha). La liquidación completa es confidencial: el asesor
 //                   solo ve su monto, no la utilidad ni lo de nadie más.
-//   propiedades   — el precio es el vigente de la propiedad (igual que «Mis ventas» del Panel principal).
+//   propiedades   — el precio es el de cierre de la venta; si no se capturó, el vigente de la propiedad (igual que en el Panel principal).
 // Una persona puede tener comisión de una casa sin haberla vendido (la captó y la vendió otro): esa fila trae su comisión de
 // captación pero no cuenta como venta suya ni suma al volumen.
 
@@ -30,6 +30,8 @@ export function buildMySales({ ventas = [], properties = [], commissions = [], a
     if (venta.advisor_id !== advisorId) continue;
     const row = rowFor(venta.property_id, venta.fecha_venta);
     row.sold = true;
+    // 924: el precio de cierre, si se capturó; si no, el publicado (igual que el Panel principal).
+    if (venta.final_price != null) row.price = Number(venta.final_price);
     row.fecha = venta.fecha_venta || row.fecha;
   }
   const saleDate = new Map(ventas.map((v) => [v.property_id, v.fecha_venta]));

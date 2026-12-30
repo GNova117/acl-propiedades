@@ -26,3 +26,11 @@ export function buildProblemPayload({ message, pathname, userAgent = "", release
     release: String(release).slice(0, 40),
   };
 }
+
+// 911: la captura viaja como una última línea del reporte con su ruta en el almacén.
+const SHOT_LINE = /\n\[captura:([\w.-]+)\]$/;
+export const withScreenshot = (message, path) => `${message.slice(0, PROBLEM_MAX_LENGTH - path.length - 12)}\n[captura:${path}]`;
+export const splitScreenshot = (message) => {
+  const found = String(message || "").match(SHOT_LINE);
+  return found ? { text: message.slice(0, found.index), path: found[1] } : { text: message, path: null };
+};

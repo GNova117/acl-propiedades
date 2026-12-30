@@ -262,6 +262,10 @@ export const propertiesMethods = {
     const client = readStore(KEYS.clients, []).find((c) => c.id === link.client_id);
     return client ? { id: client.id, name: client.name, phone: client.phone || null, email: client.email || null } : null;
   },
+  async getPropertyOwnerNames() {
+    const clients = new Map(readStore(KEYS.clients, []).map((c) => [c.id, c.name]));
+    return Object.fromEntries(readStore(KEYS.propertyOwners, []).map((o) => [o.property_id, clients.get(o.client_id)]));
+  },
   async setPropertyOwner(propertyId, clientId) {
     const rest = readStore(KEYS.propertyOwners, []).filter((o) => o.property_id !== propertyId);
     writeStore(KEYS.propertyOwners, clientId ? [...rest, { property_id: propertyId, client_id: clientId, updated_at: new Date().toISOString() }] : rest);

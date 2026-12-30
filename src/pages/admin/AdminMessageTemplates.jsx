@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { db } from "../../lib/dataStore";
 import { queries } from "../../lib/queries";
@@ -68,9 +67,6 @@ export default function AdminMessageTemplates() {
     <div>
       <div className="admin-header">
         <h1>{t("messages.templatesPage.title")}</h1>
-        <div className="admin-header__actions">
-          <Link to="/admin/mensajes" className="btn btn-outline">{t("messages.templatesPage.back")}</Link>
-        </div>
       </div>
       <p className="form-hint mt-n3 mb-5">{t("messages.templatesPage.subtitle", { vars: TEMPLATE_VARS.map((v) => `{{${v}}}`).join(", ") })}</p>
 

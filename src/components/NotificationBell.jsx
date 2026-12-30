@@ -50,8 +50,9 @@ export default function NotificationBell() {
         await db.savePushSubscription(subscriptionToRow(subscription, session?.user?.email));
         setPushEnabled(true);
       }
-    } catch (err) {
-      notify(err.message || t("admin.pushError"));
+    } catch {
+      // 907: el navegador responde en inglés y con términos técnicos; se explica en el idioma del panel cómo permitirlos.
+      notify(typeof Notification !== "undefined" && Notification.permission === "denied" ? t("admin.pushBlocked") : t("admin.pushError"));
     } finally {
       setPushBusy(false);
     }

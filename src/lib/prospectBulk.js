@@ -37,10 +37,11 @@ export const followupDate = (days, from = new Date()) => (days == null ? "" : ad
  * escribe completo en cada cambio y dos a la vez se pisarían). Devuelve { updated: [registros ya
  * actualizados], skipped: cuántos no tenían nada que cambiar, failed: cuántos fallaron }.
  */
-export async function applyBulk(db, prospects, kind, value) {
+export async function applyBulk(db, prospects, kind, value, /** @type {{ lostReason?: string }} */ { lostReason } = {}) {
   const result = { updated: [], skipped: 0, failed: 0 };
   for (const prospect of prospects) {
-    const fields = bulkFields(kind, value, prospect);
+    let fields = bulkFields(kind, value, prospect);
+    if (fields && lostReason && value === "perdido") fields = { ...fields, lost_reason: lostReason };
     if (!fields) {
       result.skipped += 1;
       continue;

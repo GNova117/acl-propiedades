@@ -35,7 +35,7 @@ import "./AdminProspects.css";
 import "./AdminMyDay.css";
 import LoadingState from "../../components/LoadingState";
 import LoadFailed from "../../components/LoadFailed";
-import { confirmDialog, undoableDelete } from "../../lib/toast";
+import { confirmDialog, notify, undoableDelete } from "../../lib/toast";
 import { holdsNeedingAttention } from "../../lib/offers";
 import { contractsNeedingAttention } from "../../lib/contracts";
 import { inNegotiation, negotiationByProperty, negotiationQueue } from "../../lib/negotiation";
@@ -51,7 +51,7 @@ const NONE = [];
 // Muestra solo lo de los apartados que el rol tiene.
 export default function AdminMyDay() {
   const { t, i18n } = useTranslation();
-  const { hasSection, advisorId } = useAuth();
+  const { hasSection, advisorId, session } = useAuth();
   const canAgenda = hasSection("agenda");
   const canProspects = hasSection("prospectos");
   const canVisits = hasSection("visitas");
@@ -252,6 +252,17 @@ export default function AdminMyDay() {
     return new Date(`${fecha}T00:00:00`).toLocaleDateString(i18n.language?.startsWith("en") ? "en-US" : "es-MX", { weekday: "long", day: "numeric", month: "long" });
   };
 
+  // 917: al abrir WhatsApp queda anotado quién le escribió y a qué hora, para que no lo hagan dos.
+  const markAsked = async (cita) => {
+    const by = advisorId != null ? advisorName(advisorId) : session?.user?.email?.split("@")[0];
+    try {
+      const patch = await db.markCitaConfirmAsked(cita.id, by);
+      if (patch) citasQ.mutate((prev) => prev.map((c) => (c.id === cita.id ? { ...c, ...patch } : c)));
+    } catch (err) {
+      notify(err.message || t("common.saveError"));
+    }
+  };
+
   const renderToConfirm = (cita) => {
     const contact = citaContact(cita, client(cita.client_id));
     const call = telHref(contact.phone);
@@ -269,9 +280,17 @@ export default function AdminMyDay() {
             <strong>{cita.titulo}</strong> <span className="prospect-chip prospect-chip--today">{when}</span>
           </div>
           <p className="form-hint">{[contact.name, contact.phone, showAdvisor ? advisorName(cita.advisor_id) : null].filter(Boolean).join(" · ")}</p>
+          {cita.confirm_asked_at && (
+            <p className="form-hint my-day__asked">
+              {t("myDay.confirm.askedAt", {
+                time: new Date(cita.confirm_asked_at).toLocaleString(i18n.language?.startsWith("en") ? "en-US" : "es-MX", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }),
+                who: cita.confirm_asked_by || "—",
+              })}
+            </p>
+          )}
           <div className="my-day__actions">
             {waPhone && (
-              <a className="btn btn-outline btn-sm" href={`https://wa.me/${waPhone}?text=${encodeURIComponent(text)}`} target="_blank" rel="noopener noreferrer">
+              <a className="btn btn-outline btn-sm" href={`https://wa.me/${waPhone}?text=${encodeURIComponent(text)}`} target="_blank" rel="noopener noreferrer" onClick={() => markAsked(cita)}>
                 {t("myDay.confirm.ask")}
               </a>
             )}
@@ -504,6 +523,9 @@ export default function AdminMyDay() {
           )}
         </div>
       </div>
+
+      {/* 918: las metas del mes en una línea arriba; el detalle y la edición siguen al final. */}
+      {advisorId && <MonthGoals advisorId={advisorId} compact />}
 
       {awayUntil && (
         <p className="card my-day__away" role="status">

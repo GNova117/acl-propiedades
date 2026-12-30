@@ -1,3 +1,4 @@
+import FilterSelect from "../../components/FilterSelect";
 import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -303,38 +304,38 @@ export default function AdminSolicitudAvaluo() {
           <div className="form-row">
             <div className="form-field">
               <label htmlFor="sa-cliente">{t("solicitudAvaluo.linkClient")}</label>
-              <select id="sa-cliente" value={clienteId} onChange={(e) => handleClienteChange(e.target.value)}>
+              <FilterSelect id="sa-cliente" value={clienteId} onChange={(e) => handleClienteChange(e.target.value)}>
                 <option value="">{t("valuation.history.none")}</option>
                 {clients.map((c) => (
                   <option key={c.id} value={c.id}>
                     {c.name}
                   </option>
                 ))}
-              </select>
+              </FilterSelect>
               <span className="form-hint">{t("solicitudAvaluo.linkClientHint")}</span>
             </div>
             <div className="form-field">
               <label htmlFor="sa-propietario-cliente">{t("solicitudAvaluo.autofillOwner")}</label>
-              <select id="sa-propietario-cliente" value={propietarioClienteId} onChange={(e) => handlePropietarioClienteChange(e.target.value)}>
+              <FilterSelect id="sa-propietario-cliente" value={propietarioClienteId} onChange={(e) => handlePropietarioClienteChange(e.target.value)}>
                 <option value="">{t("valuation.history.none")}</option>
                 {clients.map((c) => (
                   <option key={c.id} value={c.id}>
                     {c.name}
                   </option>
                 ))}
-              </select>
+              </FilterSelect>
               <span className="form-hint">{t("solicitudAvaluo.autofillOwnerHint")}</span>
             </div>
             <div className="form-field">
               <label htmlFor="sa-propiedad">{t("solicitudAvaluo.linkProperty")}</label>
-              <select id="sa-propiedad" value={propiedadId} onChange={(e) => handlePropiedadChange(e.target.value)}>
+              <FilterSelect id="sa-propiedad" value={propiedadId} onChange={(e) => handlePropiedadChange(e.target.value)}>
                 <option value="">{t("valuation.history.none")}</option>
                 {properties.map((p) => (
                   <option key={p.id} value={p.id}>
                     {p.title}
                   </option>
                 ))}
-              </select>
+              </FilterSelect>
             </div>
           </div>
 

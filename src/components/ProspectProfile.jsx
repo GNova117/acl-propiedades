@@ -1,3 +1,4 @@
+import { dateLocale } from "../lib/dateLocale";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -24,6 +25,8 @@ import { propertyPath } from "../lib/propertyUrl.js";
 // acciones de siempre: mensaje rápido, llamar, WhatsApp, registrar contacto,
 // agendar una cita ya llena, cambiar de etapa y convertir en cliente.
 // `onUpdated(prospecto)`: la pantalla de fondo se actualiza con el cambio.
+import { askLostReason } from "../lib/lostReason";
+
 export default function ProspectProfile({ prospect: p, properties, advisors, onUpdated }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -61,10 +64,12 @@ export default function ProspectProfile({ prospect: p, properties, advisors, onU
   const looking = [p.looking_for, criteria].filter(Boolean).join(" · ");
 
   const changeStage = async (stage) => {
+    const lostReason = stage === "perdido" && p.stage !== "perdido" ? await askLostReason(t) : undefined;
+    if (lostReason === null) return;
     setBusy(true);
     setError("");
     try {
-      onUpdated(await db.updateProspect(p.id, { stage, ...(stage === "perdido" ? {} : { lost_reason: null }) }));
+      onUpdated(await db.updateProspect(p.id, { stage, ...(stage === "perdido" ? (lostReason ? { lost_reason: lostReason } : {}) : { lost_reason: null }) }));
     } catch (err) {
       setError(err.message || t("prospects.saveError"));
     } finally {
@@ -125,10 +130,10 @@ export default function ProspectProfile({ prospect: p, properties, advisors, onU
         {fact(t("prospects.profile.lastContact"), contactAgoText(p, t, { short: true }))}
         {fact(
           t("prospects.profile.nextFollowup"),
-          p.next_followup_at && new Date(`${p.next_followup_at}T00:00:00`).toLocaleDateString("es-MX", { weekday: "short", day: "numeric", month: "short" })
+          p.next_followup_at && new Date(`${p.next_followup_at}T00:00:00`).toLocaleDateString(dateLocale(), { weekday: "short", day: "numeric", month: "short" })
         )}
         {fact(t("prospects.profile.advisor"), advisorId == null && advisorName)}
-        {fact(t("prospects.profile.created"), p.created_at && new Date(p.created_at).toLocaleDateString("es-MX", { day: "numeric", month: "short", year: "numeric" }))}
+        {fact(t("prospects.profile.created"), p.created_at && new Date(p.created_at).toLocaleDateString(dateLocale(), { day: "numeric", month: "short", year: "numeric" }))}
         {p.stage === "perdido" && fact(t("prospects.profile.lostReason"), p.lost_reason)}
       </dl>
 

@@ -289,3 +289,11 @@
     padding: 1rem;
   }
 }
+
+/* 1043: en pantallas medianas las columnas se aprietan para que «Asesor» y «Acciones» no queden fuera. */
+@media (min-width: 861px) and (max-width: 1500px) {
+  .visits-table th, .visits-table td { padding-left: var(--space-2); padding-right: var(--space-2); white-space: normal; }
+  .visits-table td.visits-table__comment { min-width: 120px; max-width: 200px; }
+  .visits-table td.visits-table__reasons { min-width: 110px; }
+  .visits-table td.cell-actions { flex-wrap: wrap; }
+}

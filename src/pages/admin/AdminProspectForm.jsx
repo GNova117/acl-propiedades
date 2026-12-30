@@ -40,6 +40,8 @@ import { useRecordName } from "../../lib/recordName";
 // queda plegado al final. Al dar de alta solo está el formulario.
 const NONE = [];
 
+import { LOST_REASONS } from "../../lib/lostReason";
+
 export default function AdminProspectForm() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -57,6 +59,8 @@ export default function AdminProspectForm() {
   const hadCriteria = useRef(false);
   // ¿Ya tenía perfil de compra (crédito, monto, urgencia, zonas)? Solo entonces se manda vacío al limpiarlo (413).
   const hadProfile = useRef(false);
+  const hadTags = useRef(false);
+  const hadSecond = useRef(false);
   const [prospect, setProspect] = useState(null); // el prospecto guardado (solo al editar)
   // Sube cada vez que la ficha registra un contacto, cambia la etapa o se agrega una nota, para recargar la línea de tiempo.
   const [historyKey, setHistoryKey] = useState(0);
@@ -87,6 +91,8 @@ export default function AdminProspectForm() {
         if (saved) {
           hadCriteria.current = Object.keys(saved.search_criteria || {}).length > 0;
           hadProfile.current = hasProfile(saved);
+          hadTags.current = Boolean(saved.tags?.length);
+          hadSecond.current = Boolean(saved.second_search);
           setMoreOpen(hadCriteria.current || hadProfile.current);
           setProspect(saved);
           setForm(prospectToForm(saved));
@@ -136,7 +142,9 @@ export default function AdminProspectForm() {
     setSaving(true);
     setSaveError("");
     try {
-      const fields = toProspectFields({ ...form, advisor_id: advisorId || form.advisor_id }, { hadCriteria: hadCriteria.current, hadProfile: hadProfile.current });
+      const fields = toProspectFields({ ...form, advisor_id: advisorId || form.advisor_id }, { hadCriteria: hadCriteria.current, hadProfile: hadProfile.current, hadTags: hadTags.current, hadSecond: hadSecond.current });
+      // 998: al guardar se queda en la persona, que es donde sigue el trabajo.
+      let savedId = id;
       if (isEdit) await db.updateProspect(id, fields);
       else {
         if (duplicates.length === 0) {
@@ -147,11 +155,11 @@ export default function AdminProspectForm() {
             return;
           }
         }
-        await db.addProspect({ ...fields, last_contact_at: null });
+        savedId = (await db.addProspect({ ...fields, last_contact_at: null }))?.id;
       }
       markSaved();
       draft.clear();
-      navigate("/admin/prospectos");
+      navigate(savedId ? `/admin/prospectos/${savedId}` : "/admin/prospectos");
     } catch (err) {
       setSaveError(err.message || t("prospects.saveError"));
       setSaving(false);
@@ -194,6 +202,11 @@ export default function AdminProspectForm() {
       <div className="form-field">
         <label htmlFor="pr-looking">{t("prospects.form.lookingFor")}</label>
         <input id="pr-looking" type="text" value={form.looking_for} onChange={setField("looking_for")} placeholder={t("prospects.form.lookingForPlaceholder")} />
+      </div>
+
+      <div className="form-field">
+        <label htmlFor="pr-tags">{t("prospects.form.tags")}</label>
+        <input id="pr-tags" type="text" value={form.tags} onChange={setField("tags")} placeholder={t("prospects.form.tagsPlaceholder")} />
       </div>
 
       <div className="form-field">
@@ -351,6 +364,35 @@ export default function AdminProspectForm() {
           )}
           <span className="form-hint">{t("prospects.profile.moreZonesHint", { max: MAX_INTEREST_ZONES })}</span>
         </div>
+      
+        <details className="prospect-search__second">
+          <summary>{t("prospects.form.secondSearch")}</summary>
+          <div className="form-row">
+            <div className="form-field">
+              <label htmlFor="pr-want2-type">{t("properties.type")}</label>
+              <select id="pr-want2-type" value={form.want2_type} onChange={setField("want2_type")}>
+                <option value="">{t("prospects.form.any")}</option>
+                {propertyTypes.map((pt) => <option key={pt.key} value={pt.key}>{propertyTypeLabel(t, pt.key)}</option>)}
+              </select>
+            </div>
+            <div className="form-field">
+              <label htmlFor="pr-want2-operation">{t("properties.operationType")}</label>
+              <select id="pr-want2-operation" value={form.want2_operation} onChange={setField("want2_operation")}>
+                <option value="">{t("prospects.form.any")}</option>
+                <option value="venta">{t("propertyOperation.venta")}</option>
+                <option value="renta">{t("propertyOperation.renta")}</option>
+              </select>
+            </div>
+            <div className="form-field">
+              <label htmlFor="pr-want2-zone">{t("properties.zone")}</label>
+              <ZoneSelect id="pr-want2-zone" value={form.want2_zone} onChange={setField("want2_zone")} zones={zones} emptyLabel={t("prospects.form.any")} />
+            </div>
+            <div className="form-field">
+              <label htmlFor="pr-want2-max">{t("prospects.form.secondMaxPrice")}</label>
+              <input id="pr-want2-max" type="number" min="0" inputMode="numeric" value={form.want2_max_price} onChange={setField("want2_max_price")} />
+            </div>
+          </div>
+        </details>
       </fieldset>
 
       <fieldset className="prospect-buying-profile">
@@ -391,7 +433,14 @@ export default function AdminProspectForm() {
       {form.stage === "perdido" && (
         <div className="form-field">
           <label htmlFor="pr-lost">{t("prospects.form.lostReason")}</label>
-          <input id="pr-lost" type="text" value={form.lost_reason} onChange={setField("lost_reason")} />
+          <select id="pr-lost" value={form.lost_reason} onChange={setField("lost_reason")}>
+            <option value="">{t("prospects.profile.unknown")}</option>
+            {/* Lo escrito a mano antes de la lista se conserva. */}
+            {form.lost_reason && !LOST_REASONS.includes(form.lost_reason) && <option value={form.lost_reason}>{form.lost_reason}</option>}
+            {LOST_REASONS.map((reason) => (
+              <option key={reason} value={reason}>{reason}</option>
+            ))}
+          </select>
         </div>
       )}
 

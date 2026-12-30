@@ -4,7 +4,7 @@ import { useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "../context/useAuth.js";
 import { db } from "../lib/dataStore";
-import { PROBLEM_MAX_LENGTH, buildProblemPayload, validateProblem } from "../lib/problemReport";
+import { PROBLEM_MAX_LENGTH, buildProblemPayload, validateProblem, withScreenshot } from "../lib/problemReport";
 import "./PropertyProspectsModal.css";
 import "./PropertyOffersModal.css";
 
@@ -19,12 +19,14 @@ export default function ReportProblem({ compact = false }) {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
+  const [shot, setShot] = useState(null); // 911
 
   const close = () => {
     setOpen(false);
     setSent(false);
     setError("");
     setText("");
+    setShot(null);
   };
 
   useEffect(() => {
@@ -44,9 +46,10 @@ export default function ReportProblem({ compact = false }) {
     setBusy(true);
     setError("");
     try {
-      await db.reportUserProblem(
-        buildProblemPayload({ message: text, pathname, userAgent: navigator.userAgent, release: typeof __RELEASE__ === "undefined" ? "" : __RELEASE__ }),
-      );
+      const payload = buildProblemPayload({ message: text, pathname, userAgent: navigator.userAgent, release: typeof __RELEASE__ === "undefined" ? "" : __RELEASE__ });
+      // La captura es opcional: si no sube, el reporte sale igual.
+      const path = shot ? await Promise.resolve(db.uploadProblemScreenshot(shot)).catch(() => null) : null;
+      await db.reportUserProblem(path ? { ...payload, message: withScreenshot(payload.message, path) } : payload);
       setSent(true);
     } catch (err) {
       setError(t(err?.code === "rate_limited" ? "reportProblem.errors.rateLimited" : err?.code === "too_short" ? "reportProblem.errors.short" : "reportProblem.errors.generic"));
@@ -89,6 +92,10 @@ export default function ReportProblem({ compact = false }) {
                   <label htmlFor="problem-text">{t("reportProblem.label")}</label>
                   <textarea id="problem-text" rows={5} maxLength={PROBLEM_MAX_LENGTH} autoFocus value={text} onChange={(e) => setText(e.target.value)} placeholder={t("reportProblem.placeholder")} />
                   <span className="form-hint">{t("reportProblem.counter", { count: text.length, max: PROBLEM_MAX_LENGTH })}</span>
+                </div>
+                <div className="form-field">
+                  <label htmlFor="problem-shot">{t("reportProblem.screenshot")}</label>
+                  <input id="problem-shot" type="file" accept="image/png,image/jpeg,image/webp" onChange={(e) => setShot(e.target.files?.[0] || null)} />
                 </div>
                 <p className="form-hint">{t("reportProblem.attached", { email: session?.user?.email || "", screen: pathname })}</p>
                 {error && (

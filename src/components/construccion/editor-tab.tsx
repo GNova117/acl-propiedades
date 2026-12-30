@@ -50,6 +50,7 @@ import {
 } from "../../lib/construccion/types";
 import { crearNivel, duplicarNivel, elevacionesPorNivel, nombreNivelSugerido, quitarNivel } from "../../lib/construccion/niveles";
 import { estadisticasHabitacion } from "../../lib/construccion/stats";
+import { confirmDialog } from "../../lib/toast";
 
 const CLOSE_TOLERANCE_PX = 14;
 const ALIGN_TOLERANCE_PX = 10;
@@ -670,9 +671,9 @@ export default function EditorTab({ proyecto, setProyecto, selectedId, setSelect
     selectNivel(nivelNuevoId);
   }
 
-  function deleteNivel() {
+  async function deleteNivel() {
     if (proyecto.niveles.length <= 1) return;
-    if (!window.confirm(`¿Eliminar "${currentNivel?.nombre}" y todo lo que contiene? No se puede deshacer.`)) return;
+    if (!(await confirmDialog(`¿Eliminar "${currentNivel?.nombre}" y todo lo que contiene? No se puede deshacer.`, { danger: true }))) return;
     const nivelIdABorrar = selectedNivelId;
     setProyecto((p) => quitarNivel(p, nivelIdABorrar));
     // La selección se corrige sola en el efecto de abajo si el nivel actual desapareció.
@@ -730,7 +731,7 @@ export default function EditorTab({ proyecto, setProyecto, selectedId, setSelect
   }
 
   async function handleFondoRemove() {
-    if (!window.confirm("¿Quitar el plano de fondo de este nivel?")) return;
+    if (!(await confirmDialog("¿Quitar el plano de fondo de este nivel?", { danger: true }))) return;
     try {
       await db.deleteConstruccionFondo(selectedNivelId);
       setFondos((prev) => {
@@ -821,8 +822,8 @@ export default function EditorTab({ proyecto, setProyecto, selectedId, setSelect
     }
   }
 
-  function deleteRoom(id: string) {
-    if (!window.confirm("¿Eliminar esta habitación (y los objetos que tiene dentro)? No se puede deshacer.")) return;
+  async function deleteRoom(id: string) {
+    if (!(await confirmDialog("¿Eliminar esta habitación (y los objetos que tiene dentro)? No se puede deshacer.", { danger: true }))) return;
     setProyecto((p) => ({
       ...p,
       habitaciones: p.habitaciones.filter((h) => h.id !== id),

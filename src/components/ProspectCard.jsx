@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { PROSPECT_STAGES } from "../lib/prospects";
+import { PROSPECT_STAGES, daysSince, isOpenStage } from "../lib/prospects";
 import { POSTSALE_STEPS, postsaleDue, postsaleMessage } from "../lib/postsale";
 import { contactAgoText, quickTemplates, telHref, whatsappLink } from "../lib/prospectActions";
 import { prospectToCitaPrefill } from "../lib/prospectAgenda";
@@ -48,6 +48,9 @@ export default function ProspectCard({
   const wa = whatsappLink(p.phone);
   const call = telHref(p.phone);
   const due = p.stage === "cerrado" ? postsaleDue(p, history) : null;
+  // 999: cuánto lleva en la misma etapa (desde su último cambio, o desde que llegó).
+  const enteredStage = (history || []).filter((h) => h.prospecto_id === p.id && h.stage === p.stage).map((h) => h.at).sort().at(-1);
+  const stageDays = daysSince(enteredStage || p.created_at);
   const step = due ? POSTSALE_STEPS.find((s) => s.key === due.key) : null;
 
   return (
@@ -96,9 +99,11 @@ export default function ProspectCard({
       )}
       {p.property_id && propertyTitle && <p className="prospect-card__line">{propertyTitle}</p>}
       {p.looking_for && <p className="prospect-card__line form-hint">{p.looking_for}</p>}
+      {p.tags?.length > 0 && <p className="prospect-card__line">{p.tags.map((tag) => <span key={tag} className="prospect-chip">{tag}</span>)}</p>}
       {p.stage === "perdido" && p.lost_reason && <p className="prospect-card__line form-hint">{p.lost_reason}</p>}
       <p className="prospect-card__meta">
         {contactAgoText(p, t)}
+        {stageDays != null && <span className={stageDays >= 14 && isOpenStage(p.stage) ? "prospect-card__stalled" : undefined}> · {t("prospects.inStage", { count: stageDays })}</span>}
         {seesAll && advisorName ? ` · ${advisorName}` : ""}
       </p>
       <UnattendedChip prospect={p} />

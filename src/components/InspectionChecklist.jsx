@@ -63,7 +63,7 @@ export default function InspectionChecklist({ checklist, onChange, showIncomplet
             const photoUrl = row.removed ? null : previewUrls[rk] || row.signed_url || row.file_path;
             const unanswered = showIncomplete && !row.estado;
             return (
-              <div key={item.key} className={`inspection-checklist__row${unanswered ? " is-unanswered" : ""}`}>
+              <div key={item.key} data-item={rk} className={`inspection-checklist__row${unanswered ? " is-unanswered" : ""}`}>
                 <div className="inspection-checklist__criterio">{t(`inspections.checklist.${cat.key}.${item.key}`)}</div>
                 <div className="inspection-checklist__pills" role="radiogroup" aria-label={t(`inspections.checklist.${cat.key}.${item.key}`)}>
                   {["si", "no"].map((estado) => (

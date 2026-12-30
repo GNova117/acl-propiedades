@@ -1,4 +1,4 @@
-import { test, expect } from "./fixtures.js";
+import { test, expect, abrirMas } from "./fixtures.js";
 
 // Grupo C, tanda 12 (migración 0144): citas en serie (434) y «no avisar» una baja de precio.
 
@@ -39,6 +39,7 @@ test.describe("Grupo C · citas en serie y alertas de precio", () => {
     await expect(filas.nth(2).getByTestId("series-chip")).toContainText("Cita 3 de 3");
 
     // Cancelar desde la segunda: cancela la 2 y la 3; la primera sigue.
+    await abrirMas(filas.nth(1), press);
     await press(filas.nth(1).getByRole("button", { name: /Cancelar esta y las siguientes \(2\)/ }));
     await expect.poll(async () => (await leer(page, "acl_local_agenda_citas")).filter((c) => c.titulo === "Junta semanal QA serie").map((c) => c.status).sort()).toEqual(["cancelada", "cancelada", "confirmada"]);
   });

@@ -1,3 +1,5 @@
+import { videoLink } from "../lib/testimonialMedia";
+import { DEVELOPMENT_LINKS } from "../lib/developments";
 import { useEffect, useMemo, useRef, useState } from "react";
 import ContactForm from "../components/ContactForm";
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
@@ -411,6 +413,14 @@ export default function Development() {
 
 
       <PaymentPlans development={development} fromPrice={stats.fromPrice} />
+
+      {DEVELOPMENT_LINKS.some((key) => development[key]) && (
+        <p className="container dev-links">
+          {DEVELOPMENT_LINKS.map((key) => development[key] && videoLink(development[key]) && (
+            <a key={key} className="btn btn-outline btn-sm" href={videoLink(development[key]).url} target="_blank" rel="noreferrer">{t(`developments.links.${key}`)}</a>
+          ))}
+        </p>
+      )}
 
       {development.description && (
         <CollapsibleOnPhone title={t("developments.about")}>

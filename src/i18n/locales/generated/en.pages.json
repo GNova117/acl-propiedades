@@ -599,6 +599,11 @@
    "gallery": "Gallery",
    "contact": "Contact",
    "payments": "Payment plans"
+  },
+  "links": {
+   "brochure_url": "View brochure",
+   "tour_url": "Virtual tour",
+   "video_url": "Watch video"
   }
  },
  "readOnly": {
@@ -1196,7 +1201,10 @@
    "confirmDelete": "Delete this alert?",
    "empty": "There are no alerts yet.",
    "kind_available": "If it frees up",
-   "availableNow": "Now: {{status}}"
+   "availableNow": "Now: {{status}}",
+   "sendFailed": "The {{date}} send failed: {{error}}",
+   "matchesToday_other": "{{count}} properties match today",
+   "matchesToday_one": "{{count}} property matches today"
   },
   "available": {
    "title": "Notify me if it frees up",

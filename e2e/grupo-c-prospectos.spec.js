@@ -20,7 +20,9 @@ const capturar = async (page, press, { nombre, telefono, credito, monto, urgenci
     await page.selectOption("#pr-more-zones", valor);
   }
   await press(page.getByRole("button", { name: "Guardar" }));
-  await expect(page).toHaveURL(/\/admin\/prospectos$/);
+  // 998: al guardar se queda en la ficha de la persona; de ahí se vuelve al tablero.
+  await expect(page).toHaveURL(/\/admin\/prospectos\/[^/]+$/);
+  await page.goto("/admin/prospectos");
   return elegidas;
 };
 
@@ -53,7 +55,8 @@ test.describe("Grupo C · prospectos", () => {
     await page.fill("#pr-preapproved", "");
     await page.selectOption("#pr-urgency", "");
     await press(page.getByRole("button", { name: "Guardar" }));
-    await expect(page).toHaveURL(/\/admin\/prospectos$/);
+    await expect(page).toHaveURL(/\/admin\/prospectos\/[^/]+$/);
+    await page.goto("/admin/prospectos");
     const [limpio] = (await prospectos(page)).filter((p) => p.name === "Prospecto Perfil QA");
     expect(limpio.credit_type).toBeNull();
     expect(limpio.preapproved_amount).toBeNull();

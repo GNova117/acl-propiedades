@@ -919,3 +919,12 @@
     bottom: calc(var(--admin-tabbar-height) + var(--prospect-actionbar-height) + 0.75rem + 3.5rem + 0.6rem + env(safe-area-inset-bottom, 0px));
   }
 }
+
+.prospect-card__stalled { color: var(--color-danger); font-weight: 600; }
+/* 996: en pantallas anchas se ve el borde de la columna siguiente, para saber que hay más. */
+.prospect-board { scroll-padding-inline: 2rem; mask-image: linear-gradient(to right, #000 calc(100% - 1.5rem), rgba(0, 0, 0, 0.4)); }
+
+/* 997: los filtros de un toque se ven como botones; el marcado queda resaltado. */
+.prospect-filters__check { border: 1px solid var(--color-border); border-radius: 999px; padding: var(--space-1, 0.25rem) var(--space-3); cursor: pointer; }
+.prospect-filters__check:has(input:checked) { border-color: var(--color-primary); background: var(--color-primary-solid); color: var(--color-on-primary); }
+.prospect-filters__count { opacity: 0.7; font-variant-numeric: tabular-nums; margin-left: 0.25rem; }
