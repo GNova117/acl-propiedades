@@ -91,3 +91,7 @@
   text-decoration: underline;
   cursor: pointer;
 }
+
+.admin-login__download {
+  margin-top: 1.25rem;
+}

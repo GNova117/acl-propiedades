@@ -7,7 +7,7 @@
 
 export const BATCH_SIZE = 100;
 
-const KIND_TABLE = { documento: "client_documents", expediente: "agenda_expedientes" };
+const KIND_TABLE = { documento: "client_documents", documento_papelera: "client_documents_trash", expediente: "agenda_expedientes" };
 
 // `due`: [{ kind, id, bucket, file_path }]. Devuelve el resumen de la corrida.
 export async function runPapeleriaPurge({ due, enabled, removeFiles, deleteRows }) {

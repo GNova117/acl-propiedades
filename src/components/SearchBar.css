@@ -143,6 +143,17 @@
   font-size: 0.8rem;
 }
 
+/* 587: el botón «Buscar» del código va sobre el fondo oscuro de la portada: claro, no con la letra oscura de siempre. */
+.search-bar__code .btn-outline {
+  border-color: rgba(255, 255, 255, 0.55);
+  color: var(--color-on-primary);
+}
+
+.search-bar__code .btn-outline:hover {
+  border-color: var(--color-on-primary);
+  color: var(--color-on-primary);
+}
+
 .search-bar__recent {
   display: flex;
   flex-wrap: wrap;

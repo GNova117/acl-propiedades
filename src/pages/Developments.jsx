@@ -6,6 +6,7 @@ import Reveal from "../components/Reveal";
 import DevelopmentCard from "../components/DevelopmentCard";
 import LoadingState from "../components/LoadingState";
 import EmptyState from "../components/EmptyState";
+import LoadFailed from "../components/LoadFailed";
 import { db } from "../lib/dataStore";
 import { developmentKind } from "../lib/developments";
 import { EMPTY_LIST_FILTERS, filterDevelopmentList, listOptions, MIN_TO_FILTER } from "../lib/developmentListFilters";
@@ -24,18 +25,22 @@ export default function Developments() {
   const { t } = useTranslation();
   const [developments, setDevelopments] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
   const [searchParams, setSearchParams] = useSearchParams();
 
   useEffect(() => {
     let active = true;
+    setLoading(true);
+    setLoadFailed(false);
     db.getDevelopments({ publishedOnly: true })
       .then((data) => active && setDevelopments(data))
-      .catch(() => active && setDevelopments([]))
+      .catch(() => active && setLoadFailed(true)) // 699
       .finally(() => active && setLoading(false));
     return () => {
       active = false;
     };
-  }, []);
+  }, [reloadKey]);
 
   const kinds = ["torre", "privada"].filter((kind) => developments.some((d) => developmentKind(d) === kind));
   const showTabs = kinds.length > 1;
@@ -71,6 +76,8 @@ export default function Developments() {
             // 515: siluetas de tarjeta y `tall` (como la ficha): con 3 renglones grises el pie de página quedaba a media
             // pantalla y saltaba hacia abajo al llegar los desarrollos (desplazamiento de diseño de 0.14).
             <LoadingState variant="cards" count={3} tall />
+          ) : loadFailed ? (
+            <LoadFailed onRetry={() => setReloadKey((n) => n + 1)} />
           ) : developments.length === 0 ? (
             <EmptyState illustration="search" title={t("developments.listEmptyTitle")} text={t("developments.listEmptyText")}>
               <Link to="/propiedades" className="btn btn-primary">{t("developments.backToProperties")}</Link>

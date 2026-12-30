@@ -64,7 +64,9 @@ export function compareCredits(input, uma) {
 
   // ── Infonavit ──
   const sim = simularCreditoInfonavit({ edad: input.age, sexo: input.sex, salarioMensual: salary, ssv: input.ssv }, uma);
-  const available = salary > 0 && sim.plazoAnios > 0 && sim.montoCredito > 0;
+  // 740: sin elegir sexo solo se calcula si el plazo sale igual para hombre y mujer; nunca se supone «hombre» sin avisar.
+  const needsSex = !input.sex && simularCreditoInfonavit({ edad: input.age, sexo: "mujer", salarioMensual: salary, ssv: input.ssv }, uma).plazoAnios !== sim.plazoAnios;
+  const available = !needsSex && salary > 0 && sim.plazoAnios > 0 && sim.montoCredito > 0;
   const ssvUsed = available ? Math.min(sim.saldoSsv, price) : 0;
   const credit = available ? Math.max(0, Math.min(sim.montoCredito, price - ssvUsed)) : 0;
   const infDown = available ? Math.max(0, price - ssvUsed - credit) : price;
@@ -73,6 +75,7 @@ export function compareCredits(input, uma) {
   const infonavit = {
     key: "infonavit",
     available,
+    needsSex,
     rate: sim.tasaAnual,
     years: sim.plazoAnios,
     cashNow: infDown + closingCosts,
@@ -90,7 +93,9 @@ export function compareCredits(input, uma) {
   const options = [cash, bank, infonavit].map((o) => ({ ...o, cashNow: round2(o.cashNow), payment: round2(o.payment), totalCost: round2(o.totalCost), interest: round2(Math.max(0, o.interest)), minIncome: round2(o.minIncome), financed: round2(o.financed), ssvUsed: round2(o.ssvUsed) }));
 
   // Marcas de "mejor" solo entre opciones que aplican.
-  const usable = options.filter((o) => o.key !== "infonavit" || o.available);
+  // 744: no se premia una opción que no alcanza: Infonavit sin cubrir la casa y pidiendo más dinero al inicio que el banco.
+  const outOfReach = infonavit.available && !infonavit.coversAll && infonavit.cashNow > bank.cashNow;
+  const usable = options.filter((o) => o.key !== "infonavit" || (o.available && !outOfReach));
   const withPayment = usable.filter((o) => o.payment > 0);
   const cheapest = usable.reduce((a, b) => (b.totalCost < a.totalCost ? b : a), usable[0]);
   const lowestPayment = withPayment.length ? withPayment.reduce((a, b) => (b.payment < a.payment ? b : a)) : null;

@@ -1,10 +1,11 @@
 import { useState } from "react";
-import { Navigate, useLocation, useNavigate } from "react-router-dom";
+import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import Seo from "../../components/Seo";
 import Logo from "../../components/Logo";
 import { useAuth } from "../../context/useAuth.js";
 import { db } from "../../lib/dataStore";
+import { isStandalone } from "../../lib/installPrompt";
 import { isLoginNetworkError } from "../../lib/loginError";
 import "./AdminLogin.css";
 
@@ -189,6 +190,11 @@ export default function AdminLogin() {
         >
           {forgot ? t("passwordReset.backToLogin") : t("passwordReset.forgot")}
         </button>
+        {!isStandalone() && (
+          <Link to="/admin/descargar" className="btn btn-outline btn-block admin-login__download">
+            {t("crmApp.loginLink")}
+          </Link>
+        )}
       </form>
     </main>
   );

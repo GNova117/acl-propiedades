@@ -80,7 +80,7 @@ export default function AdminMessageTemplates() {
           const custom = Boolean(saved[key]);
           const dirty = draft !== (saved[key] ?? defaultTemplateText(t, key));
           return (
-            <section key={key} className="card" data-testid={`template-${key}`}>
+            <section key={key} className="card admin-card-pad" data-testid={`template-${key}`}>
               <div className="admin-header mb-2">
                 <h2 className="admin-subheading m-0">
                   {t(`messages.templates.${key}Label`)}

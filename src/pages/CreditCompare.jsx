@@ -137,7 +137,7 @@ export default function CreditCompare() {
       `Banco (${form.bankRate} %, ${form.bankYears} años, enganche ${form.bankDownPct} %): ${formatMXN(by.banco.cashNow)} al inicio, cuota ${formatMXN(by.banco.payment)}.`,
       by.infonavit.available
         ? `Infonavit (salario ${formatMXN(form.salary)}, edad ${form.age}): ${formatMXN(by.infonavit.cashNow)} al inicio, cuota ${formatMXN(by.infonavit.payment)}.`
-        : "Infonavit: sin datos suficientes para calcular.",
+        : by.infonavit.needsSex ? "Infonavit: falta elegir sexo." : "Infonavit: sin datos suficientes para calcular.",
     ].join("\n");
     const outcome = await sendLead({
       rateKey: "acl_comparador_last_submit",
@@ -270,7 +270,7 @@ export default function CreditCompare() {
                   {t(`creditCompare.optionsHint.${key}`)}
                 </p>
                 {unavailable ? (
-                  <p className="form-hint">{t("creditCompare.infonavitUnavailable")}</p>
+                  <p className="form-hint">{t(o.needsSex ? "creditCompare.infonavitNeedsSex" : "creditCompare.infonavitUnavailable")}</p>
                 ) : (
                   <>
                     {key === "infonavit" && o.coversAll && <p className="credit-compare__note">{t("creditCompare.coversAll")}</p>}

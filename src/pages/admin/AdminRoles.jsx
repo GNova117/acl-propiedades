@@ -165,6 +165,8 @@ export default function AdminRoles() {
     try {
       await db.deleteAccess(accessRow.id);
       load();
+    } catch (err) {
+      notify(err.message || t("common.deleteError"));
     } finally {
       setDeletingAccessId(null);
     }

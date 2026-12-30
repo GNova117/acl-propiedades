@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import ContactForm from "../components/ContactForm";
-import { Link, useParams, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import Seo from "../components/Seo";
 import Reveal from "../components/Reveal";
@@ -45,6 +45,7 @@ import { OFFICE_WHATSAPP } from "../lib/office";
 import "../components/development/development.css";
 import "./Development.css";
 import LoadingState from "../components/LoadingState";
+import LoadFailed from "../components/LoadFailed";
 import { siteOrigin } from "../lib/site";
 import { breadcrumbJsonLd, developmentJsonLd } from "../lib/structuredData";
 import DevelopmentSectionNav from "../components/development/DevelopmentSectionNav";
@@ -149,8 +150,12 @@ export default function Development() {
   const { slug } = useParams();
   const { t, i18n } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
+  const location = useLocation();
+  const navigate = useNavigate();
   const [development, setDevelopment] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
   const [filters, setFilters] = useState(EMPTY_UNIT_FILTERS);
   const [amenitiesCatalog, setAmenitiesCatalog] = useState([]);
   useEffect(() => {
@@ -170,6 +175,7 @@ export default function Development() {
   useEffect(() => {
     let active = true;
     setLoading(true);
+    setLoadFailed(false);
     db.getDevelopmentBySlug(slug)
       .then((data) => {
         if (!active) return;
@@ -178,12 +184,17 @@ export default function Development() {
         // 703: los filtros que vengan en la dirección.
         setFilters(unitFiltersFromParams(new URLSearchParams(window.location.search), developmentKind(data)));
       })
-      .catch(() => active && setDevelopment(null))
+      // 698: un fallo de red no es «no existe».
+      .catch(() => {
+        if (!active) return;
+        setDevelopment(null);
+        setLoadFailed(true);
+      })
       .finally(() => active && setLoading(false));
     return () => {
       active = false;
     };
-  }, [slug]);
+  }, [slug, reloadKey]);
 
   const stats = useMemo(() => (development ? developmentStats(development) : null), [development]);
   const models = useMemo(() => (development ? modelStats(development) : []), [development]);
@@ -223,16 +234,21 @@ export default function Development() {
   const showSitePlan = privada && hasSitePlan(development);
   const onPlan = showSitePlan && mapView === "plano";
 
-  // Abrir o cerrar una unidad no borra los filtros de la dirección.
-  const withUnit = (number) => (params) => {
-    const next = new URLSearchParams(params);
+  // 696: la ficha de un lote o depto entra al historial, así «Atrás» en el celular la cierra en vez de salir de la página.
+  // 697: solo cambia el dato de la unidad; el idioma y el origen de la campaña (lang, utm_source) se quedan en la dirección.
+  const withUnit = (number) => {
+    const next = new URLSearchParams(searchParams);
     next.delete("lote");
     next.delete("depto");
     if (number != null) next.set(unitParam, number);
     return next;
   };
-  const openUnitDialog = (number) => setSearchParams(withUnit(number), { replace: true });
-  const closeUnitDialog = () => setSearchParams(withUnit(null), { replace: true });
+  const openUnitDialog = (number) =>
+    setSearchParams(withUnit(number), openNumber ? { replace: true, state: location.state } : { state: { unitPushed: true } });
+  const closeUnitDialog = () => {
+    if (location.state?.unitPushed) navigate(-1);
+    else setSearchParams(withUnit(null), { replace: true }); // se llegó con el enlace directo a la unidad
+  };
   const requestCallback = (message) => {
     setCallbackMessage(message);
     setFormKey((key) => key + 1);
@@ -264,6 +280,7 @@ export default function Development() {
   // 521: la ficha de un desarrollo es larga; con la silueta corta el pie quedaba a media pantalla y al llegar los datos
   // saltaba hacia abajo (desplazamiento de diseño de 0.49 en computadora). `tall` la hace más alta que la pantalla.
   if (loading) return <LoadingState tall />;
+  if (loadFailed) return <LoadFailed className="container" onRetry={() => setReloadKey((n) => n + 1)} />;
   if (!development) {
     return (
       <div className="container empty-state">

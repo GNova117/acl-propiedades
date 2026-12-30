@@ -1019,6 +1019,7 @@
    "contado": "You pay everything at once, no interest."
   },
   "infonavitUnavailable": "Enter your salary and age to calculate your Infonavit credit.",
+  "infonavitNeedsSex": "Choose your sex: at your age it changes the Infonavit loan term.",
   "coversAll": "Your credit and savings cover the whole home.",
   "needsDown": "You would need {{amount}} as a down payment.",
   "upfront": "You need upfront",
@@ -1931,7 +1932,7 @@
   }
  },
  "rentFilters": {
-  "anyLease": "Any lease",
+  "anyLease": "Any length",
   "title": "Rental details",
   "furnished": "Furnished only",
   "pets": "Pets allowed",

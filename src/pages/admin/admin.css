@@ -130,6 +130,7 @@
 
 .admin-table img {
   width: 44px;
+  min-width: 44px; /* 940: que la columna no aplaste la foto */
   height: 44px;
   object-fit: cover;
   border-radius: var(--radius-sm);
@@ -503,7 +504,7 @@
    y botón «Filtros»; el resto se despliega al tocarlo. */
 .admin-filters {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); /* 948: que quepa «Todas las operaciones» */
   gap: 0.75rem;
   padding: 1rem;
   margin-bottom: 1.25rem;
@@ -2142,4 +2143,28 @@ a.admin-stat-card:focus-visible {
 
 .my-profile__account-link small {
   color: var(--color-text-muted);
+}
+
+/* 1146: las cifras de Operaciones compartidas y Comisiones, con la cantidad arriba y su nombre debajo. */
+.admin-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 1.25rem 1.5rem;
+}
+
+.admin-stat > strong {
+  font-family: var(--font-heading);
+  font-size: 1.4rem;
+  color: var(--color-primary);
+}
+
+.admin-stat > span {
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+}
+
+/* 1189: tarjetas de texto (Derechos ARCO, Plantillas de respuesta) con margen interior. */
+.admin-card-pad {
+  padding: 1.25rem 1.5rem;
 }

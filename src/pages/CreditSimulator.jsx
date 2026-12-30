@@ -214,7 +214,7 @@ export default function CreditSimulator() {
               </span>
             </div>
             {canBuy && (
-              <Link to={`/propiedades?max=${Math.floor(result.capacidadTotal)}`} className="btn btn-outline btn-sm">
+              <Link to={`/propiedades?operacion=venta&max=${Math.floor(result.capacidadTotal)}`} className="btn btn-outline btn-sm">
                 {t("creditSim.seeProperties")}
               </Link>
             )}

@@ -332,7 +332,7 @@ export const contentMethods = {
   },
 
   async countNewContactMessages() {
-    return readStore(KEYS.messages, []).filter((m) => (m.status || "nuevo") === "nuevo").length;
+    return readStore(KEYS.messages, []).filter((m) => !m.deleted_at && (m.status || "nuevo") === "nuevo").length;
   },
 
   // Tiempo real (demo): no hay servidor, pero lo que otra pestaña del mismo navegador guarda (evento «storage») o esta misma
@@ -349,9 +349,9 @@ export const contentMethods = {
     };
   },
 
-  async getContactMessages() {
+  async getContactMessages(filters = {}) {
     const messages = readStore(KEYS.messages, []);
-    return messages.slice().sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+    return messages.filter((m) => Boolean(m.deleted_at) === Boolean(filters.trashed)).sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
   },
 
   async updateContactMessageStatus(id, status) {
@@ -361,6 +361,14 @@ export const contentMethods = {
     messages[idx] = { ...messages[idx], status };
     writeStore(KEYS.messages, messages);
     return messages[idx];
+  },
+
+  async trashContactMessage(id) {
+    writeStore(KEYS.messages, readStore(KEYS.messages, []).map((m) => (m.id === id ? { ...m, deleted_at: new Date().toISOString() } : m)));
+  },
+
+  async restoreContactMessage(id) {
+    writeStore(KEYS.messages, readStore(KEYS.messages, []).map((m) => (m.id === id ? { ...m, deleted_at: null } : m)));
   },
 
   async deleteContactMessage(id) {

@@ -171,6 +171,15 @@
   border-bottom: 1px solid var(--color-border);
 }
 
+/* 683: en el teléfono los datos van de dos en dos, sin dejar el último solo. */
+@media (max-width: 640px) {
+  .property-detail__features {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+  }
+}
+
 .property-detail__features li {
   display: flex;
   flex-direction: column;
@@ -460,6 +469,7 @@ body.presentation-mode .property-detail__layout {
 .property-detail__monthly-info summary {
   display: flex;
   align-items: center;
+  gap: 0.35rem; /* 681 */
   min-height: 2rem; /* 258 */
   cursor: pointer;
   color: var(--color-primary);

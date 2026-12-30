@@ -6,6 +6,12 @@ import { slugify } from "../../format";
 import { cleanMuted } from "../../notificationPrefs";
 import { MFA_OK_KEY, KEYS, readStore, writeStore, uid, authListeners, getSession, notifyAuthListeners } from "./shared.js";
 
+// 1161 (como el disparador keep_one_admin): siempre queda al menos un correo con el apartado «roles».
+function keepOneAdmin(roles, access) {
+  if (access.some((a) => roles.find((r) => r.id === a.role_id)?.sections?.includes("roles"))) return;
+  throw new Error("Debe quedar al menos un administrador: antes da ese permiso a otra persona");
+}
+
 export const adminMethods = {
   mode: "local",
 
@@ -67,6 +73,7 @@ export const adminMethods = {
     const slug = slugify(trimmed);
     if (roles.some((r) => r.id !== id && r.slug === slug)) throw new Error("Ya existe un rol con ese nombre");
     roles[idx] = { ...roles[idx], slug, name: trimmed, sections: sections || [], read_only: Boolean(read_only) };
+    keepOneAdmin(roles, readStore(KEYS.adminAccess, ADMIN_ACCESS_SEED));
     writeStore(KEYS.adminRoles, roles);
     return roles[idx];
   },
@@ -120,13 +127,16 @@ export const adminMethods = {
     if (role_id !== undefined) patch.role_id = role_id;
     if (advisor_id !== undefined) patch.advisor_id = advisor_id || null;
     access[idx] = { ...access[idx], ...patch };
+    if (role_id !== undefined) keepOneAdmin(roles, access);
     writeStore(KEYS.adminAccess, access);
     return { ...access[idx], role: roles.find((r) => r.id === access[idx].role_id) || null };
   },
 
   async deleteAccess(id) {
     const access = readStore(KEYS.adminAccess, ADMIN_ACCESS_SEED);
-    writeStore(KEYS.adminAccess, access.filter((a) => a.id !== id));
+    const rest = access.filter((a) => a.id !== id);
+    if (rest.length < access.length) keepOneAdmin(readStore(KEYS.adminRoles, ADMIN_ROLES_SEED), rest);
+    writeStore(KEYS.adminAccess, rest);
   },
 
   async signIn(email, password) {

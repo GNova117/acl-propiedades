@@ -23,3 +23,9 @@ export function moveWithMain(mainIndex, offset, from, to, listLength) {
   const flatTo = offset + to;
   return remapIndex(mainIndex, flatFrom, flatTo);
 }
+
+// 950: al quitar una foto la principal elegida sigue siendo la misma; si se quita la principal, pasa a serlo la primera.
+export function mainAfterRemove(mainIndex, removed) {
+  if (removed === mainIndex) return 0;
+  return removed < mainIndex ? mainIndex - 1 : mainIndex;
+}

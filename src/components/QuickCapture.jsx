@@ -65,7 +65,7 @@ export default function QuickCapture() {
     if (open && !saved) nameRef.current?.focus();
   }, [open, saved]);
 
-  // Atajo «Prospecto rápido» de la app instalada y «Compartir → ACL Panel» (ver /admin/compartir): una dirección con
+  // Atajo «Prospecto rápido» de la app instalada y «Compartir → ACL CRM» (ver /admin/compartir): una dirección con
   // ?captura=prospecto[&nombre=&telefono=&texto=] abre esta hoja, con lo compartido ya puesto, y limpia la dirección para que
   // recargar no la vuelva a abrir. Sin el apartado de prospectos solo se limpia.
   useEffect(() => {

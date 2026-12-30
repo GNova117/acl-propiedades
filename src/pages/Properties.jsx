@@ -300,11 +300,17 @@ export default function Properties({
     // Torres publicadas: salen como una tarjeta cada una arriba del listado
     // general, no como un departamento por tarjeta (ver DevelopmentCard).
     db.getAmenities().then(setAmenitiesCatalog).catch(() => setAmenitiesCatalog([]));
+  }, []);
+
+  // 624: sin los tipos de la sección la consulta saldría vacía; se avisa y «Reintentar» los vuelve a pedir.
+  const [typesFailed, setTypesFailed] = useState(false);
+  useEffect(() => {
+    setTypesFailed(false);
     db.getPropertyTypes()
       .then(setPropertyTypes)
-      .catch(() => setPropertyTypes([]))
+      .catch(() => setTypesFailed(true))
       .finally(() => setTypesLoaded(true));
-  }, []);
+  }, [reloadKey]);
 
   // 663: las torres solo salen en el listado general; en las demás secciones ni se piden.
   useEffect(() => {
@@ -800,7 +806,7 @@ export default function Properties({
               )}
             </div>
 
-            {loadFailed && !loading ? (
+            {(loadFailed || (typesFailed && !fixedType)) && !loading ? (
               <EmptyState illustration="signpost" title={t("loadError.title")} text={t("loadError.text")}>
                 <button type="button" className="btn btn-primary" onClick={() => setReloadKey((n) => n + 1)}>
                   {t("loadError.retry")}

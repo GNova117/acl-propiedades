@@ -75,6 +75,8 @@ test.describe("Ficha de propiedad", () => {
     const barra = page.locator(".sticky-price-bar");
     if (isMobile) {
       await expect(barra).toBeHidden();
+      // 672: en la primera pantalla la barra se quita si taparía el precio; se baja hasta pasarlo.
+      await page.locator(".property-detail__price").evaluate((el) => window.scrollTo(0, el.getBoundingClientRect().bottom + window.scrollY));
       await expect(page.locator(".mobile-contact-bar")).toBeVisible();
       return;
     }

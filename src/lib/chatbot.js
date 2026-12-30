@@ -19,7 +19,7 @@ export const OFFICE_INFO = {
   zones: "Torreón, Gómez Palacio, Lerdo, Matamoros, Francisco I. Madero y San Pedro (La Comarca Lagunera)",
 };
 
-export const PROPERTY_SEARCH_TYPES = ["casa", "departamento", "terreno", "nave_industrial"];
+export const PROPERTY_SEARCH_TYPES = ["casa", "departamento", "terreno", "local_comercial", "nave_industrial"];
 export const PROPERTY_SEARCH_OPERATIONS = ["venta", "renta"];
 const TYPE_LABELS = { casa: "casas", departamento: "departamentos", terreno: "terrenos", nave_industrial: "naves industriales", local_comercial: "locales comerciales" };
 

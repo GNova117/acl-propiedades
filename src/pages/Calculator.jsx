@@ -18,8 +18,8 @@ export default function Calculator() {
   // 364: la misma fórmula que «Vende tu casa» (terreno y construcción, cada uno con el precio por m² de la zona).
   // 747: los datos quedan en la dirección, para no perderlos al recargar.
   const [searchParams, setSearchParams] = useSearchParams();
-  const [landArea, setLandArea] = useState(() => searchParams.get("terreno") ?? 200);
-  const [builtArea, setBuiltArea] = useState(() => searchParams.get("construccion") ?? 120);
+  const [landArea, setLandArea] = useState(() => searchParams.get("terreno") ?? "");
+  const [builtArea, setBuiltArea] = useState(() => searchParams.get("construccion") ?? "");
   const [zoneId, setZoneId] = useState(() => searchParams.get("zona") ?? "");
   const [type, setType] = useState(() => searchParams.get("tipo") ?? "casa");
 
@@ -27,7 +27,7 @@ export default function Calculator() {
     db.getZones()
       .then((data) => {
         setZones(data);
-        if (data.length > 0) setZoneId((current) => current || data[0].id);
+        
       })
       .catch(() => {});
     db.getPropertyTypes().then(setPropertyTypes).catch(() => {});
@@ -75,7 +75,7 @@ export default function Calculator() {
 
             <div className="form-field">
               <label htmlFor="calc-zone">{t("calculator.zone")}</label>
-              <ZoneSelect id="calc-zone" value={zoneId} onChange={(e) => setZoneId(e.target.value)} zones={zones} valueKey="id" />
+              <ZoneSelect id="calc-zone" value={zoneId} onChange={(e) => setZoneId(e.target.value)} zones={zones} valueKey="id" emptyLabel={t("calculator.chooseZone")} />
               {selectedZone && (
                 <span className="form-hint">
                   {t("calculator.pricePerM2")}: {formatMXN(selectedZone.price_per_m2)}

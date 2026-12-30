@@ -19,6 +19,7 @@ export const KEYS = {
   session: "acl_local_session",
   clients: "acl_local_clients",
   clientDocuments: "acl_local_client_documents",
+  clientDocumentsTrash: "acl_local_client_documents_trash",
   clientLinks: "acl_local_client_links",
   remodelProjects: "acl_local_remodel_projects",
   remodelProgress: "acl_local_remodel_progress",

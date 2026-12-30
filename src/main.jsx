@@ -8,6 +8,7 @@ import "./utilities.css";
 import { i18nReady } from "./i18n";
 import { installDialogFocus } from "./lib/dialogFocus";
 import { installErrorReporting } from "./lib/errorReporter";
+import { installStore } from "./lib/installPrompt";
 import { db, dbReady } from "./lib/dataStore";
 import App from "./App.jsx";
 import { preloadRoute } from "./lib/publicRoutes";
@@ -42,6 +43,9 @@ window.setTimeout(() => {
     /* sin almacenamiento */
   }
 }, 3000);
+
+// El navegador ofrece instalar la app una sola vez, al cargar: se guarda desde aquí (ver lib/installPrompt.js).
+installStore.start();
 
 // App instalable del panel: el service worker (public/sw.js) solo da la pantalla
 // de "sin conexión" y guarda los archivos con hash; las páginas y los datos

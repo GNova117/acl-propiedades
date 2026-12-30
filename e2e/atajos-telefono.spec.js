@@ -1,6 +1,6 @@
 import { test, expect } from "./fixtures.js";
 
-// Atajos del teléfono (app instalada): accesos directos del ícono («Mi día», «Prospecto rápido»), «Compartir → ACL Panel» (Android) que
+// Atajos del teléfono (app instalada): accesos directos del ícono («Mi día», «Prospecto rápido»), «Compartir → ACL CRM» (Android) que
 // abre el prospecto rápido con lo compartido, y el número de pendientes sobre el ícono (Badging API).
 
 const poner = (page, clave, valor) => page.evaluate(([k, v]) => localStorage.setItem(k, JSON.stringify(v)), [clave, valor]);

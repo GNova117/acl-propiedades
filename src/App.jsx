@@ -80,6 +80,7 @@ const AdminNotificationPrefs = lazy(() => import("./pages/admin/AdminNotificatio
 const AdminSharedOperations = lazy(() => import("./pages/admin/AdminSharedOperations"));
 const AdminBackup = lazy(() => import("./pages/admin/AdminBackup"));
 const AdminErrors = lazy(() => import("./pages/admin/AdminErrors"));
+const AdminInstallApp = lazy(() => import("./pages/admin/AdminInstallApp"));
 const AdminPasswordReset = lazy(() => import("./pages/admin/AdminPasswordReset"));
 const AdminLayout = lazy(() => import("./pages/admin/AdminLayout"));
 const AdminDashboard = lazy(() => import("./pages/admin/AdminDashboard"));
@@ -348,6 +349,8 @@ export default function App() {
       <Route element={<AuthShell />}>
         <Route path="/admin/login" element={<AdminLogin />} />
         <Route path="/admin/restablecer" element={<AdminPasswordReset />} />
+        {/* Descargar la app del CRM: sin sesión a propósito, para mandarle el enlace a un asesor nuevo. */}
+        <Route path="/admin/descargar" element={<AdminInstallApp />} />
         <Route
           path="/admin"
           element={
