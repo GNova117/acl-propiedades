@@ -2,18 +2,20 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import Seo from "../components/Seo";
+import { freeToolJsonLd } from "../lib/structuredData";
+import { siteOrigin } from "../lib/site";
 import { db } from "../lib/dataStore";
 import { formatMXN } from "../lib/format";
 import { COMPARE_DEFAULTS, compareCredits } from "../lib/creditCompare";
 import { useUma } from "../lib/useUma";
 import { isValidPhone, sendLead } from "../lib/lead";
-import MoneyInput from "../components/MoneyInput";
+import MoneyInput from "../components/MoneyDigitsInput";
 import { focusFirstError } from "../lib/focusFirstError";
 import { saveContact, withRemembered } from "../lib/rememberedContact";
 import "./PublicForms.css";
 import "./CreditCompare.css";
 import { propertyPath } from "../lib/propertyUrl.js";
-import { siteOrigin } from "../lib/site";
+import NextStep from "../components/NextStep";
 
 // Comparador de opciones de compra (Infonavit, banco y contado) para una casa
 // concreta. Se llega desde la ficha de una propiedad (?propiedad=<id>, que trae
@@ -184,7 +186,11 @@ export default function CreditCompare() {
 
   return (
     <>
-      <Seo title={t("creditCompare.seoTitle")} description={t("creditCompare.subtitle")} />
+      <Seo
+        title={t("creditCompare.seoTitle")}
+        description={t("creditCompare.subtitle")}
+        jsonLd={freeToolJsonLd({ name: t("creditCompare.seoTitle"), description: t("creditCompare.subtitle"), url: `${siteOrigin()}/comparar-creditos` })}
+      />
       <div className="container public-form-page credit-compare">
         <div className="section-heading m-section">
           <h1 style={{ fontSize: "2rem" }}>{t("creditCompare.title")}</h1>
@@ -352,6 +358,7 @@ export default function CreditCompare() {
           )}
         </div>
       </div>
+      <NextStep from="comparador" />
     </>
   );
 }

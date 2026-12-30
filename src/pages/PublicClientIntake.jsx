@@ -7,10 +7,13 @@ import ThemeToggle from "../components/ThemeToggle";
 import LanguageToggle from "../components/LanguageToggle";
 import LoadingState from "../components/LoadingState";
 import { db } from "../lib/dataStore";
-import { emptyIntakeForm, INTAKE_CONSENT_VERSION, INTAKE_ERROR_FIELDS, intakeAdvisorContact, intakeAdvisorUrl, intakeGroups, intakePayload, validateIntake } from "../lib/clientIntake";
+import { emptyIntakeForm, INTAKE_CONSENT_VERSION, INTAKE_ERROR_FIELDS, intakeAdvisorContact, intakeAdvisorUrl, intakeGroups, intakePayload, validateIntakeAll } from "../lib/clientIntake";
 import "./PublicVisitReport.css";
 import "./PublicClientIntake.css";
 import LinkExpiry from "../components/LinkExpiry";
+import LinkNotice from "../components/LinkNotice";
+import NotForMe from "../components/NotForMe";
+import { OFFICE, officeFullAddress } from "../lib/office";
 
 // Un campo del expediente: mismos tipos que el formulario del panel (texto, teléfono, correo, fecha, lista, lista con texto libre,
 // área de texto). Las ayudas cortas (p. ej. «11 dígitos») salen debajo del campo.
@@ -75,7 +78,8 @@ export default function PublicClientIntake() {
   const current = state.token === token ? state : { status: "loading", type: null };
   const [form, setForm] = useState(null);
   const [consent, setConsent] = useState(false);
-  const [error, setError] = useState(null); // { field, code }
+  const [errors, setErrors] = useState([]); // [{ field, code }]; sin campo = error general
+  const draftKey = `acl_intake_draft_${token}`;
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
   // El asesor que mandó el enlace: al terminar, el cliente puede avisarle por WhatsApp. Sin asesor (o si no se pudo cargar), a la oficina.
@@ -89,7 +93,16 @@ export default function PublicClientIntake() {
       .then((data) => {
         if (cancelled) return;
         setState({ token, status: data?.status || "invalido", type: data?.type || null, expiresAt: data?.expires_at || null });
-        if (data?.status === "activo") setForm(emptyIntakeForm(data.type));
+        if (data?.status === "activo") {
+          // 834: lo que ya se había escrito en este teléfono (una llamada o una recarga no lo borran).
+          let draft = null;
+          try {
+            draft = JSON.parse(localStorage.getItem(`acl_intake_draft_${token}`) || "null");
+          } catch {
+            /* sin almacenamiento o ilegible */
+          }
+          setForm({ ...emptyIntakeForm(data.type), ...(draft || {}) });
+        }
         // El contacto del asesor viene con el estado del enlace (el público no lee su teléfono de la tabla de asesores).
         if (data?.advisor) setAdvisor({ token, data: data.advisor });
       })
@@ -99,30 +112,47 @@ export default function PublicClientIntake() {
     };
   }, [token]);
 
+  useEffect(() => {
+    if (!form || sent) return;
+    try {
+      if (Object.values(form).some(Boolean)) localStorage.setItem(draftKey, JSON.stringify(form));
+    } catch {
+      /* sin almacenamiento: no hay borrador */
+    }
+  }, [form, sent, draftKey]);
+
+  const clearError = (key) => setErrors((prev) => prev.filter((p) => p.field !== key));
   const change = (key) => (e) => {
     setForm((prev) => ({ ...prev, [key]: key === "rfc" || key === "curp" ? e.target.value.toUpperCase() : e.target.value }));
-    if (error?.field === key) setError(null);
+    clearError(key);
   };
 
   const errorText = (code) => t(`intake.errors.${code}`, { defaultValue: t("intake.errors.generic") });
 
   const submit = async (e) => {
     e.preventDefault();
-    const problem = validateIntake(form, { consent });
-    if (problem) {
-      setError(problem);
-      document.getElementById(problem.field === "consent" ? "intake-consent" : `intake-${problem.field}`)?.focus();
+    const problems = validateIntakeAll(form, { consent });
+    if (problems.length) {
+      setErrors(problems);
+      const first = problems[0].field;
+      document.getElementById(first === "consent" ? "intake-consent" : `intake-${first}`)?.focus();
       return;
     }
     setBusy(true);
-    setError(null);
+    setErrors([]);
     try {
       const result = await db.submitClientIntake(token, intakePayload(form, current.type), INTAKE_CONSENT_VERSION);
-      if (result?.ok) setSent(true);
-      else if (["invalido", "revocado", "usado", "expirado"].includes(result?.error)) setState({ token, status: result.error, type: null });
-      else setError({ field: INTAKE_ERROR_FIELDS[result?.error] || null, code: result?.error || "generic" });
+      if (result?.ok) {
+        try {
+          localStorage.removeItem(draftKey);
+        } catch {
+          /* igual */
+        }
+        setSent(true);
+      } else if (["invalido", "revocado", "usado", "expirado"].includes(result?.error)) setState({ token, status: result.error, type: null });
+      else setErrors([{ field: INTAKE_ERROR_FIELDS[result?.error] || null, code: result?.error || "generic" }]);
     } catch {
-      setError({ field: null, code: "generic" });
+      setErrors([{ field: null, code: "generic" }]);
     } finally {
       setBusy(false);
     }
@@ -131,7 +161,11 @@ export default function PublicClientIntake() {
   const advisorData = advisor.token === token ? advisor.data : null;
   const advisorContact = intakeAdvisorContact(advisorData);
   const groups = current.status === "activo" && form ? intakeGroups(current.type) : [];
-  const fieldError = (key) => (error?.field === key ? errorText(error.code) : null);
+  const fieldError = (key) => {
+    const found = errors.find((p) => p.field === key);
+    return found ? errorText(found.code) : null;
+  };
+  const generalError = errors.find((p) => !p.field);
 
   return (
     <div className="public-report public-intake">
@@ -149,10 +183,7 @@ export default function PublicClientIntake() {
         {current.status === "loading" && <LoadingState variant="lines" />}
 
         {["invalido", "revocado", "usado", "expirado", "error"].includes(current.status) && !sent && (
-          <div className="card public-report__notice">
-            <h1>{t(`intake.notice.${current.status}.title`)}</h1>
-            <p>{t(`intake.notice.${current.status}.body`)}</p>
-          </div>
+          <LinkNotice title={t(`intake.notice.${current.status}.title`)} text={t(`intake.notice.${current.status}.body`)} onRetry={current.status === "error" ? () => window.location.reload() : undefined} />
         )}
 
         {sent && (
@@ -221,7 +252,7 @@ export default function PublicClientIntake() {
 
             <div className="form-field public-intake__consent">
               <label>
-                <input id="intake-consent" type="checkbox" checked={consent} onChange={(e) => { setConsent(e.target.checked); if (error?.field === "consent") setError(null); }} />
+                <input id="intake-consent" type="checkbox" checked={consent} onChange={(e) => { setConsent(e.target.checked); clearError("consent"); }} />
                 <span>
                   {t("intake.consentBefore")}{" "}
                   <Link to="/aviso-de-privacidad" target="_blank" rel="noopener noreferrer">
@@ -237,9 +268,9 @@ export default function PublicClientIntake() {
               )}
             </div>
 
-            {error && !error.field && (
+            {(generalError || errors.length > 1) && (
               <p className="form-error" role="alert">
-                {errorText(error.code)}
+                {generalError ? errorText(generalError.code) : t("intake.fixFields", { count: errors.length })}
               </p>
             )}
             <button type="submit" className="btn btn-primary" disabled={busy}>
@@ -250,6 +281,15 @@ export default function PublicClientIntake() {
           </form>
         )}
       </main>
+
+      <footer className="public-report__footer">
+        <span>
+          {OFFICE.name} · {officeFullAddress()}
+        </span>
+        <a href={`tel:${OFFICE.phoneTel}`}>{OFFICE.phoneDisplay}</a>
+        <span>{t("linkHelp.intakeWhy")}</span>
+        <NotForMe />
+      </footer>
     </div>
   );
 }

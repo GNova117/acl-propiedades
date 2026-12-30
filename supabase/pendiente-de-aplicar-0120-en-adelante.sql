@@ -1,5 +1,5 @@
 -- ─────────────────────────────────────────────
--- SQL PENDIENTE DE APLICAR en Supabase — migraciones 0120 a 0168 (49 archivos), todo junto.
+-- SQL PENDIENTE DE APLICAR en Supabase — migraciones 0120 a 0171 (52 archivos), todo junto.
 -- Pégalo COMPLETO en el SQL Editor y ejecútalo UNA vez. Cada bloque es re-ejecutable y van en orden: lo que ya exista se respeta.
 -- Al final anota las migraciones como aplicadas y devuelve la cuenta. Se genera con `npm run sql:pendiente`; no lo edites a mano.
 -- ─────────────────────────────────────────────
@@ -5318,6 +5318,99 @@ select cron.schedule(
   $$
 );
 
+
+-- ─────────────────────────────────────────────
+-- Orden del equipo en Nosotros (2026-12-29)
+-- La oficina pone un número a cada asesor (1 sale primero); antes el orden era alfabético. Solo lo cambia quien administra asesores.
+-- (bloque re-ejecutable)
+-- ─────────────────────────────────────────────
+
+alter table advisors add column if not exists sort_order integer;
+
+drop function if exists team_advisors();
+create function team_advisors()
+returns table (id uuid, name text, photo_url text, bio text, phone text, email text, whatsapp text, slug text, sort_order integer)
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select a.id, a.name, a.photo_url, a.bio, a.phone, a.email, a.whatsapp, a.slug, a.sort_order
+  from advisors a
+  where a.active = true and a.show_in_team = true
+  order by a.sort_order nulls last, a.name;
+$$;
+
+revoke all on function team_advisors() from public;
+grant execute on function team_advisors() to anon, authenticated;
+
+create or replace function advisors_guard_self_edit() returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if not has_admin_section('asesores') then
+    new.active := old.active;
+    new.show_in_team := old.show_in_team;
+    new.slug := old.slug;
+    new.sort_order := old.sort_order;
+  end if;
+  return new;
+end;
+$$;
+
+
+-- ─────────────────────────────────────────────
+-- Portada del blog: descripción y pie de foto (2026-12-29)
+-- La descripción la leen los lectores de pantalla y Google; el pie sale debajo de la foto. (bloque re-ejecutable)
+-- ─────────────────────────────────────────────
+
+alter table blog_posts add column if not exists cover_alt text;
+alter table blog_posts add column if not exists cover_caption text;
+
+
+-- ─────────────────────────────────────────────
+-- Ver y pausar una alerta desde su enlace de baja (2026-12-29)
+-- La página de baja dice cuál alerta es y permite pausarla 30 días. Solo responde a quien tiene el token del enlace; no entrega
+-- nombre ni teléfono. ⚠️ Antes de pausar alertas, volver a publicar la función «alertas-propiedades» (la que respeta la pausa).
+-- (bloque re-ejecutable)
+-- ─────────────────────────────────────────────
+
+alter table property_alerts add column if not exists paused_until timestamptz;
+
+create or replace function alert_describe(p_token text)
+returns jsonb
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select jsonb_build_object('kind', a.kind, 'criteria', a.criteria, 'property', p.title, 'active', a.active, 'paused_until', a.paused_until)
+  from property_alerts a
+  left join properties p on p.id = a.property_id and p.active = true
+  where a.unsubscribe_token = p_token;
+$$;
+
+create or replace function alert_pause(p_token text)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare until_date timestamptz := now() + interval '30 days';
+begin
+  update property_alerts set paused_until = until_date where unsubscribe_token = p_token and active = true;
+  if not found then return jsonb_build_object('ok', false); end if;
+  return jsonb_build_object('ok', true, 'paused_until', until_date);
+end;
+$$;
+
+revoke all on function alert_describe(text) from public;
+revoke all on function alert_pause(text) from public;
+grant execute on function alert_describe(text) to anon, authenticated;
+grant execute on function alert_pause(text) to anon, authenticated;
+
 -- ── Anotar como aplicadas (para llevar la cuenta con `npm run db:migrate`) ──
 create schema if not exists supabase_migrations;
 create table if not exists supabase_migrations.schema_migrations (version text primary key, statements text[], name text);
@@ -5370,8 +5463,11 @@ insert into supabase_migrations.schema_migrations (version, name) values
   ('0165', 'aviso_push_cuando_una_propiedad_le_encaja_a_un_prospecto'),
   ('0166', 'nosotros_con_historia_certificaciones_y_foto'),
   ('0167', 'ultima_vez_que_funciono_cada_envio_automatico'),
-  ('0168', 'no_perder_datos_del_panel')
+  ('0168', 'no_perder_datos_del_panel'),
+  ('0169', 'orden_del_equipo_en_nosotros'),
+  ('0170', 'descripcion_y_pie_de_la_portada_del_blog'),
+  ('0171', 'ver_y_pausar_una_alerta')
 on conflict (version) do nothing;
 
--- Comprobación: debe devolver 0168 (la última versión anotada).
+-- Comprobación: debe devolver 0171 (la última versión anotada).
 select max(version) as ultima_migracion_anotada from supabase_migrations.schema_migrations;

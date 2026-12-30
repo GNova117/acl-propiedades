@@ -212,7 +212,7 @@
   "exportXlsx": "Exportar Excel",
   "deleteError": "No se pudo borrar. Inténtalo de nuevo.",
   "notFound": "Eso ya no existe. Quizá se borró desde otro aparato.",
-  "undo": "Deshacer"
+  "confirmDeleteNamed": "¿Seguro que deseas eliminar «{{name}}»?"
  },
  "developments": {
   "admin": {
@@ -487,7 +487,19 @@
   "testimonials": "Testimonios",
   "blog": "Blog",
   "showPassword": "Mostrar",
-  "hidePassword": "Ocultar"
+  "hidePassword": "Ocultar",
+  "colonyTexts": {
+   "title": "Texto de cada colonia",
+   "hint": "Escuelas, vialidades, cómo se vive ahí. Sale en la página de la colonia. Deja el texto vacío para quitarlo.",
+   "colony": "Colonia",
+   "choose": "Elige una colonia",
+   "text": "Texto",
+   "save": "Guardar texto",
+   "saving": "Guardando…",
+   "saved": "Texto guardado.",
+   "saveError": "No se pudo guardar. Inténtalo de nuevo.",
+   "loadError": "No se pudieron cargar los textos. Recarga la página."
+  }
  },
  "accessControl": {
   "sections": {
@@ -3470,7 +3482,9 @@
   "breadcrumb": "Migas de pan",
   "backTo": "Volver a {{section}}",
   "signedInAs": "Sesión de {{email}}",
-  "noRole": "Sin rol"
+  "noRole": "Sin rol",
+  "panelHome": "Ir al inicio del panel",
+  "viewSite": "Ver el sitio"
  },
  "a11y": {
   "removeImage": "Eliminar imagen",
@@ -3749,8 +3763,10 @@
   "teamHint": "Desmárcalo para el contacto general de la empresa (ej. \"ACL Propiedades\") — sigue disponible como asesor de propiedades sin agente asignado, solo deja de listarse como integrante del equipo.",
   "bioPlaceholder": "Ej. Asesora Inmobiliaria",
   "deactivateWarning": "Al desactivar a este asesor se quedan sin responsable: {{upcomingCitas}} citas por venir, {{openProspects}} prospectos abiertos y {{ownedProperties}} propiedades. Reasígnalos después. ¿Desactivar?",
-  "photoNeeded": "Sin foto no aparece en Nosotros: sube una para que se muestre.",
-  "whatsappLabel": "WhatsApp (10 dígitos; se guarda con la lada 52)"
+  "photoNeeded": "Sin foto, su tarjeta en Nosotros sale con sus iniciales.",
+  "whatsappLabel": "WhatsApp (10 dígitos; se guarda con la lada 52)",
+  "fieldOrder": "Orden en Nosotros",
+  "orderHint": "1 sale primero. Si lo dejas vacío sale después de quienes tienen número, por nombre."
  },
  "propertyExtras": {
   "title": "Más datos (opcionales)",
@@ -4202,5 +4218,9 @@
   "clientsConfirm_other": "¿Mandar {{count}} clientes a la papelera? Sus enlaces del portal se apagan. Podrás restaurarlos.",
   "documentConfirm": "¿Mandar a la papelera «{{name}}»? Podrás restaurarlo.",
   "messageConfirm": "¿Mandar a la papelera el mensaje de «{{name}}»? Podrás restaurarlo."
+ },
+ "fileDrop": {
+  "choose": "Elegir archivo",
+  "hint": "o arrástralo aquí"
  }
 }

@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { FLOOR_PLAN_MAX_BYTES, floorPlanFileError } from "../lib/floorPlan";
 import "./ImageUploader.css";
 import "./FloorPlanField.css";
+import FileDrop from "./FileDrop";
 
 // Campo del formulario de la propiedad para el plano que se ve en la ficha
 // pública: una sola imagen (PNG o JPG), con vista previa y para quitarla. No
@@ -49,7 +50,7 @@ export default function FloorPlanField({ existingUrl, file, removed, onPick, onR
         </div>
       ) : null}
       <label className="image-uploader__dropzone">
-        <input type="file" accept="image/png,image/jpeg" onChange={handleInput} data-testid="floor-plan-input" />
+        <FileDrop><input type="file" accept="image/png,image/jpeg" onChange={handleInput} data-testid="floor-plan-input" /></FileDrop>
         <span>{shown ? t("floorPlan.replace") : t("floorPlan.upload")}</span>
       </label>
       {error && <span className="form-error">{error}</span>}

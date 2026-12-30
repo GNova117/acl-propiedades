@@ -183,6 +183,13 @@ export const propertiesMethods = {
     return (data || []).map(mapPropertyRow);
   },
 
+  // Las de un asesor, sin bajar el catálogo completo para quedarse con unas pocas.
+  async getAdvisorProperties(advisorId) {
+    const { data, error } = await supabase.from("property_advisors").select("property_id").eq("advisor_id", advisorId);
+    if (error) throw error;
+    return this.getPropertiesByIds((data || []).map((row) => row.property_id));
+  },
+
   async getPropertyById(id) {
     const staff = await hasStaffSession();
     const { data, error } = await supabase.from("properties").select(staff ? PROPERTY_SELECT_STAFF : PROPERTY_SELECT_PUBLIC).eq("id", id).maybeSingle();

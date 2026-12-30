@@ -32,6 +32,9 @@ import { EXTRA_FORM_DEFAULTS, extraToForm } from "../../lib/propertyExtras";
 import PropertyExtrasFields from "../../components/PropertyExtrasFields";
 import PropertyFaqsEditor from "../../components/PropertyFaqsEditor";
 import { normalizeOperation } from "../../lib/operationType";
+import { useRecordName } from "../../lib/recordName";
+import { selectableAdvisors } from "../../lib/selectableAdvisors";
+import MoneyInput from "../../components/MoneyInput";
 
 const EMPTY = {
   title: "",
@@ -192,6 +195,7 @@ export default function AdminPropertyForm({
   const [loading, setLoading] = useState(isEdit);
   // Cerrar la pestaña con cambios sin guardar pide confirmar.
   const markSaved = useUnsavedChanges(form, { ready: !loading, enabled: !saving });
+  useRecordName(isEdit ? form.title : "");
   const [step, setStep] = useState(0);
   // Borrador automático (ver lib/formDraft.js): lo capturado se guarda en este navegador y se ofrece recuperarlo.
   const [searchParams] = useSearchParams();
@@ -512,7 +516,7 @@ export default function AdminPropertyForm({
           <div className="form-row">
             <div className="form-field">
               <label htmlFor="p-price">{t("propertyForm.priceMxn")}</label>
-              <input id="p-price" type="number" min="0" value={form.price} onChange={handleChange("price")} />
+              <MoneyInput id="p-price" value={form.price} onChange={handleChange("price")} />
               {errors.price && <span className="form-error">{errors.price}</span>}
               {isEdit && hasSection("prospectos") && Number(form.price) > 0 && Number(form.price) < Number(baselineRef.current.price) && (
                 <label className="form-field--check" htmlFor="p-mute-alerts" data-testid="mute-price-alerts">
@@ -740,7 +744,7 @@ export default function AdminPropertyForm({
           <div className="form-field">
             <label>{t("admin.assignAdvisors")}</label>
             <div className="admin-advisor-picker">
-              {advisors.map((advisor) => (
+              {selectableAdvisors(advisors, form.advisor_ids).map((advisor) => (
                 <label key={advisor.id}>
                   <input type="checkbox" checked={form.advisor_ids.includes(advisor.id)} onChange={() => toggleAdvisor(advisor.id)} />
                   {advisor.photo_url && <img src={advisor.photo_url} alt="" />}

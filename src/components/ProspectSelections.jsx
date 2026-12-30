@@ -76,7 +76,7 @@ export default function ProspectSelections({ prospect, advisorName = "", onNew, 
           const active = state === "sent" || state === "opened";
           const resend =
             active && canWhatsApp
-              ? whatsappUrl(prospect.phone, selectionShareMessage({ url, count: selection.property_ids.length, recipientName: prospect.name, advisorName }))
+              ? whatsappUrl(prospect.phone, selectionShareMessage({ url, count: selection.property_ids.length, recipientName: prospect.name, advisorName, expiresAt: selection.expires_at }))
               : null;
           return (
             <li key={selection.id} className="prospect-selections__item" data-state={state}>

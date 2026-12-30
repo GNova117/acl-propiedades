@@ -13,6 +13,8 @@ import "./admin.css";
 import { confirmDialog, notify } from "../../lib/toast";
 import { notifyLoadError } from "../../lib/loadError";
 import { STALE_PRICE_MONTHS, isPriceStale, priceAgeMonths } from "../../lib/testimonialMedia";
+import { deletePrompt } from "../../lib/deletePrompt";
+import MoneyInput from "../../components/MoneyInput";
 
 const normalize = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
@@ -154,7 +156,7 @@ export default function AdminZones() {
   };
 
   const handleDelete = async (zone) => {
-    if (!await confirmDialog(t("common.confirmDelete"))) return;
+    if (!await confirmDialog(deletePrompt(t, zone.name))) return;
     setDeletingId(zone.id);
     try {
       await db.deleteZone(zone.id);
@@ -182,7 +184,7 @@ export default function AdminZones() {
   };
 
   const handleDeleteType = async (type) => {
-    if (!await confirmDialog(t("common.confirmDelete"))) return;
+    if (!await confirmDialog(deletePrompt(t, type.label))) return;
     setDeletingTypeId(type.id);
     try {
       await db.deletePropertyType(type.id);
@@ -235,7 +237,7 @@ export default function AdminZones() {
   };
 
   const handleDeleteAmenity = async (amenity) => {
-    if (!await confirmDialog(t("common.confirmDelete"))) return;
+    if (!await confirmDialog(deletePrompt(t, amenity.label))) return;
     setDeletingAmenityId(amenity.id);
     try {
       await db.deleteAmenity(amenity.id);
@@ -270,7 +272,7 @@ export default function AdminZones() {
         <div className="form-row">
           <div className="form-field">
             <label htmlFor="zone-new-price">{t("zones.builtPricePerM2")}</label>
-            <input id="zone-new-price" type="number" min="0" value={newPrice} onChange={(e) => setNewPrice(e.target.value)} />
+            <MoneyInput id="zone-new-price" value={newPrice} onChange={(e) => setNewPrice(e.target.value)} />
           </div>
           <div className="form-field">
             <label htmlFor="zone-new-land-price">{t("zones.landPricePerM2")}</label>

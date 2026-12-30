@@ -12,6 +12,8 @@ import "./AdminPropertyLiquidacion.css";
 import "./admin.css";
 import LoadingState from "../../components/LoadingState";
 import { notify } from "../../lib/toast";
+import { selectableAdvisors } from "../../lib/selectableAdvisors";
+import MoneyInput from "../../components/MoneyInput";
 
 export default function AdminPropertyLiquidacion() {
   const { id } = useParams();
@@ -143,7 +145,7 @@ export default function AdminPropertyLiquidacion() {
             </div>
             <div className="form-field">
               <label htmlFor="liq-costo-total">{t("liquidacionUi.totalCost")}</label>
-              <input id="liq-costo-total" type="number" min="0" value={form.costo_total} onChange={handleChange("costo_total")} />
+              <MoneyInput id="liq-costo-total" value={form.costo_total} onChange={handleChange("costo_total")} />
               {errors.costo_total && <span className="form-error">{errors.costo_total}</span>}
             </div>
           </div>
@@ -151,7 +153,7 @@ export default function AdminPropertyLiquidacion() {
           <div className="form-row">
             <div className="form-field">
               <label htmlFor="liq-devolucion">{t("liquidacionUi.refund")}</label>
-              <input id="liq-devolucion" type="number" min="0" value={form.devolucion_vendedor} onChange={handleChange("devolucion_vendedor")} />
+              <MoneyInput id="liq-devolucion" value={form.devolucion_vendedor} onChange={handleChange("devolucion_vendedor")} />
             </div>
             <div className="form-field">
               <label htmlFor="liq-remodelacion">{t("liquidacionUi.investRemodel")}</label>
@@ -172,7 +174,7 @@ export default function AdminPropertyLiquidacion() {
           <div className="form-row">
             <div className="form-field">
               <label htmlFor="liq-servicios">{t("liquidacionUi.investServices")}</label>
-              <input id="liq-servicios" type="number" min="0" value={form.inversion_servicios} onChange={handleChange("inversion_servicios")} />
+              <MoneyInput id="liq-servicios" value={form.inversion_servicios} onChange={handleChange("inversion_servicios")} />
             </div>
             <div className="form-field">
               <label htmlFor="liq-gastos">{t("liquidacion.expensesLabel")}</label>
@@ -189,7 +191,7 @@ export default function AdminPropertyLiquidacion() {
               <label htmlFor="liq-captador">{t("liquidacionUi.whoListed")}</label>
               <select id="liq-captador" value={form.captador_id} onChange={handleChange("captador_id")}>
                 <option value="">—</option>
-                {advisors.map((a) => (
+                {selectableAdvisors(advisors, form.captador_id).map((a) => (
                   <option key={a.id} value={a.id}>
                     {a.name}
                   </option>
@@ -201,7 +203,7 @@ export default function AdminPropertyLiquidacion() {
               <label htmlFor="liq-vendedor">{t("liquidacionUi.whoSold")}</label>
               <select id="liq-vendedor" value={form.vendedor_id} onChange={handleChange("vendedor_id")}>
                 <option value="">{t("liquidacion.sameAsCaptador")}</option>
-                {advisors.map((a) => (
+                {selectableAdvisors(advisors, form.vendedor_id).map((a) => (
                   <option key={a.id} value={a.id}>
                     {a.name}
                   </option>

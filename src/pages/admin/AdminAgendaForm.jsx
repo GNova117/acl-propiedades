@@ -22,6 +22,9 @@ import { notifyLoadError, tryAction } from "../../lib/loadError";
 import { siteOrigin } from "../../lib/site";
 import { useUnsavedChanges } from "../../lib/useUnsavedChanges";
 import { absenceFor, todayISO } from "../../lib/absences";
+import { useDraftedForm } from "../../lib/useDraftedForm";
+import { useRecordName } from "../../lib/recordName";
+import { selectableAdvisors } from "../../lib/selectableAdvisors";
 
 const EMPTY = { advisor_id: "", client_id: "", property_id: "", prospecto_id: "", kind: "visita", titulo: "", fecha: "", hora: "", actividades: "", lugar: "", contact_name: "", contact_phone: "", contact_email: "" };
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -70,6 +73,8 @@ export default function AdminAgendaForm() {
   const [loading, setLoading] = useState(isEdit);
   // Cerrar la pestaña con cambios sin guardar pide confirmar.
   const markSaved = useUnsavedChanges(form, { ready: !loading, enabled: !saving });
+  useRecordName(isEdit ? form.titulo : "");
+  const draft = useDraftedForm({ name: "cita", id, form, setForm, ready: !loading });
   // Solicitud de visita sin asesor: no se edita hasta que alguien la toma (desde la Agenda o Mi día).
   const [openRequest, setOpenRequest] = useState(false);
   const [citaRow, setCitaRow] = useState(null); // la cita guardada (para su enlace)
@@ -203,6 +208,7 @@ export default function AdminAgendaForm() {
         // El prospecto ligado no se edita aquí: no se manda y se conserva.
         await db.updateAgendaCita(id, payload);
         markSaved();
+      draft.clear();
         navigate(backTo);
       } else {
         // Cada cita lleva su id desde el primer intento: un reenvío de la cola sin señal no la duplica.
@@ -210,6 +216,7 @@ export default function AdminAgendaForm() {
         const queueIt = () => {
           if (enqueueCita(email, { fields: record, label: record.titulo })) {
             markSaved();
+      draft.clear();
             setSavedOffline({ label: record.titulo });
           }
           else notify(t("offline.saveFailed"));
@@ -241,6 +248,7 @@ export default function AdminAgendaForm() {
             await tryAction(() => db.setAgendaCitaStatus(citaId, "realizada"), t("myDay.close.error"));
           }
           markSaved();
+      draft.clear();
           navigate(`/admin/agenda/${created.id}`, { state: { saved: true, from: location.state?.from } });
         } catch (err) {
           if (!isOfflineError(err)) throw err;
@@ -311,6 +319,7 @@ export default function AdminAgendaForm() {
 
   return (
     <div>
+      {draft.banner}
       <div className="admin-header">
         <h1>{isEdit ? t("agenda.editAppointment") : t("agenda.newAppointment")}</h1>
       </div>
@@ -328,7 +337,7 @@ export default function AdminAgendaForm() {
             <label htmlFor="cita-advisor">{t("agenda.advisor")}</label>
             <select id="cita-advisor" value={form.advisor_id} onChange={handleChange("advisor_id")}>
               <option value="">—</option>
-              {advisors.map((a) => (
+              {selectableAdvisors(advisors, form.advisor_id).map((a) => (
                 <option key={a.id} value={a.id}>
                   {a.name}
                 </option>

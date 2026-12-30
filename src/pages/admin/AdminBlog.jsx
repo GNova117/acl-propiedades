@@ -8,6 +8,7 @@ import LoadingState from "../../components/LoadingState";
 import { confirmDialog, notify } from "../../lib/toast";
 import { notifyLoadError } from "../../lib/loadError";
 import { isScheduled } from "../../lib/blogPosts";
+import { deletePrompt } from "../../lib/deletePrompt";
 
 const formatDate = (iso, locale) => new Date(iso).toLocaleDateString(locale === "en" ? "en-US" : "es-MX", { dateStyle: "long" });
 
@@ -29,7 +30,7 @@ export default function AdminBlog() {
   useEffect(load, []);
 
   const handleDelete = async (post) => {
-    if (!await confirmDialog(t("common.confirmDelete"))) return;
+    if (!await confirmDialog(deletePrompt(t, post.title))) return;
     setDeletingId(post.id);
     try {
       await db.deleteBlogPost(post.id);

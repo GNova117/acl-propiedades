@@ -30,6 +30,9 @@ import "./AdminProspects.css"; // las etiquetas de «vence en…» de los aparta
 import LoadingState from "../../components/LoadingState";
 import { confirmDialog, notify } from "../../lib/toast";
 import { notifyLoadError } from "../../lib/loadError";
+import { useDraftedForm } from "../../lib/useDraftedForm";
+import { useRecordName } from "../../lib/recordName";
+import FileDrop from "../../components/FileDrop";
 
 const EMPTY_MODEL = { name: "", area_m2: "", levels: "", bedrooms: "", bathrooms: "", parking: "", description: "", existingImages: [], imageFiles: [], existingPlan: "", planFile: null };
 
@@ -312,6 +315,7 @@ export default function AdminDevelopmentForm() {
     setSaving(true);
     try {
       await db.saveDevelopment(payload, existing);
+      draft.clear();
       navigate("/admin/desarrollos");
     } catch (err) {
       notify(err.message || t("developments.admin.saveError"));
@@ -320,12 +324,16 @@ export default function AdminDevelopmentForm() {
     }
   };
 
+  useRecordName(isEdit ? form.name : "");
+  const draft = useDraftedForm({ name: "desarrollo", id, form, setForm, ready: !loading });
+
   if (loading) return <LoadingState />;
 
   const fieldError = (name) => errors[name] && <span className="form-error">{t(`developments.admin.errors.${errors[name]}`, { context })}</span>;
 
   return (
     <div>
+      {draft.banner}
       <div className="admin-header">
         <h1>{isEdit ? t("developments.admin.edit") : t("developments.admin.new")}</h1>
       </div>
@@ -433,13 +441,13 @@ export default function AdminDevelopmentForm() {
         <div className="form-field">
           <label htmlFor="dev-hero">{t("developments.admin.fields.hero")}</label>
           {heroPreview && <img src={heroPreview} alt="" className="dev-admin-preview" />}
-          <input id="dev-hero" type="file" accept="image/*" onChange={(e) => setHeroFile(e.target.files?.[0] || null)} />
+          <FileDrop><input id="dev-hero" type="file" accept="image/*" onChange={(e) => setHeroFile(e.target.files?.[0] || null)} /></FileDrop>
           <p className="form-hint">{t("developments.admin.fields.heroHint")}</p>
         </div>
         <div className="form-field">
           <label htmlFor="dev-logo">{t("developments.admin.fields.logo")}</label>
           {logoPreview && <img src={logoPreview} alt="" className="dev-admin-preview dev-admin-preview--logo" />}
-          <input id="dev-logo" type="file" accept="image/*" onChange={(e) => setLogoFile(e.target.files?.[0] || null)} />
+          <FileDrop><input id="dev-logo" type="file" accept="image/*" onChange={(e) => setLogoFile(e.target.files?.[0] || null)} /></FileDrop>
           {existingLogo && !logoFile && (
             <button type="button" className="btn btn-outline btn-sm mt-2" onClick={() => setExistingLogo("")}>
               {t("common.delete")}
@@ -514,7 +522,7 @@ export default function AdminDevelopmentForm() {
               <div className="form-field">
                 <label htmlFor={`dev-model-${model.key}-plan`}>{t("developments.admin.model.plan")}</label>
                 {model.existingPlan && !model.planFile && <img src={model.existingPlan} alt="" className="dev-admin-preview" />}
-                <input id={`dev-model-${model.key}-plan`} type="file" accept="image/*" onChange={(e) => updateModel(index, { planFile: e.target.files?.[0] || null })} />
+                <FileDrop><input id={`dev-model-${model.key}-plan`} type="file" accept="image/*" onChange={(e) => updateModel(index, { planFile: e.target.files?.[0] || null })} /></FileDrop>
               </div>
               <div className="dev-admin-model__foot">
                 <span className="form-hint">{t("developments.admin.model.unitsUsing", { count: unitsPerModel.get(model.key) || 0, context })}</span>
@@ -686,7 +694,7 @@ export default function AdminDevelopmentForm() {
             <p className="form-hint">{t("developments.admin.plan.hint")}</p>
             <div className="form-field">
               <label htmlFor="dev-site-plan">{t("developments.admin.plan.image")}</label>
-              <input id="dev-site-plan" type="file" accept="image/*" onChange={(e) => setSitePlanFile(e.target.files?.[0] || null)} />
+              <FileDrop><input id="dev-site-plan" type="file" accept="image/*" onChange={(e) => setSitePlanFile(e.target.files?.[0] || null)} /></FileDrop>
               {sitePlanPreview && (
                 <button
                   type="button"

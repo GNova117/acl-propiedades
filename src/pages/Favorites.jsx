@@ -12,12 +12,14 @@ import LoadingState from "../components/LoadingState";
 import EmptyState from "../components/EmptyState";
 import { siteOrigin } from "../lib/site";
 import { loadPropertiesInOrder } from "../lib/propertiesByIds";
-import { favoritesAlerts } from "../lib/favoritesAlerts";
+import { favoritesAlerts, sortFavorites } from "../lib/favoritesAlerts";
+import LoadFailed from "../components/LoadFailed";
+import { toast } from "../lib/toast";
 
 export default function Favorites() {
   const { t } = useTranslation();
   const { search } = useLocation();
-  const { favorites, addFavorites } = useFavorites();
+  const { favorites, addFavorites, clearFavorites } = useFavorites();
   // /favoritos?lista=… : la lista que alguien compartió (se ve sin tocar los favoritos propios).
   const sharedIds = useMemo(() => parseSharedIds(search), [search]);
   const shared = sharedIds.length > 0;
@@ -25,31 +27,43 @@ export default function Favorites() {
   const [properties, setProperties] = useState([]);
   const [loading, setLoading] = useState(true);
   const [saved, setSaved] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
+  const [order, setOrder] = useState("");
+  const [missing, setMissing] = useState(0);
 
   useEffect(() => {
     let active = true;
-    setLoading(true);
+    setFailed(false);
     // Cada favorito se busca por su cuenta (no hay un filtro "ids" en
     // getProperties) — una lista de favoritos nunca es tan grande como
     // para que esto pese; una propiedad borrada después de guardarla
     // simplemente no aparece (catch -> null -> filtrada).
-    loadPropertiesInOrder(ids).then((results) => {
-      if (active) {
+    loadPropertiesInOrder(ids)
+      .then((results) => {
+        if (!active) return;
         setProperties(results);
-        setLoading(false);
-      }
-    });
+        setMissing(ids.length - results.length);
+      })
+      .catch(() => active && setFailed(true))
+      .finally(() => active && setLoading(false));
     return () => {
       active = false;
     };
     // `ids` cambia de identidad en cada render cuando es la lista compartida; su contenido es lo que cuenta.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ids.join(",")]);
+  }, [ids.join(","), reloadKey]);
 
   useEffect(() => setSaved(false), [search]);
 
   const shareUrl = typeof window !== "undefined" ? buildFavoritesShareUrl(siteOrigin(), favorites) : "";
   const shareText = `${t("favoritesShare.shareText")}\n${shareUrl}`;
+  const shown = useMemo(() => sortFavorites(properties.filter((p) => shared || favorites.includes(p.id)), order), [properties, order, shared, favorites]);
+  const removeAll = () => {
+    const before = [...favorites];
+    clearFavorites();
+    toast.show(t("favorites.cleared"), { action: { label: t("common.undo"), onClick: () => addFavorites(before) } });
+  };
   const alerts = useMemo(() => favoritesAlerts(properties), [properties]);
   const allSaved = shared && properties.length > 0 && properties.every((p) => favorites.includes(p.id));
 
@@ -95,16 +109,36 @@ export default function Favorites() {
           </div>
         )}
 
-        {!shared && !loading && properties.length > 0 && (
-          <div className="favorites-share">
-            <ShareButton title={t("favoritesShare.shareText")} text={shareText} url={shareUrl} />
-            <span className="form-hint">{t("favoritesShare.shareHint")}</span>
-          </div>
+        {!shared && !loading && !failed && missing > 0 && (
+          <p className="form-hint" role="status">{t("favorites.missing", { count: missing })}</p>
+        )}
+
+        {!shared && !loading && shown.length > 0 && (
+          <>
+            <div className="favorites-tools">
+              <label className="favorites-order">
+                <span>{t("favorites.sort")}</span>
+                <select value={order} onChange={(e) => setOrder(e.target.value)}>
+                  <option value="">{t("favorites.sortSaved")}</option>
+                  <option value="price_asc">{t("favorites.sortCheap")}</option>
+                  <option value="price_desc">{t("favorites.sortExpensive")}</option>
+                </select>
+              </label>
+              <button type="button" className="btn btn-outline btn-sm" onClick={removeAll}>{t("favorites.clearAll")}</button>
+            </div>
+            <div className="favorites-share">
+              <strong>{t("favorites.otherDevice")}</strong>
+              <ShareButton title={t("favoritesShare.shareText")} text={shareText} url={shareUrl} />
+              <span className="form-hint">{t("favoritesShare.shareHint")}</span>
+            </div>
+          </>
         )}
 
         {loading ? (
           <LoadingState variant="cards" />
-        ) : properties.length === 0 ? (
+        ) : failed ? (
+          <LoadFailed onRetry={() => { setLoading(true); setReloadKey((n) => n + 1); }} />
+        ) : shown.length === 0 ? (
           <EmptyState illustration="heart" title={t("emptyState.favoritesTitle")} text={shared ? t("favoritesShare.sharedEmpty") : t("favorites.empty")}>
             <Link to="/propiedades" className="btn btn-primary">
               {t("favorites.browseCta")}
@@ -112,7 +146,7 @@ export default function Favorites() {
           </EmptyState>
         ) : (
           <div className="properties-grid">
-            {properties.map((property) => (
+            {shown.map((property) => (
               <PropertyCard key={property.id} property={property} />
             ))}
           </div>

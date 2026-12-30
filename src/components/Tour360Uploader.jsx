@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import "./ImageUploader.css";
+import FileDrop from "./FileDrop";
 
 // Mismo patrón que VideoUploader (sin el concepto de "foto principal" de
 // ImageUploader, que no aplica aquí): una cuadrícula simple para subir las
@@ -33,7 +34,7 @@ export default function Tour360Uploader({ existingImages, files, onRemoveExistin
   return (
     <div className="image-uploader">
       <label className="image-uploader__dropzone">
-        <input type="file" accept="image/*" multiple onChange={handleFileInput} />
+        <FileDrop><input type="file" accept="image/*" multiple onChange={handleFileInput} /></FileDrop>
         <span>{t("admin.uploadImages")}</span>
       </label>
 

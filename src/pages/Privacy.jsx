@@ -1,6 +1,8 @@
 import { useTranslation } from "react-i18next";
 import Seo from "../components/Seo";
 import { officeLegalVars } from "../lib/office";
+import LegalIndex from "../components/LegalIndex";
+import { legalAnchor } from "../lib/legalAnchor";
 import "./Privacy.css";
 
 export default function Privacy() {
@@ -19,9 +21,11 @@ export default function Privacy() {
         </div>
         <p className="privacy-page__updated">{t("privacy.updated")}</p>
 
+        <LegalIndex sections={sections} />
+
         <div className="privacy-page__sections">
-          {sections.map((section) => (
-            <div className="card privacy-page__block" key={section.title}>
+          {sections.map((section, i) => (
+            <div className="card privacy-page__block" id={legalAnchor(i)} key={section.title}>
               <h2>{section.title}</h2>
               <p>{section.body}</p>
             </div>

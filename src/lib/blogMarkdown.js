@@ -51,3 +51,20 @@ export function parseBlogBody(body) {
   }
   return blocks;
 }
+
+const inlineText = (parts) => parts.map((part) => part.text).join("");
+const anchorOf = (text) => text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "seccion";
+
+// Los subtítulos con un ancla única cada uno, para el índice del artículo.
+export function headingsOf(body) {
+  const used = new Map();
+  return parseBlogBody(body)
+    .filter((block) => block.type === "heading")
+    .map((block) => {
+      const text = inlineText(block.inline);
+      const base = anchorOf(text);
+      const n = (used.get(base) || 0) + 1;
+      used.set(base, n);
+      return { id: n > 1 ? `${base}-${n}` : base, text, level: block.level };
+    });
+}

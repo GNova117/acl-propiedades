@@ -10,6 +10,7 @@ import "./admin.css";
 import LoadingState from "../../components/LoadingState";
 import { confirmDialog } from "../../lib/toast";
 import { notifyLoadError, tryAction } from "../../lib/loadError";
+import { deletePrompt } from "../../lib/deletePrompt";
 
 const NONE = [];
 
@@ -63,7 +64,7 @@ export default function AdminAdvisors() {
   );
 
   const handleDelete = async (id) => {
-    if (!await confirmDialog(t("common.confirmDelete"))) return;
+    if (!await confirmDialog(deletePrompt(t, advisors.find((row) => row.id === id)?.name))) return;
     await tryAction(() => db.deleteAdvisor(id));
     load();
   };

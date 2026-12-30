@@ -6,6 +6,8 @@ import Reveal from "../components/Reveal";
 import Stars from "../components/Stars";
 import LoadingState from "../components/LoadingState";
 import EmptyState from "../components/EmptyState";
+import LoadFailed from "../components/LoadFailed";
+import { contactPathWithMessage } from "../lib/contactPrefill";
 import GoogleReviews from "../components/GoogleReviews";
 import { db } from "../lib/dataStore";
 import { monthYear, videoLink } from "../lib/testimonialMedia";
@@ -45,9 +47,13 @@ export default function Testimonials() {
   const [items, setItems] = useState([]);
   const [linked, setLinked] = useState({}); // propiedades ligadas que se pueden ver en el sitio, por id
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     let active = true;
+    setLoading(true);
+    setFailed(false);
     db.getTestimonials()
       .then((data) => {
         if (!active) return;
@@ -61,12 +67,12 @@ export default function Testimonials() {
             .catch(() => {});
         }
       })
-      .catch(() => active && setItems([]))
+      .catch(() => active && setFailed(true))
       .finally(() => active && setLoading(false));
     return () => {
       active = false;
     };
-  }, []);
+  }, [reloadKey]);
 
   return (
     <>
@@ -81,6 +87,8 @@ export default function Testimonials() {
           {loading ? (
             // 531: siluetas del tamaño de las tarjetas; con tres renglones el pie de página saltaba hacia abajo al llegar los datos.
             <LoadingState variant="cards" count={3} />
+          ) : failed ? (
+            <LoadFailed onRetry={() => setReloadKey((n) => n + 1)} />
           ) : items.length === 0 ? (
             <EmptyState illustration="heart" title={t("testimonials.pageEmptyTitle")} text={t("testimonials.pageEmptyText")}>
               <Link to="/propiedades" className="btn btn-primary">{t("featured.cta")}</Link>
@@ -103,6 +111,10 @@ export default function Testimonials() {
               ))}
             </div>
           )}
+          {/* 778: la opinión llega a Mensajes del panel, donde se revisa antes de publicarla. */}
+          <p className="testimonials-page__leave">
+            <Link to={contactPathWithMessage(t("testimonials.leaveMessage"))} className="btn btn-outline">{t("testimonials.leave")}</Link>
+          </p>
         </div>
       </section>
       <GoogleReviews />

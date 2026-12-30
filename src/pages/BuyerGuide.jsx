@@ -9,6 +9,7 @@ import GuidePreview from "../components/GuidePreview";
 import { focusFirstError } from "../lib/focusFirstError";
 import { saveContact, withRemembered } from "../lib/rememberedContact";
 import "./PublicForms.css";
+import NextStep from "../components/NextStep";
 
 // Guía del comprador en PDF a cambio de nombre y teléfono. El PDF se arma en
 // el navegador sobre la hoja membretada (buyerGuidePdf.js, se carga solo al
@@ -136,6 +137,7 @@ export default function BuyerGuide() {
           )}
         </div>
       </div>
+      <NextStep from="guia" />
     </>
   );
 }

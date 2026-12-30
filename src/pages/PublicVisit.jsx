@@ -7,7 +7,7 @@ import ThemeToggle from "../components/ThemeToggle";
 import LanguageToggle from "../components/LanguageToggle";
 import VisitSlotPicker from "../components/VisitSlotPicker";
 import { db } from "../lib/dataStore";
-import { OFFICE_WHATSAPP } from "../lib/office";
+import { OFFICE, OFFICE_WHATSAPP } from "../lib/office";
 import { citaToIcs, downloadIcs, googleCalendarUrl, mapsUrl } from "../lib/calendarEvent";
 import { MAX_RESCHEDULES } from "../lib/visitSlots";
 import { useSlotSelection } from "../lib/useSlotSelection";
@@ -16,6 +16,8 @@ import { bookingToCalendarEvent, formatSlotDay, formatSlotTime } from "../lib/vi
 import "./PublicVisit.css";
 import LoadingState from "../components/LoadingState";
 import { propertyPath } from "../lib/propertyUrl.js";
+import LinkNotice from "../components/LinkNotice";
+import NotForMe from "../components/NotForMe";
 
 // Página pública /visita/<token>: el cliente que reservó una visita desde la ficha
 // confirma que va a asistir, cambia el horario (con un horario libre del mismo
@@ -250,21 +252,8 @@ export default function PublicVisit() {
       <main className="visit-page__main">
         {status === "loading" && <LoadingState variant="lines" />}
 
-        {status === "invalido" && (
-          <div className="card visit-page__notice">
-            <h1>{t("visitPage.invalidTitle")}</h1>
-            <p>{t("visitPage.invalidBody")}</p>
-            <a className="btn btn-outline" href={`https://wa.me/${OFFICE_WHATSAPP}`} target="_blank" rel="noopener noreferrer">
-              {t("visitPage.whatsappButton")}
-            </a>
-          </div>
-        )}
-        {status === "error" && (
-          <div className="card visit-page__notice">
-            <h1>{t("visitPage.errorTitle")}</h1>
-            <p>{t("visitPage.errorBody")}</p>
-          </div>
-        )}
+        {status === "invalido" && <LinkNotice className="visit-page__notice" title={t("visitPage.invalidTitle")} text={t("visitPage.invalidBody")} />}
+        {status === "error" && <LinkNotice className="visit-page__notice" title={t("visitPage.errorTitle")} text={t("visitPage.errorBody")} onRetry={() => window.location.reload()} />}
 
         {data && !["loading", "invalido", "error"].includes(status) && (
           <>
@@ -390,6 +379,18 @@ export default function PublicVisit() {
           </>
         )}
       </main>
+
+      {data && !["loading", "invalido", "error"].includes(status) && (
+        <div className="visit-page__contact">
+          <a className="btn btn-outline btn-sm" href={whatsappHref} target="_blank" rel="noopener noreferrer">
+            {t("visitPage.whatsappButton")}
+          </a>
+          <a className="btn btn-outline btn-sm" href={`tel:${OFFICE.phoneTel}`}>
+            {t("nav.call", { phone: OFFICE.phoneDisplay })}
+          </a>
+          <NotForMe />
+        </div>
+      )}
 
       <footer className="visit-page__footer">
         <span>ACL Propiedades</span>

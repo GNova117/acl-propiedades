@@ -11,7 +11,7 @@
 //    solo en las que ya se habían visitado.
 //  - Todo lo demás (Supabase, WhatsApp, fuentes, imágenes de propiedades) se deja pasar sin tocarlo: los datos
 //    nunca se guardan aquí.
-const VERSION = "acl-sw-v2";
+const VERSION = "acl-sw-v3";
 const STATIC_CACHE = `${VERSION}-static`;
 const ASSETS_CACHE = `${VERSION}-assets`;
 const OFFLINE_URL = "/offline.html";
@@ -26,7 +26,7 @@ self.addEventListener("install", (event) => {
   event.waitUntil(
     caches
       .open(STATIC_CACHE)
-      .then((cache) => cache.addAll([OFFLINE_URL, "/icon-192.png"]))
+      .then((cache) => cache.addAll([OFFLINE_URL, "/offline.js", "/icon-192.png"]))
       .then(() => self.skipWaiting())
   );
 });
@@ -68,13 +68,19 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
+  if (url.pathname === "/offline.js") {
+    event.respondWith(caches.match(request).then((hit) => hit || fetch(request)));
+    return;
+  }
+
   if (url.pathname.startsWith("/assets/")) {
     event.respondWith(
       caches.open(ASSETS_CACHE).then(async (cache) => {
         const hit = await cache.match(request, { ignoreVary: true });
         if (hit) return hit;
         const res = await fetch(request);
-        if (res.ok) cache.put(request, res.clone());
+        // Si el archivo ya no existe (versión nueva), el servidor puede contestar con la página de inicio: eso no se guarda como código.
+        if (res.ok && !(res.headers.get("content-type") || "").includes("text/html")) cache.put(request, res.clone());
         return res;
       })
     );
@@ -106,7 +112,7 @@ async function runPrecache() {
       const path = queue.shift();
       if (await assets.match(path, { ignoreVary: true })) continue;
       const file = await fetch(path);
-      if (!file.ok) {
+      if (!file.ok || (file.headers.get("content-type") || "").includes("text/html")) {
         failed = true;
         return;
       }
@@ -178,7 +184,7 @@ self.addEventListener("notificationclick", (event) => {
     self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((clients) => {
       const existing = clients.find((c) => new URL(c.url).pathname === url);
       if (existing) return existing.focus();
-      if (clients.length > 0 && "navigate" in clients[0]) return clients[0].navigate(url).then((c) => c.focus());
+      // 810: no se cambia de página una pestaña abierta (podría tener un formulario a medias): se abre otra.
       return self.clients.openWindow(url);
     })
   );

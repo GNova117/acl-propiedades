@@ -7,6 +7,7 @@ import "./admin.css";
 import LoadingState from "../../components/LoadingState";
 import { confirmDialog } from "../../lib/toast";
 import { notifyLoadError, tryAction } from "../../lib/loadError";
+import { deletePrompt } from "../../lib/deletePrompt";
 
 export default function AdminRemodelProjects() {
   const { t } = useTranslation();
@@ -26,7 +27,7 @@ export default function AdminRemodelProjects() {
   useEffect(load, []);
 
   const handleDelete = async (id) => {
-    if (!await confirmDialog(t("common.confirmDelete"))) return;
+    if (!await confirmDialog(deletePrompt(t, projects.find((row) => row.id === id)?.name))) return;
     await tryAction(() => db.deleteRemodelProject(id));
     load();
   };

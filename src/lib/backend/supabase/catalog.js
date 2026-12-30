@@ -2,7 +2,7 @@
 // un método puede llamar a los de otros módulos como siempre.
 import { supabase } from "../../supabaseClient";
 import { slugify } from "../../format";
-import { fetchAll, uploadFiles, discardUploads, hasStaffSession, PUBLIC_ADVISOR_COLUMNS, shareBriefly, forgetShared, loadBackendRules } from "./shared.js";
+import { fetchAll, uploadFiles, discardUploads, hasStaffSession, PUBLIC_ADVISOR_COLUMNS, shareBriefly, forgetShared, loadBackendRules, isMissingColumn } from "./shared.js";
 import { SLUG_PATTERN } from "../../advisorPage";
 
 export const catalogMethods = {
@@ -70,6 +70,7 @@ export const catalogMethods = {
       active: data.active !== false,
       show_in_team: data.show_in_team !== false,
     };
+    if (data.sort_order) payload.sort_order = data.sort_order;
     const { data: inserted, error } = await supabase.from("advisors").insert(payload).select().single();
     if (error) {
       await discardUploads(uploaded);
@@ -102,8 +103,15 @@ export const catalogMethods = {
       ...(data.active !== undefined ? { active: data.active } : {}),
       ...(data.show_in_team !== undefined ? { show_in_team: data.show_in_team !== false } : {}),
       ...(photo_url ? { photo_url } : {}),
+      ...(data.sort_order !== undefined ? { sort_order: data.sort_order } : {}),
     };
-    const { data: updated, error } = await supabase.from("advisors").update(payload).eq("id", id).select().single();
+    const save = (row) => supabase.from("advisors").update(row).eq("id", id).select().single();
+    let { data: updated, error } = await save(payload);
+    // Si la base aún no tiene la columna y no se escribió ningún número, se guarda sin ella.
+    if (error && isMissingColumn(error) && payload.sort_order === null) {
+      const { sort_order: _order, ...rest } = payload;
+      ({ data: updated, error } = await save(rest));
+    }
     if (error) {
       await discardUploads(uploaded);
       throw error;

@@ -15,6 +15,9 @@ export const CONVERSIONS = {
   favorite_add: "add_to_wishlist",
   share: "share",
   pdf_download: "download_ficha",
+  chat_open: "chat_open",
+  chat_question: "chat_question",
+  chat_lead: "chat_lead",
 };
 
 // Lo único que puede viajar con un evento.

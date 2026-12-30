@@ -12,8 +12,10 @@ import { confirmDialog, notify } from "../../lib/toast";
 import { notifyLoadError, notifyMissing } from "../../lib/loadError";
 import { useUnsavedChanges } from "../../lib/useUnsavedChanges";
 import { advisorImpact } from "../../lib/advisorImpact";
+import { useRecordName } from "../../lib/recordName";
+import FileDrop from "../../components/FileDrop";
 
-const EMPTY = { name: "", phone: "", email: "", whatsapp: "", bio: "", active: true, show_in_team: true };
+const EMPTY = { name: "", phone: "", email: "", whatsapp: "", bio: "", active: true, show_in_team: true, sort_order: "" };
 
 export default function AdminAdvisorForm() {
   const { id } = useParams();
@@ -32,6 +34,7 @@ export default function AdminAdvisorForm() {
   const [loading, setLoading] = useState(isEdit);
   // Cerrar la pestaña con cambios sin guardar pide confirmar.
   const markSaved = useUnsavedChanges(form, { ready: !loading, enabled: !saving });
+  useRecordName(isEdit ? form.name : "");
 
   useEffect(() => {
     if (!isEdit) return;
@@ -49,6 +52,7 @@ export default function AdminAdvisorForm() {
         bio: advisor.bio || "",
         active: advisor.active !== false,
         show_in_team: advisor.show_in_team !== false,
+        sort_order: advisor.sort_order ?? "",
       });
       setExistingPhoto(advisor.photo_url || "");
       setWasActive(advisor.active !== false);
@@ -106,6 +110,7 @@ export default function AdminAdvisorForm() {
         whatsapp: normalizeMxWhatsapp(form.whatsapp),
         existingPhoto,
         photoFile,
+        sort_order: Number.parseInt(form.sort_order, 10) > 0 ? Number.parseInt(form.sort_order, 10) : null,
       };
       if (isEdit) {
         await db.updateAdvisor(id, payload);
@@ -164,7 +169,7 @@ export default function AdminAdvisorForm() {
         <div className="form-field">
           <label>Foto</label>
           {preview && <img src={preview} alt="" style={{ width: 96, height: 96, borderRadius: "50%", objectFit: "cover", marginBottom: "0.75rem" }} />}
-          <input type="file" accept="image/*" onChange={(e) => setPhotoFile(e.target.files?.[0] || null)} />
+          <FileDrop><input type="file" accept="image/*" onChange={(e) => setPhotoFile(e.target.files?.[0] || null)} /></FileDrop>
         </div>
 
         <div className="form-field">
@@ -183,6 +188,14 @@ export default function AdminAdvisorForm() {
           {form.show_in_team && !photoFile && !existingPhoto && <p className="form-hint">{t("advisorForm.photoNeeded")}</p>}
           <p className="form-hint">{t("advisorForm.teamHint")}</p>
         </div>
+
+        {form.show_in_team && (
+          <div className="form-field">
+            <label htmlFor="a-order">{t("advisorForm.fieldOrder")}</label>
+            <input id="a-order" type="number" min="1" step="1" inputMode="numeric" value={form.sort_order} onChange={handleChange("sort_order")} />
+            <p className="form-hint">{t("advisorForm.orderHint")}</p>
+          </div>
+        )}
 
         <div className="admin-form__actions">
           <button type="submit" className="btn btn-primary" disabled={saving}>

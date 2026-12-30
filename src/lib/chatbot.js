@@ -85,9 +85,17 @@ export const CHAT_TOOLS = [
         precio_min: { type: "number" },
         precio_max: { type: "number" },
         recamaras_min: { type: "number" },
+        banos_min: { type: "number" },
+        estacionamientos_min: { type: "number" },
+        amenidades: { type: "array", items: { type: "string" }, description: "Amenidades que debe tener, en español (ej. 'alberca', 'jardín')" },
       },
       additionalProperties: false,
     },
+  },
+  {
+    name: "buscar_desarrollos",
+    description: "Lista los desarrollos publicados (torres y privadas) con su zona, etapa y precio desde. Úsala cuando pregunten por un desarrollo, una torre, una privada o preventa.",
+    input_schema: { type: "object", properties: {}, additionalProperties: false },
   },
   {
     name: "capturar_lead",
@@ -169,6 +177,9 @@ export function normalizePropertySearchArgs(args) {
     minPrice: clampNumber(args?.precio_min, { min: 0, max: 1_000_000_000 }),
     maxPrice: clampNumber(args?.precio_max, { min: 0, max: 1_000_000_000 }),
     minBedrooms: clampNumber(args?.recamaras_min, { min: 0, max: 20 }),
+    minBathrooms: clampNumber(args?.banos_min, { min: 0, max: 20 }),
+    minParking: clampNumber(args?.estacionamientos_min, { min: 0, max: 50 }),
+    amenities: (Array.isArray(args?.amenidades) ? args.amenidades : []).map((a) => String(a).trim().slice(0, 40)).filter(Boolean).slice(0, 8),
   };
 }
 
@@ -361,4 +372,33 @@ export function validateHandoffArgs(args) {
   const reason = String(args?.motivo ?? "").trim().slice(0, 200) || "Pide hablar con un asesor";
   const lead = validateLeadArgs({ nombre: args?.nombre || "Contacto del chat", telefono: args?.telefono, correo: args?.correo, interes: `PIDE UN ASESOR: ${reason}` });
   return { reason, lead };
+}
+
+const plain = (value) => String(value ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+
+// Las que tienen TODAS las amenidades pedidas, sin importar acentos («jardin» encuentra «Jardín»).
+export const withAmenities = (properties, amenities) =>
+  (properties || []).filter((p) => (amenities || []).every((wanted) => (p.amenities || []).some((have) => plain(have).includes(plain(wanted)))));
+
+const STAGES = { preventa: "preventa", construccion: "en construcción", entrega_inmediata: "entrega inmediata" };
+
+// Los desarrollos publicados, en un renglón cada uno. El precio «desde» sale del modelo o departamento más barato con precio.
+export function summarizeDevelopmentsForChat(developments) {
+  if (!developments || developments.length === 0) return "No hay desarrollos publicados ahora.";
+  return developments
+    .slice(0, 10)
+    .map((d) => {
+      const prices = (d.units || []).filter((u) => u.status === "disponible").map((u) => Number(u.price)).filter((n) => n > 0);
+      const bits = [d.name, d.zone, STAGES[d.stage], prices.length ? `desde ${formatMXN(Math.min(...prices))}` : null, d.delivery_date ? `entrega ${d.delivery_date}` : null, `/desarrollos/${d.slug}`];
+      return `- ${bits.filter(Boolean).join(" · ")}`;
+    })
+    .join("\n");
+}
+
+// 807: lo que la persona escribió en el chat, para que el asesor no empiece de cero.
+export function summarizeConversation(messages, max = 600) {
+  const said = (messages || []).filter((m) => m.role === "user").map((m) => String(m.content).replace(/\s+/g, " ").trim()).filter(Boolean);
+  if (!said.length) return "";
+  const text = said.slice(-6).join(" / ");
+  return text.length > max ? `…${text.slice(-max)}` : text;
 }

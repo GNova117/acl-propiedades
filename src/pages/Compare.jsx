@@ -11,15 +11,18 @@ import { propertyPath } from "../lib/propertyUrl.js";
 import { loadPropertiesInOrder } from "../lib/propertiesByIds";
 import { estimateMonthlyPayment } from "../lib/monthlyEstimate";
 import { siteOrigin } from "../lib/site";
-import { copyFallback } from "../lib/toast";
+import { copyFallback, toast } from "../lib/toast";
+import LoadFailed from "../components/LoadFailed";
+import { amenityLabel } from "../lib/amenityLabel";
+import { creditsOf } from "../lib/propertyExtras";
 import { operationLabel } from "../lib/operationType";
 
 // Precio por m² de una propiedad (null si no hay superficie).
 const pricePerM2 = (p) => (Number(p.area_m2) > 0 && Number(p.price) > 0 ? Math.round(Number(p.price) / Number(p.area_m2)) : null);
 
 export default function Compare() {
-  const { t } = useTranslation();
-  const { compareIds: ownIds, removeFromCompare, clearCompare } = useCompare();
+  const { t, i18n } = useTranslation();
+  const { compareIds: ownIds, removeFromCompare, clearCompare, restoreCompare } = useCompare();
   // Una comparación se comparte por enlace (/comparar?ids=a,b,c): quien lo abre la ve sin haber marcado nada.
   const [searchParams] = useSearchParams();
   const sharedIds = useMemo(() => (searchParams.get("ids") || "").split(",").map((id) => id.trim()).filter(Boolean).slice(0, MAX_COMPARE), [searchParams]);
@@ -28,23 +31,25 @@ export default function Compare() {
   const [copied, setCopied] = useState(false);
   const [properties, setProperties] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
+  const [onlyDifferent, setOnlyDifferent] = useState(false);
 
   useEffect(() => {
     let active = true;
     setLoading(true);
+    setFailed(false);
     // Igual que /favoritos: cada id se resuelve por su cuenta (nunca son
     // más de 4), y una propiedad borrada después de agregarse a la
     // comparación simplemente desaparece de la tabla en vez de tronar.
-    loadPropertiesInOrder(compareIds).then((results) => {
-      if (active) {
-        setProperties(results);
-        setLoading(false);
-      }
-    });
+    loadPropertiesInOrder(compareIds)
+      .then((results) => active && setProperties(results))
+      .catch(() => active && setFailed(true))
+      .finally(() => active && setLoading(false));
     return () => {
       active = false;
     };
-  }, [compareIds]);
+  }, [compareIds, reloadKey]);
 
   const rows = [
     { label: t("compare.price"), render: (p) => formatMXN(p.price) },
@@ -59,7 +64,13 @@ export default function Compare() {
     { label: t("properties.bathrooms"), render: (p) => (p.bathrooms != null ? p.bathrooms : "—") },
     { label: t("compare.parking"), render: (p) => (p.parking != null ? p.parking : "—") },
     { label: t("common.status"), render: (p) => t(`propertyStatus.${p.status}`) },
+    { label: t("propertyExtras.maintenanceFee"), render: (p) => (p.maintenance_fee != null ? formatMXN(p.maintenance_fee) : "—") },
+    { label: t("propertyExtras.gatedShort"), render: (p) => (p.gated_community ? t("propertyExtras.yes") : "—") },
+    { label: t("compare.amenities"), render: (p) => (p.amenities || []).map((a) => amenityLabel(t, i18n.language, a)).join(", ") || "—" },
+    { label: t("propertyExtras.creditsAccepted"), render: (p) => (p.operation_type === "renta" ? "" : creditsOf(p).map((c) => t(`propertyExtras.credit.${c}`)).join(", ")) || "—" },
   ];
+  // «Solo lo que cambia»: fuera las filas donde todas dicen lo mismo.
+  const visibleRows = onlyDifferent && properties.length > 1 ? rows.filter((row) => new Set(properties.map((p) => String(row.render(p)))).size > 1) : rows;
 
   return (
     <>
@@ -73,6 +84,8 @@ export default function Compare() {
 
         {loading ? (
           <LoadingState />
+        ) : failed ? (
+          <LoadFailed onRetry={() => setReloadKey((n) => n + 1)} />
         ) : properties.length === 0 ? (
           <EmptyState illustration="compare" title={t("emptyState.compareTitle")} text={t("compare.empty")}>
             <Link to="/propiedades" className="btn btn-primary">
@@ -81,6 +94,11 @@ export default function Compare() {
           </EmptyState>
         ) : (
           <>
+            {properties.length > 1 && (
+              <label className="compare-page__only">
+                <input type="checkbox" checked={onlyDifferent} onChange={(e) => setOnlyDifferent(e.target.checked)} /> {t("compare.onlyDifferent")}
+              </label>
+            )}
             <div className="compare-table-wrapper">
               <table className="compare-table">
                 <thead>
@@ -103,7 +121,7 @@ export default function Compare() {
                   </tr>
                 </thead>
                 <tbody>
-                  {rows.map((row) => (
+                  {visibleRows.map((row) => (
                     <tr key={row.label}>
                       <th className="compare-table__row-label">{row.label}</th>
                       {properties.map((property) => {
@@ -155,7 +173,11 @@ export default function Compare() {
                   >
                     {copied ? t("compare.copied") : t("compare.share")}
                   </button>
-                  <button type="button" className="btn btn-outline compare-page__clear" onClick={clearCompare}>
+                  <button type="button" className="btn btn-outline compare-page__clear" onClick={() => {
+                    const before = [...ownIds];
+                    clearCompare();
+                    toast.show(t("compare.cleared"), { action: { label: t("common.undo"), onClick: () => restoreCompare(before) } });
+                  }}>
                     {t("compare.clearAll")}
                   </button>
                 </>

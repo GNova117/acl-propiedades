@@ -13,6 +13,9 @@ import "./PublicVisitReport.css";
 import LoadingState from "../components/LoadingState";
 import { notify } from "../lib/toast";
 import LinkExpiry from "../components/LinkExpiry";
+import LinkNotice from "../components/LinkNotice";
+import { OFFICE_WHATSAPP } from "../lib/office";
+import { linkHelpUrl } from "../lib/linkHelp";
 
 // Informe de visitas que recibe el vendedor por un enlace privado
 // (/informe/<token>): solo lectura, sin iniciar sesión, sin nombres de
@@ -78,19 +81,8 @@ export default function PublicVisitReport() {
 
         {state.status === "loading" && <LoadingState variant="lines" />}
 
-        {state.status === "invalid" && (
-          <div className="card public-report__notice">
-            <h2>{t("visits.public.invalidTitle")}</h2>
-            <p>{t("visits.public.invalidBody")}</p>
-          </div>
-        )}
-
-        {state.status === "error" && (
-          <div className="card public-report__notice">
-            <h2>{t("visits.public.errorTitle")}</h2>
-            <p>{t("visits.public.errorBody")}</p>
-          </div>
-        )}
+        {state.status === "invalid" && <LinkNotice title={t("visits.public.invalidTitle")} text={t("visits.public.invalidBody")} />}
+        {state.status === "error" && <LinkNotice title={t("visits.public.errorTitle")} text={t("visits.public.errorBody")} onRetry={() => window.location.reload()} />}
 
         {state.status === "ready" && (
           <>
@@ -102,6 +94,9 @@ export default function PublicVisitReport() {
                 {pdfBusy ? <span className="spinner" /> : null}
                 {t("visits.report.downloadPdf")}
               </button>
+              <a className="btn btn-outline" href={linkHelpUrl(OFFICE_WHATSAPP, t("linkHelp.reportReply", { lng: "es", property: state.payload.property.title }))} target="_blank" rel="noopener noreferrer">
+                {t("linkHelp.replyAdvisor")}
+              </a>
             </div>
           </>
         )}

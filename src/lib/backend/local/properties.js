@@ -54,6 +54,10 @@ export const propertiesMethods = {
     return (await this.getProperties({ activeOnly: true })).filter((p) => wanted.has(p.id));
   },
 
+  async getAdvisorProperties(advisorId) {
+    return (await this.getProperties({ activeOnly: true })).filter((p) => (p.advisor_ids || []).includes(advisorId) || (p.advisors || []).some((a) => a.id === advisorId));
+  },
+
   async getPropertyById(id) {
     const properties = readStore(KEYS.properties, PROPERTIES);
     const advisors = readStore(KEYS.advisors, ADVISORS);

@@ -21,7 +21,7 @@ export default function RecentlyViewed({ excludeId, className = "" }) {
     let active = true;
     loadPropertiesInOrder(ids).then((results) => {
       if (active) setProperties(results.filter((p) => p.active));
-    });
+    }).catch(() => {});
     return () => {
       active = false;
     };

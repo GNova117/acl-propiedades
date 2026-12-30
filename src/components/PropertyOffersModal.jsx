@@ -7,6 +7,7 @@ import "./PropertyProspectsModal.css";
 import "./PropertyOffersModal.css";
 import LoadingState from "./LoadingState";
 import { confirmDialog } from "../lib/toast";
+import MoneyInput from "./MoneyInput";
 
 const dateLabel = (iso, lang) => new Date(`${iso}T00:00:00`).toLocaleDateString(lang?.startsWith("en") ? "en-US" : "es-MX", { day: "numeric", month: "short", year: "numeric" });
 const errorText = (t, err) => {
@@ -170,7 +171,7 @@ export default function PropertyOffersModal({ property, onClose, onChanged }) {
                   <div className="form-row">
                     <div className="form-field">
                       <label htmlFor="hold-amount">{t("offers.hold.amount")}</label>
-                      <input id="hold-amount" type="number" min="0" inputMode="numeric" value={holdForm.amount} onChange={(e) => setHoldForm({ ...holdForm, amount: e.target.value })} />
+                      <MoneyInput id="hold-amount" value={holdForm.amount} onChange={(e) => setHoldForm({ ...holdForm, amount: e.target.value })} />
                     </div>
                     <div className="form-field">
                       <label htmlFor="hold-due">{t("offers.hold.due")}</label>
@@ -261,7 +262,7 @@ export default function PropertyOffersModal({ property, onClose, onChanged }) {
                   </div>
                   <div className="form-field">
                     <label htmlFor="offer-amount">{t("offers.amount")}</label>
-                    <input id="offer-amount" type="number" min="1" inputMode="numeric" value={offerForm.amount} onChange={(e) => setOfferForm({ ...offerForm, amount: e.target.value })} />
+                    <MoneyInput id="offer-amount" value={offerForm.amount} onChange={(e) => setOfferForm({ ...offerForm, amount: e.target.value })} />
                   </div>
                 </div>
                 <div className="form-field">

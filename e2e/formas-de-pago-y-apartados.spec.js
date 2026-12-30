@@ -82,7 +82,7 @@ test.describe("Formas de pago y apartados en el panel", () => {
     await expect(fila).toContainText("$2,950,000");
     await press(fila.getByRole("button", { name: "Apartar: Lote 2, Manzana 3" }));
     const dialogo = page.getByRole("dialog", { name: "Apartado · Lote 2, Manzana 3" });
-    await expect(dialogo.getByLabel("Monto del apartado")).toHaveValue("20000");
+    await expect(dialogo.getByLabel("Monto del apartado")).toHaveValue("20,000");
     await expect(dialogo.getByLabel("Fecha límite")).not.toHaveValue("");
     await dialogo.getByLabel("Quién aparta").fill("Compradora QA");
     await dialogo.getByLabel("Teléfono (opcional)").fill("871 555 0199");
