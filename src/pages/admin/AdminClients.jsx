@@ -23,8 +23,8 @@ import ColumnPicker from "../../components/ColumnPicker";
 import { loadHiddenColumns, nextSort, saveHiddenColumns, sortRows, toggleColumn } from "../../lib/tableTools";
 import { confirmDialog, notify } from "../../lib/toast";
 import { tagCounts } from "../../lib/clientFollowup";
-import TrashPanel from "../../components/TrashPanel";
 import { tryAction } from "../../lib/loadError";
+import TrashPanel from "../../components/TrashPanel";
 
 function clientTypeLabel(t, type) {
   return t(`clients.${type === "comprador" ? "buyer" : type === "vendedor" ? "seller" : "both"}`);

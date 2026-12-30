@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import Seo from "../components/Seo";
+import { freeToolJsonLd } from "../lib/structuredData";
+import { siteOrigin } from "../lib/site";
 import { db } from "../lib/dataStore";
 import { formatMXN, propertyTypeLabel } from "../lib/format";
 import { zoneDisplayName } from "../lib/zones";
@@ -10,6 +12,7 @@ import { OFFICE_WHATSAPP } from "../lib/office";
 import { sellEstimate } from "../lib/sellEstimate";
 import { sellPrefillQuery } from "../lib/sellPrefill";
 import "./Calculator.css";
+import NextStep from "../components/NextStep";
 
 export default function Calculator() {
   const { t } = useTranslation();
@@ -51,7 +54,11 @@ export default function Calculator() {
   return (
     <>
       {/* 518: «Calculadora» a secas no dice de qué; el título dice qué calcula y dónde. */}
-      <Seo title={t("calculator.seoTitle")} description={t("calculator.seoDescription")} />
+      <Seo
+        title={t("calculator.seoTitle")}
+        description={t("calculator.seoDescription")}
+        jsonLd={freeToolJsonLd({ name: t("calculator.seoTitle"), description: t("calculator.seoDescription"), url: `${siteOrigin()}/calculadora` })}
+      />
 
       <div className="container calculator-page">
         <div className="section-heading m-section">
@@ -128,6 +135,7 @@ export default function Calculator() {
           </div>
         </div>
       </div>
+      <NextStep from="calculadora" />
     </>
   );
 }

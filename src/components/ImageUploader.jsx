@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import "./ImageUploader.css";
 import { MAX_ALT, PHOTO_SPACES, imageKey } from "../lib/photoMeta";
+import FileDrop from "./FileDrop";
 
 // `showMain={false}`: galerías donde no hay una foto "principal" (p. ej. las fotos
 // de un modelo de departamento), así que no se ofrece el botón de elegirla.
@@ -35,7 +36,7 @@ export default function ImageUploader({ existingImages, files, mainIndex, onRemo
   return (
     <div className="image-uploader">
       <label className="image-uploader__dropzone">
-        <input type="file" accept="image/*" multiple onChange={handleFileInput} />
+        <FileDrop><input type="file" accept="image/*" multiple onChange={handleFileInput} /></FileDrop>
         <span>{t("admin.uploadImages")}</span>
       </label>
 

@@ -59,10 +59,19 @@ export function FavoritesProvider({ children }) {
     });
   }, []);
 
+  const clearFavorites = useCallback(() => {
+    setFavorites([]);
+    try {
+      window.localStorage.setItem(STORAGE_KEY, "[]");
+    } catch {
+      // igual que arriba
+    }
+  }, []);
+
   const isFavorite = useCallback((propertyId) => favorites.includes(propertyId), [favorites]);
 
   return (
-    <FavoritesContext.Provider value={{ favorites, toggleFavorite, addFavorites, isFavorite }}>{children}</FavoritesContext.Provider>
+    <FavoritesContext.Provider value={{ favorites, toggleFavorite, addFavorites, clearFavorites, isFavorite }}>{children}</FavoritesContext.Provider>
   );
 }
 

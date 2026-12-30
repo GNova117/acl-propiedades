@@ -96,3 +96,8 @@
 .public-selection .property-card__advisor {
   display: none;
 }
+
+.public-selection__next {
+  text-align: center;
+  margin: 1.5rem 0 0;
+}

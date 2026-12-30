@@ -22,7 +22,7 @@ async function sinSenal(page, activo) {
 // El panel ya quedó guardado: la huella del build y la app están anotadas.
 const precacheListo = (page) =>
   page.evaluate(async () => {
-    const guardado = await caches.open("acl-sw-v2-static");
+    const guardado = await caches.open("acl-sw-v3-static");
     return Boolean(await guardado.match("/__precache-build")) && Boolean(await guardado.match("/index.html"));
   });
 
@@ -45,7 +45,7 @@ test.describe("Abrir sin señal", () => {
       await expect.poll(() => precacheListo(page), { timeout: 45_000, intervals: [500] }).toBe(true);
       const faltan = await page.evaluate(async () => {
         const lista = await (await fetch("/precache.json", { cache: "no-store" })).json();
-        const guardados = await caches.open("acl-sw-v2-assets");
+        const guardados = await caches.open("acl-sw-v3-assets");
         const faltantes = [];
         for (const archivo of lista.assets) if (!(await guardados.match(archivo, { ignoreVary: true }))) faltantes.push(archivo);
         return { faltantes, total: lista.assets.length, shell: lista.shell };
@@ -105,7 +105,7 @@ test.describe("Abrir sin señal", () => {
     await page.goto("/propiedades", { waitUntil: "domcontentloaded" });
     await expect(page.getByRole("button", { name: /reintentar/i })).toBeVisible();
     await expect(page.locator(".admin-layout__content")).toHaveCount(0);
-    await sinSenal(page, false);
+    await page.context().setOffline(false); // la página se recarga sola al volver la señal
   });
 
   test("sin haber abierto el panel con señal antes, no hay app guardada: se ve la página de «sin conexión»", async ({ page, go }) => {
@@ -116,6 +116,6 @@ test.describe("Abrir sin señal", () => {
     await sinSenal(page, true);
     await page.goto("/admin/mi-dia", { waitUntil: "domcontentloaded" });
     await expect(page.getByRole("button", { name: /reintentar/i })).toBeVisible();
-    await sinSenal(page, false);
+    await page.context().setOffline(false); // la página se recarga sola al volver la señal: no se evalúa nada en ella
   });
 });

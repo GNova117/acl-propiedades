@@ -40,6 +40,7 @@ import LoadingState from "../../components/LoadingState";
 import { confirmDialog, notify } from "../../lib/toast";
 import { normalizeOperation, operationLabel } from "../../lib/operationType";
 import ZoneSelect from "../../components/ZoneSelect";
+import MoneyInput from "../../components/MoneyInput";
 
 // updateProperty espera el registro casi completo (no hace un merge parcial
 // en el servidor) y, en particular, pisa fotos/videos/360° a [] si no se le
@@ -464,11 +465,11 @@ export default function AdminProperties({
         </div>
         <div className="form-field">
           <label htmlFor="ap-min-price">{t("properties.minPrice")}</label>
-          <input id="ap-min-price" type="number" min="0" value={minPrice} onChange={(e) => setMinPrice(e.target.value)} />
+          <MoneyInput id="ap-min-price" value={minPrice} onChange={(e) => setMinPrice(e.target.value)} />
         </div>
         <div className="form-field">
           <label htmlFor="ap-max-price">{t("properties.maxPrice")}</label>
-          <input id="ap-max-price" type="number" min="0" value={maxPrice} onChange={(e) => setMaxPrice(e.target.value)} />
+          <MoneyInput id="ap-max-price" value={maxPrice} onChange={(e) => setMaxPrice(e.target.value)} />
         </div>
         {canJudgeStalled && (
           <div className="form-field">

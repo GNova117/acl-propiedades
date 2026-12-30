@@ -20,6 +20,8 @@ import { propertyPath } from "../lib/propertyUrl.js";
 import { isClosedStatus } from "../lib/propertyStatus";
 import { siteOrigin } from "../lib/site";
 import { loadPropertiesInOrder } from "../lib/propertiesByIds";
+import LinkNotice from "../components/LinkNotice";
+import NotForMe from "../components/NotForMe";
 
 const seenKey = (token) => `acl_selection_seen_${token}`;
 
@@ -104,6 +106,7 @@ export default function PublicSelection() {
   const contactName = advisor?.name || "ACL Propiedades";
   const advisorPhone = advisor?.whatsapp || advisor?.phone || OFFICE_WHATSAPP;
   const hasAdvisorWhatsApp = whatsappDigits(advisorPhone).length >= 10;
+  const liked = properties.filter((p) => !isClosedStatus(p.status) && reactions[p.id]?.reaction === "me_gusta");
   const url = typeof window !== "undefined" ? selectionUrl(siteOrigin(), token) : "";
   const interestLink = (property) =>
     hasAdvisorWhatsApp
@@ -155,19 +158,8 @@ export default function PublicSelection() {
 
         {state.status === "loading" && <LoadingState variant="lines" />}
 
-        {state.status === "invalid" && (
-          <div className="card public-report__notice">
-            <h1>{t("selection.public.invalidTitle")}</h1>
-            <p>{t("selection.public.invalidBody")}</p>
-          </div>
-        )}
-
-        {state.status === "error" && (
-          <div className="card public-report__notice">
-            <h1>{t("selection.public.errorTitle")}</h1>
-            <p>{t("selection.public.errorBody")}</p>
-          </div>
-        )}
+        {state.status === "invalid" && <LinkNotice title={t("selection.public.invalidTitle")} text={t("selection.public.invalidBody")} />}
+        {state.status === "error" && <LinkNotice title={t("selection.public.errorTitle")} text={t("selection.public.errorBody")} onRetry={() => window.location.reload()} />}
 
         {(state.status === "expired" || state.status === "revoked") && (
           <>
@@ -184,6 +176,10 @@ export default function PublicSelection() {
             <h1>{selection.title || t("selection.public.defaultTitle")}</h1>
             {selection.note && <p className="public-selection__note">{selection.note}</p>}
             {advisorBlock}
+
+            {(selection.property_ids || []).length > properties.length && properties.length > 0 && (
+              <p className="form-hint" role="status">{t("linkHelp.unpublished", { count: (selection.property_ids || []).length - properties.length })}</p>
+            )}
 
             {properties.length === 0 ? (
               <div className="card public-report__notice">
@@ -219,6 +215,14 @@ export default function PublicSelection() {
                 })}
               </div>
             )}
+            {liked.length > 0 && hasAdvisorWhatsApp && (
+              <p className="public-selection__next">
+                <a className="btn btn-primary" href={whatsappUrl(advisorPhone, t("linkHelp.visitLiked", { lng: "es", titles: liked.map((p) => p.title).join(", ") }))} target="_blank" rel="noopener noreferrer">
+                  {t("linkHelp.scheduleLiked", { count: liked.length })}
+                </a>
+              </p>
+            )}
+            <NotForMe />
           </>
         )}
       </main>

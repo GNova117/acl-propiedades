@@ -10,6 +10,7 @@ import LinkExpiry from "../components/LinkExpiry";
 import { db } from "../lib/dataStore";
 import "./PublicVisitReport.css";
 import "./PublicRemodelProgress.css";
+import LinkNotice from "../components/LinkNotice";
 
 // Avance de la obra que recibe el cliente por un enlace privado (/avance/<token>; auditoría 451): las fotos de avance con su nota
 // y fecha, de la más antigua a la más reciente. Solo lectura, sin sesión. Nunca recibos, materiales ni montos (ver la función
@@ -52,19 +53,8 @@ export default function PublicRemodelProgress() {
 
         {state.status === "loading" && <LoadingState variant="lines" />}
 
-        {state.status === "invalid" && (
-          <div className="card public-report__notice">
-            <h2>{t("remodelPublic.invalidTitle")}</h2>
-            <p>{t("remodelPublic.invalidBody")}</p>
-          </div>
-        )}
-
-        {state.status === "error" && (
-          <div className="card public-report__notice">
-            <h2>{t("remodelPublic.errorTitle")}</h2>
-            <p>{t("remodelPublic.errorBody")}</p>
-          </div>
-        )}
+        {state.status === "invalid" && <LinkNotice title={t("remodelPublic.invalidTitle")} text={t("remodelPublic.invalidBody")} />}
+        {state.status === "error" && <LinkNotice title={t("remodelPublic.errorTitle")} text={t("remodelPublic.errorBody")} onRetry={() => window.location.reload()} />}
 
         {state.status === "ready" && (
           <>

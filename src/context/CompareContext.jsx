@@ -74,11 +74,18 @@ export function CompareProvider({ children }) {
     persist([]);
   }, []);
 
+  // Para «Deshacer» después de «Limpiar».
+  const restoreCompare = useCallback((ids) => {
+    const next = (ids || []).slice(0, MAX_COMPARE);
+    setCompareIds(next);
+    persist(next);
+  }, []);
+
   const isComparing = useCallback((propertyId) => compareIds.includes(propertyId), [compareIds]);
 
   return (
     <CompareContext.Provider
-      value={{ compareIds, toggleCompare, removeFromCompare, clearCompare, isComparing, isCompareFull: compareIds.length >= MAX_COMPARE }}
+      value={{ compareIds, toggleCompare, removeFromCompare, clearCompare, restoreCompare, isComparing, isCompareFull: compareIds.length >= MAX_COMPARE }}
     >
       {children}
     </CompareContext.Provider>

@@ -87,6 +87,13 @@
   text-align: center;
 }
 
+.contact-page__routes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
 @media (max-width: 860px) {
   .contact-page__layout {
     grid-template-columns: minmax(0, 1fr);
@@ -127,7 +134,8 @@
   }
 
   .contact-page__map,
-  .contact-page__address {
+  .contact-page__address,
+  .contact-page__routes {
     order: 1;
   }
 }

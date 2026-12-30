@@ -16,6 +16,11 @@ import { notify } from "../lib/toast";
 import LinkExpiry from "../components/LinkExpiry";
 import Seo from "../components/Seo";
 import DocumentFrame from "../components/DocumentFrame";
+import LinkNotice from "../components/LinkNotice";
+import NotForMe from "../components/NotForMe";
+import ThemeToggle from "../components/ThemeToggle";
+import { OFFICE_WHATSAPP } from "../lib/office";
+import { linkHelpUrl } from "../lib/linkHelp";
 
 // Página pública /firmar/<token>: el cliente abre el enlace privado, pone el
 // código que le dio su asesor, lee el PDF y lo firma en pantalla. No hay inicio
@@ -146,7 +151,7 @@ export default function PublicSign() {
   } else if (info === undefined) {
     body = <LoadingState variant="lines" />;
   } else if (info === null) {
-    body = <Message title={t("signing.public.notFoundTitle")} text={t("signing.public.notFoundText")} />;
+    body = <LinkNotice title={t("signing.public.notFoundTitle")} text={t("signing.public.notFoundText")} />;
   } else if (done) {
     body = (
       <>
@@ -164,8 +169,8 @@ export default function PublicSign() {
       </>
     );
   } else if (!doc) {
-    if (info.status === "firmado") body = <Message title={t("signing.public.alreadyTitle")} text={t("signing.public.alreadyText")} />;
-    else if (info.status !== "pendiente") body = <Message title={t(`signing.public.unavailable_${info.status}`, { defaultValue: t("signing.public.unavailableTitle") })} text={t("signing.public.unavailableText")} />;
+    if (info.status === "firmado") body = <LinkNotice title={t("signing.public.alreadyTitle")} text={t("signing.public.alreadyText")} />;
+    else if (info.status !== "pendiente") body = <LinkNotice title={t(`signing.public.unavailable_${info.status}`, { defaultValue: t("signing.public.unavailableTitle") })} text={t("signing.public.unavailableText")} />;
     else {
       body = (
         <>
@@ -185,7 +190,7 @@ export default function PublicSign() {
                 onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
                 aria-invalid={Boolean(codeError)}
               />
-              {codeError && <span className="form-error">{codeError}</span>}
+              {codeError && <span className="form-error" role="alert">{codeError}</span>}
             </div>
             <button type="submit" className="btn btn-primary btn-block" disabled={opening || code.length !== 6}>
               {opening ? <span className="spinner" /> : null}
@@ -235,8 +240,20 @@ export default function PublicSign() {
             {signing ? <span className="spinner" /> : null}
             {t("signing.public.submit")}
           </button>
+          {!canSubmit && !signing && (
+            <p className="form-hint" role="status">
+              {t("signing.public.missing", {
+                items: [!agree && t("signing.public.missingAgree"), name.trim().length <= 2 && t("signing.public.missingName"), !signature && t("signing.public.missingSignature")].filter(Boolean).join(", "),
+              })}
+            </p>
+          )}
           <p className="form-hint mb-0">
             {t("signing.public.evidenceNote")}
+          </p>
+          <p className="mb-0">
+            <a className="btn btn-outline btn-sm" href={linkHelpUrl(OFFICE_WHATSAPP, t("linkHelp.signChanges", { lng: "es", title: doc.title }))} target="_blank" rel="noopener noreferrer">
+              {t("linkHelp.askChanges")}
+            </a>
           </p>
         </div>
 
@@ -260,18 +277,12 @@ export default function PublicSign() {
       <Seo title={info?.title ? `${info.title} · ${t("signing.public.tabTitle")}` : t("signing.public.tabTitle")} noindex />
       <header className="public-sign__header">
         <Logo variant="white" size="sm" />
-        <LanguageToggle />
+        <span className="public-sign__tools">
+          <ThemeToggle />
+          <LanguageToggle />
+        </span>
       </header>
-      <main className="public-sign__main">{body}</main>
+      <main className="public-sign__main">{body}<NotForMe /></main>
     </div>
-  );
-}
-
-function Message({ title, text }) {
-  return (
-    <>
-      <h1>{title}</h1>
-      <p className="form-hint">{text}</p>
-    </>
   );
 }

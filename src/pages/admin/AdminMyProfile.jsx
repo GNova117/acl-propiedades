@@ -12,6 +12,7 @@ import "./admin.css";
 import LoadingState from "../../components/LoadingState";
 import { notify } from "../../lib/toast";
 import { notifyLoadError } from "../../lib/loadError";
+import FileDrop from "../../components/FileDrop";
 
 const EMPTY = { name: "", phone: "", email: "", whatsapp: "", bio: "" };
 
@@ -154,7 +155,7 @@ export default function AdminMyProfile() {
         <div className="form-field">
           <label>Foto</label>
           {preview && <img src={preview} alt="" style={{ width: 96, height: 96, borderRadius: "50%", objectFit: "cover", marginBottom: "0.75rem" }} />}
-          <input type="file" accept="image/*" onChange={(e) => setPhotoFile(e.target.files?.[0] || null)} />
+          <FileDrop><input type="file" accept="image/*" onChange={(e) => setPhotoFile(e.target.files?.[0] || null)} /></FileDrop>
         </div>
 
         <div className="admin-form__actions">

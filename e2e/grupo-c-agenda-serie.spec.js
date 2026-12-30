@@ -66,7 +66,7 @@ test.describe("Grupo C · citas en serie y alertas de precio", () => {
     await seedAdminSession();
     await go("/admin/propiedades/prop-2");
     await expect(page.getByTestId("mute-price-alerts")).toHaveCount(0); // sin bajar el precio no aparece
-    const precio = Number(await page.inputValue("#p-price"));
+    const precio = Number((await page.inputValue("#p-price")).replaceAll(",", ""));
     await page.fill("#p-price", String(precio - 50000));
     await expect(page.getByTestId("mute-price-alerts")).toBeVisible();
     await page.getByTestId("mute-price-alerts").locator("input").check();

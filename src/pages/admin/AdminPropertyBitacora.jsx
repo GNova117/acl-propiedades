@@ -27,6 +27,7 @@ import "./admin.css";
 import "./AdminPropertyBitacora.css";
 import LoadingState from "../../components/LoadingState";
 import { confirmDialog, notify } from "../../lib/toast";
+import MoneyInput from "../../components/MoneyInput";
 
 const emptyForm = (kind = "gasto", entry_date = todayIso()) => ({
   kind,
@@ -300,7 +301,7 @@ export default function AdminPropertyBitacora({ listPath = "/admin/propiedades" 
           <div className="pl-budget-edit">
             <label htmlFor="pl-budget">{t("propertyLog.budget.setLabel")}</label>
             <div>
-              <input id="pl-budget" type="number" min="0" inputMode="decimal" value={budgetDraft} onChange={(e) => setBudgetDraft(e.target.value)} />
+              <MoneyInput id="pl-budget" value={budgetDraft} onChange={(e) => setBudgetDraft(e.target.value)} />
               <button type="button" className="btn btn-outline btn-sm" onClick={handleSaveBudget} disabled={budgetSaving}>
                 {budgetSaving ? <span className="spinner" /> : null}
                 {budgetSaved ? "✓" : t("common.save")}
@@ -438,15 +439,15 @@ export default function AdminPropertyBitacora({ listPath = "/admin/propiedades" 
         {saveError && <span className="form-error">{saveError}</span>}
 
         <div className="admin-form__actions">
+          <button type="submit" className="btn btn-primary" disabled={saving}>
+            {saving ? <span className="spinner" /> : null}
+            {editing ? t("common.save") : t("propertyLog.form.add")}
+          </button>
           {(editing || form.concepto || form.descripcion || form.monto || form.file) && (
             <button type="button" className="btn btn-outline" onClick={() => resetForm()} disabled={saving}>
               {t("common.cancel")}
             </button>
           )}
-          <button type="submit" className="btn btn-primary" disabled={saving}>
-            {saving ? <span className="spinner" /> : null}
-            {editing ? t("common.save") : t("propertyLog.form.add")}
-          </button>
         </div>
       </form>
 

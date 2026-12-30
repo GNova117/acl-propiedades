@@ -55,7 +55,7 @@ function setLinks(canonical, alternates) {
 // `noindex`: páginas privadas o de utilería (404, enlaces personales): sin canonical ni hreflang y con robots noindex.
 // `jsonLd` también acepta varios objetos; Seo no los mezcla, quien llama arma el arreglo.
 // `absoluteTitle`: el título tal cual, sin « | ACL Propiedades» (el inicio usa el de index.html, que es el que posiciona).
-export default function Seo({ title, absoluteTitle, description, image, jsonLd, noindex = false }) {
+export default function Seo({ title, absoluteTitle, description, image, jsonLd, noindex = false, article, imageAlt }) {
   const { i18n } = useTranslation();
   const { pathname } = useLocation();
   const lang = i18n.resolvedLanguage === "en" ? "en" : "es";
@@ -86,12 +86,18 @@ export default function Seo({ title, absoluteTitle, description, image, jsonLd, 
 
     const resolvedImage = image || `${siteOrigin()}${DEFAULT_IMAGE_PATH}`;
 
-    upsertMeta("property", "og:type", "website");
+    // 867: un artículo del blog se anuncia como artículo, con fecha y autor.
+    upsertMeta("property", "og:type", article ? "article" : "website");
+    upsertMeta("property", "article:published_time", article?.publishedTime || "");
+    upsertMeta("property", "article:modified_time", article?.modifiedTime || "");
+    upsertMeta("property", "article:author", article?.author || "");
     upsertMeta("property", "og:site_name", SITE_NAME);
     upsertMeta("property", "og:title", fullTitle);
     upsertMeta("property", "og:description", resolvedDescription);
     upsertMeta("property", "og:url", noindex ? window.location.href : languageUrl(siteOrigin(), window.location.pathname, lang));
     upsertMeta("property", "og:image", resolvedImage);
+    // 868: texto alternativo de la imagen de la vista previa.
+    upsertMeta("property", "og:image:alt", imageAlt || title || SITE_NAME);
     // Las imágenes propias (marca y /api/og) miden 1200 × 630; las de fuera, no se declara.
     const own = resolvedImage.startsWith(siteOrigin());
     upsertMeta("property", "og:image:width", own ? "1200" : "");
@@ -113,7 +119,7 @@ export default function Seo({ title, absoluteTitle, description, image, jsonLd, 
     } else if (script) {
       script.remove();
     }
-  }, [title, absoluteTitle, description, image, jsonLd, noindex, lang]);
+  }, [title, absoluteTitle, description, image, jsonLd, noindex, lang, article, imageAlt]);
 
   return null;
 }

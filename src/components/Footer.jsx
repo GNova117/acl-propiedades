@@ -53,7 +53,7 @@ function LinkedInIcon() {
 // 615: los enlaces en tres grupos con título. `typeKey`: se oculta igual que en el menú de arriba (610).
 const LINK_GROUPS = [
   { title: "footer.groupSearch", links: [["/", "nav.home"], ["/propiedades", "nav.properties"], ["/rentas", "nav.rents"], ["/terrenos", "nav.land", "terreno"], ["/locales-comerciales", "nav.commercial", "local_comercial"], ["/favoritos", "favorites.title"]] },
-  { title: "footer.groupTools", links: [["/calculadora", "nav.calculator"], ["/simulador-credito", "nav.creditSim"], ["/comparar-creditos", "nav.compareCredits"], ["/guia-del-comprador", "nav.buyerGuide"], ["/mi-espacio", "nav.mySpace"]] },
+  { title: "footer.groupTools", links: [["/calculadora", "nav.calculator"], ["/simulador-credito", "nav.creditSim"], ["/comparar-creditos", "nav.compareCredits"], ["/guia-del-comprador", "nav.buyerGuide"], ["/preguntas-frecuentes", "footer.faqLink"], ["/mi-espacio", "nav.mySpace"]] },
   { title: "footer.groupCompany", links: [["/vende-tu-casa", "nav.sellHome"], ["/nosotros", "nav.about"], ["/testimonios", "footer.testimonials"], ["/blog", "nav.blog"], ["/contacto", "nav.contact"]] },
 ];
 

@@ -91,6 +91,19 @@ export const prospectsMethods = {
     return data; // { ok } | { error }
   },
 
+  // La página de baja: qué alerta es (null si el enlace no existe) y pausarla 30 días.
+  async describeAlert(token) {
+    const { data, error } = await supabase.rpc("alert_describe", { p_token: token });
+    if (error) throw error;
+    return data;
+  },
+
+  async pauseAlert(token) {
+    const { data, error } = await supabase.rpc("alert_pause", { p_token: token });
+    if (error) throw error;
+    return data;
+  },
+
   async getAlerts() {
     const cols = "id,kind,name,phone,email,contact_method,criteria,property_id,price_at_subscribe,active,created_at,last_notified_at";
     return fetchAll(() => supabase.from("property_alerts").select(cols).order("created_at", { ascending: false }).order("id"));

@@ -151,3 +151,19 @@ export function intakeAdvisorUrl(advisor, clientName) {
   const text = `Hola${contact.isOffice ? "" : ` ${first}`}, soy ${String(clientName || "").trim() || "tu cliente"}. Ya llené mi registro con mis datos.`;
   return whatsappUrl(contact.phone, text);
 }
+
+// 835: todos los campos que están mal, no solo el primero. Se revisa otra vez poniendo un valor válido en cada uno ya encontrado.
+const VALID_PLACEHOLDER = { name: "Nombre", phone: "8710000000" };
+export function validateIntakeAll(form, options = {}) {
+  const copy = { ...form };
+  let consent = options.consent;
+  const problems = [];
+  for (let i = 0; i < 20; i += 1) {
+    const problem = validateIntake(copy, { ...options, consent });
+    if (!problem) break;
+    problems.push(problem);
+    if (problem.field === "consent") consent = true;
+    else copy[problem.field] = VALID_PLACEHOLDER[problem.field] ?? "";
+  }
+  return problems;
+}

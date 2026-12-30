@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { TESTIMONIAL_SOURCES, videoLink } from "../lib/testimonialMedia";
+import FileDrop from "./FileDrop";
 
 // Los campos de un testimonio (los comparten «Nuevo testimonio» y «Editar»). `form` y `setForm` los maneja quien lo usa;
 // `idPrefix` evita ids repetidos cuando hay varios en la pantalla. `properties`: las propiedades que se pueden ligar.
@@ -83,7 +84,7 @@ export default function TestimonialFields({ form, setForm, idPrefix, properties 
             </button>
           </div>
         )}
-        <input id={`${idPrefix}-photo`} type="file" accept="image/*" onChange={(e) => setForm((prev) => ({ ...prev, photoFile: e.target.files?.[0] || null, removePhoto: false }))} />
+        <FileDrop><input id={`${idPrefix}-photo`} type="file" accept="image/*" onChange={(e) => setForm((prev) => ({ ...prev, photoFile: e.target.files?.[0] || null, removePhoto: false }))} /></FileDrop>
       </div>
     </>
   );

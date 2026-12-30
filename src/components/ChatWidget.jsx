@@ -3,10 +3,12 @@ import { splitChatCodes } from "../lib/chatLinks";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import ChatIcon from "./icons/ChatIcon";
-import { buildWhatsappHandoffMessage, whatsappHref, trimChatHistory } from "../lib/chatbot";
+import { buildWhatsappHandoffMessage, whatsappHref, trimChatHistory, CHAT_LIMITS } from "../lib/chatbot";
 import "./ChatWidget.css";
 import { Link, useLocation } from "react-router-dom";
 import { parsePropertyRef } from "../lib/propertyUrl.js";
+import { toast } from "../lib/toast";
+import { trackConversion } from "../lib/conversions";
 
 const SESSION_KEY = "acl_chat_session_id";
 const MESSAGES_KEY = "acl_chat_messages";
@@ -96,8 +98,32 @@ export default function ChatWidget() {
   const [sending, setSending] = useState(false);
   const [notConfigured, setNotConfigured] = useState(false);
   const listRef = useRef(null);
+  const inputRef = useRef(null);
   const sessionIdRef = useRef(null);
   if (!sessionIdRef.current) sessionIdRef.current = getSessionId();
+
+  // Al abrir: el cursor en el campo (en pantallas táctiles no, para que el teclado no tape el chat), Escape cierra y se revisa si
+  // el chat está encendido en el servidor (si no, se ofrece WhatsApp antes de que la persona escriba).
+  useEffect(() => {
+    if (!open) return undefined;
+    trackConversion("chat_open");
+    if (window.matchMedia?.("(pointer: fine)").matches) inputRef.current?.focus();
+    const onKey = (e) => {
+      if (e.key !== "Escape") return;
+      setOpen(false);
+      toggleRef.current?.focus();
+    };
+    document.addEventListener("keydown", onKey);
+    let active = true;
+    fetch("/api/chat")
+      .then((res) => res.json())
+      .then((data) => active && data?.configured === false && setNotConfigured(true))
+      .catch(() => {});
+    return () => {
+      active = false;
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
 
   useEffect(() => {
     try {
@@ -124,6 +150,7 @@ export default function ChatWidget() {
     const text = String(raw).trim();
     if (!text || sending || notConfigured) return;
     const next = [...messages, { role: "user", content: text }];
+    trackConversion("chat_question");
     setMessages(next);
     setInput("");
     setSending(true);
@@ -131,23 +158,24 @@ export default function ChatWidget() {
       const res = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ sessionId: sessionIdRef.current, messages: trimChatHistory(next), page: viewedPropertyCode ? { propertyCode: viewedPropertyCode } : undefined }),
+        body: JSON.stringify({ sessionId: sessionIdRef.current, messages: trimChatHistory(next.filter((m) => !m.failed)), page: viewedPropertyCode ? { propertyCode: viewedPropertyCode } : undefined }),
       });
       const data = await res.json().catch(() => null);
       if (data?.configured === false) {
         setNotConfigured(true);
-        setMessages((prev) => [...prev, { role: "assistant", content: t("chatWidget.unavailable"), fallback: true }]);
+        setMessages((prev) => [...prev, { role: "assistant", content: t("chatWidget.unavailable"), fallback: true, failed: true }]);
         return;
       }
       if (!res.ok || !data?.reply) {
         // 429: se alcanzó el límite de mensajes; se dice así (con el botón de WhatsApp) en lugar de «Algo salió mal».
-        setMessages((prev) => [...prev, { role: "assistant", content: t(res.status === 429 ? "chatWidget.rateLimited" : "chatWidget.error"), fallback: true }]);
+        setMessages((prev) => [...prev, { role: "assistant", content: t(res.status === 429 ? "chatWidget.rateLimited" : "chatWidget.error"), fallback: true, failed: true }]);
         return;
       }
+      if (data.leadCaptured) trackConversion("chat_lead");
       // Si el chat pasó la conversación a un asesor, el botón de WhatsApp (con lo platicado) sale resaltado en ese mensaje.
       setMessages((prev) => [...prev, { role: "assistant", content: data.reply, fallback: Boolean(data.handoff) }]);
     } catch {
-      setMessages((prev) => [...prev, { role: "assistant", content: t("chatWidget.error"), fallback: true }]);
+      setMessages((prev) => [...prev, { role: "assistant", content: t("chatWidget.error"), fallback: true, failed: true }]);
     } finally {
       setSending(false);
     }
@@ -171,7 +199,11 @@ export default function ChatWidget() {
           <div className="chat-widget__header">
             <span>{t("chatWidget.title")}</span>
             {messages.length > 0 && (
-              <button type="button" className="chat-widget__reset" onClick={() => setMessages([])}>
+              <button type="button" className="chat-widget__reset" onClick={() => {
+                  const before = messages;
+                  setMessages([]);
+                  toast.show(t("chatWidget.cleared"), { action: { label: t("common.undo"), onClick: () => setMessages(before) } });
+                }}>
                 {t("chatWidget.newChat")}
               </button>
             )}
@@ -203,10 +235,14 @@ export default function ChatWidget() {
                 <span>
                   {m.role === "assistant"
                     ? splitChatCodes(m.content).map((part, k) =>
-                        part.code ? (
-                          <Link key={k} to={`/propiedades/${part.code}`} onClick={() => setOpen(false)}>
-                            {part.code}
+                        part.code || part.path ? (
+                          <Link key={k} to={part.path || `/propiedades/${part.code}`} onClick={() => setOpen(false)}>
+                            {part.path || part.code}
                           </Link>
+                        ) : part.href ? (
+                          <a key={k} href={part.href} target={part.href.startsWith("http") ? "_blank" : undefined} rel="noreferrer">
+                            {part.label}
+                          </a>
                         ) : (
                           <span key={k}>{part.text}</span>
                         )
@@ -229,13 +265,23 @@ export default function ChatWidget() {
             )}
           </div>
 
+          {notConfigured && messages.length === 0 && (
+            <p className="chat-widget__notice">
+              {t("chatWidget.unavailable")} <a href={handoffHref} target="_blank" rel="noreferrer">{t("chatWidget.talkToAdvisor")}</a>
+            </p>
+          )}
+          {input.length > CHAT_LIMITS.maxMessageChars - 200 && (
+            <p className="chat-widget__notice" role="status">{t("chatWidget.charsLeft", { count: CHAT_LIMITS.maxMessageChars - input.length })}</p>
+          )}
           <form className="chat-widget__form" onSubmit={handleSend}>
             <input
+              ref={inputRef}
               type="text"
+              maxLength={CHAT_LIMITS.maxMessageChars}
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder={t("chatWidget.placeholder")}
-              disabled={sending || notConfigured}
+              disabled={notConfigured}
               aria-label={t("chatWidget.placeholder")}
             />
             <button type="submit" className="btn btn-primary btn-sm" disabled={sending || notConfigured || !input.trim()}>

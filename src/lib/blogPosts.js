@@ -40,11 +40,13 @@ export function blogFields(data) {
     title_en: text(data.title_en),
     excerpt_en: text(data.excerpt_en),
     body_en: text(data.body_en),
+    cover_alt: text(data.cover_alt),
+    cover_caption: text(data.cover_caption),
   };
 }
 
 // Las columnas nuevas (si la base aún no las tiene se guarda sin ellas, siempre que no se haya capturado ninguna).
-export const BLOG_EXTRA_KEYS = ["category", "tags", "author_name", "meta_title", "meta_description", "title_en", "excerpt_en", "body_en"];
+export const BLOG_EXTRA_KEYS = ["category", "tags", "author_name", "meta_title", "meta_description", "title_en", "excerpt_en", "body_en", "cover_alt", "cover_caption"];
 export const hasBlogExtras = (payload) => BLOG_EXTRA_KEYS.some((key) => (Array.isArray(payload[key]) ? payload[key].length > 0 : Boolean(payload[key])));
 export const withoutBlogExtras = (payload) => Object.fromEntries(Object.entries(payload).filter(([key]) => !BLOG_EXTRA_KEYS.includes(key)));
 export async function saveBlogWithFallback(payload, run, isMissing) {
@@ -114,3 +116,40 @@ export function toDatetimeLocal(iso) {
 }
 
 export const readMinutesOf = (post, language) => readingMinutes(postText(post, language).body);
+
+// Cuántos artículos hacen falta para que el buscador valga la pena.
+export const BLOG_SEARCH_MIN = 10;
+
+const plain = (value) => String(value ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+
+// Por etiqueta y por palabras (sin importar acentos ni mayúsculas) en título, resumen, categoría y etiquetas.
+export function filterPosts(posts, { category = "", tag = "", query = "", language = "es" } = {}) {
+  const words = plain(query).split(/\s+/).filter(Boolean);
+  return (posts || []).filter((post) => {
+    if (category && post.category !== category) return false;
+    if (tag && !(post.tags || []).includes(tag)) return false;
+    if (!words.length) return true;
+    const text = postText(post, language);
+    const haystack = plain([text.title, text.excerpt, post.category, ...(post.tags || [])].join(" "));
+    return words.every((word) => haystack.includes(word));
+  });
+}
+
+// La dirección de la lista con ese filtro (para que sean enlaces que Google puede seguir).
+export function blogListPath({ category = "", tag = "", page = 1 } = {}) {
+  const params = new URLSearchParams();
+  if (category) params.set("categoria", category);
+  if (tag) params.set("etiqueta", tag);
+  if (Number(page) > 1) params.set("pagina", String(page));
+  const search = params.toString();
+  return search ? `/blog?${search}` : "/blog";
+}
+
+// 773: «Actualizado el…» solo si se corrigió al menos un día después de publicarse.
+export function updatedLaterThanPublished(post) {
+  const published = Date.parse(post?.published_at || "");
+  const updated = Date.parse(post?.updated_at || "");
+  return Number.isFinite(published) && Number.isFinite(updated) && updated - published >= 24 * 60 * 60 * 1000;
+}
+
+export const formatPostDate = (iso, locale) => new Date(iso).toLocaleDateString(locale === "en" ? "en-US" : "es-MX", { dateStyle: "long" });

@@ -21,6 +21,7 @@ const PATHS = {
   file: "M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8zM14 3v5h5",
   hammer: "M14 5l5 5-2 2-5-5zM12 7L4 15l3 3 8-8",
   box: "M21 8l-9-5-9 5v8l9 5 9-5zM3 8l9 5 9-5M12 13v8",
+  menu: "M4 6h16M4 12h16M4 18h16",
   calendar: "M3 5h18v16H3zM3 10h18M8 3v4M16 3v4",
   chart: "M4 20V10M10 20V4M16 20v-8M22 20H2",
   shield: "M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z",

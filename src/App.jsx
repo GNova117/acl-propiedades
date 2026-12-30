@@ -57,6 +57,7 @@ const BuyerGuide = lazyPage(() => import("./pages/BuyerGuide"));
 const AlertUnsubscribe = lazyPage(() => import("./pages/AlertUnsubscribe"));
 const About = lazyPage(() => import("./pages/About"));
 const Contact = lazyPage(() => import("./pages/Contact"));
+const Faq = lazyPage(() => import("./pages/Faq"));
 const Favorites = lazyPage(() => import("./pages/Favorites"));
 const MySpace = lazyPage(() => import("./pages/MySpace"));
 const Compare = lazyPage(() => import("./pages/Compare"));
@@ -247,7 +248,7 @@ const PUBLIC_ROUTES = (
       path="/rentas"
       element={
         <PublicLayout>
-          <Properties rentOnly titleKey="properties.rentsTitle" subtitleKey="properties.rentsSubtitle" />
+          <Properties rentOnly titleKey="properties.rentsTitle" subtitleKey="properties.rentsSubtitle" seoDescriptionKey="properties.rentsSeoDescription" />
         </PublicLayout>
       }
     />
@@ -255,7 +256,7 @@ const PUBLIC_ROUTES = (
       path="/naves-industriales"
       element={
         <PublicLayout>
-          <Properties fixedType="nave_industrial" titleKey="properties.industrialTitle" subtitleKey="properties.industrialSubtitle" />
+          <Properties fixedType="nave_industrial" titleKey="properties.industrialTitle" subtitleKey="properties.industrialSubtitle" seoDescriptionKey="properties.industrialSeoDescription" />
         </PublicLayout>
       }
     />
@@ -289,6 +290,7 @@ const PUBLIC_ROUTES = (
     <Route path="/aviso-de-privacidad" element={<PublicLayout><Privacy /></PublicLayout>} />
     <Route path="/carta-de-derechos" element={<PublicLayout><Rights /></PublicLayout>} />
     <Route path="/terminos-y-condiciones" element={<PublicLayout><Terms /></PublicLayout>} />
+    <Route path="/preguntas-frecuentes" element={<PublicLayout><Faq /></PublicLayout>} />
     <Route path="/blog" element={<PublicLayout><Blog /></PublicLayout>} />
     <Route path="/blog/:slug" element={<PublicLayout><BlogPost /></PublicLayout>} />
   </>

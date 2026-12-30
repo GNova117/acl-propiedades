@@ -7,18 +7,14 @@ import AdvisorCard from "../components/AdvisorCard";
 import OfficeHoursLines from "../components/OfficeHoursLines";
 import ServiceAreaMap from "../components/ServiceAreaMap";
 import WhatsAppIcon from "../components/icons/WhatsAppIcon";
-import { ABOUT_PHOTO_KEY, aboutPhotoUrl, splitLines, splitValues } from "../lib/aboutPage";
+import { ABOUT_PHOTO_KEY, aboutPhotoUrl, sortTeam, splitLines, splitValues } from "../lib/aboutPage";
 import { db } from "../lib/dataStore";
-import { OFFICE, getOfficeVersion, officeCityLine, officeStreetLine, subscribeOffice } from "../lib/office";
+import { mapsUrl } from "../lib/calendarEvent";
+import { officeMapQuery } from "../lib/mapLinks";
+import { OFFICE, getOfficeVersion, officeFullAddress, officeCityLine, officeStreetLine, subscribeOffice } from "../lib/office";
 import { isOfficeOpen } from "../lib/officeHours";
 import { buildTrustSummary } from "../lib/trustStats";
 import "./About.css";
-
-// Link corto de la ficha real de "ACL Propiedades" en Google Maps (Share
-// desde la app) — a propósito en vez de un link armado con las
-// coordenadas, que abriría un pin genérico sin nombre ni reseñas del
-// negocio.
-const GOOGLE_MAPS_BUSINESS_URL = "https://maps.app.goo.gl/3zYmxmYrREfk5fC78";
 
 // Un renglón de «Cómo trabajamos»: el tema a la izquierda y lo que se dice de él a la derecha.
 function Principle({ title, children }) {
@@ -43,7 +39,7 @@ export default function About() {
     let active = true;
     // Sin red (o sin la función o el ajuste en la base) la página se ve sin ese bloque, no se rompe.
     db.getAdvisors()
-      .then((data) => active && setAdvisors(data.filter((a) => a.active !== false && a.show_in_team !== false && a.photo_url)))
+      .then((data) => active && setAdvisors(sortTeam(data.filter((a) => a.active !== false && a.show_in_team !== false))))
       .catch(() => {});
     db.getPublicSalesStats()
       .then((data) => active && setSalesStats(data))
@@ -72,7 +68,7 @@ export default function About() {
 
   return (
     <>
-      <Seo title={t("nav.about")} description={t("about.seoDescription")} jsonLd={businessJsonLd} />
+      <Seo title={t("about.seoTitle")} description={t("about.seoDescription")} jsonLd={businessJsonLd} />
 
       <div className="container about-page">
         <div className="about-page__intro">
@@ -170,7 +166,7 @@ export default function About() {
             <OfficeHoursLines />
           </div>
           <div className="about-page__actions">
-            <a href={GOOGLE_MAPS_BUSINESS_URL} target="_blank" rel="noreferrer" className="btn btn-outline">
+            <a href={mapsUrl(officeMapQuery(officeFullAddress()))} target="_blank" rel="noreferrer" className="btn btn-outline">
               {t("about.viewOnMaps")}
             </a>
             <Link to="/contacto" className="btn btn-outline">{t("aboutPage.writeUs")}</Link>

@@ -10,6 +10,7 @@ import { buildSignedPdf, downloadSignedPdf } from "../../lib/signedPdf";
 import "./admin.css";
 import LoadingState from "../../components/LoadingState";
 import { confirmDialog, notify } from "../../lib/toast";
+import FileDrop from "../../components/FileDrop";
 
 const STATUS_CLASS = { pendiente: "badge-reserved", firmado: "badge-available", cancelado: "badge-sold", expirado: "badge-sold", bloqueado: "badge-sold" };
 
@@ -250,7 +251,7 @@ export default function AdminSignatures() {
           </div>
           <div className="form-field">
             <label htmlFor="sg-file">{t("signing.admin.pdf")} *</label>
-            <input id="sg-file" ref={fileInput} type="file" accept="application/pdf,.pdf" onChange={chooseFile} />
+            <FileDrop><input id="sg-file" ref={fileInput} type="file" accept="application/pdf,.pdf" onChange={chooseFile} /></FileDrop>
             <span className="form-hint">{t("signing.admin.pdfHint", { mb: SIGNING_MAX_PDF_BYTES / 1048576 })}</span>
           </div>
           <div className="form-row">
@@ -272,12 +273,12 @@ export default function AdminSignatures() {
           </div>
           {formError && <span className="form-error">{formError}</span>}
           <div className="admin-form__actions">
-            <button type="button" className="btn btn-outline" onClick={() => setShowForm(false)}>
-              {t("common.cancel")}
-            </button>
             <button type="submit" className="btn btn-primary" disabled={creating}>
               {creating ? <span className="spinner" /> : null}
               {t("signing.admin.create")}
+            </button>
+            <button type="button" className="btn btn-outline" onClick={() => setShowForm(false)}>
+              {t("common.cancel")}
             </button>
           </div>
         </form>
@@ -288,7 +289,7 @@ export default function AdminSignatures() {
           <h3 className="mt-0">{t("signing.admin.fingerprintTitle", { title: fingerprintFor.title })}</h3>
           <p className="form-hint">{t("signing.admin.fingerprintHint")}</p>
           <div style={{ display: "flex", gap: "1rem", flexWrap: "wrap", alignItems: "center" }}>
-            <input type="file" accept="image/*" onChange={(e) => e.target.files?.[0] && loadFingerprintImage(e.target.files[0])} />
+            <FileDrop><input type="file" accept="image/*" onChange={(e) => e.target.files?.[0] && loadFingerprintImage(e.target.files[0])} /></FileDrop>
             {fingerprintPreview && (
               <img src={`data:image/png;base64,${fingerprintPreview}`} alt={t("signing.admin.fingerprintPreview")} style={{ height: 96, background: "#fff", border: "1px solid var(--color-border)", borderRadius: 6 }} />
             )}

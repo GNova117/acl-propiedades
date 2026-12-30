@@ -23,6 +23,7 @@ import "./admin.css";
 import "./AdminVisits.css";
 import LoadingState from "../../components/LoadingState";
 import PropertyCombobox from "../../components/PropertyCombobox";
+import { useRecordName } from "../../lib/recordName";
 
 // Registrar o corregir una visita. Se abre desde /admin/visitas (con "Registrar
 // visita") o desde el informe de una propiedad (?propiedad=<id>, que deja la
@@ -155,6 +156,8 @@ export default function AdminVisitForm() {
     if (!errors[field]) return null;
     return <span className="form-error">{errors[field] === "future" ? t("visits.form.futureDate") : t("contact.required")}</span>;
   };
+
+  useRecordName(isEdit ? form.prospect_name : "");
 
   if (loading) return <LoadingState />;
 
@@ -355,13 +358,13 @@ export default function AdminVisitForm() {
         {saveError && <span className="form-error">{saveError}</span>}
 
         <div className="admin-form__actions">
-          <Link to={backTo} className="btn btn-outline">
-            {t("common.cancel")}
-          </Link>
           <button type="submit" className="btn btn-primary" disabled={saving}>
             {saving ? <span className="spinner" /> : null}
             {t("common.save")}
           </button>
+          <Link to={backTo} className="btn btn-outline">
+            {t("common.cancel")}
+          </Link>
         </div>
       </form>
     </div>

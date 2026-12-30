@@ -10,10 +10,14 @@ import { surveyOutcome } from "../lib/visitSurvey";
 import "./PublicVisitReport.css";
 import "./PublicSurvey.css";
 import LoadingState from "../components/LoadingState";
+import LinkNotice from "../components/LinkNotice";
+import { OFFICE_WHATSAPP } from "../lib/office";
+import { linkHelpUrl } from "../lib/linkHelp";
 
 // Enlace a «Escribir una reseña» de Google (opcional: VITE_GOOGLE_REVIEW_URL). Sin él, la invitación a reseñar no se muestra.
 const GOOGLE_REVIEW_URL = import.meta.env.VITE_GOOGLE_REVIEW_URL || "";
 const COMMENT_MAX = 500;
+const REASONS = ["precio", "tamano", "ubicacion", "estado"];
 
 // Página pública /opinion/<token>: el cliente califica su visita (1 a 5) y puede dejar un comentario. El token es el
 // de su visita (/visita/<token>); la visita debe estar «realizada». Una sola respuesta por visita. Vive FUERA de
@@ -26,6 +30,7 @@ export default function PublicSurvey() {
   const [rating, setRating] = useState(0);
   const [hover, setHover] = useState(0);
   const [comment, setComment] = useState("");
+  const [reasons, setReasons] = useState([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [sent, setSent] = useState(null); // { rating } al enviar
@@ -51,7 +56,9 @@ export default function PublicSurvey() {
     setBusy(true);
     setError("");
     try {
-      const result = await db.submitVisitFeedback(token, rating, comment.trim() || null);
+      const tags = REASONS.filter((k) => reasons.includes(k)).map((k) => t(`survey.reasons.${k}`, { lng: "es" }));
+      const text = [tags.length ? `[${tags.join(", ")}]` : "", comment.trim()].filter(Boolean).join(" ").slice(0, COMMENT_MAX);
+      const result = await db.submitVisitFeedback(token, rating, text || null);
       if (result?.ok) setSent({ rating });
       else if (result?.error === "already_answered") setState({ token, status: "respondida", data: current.data });
       else setError(t(`survey.errors.${result?.error}`, { defaultValue: t("survey.errors.generic") }));
@@ -83,10 +90,7 @@ export default function PublicSurvey() {
         {current.status === "loading" && <LoadingState variant="lines" />}
 
         {["invalido", "error", "no_disponible", "respondida"].includes(current.status) && !sent && (
-          <div className="card public-report__notice">
-            <h1>{t(`survey.notice.${current.status}.title`)}</h1>
-            <p>{t(`survey.notice.${current.status}.body`)}</p>
-          </div>
+          <LinkNotice title={t(`survey.notice.${current.status}.title`)} text={t(`survey.notice.${current.status}.body`)} onRetry={current.status === "error" ? () => window.location.reload() : undefined} />
         )}
 
         {current.status === "ok" && !sent && (
@@ -97,26 +101,38 @@ export default function PublicSurvey() {
 
             <fieldset className="public-survey__stars">
               <legend>{t("survey.ratingLabel")}</legend>
-              <div role="radiogroup" aria-label={t("survey.ratingLabel")} onMouseLeave={() => setHover(0)}>
+              {/* Botones de opción de verdad: se mueven con las flechas del teclado. */}
+              <div onMouseLeave={() => setHover(0)}>
                 {[1, 2, 3, 4, 5].map((value) => (
-                  <button
-                    key={value}
-                    type="button"
-                    role="radio"
-                    aria-checked={rating === value}
-                    aria-label={t("survey.starAria", { count: value })}
-                    className={`public-survey__star${value <= shown ? " is-on" : ""}`}
-                    onClick={() => {
-                      setRating(value);
-                      setError("");
-                    }}
-                    onMouseEnter={() => setHover(value)}
-                  >
-                    ★
-                  </button>
+                  <label key={value} className={`public-survey__star${value <= shown ? " is-on" : ""}`} onMouseEnter={() => setHover(value)}>
+                    <input
+                      type="radio"
+                      name="rating"
+                      className="public-survey__radio"
+                      value={value}
+                      checked={rating === value}
+                      aria-checked={rating === value}
+                      aria-label={t("survey.starAria", { count: value })}
+                      onChange={() => {
+                        setRating(value);
+                        setError("");
+                      }}
+                    />
+                    <span aria-hidden="true">★</span>
+                  </label>
                 ))}
               </div>
               {shown > 0 && <span className="public-survey__word">{t(`survey.words.${shown}`)}</span>}
+            </fieldset>
+
+            <fieldset className="public-survey__reasons">
+              <legend>{t("survey.reasonsLabel")}</legend>
+              {REASONS.map((key) => (
+                <label key={key}>
+                  <input type="checkbox" checked={reasons.includes(key)} onChange={(e) => setReasons((prev) => (e.target.checked ? [...prev, key] : prev.filter((k) => k !== key)))} />
+                  {t(`survey.reasons.${key}`)}
+                </label>
+              ))}
             </fieldset>
 
             <div className="form-field">
@@ -140,6 +156,11 @@ export default function PublicSurvey() {
             {outcome.invite && (
               <a className="btn btn-primary" href={GOOGLE_REVIEW_URL} target="_blank" rel="noopener noreferrer">
                 {t("survey.googleCta")}
+              </a>
+            )}
+            {sent.rating <= 3 && (
+              <a className="btn btn-primary" href={linkHelpUrl(OFFICE_WHATSAPP, t("linkHelp.badVisit", { lng: "es" }))} target="_blank" rel="noopener noreferrer">
+                {t("linkHelp.talkToSomeone")}
               </a>
             )}
             <Link to="/" className="btn btn-outline">{t("survey.backHome")}</Link>

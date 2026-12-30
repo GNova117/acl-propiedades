@@ -119,12 +119,12 @@ export default function ProspectContactForm({ prospect, defaultChannel = "", sav
       {error && <span className="form-error">{error}</span>}
 
       <div className="contact-form__actions">
-        <button type="button" className="btn btn-outline btn-sm" onClick={onCancel} disabled={saving}>
-          {t("common.cancel")}
-        </button>
         <button type="submit" className="btn btn-primary btn-sm" disabled={saving}>
           {saving ? <span className="spinner" /> : null}
           {t("common.save")}
+        </button>
+        <button type="button" className="btn btn-outline btn-sm" onClick={onCancel} disabled={saving}>
+          {t("common.cancel")}
         </button>
       </div>
     </form>

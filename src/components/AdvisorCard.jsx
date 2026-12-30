@@ -4,6 +4,7 @@ import { whatsappDigits } from "../lib/format";
 import "./AdvisorCard.css";
 import { propertyPath } from "../lib/propertyUrl.js";
 import { siteOrigin } from "../lib/site";
+import { initialsOf } from "../lib/advisorPage";
 
 // `property`: opcional — cuando la tarjeta se muestra en la ficha de una
 // propiedad (no en /nosotros, donde no aplica), precarga el WhatsApp con
@@ -25,12 +26,17 @@ export default function AdvisorCard({ advisor, property }) {
 
   return (
     <div className="advisor-card card">
-      {advisor.photo_url && <img src={advisor.photo_url} alt="" className="advisor-card__photo" loading="lazy" decoding="async" />}
+      {advisor.photo_url ? (
+        <img src={advisor.photo_url} alt="" className="advisor-card__photo" loading="lazy" decoding="async" />
+      ) : (
+        <span className="advisor-card__photo advisor-card__initials" aria-hidden="true">{initialsOf(advisor.name)}</span>
+      )}
       <h3>{advisor.name}</h3>
       {advisor.bio && <p className="advisor-card__bio">{advisor.bio}</p>}
       {advisor.slug && advisor.active !== false && advisor.show_in_team !== false && (
         <p className="advisor-card__profile">
-          <Link to={`/asesor/${advisor.slug}`}>{t("advisorPage.viewProfile")}</Link>
+          {/* Cubre la tarjeta entera (menos los botones): el enlace solo medía 16 px de alto. */}
+          <Link className="advisor-card__link" to={`/asesor/${advisor.slug}`} aria-label={t("advisorPage.viewProfileOf", { name: advisor.name })}>{t("advisorPage.viewProfile")}</Link>
         </p>
       )}
       <div className="advisor-card__actions">

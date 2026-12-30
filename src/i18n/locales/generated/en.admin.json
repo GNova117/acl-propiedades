@@ -212,7 +212,7 @@
   "exportXlsx": "Export Excel",
   "deleteError": "Couldn't delete it. Please try again.",
   "notFound": "That no longer exists. It may have been deleted on another device.",
-  "undo": "Undo"
+  "confirmDeleteNamed": "Are you sure you want to delete “{{name}}”?"
  },
  "developments": {
   "admin": {
@@ -487,7 +487,19 @@
   "testimonials": "Testimonials",
   "blog": "Blog",
   "showPassword": "Show",
-  "hidePassword": "Hide"
+  "hidePassword": "Hide",
+  "colonyTexts": {
+   "title": "Text for each neighborhood",
+   "hint": "Schools, main roads, what living there is like. It appears on the neighborhood page. Leave it empty to remove it.",
+   "colony": "Neighborhood",
+   "choose": "Choose a neighborhood",
+   "text": "Text",
+   "save": "Save text",
+   "saving": "Saving…",
+   "saved": "Text saved.",
+   "saveError": "Could not save. Try again.",
+   "loadError": "Could not load the texts. Reload the page."
+  }
  },
  "accessControl": {
   "sections": {
@@ -3470,7 +3482,9 @@
   "breadcrumb": "Breadcrumb",
   "backTo": "Back to {{section}}",
   "signedInAs": "Signed in as {{email}}",
-  "noRole": "No role"
+  "noRole": "No role",
+  "panelHome": "Go to the panel home",
+  "viewSite": "View the site"
  },
  "a11y": {
   "removeImage": "Remove image",
@@ -3749,8 +3763,10 @@
   "teamHint": "Uncheck it for the company's general contact (e.g. \"ACL Propiedades\") — it stays available as the advisor for properties without an assigned agent, it just stops being listed as a team member.",
   "bioPlaceholder": "E.g. Real estate advisor",
   "deactivateWarning": "Deactivating this advisor leaves without an owner: {{upcomingCitas}} upcoming appointments, {{openProspects}} open prospects and {{ownedProperties}} properties. Reassign them afterwards. Deactivate?",
-  "photoNeeded": "Without a photo they do not appear on the About page: upload one to show them.",
-  "whatsappLabel": "WhatsApp (10 digits; saved with the 52 country code)"
+  "photoNeeded": "Without a photo, their card on the About page shows their initials.",
+  "whatsappLabel": "WhatsApp (10 digits; saved with the 52 country code)",
+  "fieldOrder": "Order on the About page",
+  "orderHint": "1 comes first. Left empty, they go after the numbered ones, by name."
  },
  "propertyExtras": {
   "title": "More details (optional)",
@@ -4202,5 +4218,9 @@
   "clientsConfirm_other": "Move {{count}} clients to the trash? Their portal links are turned off. You can restore them.",
   "documentConfirm": "Move “{{name}}” to the trash? You can restore it.",
   "messageConfirm": "Move the message from “{{name}}” to the trash? You can restore it."
+ },
+ "fileDrop": {
+  "choose": "Choose file",
+  "hint": "or drag it here"
  }
 }

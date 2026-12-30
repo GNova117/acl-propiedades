@@ -129,7 +129,7 @@ export default function SelectionBuilder({ prospect = null, initialIds = null, o
       const record = await db.createSelection({ propertyIds: ids, title, note, advisorId: advisorId ?? chosenProspect?.advisor_id ?? null, prospectoId: chosenProspect?.id || null });
       selectionsQ.mutate((list) => [record, ...(list || [])]);
       setCreated(record);
-      setText(selectionShareMessage({ url: selectionUrl(siteOrigin(), record.token), count: record.property_ids.length, recipientName, advisorName }));
+      setText(selectionShareMessage({ url: selectionUrl(siteOrigin(), record.token), count: record.property_ids.length, recipientName, advisorName, expiresAt: record.expires_at }));
     } catch (err) {
       setError(err.message || t("selection.builder.createError"));
     } finally {

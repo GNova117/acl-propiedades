@@ -26,3 +26,9 @@ export function wazeUrl(property) {
   if (!hasCoordinates(property)) return null;
   return `https://waze.com/ul?ll=${encodeURIComponent(point(property))}&navigate=yes`;
 }
+
+// Lo mismo para una dirección escrita (la de la oficina, que se cambia en Ajustes del sitio): no hay coordenadas que mandar.
+export const officeMapQuery = (address) => `ACL Propiedades, ${address}`;
+export const embedMapUrl = (query) => `https://www.google.com/maps?q=${encodeURIComponent(query)}&z=16&output=embed`;
+export const directionsToUrl = (query) => `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(query)}`;
+export const wazeToUrl = (query) => `https://waze.com/ul?q=${encodeURIComponent(query)}&navigate=yes`;

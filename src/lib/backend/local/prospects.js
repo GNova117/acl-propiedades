@@ -105,6 +105,23 @@ export const prospectsMethods = {
     return { ok: true };
   },
 
+  async describeAlert(token) {
+    const alert = readStore(KEYS.alerts, []).find((a) => a.unsubscribe_token === token);
+    if (!alert) return null;
+    const property = alert.property_id ? (await this.getProperties({})).find((p) => p.id === alert.property_id) : null;
+    return { kind: alert.kind, criteria: alert.criteria, property: property?.title ?? null, active: alert.active !== false, paused_until: alert.paused_until ?? null };
+  },
+
+  async pauseAlert(token) {
+    const items = readStore(KEYS.alerts, []);
+    const idx = items.findIndex((a) => a.unsubscribe_token === token && a.active !== false);
+    if (idx === -1) return { ok: false };
+    const paused_until = new Date(Date.now() + 30 * 86400000).toISOString();
+    items[idx] = { ...items[idx], paused_until };
+    writeStore(KEYS.alerts, items);
+    return { ok: true, paused_until };
+  },
+
   async getAlerts() {
     return readStore(KEYS.alerts, [])
       .map(({ unsubscribe_token, ...rest }) => rest)

@@ -11,6 +11,7 @@ import {
   normalizePropertyCode,
   normalizePropertySearchArgs,
   summarizeBookingResult,
+  summarizeDevelopmentsForChat,
   summarizePropertiesForChat,
   summarizeSlotsForChat,
   validateBookingArgs,
@@ -67,7 +68,7 @@ export function estimateCostUsd(model, usage) {
 // se quitan antes de mandárselo al modelo. Las funciones que tocan la base (searchProperties, onLead, listVisitSlots,
 // bookVisit) las inyecta quien llama; si no se inyectaron, la herramienta responde que no está disponible.
 async function runTool(toolUse, deps) {
-  const { searchProperties, onLead, listVisitSlots, bookVisit } = deps;
+  const { searchProperties, onLead, listVisitSlots, bookVisit, searchDevelopments } = deps;
   const result = (content, extra = {}) => ({ type: "tool_result", tool_use_id: toolUse.id, content, ...extra });
   const error = (content) => result(content, { is_error: true });
 
@@ -75,6 +76,9 @@ async function runTool(toolUse, deps) {
     const args = normalizePropertySearchArgs(toolUse.input);
     const properties = await searchProperties(args);
     return result(summarizePropertiesForChat(properties));
+  }
+  if (toolUse.name === "buscar_desarrollos") {
+    return result(summarizeDevelopmentsForChat(searchDevelopments ? await searchDevelopments() : []));
   }
   if (toolUse.name === "capturar_lead") {
     const lead = validateLeadArgs(toolUse.input);
@@ -120,7 +124,7 @@ async function runTool(toolUse, deps) {
 // Punto de entrada. `client` se puede inyectar (pruebas); en producción se
 // crea con la llave de entorno. `messages` ya viene validado por quien llama
 // (ver validateIncomingMessages en src/lib/chatbot.js).
-export async function runChat({ messages, searchProperties, onLead, listVisitSlots, bookVisit, currentProperty = "" }, { client, model = DEFAULT_MODEL, budgetMs = 25_000 } = {}) {
+export async function runChat({ messages, searchProperties, onLead, listVisitSlots, bookVisit, searchDevelopments, currentProperty = "" }, { client, model = DEFAULT_MODEL, budgetMs = 25_000 } = {}) {
   const anthropic = client || new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY, maxRetries: 0 });
   const deadline = Date.now() + budgetMs;
   const conversation = messages.map((m) => ({ role: m.role, content: m.content }));
@@ -178,7 +182,7 @@ export async function runChat({ messages, searchProperties, onLead, listVisitSlo
     // Un solo mensaje de usuario con TODOS los tool_result de este turno —
     // partirlos en varios mensajes le enseña al modelo a dejar de pedir
     // herramientas en paralelo.
-    const toolResults = await Promise.all(toolUses.map((toolUse) => runTool(toolUse, { searchProperties, onLead, listVisitSlots, bookVisit })));
+    const toolResults = await Promise.all(toolUses.map((toolUse) => runTool(toolUse, { searchProperties, onLead, listVisitSlots, bookVisit, searchDevelopments })));
     if (toolResults.some((r) => r.leadCaptured)) leadCaptured = true;
     if (toolResults.some((r) => r.handoff)) handoff = true;
     if (toolResults.some((r) => r.visitBooked)) visitBooked = true;

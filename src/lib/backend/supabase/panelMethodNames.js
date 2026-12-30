@@ -30,7 +30,7 @@ export const PANEL_METHOD_NAMES = [
   "updateSolicitudCredito", "deleteSolicitudCredito",
   // prospects.js
   "mergeProspects", "getProspects", "getPromotedMessageIds", "createSelection", "getSelections", "revokeSelection",
-  "reactToSelection", "trackPropertyEvent", "openSelection", "subscribeAlert", "unsubscribeAlert", "getAlerts", "setAlertActive",
+  "reactToSelection", "trackPropertyEvent", "openSelection", "subscribeAlert", "unsubscribeAlert", "describeAlert", "pauseAlert", "getAlerts", "setAlertActive",
   "deleteAlert", "getProspectStageHistory", "getProspectById", "findContactDuplicates", "addProspect", "addProspects",
   "updateProspect", "deleteProspect", "getProspectContacts", "getProspectContactLog", "countProspectContactsSince",
   "getTeamLeaderboard", "getAdvisorGoals", "saveAdvisorGoals", "logProspectContact",

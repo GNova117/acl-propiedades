@@ -31,16 +31,44 @@ export function developmentSitemapUrls(siteUrl, rows) {
   ];
 }
 
+// 878: cada página declara su versión en español y en inglés (las mismas que sus <link hreflang>, ver lib/site.js).
+const hreflangs = (loc) =>
+  [["es", loc], ["en", `${loc}${loc.includes("?") ? "&" : "?"}lang=en`], ["x-default", loc]]
+    .map(([lang, href]) => `<xhtml:link rel="alternate" hreflang="${lang}" href="${escapeXml(href)}"/>`)
+    .join("");
+
 // urls: [{ loc, lastmod?, images?: [url] }]
 export function buildSitemapXml(urls) {
   const entry = (u) =>
     `  <url><loc>${escapeXml(u.loc)}</loc>${u.lastmod ? `<lastmod>${u.lastmod}</lastmod>` : ""}` +
+    hreflangs(u.loc) +
     (u.images || []).map((src) => `<image:image><image:loc>${escapeXml(src)}</image:loc></image:image>`).join("") +
     "</url>";
   return (
     `<?xml version="1.0" encoding="UTF-8"?>\n` +
-    `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n` +
+    `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n` +
     urls.map(entry).join("\n") +
     `\n</urlset>\n`
+  );
+}
+
+// 776: el canal RSS del blog, para quien lo sigue desde un lector.
+export function buildBlogRss(siteUrl, posts) {
+  const item = (post) => {
+    const link = `${siteUrl}/blog/${post.slug}`;
+    const date = Date.parse(post.published_at || "");
+    return (
+      `    <item><title>${escapeXml(post.title || "")}</title><link>${escapeXml(link)}</link><guid>${escapeXml(link)}</guid>` +
+      (Number.isFinite(date) ? `<pubDate>${new Date(date).toUTCString()}</pubDate>` : "") +
+      (post.excerpt ? `<description>${escapeXml(post.excerpt)}</description>` : "") +
+      "</item>"
+    );
+  };
+  return (
+    `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0">\n  <channel>\n` +
+    `    <title>ACL Propiedades: blog</title>\n    <link>${escapeXml(`${siteUrl}/blog`)}</link>\n` +
+    `    <description>Consejos para comprar, vender y rentar en La Laguna.</description>\n    <language>es-MX</language>\n` +
+    (posts || []).map(item).join("\n") +
+    `\n  </channel>\n</rss>\n`
   );
 }

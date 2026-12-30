@@ -9,7 +9,7 @@ import { isValidPhone, sendLead } from "../lib/lead";
 import { readSellPrefill } from "../lib/sellPrefill";
 import "./PublicForms.css";
 import { trackConversion } from "../lib/conversions";
-import MoneyInput from "../components/MoneyInput";
+import MoneyInput from "../components/MoneyDigitsInput";
 import ValuationVisit from "../components/ValuationVisit";
 import { focusFirstError } from "../lib/focusFirstError";
 import { saveContact, withRemembered } from "../lib/rememberedContact";
@@ -120,7 +120,7 @@ export default function SellYourHome() {
 
   return (
     <>
-      <Seo title={t("sellHome.seoTitle")} description={t("sellHome.subtitle")} />
+      <Seo title={t("sellHome.seoTitle")} description={t("sellHome.seoDescription")} />
       <div className="container public-form-page">
         <div className="section-heading m-section">
           <h1 style={{ fontSize: "2rem" }}>{t("sellHome.title")}</h1>
