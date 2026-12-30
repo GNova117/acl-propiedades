@@ -43,13 +43,19 @@ export default function AdminMonthlyReport() {
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState([]); // apartados que no cargaron
+  const [comments, setComments] = useState(""); // solo para el PDF: no se guarda
 
   useEffect(() => {
-    const guarded = (section, load) => (hasSection(section) ? load().catch(() => null) : Promise.resolve(null));
+    const fail = (section, fallback) => () => {
+      setFailed((prev) => (prev.includes(section) ? prev : [...prev, section]));
+      return fallback;
+    };
+    const guarded = (section, load) => (hasSection(section) ? load().catch(fail(section, null)) : Promise.resolve(null));
     Promise.all([
       guarded("reportes", () => db.getVentas()),
-      db.getProperties({}).catch(() => []),
-      db.getAdvisors().catch(() => []),
+      db.getProperties({}).catch(fail("propiedades", [])),
+      db.getAdvisors().catch(fail("asesores", [])),
       guarded("visitas", () => db.getVisits()),
       guarded("prospectos", () => db.getProspects()),
       guarded("prospectos", () => db.getProspectStageHistory()),
@@ -86,6 +92,8 @@ export default function AdminMonthlyReport() {
     return buildMonthlyReport({ year, month, data });
   }, [data, year, month]);
 
+  const failedNote = failed.length > 0 ? t("monthly.incomplete", { sections: failed.map((s) => t(`accessControl.sections.${s}`)).join(", ") }) : "";
+
   const pdfLabels = () => ({
     title: t("monthly.pdf.title"),
     monthName: monthName(year, month),
@@ -94,6 +102,10 @@ export default function AdminMonthlyReport() {
     colConcept: t("monthly.colConcept"),
     colThis: t("monthly.colThis"),
     colPrev: t("monthly.colPrev"),
+    lastYearTitle: t("monthly.lastYearTitle"),
+    colLastYear: monthName(year - 1, month),
+    commentsTitle: t("monthly.commentsTitle"),
+    comments,
     colChange: t("monthly.colChange"),
     metrics: Object.fromEntries(KPI_ROWS.map(({ key }) => [key, t(`monthly.metrics.${key}`)])),
     salesTitle: t("monthly.salesTitle"),
@@ -104,7 +116,7 @@ export default function AdminMonthlyReport() {
     sources: Object.fromEntries(sourceKeys.map((k) => [k, t(`prospects.sources.${k}`, { defaultValue: k })])),
     interests: Object.fromEntries(["muy_interesado", "interesado", "oferta_realizada", "descartado"].map((k) => [k, t(`visits.interest.${k}`, { defaultValue: k })])),
     channels: Object.fromEntries(channelKeys.map((k) => [k, t(`monthly.channels.${k}`)])),
-    note: t("monthly.pdf.note"),
+    note: [failedNote, t("monthly.pdf.note")].filter(Boolean).join(" "),
   });
 
   const download = async () => {
@@ -146,7 +158,14 @@ export default function AdminMonthlyReport() {
         </select>
       </div>
 
+      <div className="form-field" style={{ maxWidth: 640 }}>
+        <label htmlFor="mr-comments">{t("monthly.commentsTitle")}</label>
+        <textarea id="mr-comments" rows={4} maxLength={2000} value={comments} onChange={(e) => setComments(e.target.value)} />
+        <span className="form-hint">{t("monthly.commentsHint")}</span>
+      </div>
+
       {error && <p className="form-error" role="alert">{error}</p>}
+      {failedNote && <p className="form-error" role="alert">{failedNote}</p>}
       {!report ? (
         <p className="form-hint">…</p>
       ) : (

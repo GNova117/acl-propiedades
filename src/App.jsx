@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import SiteNotice from "./components/SiteNotice";
 import { lazyPage } from "./i18n/lazyPage";
 import { lazyRoute } from "./lib/lazyRoute";
 import { registerPublicRoutes } from "./lib/publicRoutes";
@@ -151,6 +152,7 @@ const AdminPropertyVisits = lazy(() => import("./pages/admin/AdminPropertyVisits
 // no es una página del sitio: ver la ruta /informe/:token más abajo.
 const PublicVisitReport = lazyPage(() => import("./pages/PublicVisitReport"));
 const PublicRemodelProgress = lazyPage(() => import("./pages/PublicRemodelProgress"));
+const PublicClientFile = lazyPage(() => import("./pages/PublicClientFile"));
 const PublicSign = lazyPage(() => import("./pages/PublicSign"));
 // Portal de documentos del cliente (Constancia de Situación Fiscal + Acta de
 // nacimiento). Público (sin login) pero no es una página del sitio: ver la
@@ -212,6 +214,7 @@ function PublicLayout({ children }) {
       <a href="#main-content" className="skip-link">{t("a11y.skipToContent")}</a>
       {/* Cada pieza fuera del contenido va en su propio ErrorBoundary: si una falla se quita ella sola y la página sigue (antes un
           error en el encabezado, el pie o el chat dejaba todo en blanco). */}
+      <ErrorBoundary fallback={null}><SiteNotice /></ErrorBoundary>
       <ErrorBoundary fallback={null}><Header /></ErrorBoundary>
       <ErrorBoundary fallback={null}><SeasonalGarland /></ErrorBoundary>
       <main id="main-content" key={page} className="page-transition" style={{ flex: 1 }}>
@@ -339,6 +342,8 @@ export default function App() {
           llegar ahí; tampoco necesita el menú ni las decoraciones del sitio. */}
       <Route path="/informe/:token" element={<ErrorBoundary><PublicVisitReport /></ErrorBoundary>} />
       {/* 451: avance de obra para el cliente; fuera de PublicLayout por lo mismo que /informe (el token no va a analítica). */}
+      {/* 1122: expediente para notario o banco; fuera de PublicLayout por lo mismo que /avance. */}
+      <Route path="/expediente/:token" element={<ErrorBoundary><PublicClientFile /></ErrorBoundary>} />
       <Route path="/avance/:token" element={<ErrorBoundary><PublicRemodelProgress /></ErrorBoundary>} />
       <Route path="/firmar/:token" element={<ErrorBoundary><PublicSign /></ErrorBoundary>} />
       <Route path="/documentos/:token" element={<ErrorBoundary><PortalDocuments /></ErrorBoundary>} />

@@ -66,6 +66,8 @@ export function sharedOperationFields(form) {
     status,
     paid_on: status === "pagada" ? clean(form.paid_on) : null,
     note: clean(form.note) || null,
+    // 1145: la venta registrada a la que pertenece.
+    ...(form.venta_id !== undefined ? { venta_id: form.venta_id || null } : {}),
   };
 }
 

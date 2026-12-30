@@ -17,6 +17,11 @@ export const catalogMethods = {
 
   // Con sesión del personal: todos los asesores con todos sus datos. Sin sesión (/nosotros): solo el equipo publicado
   // (activo y con show_in_team), con el contacto que cada quien decidió mostrar ahí.
+  // 1178: al eliminar a un asesor, sus propiedades pasan a quien se elija.
+  async setPropertyAdvisors(propertyId, advisorIds) {
+    await this._syncAdvisors(propertyId, advisorIds);
+  },
+
   async getAdvisors() {
     if (await hasStaffSession()) {
       const { data, error } = await supabase.from("advisors").select("*").order("name");

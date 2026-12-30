@@ -19,6 +19,10 @@ export const TOUR_TOPICS = ["myDay", "prospects", "agenda", "properties"];
 
 export const canSee = (topic, hasSection) => !topic.sections || topic.sections.some((s) => hasSection(s));
 
+// 1183: el tema que explica la pantalla en la que se está (el de dirección más larga que coincida).
+export const topicForPath = (pathname, hasSection) =>
+  HELP_TOPICS.filter((t) => t.to && canSee(t, hasSection) && (pathname === t.to || pathname.startsWith(`${t.to}/`))).sort((a, b) => b.to.length - a.to.length)[0] || null;
+
 export const visibleTopics = (hasSection) => HELP_TOPICS.filter((t) => canSee(t, hasSection));
 
 export const tourSteps = (hasSection) => ["welcome", ...HELP_TOPICS.filter((t) => TOUR_TOPICS.includes(t.key) && canSee(t, hasSection)).map((t) => t.key), "help"];

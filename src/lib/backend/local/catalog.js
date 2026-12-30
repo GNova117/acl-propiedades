@@ -58,6 +58,11 @@ export const catalogMethods = {
     return updated;
   },
 
+  async setPropertyAdvisors(propertyId, advisorIds) {
+    const properties = readStore(KEYS.properties, PROPERTIES);
+    writeStore(KEYS.properties, properties.map((p) => (p.id === propertyId ? { ...p, advisor_ids: advisorIds } : p)));
+  },
+
   async deleteAdvisor(id) {
     const advisors = readStore(KEYS.advisors, ADVISORS);
     writeStore(

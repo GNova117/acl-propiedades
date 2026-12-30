@@ -12,7 +12,7 @@ Sitio web inmobiliario para **ACL Propiedades**, agencia ubicada en La Comarca L
 
 ### Estado actual: Supabase ya está conectado
 
-Este proyecto ya tiene un archivo `.env` apuntando a un proyecto real de Supabase, con `schema.sql` y `seed.sql` ya ejecutados (9 propiedades, 3 asesores, 3 zonas) y un usuario administrador ya creado. No necesitas hacer nada más para usarlo — ver la sección de credenciales abajo.
+Este proyecto ya tiene un archivo `.env` apuntando a un proyecto real de Supabase, con `schema.sql` y `seed.sql` ya ejecutados (datos de ejemplo) y un usuario administrador ya creado. No necesitas hacer nada más para usarlo — ver la sección de credenciales abajo.
 
 ### Modo demo sin Supabase
 
@@ -30,6 +30,16 @@ Abre `http://localhost:5173`.
 ```bash
 npm run build    # build de producción a /dist
 npm run preview  # sirve el build de producción localmente
+```
+
+Antes de subir un cambio, el CI revisa lo mismo que estos comandos:
+
+```bash
+npm run lint           # sin avisos
+npm run typecheck      # TypeScript
+npm run typecheck:js   # tipos de los .js ya revisados
+npm run i18n:split     # después de cambiar textos en es.json o en.json
+npm run schema:build   # después de agregar una migración en supabase/migrations/
 ```
 
 ## Pruebas automatizadas
@@ -113,7 +123,7 @@ acl-propiedades/
 │  └─ favicon.svg
 ├─ supabase/
 │  ├─ schema.sql        # tablas, RLS, buckets de storage
-│  └─ seed.sql          # datos de ejemplo (9 propiedades, 3 asesores, 3 zonas)
+│  └─ seed.sql          # datos de ejemplo (9 propiedades, 3 asesores y las zonas con su precio por m²)
 ├─ src/
 │  ├─ components/       # Header, Footer, Logo, PropertyCard, PropertyMap, DocumentCapture, etc.
 │  ├─ context/          # ThemeContext (claro/oscuro), AuthContext (sesión admin)

@@ -37,7 +37,9 @@ describe("vercel.json: cabeceras de seguridad", () => {
       expect(csp["connect-src"]).toContain(origin);
     }
     expect(csp["frame-src"]).toContain("https://www.google.com");
-    expect(csp["img-src"]).toEqual(expect.arrayContaining(["'self'", "data:", "blob:", "https:"]));
+    // 1204: imágenes solo de los sitios que se usan (no «https:» abierto).
+    expect(csp["img-src"]).toEqual(expect.arrayContaining(["'self'", "data:", "blob:", "https://*.supabase.co", "https://images.unsplash.com", "https://tile.openstreetmap.org", "https://*.tile.openstreetmap.org"]));
+    expect(csp["img-src"]).not.toContain("https:");
     expect(csp["worker-src"]).toContain("'self'");
   });
 

@@ -31,6 +31,15 @@ export const adminMethods = {
   async arcoCancel() {
     throw new Error("Los derechos ARCO requieren la base de datos (no están en el modo demostración).");
   },
+  async arcoRegister() {
+    throw new Error("Los derechos ARCO requieren la base de datos (no están en el modo demostración).");
+  },
+  async arcoResolve() {
+    throw new Error("Los derechos ARCO requieren la base de datos (no están en el modo demostración).");
+  },
+  async getLastSignIns() {
+    return [];
+  },
   async getArcoRequests() {
     return [];
   },

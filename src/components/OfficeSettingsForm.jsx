@@ -75,6 +75,16 @@ export default function OfficeSettingsForm() {
   const addShift = () => set({ shifts: [...form.shifts, ["16:00", "18:00"]] });
   const removeShift = (index) => set({ shifts: form.shifts.filter((_, i) => i !== index) });
 
+  const setDayShift = (day, side, value) => {
+    const pair = form.dayShifts[day] || ["", ""];
+    const next = side === 0 ? [value, pair[1]] : [pair[0], value];
+    const dayShifts = { ...form.dayShifts };
+    if (!next[0] && !next[1]) delete dayShifts[day];
+    else dayShifts[day] = next;
+    set({ dayShifts });
+  };
+  const addClosed = (value) => value && set({ closed: [...new Set([...form.closed, value])].sort() });
+
   const dirty = !sameForm(form, saved);
 
   const persist = async (value) => {
@@ -155,6 +165,13 @@ export default function OfficeSettingsForm() {
           <span className="form-hint">{t("officeSettings.facebookHint")}</span>
           {err("facebook")}
         </div>
+        {["instagram", "tiktok", "youtube"].map((network) => (
+          <div key={network} className="form-field">
+            <label htmlFor={`office-${network}`}>{t(`officeSettings.${network}`)}</label>
+            <input id={`office-${network}`} type="url" inputMode="url" maxLength={OFFICE_LIMITS.facebook} value={form[network]} onChange={(e) => set({ [network]: e.target.value })} aria-invalid={Boolean(errors[network])} />
+            {err(network)}
+          </div>
+        ))}
       </fieldset>
 
       <fieldset className="site-settings__group">
@@ -183,6 +200,33 @@ export default function OfficeSettingsForm() {
         </ul>
         {err("shifts")}
         <button type="button" className="btn btn-outline btn-sm" onClick={addShift} disabled={form.shifts.length >= MAX_OFFICE_SHIFTS}>{t("officeSettings.addShift")}</button>
+        <details className="site-settings__extra">
+          <summary>{t("officeSettings.perDay")}</summary>
+          <p className="form-hint">{t("officeSettings.perDayHint")}</p>
+          <ul className="site-settings__cities">
+            {WEEK.filter((day) => form.days.includes(day)).map((day) => (
+              <li key={day}>
+                <span>{weekdayName(day, locale)}</span>
+                <input type="time" aria-label={t("officeSettings.dayFrom", { day: weekdayName(day, locale) })} value={form.dayShifts[day]?.[0] || ""} onChange={(e) => setDayShift(day, 0, e.target.value)} />
+                <input type="time" aria-label={t("officeSettings.dayTo", { day: weekdayName(day, locale) })} value={form.dayShifts[day]?.[1] || ""} onChange={(e) => setDayShift(day, 1, e.target.value)} />
+              </li>
+            ))}
+          </ul>
+          {err("dayShifts")}
+        </details>
+        <div className="form-field">
+          <label htmlFor="office-closed">{t("officeSettings.closed")}</label>
+          <input id="office-closed" type="date" value="" onChange={(e) => addClosed(e.target.value)} />
+          <span className="form-hint">{t("officeSettings.closedHint")}</span>
+          <ul className="site-settings__cities">
+            {form.closed.map((day) => (
+              <li key={day}>
+                <span>{new Date(`${day}T12:00:00`).toLocaleDateString(locale === "en" ? "en-US" : "es-MX", { day: "numeric", month: "long", year: "numeric" })}</span>
+                <button type="button" className="btn btn-outline btn-sm" aria-label={t("officeSettings.removeClosed", { day })} onClick={() => set({ closed: form.closed.filter((d) => d !== day) })}>✕</button>
+              </li>
+            ))}
+          </ul>
+        </div>
         <p className="form-hint" data-testid="office-hours-preview">
           {previewDays && previewShifts.length
             ? t("about.hoursLine", officeHoursSummary(locale, (from, to) => t("about.daysRange", { from, to }), form.days, previewShifts)) // 555: como en el sitio

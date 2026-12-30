@@ -41,6 +41,7 @@ export default function AdminAlerts() {
       .catch((err) => setError(err.message || t("alerts.admin.loadError")))
       .finally(() => setLoading(false));
   };
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- a propósito: el efecto no debe repetirse por esto
   useEffect(load, []);
 
   const propertyById = useMemo(() => Object.fromEntries(properties.map((p) => [p.id, p])), [properties]);

@@ -14,10 +14,12 @@ import {
 } from "../../lib/solicitudCredito";
 import "./AdminClientProfiling.css";
 import "./admin.css";
+import { useRecordView } from "../../lib/useRecordView";
 import LoadingState from "../../components/LoadingState";
 import { confirmDialog, notify } from "../../lib/toast";
 import { tryAction } from "../../lib/loadError";
 import LoadFailed from "../../components/LoadFailed";
+import SolicitudSeguimiento from "../../components/SolicitudSeguimiento";
 
 export default function AdminSolicitudCredito() {
   const { t } = useTranslation();
@@ -28,8 +30,8 @@ export default function AdminSolicitudCredito() {
   const [properties, setProperties] = useState([]);
   const [loading, setLoading] = useState(true);
   const [loadFailed, setLoadFailed] = useState(false); // 1106: no es lo mismo que «no hay ninguna»
-  const [mode, setMode] = useState("list"); // list | form | read
   const [current, setCurrent] = useState(null);
+  const [mode, setView] = useRecordView(current, (id) => openRecord(id));
   const [form, setForm] = useState(() => emptyForm(SOLICITUD_CREDITO_SECTIONS));
   const [clienteId, setClienteId] = useState("");
   const [propiedadId, setPropiedadId] = useState("");
@@ -68,7 +70,7 @@ export default function AdminSolicitudCredito() {
     setForm(emptyForm(SOLICITUD_CREDITO_SECTIONS));
     setPropiedadId("");
     setErrors({});
-    setMode("form");
+    setView("nueva", { replace: true });
     handleClienteChange(prefillId);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [clients, location.state]);
@@ -129,22 +131,28 @@ export default function AdminSolicitudCredito() {
     setClienteId("");
     setPropiedadId("");
     setErrors({});
-    setMode("form");
+    setView("nueva");
   };
 
   const openRecord = async (id) => {
-    const full = await db.getSolicitudCreditoById(id);
-    if (!full) return;
+    let full;
+    try {
+      full = await db.getSolicitudCreditoById(id);
+      if (!full) throw new Error(t("solicitudCredito.notFound"));
+    } catch (err) {
+      notify(err.message || t("solicitudCredito.notFound"));
+      return;
+    }
     setCurrent(full);
     setClienteId(full.cliente_id || "");
     setPropiedadId(full.propiedad_id || "");
-    setMode("read");
+    setView(full.id, { replace: id === new URLSearchParams(window.location.search).get("vista") });
   };
 
   const startEdit = () => {
     setForm({ ...emptyForm(SOLICITUD_CREDITO_SECTIONS), ...toFormValues(current) });
     setErrors({});
-    setMode("form");
+    setView("editar");
   };
 
   const save = async ({ withPdf }) => {
@@ -158,7 +166,7 @@ export default function AdminSolicitudCredito() {
       const saved = current ? await db.updateSolicitudCredito(current.id, payload) : await db.addSolicitudCredito(payload);
       const full = (await db.getSolicitudCreditoById(saved.id)) || saved;
       setCurrent(full);
-      setMode("read");
+      setView(full.id, { replace: true });
       load();
       if (withPdf) {
         await downloadSolicitudCreditoPdf(full, solicitudCreditoNombre(full));
@@ -188,7 +196,7 @@ export default function AdminSolicitudCredito() {
     if (!(await tryAction(() => db.deleteSolicitudCredito(id)))) return;
     if (current?.id === id) {
       setCurrent(null);
-      setMode("list");
+      setView("", { replace: true });
     }
     load();
   };
@@ -202,6 +210,13 @@ export default function AdminSolicitudCredito() {
           <h1>{t("solicitudCredito.title")}</h1>
           <p className="form-hint">{t("solicitudCredito.subtitle")}</p>
         </div>
+        {mode === "list" && (
+          <div className="admin-header__actions">
+            <button type="button" className="btn btn-primary" onClick={startNew}>
+              {t("solicitudCredito.new")}
+            </button>
+          </div>
+        )}
       </div>
 
       {mode === "list" && loadFailed && <LoadFailed onRetry={load} />}
@@ -216,6 +231,7 @@ export default function AdminSolicitudCredito() {
                   <th>{t("solicitudCredito.list.vivienda")}</th>
                   <th>{t("solicitudCredito.list.destino")}</th>
                   <th>{t("solicitudCredito.list.createdAt")}</th>
+                  <th>{t("tracking.status")}</th>
                   <th>{t("common.actions")}</th>
                 </tr>
               </thead>
@@ -234,6 +250,7 @@ export default function AdminSolicitudCredito() {
                       <td>{item.viv_calle || propertyById[item.propiedad_id]?.title || "—"}</td>
                       <td>{item.destino_credito || "—"}</td>
                       <td>{formatFecha(item.fecha_creacion)}</td>
+                      <td>{item.estatus ? t(`tracking.statuses.${item.estatus}`) : "—"}</td>
                       <td className="admin-table__actions">
                         <button type="button" className="btn btn-outline btn-sm" onClick={() => openRecord(item.id)}>
                           {t("profiling.open")}
@@ -258,11 +275,6 @@ export default function AdminSolicitudCredito() {
             </table>
           </div>
 
-          <div className="profiling-actions">
-            <button type="button" className="btn btn-primary" onClick={startNew}>
-              {t("solicitudCredito.new")}
-            </button>
-          </div>
         </>
       )}
 
@@ -321,7 +333,7 @@ export default function AdminSolicitudCredito() {
               className="btn btn-outline"
               onClick={() => {
                 setErrors({});
-                setMode(current ? "read" : "list");
+                setView(current ? current.id : "");
               }}
             >
               {t("common.cancel")}
@@ -343,6 +355,11 @@ export default function AdminSolicitudCredito() {
             </div>
           </div>
 
+          {/* Sin la columna (SQL 0175 sin correr) no se ofrece. */}
+          {"estatus" in current && (
+            <SolicitudSeguimiento key={current.id} kind="credito" record={current} save={(id, values) => db.updateSolicitudCredito(id, values)} onSaved={(saved) => { setCurrent((c) => ({ ...c, ...saved })); load(); }} />
+          )}
+
           {SOLICITUD_CREDITO_SECTIONS.map((section) => (
             <div key={section.key}>
               <h2 className="profiling-section-title">{t(section.titleKey)}</h2>
@@ -358,7 +375,7 @@ export default function AdminSolicitudCredito() {
               {busyPdfId === current.id ? <span className="spinner" /> : null}
               {t("profiling.downloadPdf")}
             </button>
-            <button type="button" className="btn btn-outline" onClick={() => setMode("list")}>
+            <button type="button" className="btn btn-outline" onClick={() => setView("")}>
               {t("profiling.backToList")}
             </button>
           </div>

@@ -45,3 +45,12 @@ export async function mutedAdvisorIds(supabase, kind) {
     return new Set();
   }
 }
+
+// 1158: «No molestar de 9 p. m. a 8 a. m.» (hora de Monterrey). Se guarda como una marca más en `muted`.
+export const QUIET_ID = "quiet_night";
+export const isQuietHour = (now = new Date()) => {
+  const hour = Number(new Intl.DateTimeFormat("en-GB", { hour: "2-digit", hourCycle: "h23", timeZone: "America/Monterrey" }).format(now));
+  return hour >= 21 || hour < 8;
+};
+// Fuera de ese horario no quita a nadie; dentro, quita a quien lo pidió.
+export const withoutQuiet = (items, prefRows, now = new Date()) => (isQuietHour(now) ? withoutMuted(items, prefRows, QUIET_ID) : items);

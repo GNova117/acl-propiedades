@@ -15,6 +15,7 @@ export default function BackupCard() {
   const [result, setResult] = useState(null);
   const [error, setError] = useState("");
   const [last, setLast] = useState(lastBackupAt());
+  const [password, setPassword] = useState("");
   const [includeVideos, setIncludeVideos] = useState(false);
   const [fullRunning, setFullRunning] = useState(false);
   const [progress, setProgress] = useState(null);
@@ -26,7 +27,7 @@ export default function BackupCard() {
     setRunning(true);
     setError("");
     try {
-      const meta = await downloadBackup();
+      const meta = await downloadBackup({ password });
       setResult(meta);
       setLast(meta.created_at);
     } catch (err) {
@@ -97,6 +98,11 @@ export default function BackupCard() {
         )}
         {stale && <span className="form-error"> · {t("backup.stale", { days: 7 })}</span>}
       </p>
+      <div className="form-field" style={{ maxWidth: 320 }}>
+        <label htmlFor="backup-password">{t("backup.password")}</label>
+        <input id="backup-password" type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} />
+        <span className="form-hint">{t("backup.passwordHint")}</span>
+      </div>
       <button type="button" className="btn btn-primary btn-sm" onClick={handleBackup} disabled={busy}>
         {running ? <span className="spinner" /> : null}
         {running ? t("backup.running") : t("backup.download")}

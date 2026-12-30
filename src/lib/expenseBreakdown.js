@@ -99,5 +99,7 @@ export function toConceptFields(form) {
     base: form.kind === "percent" ? form.base : "price",
     value: Number(form.value) || 0,
     sort_order: Number(form.sort_order) || 0,
+    // 1074: desde cuándo aplica.
+    ...(form.vigente_desde !== undefined ? { vigente_desde: form.vigente_desde || null } : {}),
   };
 }

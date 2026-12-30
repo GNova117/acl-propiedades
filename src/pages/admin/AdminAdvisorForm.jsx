@@ -80,6 +80,7 @@ export default function AdminAdvisorForm() {
     if (!form.name.trim()) next.name = t("contact.required");
     if (!form.email.trim()) next.email = t("contact.required");
     if (!form.phone.trim()) next.phone = t("contact.required");
+    else if (!/^(52)?\d{10}$/.test(form.phone.replace(/[\s()+.-]/g, ""))) next.phone = t("advisorForm.phoneInvalid");
     // El puesto/descripción se muestra debajo del nombre en /nosotros — sin
     // este campo la tarjeta del asesor queda visualmente incompleta junto a
     // las que sí lo tienen. Se exige desde aquí en adelante; los asesores ya
@@ -144,7 +145,7 @@ export default function AdminAdvisorForm() {
         <div className="form-row">
           <div className="form-field">
             <label htmlFor="a-phone">{t("advisorForm.fieldPhone")}</label>
-            <input id="a-phone" value={form.phone} onChange={handleChange("phone")} />
+            <input id="a-phone" type="tel" inputMode="tel" value={form.phone} onChange={handleChange("phone")} />
             {errors.phone && <span className="form-error">{errors.phone}</span>}
           </div>
           <div className="form-field">

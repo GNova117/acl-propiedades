@@ -18,18 +18,28 @@ const roundTo = (x, step) => Math.round(cents(x) / step) * step;
 const floorTo = (x, step) => Math.floor(cents(x) / step) * step;
 const ceilTo = (x, step) => Math.ceil(cents(x) / step) * step;
 
-export function estimateValue({ landArea, builtArea, landRate, builtRate, spreadPct }) {
+// 1086: ajustes a la vista por estado, antigüedad y esquina. Los porcentajes los pone quien valúa; no hay cifras fijas.
+export const ADJUSTMENT_KEYS = ["estado", "antiguedad", "esquina"];
+export const cleanAdjustments = (values = {}) =>
+  Object.fromEntries(
+    ADJUSTMENT_KEYS.map((key) => [key, Math.max(-MAX_SPREAD_PCT, Math.min(MAX_SPREAD_PCT, Number(values?.[key]) || 0))]).filter(([, pct]) => pct !== 0)
+  );
+
+export function estimateValue({ landArea, builtArea, landRate, builtRate, spreadPct, adjustments }) {
   const land = num(landArea);
   const built = num(builtArea);
   const landValue = land * num(landRate);
   const builtValue = built * num(builtRate);
-  const base = landValue + builtValue;
+  const adjustmentPct = Object.values(cleanAdjustments(adjustments)).reduce((sum, pct) => sum + pct, 0);
+  const base = cents((landValue + builtValue) * (1 + adjustmentPct / 100));
   const spread = Math.min(num(spreadPct), MAX_SPREAD_PCT) / 100;
 
   return {
     landValue,
     builtValue,
     base,
+    adjustmentPct,
+    adjustmentValue: cents(base - landValue - builtValue),
     center: roundTo(base, CENTER_STEP),
     // El rango se redondea hacia afuera (piso/techo) para que nunca quede más
     // estrecho que el margen pedido.

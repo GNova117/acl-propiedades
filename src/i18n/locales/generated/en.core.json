@@ -335,7 +335,8 @@
   "paymentMethodsTitle": "Payment methods",
   "paymentMethodsBody": "We accept cash payment, bank financing, INFONAVIT credit, and FOVISSSTE credit, subject to each institution's conditions and required documentation. Check with your advisor for the options available for each property.",
   "seoDescription": "Real estate agency in La Comarca Lagunera: buying and selling houses, apartments, land and industrial warehouses in Torreón, Gómez Palacio, Lerdo, Matamoros, Francisco I. Madero and San Pedro.",
-  "seoTitle": "About us: real estate advisors in La Laguna"
+  "seoTitle": "About us: real estate advisors in La Laguna",
+  "closedDates": "Closed: {{dates}}"
  },
  "contact": {
   "callCta": "Call",
@@ -448,7 +449,17 @@
    "hidePreview": "Hide preview",
    "slugTaken": "Another article already uses that address: change it.",
    "scheduled": "Scheduled",
-   "scheduledFor": "Publishes on {{date}}"
+   "scheduledFor": "Publishes on {{date}}",
+   "readers_other": "{{count}} readers",
+   "readers_one": "{{count}} reader",
+   "format_link": "Link",
+   "format_list": "List",
+   "format_heading": "Heading",
+   "format_bold": "Bold",
+   "toolbar": "Text formatting",
+   "viewOnSite": "View on site",
+   "category": "Category",
+   "all": "All"
   },
   "categories": "Blog categories",
   "allCategories": "All",
@@ -472,7 +483,8 @@
  "errorBoundary": {
   "message": "There was a problem showing this page. Try reloading it.",
   "reload": "Reload page",
-  "goHome": "Go home"
+  "goHome": "Go home",
+  "whatsapp": "Message us on WhatsApp"
  },
  "favorites": {
   "alertDropped_one": "{{count}} of your favorites dropped in price.",
@@ -613,7 +625,16 @@
   "creditAmount": "Estimated credit amount",
   "ssvBalance": "Housing Subaccount balance",
   "totalCapacity": "Total available for purchase",
-  "monthlyPayment": "Estimated monthly payroll deduction"
+  "monthlyPayment": "Estimated monthly payroll deduction",
+  "summary": "Infonavit simulation{{name}}: total capacity {{total}} (loan {{credit}} and housing account {{ssv}}), approximate monthly payment {{payment}}, term {{years}} years, rate {{rate}} %. This is an estimate, not an offer.",
+  "saveError": "Could not save.",
+  "saved": "Saved in the client notes.",
+  "save": "Save to client file",
+  "send": "Send by WhatsApp",
+  "termYears": "{{years}} years",
+  "term": "Term",
+  "noClient": "No client",
+  "client": "Client (optional)"
  },
  "prospects": {
   "form": {
@@ -1109,7 +1130,10 @@
   },
   "reportedBy": "Reported by: {{email}}",
   "unknownPerson": "someone on the team",
-  "seeScreenshot": "View screenshot"
+  "seeScreenshot": "View screenshot",
+  "resolveManyConfirm": "Mark the {{count}} errors shown as resolved?",
+  "resolveMany": "Resolve the {{count}} shown",
+  "search": "Search by message or page"
  },
  "absences": {
   "errors": {
@@ -1145,7 +1169,9 @@
   "who": "Handled by",
   "kinds": {
    "acceso": "Access",
-   "cancelacion": "Cancellation"
+   "cancelacion": "Cancellation",
+   "oposicion": "Objection",
+   "rectificacion": "Rectification"
   },
   "action": {
    "delete": "Erased",
@@ -1162,7 +1188,16 @@
    "development_holds": "Development holds",
    "clients": "Clients",
    "retenidos": "Clients kept"
-  }
+  },
+  "resolved": "Handled",
+  "resolve": "Mark as handled",
+  "open": "Open",
+  "due": "Open, due {{date}}",
+  "status": "Status",
+  "registerOpposition": "Log an objection request",
+  "registerFix": "Log a rectification request",
+  "pdfTitle": "Your personal data",
+  "downloadPdf": "Download as PDF"
  },
  "home": {
   "tools": {
@@ -1263,7 +1298,8 @@
    "personId": "ID / Contact",
    "secretaryName": "Front-desk person in charge",
    "noProperty": "Not linked",
-   "property": "Property"
+   "property": "Property",
+   "due": "Due back"
   },
   "ph": {
    "address": "E.g. 123 Hidalgo Ave.",
@@ -1293,6 +1329,17 @@
    "responsible": "In charge",
    "docSigned": "Signed to confirm"
   },
-  "keysOfProperty": "Keys to this property that are out:"
+  "keysOfProperty": "Keys to this property that are out:",
+  "dueOn": "Due: {{date}}",
+  "overdue": "Overdue",
+  "signAgain": "Sign again",
+  "signHere": "Sign with finger",
+  "edited_other": "Edited {{count}} times",
+  "edited_one": "Edited {{count}} time",
+  "edit": "Edit",
+  "editing": "Correct entry (a trace is kept)"
+ },
+ "siteNotice": {
+  "label": "Notice"
  }
 }

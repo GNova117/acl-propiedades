@@ -1105,7 +1105,11 @@
    "title": "Reporte mensual",
    "generated": "Generado el {{date}}",
    "note": "Incluye solo la información a la que tiene acceso quien genera el reporte. No incluye utilidades ni datos de liquidaciones. Las cifras salen de los registros del panel al momento de generarlo."
-  }
+  },
+  "commentsHint": "Salen en el PDF. No se guardan.",
+  "commentsTitle": "Comentarios de dirección",
+  "lastYearTitle": "Contra el mismo mes del año pasado",
+  "incomplete": "Reporte incompleto: no se pudo cargar {{sections}}. Recarga la página."
  },
  "alerts": {
   "notIncluded": "El aviso no toma en cuenta: {{filters}}.",
@@ -2074,6 +2078,23 @@
     "q": "¿Cómo vendo mi propiedad con ustedes?",
     "a": "Llena el formulario de Vende tu casa. Un asesor te contacta con una estimación de valor, sin costo y sin compromiso."
    }
+  }
+ },
+ "fileShare": {
+  "public": {
+   "errors": {
+    "server": "No se pudo abrir. Intenta de nuevo.",
+    "invalid_request": "Escribe los 6 números.",
+    "not_found": "Este enlace ya no sirve.",
+    "locked": "El enlace se bloqueó por varios códigos equivocados. Pide uno nuevo.",
+    "invalid_code": "Ese código no es."
+   },
+   "privacy": "Son datos personales: úsalos solo para el trámite. Cada apertura queda registrada.",
+   "empty": "Todavía no hay documentos en este expediente.",
+   "open": "Ver documentos",
+   "code": "Código de 6 números",
+   "of": "Expediente de {{name}}",
+   "title": "Expediente compartido"
   }
  }
 }

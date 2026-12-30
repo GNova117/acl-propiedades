@@ -27,7 +27,7 @@
 
 import webpush from "npm:web-push@3";
 import { isCronAuthorized } from "../_shared/cronAuth.js";
-import { pushKindOf, withoutMuted } from "../_shared/notificationPrefs.js";
+import { isQuietHour, pushKindOf, QUIET_ID, withoutMuted, withoutQuiet } from "../_shared/notificationPrefs.js";
 
 type PushSubscriptionRow = { id: string; email: string; endpoint: string; p256dh: string; auth: string };
 
@@ -90,6 +90,13 @@ Deno.serve(async (req) => {
     const { data: prefs } = await supabase.from("notification_preferences").select("email, muted").contains("muted", [kind]);
     recipients = withoutMuted(recipients, prefs || [], kind);
     if (recipients.length === 0) return new Response(JSON.stringify({ sent: 0, total: subs.length, note: "todos silenciaron este aviso" }), { headers: { "Content-Type": "application/json" } });
+  }
+
+  // 1158: de noche no se le manda a quien pidió silencio (el aviso sigue visible en el panel).
+  if (isQuietHour()) {
+    const { data: quiet } = await supabase.from("notification_preferences").select("email, muted").contains("muted", [QUIET_ID]);
+    recipients = withoutQuiet(recipients, quiet || []);
+    if (recipients.length === 0) return new Response(JSON.stringify({ sent: 0, total: subs.length, note: "horario de silencio" }), { headers: { "Content-Type": "application/json" } });
   }
 
   const payloadJson = JSON.stringify({ title, body, url });

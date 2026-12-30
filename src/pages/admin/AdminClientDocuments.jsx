@@ -11,6 +11,7 @@ import ClientValuations from "../../components/ClientValuations";
 import AdminPortalLinkPanel from "../../components/portal/AdminPortalLinkPanel";
 import AdminPortalDocumentReview from "../../components/portal/AdminPortalDocumentReview";
 import AdminPortalTramitePanel from "../../components/portal/AdminPortalTramitePanel";
+import ClientFileSharePanel from "../../components/ClientFileSharePanel";
 import { requestedDocsFor } from "../../lib/clientPortal";
 import { documentAgeDays, documentFreshness, documentsToRenew } from "../../lib/documentFreshness";
 import "./admin.css";
@@ -183,6 +184,7 @@ export default function AdminClientDocuments() {
       </div>
 
       <AdminPortalLinkPanel clientId={id} requestedDocs={client ? requestedDocsFor(tramite, client.type) : []} />
+      {client && <ClientFileSharePanel key={`share-${client.id}`} clientId={client.id} />}
       {client && <AdminPortalTramitePanel key={client.id} client={client} documents={documents} onSaved={setTramite} />}
 
       {toRenew.length > 0 && (

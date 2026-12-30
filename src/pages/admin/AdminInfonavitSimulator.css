@@ -141,3 +141,6 @@
   font-size: 1.3rem;
   color: var(--color-primary);
 }
+
+.infonavit-hero__actions { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; margin-top: 0.75rem; }
+.infonavit-hero__actions .btn { background: var(--color-surface, #fff); }

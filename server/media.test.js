@@ -34,7 +34,7 @@ describe("vercel.json", () => {
     expect(rewrites["/api/agenda-ics"]).toBe("/api/media?kind=ics");
     expect(rewrites["/api/plantilla"]).toBe("/api/media?kind=plantilla");
     // las reescrituras específicas van ANTES de la general (/(.*) → index.html)
-    expect(config.rewrites.findIndex((r) => r.source === "/api/og")).toBeLessThan(config.rewrites.findIndex((r) => r.source === "/(.*)"));
+    expect(config.rewrites.findIndex((r) => r.source === "/api/og")).toBeLessThan(config.rewrites.findIndex((r) => r.destination === "/index.html"));
     // la función única lleva las fuentes de la imagen para compartir y la hoja membretada (solo para roles con acceso)
     expect(config.functions["api/media.js"].includeFiles).toBe("server/{fonts,assets}/**");
     expect(readdirSync(new URL("../server/assets/", import.meta.url))).toContain("plantilla_acl.pdf");

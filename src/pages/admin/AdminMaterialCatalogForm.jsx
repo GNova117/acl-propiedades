@@ -21,6 +21,8 @@ const EMPTY = {
   active: true,
 };
 
+const UNITS = ["pieza", "m", "m²", "m³", "kg", "tonelada", "litro", "bulto", "cubeta", "rollo", "caja", "juego", "viaje", "lote"];
+
 export default function AdminMaterialCatalogForm() {
   const { id } = useParams();
   const isEdit = Boolean(id);
@@ -111,7 +113,16 @@ export default function AdminMaterialCatalogForm() {
         <div className="form-row">
           <div className="form-field">
             <label htmlFor="m-unit">{t("remodelCalculator.unit")}</label>
-            <input id="m-unit" value={form.unit} onChange={handleChange("unit")} />
+            <select id="m-unit" value={form.unit} onChange={handleChange("unit")}>
+              <option value="">—</option>
+              {/* La unidad que ya tenía el material se conserva aunque no esté en la lista. */}
+              {form.unit && !UNITS.includes(form.unit) && <option value={form.unit}>{form.unit}</option>}
+              {UNITS.map((u) => (
+                <option key={u} value={u}>
+                  {u}
+                </option>
+              ))}
+            </select>
           </div>
         </div>
 
