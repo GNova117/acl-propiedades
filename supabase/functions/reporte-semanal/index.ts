@@ -14,7 +14,7 @@ import { buildWeeklyReport, renderWeeklyEmail, resolveRecipients, TIMEZONE, week
 import { isCronAuthorized } from "../_shared/cronAuth.js";
 import { withRunLog } from "../_shared/jobRun.js";
 
-const DEFAULT_SITE_URL = "https://acl-propiedades.vercel.app";
+const DEFAULT_SITE_URL = "https://www.acl-propiedades.com";
 const PAGE = 5000;
 
 async function sendEmail(to: string, subject: string, html: string, text: string) {

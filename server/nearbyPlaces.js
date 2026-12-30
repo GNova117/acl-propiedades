@@ -8,7 +8,7 @@ import { buildOverpassQuery, summarizeNearby, NEARBY_RADIUS_M } from "../src/lib
 
 export const OVERPASS_ENDPOINTS = ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter"];
 // La política de uso de OSM pide identificar la aplicación.
-const USER_AGENT = "acl-propiedades/1.0 (https://acl-propiedades.vercel.app)";
+const USER_AGENT = "acl-propiedades/1.0 (https://www.acl-propiedades.com)";
 
 export class NearbyError extends Error {
   constructor(code, message) {
