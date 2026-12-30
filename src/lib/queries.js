@@ -25,9 +25,11 @@ export const queries = {
   // Contratos de intermediación con su vencimiento y comisiones por asesor (RLS decide qué ve cada quien).
   propertyContracts: { key: "property-contracts", fetch: orEmpty(() => db.getPropertyContracts()) },
   openOffers: { key: "open-offers", fetch: orEmpty(() => db.getOpenOffers()) }, // 425: ofertas abiertas = «en negociación»
+  propertyHolds: { key: "property-holds", fetch: orEmpty(() => db.getPropertyHolds()) },
+  developmentHolds: { key: "development-holds", fetch: orEmpty(() => db.getDevelopmentHolds()) },
   teamLeaderboard: { key: "team-leaderboard", fetch: orEmpty(() => db.getTeamLeaderboard()) },
   ventas: { key: "ventas", fetch: orEmpty(() => db.getVentas()) },
-  commissions: { key: "commissions", fetch: orEmpty(() => db.getCommissions()) },
+  commissions: { key: "commissions", fetch: () => db.getCommissions() }, // 1144: un fallo se dice, no sale como «no hay»
   sharedOperations: { key: "shared-operations", fetch: orEmpty(() => db.getSharedOperations()) }, // 466
   zones: { key: "zones", fetch: orEmpty(() => db.getZones()) },
   propertyTypes: { key: "property-types", fetch: orEmpty(() => db.getPropertyTypes()) },

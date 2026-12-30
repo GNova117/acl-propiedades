@@ -20,7 +20,7 @@ import {
 
 export const TABLES = [
   "zones", "advisors", "properties", "property_advisors", "property_types", "amenities_catalog",
-  "contact_messages", "testimonials", "clients", "client_documents", "client_links",
+  "contact_messages", "testimonials", "clients", "client_documents", "client_documents_trash", "client_links",
   "perfilamientos", "perfilamientos_comprador", "remodel_projects", "remodel_progress_entries",
   "materials_catalog", "labor_catalog", "liquidaciones", "ventas", "property_log", "property_budgets",
   "property_changes", "property_visits", "property_report_links", "agenda_citas", "agenda_expedientes",

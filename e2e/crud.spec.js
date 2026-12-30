@@ -125,7 +125,9 @@ test.describe("Alta, listado y baja de formularios del panel", () => {
       if (await plegado.count()) await press(plegado.first().locator("summary"));
       await borrar.scrollIntoViewIfNeeded();
       await press(borrar);
-      await expect(principal).not.toContainText(marca);
+      // Lo borrado puede quedar en la papelera (plegada, al final): fuera de ahí no debe verse.
+      const papelera = '[data-testid="trash-panel"]';
+      await expect(page.locator(`main :is(tr, li, .card):not(${papelera}, ${papelera} *)`, { hasText: marca })).toHaveCount(0);
     });
   }
 });

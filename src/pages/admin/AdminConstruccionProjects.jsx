@@ -5,7 +5,7 @@ import { useAuth } from "../../context/useAuth.js";
 import "./admin.css";
 import LoadingState from "../../components/LoadingState";
 import { confirmDialog } from "../../lib/toast";
-import { notifyLoadError } from "../../lib/loadError";
+import { notifyLoadError, tryAction } from "../../lib/loadError";
 
 // Sin react-i18next a propósito: herramienta interna para staff hispanohablante,
 // traducir jerga de construcción al inglés no aporta (ver docs/PLAN.md del port).
@@ -29,7 +29,7 @@ export default function AdminConstruccionProjects() {
 
   const handleDelete = async (id) => {
     if (!await confirmDialog("¿Eliminar este proyecto? No se puede deshacer.")) return;
-    await db.deleteConstruccionProyecto(id);
+    await tryAction(() => db.deleteConstruccionProyecto(id));
     load();
   };
 

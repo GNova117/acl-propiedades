@@ -10,6 +10,7 @@ import "./admin.css";
 import "../../components/CommissionsCard.css";
 import LoadingState from "../../components/LoadingState";
 import { confirmDialog } from "../../lib/toast";
+import LoadFailed from "../../components/LoadFailed";
 
 const NONE = [];
 
@@ -93,6 +94,8 @@ export default function AdminCommissions() {
 
       {commissionsQ.loading ? (
         <LoadingState variant="lines" />
+      ) : commissionsQ.error && commissionsQ.data === undefined ? (
+        <LoadFailed onRetry={() => commissionsQ.reload().catch(() => {})} />
       ) : visible.length === 0 ? (
         <p className="card empty-state">{t("commissions.empty")}</p>
       ) : (

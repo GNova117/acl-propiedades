@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildPayload, buildReminders, formatWhen, normalizePhone, tomorrowInMexico } from "./index.ts";
+import { buildPayload, buildReminders, formatWhen, normalizePhone, reminderWindow, tomorrowInMexico } from "./index.ts";
 
 describe("fechas y teléfonos", () => {
   it("tomorrowInMexico cuenta el día de México", () => {
@@ -57,5 +57,23 @@ describe("buildReminders", () => {
     const payload = buildPayload(reminders[0]);
     expect(payload.template.name).toBe("recordatorio_cita_cliente");
     expect(payload.template.components[0].parameters.map((p) => p.parameter_name)).toEqual(["nombre_cliente", "titulo_cita", "fecha_hora", "nombre_asesor"]);
+  });
+});
+
+describe("qué toca según la hora de México (1039)", () => {
+  // 2026-11-03 en México: UTC-6.
+  const at = (hhmm) => new Date(`2026-11-03T${hhmm}:00-06:00`);
+
+  it("de 6 a 9 de la noche, las de mañana", () => {
+    for (const hour of ["18:00", "19:00", "20:00"]) expect(reminderWindow(at(hour))).toEqual({ fecha: "2026-11-04", day: "mañana" });
+  });
+
+  it("en la mañana, las de hoy que se crearon anoche o de madrugada", () => {
+    expect(reminderWindow(at("08:00"))).toEqual({ fecha: "2026-11-03", day: "hoy", createdFrom: "2026-11-02T18:00:00-06:00", createdTo: "2026-11-03T08:00:00-06:00" });
+    expect(formatWhen("2026-11-03", "11:00:00", "hoy")).toMatch(/^hoy /);
+  });
+
+  it("de madrugada, al mediodía y ya de noche no se manda nada", () => {
+    for (const hour of ["00:00", "07:00", "12:00", "17:00", "21:00", "23:00"]) expect(reminderWindow(at(hour))).toBeNull();
   });
 });

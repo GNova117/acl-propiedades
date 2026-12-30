@@ -22,6 +22,8 @@ import "./AdminClientProfiling.css";
 import "./admin.css";
 import LoadingState from "../../components/LoadingState";
 import { confirmDialog, notify } from "../../lib/toast";
+import { tryAction } from "../../lib/loadError";
+import LoadFailed from "../../components/LoadFailed";
 
 export default function AdminSolicitudAvaluo() {
   const { t } = useTranslation();
@@ -31,6 +33,7 @@ export default function AdminSolicitudAvaluo() {
   const [clients, setClients] = useState([]);
   const [properties, setProperties] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false); // 1106: no es lo mismo que «no hay ninguna»
   const [mode, setMode] = useState("list"); // list | form | read
   const [current, setCurrent] = useState(null);
   const [form, setForm] = useState(() => emptyForm(SOLICITUD_AVALUO_SECTIONS));
@@ -44,11 +47,13 @@ export default function AdminSolicitudAvaluo() {
 
   const load = () => {
     setLoading(true);
+    setLoadFailed(false);
     db.getSolicitudesAvaluo()
       .then(setList)
       .catch((err) => {
         console.error("AdminSolicitudAvaluo: no se pudo cargar la lista", err);
         setList([]);
+        setLoadFailed(true);
       })
       .finally(() => setLoading(false));
   };
@@ -205,7 +210,7 @@ export default function AdminSolicitudAvaluo() {
 
   const handleDelete = async (id) => {
     if (!await confirmDialog(t("common.confirmDelete"))) return;
-    await db.deleteSolicitudAvaluo(id);
+    if (!(await tryAction(() => db.deleteSolicitudAvaluo(id)))) return;
     if (current?.id === id) {
       setCurrent(null);
       setMode("list");
@@ -224,7 +229,9 @@ export default function AdminSolicitudAvaluo() {
         </div>
       </div>
 
-      {mode === "list" && (
+      {mode === "list" && loadFailed && <LoadFailed onRetry={load} />}
+
+      {mode === "list" && !loadFailed && (
         <>
           <div className="card admin-table-wrapper">
             <table className="admin-table">

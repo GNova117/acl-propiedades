@@ -14,6 +14,7 @@ export const clientsMethods = {
     const clients = readStore(KEYS.clients, []);
     return clients
       .filter((c) => !filters.type || c.type === filters.type)
+      .filter((c) => Boolean(c.deleted_at) === Boolean(filters.trashed))
       .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
       .map(withoutPortalPassword);
   },
@@ -82,11 +83,25 @@ export const clientsMethods = {
     return withoutPortalPassword(updated);
   },
 
+  async trashClient(id) {
+    const clients = readStore(KEYS.clients, []);
+    if (!clients.some((c) => c.id === id)) throw new Error("Cliente no encontrado");
+    writeStore(KEYS.clients, clients.map((c) => (c.id === id ? { ...c, deleted_at: new Date().toISOString() } : c)));
+    // Como el disparador de la base: el enlace del portal se apaga.
+    writeStore(KEYS.clientPortalTokens, readStore(KEYS.clientPortalTokens, []).map((t) => (t.client_id === id ? { ...t, active: false } : t)));
+  },
+
+  async restoreClient(id) {
+    const clients = readStore(KEYS.clients, []);
+    writeStore(KEYS.clients, clients.map((c) => (c.id === id ? { ...c, deleted_at: null } : c)));
+  },
+
   async deleteClient(id) {
     const clients = readStore(KEYS.clients, []);
     writeStore(KEYS.clients, clients.filter((c) => c.id !== id));
     const docs = readStore(KEYS.clientDocuments, []);
     writeStore(KEYS.clientDocuments, docs.filter((d) => d.client_id !== id));
+    writeStore(KEYS.clientDocumentsTrash, readStore(KEYS.clientDocumentsTrash, []).filter((d) => d.client_id !== id));
     writeStore(KEYS.clientPortalTokens, readStore(KEYS.clientPortalTokens, []).filter((t) => t.client_id !== id));
     writeStore(KEYS.clientTramites, readStore(KEYS.clientTramites, []).filter((t) => t.client_id !== id));
   },
@@ -130,6 +145,33 @@ export const clientsMethods = {
     docs.push(record);
     writeStore(KEYS.clientDocuments, docs);
     return record;
+  },
+
+  async trashClientDocument(id) {
+    const docs = readStore(KEYS.clientDocuments, []);
+    const doc = docs.find((d) => d.id === id);
+    if (!doc) throw new Error("No se encontró el documento");
+    writeStore(KEYS.clientDocumentsTrash, [...readStore(KEYS.clientDocumentsTrash, []), { ...doc, deleted_at: new Date().toISOString() }]);
+    writeStore(KEYS.clientDocuments, docs.filter((d) => d.id !== id));
+  },
+
+  async restoreClientDocument(id) {
+    const trash = readStore(KEYS.clientDocumentsTrash, []);
+    const found = trash.find((d) => d.id === id);
+    if (!found) throw new Error("No se encontró el documento");
+    const { deleted_at: _deleted, ...doc } = found;
+    writeStore(KEYS.clientDocuments, [...readStore(KEYS.clientDocuments, []), doc]);
+    writeStore(KEYS.clientDocumentsTrash, trash.filter((d) => d.id !== id));
+  },
+
+  async getTrashedClientDocuments(clientId) {
+    return readStore(KEYS.clientDocumentsTrash, [])
+      .filter((d) => d.client_id === clientId)
+      .sort((a, b) => String(b.deleted_at).localeCompare(String(a.deleted_at)));
+  },
+
+  async deleteTrashedClientDocument(id) {
+    writeStore(KEYS.clientDocumentsTrash, readStore(KEYS.clientDocumentsTrash, []).filter((d) => d.id !== id));
   },
 
   async deleteClientDocument(id) {

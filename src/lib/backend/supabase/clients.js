@@ -16,11 +16,22 @@ export const clientsMethods = {
   // Insert/update/delete sí van contra la tabla real: el trigger cifra lo que llegue en `contrasena_portal` (null = no la
   // toques, "" = bórrala); lo que regresan pasa por withoutPortalPassword para no traer el cifrado a la pantalla.
   async getClients(filters = {}) {
-    return fetchAll(() => {
-      let query = supabase.from("clients_decrypted").select("*").order("created_at", { ascending: false }).order("id");
-      if (filters.type) query = query.eq("type", filters.type);
-      return query;
-    });
+    const all = (withTrashFilter) =>
+      fetchAll(() => {
+        let query = supabase.from("clients_decrypted").select("*").order("created_at", { ascending: false }).order("id");
+        if (filters.type) query = query.eq("type", filters.type);
+        // 1006: la papelera solo sale al pedirla.
+        if (filters.trashed) query = query.not("deleted_at", "is", null);
+        else if (withTrashFilter) query = query.is("deleted_at", null);
+        return query;
+      });
+    try {
+      return await all(true);
+    } catch (err) {
+      // Base sin la columna (SQL 0168 sin correr): todavía no hay papelera.
+      if (!isMissingColumn(err)) throw err;
+      return filters.trashed ? [] : all(false);
+    }
   },
 
   async getClientById(id) {
@@ -72,10 +83,24 @@ export const clientsMethods = {
     return data ?? null;
   },
 
+  // 1006: borrar un cliente lo manda a la papelera (se conserva todo y se puede restaurar).
+  async trashClient(id) {
+    const { error } = await supabase.from("clients").update({ deleted_at: new Date().toISOString() }).eq("id", id).select("id").single();
+    if (error) throw error;
+  },
+
+  async restoreClient(id) {
+    const { error } = await supabase.from("clients").update({ deleted_at: null }).eq("id", id).select("id").single();
+    if (error) throw error;
+  },
+
+  // Borrado definitivo (desde la papelera): el cliente, sus documentos y sus archivos.
   async deleteClient(id) {
     const { data: docs } = await supabase.from("client_documents").select("file_path").eq("client_id", id);
-    if (docs?.length) {
-      await supabase.storage.from("client-documents").remove(docs.map((d) => d.file_path));
+    const { data: trashed } = await supabase.from("client_documents_trash").select("file_path").eq("client_id", id);
+    const paths = [...(docs || []), ...(trashed || [])].map((d) => d.file_path).filter(Boolean);
+    if (paths.length) {
+      await supabase.storage.from("client-documents").remove(paths);
     }
     const { error } = await supabase.from("clients").delete().eq("id", id);
     if (error) throw error;
@@ -123,6 +148,34 @@ export const clientsMethods = {
       .single();
     if (error) throw error;
     return data;
+  },
+
+  // 1017: el documento (y su archivo) se conserva en la papelera del cliente.
+  async trashClientDocument(id) {
+    const { error } = await supabase.rpc("trash_client_document", { p_id: id });
+    if (error) throw error;
+  },
+
+  async restoreClientDocument(id) {
+    const { error } = await supabase.rpc("restore_client_document", { p_id: id });
+    if (error) throw error;
+  },
+
+  async getTrashedClientDocuments(clientId) {
+    const { data, error } = await supabase.from("client_documents_trash").select("*").eq("client_id", clientId).order("deleted_at", { ascending: false });
+    if (error) throw error;
+    return (data || []).map((row) => ({ ...row.data, id: row.id, deleted_at: row.deleted_at }));
+  },
+
+  async deleteTrashedClientDocument(id) {
+    const { data: doc, error: readError } = await supabase.from("client_documents_trash").select("file_path").eq("id", id).maybeSingle();
+    if (readError) throw readError;
+    if (doc?.file_path) {
+      const { error: fileError } = await supabase.storage.from("client-documents").remove([doc.file_path]);
+      if (fileError) throw fileError;
+    }
+    const { error } = await supabase.from("client_documents_trash").delete().eq("id", id);
+    if (error) throw error;
   },
 
   async deleteClientDocument(id) {

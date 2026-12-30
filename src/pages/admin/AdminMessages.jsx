@@ -9,7 +9,7 @@ import { messageToProspectFields } from "../../lib/prospects";
 import { absentAdvisorIds, todayISO } from "../../lib/absences";
 import { quickReplyTemplates, overridesMap } from "../../lib/messageTemplates";
 import { blockTargets, isSpam, newBlockTargets } from "../../lib/contactBlocking";
-import { UNATTENDED_HOURS, isMessageUnattended, unattendedAge } from "../../lib/messageFollowup";
+import { UNATTENDED_HOURS, isMessageUnattended, isTracked, messageAgeHours, unattendedAge } from "../../lib/messageFollowup";
 import { queries } from "../../lib/queries";
 import { useQuery } from "../../lib/useQuery";
 import { useAuth } from "../../context/useAuth.js";
@@ -18,7 +18,8 @@ import AdminFilters from "../../components/AdminFilters";
 import "./admin.css";
 import LoadingState from "../../components/LoadingState";
 import { confirmDialog, notify } from "../../lib/toast";
-import { notifyLoadError } from "../../lib/loadError";
+import { notifyLoadError, tryAction } from "../../lib/loadError";
+import TrashPanel from "../../components/TrashPanel";
 
 const PREVIEW_LENGTH = 80;
 
@@ -65,6 +66,7 @@ export default function AdminMessages() {
   const [expandedId, setExpandedId] = useState(null);
   const [updatingId, setUpdatingId] = useState(null);
   const [deletingId, setDeletingId] = useState(null);
+  const [trashTick, setTrashTick] = useState(0);
   // 429: solo los mensajes sin atender hace 2 h o más.
   const [unattendedOnly, setUnattendedOnly] = useState(false);
   // 428: contactos bloqueados (para no pedir bloquear lo que ya lo está y para la lista de abajo).
@@ -188,6 +190,13 @@ export default function AdminMessages() {
     }
   };
 
+  // 982: después de contestar se ofrece marcarlo como atendido (se queda esperando a que la persona regrese al panel).
+  const askHandled = async (message) => {
+    if ((message.status || "nuevo") !== "nuevo") return;
+    if (!await confirmDialog(t("messages.markHandledAsk", { name: message.name }), { confirmLabel: t("messages.markHandledYes"), cancelLabel: t("messages.markHandledNo") })) return;
+    if (await tryAction(() => db.updateContactMessageStatus(message.id, "atendido"), t("common.saveError"))) load({ silent: true });
+  };
+
   // 428: marca el mensaje como spam y bloquea su correo y teléfono (los que tenga) para que los próximos lleguen ya como spam.
   const handleSpam = async (message) => {
     const targets = blockTargets(message);
@@ -232,10 +241,12 @@ export default function AdminMessages() {
   };
 
   const handleDelete = async (id) => {
-    if (!await confirmDialog(t("common.confirmDelete"))) return;
+    const name = messages.find((m) => m.id === id)?.name || "";
+    if (!await confirmDialog(t("trash.messageConfirm", { name }))) return;
     setDeletingId(id);
     try {
-      await db.deleteContactMessage(id);
+      await db.trashContactMessage(id);
+      setTrashTick((n) => n + 1);
       load();
     } catch (err) {
       notify(err.message || "Error al eliminar el mensaje");
@@ -334,7 +345,8 @@ export default function AdminMessages() {
                 const isNew = (message.status || "nuevo") === "nuevo";
                 const spam = isSpam(message);
                 const late = isMessageUnattended(message, now);
-                const age = late ? unattendedAge(message, now) : null;
+                // 981: cuánto lleva esperando, desde el primer momento (en rojo al pasar de dos horas).
+                const age = isTracked(message) ? unattendedAge(message, now) : null;
                 const expanded = expandedId === message.id;
                 const whatsapp = whatsappUrl(message.phone); // con el 52 de México: sin él el chat no abre (980)
                 const isLong = (message.message || "").length > PREVIEW_LENGTH;
@@ -347,7 +359,9 @@ export default function AdminMessages() {
 
                 return (
                   <tr key={message.id} className="admin-row">
-                    <td className="cell-date">{new Date(message.created_at).toLocaleDateString("es-MX", { day: "2-digit", month: "short", year: "numeric" })}</td>
+                    <td className="cell-date">
+                      {new Date(message.created_at).toLocaleString("es-MX", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })}
+                    </td>
                     <td className="cell-name">
                       {message.name}
                       {["whatsapp", "simulador", "estimacion", "comparador", "alerta", "guia", "asesor", "visita", "visita_cambio", "visita_solicitud"].includes(message.channel) && <span className="form-hint d-block m-0">{t(`messages.via_${message.channel}`)}</span>}
@@ -400,15 +414,22 @@ export default function AdminMessages() {
                         </button>
                       )}
                       {late && <span className="form-hint d-block m-0 message-late" data-testid="message-unattended">{t(`messages.unattended.${age.unit}`, { count: age.count })}</span>}
+                      {!late && age && (
+                        <span className="form-hint d-block m-0">
+                          {messageAgeHours(message, now) < 1
+                            ? t("messages.waitingMinutes", { count: Math.max(1, Math.floor(messageAgeHours(message, now) * 60)) })
+                            : t("messages.waitingHours", { count: age.count })}
+                        </span>
+                      )}
                     </td>
                     <td className="admin-table__actions cell-actions">
                       {whatsapp && (
-                        <a href={whatsapp} target="_blank" rel="noreferrer" className="btn btn-outline btn-sm">
+                        <a href={whatsapp} target="_blank" rel="noreferrer" className="btn btn-outline btn-sm" onClick={() => askHandled(message)}>
                           {t("detail.whatsapp")}
                         </a>
                       )}
                       {message.email && (
-                        <a href={`mailto:${message.email}`} className="btn btn-outline btn-sm">
+                        <a href={`mailto:${message.email}`} className="btn btn-outline btn-sm" onClick={() => askHandled(message)}>
                           {t("detail.email")}
                         </a>
                       )}
@@ -417,6 +438,7 @@ export default function AdminMessages() {
                         phone={message.phone}
                         email={message.email}
                         emailSubject={t("messages.templates.emailSubject")}
+                        onSend={() => askHandled(message)}
                       />
                       {message.channel === "estimacion" && hasSection("valuacion") && (
                         <Link to="/admin/valuacion" state={{ prefill: valuationPrefill(message) }} className="btn btn-primary btn-sm">
@@ -471,6 +493,15 @@ export default function AdminMessages() {
           </tbody>
         </table>
       </div>
+
+      <TrashPanel
+        load={() => db.getContactMessages({ trashed: true })}
+        describe={(m) => ({ name: m.name, detail: String(m.message || "").slice(0, 80) })}
+        onRestore={(id) => db.restoreContactMessage(id)}
+        onDelete={(id) => db.deleteContactMessage(id)}
+        onChanged={() => load({ silent: true })}
+        reload={trashTick}
+      />
 
       <details className="card mt-5" data-testid="blocked-contacts">
         <summary>{t("messages.blockedList.title", { count: blocked.length })}</summary>
