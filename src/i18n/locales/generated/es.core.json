@@ -250,6 +250,7 @@
   "copyLinkManual": "Copia este texto:"
  },
  "calculator": {
+  "chooseZone": "Elige tu zona",
   "askFormal": "Pedir estimación formal",
   "talkToAdvisor": "Hablar con un asesor",
   "whatsappText": "Hola, usé la calculadora del sitio: {{type}} de {{area}} m² en {{zone}}, estimación {{value}}. Me gustaría una estimación formal.",
