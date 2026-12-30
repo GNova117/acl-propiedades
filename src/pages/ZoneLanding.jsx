@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import Properties from "./Properties";
 import NotFound from "./NotFound";
+import LoadFailed from "../components/LoadFailed";
 import ZoneStats from "../components/ZoneStats";
 import ZoneFaq, { buildZoneFaq } from "../components/ZoneFaq";
 import { breadcrumbJsonLd, faqJsonLd } from "../lib/structuredData";
@@ -25,28 +26,40 @@ export default function ZoneLanding() {
   const city = findCityBySlug(zoneSlug, cities);
   const [list, setList] = useState(null);
   const [zoneNames, setZoneNames] = useState(null);
+  const [marketFailed, setMarketFailed] = useState(false);
+  const [zonesFailed, setZonesFailed] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     if (!city) return undefined;
     let active = true;
     db.getMarketRows()
-      .then((rows) => active && setList(rows))
-      .catch(() => active && setList([]));
+      .then((rows) => {
+        if (!active) return;
+        setList(rows);
+        setMarketFailed(false);
+      })
+      .catch(() => {
+        if (!active) return;
+        setList([]);
+        setMarketFailed(true); // 626: sin datos por un corte no se le pide a Google que no la indexe
+      });
     return () => {
       active = false;
     };
-  }, [city]);
+  }, [city, reloadKey]);
 
   useEffect(() => {
     if (!colonySlug) return undefined;
     let active = true;
+    setZonesFailed(false);
     db.getZoneNames()
       .then((zones) => active && setZoneNames(zones.map((z) => z.name)))
-      .catch(() => active && setZoneNames([]));
+      .catch(() => active && setZonesFailed(true));
     return () => {
       active = false;
     };
-  }, [colonySlug]);
+  }, [colonySlug, reloadKey]);
 
   // Ciudad o colonia que se está viendo y sus preguntas frecuentes (con su JSON-LD para Google).
   const colonyZoneName = colonySlug && zoneNames ? findColonyZone(zoneNames, zoneSlug, colonySlug) : null;
@@ -70,6 +83,7 @@ export default function ZoneLanding() {
   if (!city) return ready ? <NotFound /> : <LoadingState />;
 
   if (colonySlug) {
+    if (zonesFailed) return <LoadFailed className="container" onRetry={() => setReloadKey((n) => n + 1)} />;
     if (zoneNames === null) return null;
     const zoneName = findColonyZone(zoneNames, zoneSlug, colonySlug);
     if (!zoneName) return <NotFound />;
@@ -79,7 +93,7 @@ export default function ZoneLanding() {
       <Properties
         zoneFilter={zoneName}
         // Una colonia sin propiedades disponibles no se indexa: sería una página casi vacía.
-        noindex={list !== null && !summary}
+        noindex={list !== null && !marketFailed && !summary}
         jsonLd={zoneLd}
         footerExtra={<ZoneFaq place={colony} pairs={faqPairs} />}
         title={t("properties.colonyTitle", { colony, city })}

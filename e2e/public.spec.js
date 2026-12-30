@@ -254,6 +254,8 @@ test.describe("Calculadoras", () => {
     await go("/calculadora");
     const resultado = page.locator(".calculator-card__result, main").first();
     await page.selectOption("#calc-zone", { index: 1 });
+    await page.locator("#calc-land").fill("200"); // 726: las superficies empiezan vacías
+    await page.locator("#calc-built").fill("120");
     const inicial = await page.locator("main").innerText();
     await page.locator("#calc-built").fill("300");
     await expect.poll(() => page.locator("main").innerText()).not.toBe(inicial);

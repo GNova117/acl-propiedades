@@ -414,6 +414,7 @@
     }
   },
   "calculator": {
+    "chooseZone": "Choose your area",
     "askFormal": "Request a formal estimate",
     "talkToAdvisor": "Talk to an advisor",
     "whatsappText": "Hi, I used the calculator on your site: {{type}} of {{area}} m² in {{zone}}, estimate {{value}}. I would like a formal estimate.",
@@ -3518,6 +3519,7 @@
       "contado": "You pay everything at once, no interest."
     },
     "infonavitUnavailable": "Enter your salary and age to calculate your Infonavit credit.",
+    "infonavitNeedsSex": "Choose your sex: at your age it changes the Infonavit loan term.",
     "coversAll": "Your credit and savings cover the whole home.",
     "needsDown": "You would need {{amount}} as a down payment.",
     "upfront": "You need upfront",

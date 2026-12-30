@@ -1,9 +1,10 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import Seo from "../components/Seo";
 import { BUYER_GUIDE } from "../lib/buyerGuide";
-import { isValidPhone, sendLead } from "../lib/lead";
+import { isValidPhone } from "../lib/lead";
+import { retryPendingGuideLead, sendGuideLead } from "../lib/guideLead";
 import "./PublicForms.css";
 
 // Guía del comprador en PDF a cambio de nombre y teléfono. El PDF se arma en
@@ -16,8 +17,13 @@ export default function BuyerGuide() {
   const { t } = useTranslation();
   const [lead, setLead] = useState(initialLead);
   const [errors, setErrors] = useState({});
-  const [status, setStatus] = useState("idle"); // idle | sending | done | error | pdfError
+  const [status, setStatus] = useState("idle"); // idle | sending | done | pdfError
   const [downloading, setDownloading] = useState(false);
+
+  // 752: si la vez pasada no se pudo registrar, se vuelve a intentar.
+  useEffect(() => {
+    retryPendingGuideLead();
+  }, []);
 
   const changeLead = (e) => setLead((prev) => ({ ...prev, [e.target.name]: e.target.value }));
 
@@ -44,21 +50,8 @@ export default function BuyerGuide() {
     if (Object.keys(next).length > 0) return;
 
     setStatus("sending");
-    const outcome = await sendLead({
-      rateKey: "acl_guia_last_submit",
-      honeypot: lead.empresa,
-      name: lead.name,
-      phone: lead.phone,
-      message: "Descargó la Guía del comprador.",
-      channel: "guia",
-      details: null,
-    });
-    // Con "rateLimited" esta persona ya dejó sus datos hace un momento: se le
-    // entrega la guía de todos modos en vez de pedirle que espere.
-    if (outcome === "error") {
-      setStatus("error");
-      return;
-    }
+    // 752: la guía se entrega aunque falle el registro; ese se reintenta aparte.
+    await sendGuideLead(lead);
     setStatus((await download()) ? "done" : "pdfError");
     setLead(initialLead);
   };
@@ -127,7 +120,6 @@ export default function BuyerGuide() {
                   {errors.phone && <span className="form-error">{errors.phone}</span>}
                 </div>
               </div>
-              {status === "error" && <p className="form-error" role="alert">{t("contact.error")}</p>}
               <button type="submit" className="btn btn-primary btn-block" disabled={status === "sending"}>
                 {status === "sending" ? <span className="spinner" /> : null}
                 {status === "sending" ? t("buyerGuide.preparing") : t("buyerGuide.submit")}

@@ -11,6 +11,7 @@
 import { createHmac } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 import { CHAT_LIMITS, clientIp, normalizePropertyCode, summarizePropertiesForChat, validateIncomingMessages } from "../src/lib/chatbot.js";
+import { accentPattern } from "../src/lib/propertySearch.js";
 import { ChatbotError, DEFAULT_MODEL, runChat } from "../server/chatbot.js";
 
 const HOUR_MS = 60 * 60 * 1000;
@@ -120,7 +121,7 @@ export default async function handler(req, res) {
     let query = anon.from("properties").select("code, title, price, zone, bedrooms, area_m2, type, operation_type").eq("active", true).eq("status", "disponible").limit(MAX_PROPERTIES_FETCHED);
     if (args.type) query = query.eq("type", args.type);
     if (args.operation) query = query.eq("operation_type", args.operation);
-    if (args.zone) query = query.ilike("zone", `%${args.zone}%`);
+    if (args.zone) query = query.filter("zone", "imatch", accentPattern(args.zone)); // 809
     if (args.minPrice != null) query = query.gte("price", args.minPrice);
     if (args.maxPrice != null) query = query.lte("price", args.maxPrice);
     if (args.minBedrooms != null) query = query.gte("bedrooms", args.minBedrooms);

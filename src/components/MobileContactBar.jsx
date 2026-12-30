@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { OFFICE_WHATSAPP } from "../lib/office";
 import "./MobileContactBar.css";
@@ -9,6 +9,7 @@ import { siteOrigin } from "../lib/site";
 export const OPEN_SCHEDULE_EVENT = "acl:open-schedule-visit";
 export const SCHEDULE_TARGET_ID = "agendar-visita";
 export const OPEN_CHAT_EVENT = "acl:open-chat";
+const BAR_HEIGHT = 80; // alto de la barra con su margen
 
 // Barra fija al pie de la ficha de propiedad en pantallas angostas, donde
 // "Agendar visita" queda hasta el final de la página. "Agendar visita" baja
@@ -24,9 +25,32 @@ export default function MobileContactBar({ property }) {
     return () => document.body.classList.remove("has-mobile-bar");
   }, []);
 
-  const label = property.code ? `${property.title.trim()} (${property.code})` : property.title.trim();
-  const text = `${t("mobileBar.whatsappText", { property: label })}\n${siteOrigin()}${propertyPath(property)}`;
-  const whatsappUrl = `https://wa.me/${OFFICE_WHATSAPP}?text=${encodeURIComponent(text)}`;
+  // 672: en la primera pantalla la barra tapaba el precio. Se quita solo mientras caería encima de él.
+  const [hidden, setHidden] = useState(false);
+  useEffect(() => {
+    const check = () => {
+      const price = document.querySelector(".property-detail__price");
+      if (!price) return setHidden(false);
+      const { top, bottom } = price.getBoundingClientRect();
+      return setHidden(top < window.innerHeight && bottom > window.innerHeight - BAR_HEIGHT);
+    };
+    check();
+    window.addEventListener("scroll", check, { passive: true });
+    window.addEventListener("resize", check);
+    // La ficha cambia de alto al llegar fotos y datos sin que nadie se desplace.
+    const resize = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(check);
+    resize?.observe(document.body);
+    return () => {
+      window.removeEventListener("scroll", check);
+      window.removeEventListener("resize", check);
+      resize?.disconnect();
+    };
+  }, [property?.id]);
+
+  // Sin propiedad (una página que use la barra para otra cosa) el WhatsApp de la oficina se abre sin mensaje escrito.
+  const label = property?.code ? `${property.title.trim()} (${property.code})` : property?.title?.trim();
+  const text = property ? `${t("mobileBar.whatsappText", { property: label })}\n${siteOrigin()}${propertyPath(property)}` : "";
+  const whatsappUrl = `https://wa.me/${OFFICE_WHATSAPP}${text ? `?text=${encodeURIComponent(text)}` : ""}`;
 
   const handleSchedule = () => {
     window.dispatchEvent(new Event(OPEN_SCHEDULE_EVENT));
@@ -35,7 +59,7 @@ export default function MobileContactBar({ property }) {
   };
 
   return (
-    <div className="mobile-contact-bar" role="region" aria-label={t("mobileBar.schedule")}>
+    <div className={`mobile-contact-bar${hidden ? " is-hidden" : ""}`} role="region" aria-label={t("mobileBar.schedule")}>
       <button type="button" className="btn btn-primary mobile-contact-bar__schedule" onClick={handleSchedule}>
         {t("mobileBar.schedule")}
       </button>
