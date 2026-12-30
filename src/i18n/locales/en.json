@@ -6744,7 +6744,6 @@
     }
   },
   "rentFilters": {
-    "anyLease": "Any lease",
     "title": "Rental details",
     "furnished": "Furnished only",
     "pets": "Pets allowed",

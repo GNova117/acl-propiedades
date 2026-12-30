@@ -1932,12 +1932,12 @@
   }
  },
  "rentFilters": {
-  "anyLease": "Any length",
   "title": "Rental details",
   "furnished": "Furnished only",
   "pets": "Pets allowed",
   "maxDeposit": "Maximum deposit",
   "maxLease": "Minimum lease length",
+  "anyLease": "Any length",
   "leaseMonths_one": "Up to {{count}} month",
   "leaseMonths_other": "Up to {{count}} months",
   "availableBy": "Available no later than"

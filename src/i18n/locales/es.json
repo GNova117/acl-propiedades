@@ -6744,7 +6744,6 @@
     }
   },
   "rentFilters": {
-    "anyLease": "Cualquier plazo",
     "title": "Datos de la renta",
     "furnished": "Solo amuebladas",
     "pets": "Aceptan mascotas",

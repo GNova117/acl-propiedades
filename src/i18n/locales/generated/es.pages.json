@@ -1932,12 +1932,12 @@
   }
  },
  "rentFilters": {
-  "anyLease": "Cualquier plazo",
   "title": "Datos de la renta",
   "furnished": "Solo amuebladas",
   "pets": "Aceptan mascotas",
   "maxDeposit": "Depósito máximo",
   "maxLease": "Plazo mínimo del contrato",
+  "anyLease": "Cualquier plazo",
   "leaseMonths_one": "Hasta {{count}} mes",
   "leaseMonths_other": "Hasta {{count}} meses",
   "availableBy": "Disponible a más tardar el"
