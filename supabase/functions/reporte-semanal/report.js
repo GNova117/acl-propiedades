@@ -159,7 +159,7 @@ export function reportRows(report) {
   ];
 }
 
-export function renderWeeklyEmail(report, { siteUrl = "https://acl-propiedades.vercel.app" } = {}) {
+export function renderWeeklyEmail(report, { siteUrl = "https://www.acl-propiedades.com" } = {}) {
   const range = formatRange(report.windows.current);
   const subject = `Resumen semanal de ACL Propiedades: ${range}`;
   const rows = reportRows(report);

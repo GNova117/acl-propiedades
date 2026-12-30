@@ -14,7 +14,7 @@
 import { renderEmail } from "./emailLayout.js";
 
 export const TIMEZONE = "America/Mexico_City";
-export const DEFAULT_SITE_URL = "https://acl-propiedades.vercel.app";
+export const DEFAULT_SITE_URL = "https://www.acl-propiedades.com";
 
 // Ventanas de los recordatorios, en minutos que faltan para la visita. pg_cron corre cada
 // 15 min, así que cada ventana mide más que eso: toda visita cae en al menos una corrida
