@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { db } from "../../lib/dataStore";
+import { tryAction } from "../../lib/loadError";
 import { buildVisitReport, reasonLabel } from "../../lib/visitReport";
 import {
   isReportSent,
