@@ -45,11 +45,12 @@ export default function MobileContactBar({ property }) {
       window.removeEventListener("resize", check);
       resize?.disconnect();
     };
-  }, [property.id]);
+  }, [property?.id]);
 
-  const label = property.code ? `${property.title.trim()} (${property.code})` : property.title.trim();
-  const text = `${t("mobileBar.whatsappText", { property: label })}\n${siteOrigin()}${propertyPath(property)}`;
-  const whatsappUrl = `https://wa.me/${OFFICE_WHATSAPP}?text=${encodeURIComponent(text)}`;
+  // Sin propiedad (una página que use la barra para otra cosa) el WhatsApp de la oficina se abre sin mensaje escrito.
+  const label = property?.code ? `${property.title.trim()} (${property.code})` : property?.title?.trim();
+  const text = property ? `${t("mobileBar.whatsappText", { property: label })}\n${siteOrigin()}${propertyPath(property)}` : "";
+  const whatsappUrl = `https://wa.me/${OFFICE_WHATSAPP}${text ? `?text=${encodeURIComponent(text)}` : ""}`;
 
   const handleSchedule = () => {
     window.dispatchEvent(new Event(OPEN_SCHEDULE_EVENT));
