@@ -2,7 +2,7 @@
 
 ## Cómo está organizado
 
-- `supabase/migrations/NNNN_titulo.sql` — **la fuente**: una migración por bloque, en orden (hoy 166).
+- `supabase/migrations/NNNN_titulo.sql` — **la fuente**: una migración por bloque, en orden (hoy 180).
 - `supabase/schema.sql` — se **genera** uniendo las migraciones (`npm run schema:build`). Sigue sirviendo para pegarlo completo en
   el SQL Editor de una base nueva. CI falla si no coincide con las migraciones (`npm run schema:check`).
 - `scripts/migrate.mjs` aplica las pendientes y lleva la cuenta en `supabase_migrations.schema_migrations` (la misma tabla que usa la
@@ -14,7 +14,7 @@ No hay que volver a correr nada: solo **marcar** lo existente como aplicado.
 
 ```bash
 export DATABASE_URL='postgresql://postgres:…@…supabase.co:5432/postgres'   # Project Settings → Database → Connection string
-npm run db:migrate -- status                  # todo aparece pendiente
+npm run db:migrate -- status                  # solo lee; dice cuáles parecen ya corridas
 npm run db:migrate -- baseline --through 0114 # marca 0001…0114 como aplicadas (SIN ejecutarlas)
 npm run db:migrate -- status                  # 114 aplicadas, 0 pendientes
 ```
@@ -29,7 +29,7 @@ npm run migration:new -- "Qué hace este cambio"   # crea supabase/migrations/01
 # …escribe el SQL (idealmente re-ejecutable)…
 npm run schema:build                              # regenera supabase/schema.sql
 git add supabase && git commit
-# al desplegar:
+# al desplegar (lo hace sola la publicación automática, si está encendida: docs/publicacion-automatica.md):
 npm run db:migrate -- up                          # aplica solo lo pendiente
 ```
 

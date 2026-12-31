@@ -1,0 +1,63 @@
+# Configuración de Supabase que usa la publicación automática (.github/workflows/publicar.yml) al subir las funciones.
+#
+# verify_jwt = false: las llama la base de datos (pg_cron y triggers) y se protegen con su propio secreto (x-cron-secret, ver
+# functions/_shared/cronAuth.js). verify_jwt = true: las llama el navegador. Una función nueva TIENE que estar en esta lista; lo revisa
+# supabase/configuracionFunciones.test.js, que además exige que toda función con false compruebe el secreto.
+project_id = "acl-propiedades"
+
+[functions.agenda-recordatorio-30min]
+verify_jwt = false
+
+[functions.agenda-recordatorio-cliente]
+verify_jwt = false
+
+[functions.agenda-resumen-diario]
+verify_jwt = false
+
+[functions.alertas-propiedades]
+verify_jwt = false
+
+[functions.depurar-papeleria]
+verify_jwt = false
+
+[functions.enviar-push]
+verify_jwt = false
+
+[functions.errores-aviso]
+verify_jwt = false
+
+[functions.mensaje-contacto-whatsapp]
+verify_jwt = false
+
+[functions.portal-avisos]
+verify_jwt = false
+
+[functions.prospecto-coincidencias]
+verify_jwt = false
+
+[functions.reporte-semanal]
+verify_jwt = false
+
+[functions.resumen-correo-diario]
+verify_jwt = false
+
+[functions.seguimientos-resumen-diario]
+verify_jwt = false
+
+[functions.visita-correo]
+verify_jwt = false
+
+[functions.visita-recordatorios]
+verify_jwt = false
+
+[functions.avance-obra]
+verify_jwt = true
+
+[functions.enviar-correo]
+verify_jwt = true
+
+[functions.expediente-compartido]
+verify_jwt = true
+
+[functions.invitar-usuario]
+verify_jwt = true

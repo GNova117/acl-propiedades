@@ -73,14 +73,14 @@ begin
   assert c.id is not null, 'el mensaje de la página se vuelve prospecto';
   assert c.advisor_id = '00000000-0000-0000-0000-0000000000a1' and c.stage = 'nuevo' and c.source = 'sitio', 'nuevo, del sitio y de ese asesor';
   assert c.name = 'Luis Visitante' and c.phone = '8715550123' and c.notes = 'Busco casa en Lerdo', 'con lo que escribió';
-  assert (select count(*) from prospectos where message_id = '00000000-0000-0000-0000-00000000b002') = 0, 'un mensaje normal no se vuelve prospecto solo';
+  assert (select advisor_id from prospectos where message_id = '00000000-0000-0000-0000-00000000b002') is not null, 'un mensaje normal también se vuelve prospecto, con asesor (migración 0180)';
 
   -- Push: la oficina de siempre por cada mensaje, y el asesor directo a Prospectos solo en el de su página.
   assert (select count(*) from net.http_calls where url like '%/functions/v1/enviar-push' and body ->> 'section' = 'mensajes') = 2, 'la oficina recibe los dos';
-  select * into c from net.http_calls where url like '%/functions/v1/enviar-push' and body ->> 'advisorId' is not null;
+  select * into c from net.http_calls where url like '%/functions/v1/enviar-push' and body ->> 'title' like 'Escribieron en tu tarjeta%';
   assert c.body ->> 'advisorId' = '00000000-0000-0000-0000-0000000000a1', 'push al asesor de la página';
   assert c.body ->> 'url' = '/admin/prospectos' and c.body ->> 'title' = 'Escribieron en tu tarjeta: Luis Visitante', 'directo a Prospectos';
-  assert (select count(*) from net.http_calls where url like '%/functions/v1/enviar-push' and body ->> 'advisorId' is not null) = 1, 'solo uno';
+  assert (select count(*) from net.http_calls where url like '%/functions/v1/enviar-push' and body ->> 'title' like 'Escribieron en tu tarjeta%') = 1, 'solo uno';
 
   -- WhatsApp: el número del asesor se suma a los destinatarios del aviso (el de la oficina ya iba).
   select * into c from net.http_calls where url like '%/functions/v1/mensaje-contacto-whatsapp' and body ->> 'name' = 'Luis Visitante';

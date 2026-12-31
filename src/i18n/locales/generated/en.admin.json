@@ -35,7 +35,7 @@
   "channel": "Channel",
   "search": "Search",
   "searchPlaceholder": "Name, phone, email or text",
-  "subtitle": "Everything that reaches the site: contact form, visit requests, WhatsApp, alerts, estimates and the loan comparison. Filter by channel to separate it.",
+  "subtitle": "Everything that reaches the site: contact form, visit requests, WhatsApp, alerts, estimates and the loan comparison. Filter by channel to separate it. Every lead moves to Prospects on its own, with an advisor; if they already were one, the message is added to them.",
   "channels": {
    "contacto": "Contact form",
    "asesor": "Advisor page",

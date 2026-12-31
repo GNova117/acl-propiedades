@@ -3,6 +3,7 @@
 import { sortTestimonials } from "../../testimonialMedia";
 import { DEMO_ADMIN } from "../../seedData";
 import { messageToProspectFields } from "../../prospects";
+import { planPromotion, untouchedProspectOf } from "../../messagePromotion";
 import { compressImageFiles } from "../../imageCompression";
 import { DEVELOPMENTS_SEED, developmentHoldsSeed } from "../../developmentsSeed";
 import { developmentSlug, resolveDevelopmentMedia, buildDevelopmentPayload, developmentLinks } from "../../developments";
@@ -273,8 +274,29 @@ export const contentMethods = {
     // Igual que el trigger de la base: lo que escriben en la tarjeta de un asesor le llega ya como prospecto suyo.
     if (!spam && message.channel === "asesor" && message.advisor_id) {
       await this.addProspect(messageToProspectFields(message, null));
+    } else {
+      await this._promoteMessage(message);
     }
     return true;
+  },
+
+  // El mensaje de un interesado se vuelve prospecto solo (o se suma al que ya tenía abierto), igual que el trigger de la migración 0180.
+  async _promoteMessage(message) {
+    if (message.prospecto_id) return;
+    const [prospects, advisors, properties, timeOff] = await Promise.all([this.getProspects(), this.getAdvisors(), this.getProperties({}), this.getAllAdvisorTimeOff()]);
+    const plan = planPromotion(message, { prospects, advisors, properties, timeOff, alerts: readStore(KEYS.alerts, []) });
+    if (!plan) return;
+    let prospectId;
+    if (plan.create) {
+      const { created_by, ...fields } = plan.create;
+      prospectId = (await this.addProspect(fields)).id;
+      // Directo, sin updateProspect: no cuenta como una edición (ver untouchedProspectOf).
+      writeStore(KEYS.prospects, readStore(KEYS.prospects, []).map((p) => (p.id === prospectId ? { ...p, created_by, updated_at: p.created_at } : p)));
+    } else {
+      prospectId = plan.update.id;
+      await this.updateProspect(prospectId, plan.update.fields);
+    }
+    writeStore(KEYS.messages, readStore(KEYS.messages, []).map((m) => (m.id === message.id ? { ...m, prospecto_id: prospectId } : m)));
   },
 
   async getBlockedContacts() {
@@ -364,11 +386,29 @@ export const contentMethods = {
     const messages = readStore(KEYS.messages, []);
     const idx = messages.findIndex((m) => m.id === id);
     if (idx === -1) throw new Error("Mensaje no encontrado");
+    const previous = messages[idx].status;
     const handled = status === "atendido"
       ? { handled_by: getSession()?.user?.email || DEMO_ADMIN.email, handled_at: new Date().toISOString(), ...(note === undefined ? {} : { handled_note: note || null }) }
       : status === "nuevo" ? { handled_by: null, handled_at: null, handled_note: null } : {};
     messages[idx] = { ...messages[idx], status, ...handled };
     writeStore(KEYS.messages, messages);
+    // Marcarlo como spam quita el prospecto que creó (si nadie lo ha tocado); «No es spam» lo vuelve a crear.
+    if (status === "spam" && previous !== "spam") {
+      const untouched = untouchedProspectOf(messages[idx], {
+        prospects: readStore(KEYS.prospects, []),
+        messages,
+        contacts: readStore(KEYS.prospectContacts, []),
+        citas: readStore(KEYS.agendaCitas, []),
+        selections: readStore(KEYS.selections, []),
+      });
+      if (untouched) {
+        await this.deleteProspect(untouched.id);
+        messages[idx] = { ...messages[idx], prospecto_id: null };
+        writeStore(KEYS.messages, messages);
+      }
+    } else if (previous === "spam" && status !== "spam") {
+      await this._promoteMessage(messages[idx]);
+    }
     return messages[idx];
   },
 

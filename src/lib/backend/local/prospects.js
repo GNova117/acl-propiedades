@@ -25,6 +25,7 @@ export const prospectsMethods = {
     moveProspecto("prospectContacts");
     moveProspecto("agendaCitas");
     moveProspecto("selections");
+    moveProspecto("messages");
     writeStore(
       KEYS.internalNotes,
       readStore(KEYS.internalNotes, []).map((n) => (n.entity_type === "prospect" && n.entity_id === removeId ? { ...n, entity_id: keepId } : n))

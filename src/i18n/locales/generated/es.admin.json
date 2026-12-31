@@ -35,7 +35,7 @@
   "channel": "Canal",
   "search": "Buscar",
   "searchPlaceholder": "Nombre, teléfono, correo o texto",
-  "subtitle": "Todo lo que llega al sitio: formulario de contacto, solicitudes de visita, WhatsApp, alertas, estimaciones y comparador. Filtra por canal para separarlo.",
+  "subtitle": "Todo lo que llega al sitio: formulario de contacto, solicitudes de visita, WhatsApp, alertas, estimaciones y comparador. Filtra por canal para separarlo. Cada interesado pasa solo a Prospectos, con su asesor; si ya era prospecto, el mensaje se le suma.",
   "channels": {
    "contacto": "Formulario de contacto",
    "asesor": "Página de un asesor",
