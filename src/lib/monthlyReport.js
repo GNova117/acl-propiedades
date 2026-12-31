@@ -66,6 +66,7 @@ export function buildMonthlyReport({ year, month, data }) {
   const prev = previousMonth(year, month);
   const current = metrics(data, year, month);
   const previous = metrics(data, prev.year, prev.month);
+  const lastYear = metrics(data, year - 1, month);
 
   const propertyById = new Map((data.properties || []).map((p) => [p.id, p]));
   const advisorById = new Map((data.advisors || []).map((a) => [a.id, a]));
@@ -94,6 +95,7 @@ export function buildMonthlyReport({ year, month, data }) {
     previousKey: monthKey(prev.year, prev.month),
     current,
     previous,
+    lastYear,
     sales,
     prospectsBySource: monthProspects ? countBy(monthProspects, (p) => p.source || "manual") : null,
     visitsByInterest: monthVisits ? countBy(monthVisits, (v) => v.interest || "—") : null,

@@ -9,5 +9,6 @@ export const JOBS = [
   "prospecto-coincidencias",
   "portal-avisos",
   "reporte-semanal",
+  "resumen-correo-diario",
   "errores-aviso",
 ];

@@ -17,6 +17,7 @@ import {
   supportsDiskSink,
   writeBackupZip,
 } from "./backupFiles";
+import { encryptBackup } from "./backupCrypto";
 
 export const TABLES = [
   "zones", "advisors", "properties", "property_advisors", "property_types", "amenities_catalog",
@@ -29,10 +30,10 @@ export const TABLES = [
   "secretaria_documentos", "valuation_estimates", "prospectos", "prospecto_etapas", "prospecto_asesores", "property_trash_notes", "property_publications", "development_price_log", "prospecto_contactos", "visit_report_sends", "property_selections", "property_alerts", "signing_requests", "audit_log", "admin_roles", "admin_access",
   "blocked_contacts", "arco_requests", "blog_posts", "site_settings", "site_updates", "message_templates", "document_templates",
   "client_tramites", "client_portal_password_views", "privacy_consents", "document_access_log", "internal_notes", "advisor_goals",
-  "commissions", "shared_operations", "expense_concepts", "expense_reports", "expense_report_items", "developments",
+  "commissions", "shared_operations", "expense_concepts", "expense_concept_history", "liquidacion_history", "blog_post_views", "expense_reports", "expense_report_items", "developments",
   "development_holds", "open_houses", "property_contracts", "property_exact_location", "property_holds", "property_inspections",
   "property_offers", "property_owners", "property_archive_rule", "property_alert_deliveries", "visit_feedback",
-  "construccion_niveles", "construccion_fondos", "construccion_fotos", "material_price_history", "remodel_share_links",
+  "construccion_niveles", "construccion_fondos", "construccion_fotos", "material_price_history", "remodel_share_links", "client_file_shares", "client_file_share_opens",
   "market_snapshots", "solicitudes_avaluo", "solicitudes_credito", "retention_rules", "retention_purge_log", "datos_purge_log",
 ];
 
@@ -125,15 +126,17 @@ export const isBackupStale = () => {
 };
 
 // Genera el respaldo y dispara la descarga. Devuelve el resumen (meta).
-export async function downloadBackup() {
+export async function downloadBackup({ password = "" } = {}) {
   const backup = await collectBackup();
-  const blob = new Blob([JSON.stringify(backup)], { type: "application/json" });
+  const json = JSON.stringify(backup);
+  // 1190: con contraseña, el archivo sale cifrado.
+  const blob = new Blob([password ? await encryptBackup(json, password) : json], { type: "application/json" });
   const url = URL.createObjectURL(blob);
   const now = new Date();
   const stamp = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, "0")}${String(now.getDate()).padStart(2, "0")}`;
   const link = document.createElement("a");
   link.href = url;
-  link.download = `Respaldo_ACL_${stamp}.json`;
+  link.download = `Respaldo_ACL_${stamp}${password ? "_protegido" : ""}.json`;
   document.body.appendChild(link);
   link.click();
   link.remove();

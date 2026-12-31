@@ -113,7 +113,8 @@ test("un rol de solo lectura se puede crear con cualquier apartado (clientes inc
   const card = page.locator(".admin-zone-card", { has: page.getByRole("heading", { name: /Auditor/ }) });
   await expect(card).toBeVisible();
   await expect(card.getByText("Solo lectura")).toBeVisible();
-  await expect(card.getByText("Clientes")).toBeVisible();
+  // La tarjeta también lista el menú que verá el rol (1163); aquí se revisa el resumen de apartados.
+  await expect(card.locator("p.form-hint", { hasText: /^Clientes$/ })).toBeVisible();
 });
 
 // Accesibilidad de lo nuevo (aviso de modo visita, campos desactivados), en claro y oscuro.

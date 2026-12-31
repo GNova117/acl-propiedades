@@ -1,4 +1,3 @@
-import FilterSelect from "../../components/FilterSelect";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { db } from "../../lib/dataStore";
@@ -8,6 +7,9 @@ import "./admin.css";
 import "./AdminSecretaria.css";
 import LoadingState from "../../components/LoadingState";
 import { confirmDialog, notify } from "../../lib/toast";
+import SignatureModal from "../../components/SignatureModal";
+import { queries } from "../../lib/queries";
+import { useQuery } from "../../lib/useQuery";
 
 // Bitácoras de Secretaría: (1) control de llaves y (2) entradas/salidas de
 // documentos. Es un registro interno: solo se agregan filas y, en llaves, se
@@ -28,8 +30,14 @@ const fmtDate = (iso, locale) => (iso ? new Date(iso).toLocaleDateString(locale,
 const fmtTime = (iso, locale) => (iso ? new Date(iso).toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit", hour12: false }) : "—");
 const sameDay = (iso, ymd) => Boolean(iso) && new Date(iso).toDateString() === new Date(`${ymd}T00:00`).toDateString();
 
-const emptyKey = () => ({ date: todayStr(), time: nowTimeStr(), property_id: "", address: "", key_label: "", receiver_name: "", receiver_phone: "", signed_delivery: false, notes: "" });
-const emptyDoc = () => ({ date: todayStr(), time: nowTimeStr(), doc_type: "", property_client: "", movement: "entrada", person_name: "", person_id: "", signed: false, secretary_name: "" });
+const emptyKey = () => ({ date: todayStr(), time: nowTimeStr(), address: "", key_label: "", receiver_name: "", receiver_phone: "", signed_delivery: false, notes: "", property_id: "", due: "", signature: "" });
+const emptyDoc = () => ({ date: todayStr(), time: nowTimeStr(), doc_type: "", property_client: "", movement: "entrada", person_name: "", person_id: "", signed: false, secretary_name: "", signature: "" });
+const isOverdue = (row) => !row.returned_at && row.due_at && new Date(row.due_at) < new Date();
+const localParts = (iso) => {
+  const d = new Date(iso);
+  return { date: `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`, time: `${pad(d.getHours())}:${pad(d.getMinutes())}` };
+};
+const NONE = [];
 
 export default function AdminSecretaria() {
   const { t, i18n } = useTranslation();
@@ -38,10 +46,6 @@ export default function AdminSecretaria() {
   const no = t("secretaria.no");
   const [tab, setTab] = useState("keys");
   const [keys, setKeys] = useState([]);
-  const [properties, setProperties] = useState([]);
-  useEffect(() => {
-    Promise.resolve(db.getProperties({})).then(setProperties).catch(() => {});
-  }, []);
   const [docs, setDocs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -50,6 +54,11 @@ export default function AdminSecretaria() {
   const [saving, setSaving] = useState(false);
   const [search, setSearch] = useState("");
   const [onlyPending, setOnlyPending] = useState(false);
+  // 1072: fila que se está corrigiendo (queda el rastro). 1108: a quién se le pide la firma.
+  const [editingKey, setEditingKey] = useState(null);
+  const [editingDoc, setEditingDoc] = useState(null);
+  const [signing, setSigning] = useState("");
+  const properties = useQuery(queries.properties).data ?? NONE;
 
   const load = () => {
     setLoading(true);
@@ -88,7 +97,7 @@ export default function AdminSecretaria() {
     e.preventDefault();
     const f = keyForm;
     run(async () => {
-      await db.addSecretariaLog("keys", {
+      const values = {
         logged_at: toIso(f.date, f.time),
         // 968: la casa de la llave (migración 0173). Sin casa elegida no se manda.
         ...(f.property_id ? { property_id: f.property_id } : {}),
@@ -97,10 +106,14 @@ export default function AdminSecretaria() {
         receiver_name: f.receiver_name.trim(),
         receiver_phone: f.receiver_phone.trim() || null,
         signed_delivery: f.signed_delivery,
-        returned_at: null,
-        signed_reception: false,
         notes: f.notes.trim() || null,
-      });
+        property_id: f.property_id || null,
+        due_at: f.due ? new Date(f.due).toISOString() : null,
+        signature: f.signature || null,
+      };
+      if (editingKey) await db.updateSecretariaLog("keys", editingKey, values);
+      else await db.addSecretariaLog("keys", { ...values, returned_at: null, signed_reception: false });
+      setEditingKey(null);
       setKeyForm(emptyKey());
     });
   };
@@ -109,7 +122,7 @@ export default function AdminSecretaria() {
     e.preventDefault();
     const f = docForm;
     run(async () => {
-      await db.addSecretariaLog("docs", {
+      const values = {
         logged_at: toIso(f.date, f.time),
         doc_type: f.doc_type.trim(),
         property_client: f.property_client.trim(),
@@ -118,10 +131,47 @@ export default function AdminSecretaria() {
         person_id: f.person_id.trim() || null,
         signed: f.signed,
         secretary_name: f.secretary_name.trim() || null,
-      });
+        signature: f.signature || null,
+      };
+      if (editingDoc) await db.updateSecretariaLog("docs", editingDoc, values);
+      else await db.addSecretariaLog("docs", values);
+      setEditingDoc(null);
       setDocForm({ ...emptyDoc(), secretary_name: f.secretary_name });
     });
   };
+
+  const startEditKey = (r) => {
+    setEditingKey(r.id);
+    const due = r.due_at ? localParts(r.due_at) : null;
+    setKeyForm({ ...emptyKey(), ...localParts(r.logged_at), address: r.address || "", key_label: r.key_label || "", receiver_name: r.receiver_name || "", receiver_phone: r.receiver_phone || "", signed_delivery: Boolean(r.signed_delivery), notes: r.notes || "", property_id: r.property_id || "", due: due ? `${due.date}T${due.time}` : "", signature: r.signature || "" });
+    window.scrollTo({ top: 0 });
+  };
+  const startEditDoc = (r) => {
+    setEditingDoc(r.id);
+    setDocForm({ ...emptyDoc(), ...localParts(r.logged_at), doc_type: r.doc_type || "", property_client: r.property_client || "", movement: r.movement, person_name: r.person_name || "", person_id: r.person_id || "", signed: Boolean(r.signed), secretary_name: r.secretary_name || "", signature: r.signature || "" });
+    window.scrollTo({ top: 0 });
+  };
+  const chooseProperty = (e) => {
+    const property = properties.find((p) => p.id === e.target.value);
+    setKeyForm((prev) => ({ ...prev, property_id: e.target.value, address: prev.address || property?.address || property?.title || "" }));
+  };
+  const accept = ({ image }) => {
+    if (signing === "keys") setKeyForm((prev) => ({ ...prev, signature: image, signed_delivery: true }));
+    else setDocForm((prev) => ({ ...prev, signature: image, signed: true }));
+    setSigning("");
+  };
+  const editedMark = (r) =>
+    r.edits?.length ? (
+      <span className="form-hint" title={r.edits.map((e) => `${fmtDate(e.at, locale)} ${fmtTime(e.at, locale)} ${e.by || ""}: ${Object.entries(e.before || {}).map(([k, v]) => `${k}=${v ?? "—"}`).join(", ")}`).join("\n")}>
+        {t("secretaria.edited", { count: r.edits.length })}
+      </span>
+    ) : null;
+  const signatureField = (kind, value) => (
+    <div className="form-field">
+      <button type="button" className="btn btn-outline btn-sm" onClick={() => setSigning(kind)}>{value ? t("secretaria.signAgain") : t("secretaria.signHere")}</button>
+      {value && <img className="sec-signature" src={value} alt={t("secretaria.col.signature")} />}
+    </div>
+  );
 
   const registerReturn = async (row) => {
     const signed = await confirmDialog(t("secretaria.returnConfirm", { key: row.key_label }), { confirmLabel: t("secretaria.signedYes"), cancelLabel: t("secretaria.signedNo"), dismissible: true });
@@ -211,28 +261,30 @@ export default function AdminSecretaria() {
           </div>
 
           <form className="card sec-form" onSubmit={submitKey}>
-            <h2>{t("secretaria.keyFormTitle")}</h2>
+            <h2>{editingKey ? t("secretaria.editing") : t("secretaria.keyFormTitle")}</h2>
             <div className="sec-grid">
-              <div className="form-field"><label htmlFor="sec-key-date">{t("secretaria.col.date")}</label><input id="sec-key-date" type="date" required value={keyForm.date} onChange={setK("date")} /></div>
-              <div className="form-field"><label htmlFor="sec-key-time">{t("secretaria.col.time")}</label><input id="sec-key-time" type="time" required value={keyForm.time} onChange={setK("time")} /></div>
               <div className="form-field">
                 <label htmlFor="sec-key-property">{t("secretaria.field.property")}</label>
-                <FilterSelect id="sec-key-property" value={keyForm.property_id} onChange={(e) => {
-                  const property = properties.find((p) => String(p.id) === e.target.value);
-                  setKeyForm({ ...keyForm, property_id: e.target.value, address: keyForm.address || property?.address || property?.title || "" });
-                }}>
-                  <option value="">{t("secretaria.field.noProperty")}</option>
-                  {properties.map((p) => <option key={p.id} value={p.id}>{p.title}</option>)}
-                </FilterSelect>
+                <select id="sec-key-property" value={keyForm.property_id} onChange={chooseProperty}>
+                  <option value="">—</option>
+                  {properties.map((p) => (
+                    <option key={p.id} value={p.id}>{p.code ? `${p.code} · ` : ""}{p.title}</option>
+                  ))}
+                </select>
               </div>
+              <div className="form-field"><label htmlFor="sec-key-due">{t("secretaria.field.due")}</label><input id="sec-key-due" type="datetime-local" value={keyForm.due} onChange={setK("due")} /></div>
+              <div className="form-field"><label htmlFor="sec-key-date">{t("secretaria.col.date")}</label><input id="sec-key-date" type="date" required value={keyForm.date} onChange={setK("date")} /></div>
+              <div className="form-field"><label htmlFor="sec-key-time">{t("secretaria.col.time")}</label><input id="sec-key-time" type="time" required value={keyForm.time} onChange={setK("time")} /></div>
               <div className="form-field"><label htmlFor="sec-key-address">{t("secretaria.field.address")}</label><input id="sec-key-address" required value={keyForm.address} onChange={setK("address")} placeholder={t("secretaria.ph.address")} /></div>
               <div className="form-field"><label htmlFor="sec-key-label">{t("secretaria.field.keyLabel")}</label><input id="sec-key-label" required value={keyForm.key_label} onChange={setK("key_label")} placeholder={t("secretaria.ph.keyLabel")} /></div>
               <div className="form-field"><label htmlFor="sec-key-receiver">{t("secretaria.field.receiverName")}</label><input id="sec-key-receiver" required value={keyForm.receiver_name} onChange={setK("receiver_name")} placeholder={t("secretaria.ph.receiverName")} /></div>
               <div className="form-field"><label htmlFor="sec-key-phone">{t("secretaria.field.receiverPhone")}</label><input id="sec-key-phone" required value={keyForm.receiver_phone} onChange={setK("receiver_phone")} placeholder="871-XXX-XXXX" /></div>
               <div className="form-field sec-grid__wide"><label htmlFor="sec-key-notes">{t("secretaria.field.notes")}</label><input id="sec-key-notes" value={keyForm.notes} onChange={setK("notes")} placeholder={t("secretaria.ph.notes")} /></div>
               <label className="sec-check"><input type="checkbox" checked={keyForm.signed_delivery} onChange={setK("signed_delivery")} /> {t("secretaria.signedDeliveryCheck")}</label>
+              {signatureField("keys", keyForm.signature)}
             </div>
             <button type="submit" className="btn btn-primary" disabled={saving}>{t("secretaria.saveKey")}</button>
+            {editingKey && <button type="button" className="btn btn-outline" onClick={() => { setEditingKey(null); setKeyForm(emptyKey()); }}>{t("common.cancel")}</button>}
           </form>
 
           <div className="sec-toolbar">
@@ -255,19 +307,20 @@ export default function AdminSecretaria() {
                   <tr><td colSpan={11}>{keys.length === 0 ? t("secretaria.noKeys") : t("secretaria.noResults")}</td></tr>
                 ) : (
                   visibleKeys.map((r) => (
-                    <tr key={r.id} className={r.returned_at ? "" : "sec-row--pending"}>
+                    <tr key={r.id} className={isOverdue(r) ? "sec-row--overdue" : r.returned_at ? "" : "sec-row--pending"}>
                       <td>{fmtDate(r.logged_at, locale)}</td>
                       <td>{fmtTime(r.logged_at, locale)}</td>
                       <td>{r.address}</td>
                       <td>{r.key_label}</td>
                       <td>{r.receiver_name}</td>
                       <td>{r.receiver_phone || "—"}</td>
-                      <td>{r.signed_delivery ? yes : no}</td>
-                      <td>{r.returned_at ? `${fmtDate(r.returned_at, locale)} ${fmtTime(r.returned_at, locale)}` : <span className="sec-pill">{t("secretaria.lent")}</span>}</td>
+                      <td>{r.signed_delivery ? yes : no}{r.signature && <img className="sec-signature" src={r.signature} alt="" />}</td>
+                      <td>{r.returned_at ? `${fmtDate(r.returned_at, locale)} ${fmtTime(r.returned_at, locale)}` : <span className="sec-pill">{isOverdue(r) ? t("secretaria.overdue") : t("secretaria.lent")}</span>}{!r.returned_at && r.due_at ? <div className="form-hint">{t("secretaria.dueOn", { date: `${fmtDate(r.due_at, locale)} ${fmtTime(r.due_at, locale)}` })}</div> : null}</td>
                       <td>{r.returned_at ? (r.signed_reception ? yes : no) : "—"}</td>
-                      <td>{r.notes || "—"}</td>
+                      <td>{r.notes || "—"} {editedMark(r)}</td>
                       <td className="admin-table__actions">
                         {!r.returned_at && <button type="button" className="btn btn-primary btn-sm" onClick={() => registerReturn(r)} disabled={saving}>{t("secretaria.registerReturn")}</button>}
+                        <button type="button" className="btn btn-outline btn-sm" onClick={() => startEditKey(r)} disabled={saving}>{t("secretaria.edit")}</button>
                         <button type="button" className="btn btn-danger btn-sm" onClick={() => remove("keys", r.id)} disabled={saving}>{t("secretaria.delete")}</button>
                       </td>
                     </tr>
@@ -280,7 +333,7 @@ export default function AdminSecretaria() {
       ) : (
         <>
           <form className="card sec-form" onSubmit={submitDoc}>
-            <h2>{t("secretaria.docFormTitle")}</h2>
+            <h2>{editingDoc ? t("secretaria.editing") : t("secretaria.docFormTitle")}</h2>
             <div className="sec-grid">
               <div className="form-field"><label htmlFor="sec-doc-date">{t("secretaria.col.date")}</label><input id="sec-doc-date" type="date" required value={docForm.date} onChange={setD("date")} /></div>
               <div className="form-field"><label htmlFor="sec-doc-time">{t("secretaria.col.time")}</label><input id="sec-doc-time" type="time" required value={docForm.time} onChange={setD("time")} /></div>
@@ -297,8 +350,10 @@ export default function AdminSecretaria() {
               <div className="form-field"><label htmlFor="sec-doc-personid">{t("secretaria.field.personId")}</label><input id="sec-doc-personid" required value={docForm.person_id} onChange={setD("person_id")} placeholder={t("secretaria.ph.personId")} /></div>
               <div className="form-field"><label htmlFor="sec-doc-secretary">{t("secretaria.field.secretaryName")}</label><input id="sec-doc-secretary" required value={docForm.secretary_name} onChange={setD("secretary_name")} placeholder={t("secretaria.ph.secretaryName")} /></div>
               <label className="sec-check"><input type="checkbox" checked={docForm.signed} onChange={setD("signed")} /> {t("secretaria.signedDocCheck")}</label>
+              {signatureField("docs", docForm.signature)}
             </div>
             <button type="submit" className="btn btn-primary" disabled={saving}>{t("secretaria.saveDoc")}</button>
+            {editingDoc && <button type="button" className="btn btn-outline" onClick={() => { setEditingDoc(null); setDocForm(emptyDoc()); }}>{t("common.cancel")}</button>}
           </form>
 
           <div className="sec-toolbar">
@@ -329,9 +384,10 @@ export default function AdminSecretaria() {
                       <td><span className={`sec-pill sec-pill--${r.movement}`}>{t(`secretaria.movement.${r.movement === "entrada" ? "in" : "out"}`)}</span></td>
                       <td>{r.person_name}</td>
                       <td>{r.person_id || "—"}</td>
-                      <td>{r.signed ? yes : no}</td>
-                      <td>{r.secretary_name || "—"}</td>
+                      <td>{r.signed ? yes : no}{r.signature && <img className="sec-signature" src={r.signature} alt="" />}</td>
+                      <td>{r.secretary_name || "—"} {editedMark(r)}</td>
                       <td className="admin-table__actions">
+                        <button type="button" className="btn btn-outline btn-sm" onClick={() => startEditDoc(r)} disabled={saving}>{t("secretaria.edit")}</button>
                         <button type="button" className="btn btn-danger btn-sm" onClick={() => remove("docs", r.id)} disabled={saving}>{t("secretaria.delete")}</button>
                       </td>
                     </tr>
@@ -342,6 +398,7 @@ export default function AdminSecretaria() {
           </div>
         </>
       )}
+      {signing && <SignatureModal title={t("secretaria.signHere")} onAccept={accept} onCancel={() => setSigning("")} />}
     </div>
   );
 }

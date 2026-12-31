@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { downloadLegalDocPdf } from "../../lib/legalDocsPdf";
 import ContractGenerator from "../../components/ContractGenerator";
@@ -77,10 +76,7 @@ export default function AdminLegalDocs() {
       <ContractGenerator />
 
       <h2 className="mt-8">{t("documentTemplates.title")}</h2>
-      <p className="form-hint mb-6">
-        {t("documentTemplates.subtitle")}{" "}
-        <Link to="/admin/plantillas-documentos">{t("documentTemplates.manage")}</Link>
-      </p>
+      <p className="form-hint mb-6">{t("documentTemplates.subtitle")}</p>
       <TemplateDocGenerator />
     </div>
   );

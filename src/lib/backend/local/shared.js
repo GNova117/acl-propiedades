@@ -18,6 +18,7 @@ export const KEYS = {
   propertyTypes: "acl_local_property_types",
   session: "acl_local_session",
   clients: "acl_local_clients",
+  clientFileShares: "acl_local_client_file_shares",
   clientDocuments: "acl_local_client_documents",
   clientDocumentsTrash: "acl_local_client_documents_trash",
   clientLinks: "acl_local_client_links",

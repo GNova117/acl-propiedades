@@ -249,6 +249,13 @@ export const prospectsMethods = {
     return data;
   },
 
+  // 1132: las metas de todos, para compararlas en Reportes (sin permiso o sin SQL 0176, ninguna).
+  async getAllAdvisorGoals() {
+    const { data, error } = await supabase.from("advisor_goals").select("*");
+    if (error) return [];
+    return data || [];
+  },
+
   async saveAdvisorGoals(advisorId, columns) {
     const { data, error } = await supabase
       .from("advisor_goals")

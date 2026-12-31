@@ -1105,7 +1105,11 @@
    "title": "Monthly report",
    "generated": "Generated on {{date}}",
    "note": "It only includes the information the person generating the report has access to. It does not include profits or settlement data. The figures come from the panel's records at the time it is generated."
-  }
+  },
+  "commentsHint": "They appear in the PDF. They are not saved.",
+  "commentsTitle": "Management comments",
+  "lastYearTitle": "Against the same month last year",
+  "incomplete": "Incomplete report: {{sections}} could not be loaded. Reload the page."
  },
  "alerts": {
   "notIncluded": "The alert does not include: {{filters}}.",
@@ -2074,6 +2078,23 @@
     "q": "How do I sell my property with you?",
     "a": "Fill in the Sell your home form. An advisor will contact you with a value estimate, free and with no commitment."
    }
+  }
+ },
+ "fileShare": {
+  "public": {
+   "errors": {
+    "server": "Could not open it. Try again.",
+    "invalid_request": "Type the 6 digits.",
+    "not_found": "This link no longer works.",
+    "locked": "The link was locked after several wrong codes. Ask for a new one.",
+    "invalid_code": "That code is not right."
+   },
+   "privacy": "This is personal data: use it only for this process. Each opening is logged.",
+   "empty": "There are no documents in this file yet.",
+   "open": "View documents",
+   "code": "6-digit code",
+   "of": "Client file: {{name}}",
+   "title": "Shared client file"
   }
  }
 }

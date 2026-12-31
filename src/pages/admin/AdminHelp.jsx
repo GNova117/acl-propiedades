@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "../../context/useAuth.js";
 import AdminTour from "../../components/AdminTour";
@@ -12,6 +12,8 @@ export default function AdminHelp() {
   const { hasSection, session } = useAuth();
   const [query, setQuery] = useState("");
   const [touring, setTouring] = useState(false);
+  const [params] = useSearchParams();
+  const wanted = params.get("tema"); // 1183: «¿Cómo hago…?» desde una pantalla abre su tema
 
   const topics = useMemo(() => visibleTopics(hasSection), [hasSection]);
   const points = (topic) => t(`help.topics.${topic.key}.points`, { returnObjects: true });
@@ -36,7 +38,7 @@ export default function AdminHelp() {
       ) : (
         <div className="help-topics">
           {shown.map((topic) => (
-            <details key={topic.key} className="card help-topic" open={Boolean(query.trim())}>
+            <details key={topic.key} className="card help-topic" open={Boolean(query.trim()) || topic.key === wanted}>
               <summary>{t(`help.topics.${topic.key}.title`)}</summary>
               <ul>
                 {points(topic).map((point, i) => (
@@ -52,6 +54,8 @@ export default function AdminHelp() {
           ))}
         </div>
       )}
+
+      <p className="form-hint">{t("help.version", { version: typeof __APP_VERSION__ === "undefined" ? "" : __APP_VERSION__ })}</p>
 
       {touring && (
         <AdminTour

@@ -3,7 +3,7 @@ import { test, expect } from "./fixtures.js";
 // Grupo C, tanda 19: «Mis avisos», preferencias de avisos por usuario (464).
 
 test.describe("Grupo C · mis avisos", () => {
-  test("cada quien silencia lo que no quiere y la elección se recuerda (464)", async ({ page, seedAdminSession, go, press }) => {
+  test("cada quien silencia lo que no quiere y la elección se recuerda (464)", async ({ page, seedAdminSession, go }) => {
     await seedAdminSession();
     await go("/admin/mis-avisos");
     await page.evaluate(() => localStorage.removeItem("acl_local_notification_prefs"));
@@ -12,7 +12,9 @@ test.describe("Grupo C · mis avisos", () => {
     const mensajes = page.getByRole("checkbox", { name: /Mensajes nuevos del sitio/ });
     const citas = page.getByRole("checkbox", { name: /Citas del día/ });
     // Sin nada guardado, todo está encendido.
-    await expect(page.getByRole("checkbox")).toHaveCount(5);
+    // Cinco avisos (encendidos) y el horario de silencio (1158, apagado).
+    await expect(page.getByRole("checkbox")).toHaveCount(7);
+    await expect(page.getByRole("checkbox", { name: /9 p\. m\./ })).not.toBeChecked();
     await expect(mensajes).toBeChecked();
     await expect(citas).toBeChecked();
 

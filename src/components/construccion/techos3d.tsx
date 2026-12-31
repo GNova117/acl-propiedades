@@ -31,6 +31,7 @@ function puntoInterior(h: Habitacion): Point {
   return { x: (a.x + b.x + d.x) / 3, z: (a.z + b.z + d.z) / 3 };
 }
 
+// eslint-disable-next-line react/only-export-components -- ayudante que vive junto a su componente
 export function planearTechos(habs: Habitacion[], elevacion: (nivelId: string) => number): TechoSpec[] {
   const cerradas = habs.filter((h) => h.puntos.length >= 3 && h.tipo !== "terreno" && !esTipoExterior(h.tipo));
   // Solo las zonas sin nada encima.

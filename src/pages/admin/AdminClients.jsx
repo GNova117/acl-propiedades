@@ -19,6 +19,7 @@ import { useQuery } from "../../lib/useQuery";
 import { useMediaQuery } from "../../lib/useMediaQuery";
 import { stripAccents } from "../../lib/propertySearch";
 import "./admin.css";
+import OfficeRenewals from "../../components/OfficeRenewals";
 import LoadingState from "../../components/LoadingState";
 import SortableTh from "../../components/SortableTh";
 import ColumnPicker from "../../components/ColumnPicker";
@@ -217,6 +218,8 @@ export default function AdminClients() {
           {narrow ? <RowMore label={`⋯ ${t("common.more")}`}>{secondaryActions}</RowMore> : secondaryActions}
         </div>
       </div>
+
+      <OfficeRenewals />
 
       {showIntake && <ClientIntakePanel onClose={() => setShowIntake(false)} onClientCreated={load} />}
 

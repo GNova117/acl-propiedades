@@ -49,8 +49,10 @@ function groupBy(rows, keyOf) {
 }
 
 // `periodDays`: solo prospectos creados en los últimos N días (null/0 = todos).
-export function computeFunnel({ prospects, history, periodDays = null, now = new Date() }) {
-  const since = periodDays ? now.getTime() - periodDays * DAY_MS : null;
+export function computeFunnel({ prospects, history, periodDays = null, now = new Date(), range = null }) {
+  // `range` ({ from, to } en milisegundos) manda sobre `periodDays`.
+  const since = range ? range.from : periodDays ? now.getTime() - periodDays * DAY_MS : null;
+  const until = range ? range.to : null;
   const historyByProspect = new Map();
   for (const h of history || []) {
     const list = historyByProspect.get(h.prospecto_id) || [];
@@ -59,7 +61,7 @@ export function computeFunnel({ prospects, history, periodDays = null, now = new
   }
 
   const rows = (prospects || [])
-    .filter((p) => since == null || new Date(p.created_at).getTime() >= since)
+    .filter((p) => (since == null || new Date(p.created_at).getTime() >= since) && (until == null || new Date(p.created_at).getTime() <= until))
     .map((p) => {
       const steps = historyByProspect.get(p.id) || [];
       const lost = p.stage === "perdido";
@@ -99,7 +101,8 @@ export function computeFunnel({ prospects, history, periodDays = null, now = new
   const funnel = FUNNEL_STAGES.map((stage, i) => {
     const reachedCount = rows.filter((r) => r.reached >= i).length;
     const prevCount = i === 0 ? total : rows.filter((r) => r.reached >= i - 1).length;
-    return { stage, reached: reachedCount, pctOfTotal: pct(reachedCount, total), conversionFromPrev: i === 0 ? null : pct(reachedCount, prevCount) };
+    const people = rows.filter((r) => r.reached >= i).map((r) => ({ id: r.id, name: r.name }));
+    return { stage, people, reached: reachedCount, pctOfTotal: pct(reachedCount, total), conversionFromPrev: i === 0 ? null : pct(reachedCount, prevCount) };
   });
 
   // Motivos de pérdida (sin distinguir mayúsculas ni espacios de más).
@@ -128,4 +131,26 @@ export function computeFunnel({ prospects, history, periodDays = null, now = new
     bySource: groupBy(rows, (r) => r.source || "manual"),
     byAdvisor: groupBy(rows, (r) => r.advisor_id || ""),
   };
+}
+
+// Días que en promedio pasa un prospecto en cada etapa, contando solo las etapas de las que ya salió.
+export function stageDurations(prospects, history) {
+  const ids = new Set((prospects || []).map((p) => p.id));
+  const steps = new Map();
+  for (const h of history || []) {
+    if (!ids.has(h.prospecto_id)) continue;
+    const list = steps.get(h.prospecto_id) || [];
+    list.push(h);
+    steps.set(h.prospecto_id, list);
+  }
+  const totals = new Map();
+  for (const list of steps.values()) {
+    list.sort((a, b) => new Date(a.at) - new Date(b.at));
+    for (let i = 0; i < list.length - 1; i++) {
+      const days = (new Date(list[i + 1].at) - new Date(list[i].at)) / DAY_MS;
+      const t = totals.get(list[i].stage) || { sum: 0, count: 0 };
+      totals.set(list[i].stage, { sum: t.sum + days, count: t.count + 1 });
+    }
+  }
+  return FUNNEL_STAGES.filter((s) => totals.has(s)).map((stage) => ({ stage, days: round1(totals.get(stage).sum / totals.get(stage).count), count: totals.get(stage).count }));
 }

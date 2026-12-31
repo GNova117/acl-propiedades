@@ -8,6 +8,7 @@ import { useQuery } from "../../lib/useQuery";
 import LoadingState from "../../components/LoadingState";
 import "./admin.css";
 import "./AdminMySales.css";
+import NotLinked from "../../components/NotLinked";
 
 // «Mis ventas y comisiones» (solo con un login vinculado a un asesor, sin pedir ningún apartado): sus ventas por año y mes y la
 // comisión de cada casa con su estado (por cobrar o pagada), ver lib/mySales.js. La base solo le entrega lo suyo (RLS de ventas y de
@@ -31,7 +32,7 @@ export default function AdminMySales() {
   const summary = useMemo(() => summarizeYear(rows, year), [rows, year]);
   const yearRows = useMemo(() => rowsOfYear(rows, year), [rows, year]);
 
-  if (advisorId == null) return <div className="empty-state">{t("accessControl.restricted")}</div>;
+  if (advisorId == null) return <NotLinked />;
   const error = [ventasQ, propertiesQ].find((q) => q.error && !q.data)?.error;
   if (error) return <div className="empty-state">{error.message || t("mySales.loadError")}</div>;
   if (ventasQ.loading || propertiesQ.loading) return <LoadingState />;

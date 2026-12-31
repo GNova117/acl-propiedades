@@ -124,7 +124,7 @@ export const prospectsMethods = {
 
   async getAlerts() {
     return readStore(KEYS.alerts, [])
-      .map(({ unsubscribe_token, ...rest }) => rest)
+      .map(({ unsubscribe_token: _unsubscribe_token, ...rest }) => rest)
       .sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
   },
 
@@ -340,6 +340,10 @@ export const prospectsMethods = {
 
   async getAdvisorGoals(advisorId) {
     return readStore(KEYS.advisorGoals, {})[advisorId] || null;
+  },
+
+  async getAllAdvisorGoals() {
+    return Object.values(readStore(KEYS.advisorGoals, {}));
   },
 
   async saveAdvisorGoals(advisorId, columns) {

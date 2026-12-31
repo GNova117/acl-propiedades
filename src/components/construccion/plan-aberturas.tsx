@@ -7,6 +7,7 @@ import type { Abertura, Habitacion } from "../../lib/construccion/types";
 const WALL_T = 0.15;
 
 /** +1 si el interior de la zona queda del lado (−sen a, cos a) del muro, −1 si queda del otro. */
+// eslint-disable-next-line react/only-export-components -- ayudante que vive junto a su componente
 export function ladoInterior(puntos: Point[], seg: WallSegment): 1 | -1 {
   const nx = -Math.sin(seg.angle);
   const nz = Math.cos(seg.angle);
@@ -15,6 +16,7 @@ export function ladoInterior(puntos: Point[], seg: WallSegment): 1 | -1 {
 }
 
 /** ids de aberturas que son el "otro lado" de una puerta ya dibujada por otra zona (no repiten la hoja). */
+// eslint-disable-next-line react/only-export-components -- ayudante que vive junto a su componente
 export function aberturasRepetidas(habs: Habitacion[]): Set<string> {
   const out = new Set<string>();
   for (const h of habs) {

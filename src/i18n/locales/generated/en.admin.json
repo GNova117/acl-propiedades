@@ -176,7 +176,11 @@
   "videoInvalid": "The video link must start with https://.",
   "photo": "Photo",
   "removePhoto": "Remove photo",
-  "hasVideo": "With video"
+  "hasVideo": "With video",
+  "featured": "Feature: shown first on the home page",
+  "order": "Order (lowest first)",
+  "consentHint": "Leave empty if not yet authorized.",
+  "consent": "Allowed publishing name and photo on"
  },
  "propertyHistory": {
   "title": "Change history",
@@ -241,7 +245,9 @@
   "pageOf": "Page {{page}} of {{total}}",
   "next": "Next",
   "previous": "Previous",
-  "pages": "Pages"
+  "pages": "Pages",
+  "retry": "Try again",
+  "loadError": "The information could not be loaded."
  },
  "developments": {
   "admin": {
@@ -642,7 +648,17 @@
    "invalid_email": "That email is not valid."
   },
   "displayNameOf": "Name of {{email}}",
-  "displayName": "Name for signatures"
+  "displayName": "Name for signatures",
+  "neverSignedIn": "Never signed in",
+  "lastSignIn": "Last sign-in",
+  "preview": "See what this role sees",
+  "copyOf": "{{name}} (copy)",
+  "duplicate": "Duplicate",
+  "askToLink": "Ask an administrator to link it in “Roles and access”.",
+  "linkAccount": "Link my account",
+  "notLinked": "Your account is not linked to an advisor, so this screen is empty.",
+  "confirmRemove": "Remove access for {{email}} (role “{{role}}”)?",
+  "confirmRole": "Change the role of {{email}} to “{{role}}”?"
  },
  "zones": {
   "suggestion_one": "Based on {{count}} sale in this zone: {{value}}/m².",
@@ -664,7 +680,21 @@
   "priceUpdated": "Prices updated on {{date}}",
   "priceStale": "{{months}} months ago: worth reviewing",
   "staleNotice_one": "{{count}} zone has gone more than {{months}} months without updating its price per m².",
-  "staleNotice_other": "{{count}} zones have gone more than {{months}} months without updating their price per m²."
+  "staleNotice_other": "{{count}} zones have gone more than {{months}} months without updating their price per m².",
+  "tableLabel": "Zones table",
+  "saveAll": "Save changes ({{count}})",
+  "pageOf": "Page {{page}} of {{total}}",
+  "nextPage": "Next",
+  "prevPage": "Previous",
+  "pages": "Zone pages",
+  "status": "Price and use",
+  "neighborhood": "Neighborhood",
+  "noCity": "No city (full name)",
+  "city": "City",
+  "bulkError": "Not every price could be changed. Check the list.",
+  "bulkConfirm": "Change {{count}} zones in {{city}} by {{pct}}%?\n{{sample}}",
+  "bulkApply": "Preview and apply",
+  "bulkLabel": "Change % for {{city}}"
  },
  "propertyTypesModule": {
   "name": "Type name",
@@ -718,7 +748,8 @@
    "wall_area": "Wall area (sqm)",
    "volume": "Volume (m³)"
   },
-  "consumptionHint": "Optional — how much material is needed per sqm/m³. If set, it will show up as an automatic suggestion when a space's dimensions are entered in a project."
+  "consumptionHint": "Optional — how much material is needed per sqm/m³. If set, it will show up as an automatic suggestion when a space's dimensions are entered in a project.",
+  "allCategories": "All"
  },
  "laborCatalog": {
   "title": "Labor",
@@ -956,7 +987,16 @@
    "saved": "Saved. The client can see it in their portal.",
    "saveError": "Could not save.",
    "needOneDoc": "Select at least one document.",
-   "lastUpdate": "Last update: {{date}}"
+   "lastUpdate": "Last update: {{date}}",
+   "notary": {
+    "responsible": "Responsible",
+    "date": "Delivered on",
+    "poder": "Power of attorney",
+    "libertad_gravamen": "Lien-free certificate",
+    "agua": "Water",
+    "predial": "Property tax",
+    "title": "What the notary asks for"
+   }
   }
  },
  "expedienteAvaluo": {
@@ -978,7 +1018,8 @@
  "salesReports": {
   "compare": {
    "line": "Versus {{period}}: {{sold}} sales ({{countDelta}}), volume {{volume}} ({{volumeChange}}).",
-   "noBase": "no basis to compare"
+   "noBase": "no basis to compare",
+   "sameDays": "the same days of {{year}}"
   },
   "title": "Sales & reports",
   "subtitle": "Internal use — none of this is shown on the public site.",
@@ -995,7 +1036,8 @@
    "summary": "Summary",
    "advisors": "By advisor",
    "profit": "Profit",
-   "sales": "Sales"
+   "sales": "Sales",
+   "rentals": "Rentals"
   },
   "filters": {
    "year": "Year",
@@ -1042,7 +1084,9 @@
    "vsTeam": "vs. team",
    "avgDays": "Average days to sell",
    "avgTicket": "Average price",
-   "commission": "Commission earned"
+   "commission": "Commission earned",
+   "ofGoal": "{{pct}}% of {{goal}}",
+   "goal": "Monthly sales goal"
   },
   "profit": {
    "monthlyTitle": "Profit by month — {{year}}",
@@ -1074,7 +1118,11 @@
    "required": "Choose the property, the advisor and the date.",
    "futureDate": "The sale date can't be in the future.",
    "saveError": "Couldn't save the sale.",
-   "hint": "Recording the sale sets the property to \"Sold\" on the site."
+   "hint": "Recording the sale sets the property to \"Sold\" on the site.",
+   "testimonialMessage": "Congratulations on {{title}}! Would you tell us about your experience with ACL Propiedades? {{link}}",
+   "askTestimonial": "Ask for a testimonial by WhatsApp",
+   "seeCommission": "See commission",
+   "saved": "Sale recorded: {{title}}."
   },
   "list": {
    "title": "Recorded sales — {{period}}"
@@ -1086,6 +1134,16 @@
    "sales": "Sales",
    "share": "% of total",
    "noDataHint": "\"No data\" are sales without a source captured (older ones and skipped ones). Fix them with \"Edit\" in the sales list."
+  },
+  "meeting": {
+   "button": "Meeting PDF",
+   "title": "Meeting summary"
+  },
+  "speed": {
+   "concept": "Concept",
+   "days": "Average days",
+   "group": "Type or zone",
+   "title": "Days to sell ({{period}})"
   }
  },
  "propertyLog": {
@@ -1146,8 +1204,11 @@
    "changeFile": "Change file",
    "removeFile": "Remove",
    "receiptHint": "Photo or PDF of a ticket, receipt or invoice. Max {{mb}} MB.",
-   "replaceReceiptHint": "To change the receipt, delete the entry and record it again.",
-   "add": "Add"
+   "replaceReceiptHint": "This expense already has a receipt. Attaching another one replaces it.",
+   "add": "Add",
+   "reimbursed": "Already reimbursed",
+   "method": "Payment method",
+   "supplier": "Supplier"
   },
   "fileErrors": {
    "type": "Only photos (JPG, PNG, WEBP, HEIC) or PDF are accepted.",
@@ -1167,6 +1228,12 @@
    "type": "Type",
    "detail": "Detail",
    "receipt": "Receipt"
+  },
+  "pdf": {
+   "missing": "{{count}} receipts could not be attached.",
+   "total": "Total spent: {{total}} in {{count}} expenses.",
+   "title": "Property log",
+   "button": "PDF with receipts"
   }
  },
  "expenses": {
@@ -1181,7 +1248,7 @@
   "houseRequired": "Enter the house name before saving the history.",
   "history": {
    "editTitle": "Edit history record",
-   "editHint": "The items are the ones saved that day. Only the amount of each one, the price, the credit and the house name can be changed.",
+   "editHint": "Items are the ones saved that day. You can only change each amount, the price, the credit and the house name. It is saved as a new version and the previous one is kept.",
    "recalculate": "Recalculate with these figures",
    "recalculateHint": "Recomputes the percentage items with the price/credit above and the rate that was saved. Fixed-amount items do not change.",
    "save": "Save history",
@@ -1203,7 +1270,11 @@
    "colHouse": "House",
    "colMunicipality": "Municipality",
    "colProfile": "Profile",
-   "colTotal": "Total"
+   "colTotal": "Total",
+   "showOld": "Show previous versions",
+   "newVersion": "corrected version",
+   "oldVersion": "previous version",
+   "exportItems": "Export line items"
   },
   "pdf": {
    "title": "Expense breakdown",
@@ -1259,7 +1330,15 @@
   "lockedHint": "This item is already part of that municipality's permanent list: the name and type do not change, only the amount (when the rate is updated).",
   "copyHeaderHouse": "Estimated costs — {{house}} — {{profile}} — {{municipality}}",
   "copyNote": "Informational estimate; final amounts are confirmed by the notary.",
-  "note": "Estimates using the rates entered under Items and amounts. Confirm final amounts with the notary."
+  "note": "Estimates using the rates entered under Items and amounts. Confirm final amounts with the notary.",
+  "rateWas": "{{value}}, until {{until}} (changed by {{by}})",
+  "rateHistory": "Previous rates",
+  "since": "Applies since",
+  "tabs": {
+   "rates": "Rates",
+   "calc": "Calculate"
+  },
+  "ratesHint": "The whole office uses these rates: changes here affect everyone’s calculations."
  },
  "visits": {
   "monthly": {
@@ -1555,7 +1634,11 @@
   "editInProperty": "Edit price in Properties",
   "editInRemodel": "Edit in Remodel projects",
   "noRemodelProject": "This property doesn't have a linked remodel project yet.",
-  "frozenAtSale": "List price on the day the sale was recorded."
+  "frozenAtSale": "List price on the day the sale was recorded.",
+  "was": "was",
+  "changes": "Previous changes",
+  "lastChange": "Last change: {{who}}, {{when}}",
+  "print": "Print or PDF"
  },
  "backup": {
   "navTitle": "Backup",
@@ -1585,7 +1668,21 @@
   "error": "Could not generate the backup",
   "reminderTitle": "Time to back up.",
   "reminderText": "You haven't downloaded a data backup in over {{days}} days.",
-  "reminderLink": "Go to Backup"
+  "reminderLink": "Go to Backup",
+  "check": {
+   "errors": {
+    "bad_password": "Wrong password (or the file is damaged).",
+    "need_password": "This backup is protected: enter its password.",
+    "not_backup": "That file is not a data backup or it is damaged."
+   },
+   "ok": "The file is readable. Backup from {{date}}: {{rows}} records in {{tables}} tables.",
+   "button": "Check",
+   "file": "Backup file (.json)",
+   "hint": "Choose a data backup file to see what it contains. It is read on this device; nothing is uploaded or restored.",
+   "title": "Check a backup"
+  },
+  "passwordHint": "Protects the data backup. The file cannot be opened without it, so keep it somewhere else.",
+  "password": "Backup password (optional)"
  },
  "prospects": {
   "split": {
@@ -2133,7 +2230,16 @@
    "reminded_one": "Reminded {{when}} (once)",
    "reminded_other": "Reminded {{when}} ({{count}} times)",
    "remindedAgo_one": "{{count}} day ago",
-   "remindedAgo_other": "{{count}} days ago"
+   "remindedAgo_other": "{{count}} days ago",
+   "groupMissing": "{{done}} of {{total}} signed. Missing: {{names}}",
+   "groupDone": "All {{total}} signed",
+   "otherSignersHint": "One name per line. Each gets their own link and code.",
+   "otherSigners": "Other signers (optional)",
+   "extend": "Give 7 more days",
+   "noMatches": "No request matches the search.",
+   "allStatuses": "All",
+   "noPhone": "This client has no complete phone number. Add it to their record to send the reminder.",
+   "missing": "Missing: {{fields}}."
   },
   "progress": {
    "unseen": "Link not opened yet",
@@ -2213,7 +2319,14 @@
   "lostEmpty": "No lost prospects in this period.",
   "noReason": "No reason recorded",
   "lostTip": "Write the reason when you mark a prospect as lost so it shows up here.",
-  "historyNote": "Prospects created before September 25, 2026 only have their current stage: their closing times may be approximate."
+  "historyNote": "Prospects created before September 25, 2026 only have their current stage: their closing times may be approximate.",
+  "seePeople": "See who they are",
+  "durationDays": "{{days}} days",
+  "durationsTitle": "Time spent in each stage",
+  "compare": "Previous period: {{total}} prospects, {{closed}} closed ({{rate}}%).",
+  "to": "To",
+  "from": "From",
+  "custom": "Choose dates"
  },
  "crmApp": {
   "title": "Download ACL CRM",
@@ -2314,7 +2427,10 @@
    "noReference": "No reference",
    "confirmDelete": "Delete this estimate from the history?",
    "saveError": "Could not save the estimate",
-   "deleteError": "Could not delete the estimate"
+   "deleteError": "Could not delete the estimate",
+   "more": "Show more ({{count}})",
+   "open": "Open and adjust",
+   "search": "Search by client, reference or zone"
   },
   "pdf": {
    "download": "Download PDF",
@@ -2330,7 +2446,8 @@
    "builtRate": "Construction",
    "map": "Location and measured areas",
    "mapAttribution": "Satellite imagery: Esri, Maxar, Earthstar Geographics.",
-   "disclaimer": "Reference estimate based on the zone price list and on areas traced over satellite imagery. It does not replace a formal appraisal."
+   "disclaimer": "Reference estimate based on the zone price list and on areas traced over satellite imagery. It does not replace a formal appraisal.",
+   "adjustments": "Adjustments for condition, age and corner"
   },
   "market": {
    "title": "Market online",
@@ -2434,7 +2551,20 @@
     "upstream": "The search could not be completed ({{detail}})."
    },
    "disclaimer": "Prices come from public online listings: they are ASKING prices, not closing prices, and may be outdated or mistyped. Open the links to confirm any listing that matters. It does not replace a formal appraisal."
-  }
+  },
+  "adjustments": {
+   "line": "Adjustments ({{pct}}%)",
+   "hint": "Positive raises the value and negative lowers it. Leave empty if they do not apply.",
+   "esquina": "Corner lot",
+   "antiguedad": "Age",
+   "estado": "Condition",
+   "title": "Adjustments (%)"
+  },
+  "closed": {
+   "empty": "There are no closed sales in this area or its city yet.",
+   "title": "Similar sales closed by the office"
+  },
+  "chooseZone": "Choose a zone…"
  },
  "solicitudAvaluo": {
   "navTitle": "Appraisal request",
@@ -2522,8 +2652,21 @@
    "addField": "Add field",
    "requiresSignatures": "Include signature area (client and office)",
    "requiresSignaturesHint": "Adds two signature lines at the end of the PDF, same as the built-in documents.",
-   "activeHint": "An inactive template won't show up when generating documents, but it isn't deleted."
-  }
+   "activeHint": "An inactive template won't show up when generating documents, but it isn't deleted.",
+   "previewHint": "With sample data; the real document uses the client’s and the property’s.",
+   "preview": "Preview",
+   "unknown": "These placeholders do not exist: {{list}}."
+  },
+  "versions": {
+   "restore": "Restore",
+   "hint": "Restore loads that version into the form; you still need to save.",
+   "title": "Previous versions"
+  },
+  "copyName": "{{name}} (copy)",
+  "duplicate": "Duplicate",
+  "openFile": "Open file",
+  "savedToFile": "Saved to the client file.",
+  "saveToFile": "Save to client file"
  },
  "panorama360": {
   "adminLabel": "360° photos",
@@ -3340,7 +3483,8 @@
    "spaces": "The password cannot start or end with spaces.",
    "mismatch": "The two passwords do not match.",
    "generic": "Could not change the password. Request a new link and try again."
-  }
+  },
+  "sendAnother": "Send another link"
  },
  "contract": {
   "button": "Contract",
@@ -3416,7 +3560,18 @@
    "invalid": "Invalid commission data.",
    "date": "Choose the payment date.",
    "future": "The payment date cannot be in the future."
-  }
+  },
+  "reference": "Reference",
+  "method": "Payment method",
+  "receipt": {
+   "body": "Commissions of {{name}} for a total of {{total}}.",
+   "title": "Commission receipt",
+   "pickAdvisor": "Choose an advisor to create the receipt",
+   "button": "PDF receipt"
+  },
+  "month": "Month",
+  "amount": "Amount",
+  "concept": "Concept"
  },
  "mergeDuplicates": {
   "title": "Possible duplicates",
@@ -3587,7 +3742,9 @@
      "To have the CRM as an app on your computer or phone, use “INSTALL CRM” or open /admin/descargar."
     ]
    }
-  }
+  },
+  "version": "Version {{version}}",
+  "howTo": "How do I…?"
  },
  "toast": {
   "undo": "Undo"
@@ -3782,7 +3939,8 @@
   "useOtherAccount": "Use another account",
   "nudge": "Protect the panel with two-step verification: it stores ID, CURP and portal passwords.",
   "nudgeAction": "Turn it on",
-  "nudgeLater": "Later"
+  "nudgeLater": "Later",
+  "lostPhone": "Lost the phone with your code? Ask an office administrator to reset your two-step verification."
  },
  "devices": {
   "title": "Signed-in devices",
@@ -3870,7 +4028,15 @@
    "properties": "Available properties",
    "visitsMonth": "Visits this month",
    "agendaToday": "Appointments left today"
-  }
+  },
+  "leaving": {
+   "without": "Delete without reassigning",
+   "move": "Reassign and delete",
+   "heir": "Who takes them over?",
+   "has": "Has {{ownedProperties}} properties, {{openProspects}} open prospects and {{upcomingCitas}} upcoming appointments.",
+   "title": "Delete {{name}}"
+  },
+  "deleteWithImpact": "This advisor has {{ownedProperties}} properties, {{openProspects}} open prospects and {{upcomingCitas}} upcoming appointments. Deleting leaves them unassigned. Delete?"
  },
  "mySales": {
   "navTitle": "My sales",
@@ -3944,7 +4110,8 @@
   "photoNeeded": "Without a photo, their card on the About page shows their initials.",
   "whatsappLabel": "WhatsApp (10 digits; saved with the 52 country code)",
   "fieldOrder": "Order on the About page",
-  "orderHint": "1 comes first. Left empty, they go after the numbered ones, by name."
+  "orderHint": "1 comes first. Left empty, they go after the numbered ones, by name.",
+  "phoneInvalid": "Enter the ten digits of the phone number."
  },
  "propertyExtras": {
   "title": "More details (optional)",
@@ -4066,7 +4233,9 @@
   "title_other": "{{count}} documents to refresh",
   "stale": "is {{days}} days old: time to ask for a new one",
   "soon": "is {{days}} days old: about to reach 3 months",
-  "hint": "Banks, notaries and Infonavit ask for recent proofs (3 months at most). Ask again from the portal link."
+  "hint": "Banks, notaries and Infonavit ask for recent proofs (3 months at most). Ask again from the portal link.",
+  "signing": "signing on {{date}}",
+  "office": "Clients with documents to renew: {{count}}"
  },
  "officeSettings": {
   "title": "Business details",
@@ -4102,8 +4271,19 @@
    "postalCode": "The postal code has 5 digits.",
    "facebook": "Use the full Facebook address, starting with https://",
    "days": "Check at least one day.",
-   "shifts": "Check the shifts: 1 to 3, each opening before it closes and not overlapping."
-  }
+   "shifts": "Check the shifts: 1 to 3, each opening before it closes and not overlapping.",
+   "social": "Enter the full address of your page on that network (https://…)."
+  },
+  "removeClosed": "Remove {{day}}",
+  "closedHint": "Pick a date to add it. The site will show “closed” that day.",
+  "closed": "Closed days (whole office)",
+  "dayTo": "{{day}}: closes",
+  "dayFrom": "{{day}}: opens",
+  "perDayHint": "Leave empty to use the general hours.",
+  "perDay": "Different hours on some days",
+  "youtube": "YouTube",
+  "tiktok": "TikTok",
+  "instagram": "Instagram"
  },
  "siteSettings": {
   "cities": {
@@ -4120,7 +4300,8 @@
    "tooMany": "At most {{max}} cities.",
    "minOne": "At least one city must remain.",
    "zonesHint": "A city's zones are added in Zones named \"City - Neighborhood\". Removing a city does not delete its properties: it just stops having its own page.",
-   "saved": "Cities saved"
+   "saved": "Cities saved",
+   "down": "Move {{city}} down"
   },
   "navTitle": "Site settings",
   "title": "Site settings",
@@ -4147,7 +4328,14 @@
    "halloween": "Halloween",
    "dia-de-muertos": "Day of the Dead",
    "navidad": "Christmas"
-  }
+  },
+  "sec_cities": "Cities",
+  "sec_about": "About photo",
+  "sec_texts": "Messages",
+  "sec_uma": "UMA",
+  "sec_office": "Office",
+  "sec_season": "Season",
+  "index": "Go to"
  },
  "openHousesAdmin": {
   "title": "Open houses",
@@ -4205,7 +4393,10 @@
     "title": "Pending follow-ups",
     "hint": "Prospects with an overdue or due-today follow-up."
    }
-  }
+  },
+  "emailDigestHint": "It only carries counts, no client data. It starts arriving once the site email is enabled.",
+  "emailDigest": "Daily email summary (8:00 a.m.)",
+  "quietNight": "Do not send phone alerts from 9 p.m. to 8 a.m."
  },
  "sharedOps": {
   "navTitle": "Shared deals",
@@ -4258,7 +4449,18 @@
    "invalid": "Not a valid amount.",
    "needed": "The commission amount is needed to close or pay it.",
    "future": "The payment date can't be in the future."
-  }
+  },
+  "useCommission": "Use the commission already captured: {{amount}}",
+  "noSale": "Not linked",
+  "sale": "Recorded sale",
+  "pdfOurs": "ACL Propiedades share",
+  "pdfTheirs": "Partner share ({{pct}}%)",
+  "pdfTotal": "Total commission",
+  "pdfRole": "Role",
+  "pdfProperty": "Property",
+  "pdfPartner": "With",
+  "pdfTitle": "Shared deal agreement",
+  "pdfDownload": "Download agreement"
  },
  "remodelShare": {
   "title": "Share progress with the client",
@@ -4423,5 +4625,80 @@
   "portraitCover": "The cover is vertical; a horizontal one looks better.",
   "few_other": "There are only {{count}} photos; 5 or more make the listing complete.",
   "few_one": "There is only {{count}} photo; 5 or more make the listing complete."
+ },
+ "fileShare": {
+  "status": {
+   "locked": "Locked after wrong codes",
+   "revoked": "Revoked",
+   "expired": "Expired",
+   "active": "Active"
+  },
+  "opened_other": "Opened {{count}} times, last: {{date}}.",
+  "opened_one": "Opened {{count}} time, last: {{date}}.",
+  "neverOpened": "Nobody has opened it.",
+  "expires": "Expires: {{date}}.",
+  "noLabel": "No name",
+  "confirmRevoke": "Revoke this link? It will stop working.",
+  "revoke": "Revoke",
+  "copy": "Copy link",
+  "codeOnce": "Code (shown only once):",
+  "create": "Create link",
+  "dayCount_other": "{{count}} days",
+  "dayCount_one": "{{count}} day",
+  "days": "Valid for",
+  "forPlaceholder": "Notary, bank…",
+  "for": "Who it is for",
+  "hint": "Create an expiring link for the notary or bank. It asks for a 6-digit code: send it separately.",
+  "title": "Share the client file"
+ },
+ "rentals": {
+  "saveError": "Could not save the date.",
+  "soon": "Ending soon",
+  "expired": "Expired",
+  "ends": "Ends",
+  "amount": "Monthly rent",
+  "closedOn": "Closed on",
+  "summary": "{{count}} rentals closed for {{total}} per month.",
+  "empty": "No closed rentals yet."
+ },
+ "tracking": {
+  "statuses": {
+   "rechazada": "Rejected",
+   "firmada": "Signed",
+   "dictaminada": "Assessed",
+   "ingresada": "Submitted",
+   "capturada": "Captured",
+   "cancelado": "Cancelled",
+   "entregado": "Delivered",
+   "visita": "Visit",
+   "pedido": "Requested"
+  },
+  "promised": "Promised date",
+  "cost": "Cost",
+  "appraiser": "Appraiser",
+  "prospect": "Linked lead",
+  "followUp": "Follow up on",
+  "error": "Could not save.",
+  "saved": "Follow-up saved.",
+  "save": "Save follow-up",
+  "status": "Status",
+  "title": "Follow-up"
+ },
+ "paymentMethods": {
+  "cheque": "Check",
+  "tarjeta": "Card",
+  "transferencia": "Bank transfer",
+  "efectivo": "Cash"
+ },
+ "siteNotice": {
+  "remove": "Remove notice",
+  "invalid": "Write the notice and choose an end date on or after the start.",
+  "saved": "Notice saved.",
+  "to": "Until",
+  "from": "From",
+  "textEn": "Notice in English (optional)",
+  "text": "Notice (Spanish)",
+  "hint": "A bar at the top of the public site between the two dates.",
+  "title": "Temporary site notice"
  }
 }

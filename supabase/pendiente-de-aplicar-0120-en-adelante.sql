@@ -1,5 +1,5 @@
 -- ─────────────────────────────────────────────
--- SQL PENDIENTE DE APLICAR en Supabase — migraciones 0120 a 0179 (56 archivos), todo junto.
+-- SQL PENDIENTE DE APLICAR en Supabase — migraciones 0120 a 0179 (60 archivos), todo junto.
 -- Pégalo COMPLETO en el SQL Editor y ejecútalo UNA vez. Cada bloque es re-ejecutable y van en orden: lo que ya exista se respeta.
 -- Al final anota las migraciones como aplicadas y devuelve la cuenta. Se genera con `npm run sql:pendiente`; no lo edites a mano.
 -- ─────────────────────────────────────────────
@@ -5690,6 +5690,641 @@ drop policy if exists "El apartado roles ve capturas de problemas" on storage.ob
 create policy "El apartado roles ve capturas de problemas" on storage.objects for select to authenticated
   using (bucket_id = 'problem-screenshots' and has_admin_section('roles'));
 
+
+-- ─────────────────────────────────────────────
+-- Secretaría, testimonios, bitácora, comisiones, solicitudes y accesos (2026-12-29)
+-- Auditoría 1072, 1078, 1108, 1109, 1141, 1162, 1164, 1165, 1166, 1167, 1169, 1174 y 1175.
+-- Solo agrega columnas y funciones: nada se borra ni cambia lo ya capturado.
+-- (bloque re-ejecutable: puede copiarse y pegarse solo en el SQL Editor)
+-- ─────────────────────────────────────────────
+
+-- ── Secretaría: llave ligada a la propiedad, devolución prometida, correcciones con constancia y firma ──
+alter table secretaria_llaves add column if not exists property_id uuid references properties(id) on delete set null;
+alter table secretaria_llaves add column if not exists due_at timestamptz;
+alter table secretaria_llaves add column if not exists signature text check (signature is null or char_length(signature) <= 300000);
+alter table secretaria_llaves add column if not exists edits jsonb not null default '[]';
+alter table secretaria_documentos add column if not exists signature text check (signature is null or char_length(signature) <= 300000);
+alter table secretaria_documentos add column if not exists edits jsonb not null default '[]';
+
+-- Cada corrección deja quién, cuándo y cómo estaba antes (la devolución de una llave no es una corrección).
+create or replace function secretaria_keep_edit()
+returns trigger
+language plpgsql
+set search_path = public
+as $$
+declare
+  skip text[] := array['edits', 'signature', 'returned_at', 'signed_reception'];
+  antes jsonb;
+begin
+  select coalesce(jsonb_object_agg(o.key, o.value), '{}'::jsonb) into antes
+  from jsonb_each(to_jsonb(old) - skip) o
+  where (to_jsonb(new) -> o.key) is distinct from o.value;
+  new.edits := old.edits;
+  if antes <> '{}'::jsonb then
+    new.edits := old.edits || jsonb_build_object('at', now(), 'by', auth.email(), 'before', antes);
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists trg_secretaria_edit on secretaria_llaves;
+create trigger trg_secretaria_edit before update on secretaria_llaves for each row execute function secretaria_keep_edit();
+drop trigger if exists trg_secretaria_edit on secretaria_documentos;
+create trigger trg_secretaria_edit before update on secretaria_documentos for each row execute function secretaria_keep_edit();
+
+-- ── Testimonios: autorización para publicar, orden y destacado ──
+alter table testimonials add column if not exists consent_on date;
+alter table testimonials add column if not exists sort_order integer not null default 0;
+alter table testimonials add column if not exists featured boolean not null default false;
+
+-- ── Bitácora: proveedor, forma de pago y reembolso ──
+alter table property_log add column if not exists proveedor text check (proveedor is null or char_length(proveedor) <= 120);
+alter table property_log add column if not exists forma_pago text check (forma_pago is null or forma_pago in ('efectivo', 'transferencia', 'tarjeta', 'cheque'));
+alter table property_log add column if not exists reembolsado boolean not null default false;
+
+-- ── Comisiones: cómo se pagó ──
+alter table commissions add column if not exists paid_method text check (paid_method is null or paid_method in ('efectivo', 'transferencia', 'tarjeta', 'cheque'));
+alter table commissions add column if not exists paid_reference text check (paid_reference is null or char_length(paid_reference) <= 120);
+
+-- ── Gastos: una cotización corregida es una versión nueva; la anterior se conserva ──
+alter table expense_reports add column if not exists replaces_id uuid references expense_reports(id) on delete set null;
+
+-- ── Avalúo y crédito: en qué van ──
+alter table solicitudes_avaluo add column if not exists estatus text not null default 'pedido' check (estatus in ('pedido', 'visita', 'entregado', 'cancelado'));
+alter table solicitudes_avaluo add column if not exists valuador text check (valuador is null or char_length(valuador) <= 120);
+alter table solicitudes_avaluo add column if not exists costo numeric check (costo is null or costo >= 0);
+alter table solicitudes_avaluo add column if not exists fecha_prometida date;
+alter table solicitudes_credito add column if not exists estatus text not null default 'capturada' check (estatus in ('capturada', 'ingresada', 'dictaminada', 'firmada', 'rechazada'));
+alter table solicitudes_credito add column if not exists seguimiento_el date;
+alter table solicitudes_credito add column if not exists prospecto_id uuid references prospectos(id) on delete set null;
+
+-- ── Derechos ARCO: rectificación y oposición, con fecha límite y estado ──
+alter table arco_requests drop constraint if exists arco_requests_kind_check;
+alter table arco_requests add constraint arco_requests_kind_check check (kind in ('acceso', 'cancelacion', 'rectificacion', 'oposicion'));
+alter table arco_requests add column if not exists status text not null default 'atendida' check (status in ('abierta', 'atendida'));
+alter table arco_requests add column if not exists due_on date;
+
+-- 20 días hábiles (sin contar sábados ni domingos; los festivos no se descuentan, así la fecha nunca queda más tarde de lo debido).
+create or replace function arco_fecha_limite(p_desde date)
+returns date
+language sql
+immutable
+as $$
+  select d::date from generate_series(p_desde + 1, p_desde + 40, interval '1 day') as g(d)
+  where extract(isodow from d) < 6 order by d offset 19 limit 1;
+$$;
+
+create or replace function arco_registrar(p_query text, p_kind text)
+returns uuid
+language plpgsql
+volatile
+security definer
+set search_path = public
+as $$
+declare
+  e text;
+  p text;
+  nuevo uuid;
+begin
+  if is_read_only_admin() then raise exception 'Tu rol es de solo lectura' using errcode = '42501'; end if;
+  perform arco_guard();
+  if p_kind not in ('rectificacion', 'oposicion') then
+    raise exception 'Tipo de solicitud no válido' using errcode = '22023';
+  end if;
+  select o_email, o_phone into e, p from arco_parse(p_query);
+  insert into arco_requests (kind, subject_hash, performed_by, status, due_on)
+  values (p_kind, encode(sha256(convert_to(coalesce(e, p), 'utf8')), 'hex'), arco_actor(), 'abierta', arco_fecha_limite((now() at time zone 'America/Monterrey')::date))
+  returning id into nuevo;
+  return nuevo;
+end;
+$$;
+
+create or replace function arco_atender(p_id uuid)
+returns void
+language plpgsql
+volatile
+security definer
+set search_path = public
+as $$
+begin
+  if is_read_only_admin() then raise exception 'Tu rol es de solo lectura' using errcode = '42501'; end if;
+  perform arco_guard();
+  update arco_requests set status = 'atendida' where id = p_id;
+end;
+$$;
+
+revoke execute on function arco_fecha_limite(date) from public, anon;
+revoke execute on function arco_registrar(text, text), arco_atender(uuid) from public, anon;
+grant execute on function arco_registrar(text, text), arco_atender(uuid) to authenticated;
+
+-- ── Accesos: cuándo entró cada quien por última vez (solo para quien maneja los accesos) ──
+create or replace function admin_last_sign_ins()
+returns table (email text, last_sign_in_at timestamptz)
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select lower(a.email), max(u.last_sign_in_at)
+  from admin_access a join auth.users u on lower(u.email) = lower(a.email)
+  where has_admin_section('roles')
+  group by 1;
+$$;
+
+revoke execute on function admin_last_sign_ins() from public, anon;
+grant execute on function admin_last_sign_ins() to authenticated;
+
+
+-- ─────────────────────────────────────────────
+-- Tarifas, plantillas, metas, reporte semanal, actividad y trámites (2026-12-29)
+-- Auditoría 1074, 1086, 1095, 1115, 1120, 1132, 1145, 1148 y 1188.
+-- Solo agrega columnas, una tabla y permisos de lectura: nada se borra ni cambia lo ya capturado.
+-- (bloque re-ejecutable: puede copiarse y pegarse solo en el SQL Editor)
+-- ─────────────────────────────────────────────
+
+-- ── Gastos: desde cuándo aplica cada tarifa y su historial (1074) ──
+alter table expense_concepts add column if not exists vigente_desde date;
+alter table expense_concepts add column if not exists updated_by text;
+
+create table if not exists expense_concept_history (
+  id bigint generated always as identity primary key,
+  concept_id uuid not null,
+  municipality text not null,
+  profile text not null,
+  name text not null,
+  kind text not null,
+  value numeric not null,
+  vigente_desde date,
+  changed_at timestamptz not null default now(),
+  changed_by text
+);
+create index if not exists idx_expense_concept_history on expense_concept_history (concept_id, changed_at desc);
+alter table expense_concept_history enable row level security;
+drop policy if exists "Rol con apartado gastos ve el historial de tarifas" on expense_concept_history;
+create policy "Rol con apartado gastos ve el historial de tarifas" on expense_concept_history for select using (has_admin_section('gastos'));
+revoke insert, update, delete, truncate on expense_concept_history from anon, authenticated;
+grant select on expense_concept_history to authenticated;
+drop policy if exists "Solo lectura: no inserta" on expense_concept_history;
+create policy "Solo lectura: no inserta" on expense_concept_history as restrictive for insert to authenticated with check (not (select is_read_only_admin()));
+drop policy if exists "Solo lectura: no modifica" on expense_concept_history;
+create policy "Solo lectura: no modifica" on expense_concept_history as restrictive for update to authenticated using (not (select is_read_only_admin())) with check (not (select is_read_only_admin()));
+drop policy if exists "Solo lectura: no borra" on expense_concept_history;
+create policy "Solo lectura: no borra" on expense_concept_history as restrictive for delete to authenticated using (not (select is_read_only_admin()));
+
+create or replace function expense_concept_keep_history()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  new.updated_by := auth.email();
+  if tg_op = 'UPDATE' and (new.value, new.kind, new.name, new.vigente_desde) is distinct from (old.value, old.kind, old.name, old.vigente_desde) then
+    insert into expense_concept_history (concept_id, municipality, profile, name, kind, value, vigente_desde, changed_by)
+    values (old.id, old.municipality, old.profile, old.name, old.kind, old.value, old.vigente_desde, auth.email());
+  end if;
+  return new;
+end;
+$$;
+revoke execute on function expense_concept_keep_history() from public, anon, authenticated;
+drop trigger if exists trg_expense_concept_history on expense_concepts;
+create trigger trg_expense_concept_history before insert or update on expense_concepts
+  for each row execute function expense_concept_keep_history();
+
+-- ── Valuación: ajustes por estado, antigüedad y esquina (1086) ──
+alter table valuation_estimates add column if not exists adjustments jsonb;
+
+-- ── Materiales: el porcentaje para avisar de un alza es de toda la oficina (1095) ──
+drop policy if exists "Personal de materiales crea el umbral de alzas" on site_settings;
+create policy "Personal de materiales crea el umbral de alzas" on site_settings for insert
+  with check (key = 'material_rise_threshold' and has_admin_section('materiales'));
+drop policy if exists "Personal de materiales edita el umbral de alzas" on site_settings;
+create policy "Personal de materiales edita el umbral de alzas" on site_settings for update
+  using (key = 'material_rise_threshold' and has_admin_section('materiales'))
+  with check (key = 'material_rise_threshold' and has_admin_section('materiales'));
+
+-- ── Plantillas de documentos: se guardan las últimas cinco versiones (1115) ──
+alter table document_templates add column if not exists versions jsonb not null default '[]';
+
+create or replace function document_template_keep_version()
+returns trigger
+language plpgsql
+set search_path = public
+as $$
+begin
+  new.versions := old.versions;
+  if (new.name, new.body, new.custom_fields) is distinct from (old.name, old.body, old.custom_fields) then
+    select coalesce(jsonb_agg(v order by n), '[]'::jsonb) into new.versions
+    from jsonb_array_elements(
+      jsonb_build_array(jsonb_build_object('at', now(), 'by', auth.email(), 'name', old.name, 'body', old.body, 'custom_fields', old.custom_fields)) || old.versions
+    ) with ordinality as x(v, n)
+    where n <= 5;
+  end if;
+  return new;
+end;
+$$;
+drop trigger if exists trg_document_template_version on document_templates;
+create trigger trg_document_template_version before update on document_templates
+  for each row execute function document_template_keep_version();
+
+-- ── Trámite del cliente: lo que pide la notaría, con fecha y responsable (1120) ──
+alter table client_tramites add column if not exists notary_checklist jsonb not null default '{}';
+
+-- ── Reportes: quien ve reportes también ve las metas (1132) ──
+drop policy if exists "Reportes ve las metas" on advisor_goals;
+create policy "Reportes ve las metas" on advisor_goals for select using (has_admin_section('reportes'));
+
+-- ── Operaciones compartidas ligadas a la venta registrada (1145) ──
+alter table shared_operations add column if not exists venta_id uuid references ventas(id) on delete set null;
+
+-- ── Reporte semanal: a quién ya le llegó, para reintentar solo con quien faltó (1148) ──
+alter table reporte_semanal_enviados add column if not exists enviados text[] not null default '{}';
+
+-- ── Actividad: antes y después de los datos que no son personales (1188) ──
+alter table audit_log add column if not exists diff jsonb;
+
+create or replace function audit_row_change()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  j jsonb;
+  o jsonb;
+  changed_cols text[];
+  cambios jsonb;
+  visibles text[] := array['price', 'status', 'active', 'featured', 'stage', 'zone', 'type', 'operation', 'price_per_m2', 'land_price_per_m2',
+                          'm2', 'land_m2', 'built_m2', 'bedrooms', 'bathrooms', 'monto', 'amount', 'total', 'fecha_venta', 'read_only', 'sections'];
+begin
+  if tg_op = 'DELETE' then
+    j := to_jsonb(old);
+  else
+    j := to_jsonb(new);
+  end if;
+
+  if tg_op = 'UPDATE' then
+    o := to_jsonb(old);
+    select array_agg(k order by k) into changed_cols
+    from jsonb_object_keys(j) k
+    where k <> 'updated_at' and (j -> k) is distinct from (o -> k);
+    -- Si lo único que cambió fue updated_at, no vale la pena registrarlo.
+    if changed_cols is null then
+      return new;
+    end if;
+    select jsonb_object_agg(k, jsonb_build_array(o -> k, j -> k)) into cambios
+    from unnest(changed_cols) k
+    where k = any(visibles);
+  end if;
+
+  insert into audit_log (actor, table_name, action, row_id, label, changed, diff)
+  values (
+    auth.email(),
+    tg_table_name,
+    tg_op,
+    coalesce(j ->> 'id', j ->> 'property_id'),
+    left(coalesce(j ->> 'name', j ->> 'title', j ->> 'reference', j ->> 'key_label', j ->> 'address', j ->> 'email', j ->> 'doc_type', j ->> 'slug', j ->> 'id'), 120),
+    changed_cols,
+    cambios
+  );
+
+  if tg_op = 'DELETE' then
+    return old;
+  end if;
+  return new;
+end;
+$$;
+revoke execute on function audit_row_change() from public, anon, authenticated;
+
+
+-- ─────────────────────────────────────────────
+-- Utilidad, firmantes, aviso de firma, rentas, lecturas del blog y días cerrados (2026-12-29)
+-- Auditoría 1083, 1099, 1105, 1126, 1154 y 1173.
+-- Solo agrega columnas, tablas y avisos: nada se borra ni cambia lo ya capturado.
+-- (bloque re-ejecutable: puede copiarse y pegarse solo en el SQL Editor)
+-- ─────────────────────────────────────────────
+
+-- ── Utilidad: quién cambió los números y cuáles eran (1083) ──
+create table if not exists liquidacion_history (
+  id bigint generated always as identity primary key,
+  property_id uuid not null references properties(id) on delete cascade,
+  changed_at timestamptz not null default now(),
+  changed_by text,
+  before jsonb not null
+);
+create index if not exists idx_liquidacion_history on liquidacion_history (property_id, changed_at desc);
+alter table liquidacion_history enable row level security;
+drop policy if exists "Rol con apartado liquidaciones ve los cambios" on liquidacion_history;
+create policy "Rol con apartado liquidaciones ve los cambios" on liquidacion_history for select using (has_admin_section('liquidaciones'));
+revoke insert, update, delete, truncate on liquidacion_history from anon, authenticated;
+grant select on liquidacion_history to authenticated;
+drop policy if exists "Solo lectura: no inserta" on liquidacion_history;
+create policy "Solo lectura: no inserta" on liquidacion_history as restrictive for insert to authenticated with check (not (select is_read_only_admin()));
+drop policy if exists "Solo lectura: no modifica" on liquidacion_history;
+create policy "Solo lectura: no modifica" on liquidacion_history as restrictive for update to authenticated using (not (select is_read_only_admin())) with check (not (select is_read_only_admin()));
+drop policy if exists "Solo lectura: no borra" on liquidacion_history;
+create policy "Solo lectura: no borra" on liquidacion_history as restrictive for delete to authenticated using (not (select is_read_only_admin()));
+
+create or replace function liquidacion_keep_history()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  antes jsonb;
+begin
+  select coalesce(jsonb_object_agg(o.key, o.value), '{}'::jsonb) into antes
+  from jsonb_each(to_jsonb(old) - array['updated_at', 'usuario_actualizo']) o
+  where (to_jsonb(new) -> o.key) is distinct from o.value;
+  if antes <> '{}'::jsonb then
+    insert into liquidacion_history (property_id, changed_by, before) values (old.property_id, auth.email(), antes);
+  end if;
+  return new;
+end;
+$$;
+revoke execute on function liquidacion_keep_history() from public, anon, authenticated;
+drop trigger if exists trg_liquidacion_history on liquidaciones;
+create trigger trg_liquidacion_history before update on liquidaciones for each row execute function liquidacion_keep_history();
+
+-- ── Firmas: varios firmantes del mismo documento (1099) ──
+alter table signing_requests add column if not exists group_id uuid;
+grant update (group_id) on signing_requests to authenticated;
+
+-- ── Firmas: aviso al teléfono en cuanto el cliente firma (1105) ──
+create or replace function signing_notify_signed()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if new.status = 'firmado' and old.status is distinct from 'firmado' then
+    -- El aviso nunca estorba la firma: si algo falla, la firma se guarda igual.
+    begin
+      perform net.http_post(
+        url := (select decrypted_secret from vault.decrypted_secrets where name = 'project_url') || '/functions/v1/enviar-push',
+        headers := jsonb_build_object(
+          'Content-Type', 'application/json',
+          'Authorization', 'Bearer ' || (select decrypted_secret from vault.decrypted_secrets where name = 'publishable_key'),
+          'x-cron-secret', cron_secret_for('enviar-push')
+        ),
+        body := jsonb_build_object('section', 'documentos_legales', 'title', 'Documento firmado',
+                                   'body', left(new.signer_name || ' firmó ' || new.title, 150), 'url', '/admin/firmas')
+      );
+    exception when others then
+      null;
+    end;
+  end if;
+  return new;
+end;
+$$;
+revoke execute on function signing_notify_signed() from public, anon, authenticated;
+drop trigger if exists trg_signing_notify_signed on signing_requests;
+create trigger trg_signing_notify_signed after update on signing_requests for each row execute function signing_notify_signed();
+
+-- ── Rentas: cuándo vence cada una (1126) ──
+alter table ventas add column if not exists lease_end date;
+
+-- ── Blog: cuántas personas leyeron cada artículo (1173) ──
+create table if not exists blog_post_views (
+  post_id uuid not null references blog_posts(id) on delete cascade,
+  visitor_id uuid not null,
+  viewed_on date not null default current_date,
+  primary key (post_id, visitor_id, viewed_on)
+);
+alter table blog_post_views enable row level security;
+drop policy if exists "Rol con apartado blog ve las lecturas" on blog_post_views;
+create policy "Rol con apartado blog ve las lecturas" on blog_post_views for select using (has_admin_section('blog'));
+revoke insert, update, delete, truncate on blog_post_views from anon, authenticated;
+grant select on blog_post_views to authenticated;
+drop policy if exists "Solo lectura: no inserta" on blog_post_views;
+create policy "Solo lectura: no inserta" on blog_post_views as restrictive for insert to authenticated with check (not (select is_read_only_admin()));
+drop policy if exists "Solo lectura: no modifica" on blog_post_views;
+create policy "Solo lectura: no modifica" on blog_post_views as restrictive for update to authenticated using (not (select is_read_only_admin())) with check (not (select is_read_only_admin()));
+drop policy if exists "Solo lectura: no borra" on blog_post_views;
+create policy "Solo lectura: no borra" on blog_post_views as restrictive for delete to authenticated using (not (select is_read_only_admin()));
+
+create or replace function record_blog_view(p_slug text, p_visitor_id uuid)
+returns void
+language sql
+volatile
+security definer
+set search_path = public
+as $$
+  -- La visita del propio equipo no cuenta.
+  insert into blog_post_views (post_id, visitor_id)
+  select id, p_visitor_id from blog_posts
+  where slug = p_slug and published and p_visitor_id is not null and coalesce(auth.role(), 'anon') <> 'authenticated'
+  on conflict do nothing;
+$$;
+revoke all on function record_blog_view(text, uuid) from public;
+grant execute on function record_blog_view(text, uuid) to anon, authenticated;
+
+create or replace function blog_view_counts()
+returns table (post_id uuid, readers bigint)
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select v.post_id, count(distinct v.visitor_id) from blog_post_views v where has_admin_section('blog') group by v.post_id;
+$$;
+revoke all on function blog_view_counts() from public, anon;
+grant execute on function blog_view_counts() to authenticated;
+
+-- ── Visitas: sin horarios en los días cerrados de la oficina (1154) ──
+create or replace function visit_free_slots(p_advisor_id uuid, p_from date, p_to date, p_exclude_cita uuid default null)
+returns table (fecha date, hora time)
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  s advisor_visit_settings;
+  now_mx timestamp := (now() at time zone 'America/Mexico_City');
+  earliest timestamp;
+  slot_len interval;
+  i int;
+  d date;
+  w record;
+  slot_start timestamp;
+begin
+  select * into s from advisor_visit_settings where advisor_id = p_advisor_id;
+  if not found or not s.enabled then return; end if;
+
+  earliest := now_mx + make_interval(hours => s.min_notice_hours);
+  slot_len := make_interval(mins => s.slot_minutes);
+  p_from := greatest(p_from, now_mx::date);
+  p_to := least(p_to, now_mx::date + s.horizon_days);
+
+  for i in 0 .. (p_to - p_from) loop
+    d := p_from + i;
+    if exists (select 1 from advisor_time_off o where o.advisor_id = p_advisor_id and d between o.fecha_inicio and o.fecha_fin) then
+      continue;
+    end if;
+    -- 1154: días cerrados para toda la oficina (Sitio → datos del negocio).
+    if exists (select 1 from site_settings st where st.key = 'office' and coalesce(st.value -> 'closed', '[]'::jsonb) ? to_char(d, 'YYYY-MM-DD')) then
+      continue;
+    end if;
+
+    for w in
+      select a.start_time, a.end_time from advisor_availability a
+      where a.advisor_id = p_advisor_id and a.weekday = extract(dow from d)::int
+      order by a.start_time
+    loop
+      slot_start := d + w.start_time;
+      while slot_start + slot_len <= d + w.end_time loop
+        if slot_start >= earliest and not exists (
+          select 1 from agenda_citas c
+          where c.advisor_id = p_advisor_id
+            and c.fecha = d
+            and c.hora is not null
+            and c.status <> 'cancelada'
+            and (p_exclude_cita is null or c.id <> p_exclude_cita)
+            and (d + c.hora) < slot_start + slot_len
+            and (d + c.hora) + make_interval(mins => c.duracion_min) > slot_start
+        ) then
+          fecha := d;
+          hora := slot_start::time;
+          return next;
+        end if;
+        slot_start := slot_start + slot_len;
+      end loop;
+    end loop;
+  end loop;
+end;
+$$;
+
+revoke all on function visit_free_slots(uuid, date, date, uuid) from public;
+
+
+-- ─────────────────────────────────────────────
+-- Expediente compartido con enlace que vence y resumen diario por correo (2026-12-29)
+-- Auditoría 1122 y 1159.
+-- (bloque re-ejecutable: puede copiarse y pegarse solo en el SQL Editor)
+-- ─────────────────────────────────────────────
+
+-- ── Enlaces del expediente para el notario o el banco (1122) ──
+-- El enlace solo no basta: hace falta el código de 6 números, que se muestra una vez. A los 5 códigos mal se bloquea.
+create table if not exists client_file_shares (
+  id uuid primary key default gen_random_uuid(),
+  token text not null unique default replace(gen_random_uuid()::text, '-', '') || replace(gen_random_uuid()::text, '-', ''),
+  client_id uuid not null references clients(id) on delete cascade,
+  label text check (label is null or char_length(label) <= 120),
+  code_hash text not null,
+  failed_attempts int not null default 0,
+  expires_at timestamptz not null,
+  revoked_at timestamptz,
+  created_by text,
+  created_at timestamptz not null default now()
+);
+create index if not exists idx_client_file_shares on client_file_shares (client_id, created_at desc);
+create table if not exists client_file_share_opens (
+  id uuid primary key default gen_random_uuid(),
+  share_id uuid not null references client_file_shares(id) on delete cascade,
+  opened_at timestamptz not null default now(),
+  ip text
+);
+create index if not exists idx_client_file_share_opens on client_file_share_opens (share_id, opened_at desc);
+
+alter table client_file_shares enable row level security;
+alter table client_file_share_opens enable row level security;
+revoke insert, update, delete, truncate on client_file_shares, client_file_share_opens from anon, authenticated;
+grant select on client_file_shares, client_file_share_opens to authenticated;
+grant update (revoked_at) on client_file_shares to authenticated;
+
+drop policy if exists "Clientes ve sus enlaces de expediente" on client_file_shares;
+create policy "Clientes ve sus enlaces de expediente" on client_file_shares for select using (has_admin_section('clientes'));
+drop policy if exists "Clientes revoca enlaces de expediente" on client_file_shares;
+create policy "Clientes revoca enlaces de expediente" on client_file_shares for update using (has_admin_section('clientes')) with check (has_admin_section('clientes'));
+drop policy if exists "Clientes ve quién abrió el expediente" on client_file_share_opens;
+create policy "Clientes ve quién abrió el expediente" on client_file_share_opens for select using (has_admin_section('clientes'));
+drop policy if exists "Dos pasos para datos sensibles" on client_file_shares;
+create policy "Dos pasos para datos sensibles" on client_file_shares as restrictive for all to authenticated using (mfa_ok()) with check (mfa_ok());
+drop policy if exists "Solo lectura: no inserta" on client_file_shares;
+create policy "Solo lectura: no inserta" on client_file_shares as restrictive for insert to authenticated with check (not (select is_read_only_admin()));
+drop policy if exists "Solo lectura: no modifica" on client_file_shares;
+create policy "Solo lectura: no modifica" on client_file_shares as restrictive for update to authenticated using (not (select is_read_only_admin())) with check (not (select is_read_only_admin()));
+drop policy if exists "Solo lectura: no borra" on client_file_shares;
+create policy "Solo lectura: no borra" on client_file_shares as restrictive for delete to authenticated using (not (select is_read_only_admin()));
+drop policy if exists "Solo lectura: no inserta" on client_file_share_opens;
+create policy "Solo lectura: no inserta" on client_file_share_opens as restrictive for insert to authenticated with check (not (select is_read_only_admin()));
+drop policy if exists "Solo lectura: no modifica" on client_file_share_opens;
+create policy "Solo lectura: no modifica" on client_file_share_opens as restrictive for update to authenticated using (not (select is_read_only_admin())) with check (not (select is_read_only_admin()));
+drop policy if exists "Solo lectura: no borra" on client_file_share_opens;
+create policy "Solo lectura: no borra" on client_file_share_opens as restrictive for delete to authenticated using (not (select is_read_only_admin()));
+
+create or replace function client_share_create(p_client_id uuid, p_days int default 7, p_label text default null)
+returns jsonb
+language plpgsql
+volatile
+security definer
+set search_path = public
+as $$
+declare
+  new_code text := _signing_new_code();
+  r client_file_shares;
+begin
+  if not has_admin_section('clientes') or not mfa_ok() then
+    raise exception 'forbidden' using errcode = '42501';
+  end if;
+  if is_read_only_admin() then
+    raise exception 'Tu rol es de solo lectura' using errcode = '42501';
+  end if;
+  insert into client_file_shares (client_id, label, code_hash, expires_at, created_by)
+  values (p_client_id, nullif(left(btrim(coalesce(p_label, '')), 120), ''), 'pending', now() + make_interval(days => greatest(1, least(coalesce(p_days, 7), 30))), auth.email())
+  returning * into r;
+  update client_file_shares set code_hash = _signing_code_hash(r.token, new_code) where id = r.id;
+  return jsonb_build_object('token', r.token, 'code', new_code, 'expires_at', r.expires_at);
+end;
+$$;
+revoke execute on function client_share_create(uuid, int, text) from public, anon;
+grant execute on function client_share_create(uuid, int, text) to authenticated;
+
+-- Solo la función del servidor (service role) valida el código y anota quién abrió.
+create or replace function client_share_open(p_token text, p_code text, p_ip text default null)
+returns jsonb
+language plpgsql
+volatile
+security definer
+set search_path = public
+as $$
+declare
+  r client_file_shares;
+begin
+  select * into r from client_file_shares where token = p_token for update;
+  -- Inexistente, vencido o revocado se contestan igual.
+  if not found or r.revoked_at is not null or r.expires_at <= now() then return jsonb_build_object('error', 'not_found'); end if;
+  if r.failed_attempts >= 5 then return jsonb_build_object('error', 'locked'); end if;
+  if r.code_hash <> _signing_code_hash(p_token, p_code) then
+    update client_file_shares set failed_attempts = failed_attempts + 1 where id = r.id;
+    return jsonb_build_object('error', 'invalid_code');
+  end if;
+  insert into client_file_share_opens (share_id, ip) values (r.id, left(p_ip, 60));
+  return jsonb_build_object('client_id', r.client_id, 'expires_at', r.expires_at);
+end;
+$$;
+revoke execute on function client_share_open(text, text, text) from public, anon, authenticated;
+grant execute on function client_share_open(text, text, text) to service_role;
+
+-- ── Resumen diario por correo para quien lo pida en «Mis avisos» (1159): 8:00 a. m. de México ──
+select cron.schedule(
+  'resumen-correo-diario',
+  '0 14 * * *',
+  $$
+  select net.http_post(
+    url := (select decrypted_secret from vault.decrypted_secrets where name = 'project_url') || '/functions/v1/resumen-correo-diario',
+    headers := jsonb_build_object(
+      'Content-Type', 'application/json',
+      'Authorization', 'Bearer ' || (select decrypted_secret from vault.decrypted_secrets where name = 'publishable_key'),
+      'x-cron-secret', cron_secret_for('resumen-correo-diario')
+    ),
+    body := '{}'::jsonb
+  );
+  $$
+);
+
 -- ─────────────────────────────────────────────
 -- 1060: el folio de cada inspección nueva es consecutivo (INSP-00001) y ya no cambia.
 -- Los folios que ya se emitieron se quedan como están.
@@ -5787,6 +6422,10 @@ insert into supabase_migrations.schema_migrations (version, name) values
   ('0172', 'quien_y_cuando_pidio_confirmar_una_cita'),
   ('0173', 'campos_que_faltaban_en_el_panel'),
   ('0174', 'historial_y_avisos_del_panel'),
+  ('0175', 'secretaria_testimonios_bitacora_comisiones_solicitudes_y_acc'),
+  ('0176', 'tarifas_plantillas_metas_reporte_actividad_y_tramites'),
+  ('0177', 'utilidad_firmantes_rentas_blog_y_dias_cerrados'),
+  ('0178', 'expediente_compartido_y_resumen_por_correo'),
   ('0179', 'folio_de_inspeccion_consecutivo')
 on conflict (version) do nothing;
 

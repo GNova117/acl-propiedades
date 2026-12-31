@@ -335,7 +335,8 @@
   "paymentMethodsTitle": "Formas de pago",
   "paymentMethodsBody": "Aceptamos pago de contado, crédito bancario, crédito INFONAVIT y crédito FOVISSSTE, sujetos a las condiciones y documentación que exija cada institución. Consulta con tu asesor las opciones disponibles para cada propiedad.",
   "seoDescription": "Inmobiliaria en La Comarca Lagunera: compra y venta de casas, departamentos, terrenos y naves industriales en Torreón, Gómez Palacio, Lerdo, Matamoros, Francisco I. Madero y San Pedro.",
-  "seoTitle": "Nosotros: asesores inmobiliarios en La Laguna"
+  "seoTitle": "Nosotros: asesores inmobiliarios en La Laguna",
+  "closedDates": "Cerrado: {{dates}}"
  },
  "contact": {
   "callCta": "Llamar",
@@ -448,7 +449,17 @@
    "hidePreview": "Ocultar vista previa",
    "slugTaken": "Ya hay otro artículo con esa dirección: cámbiala.",
    "scheduled": "Programado",
-   "scheduledFor": "Se publica el {{date}}"
+   "scheduledFor": "Se publica el {{date}}",
+   "readers_other": "{{count}} lectores",
+   "readers_one": "{{count}} lector",
+   "format_link": "Enlace",
+   "format_list": "Lista",
+   "format_heading": "Título",
+   "format_bold": "Negrita",
+   "toolbar": "Formato del texto",
+   "viewOnSite": "Ver en el sitio",
+   "category": "Categoría",
+   "all": "Todos"
   },
   "categories": "Categorías del blog",
   "allCategories": "Todas",
@@ -472,7 +483,8 @@
  "errorBoundary": {
   "message": "Hubo un problema al mostrar esta página. Intenta recargarla.",
   "reload": "Recargar página",
-  "goHome": "Ir al inicio"
+  "goHome": "Ir al inicio",
+  "whatsapp": "Escríbenos por WhatsApp"
  },
  "favorites": {
   "alertDropped_one": "{{count}} de tus favoritas bajó de precio.",
@@ -613,7 +625,16 @@
   "creditAmount": "Monto de crédito estimado",
   "ssvBalance": "Saldo Subcuenta de Vivienda",
   "totalCapacity": "Total disponible para compra",
-  "monthlyPayment": "Cuota / retención mensual estimada"
+  "monthlyPayment": "Cuota / retención mensual estimada",
+  "summary": "Simulación Infonavit{{name}}: capacidad total {{total}} (crédito {{credit}} y subcuenta {{ssv}}), pago mensual aproximado {{payment}}, plazo {{years}} años, tasa {{rate}} %. Es una estimación, no una oferta.",
+  "saveError": "No se pudo guardar.",
+  "saved": "Guardado en las notas del cliente.",
+  "save": "Guardar en la ficha del cliente",
+  "send": "Enviar por WhatsApp",
+  "termYears": "{{years}} años",
+  "term": "Plazo",
+  "noClient": "Sin cliente",
+  "client": "Cliente (opcional)"
  },
  "prospects": {
   "form": {
@@ -1109,7 +1130,10 @@
   },
   "reportedBy": "Reportó: {{email}}",
   "unknownPerson": "alguien del equipo",
-  "seeScreenshot": "Ver captura"
+  "seeScreenshot": "Ver captura",
+  "resolveManyConfirm": "¿Marcar como resueltos los {{count}} errores que se ven?",
+  "resolveMany": "Resolver los {{count}} que se ven",
+  "search": "Buscar por mensaje o página"
  },
  "absences": {
   "errors": {
@@ -1145,7 +1169,9 @@
   "who": "Atendió",
   "kinds": {
    "acceso": "Acceso",
-   "cancelacion": "Cancelación"
+   "cancelacion": "Cancelación",
+   "oposicion": "Oposición",
+   "rectificacion": "Rectificación"
   },
   "action": {
    "delete": "Se borra",
@@ -1162,7 +1188,16 @@
    "development_holds": "Apartados de desarrollos",
    "clients": "Clientes",
    "retenidos": "Clientes conservados"
-  }
+  },
+  "resolved": "Atendida",
+  "resolve": "Marcar atendida",
+  "open": "Abierta",
+  "due": "Abierta, vence el {{date}}",
+  "status": "Estado",
+  "registerOpposition": "Anotar solicitud de oposición",
+  "registerFix": "Anotar solicitud de rectificación",
+  "pdfTitle": "Sus datos personales",
+  "downloadPdf": "Descargar en PDF"
  },
  "home": {
   "tools": {
@@ -1263,7 +1298,8 @@
    "personId": "Identificación / Contacto",
    "secretaryName": "Responsable en Secretaría",
    "noProperty": "Sin ligar",
-   "property": "Propiedad"
+   "property": "Propiedad",
+   "due": "Devolver antes de"
   },
   "ph": {
    "address": "Ej. Av. Hidalgo #123",
@@ -1293,6 +1329,17 @@
    "responsible": "Responsable",
    "docSigned": "Firma de conformidad"
   },
-  "keysOfProperty": "Llaves de esta casa que están fuera:"
+  "keysOfProperty": "Llaves de esta casa que están fuera:",
+  "dueOn": "Devolver: {{date}}",
+  "overdue": "Atrasada",
+  "signAgain": "Volver a firmar",
+  "signHere": "Firmar con el dedo",
+  "edited_other": "Corregido {{count}} veces",
+  "edited_one": "Corregido {{count}} vez",
+  "edit": "Editar",
+  "editing": "Corregir registro (queda el rastro)"
+ },
+ "siteNotice": {
+  "label": "Aviso"
  }
 }

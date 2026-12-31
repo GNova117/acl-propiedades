@@ -69,6 +69,10 @@ export function toLogFields(form) {
     concepto: isGasto ? form.concepto.trim() || null : null,
     descripcion: form.descripcion.trim() || null,
     monto: isGasto ? amount(form.monto) : null,
+    // 1078: proveedor, forma de pago y reembolso (solo en gastos).
+    proveedor: isGasto ? String(form.proveedor || "").trim() || null : null,
+    forma_pago: isGasto ? form.forma_pago || null : null,
+    reembolsado: isGasto && Boolean(form.reembolsado),
   };
 }
 

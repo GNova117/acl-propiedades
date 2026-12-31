@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import BackupCard from "../../components/BackupCard";
+import BackupCheckCard from "../../components/BackupCheckCard";
 import RetentionCard from "../../components/RetentionCard";
 import JobRunsCard from "../../components/JobRunsCard";
 import "./admin.css";
@@ -13,6 +14,7 @@ export default function AdminBackup() {
         <h1>{t("backup.navTitle")}</h1>
       </div>
       <BackupCard />
+      <BackupCheckCard />
       <JobRunsCard />
       <RetentionCard />
     </div>

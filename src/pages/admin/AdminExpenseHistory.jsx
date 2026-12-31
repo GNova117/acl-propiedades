@@ -41,13 +41,17 @@ export default function AdminExpenseHistory() {
     load();
   }, []);
 
+  const [showOld, setShowOld] = useState(false);
+  // 1162: las versiones que ya se corrigieron se esconden, pero se pueden ver.
+  const replaced = useMemo(() => new Set((reports || []).map((r) => r.replaces_id).filter(Boolean)), [reports]);
+
   const visible = useMemo(() => {
     if (!reports) return [];
     const needle = stripAccents(house.trim());
     return reports.filter(
-      (r) => (!needle || stripAccents(r.house_name).includes(needle)) && (!municipality || r.municipality === municipality) && (!profile || r.profile === profile)
+      (r) => (showOld || !replaced.has(r.id)) && (!needle || stripAccents(r.house_name).includes(needle)) && (!municipality || r.municipality === municipality) && (!profile || r.profile === profile)
     );
-  }, [reports, house, municipality, profile]);
+  }, [reports, house, municipality, profile, showOld, replaced]);
 
   const remove = async (id) => {
     if (!await confirmDialog(t("expenses.history.confirmDelete"))) return;
@@ -171,6 +175,19 @@ export default function AdminExpenseHistory() {
     ]);
   };
 
+  // El desglose sale en su propio archivo: una fila por concepto de cada cotización.
+  const handleExportItems = () => {
+    const rows = visible.flatMap((r) => (r.items || []).map((it) => ({ report: r, item: it })));
+    exportToCsv("historial_gastos_desglose.csv", rows, [
+      { label: t("expenses.history.colDate"), value: ({ report }) => formatVisitDateTime(report.created_at, i18n.language) },
+      { label: t("expenses.history.colHouse"), value: ({ report }) => report.house_name },
+      { label: t("expenses.history.colProfile"), value: ({ report }) => t(`expenses.${report.profile}`) },
+      { label: t("expenses.concept"), value: ({ item }) => item.name },
+      { label: t("expenses.rate"), value: ({ item }) => rateText(item, t) },
+      { label: t("expenses.amount"), value: ({ item }) => item.amount },
+    ]);
+  };
+
   return (
     <div>
       <div className="admin-header">
@@ -181,6 +198,9 @@ export default function AdminExpenseHistory() {
         <div className="admin-header__actions">
           <button type="button" className="btn btn-outline" onClick={handleExport} disabled={visible.length === 0}>
             {t("common.exportCsv")}
+          </button>
+          <button type="button" className="btn btn-outline" onClick={handleExportItems} disabled={visible.length === 0}>
+            {t("expenses.history.exportItems")}
           </button>
         </div>
       </div>
@@ -224,6 +244,13 @@ export default function AdminExpenseHistory() {
 
       {error && <p className="form-error" role="alert">{t("expenses.history.loadError", { error })}</p>}
 
+      {replaced.size > 0 && (
+        <label className="access-control__checkbox mb-2">
+          <input type="checkbox" checked={showOld} onChange={(e) => setShowOld(e.target.checked)} />
+          {t("expenses.history.showOld")}
+        </label>
+      )}
+
       <div className="card admin-table-wrapper">
         <table className="admin-table">
           <thead>
@@ -249,7 +276,10 @@ export default function AdminExpenseHistory() {
               visible.map((r) => (
                 <tr key={r.id}>
                   <td>{formatVisitDateTime(r.created_at, i18n.language)}</td>
-                  <td>{r.house_name}</td>
+                  <td>
+                    {r.house_name}
+                    {replaced.has(r.id) ? <span className="form-hint"> · {t("expenses.history.oldVersion")}</span> : r.replaces_id ? <span className="form-hint"> · {t("expenses.history.newVersion")}</span> : null}
+                  </td>
                   <td>{r.municipality}</td>
                   <td>{t(`expenses.${r.profile}`)}</td>
                   <td>{formatMXN(r.total)}</td>
