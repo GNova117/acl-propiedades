@@ -52,8 +52,9 @@ export default function MobileContactBar({ property, whatsappText, onSchedule })
     const label = property.code ? `${property.title.trim()} (${property.code})` : property.title.trim();
     return `${t("mobileBar.whatsappText", { property: label })}\n${siteOrigin()}${propertyPath(property)}`;
   };
-  const text = whatsappText ?? propertyText();
-  const whatsappUrl = `https://wa.me/${OFFICE_WHATSAPP}?text=${encodeURIComponent(text)}`;
+  // Sin propiedad ni texto propio, el WhatsApp de la oficina se abre sin mensaje escrito.
+  const text = whatsappText ?? (property ? propertyText() : "");
+  const whatsappUrl = `https://wa.me/${OFFICE_WHATSAPP}${text ? `?text=${encodeURIComponent(text)}` : ""}`;
 
   const handleSchedule = () => {
     if (onSchedule) return onSchedule();
