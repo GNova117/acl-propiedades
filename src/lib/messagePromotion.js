@@ -1,4 +1,4 @@
-// Cada mensaje del sitio se vuelve prospecto solo. En Supabase lo hace un trigger (promote_contact_message, migración 0172); aquí están
+// Cada mensaje del sitio se vuelve prospecto solo. En Supabase lo hace un trigger (promote_contact_message, migración 0175); aquí están
 // las mismas reglas para el modo demo, y la lista de canales que usan los dos.
 import { absentAdvisorIds, todayISO } from "./absences";
 import { planAssignments } from "./assignAdvisor";
@@ -68,6 +68,7 @@ export function planPromotion(message, { prospects = [], advisors = [], properti
 export function untouchedProspectOf(message, { prospects = [], messages = [], contacts = [], citas = [], selections = [] } = {}) {
   const p = prospects.find((item) => item.message_id === message.id && item.created_by === "sitio");
   if (!p || p.stage !== "nuevo" || p.last_contact_at || p.next_followup_at || p.client_id) return null;
+  if (p.updated_at !== p.created_at) return null; // alguien lo editó (notas, etiquetas, asesor…)
   if (messages.some((m) => m.id !== message.id && m.prospecto_id === p.id)) return null;
   return [contacts, citas, selections].some((rows) => rows.some((r) => r.prospecto_id === p.id)) ? null : p;
 }

@@ -1,4 +1,4 @@
--- Cada mensaje del sitio se vuelve prospecto solo (migración 0172): asesor por propiedad y carga, sin duplicar a quien ya está abierto,
+-- Cada mensaje del sitio se vuelve prospecto solo (migración 0175): asesor por propiedad y carga, sin duplicar a quien ya está abierto,
 -- spam, canales que no aplican, y el formulario nunca falla por esto.
 begin;
 
@@ -68,6 +68,18 @@ begin
   assert (select prospecto_id from contact_messages where name = 'Luis I.') = p.id, 'el segundo mensaje también queda ligado';
 end $$;
 
+-- Un prospecto abierto que no tenía asesor recibe uno, con un solo aviso (el de la reasignación, 0174).
+insert into prospectos (name, phone, stage) values ('Sin Asesor QA', '8715550909', 'contactado');
+delete from net.http_calls;
+insert into contact_messages (name, email, phone, message) values ('Sin Asesor QA', '', '8715550909', 'Hola otra vez');
+do $$
+declare a uuid := (select advisor_id from prospectos where name = 'Sin Asesor QA');
+begin
+  assert a is not null, 'se le asigna asesor';
+  assert (select count(*) from net.http_calls where body ->> 'advisorId' = a::text) = 1, 'y le llega un solo aviso';
+end $$;
+delete from prospectos where name = 'Sin Asesor QA';
+
 -- Uno cerrado no cuenta como abierto; sin propiedad toca al de menos carga de todos (Caro); una ausencia hoy se salta.
 update prospectos set stage = 'cerrado' where name = 'Luis Interesado QA';
 insert into contact_messages (name, email, phone, message) values ('Luis Regresa QA', '', '8715550101', 'Ahora busco terreno');
@@ -113,6 +125,10 @@ update contact_messages set status = 'spam' where name = 'Con Ausencia QA';
 do $$ begin assert not exists (select 1 from prospectos where name = 'Con Ausencia QA'), 'el spam se lleva su prospecto'; end $$;
 update contact_messages set status = 'nuevo' where name = 'Con Ausencia QA';
 do $$ begin assert (select count(*) from prospectos where name = 'Con Ausencia QA') = 1, '«No es spam» lo vuelve a crear'; end $$;
+update prospectos set notes = 'Llamar por la tarde', updated_at = clock_timestamp() where name = 'Con Ausencia QA';
+update contact_messages set status = 'spam' where name = 'Con Ausencia QA';
+do $$ begin assert (select count(*) from prospectos where name = 'Con Ausencia QA') = 1, 'uno que alguien editó no se borra'; end $$;
+update contact_messages set status = 'nuevo' where name = 'Con Ausencia QA';
 update prospectos set last_contact_at = now() where name = 'Con Ausencia QA';
 update contact_messages set status = 'spam' where name = 'Con Ausencia QA';
 do $$ begin assert (select count(*) from prospectos where name = 'Con Ausencia QA') = 1, 'uno ya atendido no se borra'; end $$;

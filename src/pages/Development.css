@@ -850,3 +850,9 @@
 .dev-location .leaflet-container .leaflet-control-attribution a {
   color: #0b4a8f;
 }
+
+.dev-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}

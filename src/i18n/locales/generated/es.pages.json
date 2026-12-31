@@ -599,6 +599,11 @@
    "gallery": "Galería",
    "contact": "Contacto",
    "payments": "Formas de pago"
+  },
+  "links": {
+   "brochure_url": "Ver folleto",
+   "tour_url": "Recorrido virtual",
+   "video_url": "Ver video"
   }
  },
  "readOnly": {
@@ -1196,7 +1201,10 @@
    "confirmDelete": "¿Eliminar esta alerta?",
    "empty": "Aún no hay alertas.",
    "kind_available": "Si se libera",
-   "availableNow": "Ahora está: {{status}}"
+   "availableNow": "Ahora está: {{status}}",
+   "sendFailed": "El envío del {{date}} falló: {{error}}",
+   "matchesToday_other": "Hoy le tocarían {{count}} propiedades",
+   "matchesToday_one": "Hoy le tocaría {{count}} propiedad"
   },
   "available": {
    "title": "Avísame si se libera",

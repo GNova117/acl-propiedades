@@ -8,7 +8,6 @@ test.describe("Grupo C · ventas", () => {
   test("al marcar una propiedad como vendida se captura la fuente y el precio de cierre, y el reporte los usa (441)", async ({ page, seedAdminSession, go, press }) => {
     await seedAdminSession();
     await go("/admin/propiedades/prop-2");
-    await press(page.getByRole("button", { name: "Siguiente", exact: true })); // el estatus está en el segundo paso
     await page.selectOption("#p-status", "vendida");
     await press(page.locator("form.admin-form button[type=submit]").last());
 

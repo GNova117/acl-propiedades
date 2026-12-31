@@ -1,3 +1,4 @@
+import { dateLocale } from "../lib/dateLocale";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { MEMORY_LIMIT_BYTES, canBackupFiles, downloadBackup, isBackupStale, lastBackupAt, prepareFullBackupSink, runFullBackup } from "../lib/backup";
@@ -89,7 +90,7 @@ export default function BackupCard() {
       <p style={{ margin: "0.75rem 0" }}>
         {last ? (
           <>
-            {t("backup.last")}: <strong>{new Date(last).toLocaleString("es-MX")}</strong>
+            {t("backup.last")}: <strong>{new Date(last).toLocaleString(dateLocale())}</strong>
           </>
         ) : (
           t("backup.never")

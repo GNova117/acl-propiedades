@@ -1,5 +1,5 @@
 -- ─────────────────────────────────────────────
--- SQL PENDIENTE DE APLICAR en Supabase — migraciones 0120 a 0172 (53 archivos), todo junto.
+-- SQL PENDIENTE DE APLICAR en Supabase — migraciones 0120 a 0175 (56 archivos), todo junto.
 -- Pégalo COMPLETO en el SQL Editor y ejecútalo UNA vez. Cada bloque es re-ejecutable y van en orden: lo que ya exista se respeta.
 -- Al final anota las migraciones como aplicadas y devuelve la cuenta. Se genera con `npm run sql:pendiente`; no lo edites a mano.
 -- ─────────────────────────────────────────────
@@ -5411,6 +5411,285 @@ revoke all on function alert_pause(text) from public;
 grant execute on function alert_describe(text) to anon, authenticated;
 grant execute on function alert_pause(text) to anon, authenticated;
 
+
+-- ─────────────────────────────────────────────
+-- Quién y cuándo pidió confirmar una cita (2026-12-29)
+-- Desde «Mi día» se pide la confirmación por WhatsApp y no quedaba marca: dos personas podían escribirle al mismo cliente.
+-- Sin correr esto se sigue escribiendo igual; solo no se ve quién ya lo hizo.
+-- (bloque re-ejecutable: puede copiarse y pegarse solo en el SQL Editor)
+-- ─────────────────────────────────────────────
+
+alter table agenda_citas add column if not exists confirm_asked_at timestamptz;
+alter table agenda_citas add column if not exists confirm_asked_by text;
+
+
+-- ─────────────────────────────────────────────
+-- Campos que faltaban en el panel (2026-12-29)
+-- Quién atendió un mensaje, etiquetas de prospectos, estado y fechas de una remodelación, etapa de sus fotos, video y folleto
+-- de un desarrollo, informes del mes ya enviados, cambios de asesor de un prospecto y la casa de cada llave.
+-- Sin correr esto el panel sigue funcionando; solo no se guardan esos datos nuevos.
+-- (bloque re-ejecutable: puede copiarse y pegarse solo en el SQL Editor)
+-- ─────────────────────────────────────────────
+
+alter table contact_messages add column if not exists handled_by text;
+alter table contact_messages add column if not exists handled_at timestamptz;
+alter table contact_messages add column if not exists handled_note text;
+
+alter table prospectos add column if not exists tags text[] not null default '{}';
+
+alter table remodel_projects add column if not exists status text check (status in ('por_iniciar', 'en_obra', 'pausado', 'terminado'));
+alter table remodel_projects add column if not exists start_date date;
+alter table remodel_projects add column if not exists end_date date;
+alter table remodel_projects add column if not exists contractor text;
+
+alter table remodel_progress_entries add column if not exists stage text check (stage in ('antes', 'durante', 'despues'));
+
+-- Se muestran en el sitio: son enlaces que entrega la constructora.
+alter table developments add column if not exists video_url text;
+alter table developments add column if not exists tour_url text;
+alter table developments add column if not exists brochure_url text;
+
+alter table secretaria_llaves add column if not exists property_id uuid references properties(id) on delete set null;
+
+create table if not exists visit_report_sends (
+  month text not null check (month ~ '^\d{4}-\d{2}$'),
+  property_id uuid not null references properties(id) on delete cascade,
+  sent_by text default auth.email(),
+  sent_at timestamptz not null default now(),
+  primary key (month, property_id)
+);
+alter table visit_report_sends enable row level security;
+drop policy if exists "Rol con apartado visitas maneja informes enviados" on visit_report_sends;
+create policy "Rol con apartado visitas maneja informes enviados" on visit_report_sends for all
+  using (has_admin_section('visitas')) with check (has_admin_section('visitas'));
+
+create table if not exists prospecto_asesores (
+  id bigint generated always as identity primary key,
+  prospecto_id uuid not null references prospectos(id) on delete cascade,
+  advisor_id uuid references advisors(id) on delete set null,
+  at timestamptz not null default now(),
+  actor text
+);
+create index if not exists idx_prospecto_asesores_prospecto on prospecto_asesores(prospecto_id, at);
+alter table prospecto_asesores enable row level security;
+drop policy if exists "Ver cambios de asesor de mis prospectos" on prospecto_asesores;
+create policy "Ver cambios de asesor de mis prospectos" on prospecto_asesores for select
+  using (exists (select 1 from prospectos p where p.id = prospecto_asesores.prospecto_id));
+revoke insert, update, delete, truncate on prospecto_asesores from anon, authenticated;
+
+create or replace function log_prospect_advisor() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if new.advisor_id is distinct from old.advisor_id then
+    insert into prospecto_asesores (prospecto_id, advisor_id, actor) values (new.id, new.advisor_id, auth.email());
+  end if;
+  return new;
+end $$;
+revoke execute on function log_prospect_advisor() from public, anon, authenticated;
+
+drop trigger if exists trg_log_prospect_advisor on prospectos;
+create trigger trg_log_prospect_advisor
+after update of advisor_id on prospectos
+for each row execute function log_prospect_advisor();
+
+-- Rol de «solo lectura» (migración 0118): toda tabla nueva lleva sus tres políticas restrictivas.
+drop policy if exists "Solo lectura: no inserta" on visit_report_sends;
+create policy "Solo lectura: no inserta" on visit_report_sends as restrictive for insert to authenticated with check (not (select is_read_only_admin()));
+drop policy if exists "Solo lectura: no modifica" on visit_report_sends;
+create policy "Solo lectura: no modifica" on visit_report_sends as restrictive for update to authenticated using (not (select is_read_only_admin())) with check (not (select is_read_only_admin()));
+drop policy if exists "Solo lectura: no borra" on visit_report_sends;
+create policy "Solo lectura: no borra" on visit_report_sends as restrictive for delete to authenticated using (not (select is_read_only_admin()));
+drop policy if exists "Solo lectura: no inserta" on prospecto_asesores;
+create policy "Solo lectura: no inserta" on prospecto_asesores as restrictive for insert to authenticated with check (not (select is_read_only_admin()));
+drop policy if exists "Solo lectura: no modifica" on prospecto_asesores;
+create policy "Solo lectura: no modifica" on prospecto_asesores as restrictive for update to authenticated using (not (select is_read_only_admin())) with check (not (select is_read_only_admin()));
+drop policy if exists "Solo lectura: no borra" on prospecto_asesores;
+create policy "Solo lectura: no borra" on prospecto_asesores as restrictive for delete to authenticated using (not (select is_read_only_admin()));
+
+
+-- ─────────────────────────────────────────────
+-- Historial y avisos que faltaban en el panel (2026-12-29)
+-- Quién editó una propiedad, por qué se mandó a la papelera, dónde está publicada, historial de precios de unidades, segunda
+-- búsqueda de un prospecto, aviso al nuevo asesor, registro de exportaciones, resultado de las alertas, nombre del personal,
+-- informes mensuales en una sola consulta y captura de pantalla al reportar un problema.
+-- Sin correr esto el panel sigue funcionando; solo faltan esos datos.
+-- (bloque re-ejecutable: puede copiarse y pegarse solo en el SQL Editor)
+-- ─────────────────────────────────────────────
+
+alter table prospectos add column if not exists second_search jsonb;
+alter table property_alerts add column if not exists last_send_at timestamptz;
+alter table property_alerts add column if not exists last_send_error text;
+alter table admin_access add column if not exists display_name text;
+
+create table if not exists property_trash_notes (
+  property_id uuid primary key references properties(id) on delete cascade,
+  reason text not null,
+  actor text default auth.email(),
+  at timestamptz not null default now()
+);
+alter table property_trash_notes enable row level security;
+drop policy if exists "Quien maneja propiedades anota la papelera" on property_trash_notes;
+create policy "Quien maneja propiedades anota la papelera" on property_trash_notes for all
+  using (has_admin_section('propiedades') or has_admin_section('naves_industriales'))
+  with check (has_admin_section('propiedades') or has_admin_section('naves_industriales'));
+
+-- Rol de «solo lectura» (migración 0118).
+drop policy if exists "Solo lectura: no inserta" on property_trash_notes;
+create policy "Solo lectura: no inserta" on property_trash_notes as restrictive for insert to authenticated with check (not (select is_read_only_admin()));
+drop policy if exists "Solo lectura: no modifica" on property_trash_notes;
+create policy "Solo lectura: no modifica" on property_trash_notes as restrictive for update to authenticated using (not (select is_read_only_admin())) with check (not (select is_read_only_admin()));
+drop policy if exists "Solo lectura: no borra" on property_trash_notes;
+create policy "Solo lectura: no borra" on property_trash_notes as restrictive for delete to authenticated using (not (select is_read_only_admin()));
+
+create table if not exists property_publications (
+  id uuid primary key default gen_random_uuid(),
+  property_id uuid not null references properties(id) on delete cascade,
+  channel text not null,
+  url text,
+  since date not null default current_date,
+  created_at timestamptz not null default now()
+);
+create index if not exists idx_property_publications_property on property_publications(property_id);
+alter table property_publications enable row level security;
+drop policy if exists "Quien maneja propiedades anota dónde está publicada" on property_publications;
+create policy "Quien maneja propiedades anota dónde está publicada" on property_publications for all
+  using (has_admin_section('propiedades') or has_admin_section('naves_industriales'))
+  with check (has_admin_section('propiedades') or has_admin_section('naves_industriales'));
+
+-- Rol de «solo lectura» (migración 0118).
+drop policy if exists "Solo lectura: no inserta" on property_publications;
+create policy "Solo lectura: no inserta" on property_publications as restrictive for insert to authenticated with check (not (select is_read_only_admin()));
+drop policy if exists "Solo lectura: no modifica" on property_publications;
+create policy "Solo lectura: no modifica" on property_publications as restrictive for update to authenticated using (not (select is_read_only_admin())) with check (not (select is_read_only_admin()));
+drop policy if exists "Solo lectura: no borra" on property_publications;
+create policy "Solo lectura: no borra" on property_publications as restrictive for delete to authenticated using (not (select is_read_only_admin()));
+
+create table if not exists development_price_log (
+  id bigint generated always as identity primary key,
+  development_id uuid not null references developments(id) on delete cascade,
+  unit text not null,
+  old_price numeric,
+  new_price numeric,
+  actor text,
+  at timestamptz not null default now()
+);
+create index if not exists idx_development_price_log on development_price_log(development_id, at desc);
+alter table development_price_log enable row level security;
+drop policy if exists "Quien maneja propiedades ve precios de unidades" on development_price_log;
+create policy "Quien maneja propiedades ve precios de unidades" on development_price_log for select using (has_admin_section('propiedades'));
+revoke insert, update, delete, truncate on development_price_log from anon, authenticated;
+
+-- Rol de «solo lectura» (migración 0118).
+drop policy if exists "Solo lectura: no inserta" on development_price_log;
+create policy "Solo lectura: no inserta" on development_price_log as restrictive for insert to authenticated with check (not (select is_read_only_admin()));
+drop policy if exists "Solo lectura: no modifica" on development_price_log;
+create policy "Solo lectura: no modifica" on development_price_log as restrictive for update to authenticated using (not (select is_read_only_admin())) with check (not (select is_read_only_admin()));
+drop policy if exists "Solo lectura: no borra" on development_price_log;
+create policy "Solo lectura: no borra" on development_price_log as restrictive for delete to authenticated using (not (select is_read_only_admin()));
+
+create or replace function log_development_prices() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  insert into development_price_log (development_id, unit, old_price, new_price, actor)
+  select new.id, n.u ->> 'number', (o.u ->> 'price')::numeric, (n.u ->> 'price')::numeric, auth.email()
+  from jsonb_array_elements(coalesce(new.units, '[]'::jsonb)) n(u)
+  join jsonb_array_elements(coalesce(old.units, '[]'::jsonb)) o(u) on o.u ->> 'number' = n.u ->> 'number'
+  where (o.u ->> 'price') is distinct from (n.u ->> 'price');
+  return new;
+end $$;
+revoke execute on function log_development_prices() from public, anon, authenticated;
+drop trigger if exists trg_log_development_prices on developments;
+create trigger trg_log_development_prices after update of units on developments
+for each row execute function log_development_prices();
+
+-- Quién cambió qué en una propiedad (sale del registro de actividad, que solo ve el apartado Roles).
+create or replace function get_property_edits(p_id uuid)
+returns table (at timestamptz, actor text, action text, changed text[])
+language plpgsql stable security definer set search_path = public as $$
+begin
+  if not (has_admin_section('propiedades') or has_admin_section('naves_industriales')) then
+    raise exception 'Sin acceso al apartado Propiedades' using errcode = '42501';
+  end if;
+  return query
+    select a.at, a.actor, a.action, a.changed from audit_log a
+    where a.table_name in ('properties', 'property_advisors') and a.row_id = p_id::text
+    order by a.at desc limit 200;
+end $$;
+revoke all on function get_property_edits(uuid) from public, anon;
+grant execute on function get_property_edits(uuid) to authenticated;
+
+-- Descargas de datos personales en Actividad.
+alter table audit_log drop constraint if exists audit_log_action_check;
+alter table audit_log add constraint audit_log_action_check check (action in ('INSERT', 'UPDATE', 'DELETE', 'EXPORT'));
+create or replace function log_data_export(p_table text, p_count int) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if p_table <> 'clients' or not has_admin_section('clientes') or is_read_only_admin() then
+    raise exception 'Sin acceso' using errcode = '42501';
+  end if;
+  insert into audit_log (actor, table_name, action, label) values (auth.email(), p_table, 'EXPORT', greatest(p_count, 0)::text || ' registros');
+end $$;
+revoke all on function log_data_export(text, int) from public, anon;
+grant execute on function log_data_export(text, int) to authenticated;
+
+-- Los informes del mes en una sola consulta.
+create or replace function visit_reports(p_ids uuid[]) returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+begin
+  if not has_admin_section('visitas') then
+    raise exception 'Sin acceso al apartado Visitas' using errcode = '42501';
+  end if;
+  return coalesce((select jsonb_object_agg(i, _visit_report_payload(i)) from unnest(p_ids) i), '{}'::jsonb);
+end $$;
+revoke all on function visit_reports(uuid[]) from public, anon;
+grant execute on function visit_reports(uuid[]) to authenticated;
+
+-- Al reasignar un prospecto, el nuevo asesor recibe el aviso en su teléfono con los últimos contactos.
+create or replace function notify_prospect_reassigned() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare
+  recent text;
+begin
+  if new.advisor_id is not null and new.advisor_id is distinct from old.advisor_id then
+    begin
+      select string_agg(concat_ws(': ', c.channel, c.note), ' · ' order by c.at desc) into recent
+      from (select channel, note, at from prospecto_contactos where prospecto_id = new.id order by at desc limit 2) c;
+      perform net.http_post(
+        url := (select decrypted_secret from vault.decrypted_secrets where name = 'project_url') || '/functions/v1/enviar-push',
+        headers := jsonb_build_object(
+          'Content-Type', 'application/json',
+          'Authorization', 'Bearer ' || (select decrypted_secret from vault.decrypted_secrets where name = 'publishable_key'),
+          'x-cron-secret', cron_secret_for('enviar-push')
+        ),
+        body := jsonb_build_object(
+          'advisorId', new.advisor_id,
+          'title', 'Te asignaron un prospecto: ' || new.name,
+          'body', left(coalesce(recent, new.looking_for, 'Todavía sin contactos anotados.'), 150),
+          'url', '/admin/prospectos/' || new.id
+        )
+      );
+    exception when others then
+      raise warning 'No se pudo avisar la reasignación: %', sqlerrm; -- el cambio de asesor se guarda igual
+    end;
+  end if;
+  return new;
+end $$;
+revoke execute on function notify_prospect_reassigned() from public, anon, authenticated;
+drop trigger if exists trg_notify_prospect_reassigned on prospectos;
+create trigger trg_notify_prospect_reassigned after update of advisor_id on prospectos
+for each row execute function notify_prospect_reassigned();
+
+-- Capturas al reportar un problema: las sube cualquiera del equipo y solo las ve el apartado Roles.
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('problem-screenshots', 'problem-screenshots', false, 5242880, array['image/jpeg', 'image/png', 'image/webp'])
+on conflict (id) do update set public = false, file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;
+drop policy if exists "El equipo sube capturas de problemas" on storage.objects;
+create policy "El equipo sube capturas de problemas" on storage.objects for insert to authenticated
+  with check (bucket_id = 'problem-screenshots' and exists (select 1 from admin_access a where a.email = lower(auth.email())));
+drop policy if exists "El apartado roles ve capturas de problemas" on storage.objects;
+create policy "El apartado roles ve capturas de problemas" on storage.objects for select to authenticated
+  using (bucket_id = 'problem-screenshots' and has_admin_section('roles'));
+
 -- ─────────────────────────────────────────────
 -- Cada mensaje del sitio se vuelve prospecto solo (2026-12-30)
 -- Antes alguien tenía que abrir Mensajes y tocar «Pasar a prospecto»; lo que nadie pasaba se podía perder, porque la depuración (0129),
@@ -5549,7 +5828,8 @@ begin
 
   update contact_messages set prospecto_id = v_id where id = m.id;
 
-  if v_advisor is not null then
+  -- Si a uno que ya existía se le puso asesor, ya le avisa trg_notify_prospect_reassigned (0174).
+  if v_advisor is not null and (v_new or v_advisor is not distinct from existing.advisor_id) then
     -- Un push que no sale no debe deshacer el prospecto.
     begin
       perform net.http_post(
@@ -5584,10 +5864,11 @@ as $$
 begin
   begin
     if tg_op = 'UPDATE' and new.status = 'spam' then
-      -- Solo el prospecto que creó este mensaje y que nadie ha tocado: sin contactos, citas, selecciones, cliente ni otro mensaje.
+      -- Solo el prospecto que creó este mensaje y que nadie ha tocado: sin ediciones (updated_at), contactos, citas, selecciones,
+      -- cliente ni otro mensaje.
       delete from prospectos p
       where p.message_id = new.id and p.created_by = 'sitio' and p.stage = 'nuevo'
-        and p.last_contact_at is null and p.next_followup_at is null and p.client_id is null
+        and p.updated_at = p.created_at and p.last_contact_at is null and p.next_followup_at is null and p.client_id is null
         and not exists (select 1 from contact_messages c where c.prospecto_id = p.id and c.id <> new.id)
         and not exists (select 1 from prospecto_contactos c where c.prospecto_id = p.id)
         and not exists (select 1 from agenda_citas c where c.prospecto_id = p.id)
@@ -5682,8 +5963,11 @@ insert into supabase_migrations.schema_migrations (version, name) values
   ('0169', 'orden_del_equipo_en_nosotros'),
   ('0170', 'descripcion_y_pie_de_la_portada_del_blog'),
   ('0171', 'ver_y_pausar_una_alerta'),
-  ('0172', 'cada_mensaje_del_sitio_se_vuelve_prospecto_solo')
+  ('0172', 'quien_y_cuando_pidio_confirmar_una_cita'),
+  ('0173', 'campos_que_faltaban_en_el_panel'),
+  ('0174', 'historial_y_avisos_del_panel'),
+  ('0175', 'cada_mensaje_del_sitio_se_vuelve_prospecto_solo')
 on conflict (version) do nothing;
 
--- Comprobación: debe devolver 0172 (la última versión anotada).
+-- Comprobación: debe devolver 0175 (la última versión anotada).
 select max(version) as ultima_migracion_anotada from supabase_migrations.schema_migrations;

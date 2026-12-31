@@ -30,7 +30,7 @@ export default function PendingToday() {
         )}
         <div className="pending-today__grid" role="status" aria-busy="true">
           <span className="visually-hidden">{t("common.loading")}</span>
-          {[0, 1, 2].map((i) => (
+          {[0, 1, 2, 3, 4, 5].map((i) => (
             <span key={i} aria-hidden="true" className="skeleton pending-today__skeleton" />
           ))}
         </div>

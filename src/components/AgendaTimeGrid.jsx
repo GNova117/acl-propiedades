@@ -10,7 +10,7 @@ const pad2 = (n) => String(n).padStart(2, "0");
 // Cuadrícula por horas de la Agenda: una columna por día (semana: 7; día: 1). Las citas se colocan por hora y
 // duración y las que se traslapan quedan lado a lado. `citasByDate`: Map "YYYY-MM-DD" → citas de ese día.
 // `onOpenRequest(cita)`: las solicitudes sin asesor se atienden en la lista (no tienen ficha propia).
-export default function AgendaTimeGrid({ days, citasByDate, todayIso, dayLabel, contactName, onOpenRequest }) {
+export default function AgendaTimeGrid({ days, citasByDate, todayIso, dayLabel, contactName, onOpenRequest, onNewAt, onMove }) {
   const { t } = useTranslation();
   const all = days.flatMap((iso) => citasByDate.get(iso) || []);
   const { start, end } = hourRange(all);
@@ -34,7 +34,9 @@ export default function AgendaTimeGrid({ days, citasByDate, todayIso, dayLabel, 
         {body}
       </button>
     ) : (
-      <Link key={cita.id} to={`/admin/agenda/${cita.id}`} className={className} style={style} title={cita.titulo}>
+      <Link key={cita.id} to={`/admin/agenda/${cita.id}`} className={className} style={style} title={cita.titulo}
+        // 1033: en computadora se arrastra a otro día u hora.
+        draggable={Boolean(onMove) && status === "confirmada"} onDragStart={(e) => e.dataTransfer.setData("text/cita", cita.id)}>
         {body}
       </Link>
     );
@@ -72,6 +74,16 @@ export default function AgendaTimeGrid({ days, citasByDate, todayIso, dayLabel, 
         </div>
         {layouts.map((l, i) => (
           <div key={days[i]} className={`agenda-grid__col${days[i] === todayIso ? " agenda-grid__col--today" : ""}`}>
+            {/* 1032: tocar un hueco abre una cita nueva con ese día y esa hora. */}
+            {onNewAt && hours.map((h) => (
+              <button key={`n${h}`} type="button" className="agenda-grid__slot" style={{ top: (h - start) * HOUR_PX, height: HOUR_PX }} aria-label={t("agenda.newAt", { day: dayLabel(days[i]), hour: `${pad2(h)}:00` })} onClick={() => onNewAt(days[i], `${pad2(h)}:00`)}
+                onDragOver={(e) => e.preventDefault()}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  const id = e.dataTransfer.getData("text/cita");
+                  if (id) onMove?.(id, days[i], h);
+                }} />
+            ))}
             {hours.map((h) => (
               <span key={h} className="agenda-grid__line" style={{ top: (h - start) * HOUR_PX }} aria-hidden="true" />
             ))}

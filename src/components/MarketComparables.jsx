@@ -1,3 +1,4 @@
+import { dateLocale } from "../lib/dateLocale";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { db } from "../lib/dataStore";
@@ -263,7 +264,7 @@ export default function MarketComparables({ zoneName, builtArea, landArea, tabul
                   {history.map((s) => (
                     <option key={s.id} value={s.id}>
                       {t("valuation.market.snapshotOption", {
-                        date: new Date(s.created_at).toLocaleDateString("es-MX", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }),
+                        date: new Date(s.created_at).toLocaleDateString(dateLocale(), { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }),
                         count: s.comps?.length || 0,
                       })}
                     </option>

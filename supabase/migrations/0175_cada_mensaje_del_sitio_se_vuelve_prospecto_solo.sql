@@ -136,7 +136,8 @@ begin
 
   update contact_messages set prospecto_id = v_id where id = m.id;
 
-  if v_advisor is not null then
+  -- Si a uno que ya existía se le puso asesor, ya le avisa trg_notify_prospect_reassigned (0174).
+  if v_advisor is not null and (v_new or v_advisor is not distinct from existing.advisor_id) then
     -- Un push que no sale no debe deshacer el prospecto.
     begin
       perform net.http_post(
@@ -171,10 +172,11 @@ as $$
 begin
   begin
     if tg_op = 'UPDATE' and new.status = 'spam' then
-      -- Solo el prospecto que creó este mensaje y que nadie ha tocado: sin contactos, citas, selecciones, cliente ni otro mensaje.
+      -- Solo el prospecto que creó este mensaje y que nadie ha tocado: sin ediciones (updated_at), contactos, citas, selecciones,
+      -- cliente ni otro mensaje.
       delete from prospectos p
       where p.message_id = new.id and p.created_by = 'sitio' and p.stage = 'nuevo'
-        and p.last_contact_at is null and p.next_followup_at is null and p.client_id is null
+        and p.updated_at = p.created_at and p.last_contact_at is null and p.next_followup_at is null and p.client_id is null
         and not exists (select 1 from contact_messages c where c.prospecto_id = p.id and c.id <> new.id)
         and not exists (select 1 from prospecto_contactos c where c.prospecto_id = p.id)
         and not exists (select 1 from agenda_citas c where c.prospecto_id = p.id)

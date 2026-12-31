@@ -6,7 +6,7 @@ export default function ColumnPicker({ columns, hidden, onToggle, onReset }) {
   const { t } = useTranslation();
   return (
     <details className="column-picker">
-      <summary className="btn btn-outline btn-sm">
+      <summary className="btn btn-outline">
         {t("tableTools.columns")}
         {hidden.size > 0 ? ` (${columns.length - hidden.size}/${columns.length})` : ""}
       </summary>

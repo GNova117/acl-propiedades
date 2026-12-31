@@ -15,7 +15,7 @@ describe("fechas y teléfonos", () => {
   });
 
   it("formatWhen dice mañana, el día y la hora", () => {
-    expect(formatWhen("2026-11-05", "16:00:00")).toContain("a las 16:00");
+    expect(formatWhen("2026-11-05", "16:00:00")).toContain("a las 4:00 p. m.");
     expect(formatWhen("2026-11-05", null)).not.toContain("a las");
   });
 });

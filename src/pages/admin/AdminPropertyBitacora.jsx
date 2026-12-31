@@ -79,7 +79,7 @@ function BudgetMeter({ title, spent, budget, emptyText, t, children }) {
   );
 }
 
-export default function AdminPropertyBitacora({ listPath = "/admin/propiedades" }) {
+export default function AdminPropertyBitacora() {
   const { id } = useParams();
   const { t, i18n } = useTranslation();
   const { hasSection } = useAuth();
@@ -268,9 +268,6 @@ export default function AdminPropertyBitacora({ listPath = "/admin/propiedades" 
           <button type="button" className="btn btn-outline" onClick={handleExport} disabled={entries.length === 0}>
             {t("common.exportCsv")}
           </button>
-          <Link to={listPath} className="btn btn-outline">
-            {t("detail.back")}
-          </Link>
         </div>
       </div>
 

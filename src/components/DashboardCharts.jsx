@@ -36,7 +36,7 @@ export default function DashboardCharts() {
 
   const stageItems = stages.map((s) => ({ key: s.key, value: s.value, label: t(`prospects.stages.${s.key}`) }));
   const sourceItems = sources.map((s) => ({ key: s.key, value: s.value, label: s.key === "__rest" ? t("charts.otherSources") : t(`prospects.sources.${s.key}`, { defaultValue: s.key }) }));
-  const salesItems = sales.map((s) => ({ key: s.key, value: s.value, label: monthLabel(s) }));
+  const salesItems = sales.map((s) => ({ key: s.key, value: s.value, label: monthLabel(s), shortLabel: new Date(s.year, s.month, 1).toLocaleDateString(locale, { month: "narrow" }).toUpperCase() }));
   const salesTotal = sales.reduce((n, s) => n + s.value, 0);
 
   return (
@@ -64,7 +64,6 @@ export default function DashboardCharts() {
                 <h2>{t("charts.sourcesTitle")}</h2>
               </div>
               <BarChart
-                title={t("charts.sourcesSubtitle")}
                 items={sourceItems}
                 valueLabel={t("charts.prospects")}
                 ariaLabel={t("charts.sourcesAria", { summary: sourceItems.map((i) => `${i.label}: ${i.value}`).join(", ") })}

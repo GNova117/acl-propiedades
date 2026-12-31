@@ -3,7 +3,7 @@
 begin;
 
 insert into advisors (id, name) values ('00000000-0000-0000-0000-0000000000ad', 'Asesor');
--- Canal «visita»: así el mensaje no crea su propio prospecto (migración 0172) y la prueba arma los suyos.
+-- Canal «visita»: así el mensaje no crea su propio prospecto (migración 0175) y la prueba arma los suyos.
 insert into contact_messages (id, name, email, phone, message, channel) values
   ('00000000-0000-0000-0000-0000000000b1', 'Ana Pérez', 'ana@correo.mx', '871 123 4567', 'Hola', 'visita'),
   ('00000000-0000-0000-0000-0000000000b2', 'Otra Ana', 'otra@correo.mx', '871 999 0000', 'No es ella', 'visita');

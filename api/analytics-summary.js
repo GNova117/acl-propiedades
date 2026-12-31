@@ -1,5 +1,5 @@
 // Segunda función serverless del proyecto (la primera es api/sitemap.js).
-// Trae un resumen de Google Analytics 4 (visitas de los últimos 7 días +
+// Trae un resumen de Google Analytics 4 (visitas de los últimos 30 días, las 30 anteriores +
 // páginas más vistas) para mostrarlo en el Dashboard del admin, sin que
 // nadie tenga que salir del panel a analytics.google.com. Las
 // credenciales de Google NUNCA se mandan al navegador — viven solo aquí,
@@ -78,19 +78,25 @@ export default async function handler(req, res) {
         })
         .then((r) => r.data);
 
-    const [totals, topPages] = await Promise.all([
+    const [totals, topPages, previous] = await Promise.all([
       runReport({
-        dateRanges: [{ startDate: "7daysAgo", endDate: "today" }],
+        dateRanges: [{ startDate: "29daysAgo", endDate: "today" }],
         metrics: [{ name: "activeUsers" }, { name: "screenPageViews" }],
       }),
       runReport({
-        dateRanges: [{ startDate: "7daysAgo", endDate: "today" }],
+        dateRanges: [{ startDate: "29daysAgo", endDate: "today" }],
         dimensions: [{ name: "pageTitle" }],
         metrics: [{ name: "screenPageViews" }],
         orderBys: [{ metric: { metricName: "screenPageViews" }, desc: true }],
         limit: 5,
       }),
+      // Los 30 días anteriores, para saber si las visitas subieron.
+      runReport({
+        dateRanges: [{ startDate: "59daysAgo", endDate: "30daysAgo" }],
+        metrics: [{ name: "activeUsers" }, { name: "screenPageViews" }],
+      }),
     ]);
+    const previousRow = previous.rows?.[0]?.metricValues || [];
 
     const totalsRow = totals.rows?.[0]?.metricValues || [];
     res.setHeader("Cache-Control", "private, max-age=300");
@@ -98,6 +104,8 @@ export default async function handler(req, res) {
       configured: true,
       activeUsers: Number(totalsRow[0]?.value || 0),
       pageViews: Number(totalsRow[1]?.value || 0),
+      previousActiveUsers: Number(previousRow[0]?.value || 0),
+      previousPageViews: Number(previousRow[1]?.value || 0),
       topPages: (topPages.rows || []).map((row) => ({
         title: row.dimensionValues[0].value,
         views: Number(row.metricValues[0].value),

@@ -527,3 +527,7 @@
   font-weight: 600;
   margin-bottom: 0.35rem;
 }
+
+.admin-table tr[data-focused] { outline: 2px solid var(--color-primary); outline-offset: -2px; }
+.agenda-kind-legend button { background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer; }
+.agenda-kind-legend button[aria-pressed="true"] { font-weight: 700; text-decoration: underline; }

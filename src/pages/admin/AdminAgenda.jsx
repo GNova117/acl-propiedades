@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { db } from "../../lib/dataStore";
@@ -17,13 +17,13 @@ import { queries } from "../../lib/queries";
 import { useQuery } from "../../lib/useQuery";
 import "./admin.css";
 import "./AdminAgenda.css";
+import RowMore from "../../components/RowMore";
 import LoadingState from "../../components/LoadingState";
 import { confirmDialog, notify, promptDialog } from "../../lib/toast";
 import { siteOrigin } from "../../lib/site";
 import { propertyPath } from "../../lib/propertyUrl.js";
 import { CITA_KINDS, citaKind } from "../../lib/citaKinds";
 import { tryAction } from "../../lib/loadError";
-import { deletePrompt } from "../../lib/deletePrompt";
 
 const pad2 = (n) => String(n).padStart(2, "0");
 const isoOf = (date) => `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}`;
@@ -60,6 +60,27 @@ const NONE = [];
 // asesor vinculado desde /admin/roles — en ambos casos se ven TODAS las
 // citas (RLS ya filtra del lado de Supabase; aquí solo se agrega el
 // selector de asesor para poder acotar la vista).
+// 1029 y 1030: periodo de la lista.
+const RANGES = ["upcoming", "today", "week", "month", "past"];
+const inRange = (fecha, range) => {
+  if (!range) return true;
+  const day = (offset) => new Date(Date.now() + offset * 86400000).toLocaleDateString("en-CA");
+  const today = day(0);
+  if (range === "upcoming") return fecha >= today;
+  if (range === "past") return fecha < today;
+  if (range === "today") return fecha === today;
+  if (range === "week") return fecha >= today && fecha <= day(6);
+  return fecha.slice(0, 7) === today.slice(0, 7);
+};
+
+const readFilter = (name, fallback) => {
+  try {
+    return localStorage.getItem(`acl:agenda-filter:${name}`) ?? fallback;
+  } catch {
+    return fallback;
+  }
+};
+
 export default function AdminAgenda() {
   const { t, i18n } = useTranslation();
   const { advisorId, hasSection } = useAuth();
@@ -79,9 +100,13 @@ export default function AdminAgenda() {
   const properties = propertiesQ.data ?? NONE;
   const visits = visitsQ.data ?? NONE;
   const loading = citasQ.loading;
-  const [advisorFilter, setAdvisorFilter] = useState("");
-  const [statusFilter, setStatusFilter] = useState("active"); // active | pending | open | cancelled | all
+  // 1035: los filtros se recuerdan en este dispositivo.
+  const [advisorFilter, setAdvisorFilter] = useState(() => readFilter("advisor", ""));
+  const [statusFilter, setStatusFilter] = useState(() => readFilter("status", "active")); // active | pending | open | cancelled | all
+  // 1029 y 1030: en la lista se separa lo próximo de lo pasado y se puede acotar el periodo.
+  const [range, setRange] = useState("");
   const [busyId, setBusyId] = useState(null);
+  const [kindFilter, setKindFilter] = useState(""); // 1037: la leyenda de colores sirve de filtro
   const [assignPick, setAssignPick] = useState({}); // cita.id → asesor elegido por administración para una solicitud sin asesor
   // El calendario es la vista de entrada; la lista (con todas las acciones) queda a un toque y se recuerda en
   // la dirección (?vista=lista) para que «atrás» desde una cita regrese a la misma vista. La última vista elegida
@@ -115,9 +140,10 @@ export default function AdminAgenda() {
   // Tras cambiar una cita se vuelve a pedir la lista de citas (lo demás no cambia).
   const load = () => citasQ.reload().catch(() => {});
 
-  const handleDelete = async (id) => {
-    if (!await confirmDialog(deletePrompt(t, citas.find((row) => row.id === id)?.titulo))) return;
-    await tryAction(() => db.deleteAgendaCita(id));
+  const handleDelete = async (cita) => {
+    // 1031: se dice cuál es y que borrar no avisa al cliente (para eso está «Cancelar»).
+    if (!await confirmDialog(t("agenda.confirmDelete", { title: cita.titulo, when: whenLabel(cita) }))) return;
+    await tryAction(() => db.deleteAgendaCita(cita.id));
     load();
   };
 
@@ -134,12 +160,38 @@ export default function AdminAgenda() {
     window.open(`https://wa.me/${digits}?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
   };
 
+  const newAt = (fecha, hora) => navigate("/admin/agenda/nueva", { state: { from: "/admin/agenda", prefill: { fecha, hora } } });
+  const moveCita = async (id, fecha, hour) => {
+    const cita = citas.find((c) => c.id === id);
+    if (!cita) return;
+    const hora = `${String(hour).padStart(2, "0")}:${String(cita.hora || "00:00").slice(3, 5) || "00"}`;
+    if (cita.fecha === fecha && String(cita.hora || "").slice(0, 5) === hora) return;
+    const moved = { ...cita, fecha, hora };
+    if (!await confirmDialog(t("agenda.moveConfirm", { title: cita.titulo, when: whenLabel(moved) }))) return;
+    const { advisor_id, client_id, titulo, actividades } = cita;
+    if (!await tryAction(() => db.updateAgendaCita(id, { advisor_id, client_id, titulo, actividades, fecha, hora }), t("common.saveError"))) return;
+    load();
+    const contact = contactOf(cita);
+    if (contact.phone && await confirmDialog(t("agenda.moveNotify"))) {
+      openWhatsApp(contact.phone, t("agenda.movedText", { name: contact.name.split(/\s+/)[0], title: cita.titulo, when: whenLabel(moved), advisor: advisorName(cita.advisor_id) }));
+    }
+  };
+  // 1034: al tocar una solicitud se abre la lista ya puesta en ella.
+  const [focusId, setFocusId] = useState(null);
+  const openRequestInList = (cita) => {
+    setFocusId(cita.id);
+    setRange("");
+    setView("list");
+  };
+
   // Recordatorio manual por WhatsApp al cliente (funciona sin esperar el aviso automático).
   const remind = (cita) => {
     const contact = contactOf(cita);
     const place = cita.lugar ? `\n${t("agenda.reminderPlace", { place: cita.lugar })}\n${mapsUrl(cita.lugar)}` : "";
     const text = t("agenda.reminderText", { name: contact.name.split(/\s+/)[0], title: cita.titulo, when: whenLabel(cita), advisor: advisorName(cita.advisor_id) }) + place;
-    openWhatsApp(contact.phone, text);
+    // 1041: con el enlace para cambiar la hora o cancelar.
+    const link = visitLink(cita, siteOrigin());
+    openWhatsApp(contact.phone, link ? `${text}\n${t("agenda.reminderLink", { link })}` : text);
   };
 
   // Manda por WhatsApp el enlace de la visita (confirmar, cambiar o cancelar) sin depender del correo del cliente.
@@ -176,12 +228,17 @@ export default function AdminAgenda() {
     const reason = await promptDialog(t("agenda.repeat.cancelPrompt", { count: targets.length }));
     if (reason === null) return;
     setBusyId(cita.id);
-    try {
-      for (const target of targets) await db.setAgendaCitaStatus(target.id, "cancelada", { reason });
-      notify(t("agenda.repeat.cancelled", { count: targets.length }));
-    } catch (err) {
-      notify(err.message || t("agenda.statusError"));
+    const alive = [];
+    for (const target of targets) {
+      try {
+        await db.setAgendaCitaStatus(target.id, "cancelada", { reason });
+      } catch {
+        alive.push(target);
+      }
     }
+    // 1028: si alguna no se pudo cancelar se dice cuáles siguen en pie.
+    if (alive.length) notify(t("agenda.repeat.stillAlive", { list: alive.map(whenLabel).join("; ") }));
+    else notify(t("agenda.repeat.cancelled", { count: targets.length }));
     setBusyId(null);
     load();
   };
@@ -245,8 +302,18 @@ export default function AdminAgenda() {
       cancelled: (c) => citaStatus(c) === "cancelada",
       all: () => true,
     }[statusFilter];
-    return citas.filter((c) => byStatus(c) && (!seesAll || !advisorFilter || c.advisor_id === advisorFilter));
-  }, [citas, seesAll, advisorFilter, statusFilter]);
+    return citas.filter((c) => byStatus(c) && (!seesAll || !advisorFilter || c.advisor_id === advisorFilter) && (!kindFilter || citaKind(c) === kindFilter));
+  }, [citas, seesAll, advisorFilter, statusFilter, kindFilter]);
+  const listCitas = useMemo(() => visibleCitas.filter((c) => inRange(c.fecha, range)), [visibleCitas, range]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem("acl:agenda-filter:advisor", advisorFilter);
+      localStorage.setItem("acl:agenda-filter:status", statusFilter);
+    } catch {
+      // Sin almacenamiento: se recuerdan mientras la pantalla siga abierta.
+    }
+  }, [advisorFilter, statusFilter]);
 
   const citasByDate = useMemo(() => {
     const map = new Map();
@@ -316,7 +383,9 @@ export default function AdminAgenda() {
 
       <ul className="agenda-kind-legend" aria-label={t("agenda.kind.legend")}>
         {CITA_KINDS.map((kind) => (
-          <li key={kind} className={`agenda-kind agenda-kind--${kind}`}>{t(`agenda.kind.${kind}`)}</li>
+          <li key={kind} className={`agenda-kind agenda-kind--${kind}`}>
+            <button type="button" aria-pressed={kindFilter === kind} onClick={() => setKindFilter((prev) => (prev === kind ? "" : kind))}>{t(`agenda.kind.${kind}`)}</button>
+          </li>
         ))}
       </ul>
 
@@ -330,6 +399,17 @@ export default function AdminAgenda() {
                 <option key={a.id} value={a.id}>
                   {a.name}
                 </option>
+              ))}
+            </select>
+          </div>
+        )}
+        {view === "list" && (
+          <div className="form-field">
+            <label htmlFor="agenda-range">{t("agenda.range")}</label>
+            <select id="agenda-range" value={range} onChange={(e) => setRange(e.target.value)}>
+              <option value="">{t("agenda.ranges.all")}</option>
+              {RANGES.map((key) => (
+                <option key={key} value={key}>{t(`agenda.ranges.${key}`)}</option>
               ))}
             </select>
           </div>
@@ -363,19 +443,19 @@ export default function AdminAgenda() {
                 <tr>
                   <td colSpan={seesAll ? 5 : 4}><LoadingState variant="rows" /></td>
                 </tr>
-              ) : visibleCitas.length === 0 ? (
+              ) : listCitas.length === 0 ? (
                 <tr>
                   <td colSpan={seesAll ? 5 : 4}>{t("agenda.noAppointments")}</td>
                 </tr>
               ) : (
-                visibleCitas.map((cita) => {
+                listCitas.map((cita) => {
                   const status = citaStatus(cita);
                   const contact = contactOf(cita);
                   const property = propertyOf(cita.property_id);
                   const link = status === "confirmada" ? visitLink(cita, siteOrigin()) : "";
                   const open = isOpenRequest(cita);
                   return (
-                  <tr key={cita.id} className={status === "cancelada" ? "agenda-row--cancelled" : open ? "agenda-row--request" : undefined}>
+                  <tr key={cita.id} ref={focusId === cita.id ? (el) => el?.scrollIntoView({ block: "center" }) : undefined} data-focused={focusId === cita.id || undefined} className={status === "cancelada" ? "agenda-row--cancelled" : open ? "agenda-row--request" : undefined}>
                     <td>
                       {new Date(`${cita.fecha}T00:00:00`).toLocaleDateString(i18n.language)}
                       {cita.hora ? ` · ${cita.hora.slice(0, 5)}` : ""}
@@ -477,12 +557,6 @@ export default function AdminAgenda() {
                       <Link to={`/admin/agenda/${cita.id}`} className="btn btn-outline btn-sm">
                         {t("common.edit")}
                       </Link>
-                      <Link to={`/admin/agenda/${cita.id}/expedientes`} className="btn btn-outline btn-sm">
-                        {t("agenda.expedientes")}
-                      </Link>
-                      <button type="button" className="btn btn-outline btn-sm" onClick={() => addToCalendar(cita)} title={t("agenda.addToCalendarTitle")}>
-                        {t("agenda.addToCalendar")}
-                      </button>
                         </>
                       )}
                       {contact.phone && status === "confirmada" && (
@@ -490,12 +564,6 @@ export default function AdminAgenda() {
                           {t("agenda.remindClient")}
                         </button>
                       )}
-                      {link && contact.phone && (
-                        <button type="button" className="btn btn-outline btn-sm" onClick={() => sendLink(cita, link)}>
-                          {t("visitLink.send")}
-                        </button>
-                      )}
-                      {link && <CopyVisitLinkButton link={link} />}
                       {status === "realizada" && canLogVisits && canRegisterVisit(cita) && !visitByCita.has(cita.id) && (
                         <button type="button" className="btn btn-outline btn-sm" onClick={() => registerVisit(cita)}>
                           {t("agenda.registerVisit")}
@@ -512,14 +580,32 @@ export default function AdminAgenda() {
                           {t(`agenda.statusActions.${next}`)}
                         </button>
                       ))}
+                      <RowMore>
+                      {!open && (
+                        <>
+                      <Link to={`/admin/agenda/${cita.id}/expedientes`} className="btn btn-outline btn-sm">
+                        {t("agenda.expedientes")}
+                      </Link>
+                      <button type="button" className="btn btn-outline btn-sm" onClick={() => addToCalendar(cita)} title={t("agenda.addToCalendarTitle")}>
+                        {t("agenda.addToCalendar")}
+                      </button>
+                        </>
+                      )}
+                      {link && contact.phone && (
+                        <button type="button" className="btn btn-outline btn-sm" onClick={() => sendLink(cita, link)}>
+                          {t("visitLink.send")}
+                        </button>
+                      )}
+                      {link && <CopyVisitLinkButton link={link} />}
                       {cancellableFromHere(cita, citas).length > 1 && (
                         <button type="button" className="btn btn-outline btn-sm agenda-action--cancel" disabled={busyId === cita.id} onClick={() => cancelSeries(cita)}>
                           {t("agenda.repeat.cancelFromHere", { count: cancellableFromHere(cita, citas).length })}
                         </button>
                       )}
-                      <button type="button" className="btn btn-danger btn-sm" onClick={() => handleDelete(cita.id)}>
+                      <button type="button" className="btn btn-danger btn-sm" onClick={() => handleDelete(cita)}>
                         {t("common.delete")}
                       </button>
+                      </RowMore>
                       </div>
                     </td>
                   </tr>
@@ -552,7 +638,9 @@ export default function AdminAgenda() {
               todayIso={todayIso}
               dayLabel={gridDayLabel}
               contactName={(cita) => contactOf(cita).name}
-              onOpenRequest={() => setView("list")}
+              onOpenRequest={openRequestInList}
+              onNewAt={newAt}
+              onMove={moveCita}
             />
           )}
         </div>
@@ -656,7 +744,7 @@ export default function AdminAgenda() {
                   return (
                     <li key={cita.id}>
                       {open ? (
-                        <button type="button" className="agenda-day__item" onClick={() => setView("list")}>
+                        <button type="button" className="agenda-day__item" onClick={() => openRequestInList(cita)}>
                           {body}
                         </button>
                       ) : (
@@ -669,6 +757,9 @@ export default function AdminAgenda() {
                 })}
               </ul>
             )}
+            <button type="button" className="btn btn-outline btn-sm" onClick={() => newAt(selectedIso, "")}>
+              {t("agenda.newThisDay")}
+            </button>
             <button type="button" className="btn btn-outline btn-sm agenda-day__all" onClick={() => setView("list")}>
               {t("agenda.seeActions")}
             </button>

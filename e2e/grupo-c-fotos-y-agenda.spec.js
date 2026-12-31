@@ -37,12 +37,14 @@ test.describe("Grupo C · fotos y agenda", () => {
     expect(guardada.images.length).toBeGreaterThan(1);
   });
 
-  test("las fotos nuevas se describen después de guardar (aviso en el formulario)", async ({ page, seedAdminSession, go, press }) => {
+  test("las fotos nuevas se pueden describir antes de guardar (961)", async ({ page, seedAdminSession, go, press }) => {
     await seedAdminSession();
     await go("/admin/propiedades/nueva");
     for (let i = 0; i < 4; i += 1) await press(page.getByRole("button", { name: "Siguiente", exact: true }));
     await page.locator(".image-uploader input[type=file]").first().setInputFiles({ name: "foto.png", mimeType: "image/png", buffer: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64") });
-    await expect(page.locator(".image-uploader__meta-hint")).toContainText("Guarda la propiedad para describir esta foto");
+    const descripcion = page.locator(".image-uploader__meta input").first();
+    await descripcion.fill("Fachada antes de guardar");
+    await expect(descripcion).toHaveValue("Fachada antes de guardar");
   });
 
   test("el tipo de cita sale en la lista con su color y su nombre, y se puede cambiar (433)", async ({ page, seedAdminSession, go, press }) => {

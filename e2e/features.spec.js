@@ -116,7 +116,8 @@ test.describe("Panel: funciones", () => {
 
   test("propiedades: los modales Enviar, QR y Redes abren dentro de la pantalla", async ({ page, go, press }) => {
     await go("/admin/propiedades");
-    const fila = page.locator(".admin-table tbody tr").first();
+    // 943: «Enviar» solo sale en las propiedades que se pueden ofrecer.
+    const fila = page.locator(".admin-table tbody tr").filter({ has: page.getByRole("button", { name: "Enviar", exact: true }) }).first();
     await expect(fila).toBeVisible();
 
     for (const etiqueta of [/^Enviar|Send/, /QR/, /Redes|Publicar|Social/]) {

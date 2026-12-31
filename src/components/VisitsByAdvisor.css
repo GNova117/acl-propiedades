@@ -13,3 +13,6 @@
     min-height: 38rem;
   }
 }
+
+/* 1046: los encabezados largos se parten en renglones en vez de cortarse. */
+.visits-by-advisor th, .visits-by-advisor th button { white-space: normal; overflow: visible; text-overflow: clip; }

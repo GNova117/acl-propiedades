@@ -51,7 +51,7 @@ const INITIAL_STAGE_WINDOW_MS = 60 * 1000;
  * `stages`: el historial de etapas (de todos o de este prospecto); `citas`, `visits`: las listas completas
  * (se filtran aquí por las que son suyas); `notes`: las notas internas del prospecto.
  */
-export function buildTimeline({ prospect, contacts = [], stages = [], citas = [], visits = [], notes = [], selections = [], now = new Date() }) {
+export function buildTimeline({ prospect, contacts = [], stages = [], citas = [], visits = [], notes = [], selections = [], advisorChanges = [], now = new Date() }) {
   const items = [];
   const created = ms(prospect.created_at);
   if (created != null) items.push({ id: "created", kind: "created", at: created, source: prospect.source });
@@ -68,6 +68,11 @@ export function buildTimeline({ prospect, contacts = [], stages = [], citas = []
     const at = ms(s.at);
     if (index === 0 && created != null && Math.abs(at - created) <= INITIAL_STAGE_WINDOW_MS) return;
     items.push({ id: `stage-${index}-${at}`, kind: "stage", at, stage: s.stage });
+  });
+
+  advisorChanges.forEach((change, index) => {
+    const at = ms(change.at);
+    if (at != null) items.push({ id: `advisor-${index}-${at}`, kind: "advisor", at, advisorId: change.advisor_id || null, actor: change.actor || "" });
   });
 
   const myCitas = citas.filter((c) => isProspectCita(prospect, c));

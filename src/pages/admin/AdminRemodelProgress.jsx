@@ -6,6 +6,7 @@ import "./admin.css";
 import LoadingState from "../../components/LoadingState";
 import { confirmDialog, notify } from "../../lib/toast";
 import { notifyLoadError, tryAction } from "../../lib/loadError";
+import { REMODEL_STAGES } from "../../lib/remodel";
 import RemodelShareLinks from "../../components/RemodelShareLinks";
 
 const ENTRY_TYPES = [
@@ -21,8 +22,9 @@ export default function AdminRemodelProgress() {
   const [entries, setEntries] = useState([]);
   const [loading, setLoading] = useState(true);
   const [addingType, setAddingType] = useState(null);
-  const [pendingFile, setPendingFile] = useState(null);
-  const [pendingPreview, setPendingPreview] = useState(null);
+  // 1065: se pueden elegir varias fotos de una vez; comparten la etapa y la nota.
+  const [pending, setPending] = useState([]);
+  const [pendingStage, setPendingStage] = useState("");
   const [pendingNote, setPendingNote] = useState("");
   const [saving, setSaving] = useState(false);
 
@@ -40,33 +42,41 @@ export default function AdminRemodelProgress() {
   useEffect(load, [id]);
 
   const resetPending = () => {
-    if (pendingPreview) URL.revokeObjectURL(pendingPreview);
+    pending.forEach((p) => URL.revokeObjectURL(p.preview));
     setAddingType(null);
-    setPendingFile(null);
-    setPendingPreview(null);
+    setPending([]);
+    setPendingStage("");
     setPendingNote("");
   };
 
   const handleFileSelect = (type) => (e) => {
-    const file = e.target.files?.[0];
+    const files = [...(e.target.files || [])];
     e.target.value = "";
-    if (!file) return;
-    if (pendingPreview) URL.revokeObjectURL(pendingPreview);
+    if (!files.length) return;
+    pending.forEach((p) => URL.revokeObjectURL(p.preview));
     setAddingType(type);
-    setPendingFile(file);
-    setPendingPreview(URL.createObjectURL(file));
+    setPending(files.map((file) => ({ file, preview: URL.createObjectURL(file) })));
     setPendingNote("");
   };
 
   const handleConfirmAdd = async () => {
-    if (!pendingFile || !addingType) return;
+    if (!pending.length || !addingType) return;
     setSaving(true);
+    let done = 0;
     try {
-      await db.addRemodelProgress({ remodel_project_id: id, entry_type: addingType, blob: pendingFile, note: pendingNote.trim() });
+      for (const { file } of pending) {
+        await db.addRemodelProgress({ remodel_project_id: id, entry_type: addingType, blob: file, note: pendingNote.trim(), stage: addingType === "avance" ? pendingStage : "" });
+        done += 1;
+      }
       resetPending();
       load();
     } catch (err) {
       notify(err.message || t("common.saveError"));
+      // Las que sí se subieron no se vuelven a mandar al reintentar.
+      if (done) {
+        setPending(pending.slice(done));
+        db.getRemodelProgress(id).then(setEntries).catch(() => {});
+      }
     } finally {
       setSaving(false);
     }
@@ -108,6 +118,7 @@ export default function AdminRemodelProgress() {
                   {entriesOfType.map((entry) => (
                     <div className="admin-doc-card__item" key={entry.id}>
                       <img src={entry.signed_url} alt="" />
+                      {entry.stage && <span className="badge badge-reserved">{t(`remodelProgress.stages.${entry.stage}`)}</span>}
                       {entry.note && <p className="m-0">{entry.note}</p>}
                       <span className="form-hint">
                         {t("remodelProgress.addedAt")} {new Date(entry.created_at).toLocaleString(i18n.language)}
@@ -120,9 +131,15 @@ export default function AdminRemodelProgress() {
                 </div>
               )}
 
-              {addingType === key && pendingFile ? (
+              {addingType === key && pending.length > 0 ? (
                 <div className="admin-doc-card__item">
-                  <img src={pendingPreview} alt="" />
+                  {pending.map((p) => <img key={p.preview} src={p.preview} alt="" />)}
+                  {key === "avance" && (
+                    <select aria-label={t("remodelProgress.stage")} value={pendingStage} onChange={(e) => setPendingStage(e.target.value)}>
+                      <option value="">{t("remodelProgress.stageNone")}</option>
+                      {REMODEL_STAGES.map((s) => <option key={s} value={s}>{t(`remodelProgress.stages.${s}`)}</option>)}
+                    </select>
+                  )}
                   <textarea
                     rows={2}
                     placeholder={t("remodelProgress.notePlaceholder")}
@@ -141,7 +158,7 @@ export default function AdminRemodelProgress() {
                 </div>
               ) : (
                 <label className="btn btn-primary btn-sm" style={{ cursor: "pointer" }}>
-                  <input type="file" accept="image/*" onChange={handleFileSelect(key)} hidden />
+                  <input type="file" accept="image/*" multiple onChange={handleFileSelect(key)} hidden />
                   {t("remodelProgress.addPhoto")}
                 </label>
               )}

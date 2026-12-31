@@ -1,3 +1,4 @@
+import { dateLocale } from "../../lib/dateLocale";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -22,8 +23,13 @@ export default function AdminExpenses() {
   const [loadError, setLoadError] = useState("");
   const [municipality, setMunicipality] = useState(MUNICIPALITIES[0]);
   const [profile, setProfile] = useState(PROFILES[0]);
-  const [price, setPrice] = useState("");
-  const [credit, setCredit] = useState("");
+  // 1068: el precio y el crédito escritos se conservan al salir de la pantalla.
+  const [price, setPrice] = useState(() => sessionStorage.getItem("acl:gastos:precio") || "");
+  const [credit, setCredit] = useState(() => sessionStorage.getItem("acl:gastos:credito") || "");
+  useEffect(() => {
+    sessionStorage.setItem("acl:gastos:precio", price);
+    sessionStorage.setItem("acl:gastos:credito", credit);
+  }, [price, credit]);
   const [houseName, setHouseName] = useState(""); // solo para el encabezado del PDF/copiado: no se guarda
   const [properties, setProperties] = useState([]);
   const [form, setForm] = useState(null); // { id?, ...campos } mientras se agrega o edita
@@ -53,6 +59,15 @@ export default function AdminExpenses() {
   }, []);
 
   const propertyLabel = (p) => [p.code, p.title].filter(Boolean).join(" · ");
+  // 1067: al elegir una casa de la lista se llenan su precio y su municipio.
+  const chooseHouse = (value) => {
+    setHouseName(value);
+    const found = properties.find((p) => propertyLabel(p) === value);
+    if (!found) return;
+    if (Number(found.price) > 0) setPrice(String(found.price));
+    const town = MUNICIPALITIES.find((m) => String(found.zone || "").includes(m));
+    if (town) setMunicipality(town);
+  };
 
   const breakdown = useMemo(
     () => computeBreakdown(concepts, { municipality, profile, price: Number(price) || 0, credit: Number(credit) || 0 }),
@@ -144,7 +159,7 @@ export default function AdminExpenses() {
         priceValue > 0 && `${t("expenses.price")}: ${formatMXN(priceValue)}`,
         profile === "comprador" && creditValue > 0 && `${t("expenses.creditAmount")}: ${formatMXN(creditValue)}`,
       ].filter(Boolean),
-      generatedLine: t("expenses.pdf.generated", { date: new Date().toLocaleDateString("es-MX", { dateStyle: "long" }) }),
+      generatedLine: t("expenses.pdf.generated", { date: new Date().toLocaleDateString(dateLocale(), { dateStyle: "long" }) }),
       colConcept: t("expenses.concept"),
       colRate: t("expenses.rate"),
       colAmount: t("expenses.amount"),
@@ -275,7 +290,7 @@ export default function AdminExpenses() {
         )}
         <div className="form-field">
           <label htmlFor="ex-house">{t("expenses.house")}</label>
-          <input id="ex-house" type="text" list="ex-house-options" value={houseName} onChange={(e) => setHouseName(e.target.value)} placeholder={t("expenses.housePlaceholder")} />
+          <input id="ex-house" type="text" list="ex-house-options" value={houseName} onChange={(e) => chooseHouse(e.target.value)} placeholder={t("expenses.housePlaceholder")} />
           <datalist id="ex-house-options">
             {properties.map((p) => (
               <option key={p.id} value={propertyLabel(p)} />

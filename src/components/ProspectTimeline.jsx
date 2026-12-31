@@ -1,3 +1,4 @@
+import { dateLocale } from "../lib/dateLocale";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -16,7 +17,7 @@ const FIRST_PAGE = 12;
 function formatWhen(ms) {
   const date = new Date(ms);
   const sameYear = date.getFullYear() === new Date().getFullYear();
-  return date.toLocaleString("es-MX", { day: "numeric", month: "short", ...(sameYear ? {} : { year: "numeric" }), hour: "numeric", minute: "2-digit" });
+  return date.toLocaleString(dateLocale(), { day: "numeric", month: "short", ...(sameYear ? {} : { year: "numeric" }), hour: "numeric", minute: "2-digit" });
 }
 
 // Línea de tiempo de la ficha de un prospecto (lógica en lib/prospectTimeline.js): cuándo llegó, cada
@@ -35,16 +36,26 @@ export default function ProspectTimeline({ prospect, properties = NONE, refreshK
   const selectionsQ = useQuery(queries.selections);
   const [contacts, setContacts] = useState(null);
   const [notes, setNotes] = useState(NONE);
+  const [advisorChanges, setAdvisorChanges] = useState(NONE);
+  const [advisors, setAdvisors] = useState(NONE);
   const [error, setError] = useState("");
   const [showAll, setShowAll] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
-    Promise.all([db.getProspectContacts(prospect.id), db.getInternalNotes("prospect", prospect.id).catch(() => NONE)])
-      .then(([contactRows, noteRows]) => {
+    Promise.all([
+      db.getProspectContacts(prospect.id),
+      db.getInternalNotes("prospect", prospect.id).catch(() => NONE),
+      db.getProspectAdvisorHistory(prospect.id).catch(() => NONE),
+    ])
+      .then(async ([contactRows, noteRows, changes]) => {
+        // La lista de asesores solo hace falta si hubo algún cambio.
+        const list = changes.length ? await db.getAdvisors().catch(() => NONE) : NONE;
         if (cancelled) return;
         setContacts(contactRows);
         setNotes(noteRows);
+        setAdvisorChanges(changes);
+        setAdvisors(list);
         setError("");
       })
       .catch((err) => !cancelled && setError(err.message || "Error"));
@@ -65,8 +76,8 @@ export default function ProspectTimeline({ prospect, properties = NONE, refreshK
   }, [refreshKey, reloadStages]);
 
   const items = useMemo(
-    () => buildTimeline({ prospect, contacts: contacts ?? NONE, stages: stagesQ.data ?? NONE, citas: citasQ.data ?? NONE, visits: visitsQ.data ?? NONE, notes, selections: selectionsQ.data ?? NONE }),
-    [prospect, contacts, stagesQ.data, citasQ.data, visitsQ.data, notes, selectionsQ.data]
+    () => buildTimeline({ prospect, contacts: contacts ?? NONE, stages: stagesQ.data ?? NONE, citas: citasQ.data ?? NONE, visits: visitsQ.data ?? NONE, notes, selections: selectionsQ.data ?? NONE, advisorChanges }),
+    [prospect, contacts, stagesQ.data, citasQ.data, visitsQ.data, notes, selectionsQ.data, advisorChanges]
   );
   const shown = showAll ? items : items.slice(0, FIRST_PAGE);
   const propertyTitle = (id) => properties.find((p) => p.id === id)?.title || "";
@@ -83,6 +94,13 @@ export default function ProspectTimeline({ prospect, properties = NONE, refreshK
         };
       case "stage":
         return { text: t("prospects.timeline.stageTo", { stage: t(`prospects.stages.${item.stage}`) }) };
+      case "advisor":
+        return {
+          text: item.advisorId
+            ? t("prospects.timeline.advisorTo", { advisor: advisors.find((a) => a.id === item.advisorId)?.name || "—" })
+            : t("prospects.timeline.advisorRemoved"),
+          detail: item.actor,
+        };
       case "appointment":
         return {
           chip: t(`agenda.status.${item.status}`, { defaultValue: item.status }),

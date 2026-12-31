@@ -1,6 +1,9 @@
+import BulkActionsBar from "../../components/BulkActionsBar";
+import { exportToCsv } from "../../lib/csvExport";
+import { dateLocale } from "../../lib/dateLocale";
 import RowMore from "../../components/RowMore";
 import { useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { db } from "../../lib/dataStore";
 import { useLiveRefresh } from "../../lib/liveUpdates";
@@ -15,9 +18,10 @@ import { useQuery } from "../../lib/useQuery";
 import { useAuth } from "../../context/useAuth.js";
 import QuickReplyButton from "../../components/QuickReplyButton";
 import AdminFilters from "../../components/AdminFilters";
+import { stripAccents } from "../../lib/propertySearch";
 import "./admin.css";
 import LoadingState from "../../components/LoadingState";
-import { confirmDialog, notify } from "../../lib/toast";
+import { confirmDialog, notify, promptDialog } from "../../lib/toast";
 import { notifyLoadError, tryAction } from "../../lib/loadError";
 import TrashPanel from "../../components/TrashPanel";
 
@@ -62,6 +66,7 @@ export default function AdminMessages() {
   const [channelFilter, setChannelFilter] = useState("");
   // 416: las alertas de búsqueda llenan la bandeja; con la casilla se esconden (y se dice cuántas hay).
   const [hideAlerts, setHideAlerts] = useState(false);
+  const navigate = useNavigate();
   const [search, setSearch] = useState("");
   const [expandedId, setExpandedId] = useState(null);
   const [updatingId, setUpdatingId] = useState(null);
@@ -120,6 +125,8 @@ export default function AdminMessages() {
       const timeOff = await db.getAllAdvisorTimeOff().catch(() => []);
       const created = await db.addProspect(messageToProspectFields(message, propertyById.get(message.property_id), { absentIds: absentAdvisorIds(timeOff, todayISO()) }));
       setPromotedList((prev) => [created.message_id ?? message.id, ...prev]);
+      // 988: se dice dónde quedó.
+      notify(t("messages.prospectCreated"), { action: { label: t("messages.viewProspect"), onClick: () => navigate(`/admin/prospectos/${created.id}`) } });
     } catch (err) {
       notify(err.message || t("messages.makeProspectError"));
     } finally {
@@ -156,8 +163,8 @@ export default function AdminMessages() {
       if (channelFilter && (m.channel || "contacto") !== channelFilter) return false;
       if (hideAlerts && !channelFilter && m.channel === "alerta") return false;
       if (search.trim()) {
-        const needle = search.trim().toLowerCase();
-        if (![m.name, m.email, m.phone, m.message].some((value) => String(value || "").toLowerCase().includes(needle))) return false;
+        const needle = stripAccents(search.trim());
+        if (![m.name, m.email, m.phone, m.message].some((value) => stripAccents(value).includes(needle))) return false;
       }
       if (advisorFilter) {
         const advisors = messageAdvisors(m);
@@ -178,6 +185,46 @@ export default function AdminMessages() {
   // Los canales que de verdad hay en la bandeja (para el filtro).
   const channelOptions = useMemo(() => [...new Set(messages.map((m) => m.channel || "contacto"))].sort(), [messages]);
 
+  // 985: atender, borrar y exportar varios a la vez.
+  const [picked, setPicked] = useState(() => new Set());
+  const [bulkBusy, setBulkBusy] = useState(false);
+  const pickedMessages = messages.filter((m) => picked.has(m.id));
+  const togglePick = (id) =>
+    setPicked((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  const runBulk = async (action) => {
+    setBulkBusy(true);
+    let failed = 0;
+    for (const message of pickedMessages) {
+      try {
+        await action(message);
+      } catch {
+        failed += 1;
+      }
+    }
+    if (failed) notify(t("messages.bulkFailed", { count: failed }));
+    setPicked(new Set());
+    setBulkBusy(false);
+    load();
+  };
+  const bulkDelete = async () => {
+    if (!await confirmDialog(t("messages.bulkDeleteConfirm", { count: pickedMessages.length }))) return;
+    await runBulk((m) => db.deleteContactMessage(m.id));
+  };
+  const bulkExport = () =>
+    exportToCsv("mensajes.csv", pickedMessages, [
+      { label: t("messages.date"), value: (m) => new Date(m.created_at).toLocaleString(dateLocale()) },
+      { label: t("clients.name"), key: "name" },
+      { label: t("clients.phone"), value: (m) => m.phone || "" },
+      { label: t("clients.email"), value: (m) => m.email || "" },
+      { label: t("common.status"), value: (m) => m.status || "nuevo" },
+      { label: t("messages.bulkMessage"), key: "message" },
+    ]);
+
   const handleToggleStatus = async (message) => {
     const next = (message.status || "nuevo") === "nuevo" ? "atendido" : "nuevo";
     setUpdatingId(message.id);
@@ -189,6 +236,13 @@ export default function AdminMessages() {
     } finally {
       setUpdatingId(null);
     }
+  };
+
+  // 983: anotar qué se hizo con un mensaje ya atendido.
+  const handleNote = async (message) => {
+    const note = await promptDialog(t("messages.handledNoteAsk", { name: message.name }), { defaultValue: message.handled_note || "" });
+    if (note === null) return;
+    if (await tryAction(() => db.updateContactMessageStatus(message.id, "atendido", note.trim()), t("common.saveError"))) load({ silent: true });
   };
 
   // 982: después de contestar se ofrece marcarlo como atendido (se queda esperando a que la persona regrese al panel).
@@ -322,6 +376,18 @@ export default function AdminMessages() {
       </AdminFilters>
 
       {/* En el teléfono cada mensaje es una tarjeta (admin-table--cards; acomodo en admin.css, .admin-table--messages). */}
+      <BulkActionsBar count={pickedMessages.length} onClear={() => setPicked(new Set())} busy={bulkBusy}>
+        <button type="button" className="btn btn-outline btn-sm" disabled={bulkBusy} onClick={() => runBulk((m) => db.updateContactMessageStatus(m.id, "atendido"))}>
+          {t("messages.markHandled")}
+        </button>
+        <button type="button" className="btn btn-outline btn-sm" disabled={bulkBusy} onClick={bulkExport}>
+          {t("common.exportCsv")}
+        </button>
+        <button type="button" className="btn btn-danger btn-sm" disabled={bulkBusy} data-write-only onClick={bulkDelete}>
+          {t("common.delete")}
+        </button>
+      </BulkActionsBar>
+
       <div className="card admin-table-wrapper admin-table-wrapper--cards">
         <table className="admin-table admin-table--cards admin-table--messages">
           <thead>
@@ -361,7 +427,8 @@ export default function AdminMessages() {
                 return (
                   <tr key={message.id} className="admin-row">
                     <td className="cell-date">
-                      {new Date(message.created_at).toLocaleString("es-MX", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })}
+                      <input type="checkbox" className="messages-pick" checked={picked.has(message.id)} onChange={() => togglePick(message.id)} aria-label={t("messages.pick", { name: message.name })} />
+                      {new Date(message.created_at).toLocaleString(dateLocale(), { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })}
                     </td>
                     <td className="cell-name">
                       {message.name}
@@ -404,15 +471,34 @@ export default function AdminMessages() {
                     <td className="cell-status">
                       {spam ? (
                         <span className="badge badge-sold">{t("messages.statusSpam")}</span>
+                      ) : isNew ? (
+                        // 984: un botón que se ve como botón para marcarlo atendido.
+                        <>
+                          <span className="badge badge-reserved">{t("messages.statusNew")}</span>{" "}
+                          <button type="button" className="btn btn-outline btn-sm" onClick={() => handleToggleStatus(message)} disabled={updatingId === message.id}>
+                            {t("messages.markHandled")}
+                          </button>
+                        </>
                       ) : (
                         <button
                           type="button"
-                          className={`badge ${isNew ? "badge-reserved" : "badge-available"}`}
+                          className="badge badge-available"
                           onClick={() => handleToggleStatus(message)}
                           disabled={updatingId === message.id}
                         >
-                          {isNew ? t("messages.statusNew") : t("messages.statusHandled")}
+                          {t("messages.statusHandled")}
                         </button>
+                      )}
+                      {!spam && !isNew && (
+                        <>
+                          {message.handled_at && (
+                            <span className="form-hint d-block m-0" data-testid="message-handled">
+                              {t("messages.handledBy", { who: message.handled_by || "—", date: new Date(message.handled_at).toLocaleDateString(dateLocale(), { day: "numeric", month: "short" }) })}
+                            </span>
+                          )}
+                          {message.handled_note && <span className="form-hint d-block m-0">{message.handled_note}</span>}
+                          <button type="button" className="btn btn-outline btn-sm" onClick={() => handleNote(message)}>{t("messages.handledNote")}</button>
+                        </>
                       )}
                       {late && <span className="form-hint d-block m-0 message-late" data-testid="message-unattended">{t(`messages.unattended.${age.unit}`, { count: age.count })}</span>}
                       {!late && age && (
@@ -450,7 +536,7 @@ export default function AdminMessages() {
                         {hasSection("prospectos") &&
                           !isVisitChange &&
                           (message.prospecto_id || promotedIds.has(message.id) ? (
-                            <Link to={message.prospecto_id ? `/admin/prospectos/${message.prospecto_id}` : "/admin/prospectos"} className="btn btn-outline btn-sm">
+                            <Link to={message.prospecto_id ? `/admin/prospectos/${message.prospecto_id}` : `/admin/prospectos?q=${encodeURIComponent(message.name || "")}`} className="btn btn-outline btn-sm">
                               {t("messages.isProspect")}
                             </Link>
                           ) : (

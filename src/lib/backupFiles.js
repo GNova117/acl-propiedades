@@ -15,6 +15,7 @@ export const STORAGE_BUCKETS = [
   { id: "advisor-photos" },
   { id: "client-documents" },
   { id: "remodel-progress" },
+  { id: "problem-screenshots" },
   { id: "agenda-expedientes" },
   { id: "property-log-files" },
   { id: "property-360" },

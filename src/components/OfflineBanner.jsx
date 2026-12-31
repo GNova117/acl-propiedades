@@ -1,10 +1,11 @@
+import { dateLocale } from "../lib/dateLocale";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useOfflineQueue } from "../lib/useOfflineQueue";
 import "./OfflineBanner.css";
 import { confirmDialog } from "../lib/toast";
 
-const formatWhen = (iso) => new Date(iso).toLocaleString("es-MX", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+const formatWhen = (iso) => new Date(iso).toLocaleString(dateLocale(), { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
 
 // Aviso del panel para la captura sin señal (ver lib/offlineQueue.js): solo se ve cuando hace falta —sin
 // conexión, con cambios por enviar, con alguno que falló o recién enviados— y deja ver qué hay en la cola,

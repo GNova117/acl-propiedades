@@ -1,6 +1,6 @@
 import { test, expect } from "./fixtures.js";
 
-// Cada mensaje del sitio se vuelve prospecto solo (migración 0172; en demo, src/lib/messagePromotion.js).
+// Cada mensaje del sitio se vuelve prospecto solo (migración 0175; en demo, src/lib/messagePromotion.js).
 const leer = (page, clave) => page.evaluate((k) => JSON.parse(localStorage.getItem(k) || "[]"), clave);
 
 test("un mensaje de /contacto entra solo a Prospectos con asesor, y el segundo no lo duplica", async ({ page, seedAdminSession, go, press }) => {

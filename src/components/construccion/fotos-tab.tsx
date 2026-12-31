@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { db } from "../../lib/dataStore";
 import { describeSyncError } from "../../lib/construccion/sync";
 import type { FotoHabitacion, Proyecto } from "../../lib/construccion/types";
+import { confirmDialog } from "../../lib/toast";
 
 type Props = {
   proyecto: Proyecto;
@@ -74,7 +75,7 @@ export default function FotosTab({ proyecto }: Props) {
   };
 
   const handleDelete = async (fotoId: string, habitacionId: string) => {
-    if (!window.confirm("¿Eliminar esta foto? No se puede deshacer.")) return;
+    if (!(await confirmDialog("¿Eliminar esta foto? No se puede deshacer.", { danger: true }))) return;
     try {
       await db.deleteConstruccionFoto(fotoId);
       setFotosPorHabitacion((prev) => ({ ...prev, [habitacionId]: (prev[habitacionId] ?? []).filter((f) => f.id !== fotoId) }));

@@ -1,3 +1,6 @@
+import PropertyPublications from "../../components/PropertyPublications";
+import PropertyKeys from "../../components/PropertyKeys";
+import FilterSelect from "../../components/FilterSelect";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -11,6 +14,7 @@ import { imageKey, sortBySpace } from "../../lib/photoMeta";
 import { photoWarnings } from "../../lib/photoCheck";
 import { addressQuery, formatCoordinate } from "../../lib/addressSearch";
 import ImageUploader from "../../components/ImageUploader";
+import PriceContext from "../../components/PriceContext";
 import VideoUploader from "../../components/VideoUploader";
 import Tour360Uploader from "../../components/Tour360Uploader";
 import FloorPlanField from "../../components/FloorPlanField";
@@ -20,6 +24,7 @@ import ReadOnlyScope from "../../components/ReadOnlyScope";
 import "./admin.css";
 import LoadingState from "../../components/LoadingState";
 import { confirmDialog, notify } from "../../lib/toast";
+import { lastListQuery } from "../../lib/listQuery";
 import { STEPS, clampStep, firstStepWithErrors, progressPercent, stepsWithErrors } from "../../lib/propertyFormSteps";
 import { clearDraft, draftKey, isMeaningful, loadDraft, saveDraft } from "../../lib/formDraft";
 import { notifyLoadError, notifyMissing } from "../../lib/loadError";
@@ -170,6 +175,7 @@ export default function AdminPropertyForm({
   const [clients, setClients] = useState(null);
   const [ownerId, setOwnerId] = useState("");
   const ownerBaselineRef = useRef("");
+  const loadedAtRef = useRef("");
   const { hasSection } = useAuth();
   // 459: al guardar una propiedad que pasó a «vendida» se piden los datos de la venta antes de salir.
   const [saleFor, setSaleFor] = useState(null);
@@ -182,6 +188,7 @@ export default function AdminPropertyForm({
   const [mainIndex, setMainIndex] = useState(0);
   // 256/468: descripción y espacio de cada foto ya guardada, { [clave de la foto]: { alt, space } } (lib/photoMeta.js).
   const [imageMeta, setImageMeta] = useState({});
+  const [newImageMeta, setNewImageMeta] = useState(() => new Map()); // 961
   const [existingVideos, setExistingVideos] = useState([]);
   const [newVideoFiles, setNewVideoFiles] = useState([]);
   const [existingTour360, setExistingTour360] = useState([]);
@@ -222,6 +229,7 @@ export default function AdminPropertyForm({
         navigate(fixedType === "nave_industrial" ? "/admin/naves" : "/admin/propiedades", { replace: true });
         return;
       }
+      loadedAtRef.current = property.updated_at || "";
       baselineRef.current = propertyToForm(property);
       setForm(baselineRef.current);
       setExistingImages(property.images || []);
@@ -321,7 +329,7 @@ export default function AdminPropertyForm({
     if (!form.title.trim()) next.title = t("contact.required");
     if (!form.zone) next.zone = t("contact.required");
     if (!form.address.trim()) next.address = t("contact.required");
-    if (!form.price || Number(form.price) <= 0) next.price = t("contact.required");
+    if (!form.price || Number(form.price) <= 0) next.price = t("propertyForm.pricePositive");
     if (!form.area_m2 || Number(form.area_m2) <= 0) next.area_m2 = t("contact.required");
     if (form.lat === "" || form.lng === "") next.lat = t("contact.required");
     setErrors(next);
@@ -333,6 +341,15 @@ export default function AdminPropertyForm({
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!validate()) return;
+    // 957: si alguien más la guardó mientras se editaba, se avisa antes de encimar sus cambios.
+    if (isEdit && loadedAtRef.current) {
+      const fresh = await db.getPropertyById(id).catch(() => null);
+      if (fresh?.updated_at && fresh.updated_at !== loadedAtRef.current) {
+        const minutes = Math.max(1, Math.round((Date.now() - new Date(fresh.updated_at).getTime()) / 60000));
+        if (!(await confirmDialog(t("propertyForm.changedByOther", { count: minutes })))) return;
+        loadedAtRef.current = fresh.updated_at;
+      }
+    }
     // Un precio que parece error de captura (p. ej. $2,450 en una venta): se pide confirmar antes de guardar.
     const priceWarning = suspiciousPrice(form.operation_type, form.price);
     const titleWarning = titleStyleWarning(form.title);
@@ -359,6 +376,7 @@ export default function AdminPropertyForm({
         existingImages,
         imageMeta,
         imageFiles: newFiles,
+        newImageMeta: newFiles.map((file) => newImageMeta.get(file) || null),
         mainImageIndex: mainIndex,
         existingVideos,
         videoFiles: newVideoFiles,
@@ -406,7 +424,10 @@ export default function AdminPropertyForm({
           // Sin permiso para ver las ventas o sin conexión: se sigue como siempre (la venta se registra desde Reportes).
         }
       }
-      navigate(listPath);
+      // 952: se avisa que quedó guardada y se regresa a la lista tal como estaba (filtros y página).
+      const savedId = isEdit ? id : saved?.id;
+      notify(t("propertyForm.saved"), savedId ? { action: { label: t("propertyForm.keepEditing"), onClick: () => navigate(`${listPath}/${savedId}`) } } : undefined);
+      navigate(listPath + lastListQuery(listPath));
     } catch (err) {
       notify(err.message || t("common.saveError"));
     } finally {
@@ -434,6 +455,9 @@ export default function AdminPropertyForm({
           {isEdit && propertyCode && <p className="form-hint mt-2">{t("detail.code")}: {propertyCode}</p>}
         </div>
       </div>
+
+      {isEdit && hasSection("secretaria") && <PropertyKeys propertyId={id} />}
+      {isEdit && <PropertyPublications propertyId={id} />}
 
       {duplicateOf && (
         <p className="card admin-form__notice" role="status">
@@ -505,6 +529,25 @@ export default function AdminPropertyForm({
             )}
           </div>
 
+          <div className="form-row">
+            <div className="form-field">
+              <label htmlFor="p-status">{t("common.status")}</label>
+              <select id="p-status" value={form.status} onChange={handleChange("status")}>
+                <option value="disponible">{t("propertyStatus.disponible")}</option>
+                <option value="apartada">{t("propertyStatus.apartada")}</option>
+                <option value="vendida">{t("propertyStatus.vendida")}</option>
+                <option value="rentada">{t("propertyStatus.rentada")}</option>
+              </select>
+            </div>
+            <div className="form-field">
+              <label htmlFor="p-operation">{t("properties.operationType")}</label>
+              <select id="p-operation" value={form.operation_type} onChange={handleChange("operation_type")}>
+                <option value="venta">{t("propertyOperation.venta")}</option>
+                <option value="renta">{t("propertyOperation.renta")}</option>
+              </select>
+            </div>
+          </div>
+
           <div className="form-field">
             <label htmlFor="p-description">{t("detail.description")}</label>
             <textarea id="p-description" rows={4} value={form.description} onChange={handleChange("description")} />
@@ -517,6 +560,7 @@ export default function AdminPropertyForm({
             <div className="form-field">
               <label htmlFor="p-price">{t("propertyForm.priceMxn")}</label>
               <MoneyInput id="p-price" value={form.price} onChange={handleChange("price")} />
+              <PriceContext price={form.price} area={form.area_m2} zone={form.zone} operation={form.operation_type} excludeId={id} />
               {errors.price && <span className="form-error">{errors.price}</span>}
               {isEdit && hasSection("prospectos") && Number(form.price) > 0 && Number(form.price) < Number(baselineRef.current.price) && (
                 <label className="form-field--check" htmlFor="p-mute-alerts" data-testid="mute-price-alerts">
@@ -541,23 +585,6 @@ export default function AdminPropertyForm({
               <ZoneSelect id="p-zone" value={form.zone} onChange={handleChange("zone")} zones={zones} emptyLabel="—" />
               {errors.zone && <span className="form-error">{errors.zone}</span>}
             </div>
-            <div className="form-field">
-              <label htmlFor="p-status">{t("common.status")}</label>
-              <select id="p-status" value={form.status} onChange={handleChange("status")}>
-                <option value="disponible">{t("propertyStatus.disponible")}</option>
-                <option value="apartada">{t("propertyStatus.apartada")}</option>
-                <option value="vendida">{t("propertyStatus.vendida")}</option>
-                <option value="rentada">{t("propertyStatus.rentada")}</option>
-              </select>
-            </div>
-          </div>
-
-          <div className="form-field">
-            <label htmlFor="p-operation">{t("properties.operationType")}</label>
-            <select id="p-operation" value={form.operation_type} onChange={handleChange("operation_type")}>
-              <option value="venta">{t("propertyOperation.venta")}</option>
-              <option value="renta">{t("propertyOperation.renta")}</option>
-            </select>
           </div>
 
           <div className="form-field">
@@ -757,12 +784,12 @@ export default function AdminPropertyForm({
           {clients && (
             <div className="form-field">
               <label htmlFor="p-owner">{t("propertyOwner.label")}</label>
-              <select id="p-owner" value={ownerId} onChange={(e) => setOwnerId(e.target.value)}>
+              <FilterSelect id="p-owner" value={ownerId} onChange={(e) => setOwnerId(e.target.value)}>
                 <option value="">{t("propertyOwner.none")}</option>
                 {clients.map((client) => (
                   <option key={client.id} value={client.id}>{client.name}</option>
                 ))}
-              </select>
+              </FilterSelect>
               <span className="form-hint">{t("propertyOwner.hint")}</span>
             </div>
           )}
@@ -793,6 +820,8 @@ export default function AdminPropertyForm({
               meta={imageMeta}
               onMetaChange={(url, patch) => setImageMeta((prev) => ({ ...prev, [imageKey(url)]: { ...prev[imageKey(url)], ...patch } }))}
               files={newFiles}
+              newMeta={newImageMeta}
+              onNewMetaChange={(file, patch) => setNewImageMeta((prev) => new Map(prev).set(file, { ...prev.get(file), ...patch }))}
               mainIndex={mainIndex}
               onAddFiles={(files) => {
                 setNewFiles((prev) => [...prev, ...files]);
@@ -823,10 +852,17 @@ export default function AdminPropertyForm({
             )}
             {(() => {
               const notes = photoWarnings(newFiles.map((f) => photoAnalysis.current.get(f)).filter(Boolean));
-              return notes.length > 0 ? (
+              // 963: además, pocas fotos y portada en vertical.
+              const total = existingImages.length + newFiles.length;
+              const cover = photoAnalysis.current.get(newFiles[mainIndex - existingImages.length]);
+              const extra = [...(total > 0 && total < 5 ? [t("photoCheck.few", { count: total })] : []), ...(cover?.portrait ? [t("photoCheck.portraitCover")] : [])];
+              return notes.length + extra.length > 0 ? (
                 <ul className="form-hint photo-warnings" role="status">
                   {notes.map((n, i) => (
                     <li key={i}>{t(`propertyForm.photoWarning.${n.kind}`, { name: n.name, other: n.of })}</li>
+                  ))}
+                  {extra.map((text) => (
+                    <li key={text}>{text}</li>
                   ))}
                 </ul>
               ) : null;

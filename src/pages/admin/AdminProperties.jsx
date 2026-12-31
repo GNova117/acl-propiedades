@@ -1,7 +1,8 @@
+import { dateLocale } from "../../lib/dateLocale";
 import ResponsiveImg from "../../components/ResponsiveImg";
 import { staleListingDays } from "../../lib/photoFreshness";
 import { advisorNames, advisorSummary } from "../../lib/propertyAdvisorLine";
-import { lazy, Suspense, useMemo, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { db } from "../../lib/dataStore";
@@ -10,6 +11,9 @@ import { inNegotiation, negotiationByProperty } from "../../lib/negotiation";
 import { downloadFichaTecnicaPdf } from "../../lib/propertyFichaPdf";
 import { exportToCsv } from "../../lib/csvExport";
 import { useAuth } from "../../context/useAuth.js";
+import { stripAccents } from "../../lib/propertySearch";
+import { completenessItemKey } from "../../lib/propertyCompleteness";
+import { saveListQuery } from "../../lib/listQuery";
 import SocialPostModal from "../../components/SocialPostModal";
 import OwnerMessageModal from "../../components/OwnerMessageModal";
 import PropertyProspectsModal from "../../components/PropertyProspectsModal";
@@ -37,7 +41,7 @@ import { queries } from "../../lib/queries";
 import { useQuery } from "../../lib/useQuery";
 import "./admin.css";
 import LoadingState from "../../components/LoadingState";
-import { confirmDialog, notify } from "../../lib/toast";
+import { confirmDialog, notify, promptDialog } from "../../lib/toast";
 import { normalizeOperation, operationLabel } from "../../lib/operationType";
 import ZoneSelect from "../../components/ZoneSelect";
 import MoneyInput from "../../components/MoneyInput";
@@ -68,7 +72,8 @@ function mediaPreservingPatch(property, patch) {
 // `excludeTypes`: apartado general "Propiedades" — oculta los tipos que ya
 // tienen su propio apartado, mismo criterio que la parte pública del sitio.
 // Lo que guarda una vista de Propiedades (lib/savedViews.js).
-const PROPERTY_VIEW_SCHEMA = { search: "string", zoneFilter: "string", operationFilter: "string", statusFilter: "string", minPrice: "string", maxPrice: "string", onlyIncomplete: "boolean", stallDays: "number" };
+const PROPERTY_VIEW_SCHEMA = { search: "string", zoneFilter: "string", operationFilter: "string", statusFilter: "string", minPrice: "string", maxPrice: "string", onlyIncomplete: "boolean", stallDays: "number", typeFilter: "string", advisorFilter: "string", activeFilter: "string", noPhotos: "boolean" };
+const PAGE_SIZE = 50;
 
 // Columnas de la tabla que se pueden ocultar (las demás —selección, foto, título y acciones— siempre se ven) y cómo se ordena
 // cada una (lib/tableTools.js).
@@ -111,16 +116,24 @@ export default function AdminProperties({
   const [sendProperty, setSendProperty] = useState(null);
   const [buildingSelection, setBuildingSelection] = useState(false);
   const [qrProperty, setQrProperty] = useState(null);
-  const [search, setSearch] = useState("");
-  const [zoneFilter, setZoneFilter] = useState("");
-  const [operationFilter, setOperationFilter] = useState("");
-  const [urlParams] = useSearchParams();
+  // 936: los filtros viven en la dirección, así no se pierden al entrar a una propiedad y volver.
+  const [urlParams, setUrlParams] = useSearchParams();
+  const [search, setSearch] = useState(() => urlParams.get("q") || "");
+  const [zoneFilter, setZoneFilter] = useState(() => urlParams.get("zona") || "");
+  const [operationFilter, setOperationFilter] = useState(() => urlParams.get("operacion") || "");
+  const [typeFilter, setTypeFilter] = useState(() => urlParams.get("tipo") || "");
+  const [advisorFilter, setAdvisorFilter] = useState(() => urlParams.get("asesor") || "");
+  const [activeFilter, setActiveFilter] = useState(() => urlParams.get("activa") || "");
+  const [noPhotos, setNoPhotos] = useState(() => urlParams.get("sinfotos") === "1");
+  const [page, setPage] = useState(() => Math.max(0, Number(urlParams.get("pagina") || 1) - 1) || 0);
   // 425: Mi día enlaza aquí con ?estatus=negociacion (o cualquier estatus válido).
   const [statusFilter, setStatusFilter] = useState(() => (["disponible", "apartada", "vendida", "rentada", "negociacion"].includes(urlParams.get("estatus")) ? urlParams.get("estatus") : ""));
-  const [minPrice, setMinPrice] = useState("");
-  const [maxPrice, setMaxPrice] = useState("");
+  const [minPrice, setMinPrice] = useState(() => urlParams.get("min") || "");
+  const [maxPrice, setMaxPrice] = useState(() => urlParams.get("max") || "");
   const [selected, setSelected] = useState(() => new Set());
   const [bulkBusy, setBulkBusy] = useState(false);
+  const [bulkProgress, setBulkProgress] = useState(null); // 944: { done, total }
+  const [bulkFailed, setBulkFailed] = useState([]);
   const [bulkStatus, setBulkStatus] = useState("disponible");
   // Mi día («Día libre») enlaza aquí con ?filtro=incompletas&estatus=disponible&mias=1.
   const [onlyIncomplete, setOnlyIncomplete] = useState(() => urlParams.get("filtro") === "incompletas");
@@ -138,6 +151,7 @@ export default function AdminProperties({
   // al instante y se actualiza al llegar lo nuevo. Los prospectos solo se piden a quien tiene el apartado
   // (RLS: un asesor recibe solo los suyos).
   const propertiesQ = useQuery(queries.properties);
+  const ownersQ = useQuery(queries.propertyOwners); // 935: buscar también por dueño
   const remodelQ = useQuery(queries.remodelProjects);
   const zonesQ = useQuery(queries.zones);
   const advisorsQ = useQuery(queries.advisors);
@@ -194,12 +208,21 @@ export default function AdminProperties({
   };
 
   const visibleProperties = useMemo(() => {
-    const term = search.trim().toLowerCase();
+    const term = stripAccents(search.trim());
+    const owners = ownersQ.data || {};
+    const names = new Map(advisors.map((a) => [a.id, a.name]));
     const matching = properties.filter((p) => {
       if (onlyIncomplete && completeness.get(p.id)?.complete) return false;
       if (onlyMine && !(p.advisor_ids || []).includes(advisorId)) return false;
       if (stallDays && !stalled.get(p.id)?.stalled) return false;
-      if (term && !p.title?.toLowerCase().includes(term) && !p.code?.toLowerCase().includes(term) && !p.address?.toLowerCase().includes(term)) return false;
+      if (term) {
+        const text = [p.title, p.code, p.address, p.zone, owners[p.id], ...(p.advisor_ids || []).map((id) => names.get(id))];
+        if (!stripAccents(text.filter(Boolean).join(" \n ")).includes(term)) return false;
+      }
+      if (typeFilter && p.type !== typeFilter) return false;
+      if (advisorFilter && (advisorFilter === "ninguno" ? (p.advisor_ids || []).length > 0 : !(p.advisor_ids || []).includes(advisorFilter))) return false;
+      if (activeFilter && (activeFilter === "si") !== Boolean(p.active)) return false;
+      if (noPhotos && (p.images?.length || p.main_image)) return false;
       if (zoneFilter && p.zone !== zoneFilter) return false;
       if (operationFilter && normalizeOperation(p.operation_type) !== operationFilter) return false;
       if (statusFilter === "negociacion" ? !inNegotiation(p, negotiation) : statusFilter && (p.status ?? "disponible") !== statusFilter) return false;
@@ -208,12 +231,36 @@ export default function AdminProperties({
       return true;
     });
     return sortRows(matching, sort, SORT_BY);
-  }, [properties, completeness, onlyIncomplete, onlyMine, advisorId, stallDays, stalled, search, zoneFilter, operationFilter, statusFilter, negotiation, minPrice, maxPrice, sort]);
+  }, [properties, completeness, onlyIncomplete, onlyMine, advisorId, stallDays, stalled, search, zoneFilter, operationFilter, statusFilter, negotiation, minPrice, maxPrice, sort, typeFilter, advisorFilter, activeFilter, noPhotos, advisors, ownersQ.data]);
+
+  useEffect(() => {
+    setUrlParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        const values = { q: search, zona: zoneFilter, operacion: operationFilter, estatus: statusFilter, tipo: typeFilter, asesor: advisorFilter, activa: activeFilter, min: minPrice, max: maxPrice, sinfotos: noPhotos ? "1" : "", filtro: onlyIncomplete ? "incompletas" : "", pagina: page > 0 ? String(page + 1) : "" };
+        for (const [key, value] of Object.entries(values)) {
+          if (value) next.set(key, value);
+          else next.delete(key);
+        }
+        saveListQuery(basePath, next.toString());
+        return next;
+      },
+      { replace: true }
+    );
+  }, [search, zoneFilter, operationFilter, statusFilter, typeFilter, advisorFilter, activeFilter, minPrice, maxPrice, noPhotos, onlyIncomplete, page, setUrlParams, basePath]);
+
+  // 938: de 50 en 50.
+  const pageCount = Math.max(1, Math.ceil(visibleProperties.length / PAGE_SIZE));
+  const currentPage = Math.min(page, pageCount - 1);
+  const pageProperties = visibleProperties.slice(currentPage * PAGE_SIZE, (currentPage + 1) * PAGE_SIZE);
 
   // 454: «eliminar» manda a la papelera (se puede restaurar); el borrado para siempre vive en la papelera.
   const handleDelete = async (id) => {
-    if (!await confirmDialog(t("propertyTrash.toTrashConfirm"))) return;
+    // 966: el motivo es opcional; cancelar no borra nada.
+    const reason = await promptDialog(t("propertyTrash.toTrashConfirm"), { placeholder: t("propertyTrash.reasonPlaceholder") });
+    if (reason === null) return;
     await db.trashProperty(id);
+    if (reason.trim()) await db.setPropertyTrashNote(id, reason.trim()).catch(() => notify(t("common.saveError")));
     load();
   };
 
@@ -236,6 +283,10 @@ export default function AdminProperties({
   };
 
   const toggleActive = async (property) => {
+    // 962: una copia o una ficha sin fotos no se publica sin avisar.
+    const copy = /\(copia\)/i.test(property.title || "");
+    const noPhotosYet = !property.images?.length && !property.main_image;
+    if (!property.active && (copy || noPhotosYet) && !(await confirmDialog(t(copy ? "properties.activateCopy" : "properties.activateNoPhotos")))) return;
     try {
       await db.setPropertyActive(property.id, !property.active);
     } catch (error) {
@@ -269,39 +320,56 @@ export default function AdminProperties({
   // lee el arreglo completo, lo modifica en memoria y lo vuelve a escribir
   // completo — dos llamadas a la vez (p. ej. Promise.all) se pisan entre sí
   // y la última en guardar revierte el cambio de la otra en silencio.
-  const runBulk = async (fn, list = selectedProperties) => {
+  const runBulk = async (fn, list = selectedProperties, undo = null) => {
     setBulkBusy(true);
-    let okCount = 0;
-    let failed = false;
+    setBulkFailed([]);
+    const done = [];
+    const failed = [];
     try {
-      for (const property of list) {
+      for (const [index, property] of list.entries()) {
+        setBulkProgress({ done: index + 1, total: list.length });
         try {
           await fn(property);
-          okCount += 1;
+          done.push(property);
         } catch {
-          failed = true;
+          failed.push(property.title || property.code);
         }
       }
-      if (failed) notify(t("bulkActions.someFailed"));
-      if (okCount > 0) notify(t("bulkActions.done", { count: okCount }));
+      setBulkFailed(failed);
+      if (failed.length) notify(t("bulkActions.someFailed"));
+      if (done.length > 0) {
+        // 945: cambiar estatus o activar/desactivar en lote se puede deshacer.
+        const action = undo && { label: t("common.undo"), onClick: () => runBulk(undo, done) };
+        notify(t("bulkActions.done", { count: done.length }), action ? { action, duration: 15000 } : undefined);
+      }
       setSelected(new Set());
       load();
     } finally {
       setBulkBusy(false);
+      setBulkProgress(null);
     }
   };
 
   const handleBulkDelete = async () => {
     if (selected.size === 0) return;
-    if (!await confirmDialog(t("propertyTrash.bulkToTrashConfirm", { count: selected.size }))) return;
-    runBulk((property) => db.trashProperty(property.id));
+    const reason = await promptDialog(t("propertyTrash.bulkToTrashConfirm", { count: selected.size }), { placeholder: t("propertyTrash.reasonPlaceholder") });
+    if (reason === null) return;
+    runBulk(async (property) => {
+      await db.trashProperty(property.id);
+      if (reason.trim()) await db.setPropertyTrashNote(property.id, reason.trim()).catch(() => {});
+    });
   };
 
-  const handleBulkActive = (active) => runBulk((property) => db.setPropertyActive(property.id, active));
+  const handleBulkActive = (active) =>
+    runBulk((property) => db.setPropertyActive(property.id, active), selectedProperties, (property) => db.setPropertyActive(property.id, Boolean(property.active)));
 
   const handleBulkStatus = async () => {
     const becameSold = bulkStatus === "vendida" ? selectedProperties.filter((p) => p.status !== "vendida").length : 0;
-    await runBulk((property) => db.updateProperty(property.id, mediaPreservingPatch(property, { status: bulkStatus })));
+    await runBulk(
+      (property) => db.updateProperty(property.id, mediaPreservingPatch(property, { status: bulkStatus })),
+      selectedProperties,
+      (property) => db.updateProperty(property.id, mediaPreservingPatch(property, { status: property.status ?? "disponible" }))
+    );
     // 459: en lote no se piden los datos uno por uno; se avisa que quedaron pendientes de registrar en Reportes.
     if (becameSold > 0 && hasSection("reportes")) notify(t("saleData.bulkPending", { count: becameSold }));
   };
@@ -357,7 +425,7 @@ export default function AdminProperties({
       { label: t("properties.bathrooms"), key: "bathrooms" },
       { label: "Estacionamiento", key: "parking" },
       { label: t("common.active"), value: (p) => (p.active ? t("common.active") : t("common.inactive")) },
-      { label: t("messages.date"), value: (p) => (p.created_at ? new Date(p.created_at).toLocaleDateString("es-MX") : "") },
+      { label: t("messages.date"), value: (p) => (p.created_at ? new Date(p.created_at).toLocaleDateString(dateLocale()) : "") },
     ]);
   };
 
@@ -419,7 +487,7 @@ export default function AdminProperties({
         list="propiedades"
         schema={PROPERTY_VIEW_SCHEMA}
         defaults={{ stallDays: 0 }}
-        current={{ search, zoneFilter, operationFilter, statusFilter, minPrice, maxPrice, onlyIncomplete, stallDays }}
+        current={{ search, zoneFilter, operationFilter, statusFilter, minPrice, maxPrice, onlyIncomplete, stallDays, typeFilter, advisorFilter, activeFilter, noPhotos }}
         onApply={(f) => {
           setSearch(f.search ?? "");
           setZoneFilter(f.zoneFilter ?? "");
@@ -428,11 +496,15 @@ export default function AdminProperties({
           setMinPrice(f.minPrice ?? "");
           setMaxPrice(f.maxPrice ?? "");
           setOnlyIncomplete(Boolean(f.onlyIncomplete));
+          setTypeFilter(f.typeFilter ?? "");
+          setAdvisorFilter(f.advisorFilter ?? "");
+          setActiveFilter(f.activeFilter ?? "");
+          setNoPhotos(Boolean(f.noPhotos));
           setStallDays(canJudgeStalled && STALL_DAY_OPTIONS.includes(f.stallDays) ? f.stallDays : 0);
         }}
       />
       <AdminFilters
-        activeCount={[zoneFilter, operationFilter, statusFilter, minPrice, maxPrice, onlyIncomplete, onlyMine, stallDays].filter(Boolean).length}
+        activeCount={[zoneFilter, operationFilter, statusFilter, minPrice, maxPrice, onlyIncomplete, onlyMine, stallDays, typeFilter, advisorFilter, activeFilter, noPhotos].filter(Boolean).length}
         search={
           <div className="form-field">
             <label htmlFor="ap-search">{t("common.search")}</label>
@@ -463,6 +535,39 @@ export default function AdminProperties({
             <option value="negociacion">{t("negotiation.filter")}</option>
           </select>
         </div>
+        {!fixedType && (
+          <div className="form-field">
+            <label htmlFor="ap-type">{t("properties.type")}</label>
+            <select id="ap-type" value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)}>
+              <option value="">{t("properties.allTypes")}</option>
+              {[...new Set(properties.map((p) => p.type).filter(Boolean))].map((type) => (
+                <option key={type} value={type}>{propertyTypeLabel(t, type)}</option>
+              ))}
+            </select>
+          </div>
+        )}
+        <div className="form-field">
+          <label htmlFor="ap-advisor">{t("properties.advisorFilter")}</label>
+          <select id="ap-advisor" value={advisorFilter} onChange={(e) => setAdvisorFilter(e.target.value)}>
+            <option value="">{t("properties.allAdvisors")}</option>
+            <option value="ninguno">{t("properties.noAdvisor")}</option>
+            {advisors.map((a) => (
+              <option key={a.id} value={a.id}>{a.name}</option>
+            ))}
+          </select>
+        </div>
+        <div className="form-field">
+          <label htmlFor="ap-active">{t("properties.publication")}</label>
+          <select id="ap-active" value={activeFilter} onChange={(e) => setActiveFilter(e.target.value)}>
+            <option value="">{t("properties.allPublication")}</option>
+            <option value="si">{t("common.active")}</option>
+            <option value="no">{t("common.inactive")}</option>
+          </select>
+        </div>
+        <label className="prospect-filters__check">
+          <input type="checkbox" checked={noPhotos} onChange={(e) => setNoPhotos(e.target.checked)} />
+          {t("properties.noPhotos")}
+        </label>
         <div className="form-field">
           <label htmlFor="ap-min-price">{t("properties.minPrice")}</label>
           <MoneyInput id="ap-min-price" value={minPrice} onChange={(e) => setMinPrice(e.target.value)} />
@@ -558,6 +663,17 @@ export default function AdminProperties({
         </button>
       </BulkActionsBar>
 
+      {bulkProgress && (
+        <p className="form-hint" role="status">{t("bulkActions.progress", bulkProgress)}</p>
+      )}
+      {bulkFailed.length > 0 && (
+        <div className="card bulk-failed" role="alert">
+          <strong>{t("bulkActions.failedList")}</strong>
+          <ul>{bulkFailed.map((title, i) => <li key={i}>{title}</li>)}</ul>
+          <button type="button" className="btn btn-outline btn-sm" onClick={() => setBulkFailed([])}>{t("common.close")}</button>
+        </div>
+      )}
+
       {showMap && (
         <div className="card" style={{ padding: "0.75rem", marginBottom: "1rem" }}>
           <Suspense fallback={<LoadingState variant="block" height={420} />}>
@@ -609,7 +725,7 @@ export default function AdminProperties({
             ) : visibleProperties.length === 0 ? (
               <tr><td colSpan={fixedType === "nave_industrial" ? 12 : 11}>{t("properties.noResults")}</td></tr>
             ) : (
-              visibleProperties.map((property) => {
+              pageProperties.map((property) => {
                 const remodelProject = remodelProjects.find((r) => r.property_id === property.id);
                 const matchedProspects = prospectsByProperty.get(property.id) || [];
                 return (
@@ -625,7 +741,7 @@ export default function AdminProperties({
                     <td className="cell-thumb">{property.main_image && <ResponsiveImg src={property.main_image} sizes="64px" alt="" />}</td>
                     <td className="cell-code" {...col("code")}>{property.code || "—"}</td>
                     <td className="cell-title">
-                      {property.title}
+                      <Link to={`${basePath}/${property.id}`} className="cell-title__link">{property.title}</Link>
                       {property.featured_at && <span className="badge badge-available property-featured-badge">{t("propertyTrash.pinned")}</span>}
                       {property.archived_at && <span className="badge badge-sold property-archived-badge">{t("propertyTrash.archived")}</span>}
                       {inNegotiation(property, negotiation) && (() => {
@@ -646,15 +762,23 @@ export default function AdminProperties({
                       {(() => {
                         const c = completeness.get(property.id);
                         if (!c) return null;
-                        const missing = c.missing.map((key) => t(`completeness.items.${key}`)).join(", ");
-                        return (
-                          <div className={`property-completeness property-completeness--${c.complete ? "ok" : c.percent >= 50 ? "mid" : "low"}`} title={missing ? t("completeness.missing", { items: missing }) : t("completeness.complete")}>
+                        const missing = c.missing.map((key) => t(`completeness.items.${completenessItemKey(key, property.type)}`)).join(", ");
+                        const bar = (
+                          <>
                             <span className="property-completeness__bar" aria-hidden="true">
                               <span style={{ width: `${c.percent}%` }} />
                             </span>
                             <span>{t("completeness.label", { percent: c.percent })}</span>
-                            {!c.complete && missing && <span className="form-hint property-completeness__missing">{t("completeness.missing", { items: missing })}</span>}
-                          </div>
+                          </>
+                        );
+                        const cls = `property-completeness property-completeness--${c.complete ? "ok" : c.percent >= 50 ? "mid" : "low"}`;
+                        // 941: lo que falta se ve al tocar el porcentaje, para que el renglón no crezca.
+                        if (c.complete || !missing) return <div className={cls} title={t("completeness.complete")}>{bar}</div>;
+                        return (
+                          <details className="property-completeness-details">
+                            <summary className={cls}>{bar}</summary>
+                            <span className="form-hint property-completeness__missing">{t("completeness.missing", { items: missing })}</span>
+                          </details>
                         );
                       })()}
                       {(() => {
@@ -696,25 +820,13 @@ export default function AdminProperties({
                       <Link to={`${basePath}/${property.id}`} className="btn btn-outline btn-sm">
                         {readOnly ? t("readOnly.view") : t("common.edit")}
                       </Link>
-                      <button type="button" className="btn btn-primary btn-sm" data-write-only onClick={() => setSendProperty(property)}>
-                        {t("sendProperty.button")}
-                      </button>
-                      <RowMore>
-                        <Link to={`${basePath}/nueva?duplicar=${property.id}`} className="btn btn-outline btn-sm" data-write-only>
-                          {t("duplicate.button")}
-                        </Link>
-                        <Link to={`${basePath}/${property.id}/historial`} className="btn btn-outline btn-sm" data-write-only>
-                          {t("propertyHistory.button")}
-                        </Link>
-                        <button
-                          type="button"
-                          className="btn btn-outline btn-sm"
-                          onClick={() => handleDownloadFicha(property)}
-                          disabled={busyFichaId === property.id}
-                        >
-                          {busyFichaId === property.id ? <span className="spinner" /> : null}
-                          {t("admin.technicalSheet")}
+                      {(property.status ?? "disponible") === "disponible" && property.active && !property.archived_at && (
+                        <button type="button" className="btn btn-primary btn-sm" data-write-only onClick={() => setSendProperty(property)}>
+                          {t("sendProperty.button")}
                         </button>
+                      )}
+                      <RowMore>
+                        <span className="row-more__title">{t("properties.actionGroups.share")}</span>
                         <button type="button" className="btn btn-outline btn-sm" onClick={() => setQrProperty(property)}>
                           {t("propertyQr.button")}
                         </button>
@@ -724,6 +836,16 @@ export default function AdminProperties({
                         <button type="button" className="btn btn-outline btn-sm" data-write-only onClick={() => setSocialProperty(property)}>
                           {t("socialPost.button")}
                         </button>
+                        <button
+                          type="button"
+                          className="btn btn-outline btn-sm"
+                          onClick={() => handleDownloadFicha(property)}
+                          disabled={busyFichaId === property.id}
+                        >
+                          {busyFichaId === property.id ? <span className="spinner" /> : null}
+                          {t("admin.technicalSheet")}
+                        </button>
+                        <span className="row-more__title">{t("properties.actionGroups.sales")}</span>
                         <button type="button" className="btn btn-outline btn-sm" data-write-only onClick={() => setContractProperty(property)}>
                           {t("contract.button")}
                         </button>
@@ -735,29 +857,9 @@ export default function AdminProperties({
                             {t("prospects.match.propertyButton", { count: matchedProspects.length })}
                           </button>
                         )}
-                        {remodelProject && hasSection("remodelaciones") && (
-                          <Link to={`/admin/remodelaciones/${remodelProject.id}`} className="btn btn-outline btn-sm">
-                            {t("remodelCalculator.button")}
-                          </Link>
-                        )}
                         {hasSection("liquidaciones") && (
                           <Link to={`/admin/propiedades/${property.id}/liquidacion`} className="btn btn-outline btn-sm">
                             {t("liquidacion.button")}
-                          </Link>
-                        )}
-                        {hasSection("bitacora") && (
-                          <Link to={`${basePath}/${property.id}/bitacora`} className="btn btn-outline btn-sm">
-                            {t("propertyLog.button")}
-                          </Link>
-                        )}
-                        {hasSection("visitas") && (
-                          <Link to={`/admin/visitas/propiedad/${property.id}`} className="btn btn-outline btn-sm">
-                            {t("visits.button")}
-                          </Link>
-                        )}
-                        {hasSection("inspecciones") && (
-                          <Link to={`/admin/inspecciones/nueva?propiedad=${property.id}`} className="btn btn-outline btn-sm">
-                            {t("inspections.button")}
                           </Link>
                         )}
                         {hasSection("reportes") && property.status !== "vendida" && (
@@ -765,6 +867,34 @@ export default function AdminProperties({
                             {t("salesReports.registerSale")}
                           </Link>
                         )}
+                        {hasSection("visitas") && (
+                          <Link to={`/admin/visitas/propiedad/${property.id}`} className="btn btn-outline btn-sm">
+                            {t("visits.button")}
+                          </Link>
+                        )}
+                        <span className="row-more__title">{t("properties.actionGroups.documents")}</span>
+                        {hasSection("bitacora") && (
+                          <Link to={`${basePath}/${property.id}/bitacora`} className="btn btn-outline btn-sm">
+                            {t("propertyLog.button")}
+                          </Link>
+                        )}
+                        {hasSection("inspecciones") && (
+                          <Link to={`/admin/inspecciones/nueva?propiedad=${property.id}`} className="btn btn-outline btn-sm">
+                            {t("inspections.button")}
+                          </Link>
+                        )}
+                        {remodelProject && hasSection("remodelaciones") && (
+                          <Link to={`/admin/remodelaciones/${remodelProject.id}`} className="btn btn-outline btn-sm">
+                            {t("remodelCalculator.button")}
+                          </Link>
+                        )}
+                        <Link to={`${basePath}/${property.id}/historial`} className="btn btn-outline btn-sm" data-write-only>
+                          {t("propertyHistory.button")}
+                        </Link>
+                        <span className="row-more__title">{t("properties.actionGroups.upkeep")}</span>
+                        <Link to={`${basePath}/nueva?duplicar=${property.id}`} className="btn btn-outline btn-sm" data-write-only>
+                          {t("duplicate.button")}
+                        </Link>
                         {property.status === "disponible" && property.active && (
                           <button type="button" className="btn btn-outline btn-sm" onClick={() => handleFeature(property)}>
                             {property.featured_at ? t("propertyTrash.unpin") : t("propertyTrash.pin")}
@@ -785,6 +915,13 @@ export default function AdminProperties({
           </tbody>
         </table>
       </div>
+      {pageCount > 1 && (
+        <nav className="admin-pager" aria-label={t("common.pages")}>
+          <button type="button" className="btn btn-outline btn-sm" disabled={currentPage === 0} onClick={() => setPage(currentPage - 1)}>{t("common.previous")}</button>
+          <span>{t("common.pageOf", { page: currentPage + 1, total: pageCount })}</span>
+          <button type="button" className="btn btn-outline btn-sm" disabled={currentPage >= pageCount - 1} onClick={() => setPage(currentPage + 1)}>{t("common.next")}</button>
+        </nav>
+      )}
 
       {socialProperty && <SocialPostModal property={socialProperty} onClose={() => setSocialProperty(null)} />}
       {ownerProperty && <OwnerMessageModal property={ownerProperty} onClose={() => setOwnerProperty(null)} />}

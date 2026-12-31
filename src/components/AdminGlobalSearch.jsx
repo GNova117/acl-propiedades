@@ -1,3 +1,4 @@
+import { dateLocale } from "../lib/dateLocale";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -78,7 +79,7 @@ const SOURCES = [
     map: (v) => ({
       id: v.id,
       title: v.reference || v.zone_name || "—",
-      sub: [v.zone_name, new Date(v.created_at).toLocaleDateString("es-MX")].filter(Boolean).join(" · "),
+      sub: [v.zone_name, new Date(v.created_at).toLocaleDateString(dateLocale())].filter(Boolean).join(" · "),
       text: [v.reference, v.zone_name],
       to: "/admin/valuacion",
     }),

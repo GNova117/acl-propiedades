@@ -1,3 +1,4 @@
+import { dateLocale } from "../lib/dateLocale";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { CONTACT_CHANNELS, CONTACT_OUTCOMES, FOLLOWUP_KEEP, FOLLOWUP_NONE, followupArg, outcomeValues, validateContact } from "../lib/prospectContacts";
@@ -101,7 +102,7 @@ export default function ProspectContactForm({ prospect, defaultChannel = "", sav
             {keepDate &&
               followupChip(
                 FOLLOWUP_KEEP,
-                t("prospects.keepFollowup", { date: new Date(`${keepDate}T00:00:00`).toLocaleDateString("es-MX", { day: "numeric", month: "short" }) })
+                t("prospects.keepFollowup", { date: new Date(`${keepDate}T00:00:00`).toLocaleDateString(dateLocale(), { day: "numeric", month: "short" }) })
               )}
             {followupChip(FOLLOWUP_NONE, t("prospects.noFollowup"))}
             <input

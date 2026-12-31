@@ -1,3 +1,4 @@
+import { dateLocale } from "../lib/dateLocale";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { db } from "../lib/dataStore";
@@ -40,7 +41,7 @@ export default function ClientValuations({ clientId }) {
         {rows.map((row) => (
           <li key={row.id} style={{ display: "flex", alignItems: "center", gap: "1rem", flexWrap: "wrap" }}>
             <span className="form-hint" style={{ flex: "1 1 12rem" }}>
-              {new Date(row.created_at).toLocaleDateString("es-MX", { day: "numeric", month: "short", year: "numeric" })}
+              {new Date(row.created_at).toLocaleDateString(dateLocale(), { day: "numeric", month: "short", year: "numeric" })}
               {row.zone_name ? ` · ${row.zone_name}` : ""}
               {row.reference ? ` · ${row.reference}` : ""}
             </span>

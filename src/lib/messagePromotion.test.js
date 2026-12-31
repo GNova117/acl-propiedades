@@ -52,7 +52,7 @@ describe("planPromotion", () => {
 it("untouchedProspectOf: solo el que nadie ha tocado", () => {
   const p = { id: "p1", message_id: "m1", created_by: "sitio", stage: "nuevo" };
   expect(untouchedProspectOf(msg(), { prospects: [p] })).toBe(p);
-  for (const extra of [{ stage: "contactado" }, { created_by: "ana@acl.mx" }, { last_contact_at: "x" }, { client_id: "c" }]) expect(untouchedProspectOf(msg(), { prospects: [{ ...p, ...extra }] })).toBeNull();
+  for (const extra of [{ stage: "contactado" }, { created_by: "ana@acl.mx" }, { last_contact_at: "x" }, { client_id: "c" }, { updated_at: "2026-12-31" }]) expect(untouchedProspectOf(msg(), { prospects: [{ ...p, ...extra }] })).toBeNull();
   expect(untouchedProspectOf(msg(), { prospects: [p], messages: [{ id: "m2", prospecto_id: "p1" }] })).toBeNull();
   expect(untouchedProspectOf(msg(), { prospects: [p], contacts: [{ prospecto_id: "p1" }] })).toBeNull();
 });

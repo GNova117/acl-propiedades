@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { db } from "../../lib/dataStore";
 import { exportToCsv } from "../../lib/csvExport";
 import { formatMXN } from "../../lib/format";
 import { MUNICIPALITIES, PROFILES, creditRefund, rateText, toReportItems } from "../../lib/expenseBreakdown";
 import { formatVisitDateTime } from "../../lib/visitReport";
+import { stripAccents } from "../../lib/propertySearch";
 import "./admin.css";
 import LoadingState from "../../components/LoadingState";
 import { confirmDialog, notify } from "../../lib/toast";
@@ -42,9 +43,9 @@ export default function AdminExpenseHistory() {
 
   const visible = useMemo(() => {
     if (!reports) return [];
-    const needle = house.trim().toLowerCase();
+    const needle = stripAccents(house.trim());
     return reports.filter(
-      (r) => (!needle || r.house_name.toLowerCase().includes(needle)) && (!municipality || r.municipality === municipality) && (!profile || r.profile === profile)
+      (r) => (!needle || stripAccents(r.house_name).includes(needle)) && (!municipality || r.municipality === municipality) && (!profile || r.profile === profile)
     );
   }, [reports, house, municipality, profile]);
 
@@ -181,9 +182,6 @@ export default function AdminExpenseHistory() {
           <button type="button" className="btn btn-outline" onClick={handleExport} disabled={visible.length === 0}>
             {t("common.exportCsv")}
           </button>
-          <Link to="/admin/gastos" className="btn btn-outline">
-            {t("expenses.history.backToExpenses")}
-          </Link>
         </div>
       </div>
 

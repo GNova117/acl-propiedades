@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { db } from "../../lib/dataStore";
+import { tryAction } from "../../lib/loadError";
 import { buildVisitReport, reasonLabel } from "../../lib/visitReport";
 import {
   isReportSent,
@@ -22,6 +23,8 @@ import LoadingState from "../../components/LoadingState";
 // pasó ese mes (visitas, interesados, motivo más repetido) y desde ahí se abre
 // el informe (con PDF y enlace) para mandarlo. Por ahora el envío es manual; la
 // marca "Enviado" solo sirve para que el recordatorio del panel sepa qué falta.
+const queuePath = ([first, ...rest], month) => `/admin/visitas/propiedad/${first}?mes=${month}${rest.length ? `&cola=${rest.join(",")}` : ""}`;
+
 export default function AdminVisitReports() {
   const { t, i18n } = useTranslation();
   const now = useMemo(() => new Date(), []);
@@ -32,6 +35,17 @@ export default function AdminVisitReports() {
   const [rows, setRows] = useState(null);
   const [error, setError] = useState("");
   const [, bump] = useState(0);
+  // 1050: lo marcado desde otra computadora; lo de este navegador se sigue recordando aunque falte la tabla.
+  const [shared, setShared] = useState(() => new Set());
+  const wasSent = (propertyId) => shared.has(propertyId) || isReportSent(month, propertyId);
+  useEffect(() => {
+    let cancelled = false;
+    setShared(new Set());
+    Promise.resolve(db.getReportSends(month)).then((ids) => !cancelled && setShared(new Set(ids))).catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [month]);
 
   useEffect(() => {
     let cancelled = false;
@@ -41,7 +55,8 @@ export default function AdminVisitReports() {
         const list = reportableProperties(properties, visits, month);
         // getVisitReport junta las visitas de TODOS los asesores (ya anonimizadas):
         // un asesor que solo ve las suyas también obtiene cifras completas.
-        const payloads = await Promise.all(list.map((p) => db.getVisitReport(p.id).catch(() => null)));
+        const byId = await Promise.resolve(db.getVisitReports(list.map((p) => p.id))).catch(() => ({}));
+        const payloads = list.map((p) => byId[p.id] || null);
         if (cancelled) return;
         setRows(
           list.map((property, i) => {
@@ -58,11 +73,19 @@ export default function AdminVisitReports() {
   }, [month, now]);
 
   const toggleSent = (propertyId) => {
-    setReportSent(month, propertyId, !isReportSent(month, propertyId));
+    const sent = !wasSent(propertyId);
+    setReportSent(month, propertyId, sent);
+    setShared((prev) => {
+      const next = new Set(prev);
+      if (sent) next.add(propertyId);
+      else next.delete(propertyId);
+      return next;
+    });
+    tryAction(() => db.setReportSend(month, propertyId, sent), t("common.saveError"));
     bump((n) => n + 1);
   };
 
-  const pending = rows ? rows.filter((r) => !isReportSent(month, r.property.id)).length : 0;
+  const pending = rows ? rows.filter((r) => !wasSent(r.property.id)).length : 0;
 
   return (
     <div>
@@ -71,11 +94,14 @@ export default function AdminVisitReports() {
           <h1>{t("visits.monthly.title")}</h1>
           <p className="form-hint">{t("visits.monthly.subtitle")}</p>
         </div>
-        <div className="admin-header__actions">
-          <Link to="/admin/visitas" className="btn btn-outline">
-            {t("visits.backToList")}
-          </Link>
-        </div>
+        {/* 1052: se revisan uno por uno, con un botón para pasar al siguiente. */}
+        {rows && pending > 0 && (
+          <div className="admin-header__actions">
+            <Link className="btn btn-primary" to={queuePath(rows.filter((r) => !wasSent(r.property.id)).map((r) => r.property.id), month)}>
+              {t("visits.monthly.prepare", { count: pending })}
+            </Link>
+          </div>
+        )}
       </div>
 
       <div className="form-field" style={{ maxWidth: 280 }}>
@@ -116,7 +142,7 @@ export default function AdminVisitReports() {
               </tr>
             ) : (
               rows.map(({ property, report }) => {
-                const sent = isReportSent(month, property.id);
+                const sent = wasSent(property.id);
                 const top = report?.reasons[0];
                 return (
                   <tr key={property.id}>

@@ -356,10 +356,14 @@ async function handler(req: Request): Promise<Response> {
         if (!res.ok) throw new Error(`WhatsApp: ${JSON.stringify(body)}`);
       }
       await supabase.from("property_alerts").update({ last_notified_at: new Date().toISOString() }).eq("id", n.alert.id);
+      // Aparte: sin la migración 0174 estas columnas no existen y el aviso de arriba no debe perderse.
+      await supabase.from("property_alerts").update({ last_send_at: new Date().toISOString(), last_send_error: null }).eq("id", n.alert.id);
       results[n.alert.id] = "enviado";
     } catch (err) {
       await supabase.from("property_alert_deliveries").delete().eq("alert_id", n.alert.id).in("property_id", n.propertyIds).eq("kind", n.kind);
-      results[n.alert.id] = `error: ${err instanceof Error ? err.message : String(err)}`;
+      const message = err instanceof Error ? err.message : String(err);
+      await supabase.from("property_alerts").update({ last_send_at: new Date().toISOString(), last_send_error: message.slice(0, 300) }).eq("id", n.alert.id);
+      results[n.alert.id] = `error: ${message}`;
     }
   }
 

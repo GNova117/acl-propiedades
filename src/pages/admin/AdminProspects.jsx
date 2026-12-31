@@ -1,10 +1,13 @@
+import { dateLocale } from "../../lib/dateLocale";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { db } from "../../lib/dataStore";
 import { exportToCsv } from "../../lib/csvExport";
 import { useAuth } from "../../context/useAuth.js";
-import { FOLLOWUP_OPTIONS, PROSPECT_STAGES, firstStageWithProspects, followUpState, isForgotten, stageChangeFollowup, unattendedState, visitToProspectFields } from "../../lib/prospects";
+import { FOLLOWUP_OPTIONS, PROSPECT_STAGES, firstStageWithProspects, followUpState, isForgotten, stageChangeFollowup, unattendedState, visitToProspectFields, PROSPECT_SOURCES, daysSince } from "../../lib/prospects";
+import { normalizeOperation } from "../../lib/operationType";
+import { askLostReason } from "../../lib/lostReason";
 import { applyBulk, followupDate } from "../../lib/prospectBulk";
 import { convertProspectToClient } from "../../lib/prospectActions";
 import { matchingProperties } from "../../lib/prospectMatch";
@@ -37,12 +40,14 @@ import { buysSoon } from "../../lib/prospectProfile";
 // funciona igual con el dedo en el celular).
 
 // Lo que guarda una vista de Prospectos (lib/savedViews.js).
-const PROSPECT_VIEW_SCHEMA = { query: "string", advisorFilter: "string", overdueOnly: "boolean", unattendedOnly: "boolean", forgottenOnly: "boolean", hotOnly: "boolean", soonOnly: "boolean", sequenceOnly: "boolean", sortBy: "string" };
+const PROSPECT_VIEW_SCHEMA = { query: "string", advisorFilter: "string", overdueOnly: "boolean", unattendedOnly: "boolean", forgottenOnly: "boolean", hotOnly: "boolean", soonOnly: "boolean", sequenceOnly: "boolean", sortBy: "string", sourceFilter: "string", operationFilter: "string", sinceDays: "string", showOld: "boolean" };
+const OLD_CLOSED_DAYS = 90;
 const NONE = [];
 
 const normalize = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
 
 const NO_ADVISOR = "__none__"; // valor del filtro «Sin asesor»
+const isOldClosed = (p) => (p.stage === "cerrado" || p.stage === "perdido") && (daysSince(p.updated_at || p.last_contact_at || p.created_at) ?? 0) > OLD_CLOSED_DAYS;
 const SPLIT_KEY = "acl_prospects_split";
 const readSplit = () => {
   try {
@@ -80,9 +85,9 @@ export default function AdminProspects() {
   const [busyId, setBusyId] = useState(null);
   const [importing, setImporting] = useState(false);
   const [pasteOpen, setPasteOpen] = useState(false); // «Pegar o importar lista»
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(() => new URLSearchParams(window.location.search).get("q") || "");
   // Equipo hoy (la oficina) llega aquí ya filtrado: ?asesor=<id>|ninguno&filtro=vencidos|sin-atender|olvidados&seleccionar=1.
-  const [params] = useSearchParams();
+  const [params, setParams] = useSearchParams();
   const filtro = params.get("filtro");
   const [advisorFilter, setAdvisorFilter] = useState(() => (params.get("asesor") === "ninguno" ? NO_ADVISOR : params.get("asesor") || ""));
   const [overdueOnly, setOverdueOnly] = useState(filtro === "vencidos");
@@ -92,7 +97,12 @@ export default function AdminProspects() {
   const [hotOnly, setHotOnly] = useState(filtro === "calientes");
   const [soonOnly, setSoonOnly] = useState(false); // 413: compra inmediata o en 1–3 meses
   const [sequenceOnly, setSequenceOnly] = useState(filtro === "secuencia");
-  const [sortBy, setSortBy] = useState("recent"); // recent | temperature
+  const [sortBy, setSortBy] = useState(() => (params.get("orden") === "temperature" ? "temperature" : "recent")); // recent | temperature
+  // 990: fuente, compra o renta y fecha de alta. 992: los cerrados y perdidos viejos no llenan el tablero.
+  const [sourceFilter, setSourceFilter] = useState(() => params.get("fuente") || "");
+  const [operationFilter, setOperationFilter] = useState(() => params.get("operacion") || "");
+  const [sinceDays, setSinceDays] = useState(() => params.get("alta") || "");
+  const [showOld, setShowOld] = useState(() => params.get("antiguos") === "1");
   // En el teléfono los filtros se pliegan tras «Filtros (N)» para que el tablero quede en la primera pantalla; si se llegó
   // con filtros en la dirección (Equipo hoy, Mi día) abren desplegados, para que se vea por qué la lista viene filtrada.
   const [filtersOpen, setFiltersOpen] = useState(() => Boolean(params.get("asesor") || params.get("filtro")));
@@ -171,6 +181,16 @@ export default function AdminProspects() {
   }, [prospects, counts]);
 
   const activeAdvisorIds = useMemo(() => new Set(advisors.filter((a) => a.active !== false).map((a) => a.id)), [advisors]);
+  // 997: cuántos caen en cada filtro de un toque.
+  const quickCounts = {
+    overdue: prospects.filter((p) => followUpState(p) === "overdue").length,
+    unattended: prospects.filter((p) => unattendedState(p)).length,
+    forgotten: prospects.filter((p) => isForgotten(p)).length,
+    hot: prospects.filter((p) => scores.get(p.id)?.level === "hot").length,
+    soon: prospects.filter((p) => buysSoon(p)).length,
+    sequence: prospects.filter((p) => sequences.get(p.id)?.state === "due").length,
+  };
+
   const filtered = useMemo(() => {
     const q = normalize(query);
     return prospects.filter((p) => {
@@ -182,11 +202,34 @@ export default function AdminProspects() {
       if (hotOnly && scores.get(p.id)?.level !== "hot") return false;
       if (soonOnly && !buysSoon(p)) return false;
       if (sequenceOnly && sequences.get(p.id)?.state !== "due") return false;
+      if (sourceFilter && (p.source || "manual") !== sourceFilter) return false;
+      if (operationFilter && normalizeOperation(p.search_criteria?.operation_type) !== operationFilter) return false;
+      if (sinceDays && (daysSince(p.created_at) ?? Infinity) > Number(sinceDays)) return false;
+      // Buscando por nombre o teléfono sí aparecen los antiguos.
+      if (!q && !showOld && isOldClosed(p)) return false;
       if (!q) return true;
-      return [p.name, p.phone, p.email, p.looking_for, propertyTitle(p.property_id)].some((v) => normalize(v).includes(q));
+      return [p.name, p.phone, p.email, p.looking_for, ...(p.tags || []), propertyTitle(p.property_id)].some((v) => normalize(v).includes(q));
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [prospects, query, advisorFilter, overdueOnly, unattendedOnly, forgottenOnly, hotOnly, soonOnly, sequenceOnly, scores, sequences, activeAdvisorIds, properties]);
+  }, [prospects, query, advisorFilter, overdueOnly, unattendedOnly, forgottenOnly, hotOnly, soonOnly, sequenceOnly, scores, sequences, activeAdvisorIds, properties, sourceFilter, operationFilter, sinceDays, showOld]);
+  const oldCount = useMemo(() => prospects.filter(isOldClosed).length, [prospects]);
+
+  // 991: los filtros quedan en la dirección, para no perderlos al abrir una persona y volver.
+  useEffect(() => {
+    const flag = overdueOnly ? "vencidos" : unattendedOnly ? "sin-atender" : forgottenOnly ? "olvidados" : hotOnly ? "calientes" : sequenceOnly ? "secuencia" : "";
+    const values = { q: query, asesor: advisorFilter === NO_ADVISOR ? "ninguno" : advisorFilter, filtro: flag, orden: sortBy === "recent" ? "" : sortBy, fuente: sourceFilter, operacion: operationFilter, alta: sinceDays, antiguos: showOld ? "1" : "" };
+    setParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        for (const [key, value] of Object.entries(values)) {
+          if (value) next.set(key, value);
+          else next.delete(key);
+        }
+        return next;
+      },
+      { replace: true }
+    );
+  }, [query, advisorFilter, overdueOnly, unattendedOnly, forgottenOnly, hotOnly, sequenceOnly, sortBy, sourceFilter, operationFilter, sinceDays, showOld, setParams]);
 
   // Si se llegó con filtros en la dirección (Equipo hoy), en el teléfono el tablero abre en la primera etapa que tenga algo de lo filtrado.
   // Espera también a lo que el filtro usa: «Sin asesor» necesita la lista de asesores (sin ella todos
@@ -215,7 +258,8 @@ export default function AdminProspects() {
       { label: t("prospects.form.advisor"), value: (p) => advisorName(p.advisor_id) },
       { label: t("prospects.form.property"), value: (p) => propertyTitle(p.property_id) },
       { label: t("prospects.form.lookingFor"), key: "looking_for" },
-      { label: t("messages.date"), value: (p) => (p.created_at ? new Date(p.created_at).toLocaleDateString("es-MX") : "") },
+      { label: t("prospects.form.tags"), value: (p) => (p.tags || []).join(", ") },
+      { label: t("messages.date"), value: (p) => (p.created_at ? new Date(p.created_at).toLocaleDateString(dateLocale()) : "") },
     ]);
   };
 
@@ -235,11 +279,13 @@ export default function AdminProspects() {
   const markPostsaleDone = (prospect, step) => patch(prospect, { [step.column]: new Date().toISOString() });
 
   // En el teléfono la tarjeta se va a la pestaña de su nueva etapa: se sigue viendo.
-  const changeStage = (prospect, stage) => {
+  const changeStage = async (prospect, stage) => {
+    const lostReason = stage === "perdido" && prospect.stage !== "perdido" ? await askLostReason(t) : undefined;
+    if (lostReason === null) return undefined; // canceló: la etapa se queda como estaba
     setActiveStage(stage);
     const followup = stage === prospect.stage ? null : stageChangeFollowup(prospect, stage);
     if (followup) notify(t("prospects.followupSet", { date: followup }));
-    return patch(prospect, { stage, ...(stage === "perdido" ? {} : { lost_reason: null }), ...(followup ? { next_followup_at: followup } : {}) });
+    return patch(prospect, { stage, ...(stage === "perdido" ? (lostReason ? { lost_reason: lostReason } : {}) : { lost_reason: null }), ...(followup ? { next_followup_at: followup } : {}) });
   };
 
   // Soltar una tarjeta en una columna: cambia su etapa (si es otra) igual que el selector de la tarjeta.
@@ -313,10 +359,12 @@ export default function AdminProspects() {
   // Aplica la acción a los elegidos, uno por uno (ver applyBulk), y avisa qué pasó.
   const runBulk = async (kind, value) => {
     if (picked.length === 0) return;
+    const lostReason = kind === "stage" && value === "perdido" ? await askLostReason(t) : undefined;
+    if (lostReason === null) return;
     setBulkBusy(true);
     setBulkMessage("");
     try {
-      const { updated, skipped, failed } = await applyBulk(db, picked, kind, value);
+      const { updated, skipped, failed } = await applyBulk(db, picked, kind, value, { lostReason });
       if (updated.length > 0) {
         const byId = new Map(updated.map((r) => [r.id, r]));
         setProspects((prev) => prev.map((p) => byId.get(p.id) ?? p));
@@ -348,7 +396,7 @@ export default function AdminProspects() {
 
   // 325: en teléfono, lo de menor uso (pegar/importar y exportar) va tras un «⋯» para que la lista quede a la vista.
   const narrow = useMediaQuery("(max-width: 640px)");
-  const activeFilterCount = [advisorFilter, overdueOnly, unattendedOnly, forgottenOnly, hotOnly, soonOnly, sequenceOnly, sortBy !== "recent"].filter(Boolean).length;
+  const activeFilterCount = [advisorFilter, overdueOnly, unattendedOnly, forgottenOnly, hotOnly, soonOnly, sequenceOnly, sortBy !== "recent", sourceFilter, operationFilter, sinceDays, showOld].filter(Boolean).length;
   const secondary = (
     <>
     <button type="button" className="btn btn-outline" onClick={() => setPasteOpen(true)}>
@@ -396,7 +444,7 @@ export default function AdminProspects() {
         list="prospectos"
         schema={PROSPECT_VIEW_SCHEMA}
         defaults={{ sortBy: "recent" }}
-        current={{ query, advisorFilter, overdueOnly, unattendedOnly, forgottenOnly, hotOnly, soonOnly, sequenceOnly, sortBy }}
+        current={{ query, advisorFilter, overdueOnly, unattendedOnly, forgottenOnly, hotOnly, soonOnly, sequenceOnly, sortBy, sourceFilter, operationFilter, sinceDays, showOld }}
         onApply={(f) => {
           setQuery(f.query ?? "");
           setAdvisorFilter(seesAll ? f.advisorFilter ?? "" : "");
@@ -407,6 +455,10 @@ export default function AdminProspects() {
           setSoonOnly(Boolean(f.soonOnly));
           setSequenceOnly(Boolean(f.sequenceOnly));
           setSortBy(f.sortBy === "temperature" ? "temperature" : "recent");
+          setSourceFilter(f.sourceFilter ?? "");
+          setOperationFilter(f.operationFilter ?? "");
+          setSinceDays(f.sinceDays ?? "");
+          setShowOld(Boolean(f.showOld));
         }}
       />
 
@@ -436,28 +488,51 @@ export default function AdminProspects() {
         )}
         <label className="prospect-filters__check">
           <input type="checkbox" checked={overdueOnly} onChange={(e) => setOverdueOnly(e.target.checked)} />
-          {t("prospects.overdueOnly")}
+          {t("prospects.overdueOnly")} <span className="prospect-filters__count">{quickCounts.overdue}</span>
         </label>
         <label className="prospect-filters__check">
           <input type="checkbox" checked={unattendedOnly} onChange={(e) => setUnattendedOnly(e.target.checked)} />
-          {t("prospects.unattendedOnly")}
+          {t("prospects.unattendedOnly")} <span className="prospect-filters__count">{quickCounts.unattended}</span>
         </label>
         <label className="prospect-filters__check">
           <input type="checkbox" checked={forgottenOnly} onChange={(e) => setForgottenOnly(e.target.checked)} />
-          {t("prospects.forgottenOnly")}
+          {t("prospects.forgottenOnly")} <span className="prospect-filters__count">{quickCounts.forgotten}</span>
         </label>
         <label className="prospect-filters__check">
           <input type="checkbox" checked={hotOnly} onChange={(e) => setHotOnly(e.target.checked)} />
-          {t("prospectScore.hotOnly")}
+          {t("prospectScore.hotOnly")} <span className="prospect-filters__count">{quickCounts.hot}</span>
         </label>
         <label className="prospect-filters__check">
           <input type="checkbox" checked={soonOnly} onChange={(e) => setSoonOnly(e.target.checked)} />
-          {t("prospects.profile.soonOnly")}
+          {t("prospects.profile.soonOnly")} <span className="prospect-filters__count">{quickCounts.soon}</span>
         </label>
         <label className="prospect-filters__check">
           <input type="checkbox" checked={sequenceOnly} onChange={(e) => setSequenceOnly(e.target.checked)} />
-          {t("sequence.dueOnly")}
+          {t("sequence.dueOnly")} <span className="prospect-filters__count">{quickCounts.sequence}</span>
         </label>
+        <select value={sourceFilter} onChange={(e) => setSourceFilter(e.target.value)} aria-label={t("prospects.filters.source")}>
+          <option value="">{t("prospects.filters.allSources")}</option>
+          {PROSPECT_SOURCES.map((s) => (
+            <option key={s} value={s}>{t(`prospects.sources.${s}`)}</option>
+          ))}
+        </select>
+        <select value={operationFilter} onChange={(e) => setOperationFilter(e.target.value)} aria-label={t("properties.operationType")}>
+          <option value="">{t("prospects.filters.anyOperation")}</option>
+          <option value="venta">{t("prospects.filters.buys")}</option>
+          <option value="renta">{t("prospects.filters.rents")}</option>
+        </select>
+        <select value={sinceDays} onChange={(e) => setSinceDays(e.target.value)} aria-label={t("prospects.filters.since")}>
+          <option value="">{t("prospects.filters.anyDate")}</option>
+          {[7, 30, 90].map((d) => (
+            <option key={d} value={String(d)}>{t("prospects.filters.lastDays", { count: d })}</option>
+          ))}
+        </select>
+        {oldCount > 0 && (
+          <label className="prospect-filters__check">
+            <input type="checkbox" checked={showOld} onChange={(e) => setShowOld(e.target.checked)} />
+            {t("prospects.filters.showOld", { count: oldCount })}
+          </label>
+        )}
         <select value={sortBy} onChange={(e) => setSortBy(e.target.value)} aria-label={t("prospectScore.sortLabel")}>
           <option value="recent">{t("prospectScore.sortRecent")}</option>
           <option value="temperature">{t("prospectScore.sortTemperature")}</option>

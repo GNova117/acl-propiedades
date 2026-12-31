@@ -3,9 +3,10 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "../../context/useAuth.js";
 import { db } from "../../lib/dataStore";
-import { developmentStats, isPrivada } from "../../lib/developments";
+import { developmentCopy, developmentStats, isPrivada } from "../../lib/developments";
 import { formatMXN } from "../../lib/format";
 import { holdState } from "../../lib/offers";
+import { stripAccents } from "../../lib/propertySearch";
 import "./admin.css";
 import LoadingState from "../../components/LoadingState";
 import { confirmDialog, notify } from "../../lib/toast";
@@ -18,7 +19,12 @@ export default function AdminDevelopments() {
   // Apartados vigentes de unidades, para contar cuántos tiene cada desarrollo y cuántos ya vencieron.
   const [holds, setHolds] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [copyingId, setCopyingId] = useState(null);
   const [deletingId, setDeletingId] = useState(null);
+  // 976: buscador y filtro por tipo y publicación.
+  const [search, setSearch] = useState("");
+  const [kindFilter, setKindFilter] = useState("");
+  const [publishedFilter, setPublishedFilter] = useState("");
 
   const load = () => {
     setLoading(true);
@@ -43,6 +49,26 @@ export default function AdminDevelopments() {
     }
   };
 
+  const term = stripAccents(search.trim());
+  const visible = developments.filter(
+    (d) =>
+      (!term || stripAccents(`${d.name} ${d.zone || ""}`).includes(term)) &&
+      (!kindFilter || (isPrivada(d) ? "privada" : "torre") === kindFilter) &&
+      (!publishedFilter || (publishedFilter === "si") === Boolean(d.published))
+  );
+
+  const handleDuplicate = async (development) => {
+    setCopyingId(development.id);
+    try {
+      await db.saveDevelopment(developmentCopy(development, t("developments.admin.copyName", { name: development.name })), null);
+      notify(t("developments.admin.duplicated"));
+      load();
+    } catch (err) {
+      notify(err.message || t("common.saveError"));
+    }
+    setCopyingId(null);
+  };
+
   return (
     <div>
       <div className="admin-header">
@@ -57,13 +83,30 @@ export default function AdminDevelopments() {
         {t("developments.admin.subtitle")}
       </p>
 
+      {developments.length > 1 && (
+        <div className="admin-inline-filters">
+          <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t("developments.admin.search")} aria-label={t("developments.admin.search")} />
+          <select value={kindFilter} onChange={(e) => setKindFilter(e.target.value)} aria-label={t("properties.type")}>
+            <option value="">{t("properties.allTypes")}</option>
+            {["torre", "privada"].map((k) => (
+              <option key={k} value={k}>{t(`developments.admin.kindOptions.${k}`)}</option>
+            ))}
+          </select>
+          <select value={publishedFilter} onChange={(e) => setPublishedFilter(e.target.value)} aria-label={t("properties.publication")}>
+            <option value="">{t("properties.allPublication")}</option>
+            <option value="si">{t("developments.admin.published")}</option>
+            <option value="no">{t("developments.admin.draft")}</option>
+          </select>
+        </div>
+      )}
+
       {loading ? (
         <LoadingState variant="lines" />
       ) : developments.length === 0 ? (
         <p className="form-hint">{t("developments.admin.empty")}</p>
       ) : (
         <div className="admin-zones-grid">
-          {developments.map((development) => {
+          {visible.map((development) => {
             const stats = developmentStats(development);
             const kind = isPrivada(development) ? "privada" : "torre";
             const mine = holds.filter((h) => h.development_id === development.id);
@@ -98,6 +141,10 @@ export default function AdminDevelopments() {
                       {t("developments.admin.viewPublic")}
                     </Link>
                   )}
+                  {/* 974: una copia en borrador, para la segunda etapa. */}
+                  <button type="button" className="btn btn-outline btn-sm" data-write-only disabled={copyingId === development.id} onClick={() => handleDuplicate(development)}>
+                    {t("developments.admin.duplicate")}
+                  </button>
                   <button type="button" className="btn btn-danger btn-sm" disabled={deletingId === development.id} onClick={() => handleDelete(development)}>
                     {t("common.delete")}
                   </button>

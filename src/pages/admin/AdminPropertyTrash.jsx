@@ -1,5 +1,5 @@
+import { dateLocale } from "../../lib/dateLocale";
 import { useCallback, useEffect, useState } from "react";
-import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { db } from "../../lib/dataStore";
 import { daysInTrash, isArchived } from "../../lib/propertyTrash";
@@ -23,6 +23,10 @@ export default function AdminPropertyTrash() {
   const [days, setDays] = useState("180");
   const [dueCount, setDueCount] = useState(null);
   const [busyId, setBusyId] = useState(null);
+  const [notes, setNotes] = useState({});
+  useEffect(() => {
+    Promise.resolve(db.getPropertyTrashNotes()).then((rows) => setNotes(Object.fromEntries(rows.map((n) => [n.property_id, n])))).catch(() => {});
+  }, []);
 
   const load = useCallback(async () => {
     try {
@@ -106,10 +110,15 @@ export default function AdminPropertyTrash() {
           {rows.map((property) => (
             <tr key={property.id} className="admin-row">
               <td className="cell-code">{property.code || "—"}</td>
-              <td className="cell-title">{property.title}</td>
+              <td className="cell-title">
+                {property.title}
+                {kind === "trash" && notes[property.id] && (
+                  <span className="form-hint d-block m-0">{[notes[property.id].reason, notes[property.id].actor].filter(Boolean).join(" · ")}</span>
+                )}
+              </td>
               <td>{propertyTypeLabel(t, property.type)}</td>
               <td>
-                {kind === "trash" ? daysLabel(property) : new Date(property.archived_at).toLocaleDateString("es-MX")}
+                {kind === "trash" ? daysLabel(property) : new Date(property.archived_at).toLocaleDateString(dateLocale())}
               </td>
               <td className="admin-table__actions cell-actions">
                 <button type="button" className="btn btn-primary btn-sm" disabled={busyId === property.id} onClick={() => run(property.id, () => db.restoreProperty(property.id))}>
@@ -132,9 +141,6 @@ export default function AdminPropertyTrash() {
     <div>
       <div className="admin-header">
         <h1>{t("propertyTrash.title")}</h1>
-        <div className="admin-header__actions">
-          <Link to="/admin/propiedades" className="btn btn-outline">{t("propertyTrash.back")}</Link>
-        </div>
       </div>
 
       <section aria-labelledby="trash-heading">
