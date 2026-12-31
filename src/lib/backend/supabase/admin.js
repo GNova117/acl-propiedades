@@ -59,6 +59,11 @@ export const adminMethods = {
 
   // Registro de actividad (quién creó/editó/borró qué). Solo lo ve el rol con el
   // apartado 'roles'; lo escriben triggers de la base (ver schema.sql).
+  async logDataExport(table, count) {
+    const { error } = await supabase.rpc("log_data_export", { p_table: table, p_count: count });
+    if (error && error.code !== "PGRST202") throw error;
+  },
+
   async getAuditLog({ table, actor, from, to, limit = 100, offset = 0 } = {}) {
     let query = supabase.from("audit_log").select("*").order("at", { ascending: false }).range(offset, offset + limit - 1);
     if (table) query = query.eq("table_name", table);
@@ -148,10 +153,11 @@ export const adminMethods = {
     return { alreadyHasAccount: Boolean(data?.alreadyHasAccount) };
   },
 
-  async updateAccess(id, { role_id, advisor_id } = {}) {
+  async updateAccess(id, { role_id, advisor_id, display_name } = {}) {
     const payload = {};
     if (role_id !== undefined) payload.role_id = role_id;
     if (advisor_id !== undefined) payload.advisor_id = advisor_id || null;
+    if (display_name !== undefined) payload.display_name = display_name || null;
     const { data, error } = await supabase
       .from("admin_access")
       .update(payload)
@@ -261,6 +267,19 @@ export const adminMethods = {
   },
 
   // «Reportar un problema» del panel: lo manda una persona del equipo con sesión (el correo sale de la sesión, en la base).
+  async uploadProblemScreenshot(file) {
+    const ext = (file.name?.split(".").pop() || "png").toLowerCase().replace(/[^a-z0-9]/g, "");
+    const path = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+    const { error } = await supabase.storage.from("problem-screenshots").upload(path, file, { contentType: file.type, upsert: false });
+    if (error) throw error;
+    return path;
+  },
+  async getProblemScreenshotUrl(path) {
+    const { data, error } = await supabase.storage.from("problem-screenshots").createSignedUrl(path, 300);
+    if (error) throw error;
+    return data.signedUrl;
+  },
+
   async reportUserProblem({ message, url, userAgent, release }) {
     const { error } = await supabase.rpc("report_user_problem", {
       p_message: message,

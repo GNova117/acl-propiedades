@@ -3,7 +3,10 @@
 import { supabase } from "../../supabaseClient";
 import { getOrCreateVisitorId } from "../../visitorId";
 import { cleanSelectionInput } from "../../selections";
-import { fetchAll, isMissingTable } from "./shared.js";
+import { fetchAll, isMissingColumn, isMissingTable } from "./shared.js";
+
+// Sin la migración 0173 la tabla no tiene `tags`: se guarda lo demás.
+const withoutTags = ({ tags: _tags, second_search: _second, ...row }) => row;
 
 export const prospectsMethods = {
   // Fusiona dos prospectos duplicados (merge_prospects, schema.sql). Devuelve { ok } o lanza `merge:<motivo>`.
@@ -142,6 +145,16 @@ export const prospectsMethods = {
   // cubrir los de todos (ver find_contact_duplicates en schema.sql). El aviso
   // nunca debe impedir guardar: sin la función (migración sin correr) o sin
   // conexión, simplemente no hay aviso.
+  // 1000: cambios de asesor de un prospecto (migración 0173; sin ella, ninguno).
+  async getProspectAdvisorHistory(prospectId) {
+    const { data, error } = await supabase.from("prospecto_asesores").select("advisor_id, at, actor").eq("prospecto_id", prospectId).order("at");
+    if (error) {
+      if (isMissingTable(error)) return [];
+      throw error;
+    }
+    return data || [];
+  },
+
   async findContactDuplicates({ phone, email, excludeProspectId }) {
     const { data, error } = await supabase.rpc("find_contact_duplicates", {
       p_phone: phone || null,
@@ -155,7 +168,9 @@ export const prospectsMethods = {
   async addProspect(fields) {
     const { data: sessionData } = await supabase.auth.getSession();
     const row = { ...fields, created_by: sessionData?.session?.user?.email || null };
-    const { data, error } = await supabase.from("prospectos").insert(row).select().single();
+    const save = (values) => supabase.from("prospectos").insert(values).select().single();
+    let { data, error } = await save(row);
+    if (error && (row.tags || "second_search" in row) && isMissingColumn(error)) ({ data, error } = await save(withoutTags(row)));
     if (error) throw error;
     return data;
   },
@@ -170,12 +185,10 @@ export const prospectsMethods = {
   },
 
   async updateProspect(id, fields) {
-    const { data, error } = await supabase
-      .from("prospectos")
-      .update({ ...fields, updated_at: new Date().toISOString() })
-      .eq("id", id)
-      .select()
-      .single();
+    const row = { ...fields, updated_at: new Date().toISOString() };
+    const save = (values) => supabase.from("prospectos").update(values).eq("id", id).select().single();
+    let { data, error } = await save(row);
+    if (error && (row.tags || "second_search" in row) && isMissingColumn(error)) ({ data, error } = await save(withoutTags(row)));
     if (error) throw error;
     return data;
   },

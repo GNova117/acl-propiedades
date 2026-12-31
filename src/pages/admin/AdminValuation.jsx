@@ -1,3 +1,5 @@
+import FilterSelect from "../../components/FilterSelect";
+import { dateLocale } from "../../lib/dateLocale";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -369,25 +371,25 @@ export default function AdminValuation() {
             <div className="form-row">
               <div className="form-field">
                 <label htmlFor="val-client">{t("valuation.history.client")}</label>
-                <select id="val-client" value={clientId} onChange={(e) => setClientId(e.target.value)}>
+                <FilterSelect id="val-client" value={clientId} onChange={(e) => setClientId(e.target.value)}>
                   <option value="">{t("valuation.history.none")}</option>
                   {clients.map((c) => (
                     <option key={c.id} value={c.id}>
                       {c.name}
                     </option>
                   ))}
-                </select>
+                </FilterSelect>
               </div>
               <div className="form-field">
                 <label htmlFor="val-property">{t("valuation.history.property")}</label>
-                <select id="val-property" value={propertyId} onChange={(e) => handlePropertyChange(e.target.value)}>
+                <FilterSelect id="val-property" value={propertyId} onChange={(e) => handlePropertyChange(e.target.value)}>
                   <option value="">{t("valuation.history.none")}</option>
                   {properties.map((p) => (
                     <option key={p.id} value={p.id}>
                       {p.title}
                     </option>
                   ))}
-                </select>
+                </FilterSelect>
               </div>
             </div>
 
@@ -496,7 +498,7 @@ export default function AdminValuation() {
                 <div className="valuation-history__info">
                   <strong>{clientById[row.client_id]?.name || row.reference || t("valuation.history.noReference")}</strong>
                   <span className="form-hint">
-                    {new Date(row.created_at).toLocaleDateString("es-MX", { day: "numeric", month: "short", year: "numeric" })}
+                    {new Date(row.created_at).toLocaleDateString(dateLocale(), { day: "numeric", month: "short", year: "numeric" })}
                     {row.zone_name ? ` · ${row.zone_name}` : ""}
                     {propertyById[row.property_id] ? ` · ${propertyById[row.property_id].title}` : ""}
                     {clientById[row.client_id] && row.reference ? ` · ${row.reference}` : ""}

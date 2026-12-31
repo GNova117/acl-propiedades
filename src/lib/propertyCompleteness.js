@@ -19,6 +19,9 @@ const SPECS_BY_TYPE = {
   terreno: { fields: ["servicios", "colindancias"], need: 1 },
   nave_industrial: { fields: ["altura_libre", "andenes_carga", "area_oficina", "tipo_seguridad"], need: 2 },
 };
+// 947: «datos de la propiedad» se nombra según el tipo (una nave no tiene recámaras).
+export const completenessItemKey = (key, type) => (key === "specs" && (type === "nave_industrial" || type === "terreno") ? `specs_${type}` : key);
+
 const isHome = (p) => p.type === "casa" || p.type === "departamento";
 
 /**

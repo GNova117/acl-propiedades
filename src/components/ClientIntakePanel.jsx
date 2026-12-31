@@ -1,3 +1,4 @@
+import { dateLocale } from "../lib/dateLocale";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -10,7 +11,7 @@ import "./ClientIntakePanel.css";
 import { siteOrigin } from "../lib/site";
 
 const TYPE_KEY = { comprador: "buyer", vendedor: "seller", ambos: "both" };
-const fmtDate = (value) => (value ? new Date(value).toLocaleDateString("es-MX", { day: "numeric", month: "short" }) : "");
+const fmtDate = (value) => (value ? new Date(value).toLocaleDateString(dateLocale(), { day: "numeric", month: "short" }) : "");
 
 // Botones para mandar un enlace ya creado: WhatsApp (con el mensaje escrito; el asesor elige el chat) y copiar.
 function LinkActions({ link }) {

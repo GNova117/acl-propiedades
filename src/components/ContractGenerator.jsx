@@ -1,3 +1,4 @@
+import FilterSelect from "./FilterSelect";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -199,26 +200,26 @@ export default function ContractGenerator() {
       <div className="form-row">
         <div className="form-field">
           <label htmlFor="contract-client">{t(type === "autorizacion_venta" ? "contracts.owner" : "contracts.client")} *</label>
-          <select id="contract-client" value={clientId} onChange={(e) => setClientId(e.target.value)} aria-invalid={Boolean(errors.client)}>
+          <FilterSelect id="contract-client" value={clientId} onChange={(e) => setClientId(e.target.value)} aria-invalid={Boolean(errors.client)}>
             <option value="">{t("contracts.choose")}</option>
             {clients.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.name}
               </option>
             ))}
-          </select>
+          </FilterSelect>
           {errors.client && <span className="form-error">{t("contracts.required")}</span>}
         </div>
         <div className="form-field">
           <label htmlFor="contract-property">{t("contracts.property")} *</label>
-          <select id="contract-property" value={propertyId} onChange={(e) => changeProperty(e.target.value)} aria-invalid={Boolean(errors.property)}>
+          <FilterSelect id="contract-property" value={propertyId} onChange={(e) => changeProperty(e.target.value)} aria-invalid={Boolean(errors.property)}>
             <option value="">{t("contracts.choose")}</option>
             {sortedProperties.map((p) => (
               <option key={p.id} value={p.id}>
                 {[p.code, p.title].filter(Boolean).join(" · ")}
               </option>
             ))}
-          </select>
+          </FilterSelect>
           {errors.property && <span className="form-error">{t("contracts.required")}</span>}
         </div>
       </div>

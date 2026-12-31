@@ -6,6 +6,8 @@ import { queries } from "../../lib/queries";
 import { useQuery } from "../../lib/useQuery";
 import { buildTeamDay } from "../../lib/teamDay";
 import AutoAssignPanel from "../../components/AutoAssignPanel";
+import LoadingState from "../../components/LoadingState";
+import { copyFallback, notify } from "../../lib/toast";
 import "./admin.css";
 import "./AdminTeamDay.css";
 
@@ -44,7 +46,8 @@ export default function AdminTeamDay() {
 
   const loading = prospectsQ.loading || advisorsQ.loading;
   const error = prospectsQ.data ? "" : [prospectsQ, advisorsQ].find((q) => q.error)?.error.message || "";
-  const dateTitle = now.toLocaleDateString(i18n.language === "en" ? "en-US" : "es-MX", { weekday: "long", day: "numeric", month: "long" });
+  const longDate = now.toLocaleDateString(i18n.language === "en" ? "en-US" : "es-MX", { weekday: "long", day: "numeric", month: "long" });
+  const dateTitle = longDate.charAt(0).toUpperCase() + longDate.slice(1);
   const link = (advisor, extra) => `/admin/prospectos?${new URLSearchParams({ asesor: advisor ? advisor.id : "ninguno", ...extra }).toString()}`;
 
   // Un número del renglón: lleva a Prospectos filtrado si hay algo y se sabe adónde; en cero queda tenue.
@@ -56,7 +59,9 @@ export default function AdminTeamDay() {
         {extra && <span className="team-tile__extra">{extra}</span>}
       </>
     );
-    const cls = `team-tile${count === 0 ? " is-zero" : ""}${to && count > 0 ? " is-link" : ""}`;
+    // 931: solo lo que tiene actividad; los ceros ocupaban media pantalla en el teléfono.
+    if (count === 0) return null;
+    const cls = `team-tile${to && count > 0 ? " is-link" : ""}`;
     return to && count > 0 ? (
       <Link key={key} to={to} className={cls} data-tile={key}>
         {body}
@@ -87,6 +92,7 @@ export default function AdminTeamDay() {
           <span className={`team-state team-state--${state}`}>{t(`team.state.${state}`)}</span>
         </div>
         <div className="team-card__tiles">
+          {row.attention + row.agendaToday + row.toClose + row.toConfirm + row.dueToday === 0 && <p className="form-hint">{t("team.nothingToday")}</p>}
           {tile("unattended", row.unattended, link(advisor, { filtro: "sin-atender" }), urgent ? t("team.tiles.urgentSome", { count: row.late }) : "")}
           {tile("overdue", row.overdue, link(advisor, { filtro: "vencidos" }))}
           {tile("forgotten", row.forgotten, link(advisor, { filtro: "olvidados" }))}
@@ -121,6 +127,21 @@ export default function AdminTeamDay() {
     );
   };
 
+  // 933: el resumen en texto, para pegarlo en el grupo o llevarlo a la junta.
+  const copySummary = async () => {
+    const line = (name, row) => {
+      const parts = ["unattended", "overdue", "forgotten", "agendaToday", "toClose"].filter((k) => row[k] > 0).map((k) => `${t(`team.tiles.${k}`)}: ${row[k]}`);
+      return `${name}: ${parts.join(", ") || t("team.nothingToday")}`;
+    };
+    const text = [`${t("team.title")} · ${dateTitle}`, ...day.rows.map((r) => line(r.advisor.name, r)), ...(day.unassigned.open > 0 ? [line(t("team.unassigned.title"), day.unassigned)] : [])].join("\n");
+    try {
+      await navigator.clipboard.writeText(text);
+      notify(t("team.summaryCopied"));
+    } catch {
+      await copyFallback(t("team.copySummary"), text);
+    }
+  };
+
   const totalsItems = [
     ["unattended", day.totals.unattended],
     ["overdue", day.totals.overdue],
@@ -139,6 +160,9 @@ export default function AdminTeamDay() {
           </p>
         </div>
         <div className="admin-header__actions">
+          <button type="button" className="btn btn-outline" onClick={copySummary} disabled={loading}>
+            {t("team.copySummary")}
+          </button>
           <Link to="/admin/prospectos" className="btn btn-outline">
             {t("myDay.allProspects")}
           </Link>
@@ -147,7 +171,7 @@ export default function AdminTeamDay() {
 
       {error && <p className="form-error" role="alert">{error}</p>}
       {loading ? (
-        <p className="form-hint">…</p>
+        <LoadingState />
       ) : (
         <>
           <ul className="team-totals" aria-label={t("team.totals")}>

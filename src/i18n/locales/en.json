@@ -341,7 +341,21 @@
     "mapViewShort": "Map",
     "resultsHeading": "Results",
     "rentsSeoDescription": "Houses, apartments and commercial spaces for rent in Torreón, Gómez Palacio, Lerdo and La Comarca Lagunera. Filter by price, pets and furnishing, and book a visit.",
-    "industrialSeoDescription": "Industrial buildings, warehouses and space for rent and sale in Torreón and La Comarca Lagunera. Check size, loading docks and location, and ask for advice."
+    "industrialSeoDescription": "Industrial buildings, warehouses and space for rent and sale in Torreón and La Comarca Lagunera. Check size, loading docks and location, and ask for advice.",
+    "activateNoPhotos": "This property has no photos. Publish it anyway?",
+    "activateCopy": "The title still says “(copia)”. Publish it anyway?",
+    "actionGroups": {
+      "upkeep": "Upkeep",
+      "documents": "Documents",
+      "sales": "Sales",
+      "share": "Share"
+    },
+    "noPhotos": "Without photos only",
+    "allPublication": "All (active and inactive)",
+    "publication": "Publication",
+    "allTypes": "All types",
+    "allAdvisors": "All advisors",
+    "advisorFilter": "Advisor"
   },
   "detail": {
     "sellFirst": "I need to sell a property first",
@@ -700,7 +714,19 @@
     "waitingMinutes_one": "Waiting for {{count}} minute",
     "waitingMinutes_other": "Waiting for {{count}} minutes",
     "waitingHours_one": "Waiting for {{count}} hour",
-    "waitingHours_other": "Waiting for {{count}} hours"
+    "waitingHours_other": "Waiting for {{count}} hours",
+    "handledNoteAsk": "What was done about {{name}}’s message?",
+    "handledNote": "Add note",
+    "handledBy": "Handled by {{who}} on {{date}}",
+    "bulkMessage": "Message",
+    "bulkDeleteConfirm_other": "Delete {{count}} messages?",
+    "bulkDeleteConfirm_one": "Delete {{count}} message?",
+    "bulkFailed_other": "{{count}} messages could not be changed.",
+    "bulkFailed_one": "{{count}} message could not be changed.",
+    "pick": "Select the message from {{name}}",
+    "viewProspect": "View prospect",
+    "prospectCreated": "Prospect created.",
+    "markHandled": "Mark handled"
   },
   "testimonials": {
     "pageTitle": "What our clients say",
@@ -834,7 +860,17 @@
     "after": "After",
     "changedBy": "Changed by",
     "noResults": "No changes recorded yet for this property.",
-    "button": "History"
+    "button": "History",
+    "fields": {
+      "main_image": "main photo",
+      "title": "title",
+      "status": "status",
+      "price": "price",
+      "advisor_id": "advisor",
+      "description": "description",
+      "images": "photos"
+    },
+    "edits": "All edits ({{count}})"
   },
   "errorBoundary": {
     "message": "There was a problem showing this page. Try reloading it.",
@@ -988,7 +1024,9 @@
     "applyStatus": "Apply",
     "done_one": "Done: {{count}} updated.",
     "done_other": "Done: {{count}} updated.",
-    "someFailed": "Some records couldn't be updated — try again."
+    "someFailed": "Some records couldn't be updated — try again.",
+    "failedList": "Could not be updated:",
+    "progress": "{{done}} of {{total}}…"
   },
   "common": {
     "exportCsvEmpty": "There is nothing to export with the current filters",
@@ -1014,7 +1052,12 @@
     "deleteError": "Couldn't delete it. Please try again.",
     "notFound": "That no longer exists. It may have been deleted on another device.",
     "undo": "Undo",
-    "confirmDeleteNamed": "Are you sure you want to delete “{{name}}”?"
+    "confirmDeleteNamed": "Are you sure you want to delete “{{name}}”?",
+    "typeToFilter": "Type to filter…",
+    "pageOf": "Page {{page}} of {{total}}",
+    "next": "Next",
+    "previous": "Previous",
+    "pages": "Pages"
   },
   "developmentAmenities": {
     "acceso_controlado_con_caseta_24_h": "24-hour gated entrance",
@@ -1357,7 +1400,11 @@
         "disclaimer": "Legal notice (optional)",
         "disclaimerHint": "If left empty the standard notice is used.",
         "published": "Published on the site",
-        "publishedHint": "Unchecked, only you can see the development here."
+        "publishedHint": "Unchecked, only you can see the development here.",
+        "linkHttps": "The link must start with https://",
+        "brochure_url": "Brochure (link)",
+        "tour_url": "Virtual tour (link)",
+        "video_url": "Video (link)"
       },
       "model": {
         "add": "Add model",
@@ -1399,7 +1446,10 @@
         "land": "Lot size",
         "model": "Model",
         "price": "Price",
-        "status": "Status"
+        "status": "Status",
+        "raiseConfirm": "{{count}} available prices will change by {{pct}}%. For example, from {{from}} to {{to}}. It is saved when you press “Save”.",
+        "raiseApply": "Apply",
+        "raise": "Change price of available units (%)"
       },
       "errors": {
         "required": "This field is required.",
@@ -1470,7 +1520,31 @@
           "sold": "That unit is already sold."
         }
       },
-      "saveError": "The development could not be saved."
+      "saveError": "The development could not be saved.",
+      "priceLog": "Unit price changes ({{count}})",
+      "duplicateModel": "Duplicate model",
+      "sales": {
+        "value": "Left to sell",
+        "available": "Available",
+        "reserved": "Reserved",
+        "sold": "Sold",
+        "total": "Total",
+        "model": "Model",
+        "title": "Sales summary"
+      },
+      "indexItems": {
+        "publish": "Publish",
+        "payment": "Payments",
+        "units": "Units",
+        "models": "Models",
+        "photos": "Photos",
+        "basics": "Details"
+      },
+      "index": "Form sections",
+      "copyName": "{{name}} (copy)",
+      "duplicated": "A draft copy was created.",
+      "duplicate": "Duplicate",
+      "search": "Search by name or area"
     },
     "moreUnits_one": "Show {{count}} more unit",
     "moreUnits_other": "Show {{count}} more units",
@@ -1497,6 +1571,11 @@
       "gallery": "Gallery",
       "contact": "Contact",
       "payments": "Payment plans"
+    },
+    "links": {
+      "brochure_url": "View brochure",
+      "tour_url": "Virtual tour",
+      "video_url": "Watch video"
     }
   },
   "admin": {
@@ -1527,7 +1606,7 @@
     "pushEnable": "Enable notifications on this device",
     "pushDisable": "Disable notifications on this device",
     "pushDemoUnavailable": "Push notifications aren't available in demo mode (they require Supabase to be configured).",
-    "pushError": "Couldn't change the notification status.",
+    "pushError": "Couldn’t turn on alerts on this device. Check your connection and try again.",
     "dashboard": "Dashboard",
     "myProfile": "My profile",
     "myDay": "My day",
@@ -1540,7 +1619,7 @@
     "noAppointmentsToday": "No appointments today.",
     "recentProperties": "Recent properties",
     "viewAll": "View all",
-    "analyticsTitle": "Site traffic (last 7 days)",
+    "analyticsTitle": "Site visits (last 30 days)",
     "analyticsUsers": "Users",
     "analyticsPageViews": "Page views",
     "analyticsNotConfigured": "Google Analytics isn't connected to the admin panel yet.",
@@ -1609,7 +1688,21 @@
       "saved": "Text saved.",
       "saveError": "Could not save. Try again.",
       "loadError": "Could not load the texts. Reload the page."
-    }
+    },
+    "compactView": "Compact view",
+    "moveImageFirst": "Move to start",
+    "pushBlocked": "Alerts are blocked. Tap the lock next to the address (or open your phone settings), allow notifications for this site and try again.",
+    "moveUp": "Move {{name}} up",
+    "blocks": {
+      "panels": "Lists",
+      "charts": "Charts",
+      "stats": "Figures",
+      "pending": "Today’s to-dos"
+    },
+    "customize": "Customize",
+    "totalPropertiesNote": "{{count}} in total",
+    "availableProperties": "Available properties",
+    "analyticsChange": "{{change}} vs. the previous 30 days"
   },
   "readOnly": {
     "banner": "Visitor mode: you can view the panel but not change anything.",
@@ -1681,7 +1774,9 @@
       "forbidden": "Only people with the Roles section can invite.",
       "no_access_row": "That email has no access granted in Roles.",
       "invalid_email": "That email is not valid."
-    }
+    },
+    "displayNameOf": "Name of {{email}}",
+    "displayName": "Name for signatures"
   },
   "zones": {
     "suggestion_one": "Based on {{count}} sale in this zone: {{value}}/m².",
@@ -1888,7 +1983,24 @@
     "tag": "Tag",
     "filterByTag": "Filter by \"{{tag}}\"",
     "purchaseDate": "Purchase date",
-    "purchaseDateHint": "If they bought (or rented) with us: used to remind their anniversary."
+    "purchaseDateHint": "If they bought (or rented) with us: used to remind their anniversary.",
+    "last_contact": "Last contact",
+    "advisor": "Advisor",
+    "summary": {
+      "next": "Next appointment",
+      "open": "See documents",
+      "missing": "Still to deliver",
+      "stage": "Process",
+      "looking": "Looking for",
+      "title": "Summary"
+    },
+    "created_at": "Added",
+    "addedOn": "Added",
+    "emptyInvite": "No clients yet. Add the first one or send the sign-up link.",
+    "nothingToExport": "No clients match these filters",
+    "allFinancing": "All financing types",
+    "allTags": "All tags",
+    "allTypesFilter": "All types"
   },
   "profiling": {
     "title": "Profiling",
@@ -1958,7 +2070,14 @@
     "pdfTooLarge": "The PDF is {{size}} MB and the limit is {{max}} MB. Compress it (for example rescanning at 150 DPI) and upload it again.",
     "uploading": "Uploading…",
     "previewError": "Couldn't load the preview. Try again.",
-    "closePreview": "Close preview"
+    "closePreview": "Close preview",
+    "states": {
+      "missing": "Missing",
+      "rejected": "Rejected",
+      "pending": "To review",
+      "all": "All"
+    },
+    "noneInState": "No documents in that status."
   },
   "portal": {
     "pageTitle": "Your documents",
@@ -2523,7 +2642,11 @@
       "openReport": "View report",
       "empty": "No properties with activity that month.",
       "pending": "{{count}} of {{total}} reports still to send. The sent mark is saved in this browser only.",
-      "linkNote": "This view and the PDF show that month only. The private link for the owner shows the full history."
+      "linkNote": "This view and the PDF show that month only. The private link for the owner shows the full history.",
+      "next_other": "Next pending ({{count}} left)",
+      "next_one": "Next pending ({{count}} left)",
+      "prepare_other": "Prepare the {{count}} pending",
+      "prepare_one": "Prepare the pending one"
     },
     "byAdvisor": {
       "title": "Advisor follow-up",
@@ -2578,7 +2701,10 @@
       "followUp": "Follow-up",
       "allVisits": "All visits",
       "onlyPotential": "Potential clients only ({{count}})",
-      "searchPlaceholder": "Name, phone, property or comment"
+      "searchPlaceholder": "Name, phone, property or comment",
+      "lastDays_other": "Last {{count}} days",
+      "lastDays_one": "Last day",
+      "period": "Period"
     },
     "form": {
       "fromCita": "This visit comes from an appointment in the Agenda. Saving it marks the appointment as done and updates the prospect.",
@@ -2693,7 +2819,8 @@
       "invalidBody": "The link doesn't exist or has been turned off. Ask your ACL Propiedades advisor for a new one.",
       "errorTitle": "We couldn't load the report",
       "errorBody": "Check your connection and try again in a few minutes."
-    }
+    },
+    "showMore": "Show more ({{count}} left)"
   },
   "inspections": {
     "compare": {
@@ -2733,7 +2860,9 @@
       "status": "Status"
     },
     "filters": {
-      "allStatuses": "All statuses"
+      "allStatuses": "All statuses",
+      "since": "Since",
+      "search": "Property or inspector"
     },
     "status": {
       "pending": "No result yet",
@@ -2801,7 +2930,14 @@
       "noSignatureYet": "Not signed yet.",
       "saveAndPdf": "Save and generate PDF",
       "saveError": "Couldn't save the inspection.",
-      "pdfError": "Couldn't generate the PDF."
+      "pdfError": "Couldn't generate the PDF.",
+      "fixListName": "Repairs: {{address}}",
+      "fixList": "Create repair list",
+      "draftDiscard": "Discard",
+      "draftRestore": "Continue it",
+      "draftFound": "There is an unsaved inspection on this device (without photos or signature).",
+      "nextPending": "Go to next unanswered",
+      "answered": "Answered: {{done}} of {{total}}"
     },
     "pdf": {
       "title": "Inspection checklist — Folio {{folio}}",
@@ -2934,7 +3070,8 @@
         "visit": "Visit",
         "note": "Note",
         "selection": "Selection sent",
-        "selectionOpened": "Selection opened"
+        "selectionOpened": "Selection opened",
+        "advisor": "Advisor"
       },
       "upcoming": "Upcoming",
       "created": "Source: {{source}}",
@@ -2947,7 +3084,9 @@
       "selectionOpenedTimes_one": "Opened {{count}} time; the last, {{ago}}",
       "selectionOpenedTimes_other": "Opened {{count}} times; the last, {{ago}}",
       "showMore": "Show {{count}} more",
-      "showLess": "Show less"
+      "showLess": "Show less",
+      "advisorRemoved": "Left without an advisor",
+      "advisorTo": "Assigned to {{advisor}}"
     },
     "profile": {
       "phone": "Phone",
@@ -3154,11 +3293,29 @@
         "contact": "Enter at least a phone or an email.",
         "email": "The email is not valid.",
         "budgetRange": "The minimum price cannot be higher than the maximum."
-      }
+      },
+      "secondMaxPrice": "Maximum price",
+      "secondSearch": "Also looking for something else",
+      "tagsPlaceholder": "Comma separated: investor, urgent",
+      "tags": "Tags"
     },
     "dragHint": "Drag a card to another column to change its stage (on a phone, use “More” → stage).",
     "deletedUndo": "Prospect “{{name}}” deleted.",
-    "boardLabel": "Prospect board by stage"
+    "boardLabel": "Prospect board by stage",
+    "lostReasonAsk": "Why was it lost?",
+    "inStage_other": "{{count}} days in this stage",
+    "inStage_one": "{{count}} day in this stage",
+    "filters": {
+      "showOld": "Show closed and lost older than 90 days ({{count}})",
+      "lastDays": "Added in the last {{count}} days",
+      "anyDate": "Any date",
+      "since": "Added",
+      "rents": "Wants to rent",
+      "buys": "Wants to buy",
+      "anyOperation": "Buy or rent",
+      "allSources": "All sources",
+      "source": "Source"
+    }
   },
   "pending": {
     "title": "To do today",
@@ -3185,7 +3342,9 @@
       "stale": "Properties with no visits in 15 days",
       "intakes": "Clients who filled in their registration",
       "monthlyReports": "Monthly owner reports to send",
-      "news": "Unread site updates"
+      "news": "Unread site updates",
+      "contracts": "Contracts ending",
+      "holds": "Holds expiring"
     },
     "messagesLate_one": "{{count}} has been unanswered for 2 h or more",
     "messagesLate_other": "{{count}} have been unanswered for 2 h or more"
@@ -3349,7 +3508,8 @@
     "actions": {
       "INSERT": "Created",
       "UPDATE": "Edited",
-      "DELETE": "Deleted"
+      "DELETE": "Deleted",
+      "EXPORT": "Export"
     },
     "tables": {
       "properties": "Properties",
@@ -3415,7 +3575,9 @@
       "visit": "Visit",
       "valuation": "Estimate",
       "agenda": "Appointment",
-      "document": "Document"
+      "document": "Document",
+      "request": "Requests",
+      "note": "Notes"
     },
     "events": {
       "message_alerta": "Asked for property alerts",
@@ -3433,7 +3595,10 @@
       "visit": "Visit to {{property}}",
       "valuation": "Value estimate",
       "agenda": "Appointment: {{title}}",
-      "document": "Document captured: {{type}}"
+      "document": "Document captured: {{type}}",
+      "appraisal": "Appraisal request",
+      "credit": "Credit application",
+      "note": "Internal note"
     },
     "missing": "Couldn't load: {{items}}. The history may be incomplete."
   },
@@ -3924,7 +4089,10 @@
       "confirmDelete": "Delete this alert?",
       "empty": "There are no alerts yet.",
       "kind_available": "If it frees up",
-      "availableNow": "Now: {{status}}"
+      "availableNow": "Now: {{status}}",
+      "sendFailed": "The {{date}} send failed: {{error}}",
+      "matchesToday_other": "{{count}} properties match today",
+      "matchesToday_one": "{{count}} property matches today"
     },
     "available": {
       "title": "Notify me if it frees up",
@@ -4470,7 +4638,19 @@
     "selectMaterial": "— select a material —",
     "emptyCatalog": "No materials in the catalog yet.",
     "manageCatalog": "Manage materials catalog",
-    "disclaimer": "Totals are calculated only from the captured line items; they do not include labor or contingencies unless added as extra lines."
+    "disclaimer": "Totals are calculated only from the captured line items; they do not include labor or contingencies unless added as extra lines.",
+    "endsOn": "Handover: {{date}}",
+    "endDate": "Expected handover",
+    "startDate": "Start",
+    "contractor": "Contractor or person in charge",
+    "statuses": {
+      "terminado": "Finished",
+      "pausado": "Paused",
+      "en_obra": "In progress",
+      "por_iniciar": "Not started"
+    },
+    "statusNone": "No status",
+    "lastProgress": "Last progress"
   },
   "remodelProgress": {
     "button": "Progress",
@@ -4482,7 +4662,14 @@
     "noEntries": "No photos here yet.",
     "addedAt": "Added on",
     "confirmAdd": "Add",
-    "cancelAdd": "Cancel"
+    "cancelAdd": "Cancel",
+    "stages": {
+      "despues": "After",
+      "durante": "During",
+      "antes": "Before"
+    },
+    "stageNone": "No stage",
+    "stage": "Stage"
   },
   "agenda": {
     "overlapWarning_one": "This advisor already has \"{{title}}\" at that time. Save anyway?",
@@ -4643,12 +4830,35 @@
       "cancelPrompt_one": "This appointment will be cancelled. Reason (optional):",
       "cancelPrompt_other": "{{count}} appointments will be cancelled (this one and the following in the series). Reason (optional):",
       "cancelled_one": "1 appointment cancelled.",
-      "cancelled_other": "{{count}} appointments cancelled."
+      "cancelled_other": "{{count}} appointments cancelled.",
+      "stillAlive": "These appointments could not be cancelled and are still on: {{list}}",
+      "applyNext_other": "Also apply the changes to the next {{count}} in the series",
+      "applyNext_one": "Also apply the changes to the next one in the series"
     },
     "pastDate": "That date has passed. Save it as done?",
     "pastDateDone": "Yes, it happened",
     "pastDatePending": "No, leave it pending",
-    "absentWarning": "{{name}} has time off from {{from}} to {{to}}. Schedule anyway?"
+    "absentWarning": "{{name}} has time off from {{from}} to {{to}}. Schedule anyway?",
+    "reminderLink": "To change or cancel: {{link}}",
+    "movedText": "Hi {{name}}, your appointment \"{{title}}\" is now {{when}}. {{advisor}} from ACL Propiedades will see you.",
+    "moveNotify": "Tell the client the new time on WhatsApp?",
+    "moveConfirm": "Move “{{title}}” to {{when}}?",
+    "confirmDelete": "Delete “{{title}}” ({{when}})? The client is not told; use “Cancel” to tell them.",
+    "newThisDay": "New appointment this day",
+    "newAt": "New appointment {{day}} at {{hour}}",
+    "minutes_other": "{{count}} minutes",
+    "minutes_one": "{{count}} minute",
+    "duration": "Duration",
+    "missing": "That appointment no longer exists.",
+    "ranges": {
+      "past": "Past",
+      "month": "This month",
+      "week": "Next 7 days",
+      "today": "Today",
+      "upcoming": "Upcoming",
+      "all": "All dates"
+    },
+    "range": "Period"
   },
   "sendProperty": {
     "button": "Send",
@@ -4838,7 +5048,10 @@
     "requestsOpen": "See them in My day",
     "viewProspects_one": "View {{count}} open prospect",
     "viewProspects_other": "View {{count}} open prospects",
-    "reassign": "Reassign…"
+    "reassign": "Reassign…",
+    "summaryCopied": "Summary copied.",
+    "copySummary": "Copy summary",
+    "nothingToday": "Nothing pending today"
   },
   "offline": {
     "loadFailed": "No connection: this screen needs a signal to load. Anything you capture with «+» is saved on this device and sent automatically when the signal returns.",
@@ -4967,7 +5180,8 @@
       "tomorrow": "tomorrow",
       "at": "at",
       "ask": "Ask to confirm",
-      "whatsappText": "Hi {{name}}, this is {{advisor}} from ACL Propiedades. I'm writing to confirm your visit ({{title}}): {{when}}. Can you confirm you'll be able to attend? If you need to change it, let me know in advance and we'll find another time."
+      "whatsappText": "Hi {{name}}, this is {{advisor}} from ACL Propiedades. I'm writing to confirm your visit ({{title}}): {{when}}. Can you confirm you'll be able to attend? If you need to change it, let me know in advance and we'll find another time.",
+      "askedAt": "Messaged on {{time}} ({{who}})"
     },
     "close": {
       "done": "Done",
@@ -5657,7 +5871,9 @@
       "advisor": "assigned advisor",
       "media": "video or 360° tour",
       "amenities": "amenities",
-      "plan": "floor plan"
+      "plan": "floor plan",
+      "specs_terreno": "land details (utilities, boundaries)",
+      "specs_nave_industrial": "warehouse details (height, docks, office)"
     }
   },
   "bulkProperties": {
@@ -6229,7 +6445,14 @@
     "draftFound": "An unsaved draft from {{when}} was left behind.",
     "draftRestore": "Restore draft",
     "draftDiscard": "Discard",
-    "draftSavedWithoutFiles": "Draft saved, without the new photos, videos or floor plan"
+    "draftSavedWithoutFiles": "Draft saved, without the new photos, videos or floor plan",
+    "changedByOther_other": "Someone else saved this property {{count}} minutes ago. Saving will overwrite their changes. Save anyway?",
+    "changedByOther_one": "Someone else saved this property {{count}} minute ago. Saving will overwrite their changes. Save anyway?",
+    "zoneMedian": "in the area: {{value}} per m² ({{count}}), this one is {{pct}}%",
+    "pricePerM2": "{{value}} per m²",
+    "pricePositive": "Enter a price greater than zero",
+    "keepEditing": "Keep editing",
+    "saved": "Saved."
   },
   "stickyBar": {
     "label": "Price and contact"
@@ -6400,7 +6623,8 @@
       "usuario": "Team reports"
     },
     "reportedBy": "Reported by: {{email}}",
-    "unknownPerson": "someone on the team"
+    "unknownPerson": "someone on the team",
+    "seeScreenshot": "View screenshot"
   },
   "live": {
     "newMessage": "A new message arrived {{name}}",
@@ -6421,7 +6645,8 @@
       "short": "Tell us a bit more (at least 10 characters).",
       "rateLimited": "You sent several reports in a row. Please try again in a while.",
       "generic": "The report could not be sent. Please try again."
-    }
+    },
+    "screenshot": "Screenshot (optional)"
   },
   "advisorPage": {
     "defaultRole": "Real estate advisor",
@@ -6832,7 +7057,8 @@
       "due": "{{count}} would be archived today.",
       "saved": "Rule saved",
       "unavailable": "This feature needs the migration 0134 SQL to run first."
-    }
+    },
+    "reasonPlaceholder": "Reason (optional): sold elsewhere, duplicate, owner withdrew…"
   },
   "priceHistory": {
     "title": "Price history",
@@ -7233,7 +7459,9 @@
       "movement": "Movement",
       "personName": "Person delivering / collecting",
       "personId": "ID / Contact",
-      "secretaryName": "Front-desk person in charge"
+      "secretaryName": "Front-desk person in charge",
+      "noProperty": "Not linked",
+      "property": "Property"
     },
     "ph": {
       "address": "E.g. 123 Hidalgo Ave.",
@@ -7262,7 +7490,8 @@
       "signature": "Signature",
       "responsible": "In charge",
       "docSigned": "Signed to confirm"
-    }
+    },
+    "keysOfProperty": "Keys to this property that are out:"
   },
   "siteTexts": {
     "title": "Site texts",
@@ -7452,5 +7681,24 @@
   "fileDrop": {
     "choose": "Choose file",
     "hint": "or drag it here"
+  },
+  "publications": {
+    "channels": {
+      "otro": "Other",
+      "lona": "Street banner",
+      "facebook": "Facebook",
+      "portal": "Listing portal"
+    },
+    "open": "Open",
+    "add": "Add listing",
+    "since": "Since",
+    "url": "Link or detail",
+    "channel": "Where",
+    "title": "Where it is published ({{count}})"
+  },
+  "photoCheck": {
+    "portraitCover": "The cover is vertical; a horizontal one looks better.",
+    "few_other": "There are only {{count}} photos; 5 or more make the listing complete.",
+    "few_one": "There is only {{count}} photo; 5 or more make the listing complete."
   }
 }

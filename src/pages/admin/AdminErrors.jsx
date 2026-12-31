@@ -1,3 +1,5 @@
+import { splitScreenshot } from "../../lib/problemReport";
+import { tryAction } from "../../lib/loadError";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import Seo from "../../components/Seo";
@@ -87,7 +89,12 @@ export default function AdminErrors() {
           {shown.map((error) => (
             <li key={error.id} className="card admin-errors__item">
               <div className="admin-errors__head">
-                <strong>{error.message}</strong>
+                <strong>{splitScreenshot(error.message).text}</strong>
+                {splitScreenshot(error.message).path && (
+                  <button type="button" className="btn btn-outline btn-sm" onClick={() => tryAction(async () => window.open(await db.getProblemScreenshotUrl(splitScreenshot(error.message).path), "_blank", "noopener"), t("common.saveError"))}>
+                    {t("errors.seeScreenshot")}
+                  </button>
+                )}
                 {error.source === "usuario" ? (
                   <span className="admin-errors__who">{t("errors.reportedBy", { email: error.reported_by || t("errors.unknownPerson") })}</span>
                 ) : (

@@ -50,10 +50,10 @@ function ConfirmModal({ request }) {
   useEffect(() => {
     const previous = document.activeElement;
     const buttons = boxRef.current?.querySelectorAll("button") ?? [];
-    const field = boxRef.current?.querySelector("input");
+    const field = boxRef.current?.querySelector("input, select");
     if (field) {
       field.focus();
-      field.select();
+      field.select?.();
     } else {
       (opts.danger ? buttons[0] : buttons[buttons.length - 1])?.focus();
     }
@@ -63,7 +63,7 @@ function ConfirmModal({ request }) {
         dismissConfirm();
       }
       if (e.key === "Tab" && boxRef.current) {
-        const focusable = [...boxRef.current.querySelectorAll("button, input")];
+        const focusable = [...boxRef.current.querySelectorAll("button, input, select")];
         const first = focusable[0];
         const last = focusable[focusable.length - 1];
         if (e.shiftKey && document.activeElement === first) {
@@ -89,7 +89,14 @@ function ConfirmModal({ request }) {
         <p id="confirm-dialog-message" className="confirm-dialog__message">
           {message}
         </p>
-        {opts.input && (
+        {opts.choices && (
+          <select className="confirm-dialog__input" aria-label={message} value={text} onChange={(e) => setText(e.target.value)}>
+            {opts.choices.map((choice) => (
+              <option key={choice} value={choice}>{choice}</option>
+            ))}
+          </select>
+        )}
+        {opts.input && !opts.choices && (
           <input
             className="confirm-dialog__input"
             aria-label={message}

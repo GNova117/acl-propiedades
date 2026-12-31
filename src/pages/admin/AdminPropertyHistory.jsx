@@ -1,5 +1,6 @@
+import { dateLocale } from "../../lib/dateLocale";
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { db } from "../../lib/dataStore";
 import { formatMXN } from "../../lib/format";
@@ -17,12 +18,16 @@ function formatValue(field, value, t) {
   return value;
 }
 
-export default function AdminPropertyHistory({ listPath = "/admin/propiedades" }) {
+export default function AdminPropertyHistory() {
   const { id } = useParams();
   const { t } = useTranslation();
   const [property, setProperty] = useState(null);
   const [changes, setChanges] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [edits, setEdits] = useState([]);
+  useEffect(() => {
+    Promise.resolve(db.getPropertyEdits(id)).then(setEdits).catch(() => {});
+  }, [id]);
 
   useEffect(() => {
     setLoading(true);
@@ -37,9 +42,6 @@ export default function AdminPropertyHistory({ listPath = "/admin/propiedades" }
     <div>
       <div className="admin-header">
         <h1>{t("propertyHistory.title")}{property ? ` — ${property.title}` : ""}</h1>
-        <Link to={listPath} className="btn btn-outline">
-          {t("detail.back")}
-        </Link>
       </div>
 
       {!loading && <PriceHistoryChart changes={changes} property={property} />}
@@ -63,7 +65,7 @@ export default function AdminPropertyHistory({ listPath = "/admin/propiedades" }
             ) : (
               changes.map((change) => (
                 <tr key={change.id}>
-                  <td>{new Date(change.created_at).toLocaleString("es-MX")}</td>
+                  <td>{new Date(change.created_at).toLocaleString(dateLocale())}</td>
                   <td>{FIELD_LABELS[change.field] || change.field}</td>
                   <td>{formatValue(change.field, change.old_value, t)}</td>
                   <td>{formatValue(change.field, change.new_value, t)}</td>
@@ -74,6 +76,20 @@ export default function AdminPropertyHistory({ listPath = "/admin/propiedades" }
           </tbody>
         </table>
       </div>
+
+      {edits.length > 0 && (
+        <details className="card mt-5" data-testid="property-edits">
+          <summary>{t("propertyHistory.edits", { count: edits.length })}</summary>
+          <ul>
+            {edits.map((edit, index) => (
+              <li key={index}>
+                {new Date(edit.at).toLocaleString(dateLocale())} · {edit.actor || "—"} · {t(`activity.actions.${edit.action}`, { defaultValue: edit.action })}
+                {edit.changed?.length > 0 && <span className="form-hint"> ({edit.changed.map((field) => t(`propertyHistory.fields.${field}`, { defaultValue: field.replace(/_/g, " ") })).join(", ")})</span>}
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
     </div>
   );
 }

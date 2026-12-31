@@ -24,6 +24,7 @@ export const queries = {
   timeOff: { key: "advisor-time-off", fetch: orEmpty(() => db.getAllAdvisorTimeOff()) },
   // Contratos de intermediación con su vencimiento y comisiones por asesor (RLS decide qué ve cada quien).
   propertyContracts: { key: "property-contracts", fetch: orEmpty(() => db.getPropertyContracts()) },
+  propertyOwners: { key: "property-owners", fetch: orEmpty(() => db.getPropertyOwnerNames()) }, // 935
   openOffers: { key: "open-offers", fetch: orEmpty(() => db.getOpenOffers()) }, // 425: ofertas abiertas = «en negociación»
   propertyHolds: { key: "property-holds", fetch: orEmpty(() => db.getPropertyHolds()) },
   developmentHolds: { key: "development-holds", fetch: orEmpty(() => db.getDevelopmentHolds()) },

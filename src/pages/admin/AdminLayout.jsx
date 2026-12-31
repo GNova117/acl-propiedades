@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import Logo from "../../components/Logo";
 import ThemeToggle from "../../components/ThemeToggle";
 import LanguageToggle from "../../components/LanguageToggle";
+import CompactToggle from "../../components/CompactToggle";
 import ErrorBoundary from "../../components/ErrorBoundary";
 import AdminGlobalSearch from "../../components/AdminGlobalSearch";
 import InstallAppButton from "../../components/InstallAppButton";
@@ -406,6 +407,7 @@ export default function AdminLayout() {
             <AdminSectionSearch />
             {!readOnly && <NotificationBell />}
             <span className="admin-layout__topbar-prefs">
+              <CompactToggle />
               <InstallAppButton />
               <ThemeToggle />
               <LanguageToggle />

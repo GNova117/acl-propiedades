@@ -1,3 +1,4 @@
+import { dateLocale } from "../../lib/dateLocale";
 import { useMemo, useState } from "react";
 import { expedienteStatus } from "../../lib/clientExpedienteStatus";
 import { Link, useSearchParams } from "react-router-dom";
@@ -16,6 +17,7 @@ import { telHref, whatsappLink } from "../../lib/prospectActions";
 import { queries } from "../../lib/queries";
 import { useQuery } from "../../lib/useQuery";
 import { useMediaQuery } from "../../lib/useMediaQuery";
+import { stripAccents } from "../../lib/propertySearch";
 import "./admin.css";
 import LoadingState from "../../components/LoadingState";
 import SortableTh from "../../components/SortableTh";
@@ -36,8 +38,8 @@ function financiamientoLabel(t, value) {
 
 const NONE = [];
 
-const HIDEABLE = ["type", "financiamiento", "phone", "email"];
-const SORT_BY = { name: (c) => c.name, type: (c) => c.type, financiamiento: (c) => c.financiamiento, phone: (c) => c.phone, email: (c) => c.email };
+const HIDEABLE = ["type", "financiamiento", "phone", "email", "created_at", "advisor", "last_contact"];
+const SORT_BY = { name: (c) => c.name, type: (c) => c.type, financiamiento: (c) => c.financiamiento, phone: (c) => c.phone, email: (c) => c.email, created_at: (c) => c.created_at, advisor: (c) => c.advisorName, last_contact: (c) => c.lastContact };
 
 export default function AdminClients() {
   const { t } = useTranslation();
@@ -67,7 +69,20 @@ export default function AdminClients() {
   // La lista sale del caché (ver dataCache.js): si ya se pidió en otra pantalla, se pinta al instante
   // y se actualiza al llegar lo nuevo. Cada filtro de tipo tiene su propia entrada.
   const clientsQ = useQuery(queries.clients(typeFilter));
-  const clients = clientsQ.data ?? NONE;
+  const clientRows = clientsQ.data ?? NONE;
+  // 1005: el asesor y el último contacto salen del prospecto ligado al cliente.
+  const prospects = useQuery(queries.prospects).data ?? NONE;
+  const advisors = useQuery(queries.advisors).data ?? NONE;
+  const clients = useMemo(
+    () =>
+      clientRows.map((c) => {
+        const mine = prospects.filter((p) => p.client_id === c.id);
+        const advisorId = mine.find((p) => p.advisor_id)?.advisor_id;
+        const lastContact = mine.map((p) => p.last_contact_at).filter(Boolean).sort().pop() || "";
+        return { ...c, advisorName: advisors.find((a) => a.id === advisorId)?.name || "", lastContact };
+      }),
+    [clientRows, prospects, advisors]
+  );
   const loading = clientsQ.loading;
   const load = () => clientsQ.reload().catch(() => {});
 
@@ -79,9 +94,11 @@ export default function AdminClients() {
   }, [clients]);
 
   const filteredClients = useMemo(() => {
-    const term = search.trim().toLowerCase();
+    const term = stripAccents(search.trim());
+    // 1003: «871 123» encuentra «8711234567»: los teléfonos se comparan solo por sus dígitos.
+    const digits = /^[\d\s()+-]+$/.test(term) ? term.replace(/\D/g, "") : "";
     const matching = clients.filter((c) => {
-      if (term && !c.name?.toLowerCase().includes(term) && !c.phone?.includes(term) && !(c.tags || []).some((tag) => tag.includes(term))) return false;
+      if (term && ![c.name, c.phone, c.email, ...(c.tags || [])].some((v) => stripAccents(v).includes(term)) && !(digits && String(c.phone || "").replace(/\D/g, "").includes(digits))) return false;
       if (tagFilter && !(c.tags || []).includes(tagFilter)) return false;
       if (financiamientoFilter && c.financiamiento !== financiamientoFilter) return false;
       if (!c.created_at && (monthFilter || yearFilter)) return false;
@@ -149,6 +166,8 @@ export default function AdminClients() {
   };
 
   const handleExport = (ext = "csv") => {
+    // 1008: la descarga de datos personales queda anotada en Actividad.
+    Promise.resolve(db.logDataExport("clients", filteredClients.length)).catch(() => {});
     exportToCsv(`clientes.${ext}`, filteredClients, [
       { label: t("clients.name"), key: "name" },
       { label: t("clients.type"), value: (c) => clientTypeLabel(t, c.type) },
@@ -156,7 +175,7 @@ export default function AdminClients() {
       { label: t("clients.phone"), key: "phone" },
       { label: t("clients.email"), key: "email" },
       { label: t("clients.notes"), key: "notes" },
-      { label: t("messages.date"), value: (c) => (c.created_at ? new Date(c.created_at).toLocaleDateString("es-MX") : "") },
+      { label: t("messages.date"), value: (c) => (c.created_at ? new Date(c.created_at).toLocaleDateString(dateLocale()) : "") },
     ]);
   };
 
@@ -172,10 +191,10 @@ export default function AdminClients() {
         onToggle={(key) => changeColumns(toggleColumn(hiddenCols, key, HIDEABLE))}
         onReset={() => changeColumns(new Set())}
       />
-      <button type="button" className="btn btn-outline" onClick={() => handleExport("csv")} disabled={filteredClients.length === 0}>
+      <button type="button" className="btn btn-outline" onClick={() => handleExport("csv")} disabled={filteredClients.length === 0} title={filteredClients.length === 0 ? t("clients.nothingToExport") : undefined}>
         {t("common.exportCsv")}
       </button>
-      <button type="button" className="btn btn-outline" onClick={() => handleExport("xlsx")} disabled={filteredClients.length === 0}>
+      <button type="button" className="btn btn-outline" onClick={() => handleExport("xlsx")} disabled={filteredClients.length === 0} title={filteredClients.length === 0 ? t("clients.nothingToExport") : undefined}>
         {t("common.exportXlsx")}
       </button>
       <button type="button" className="btn btn-outline" onClick={() => setShowPdfModal(true)}>
@@ -221,7 +240,7 @@ export default function AdminClients() {
         <div className="form-field">
           <label htmlFor="client-type-filter">{t("clients.type")}</label>
           <select id="client-type-filter" value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)}>
-            <option value="">—</option>
+            <option value="">{t("clients.allTypesFilter")}</option>
             <option value="comprador">{t("clients.buyer")}</option>
             <option value="vendedor">{t("clients.seller")}</option>
             <option value="ambos">{t("clients.both")}</option>
@@ -231,7 +250,7 @@ export default function AdminClients() {
           <div className="form-field">
             <label htmlFor="client-tag-filter">{t("clients.tag")}</label>
             <select id="client-tag-filter" value={tagFilter} onChange={(e) => setTagFilter(e.target.value)}>
-              <option value="">—</option>
+              <option value="">{t("clients.allTags")}</option>
               {tags.map(({ tag, count }) => (
                 <option key={tag} value={tag}>{tag} ({count})</option>
               ))}
@@ -245,7 +264,7 @@ export default function AdminClients() {
             value={financiamientoFilter}
             onChange={(e) => setFinanciamientoFilter(e.target.value)}
           >
-            <option value="">—</option>
+            <option value="">{t("clients.allFinancing")}</option>
             {FINANCIAMIENTO_TYPES.map((value) => (
               <option key={value} value={value}>
                 {t(`clients.financiamientoOptions.${value}`)}
@@ -309,17 +328,26 @@ export default function AdminClients() {
               <SortableTh column="email" sort={sort} onSort={(c) => setSort((s) => nextSort(s, c))} colProps={col("email")}>
                 {t("clients.email")}
               </SortableTh>
+              <SortableTh column="created_at" sort={sort} onSort={(c) => setSort((s) => nextSort(s, c))} colProps={col("created_at")}>
+                {t("clients.addedOn")}
+              </SortableTh>
+              <SortableTh column="advisor" sort={sort} onSort={(c) => setSort((s) => nextSort(s, c))} colProps={col("advisor")}>
+                {t("clients.advisor")}
+              </SortableTh>
+              <SortableTh column="last_contact" sort={sort} onSort={(c) => setSort((s) => nextSort(s, c))} colProps={col("last_contact")}>
+                {t("clients.last_contact")}
+              </SortableTh>
               <th>{t("common.actions")}</th>
             </tr>
           </thead>
           <tbody>
             {loading ? (
               <tr>
-                <td colSpan={7}><LoadingState variant="rows" /></td>
+                <td colSpan={10}><LoadingState variant="rows" /></td>
               </tr>
             ) : filteredClients.length === 0 ? (
               <tr>
-                <td colSpan={7}>{t("clients.noResults")}</td>
+                <td colSpan={10}>{clients.length === 0 ? t("clients.emptyInvite") : t("clients.noResults")}</td>
               </tr>
             ) : (
               filteredClients.map((client) => {
@@ -336,7 +364,7 @@ export default function AdminClients() {
                       />
                     </td>
                     <td className="cell-name">
-                      <span className="cell-name__text">{client.name}</span>
+                      <Link to={`/admin/clientes/${client.id}`} className="cell-name__text cell-title__link">{client.name}</Link>
                       {(client.tags || []).length > 0 && (
                         <span className="client-tags" data-testid="client-tags">
                           {client.tags.map((tag) => (
@@ -367,6 +395,9 @@ export default function AdminClients() {
                     <td className={`cell-email${client.email ? "" : " cell-empty"}`} {...col("email")}>
                       {client.email ? <a href={`mailto:${client.email}`}>{client.email}</a> : null}
                     </td>
+                    <td {...col("created_at")}>{client.created_at ? new Date(client.created_at).toLocaleDateString(dateLocale(), { day: "numeric", month: "short", year: "numeric" }) : "—"}</td>
+                    <td {...col("advisor")}>{client.advisorName || "—"}</td>
+                    <td {...col("last_contact")}>{client.lastContact ? new Date(client.lastContact).toLocaleDateString(dateLocale(), { day: "numeric", month: "short" }) : "—"}</td>
                     <td className="admin-table__actions cell-actions">
                       {call && (
                         <a href={call} className="btn btn-outline btn-sm show-on-phone">

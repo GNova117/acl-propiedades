@@ -149,6 +149,17 @@ export default function AdminRoles() {
     }
   };
 
+  // 1059: el nombre con el que firma inspecciones quien no es asesor.
+  const handleChangeAccessName = async (accessRow, name) => {
+    if ((accessRow.display_name || "") === name) return;
+    try {
+      await db.updateAccess(accessRow.id, { display_name: name });
+      load();
+    } catch (err) {
+      notify(err.message || t("common.saveError"));
+    }
+  };
+
   const handleChangeAccessAdvisor = async (accessRow, advisorId) => {
     setChangingAccessId(accessRow.id);
     try {
@@ -363,7 +374,10 @@ export default function AdminRoles() {
           <tbody>
             {access.map((row) => (
               <tr key={row.id}>
-                <td>{row.email}</td>
+                <td>
+                  {row.email}
+                  <input className="field-control field-control--sm d-block" aria-label={t("accessControl.displayNameOf", { email: row.email })} placeholder={t("accessControl.displayName")} defaultValue={row.display_name || ""} onBlur={(e) => handleChangeAccessName(row, e.target.value.trim())} />
+                </td>
                 <td>
                   <select className="field-control field-control--sm" aria-label={`${t("accessControl.accessRole")}: ${row.email}`} value={row.role_id} onChange={(e) => handleChangeAccessRole(row, e.target.value)} disabled={changingAccessId === row.id}>
                     {roles.map((role) => (

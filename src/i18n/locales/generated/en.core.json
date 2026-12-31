@@ -270,7 +270,21 @@
   "mapViewShort": "Map",
   "resultsHeading": "Results",
   "rentsSeoDescription": "Houses, apartments and commercial spaces for rent in Torreón, Gómez Palacio, Lerdo and La Comarca Lagunera. Filter by price, pets and furnishing, and book a visit.",
-  "industrialSeoDescription": "Industrial buildings, warehouses and space for rent and sale in Torreón and La Comarca Lagunera. Check size, loading docks and location, and ask for advice."
+  "industrialSeoDescription": "Industrial buildings, warehouses and space for rent and sale in Torreón and La Comarca Lagunera. Check size, loading docks and location, and ask for advice.",
+  "activateNoPhotos": "This property has no photos. Publish it anyway?",
+  "activateCopy": "The title still says “(copia)”. Publish it anyway?",
+  "actionGroups": {
+   "upkeep": "Upkeep",
+   "documents": "Documents",
+   "sales": "Sales",
+   "share": "Share"
+  },
+  "noPhotos": "Without photos only",
+  "allPublication": "All (active and inactive)",
+  "publication": "Publication",
+  "allTypes": "All types",
+  "allAdvisors": "All advisors",
+  "advisorFilter": "Advisor"
  },
  "detail": {
   "share": "Share",
@@ -632,7 +646,11 @@
     "contact": "Enter at least a phone or an email.",
     "email": "The email is not valid.",
     "budgetRange": "The minimum price cannot be higher than the maximum."
-   }
+   },
+   "secondMaxPrice": "Maximum price",
+   "secondSearch": "Also looking for something else",
+   "tagsPlaceholder": "Comma separated: investor, urgent",
+   "tags": "Tags"
   }
  },
  "pending": {
@@ -660,7 +678,9 @@
    "stale": "Properties with no visits in 15 days",
    "intakes": "Clients who filled in their registration",
    "monthlyReports": "Monthly owner reports to send",
-   "news": "Unread site updates"
+   "news": "Unread site updates",
+   "contracts": "Contracts ending",
+   "holds": "Holds expiring"
   },
   "messagesLate_one": "{{count}} has been unanswered for 2 h or more",
   "messagesLate_other": "{{count}} have been unanswered for 2 h or more"
@@ -936,12 +956,35 @@
    "cancelPrompt_one": "This appointment will be cancelled. Reason (optional):",
    "cancelPrompt_other": "{{count}} appointments will be cancelled (this one and the following in the series). Reason (optional):",
    "cancelled_one": "1 appointment cancelled.",
-   "cancelled_other": "{{count}} appointments cancelled."
+   "cancelled_other": "{{count}} appointments cancelled.",
+   "stillAlive": "These appointments could not be cancelled and are still on: {{list}}",
+   "applyNext_other": "Also apply the changes to the next {{count}} in the series",
+   "applyNext_one": "Also apply the changes to the next one in the series"
   },
   "pastDate": "That date has passed. Save it as done?",
   "pastDateDone": "Yes, it happened",
   "pastDatePending": "No, leave it pending",
-  "absentWarning": "{{name}} has time off from {{from}} to {{to}}. Schedule anyway?"
+  "absentWarning": "{{name}} has time off from {{from}} to {{to}}. Schedule anyway?",
+  "reminderLink": "To change or cancel: {{link}}",
+  "movedText": "Hi {{name}}, your appointment \"{{title}}\" is now {{when}}. {{advisor}} from ACL Propiedades will see you.",
+  "moveNotify": "Tell the client the new time on WhatsApp?",
+  "moveConfirm": "Move “{{title}}” to {{when}}?",
+  "confirmDelete": "Delete “{{title}}” ({{when}})? The client is not told; use “Cancel” to tell them.",
+  "newThisDay": "New appointment this day",
+  "newAt": "New appointment {{day}} at {{hour}}",
+  "minutes_other": "{{count}} minutes",
+  "minutes_one": "{{count}} minute",
+  "duration": "Duration",
+  "missing": "That appointment no longer exists.",
+  "ranges": {
+   "past": "Past",
+   "month": "This month",
+   "week": "Next 7 days",
+   "today": "Today",
+   "upcoming": "Upcoming",
+   "all": "All dates"
+  },
+  "range": "Period"
  },
  "visitLink": {
   "whatsappTextCita": "Hi {{name}}, this is {{advisor}} from ACL Propiedades. Your appointment ({{title}}) is set for {{when}}. Use this link to confirm you'll attend, change the time or cancel: {{link}}",
@@ -1065,7 +1108,8 @@
    "usuario": "Team reports"
   },
   "reportedBy": "Reported by: {{email}}",
-  "unknownPerson": "someone on the team"
+  "unknownPerson": "someone on the team",
+  "seeScreenshot": "View screenshot"
  },
  "absences": {
   "errors": {
@@ -1217,7 +1261,9 @@
    "movement": "Movement",
    "personName": "Person delivering / collecting",
    "personId": "ID / Contact",
-   "secretaryName": "Front-desk person in charge"
+   "secretaryName": "Front-desk person in charge",
+   "noProperty": "Not linked",
+   "property": "Property"
   },
   "ph": {
    "address": "E.g. 123 Hidalgo Ave.",
@@ -1246,6 +1292,7 @@
    "signature": "Signature",
    "responsible": "In charge",
    "docSigned": "Signed to confirm"
-  }
+  },
+  "keysOfProperty": "Keys to this property that are out:"
  }
 }

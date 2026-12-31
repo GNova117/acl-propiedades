@@ -1,3 +1,4 @@
+import { dateLocale } from "../lib/dateLocale";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { buildDayRoute, buildDaySheet, routeUrl } from "../lib/dayRoute";
@@ -54,7 +55,7 @@ export default function DayRouteCard({ agenda, properties }) {
           </button>
           {/* Solo al imprimir: la hoja del día (el resto de la pantalla se oculta, ver MyDayPanels.css). */}
           <div className="day-sheet" aria-hidden="true">
-            <p className="day-sheet__title">{t("dayRoute.sheetTitle", { date: new Date().toLocaleDateString("es-MX", { dateStyle: "full" }) })}</p>
+            <p className="day-sheet__title">{t("dayRoute.sheetTitle", { date: new Date().toLocaleDateString(dateLocale(), { dateStyle: "full" }) })}</p>
             <table>
               <thead>
                 <tr>

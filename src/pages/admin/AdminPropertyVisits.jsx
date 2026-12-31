@@ -23,6 +23,8 @@ import { confirmDialog, notify } from "../../lib/toast";
 // propiedad (a diferencia de la Bitácora, que cuelga de /propiedades o
 // /naves-industriales): este apartado se otorga por rol 'visitas', no por el
 // tipo de propiedad, y así no hay dos rutas para lo mismo.
+import { normalizeMxWhatsapp } from "../../lib/format";
+
 export default function AdminPropertyVisits() {
   const { propertyId } = useParams();
   const { t, i18n } = useTranslation();
@@ -44,6 +46,21 @@ export default function AdminPropertyVisits() {
   const [emailTo, setEmailTo] = useState("");
   const [emailStatus, setEmailStatus] = useState("idle"); // idle | sending | sent | error
   const urlInput = useRef(null);
+  // 1047 y 1048: el informe va al dueño ligado a la propiedad, sin escribir su teléfono ni su correo.
+  const [owner, setOwner] = useState(null);
+  useEffect(() => {
+    let cancelled = false;
+    db.getPropertyOwner(propertyId)
+      .then((found) => {
+        if (cancelled || !found) return;
+        setOwner(found);
+        setEmailTo((current) => current || found.email || "");
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [propertyId]);
   // Fijo por carga: los días en el mercado no cambian mientras la página está abierta.
   const now = useMemo(() => new Date(), []);
 
@@ -64,11 +81,13 @@ export default function AdminPropertyVisits() {
   useEffect(load, [propertyId]);
 
   const advisorName = (id) => advisors.find((a) => a.id === id)?.name || "—";
-  const url = link ? reportUrl(link.token) : "";
+  // 1049: con un mes elegido, el enlace que se manda muestra solo ese mes.
+  const url = link ? `${reportUrl(link.token)}${month ? `?mes=${month}` : ""}` : "";
   const propertyTitle = report?.property?.title || "";
   const shownReport = useMemo(() => (report && month ? monthPayload(report, month) : report), [report, month]);
   const periodLabel = month ? monthLabel(month, i18n.language) : "";
   const months = useMemo(() => monthOptions(12, now), [now]);
+  const queue = (searchParams.get("cola") || "").split(",").filter(Boolean);
   const setMonth = (value) => setSearchParams(value ? { mes: value } : {}, { replace: true });
   const back = `/admin/visitas/propiedad/${propertyId}`;
 
@@ -124,7 +143,8 @@ export default function AdminPropertyVisits() {
     }
   };
 
-  const whatsappHref = `https://wa.me/?text=${encodeURIComponent(t("visits.share.whatsappMessage", { title: propertyTitle, url }))}`;
+  const ownerDigits = normalizeMxWhatsapp(owner?.phone) || "";
+  const whatsappHref = `https://wa.me/${ownerDigits}?text=${encodeURIComponent(t("visits.share.whatsappMessage", { title: propertyTitle, url }))}`;
 
   const sendByEmail = async () => {
     if (!emailTo.trim()) return;
@@ -176,6 +196,13 @@ export default function AdminPropertyVisits() {
 
   return (
     <div className="visit-property">
+      {queue.length > 0 && month && (
+        <p className="visit-note">
+          <Link className="btn btn-primary btn-sm" to={`/admin/visitas/propiedad/${queue[0]}?mes=${month}${queue.length > 1 ? `&cola=${queue.slice(1).join(",")}` : ""}`}>
+            {t("visits.monthly.next", { count: queue.length })}
+          </Link>
+        </p>
+      )}
       <div className="admin-header">
         <div>
           <h1>{t("visits.propertyTitle")}</h1>
@@ -189,9 +216,6 @@ export default function AdminPropertyVisits() {
             {pdfBusy ? <span className="spinner" /> : null}
             {t("visits.report.downloadPdf")}
           </button>
-          <Link to="/admin/visitas" className="btn btn-outline">
-            {t("visits.backToList")}
-          </Link>
         </div>
       </div>
 

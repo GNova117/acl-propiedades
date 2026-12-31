@@ -1,5 +1,6 @@
 // Backend de modo demo (localStorage): métodos de «operations» (50). Se juntan en localBackend.js; `this` es el objeto completo, así que
 // un método puede llamar a los de otros módulos como siempre.
+import { remodelTracking } from "../../remodel";
 import { DEMO_ADMIN } from "../../seedData";
 import { compressImageFile } from "../../imageCompression";
 import { buildDemoSnapshot } from "../../marketDemo";
@@ -40,6 +41,7 @@ export const operationsMethods = {
       notes: data.notes || null,
       materials: data.materials || [],
       spaces: data.spaces || [],
+      ...remodelTracking(data),
       created_at: new Date().toISOString(),
       updated_at: new Date().toISOString(),
     };
@@ -60,6 +62,7 @@ export const operationsMethods = {
       notes: data.notes || null,
       materials: data.materials || [],
       spaces: data.spaces || [],
+      ...remodelTracking(data),
       updated_at: new Date().toISOString(),
     };
     projects[idx] = updated;
@@ -112,7 +115,41 @@ export const operationsMethods = {
     return { project: { name: project.name }, expires_at: link.expires_at, entries };
   },
 
-  async addRemodelProgress({ remodel_project_id, entry_type, blob, note }) {
+  async getReportSends(month) {
+    return readStore("acl_report_sends", []).filter((r) => r.month === month).map((r) => r.property_id);
+  },
+
+  async setReportSend(month, propertyId, sent) {
+    const rest = readStore("acl_report_sends", []).filter((r) => !(r.month === month && r.property_id === propertyId));
+    writeStore("acl_report_sends", sent ? [...rest, { month, property_id: propertyId }] : rest);
+  },
+
+  async getPropertyTrashNotes() {
+    return readStore("acl_trash_notes", []);
+  },
+  async setPropertyTrashNote(id, reason) {
+    writeStore("acl_trash_notes", [...readStore("acl_trash_notes", []).filter((n) => n.property_id !== id), { property_id: id, reason, actor: null, at: new Date().toISOString() }]);
+  },
+  async getPropertyPublications(propertyId) {
+    return readStore("acl_publications", []).filter((p) => p.property_id === propertyId);
+  },
+  async addPropertyPublication(fields) {
+    const record = { id: uid("publication"), ...fields };
+    writeStore("acl_publications", [...readStore("acl_publications", []), record]);
+    return record;
+  },
+  async deletePropertyPublication(id) {
+    writeStore("acl_publications", readStore("acl_publications", []).filter((p) => p.id !== id));
+  },
+  // El modo demo no lleva registro de actividad ni historial de unidades.
+  async getPropertyEdits() {
+    return [];
+  },
+  async getDevelopmentPriceLog() {
+    return [];
+  },
+
+  async addRemodelProgress({ remodel_project_id, entry_type, blob, note, stage }) {
     const entries = readStore(KEYS.remodelProgress, []);
     const file_path = await fileToDataUrl(blob);
     const record = {
@@ -121,6 +158,7 @@ export const operationsMethods = {
       entry_type,
       file_path,
       note: note || null,
+      stage: stage || null,
       created_at: new Date().toISOString(),
     };
     entries.push(record);

@@ -270,7 +270,21 @@
   "mapViewShort": "Mapa",
   "resultsHeading": "Resultados",
   "rentsSeoDescription": "Casas, departamentos y locales en renta en Torreón, Gómez Palacio, Lerdo y La Comarca Lagunera. Filtra por precio, mascotas y amueblado, y agenda tu visita.",
-  "industrialSeoDescription": "Naves industriales, bodegas y espacios en renta y venta en Torreón y La Comarca Lagunera. Revisa superficie, andenes y ubicación, y pide asesoría."
+  "industrialSeoDescription": "Naves industriales, bodegas y espacios en renta y venta en Torreón y La Comarca Lagunera. Revisa superficie, andenes y ubicación, y pide asesoría.",
+  "activateNoPhotos": "Esta propiedad no tiene fotos. ¿Publicarla así?",
+  "activateCopy": "El título todavía dice «(copia)». ¿Publicarla así?",
+  "actionGroups": {
+   "upkeep": "Mantenimiento",
+   "documents": "Documentos",
+   "sales": "Ventas",
+   "share": "Compartir"
+  },
+  "noPhotos": "Solo sin fotos",
+  "allPublication": "Todas (activas e inactivas)",
+  "publication": "Publicación",
+  "allTypes": "Todos los tipos",
+  "allAdvisors": "Todos los asesores",
+  "advisorFilter": "Asesor"
  },
  "detail": {
   "share": "Compartir",
@@ -632,7 +646,11 @@
     "contact": "Captura al menos un teléfono o un correo.",
     "email": "El correo no es válido.",
     "budgetRange": "El precio mínimo no puede ser mayor que el máximo."
-   }
+   },
+   "secondMaxPrice": "Precio máximo",
+   "secondSearch": "Busca también otra cosa",
+   "tagsPlaceholder": "Separadas por comas: inversionista, urge",
+   "tags": "Etiquetas"
   }
  },
  "pending": {
@@ -660,7 +678,9 @@
    "stale": "Propiedades sin visitas en 15 días",
    "intakes": "Clientes que llenaron su registro",
    "monthlyReports": "Informes del mes por enviar a propietarios",
-   "news": "Novedades del sitio sin leer"
+   "news": "Novedades del sitio sin leer",
+   "contracts": "Contratos por terminar",
+   "holds": "Apartados por vencer"
   },
   "messagesLate_one": "{{count}} lleva 2 h o más sin atenderse",
   "messagesLate_other": "{{count}} llevan 2 h o más sin atenderse"
@@ -936,12 +956,35 @@
    "cancelPrompt_one": "Se cancelará esta cita. Motivo (opcional):",
    "cancelPrompt_other": "Se cancelarán {{count}} citas (esta y las siguientes de la serie). Motivo (opcional):",
    "cancelled_one": "Se canceló 1 cita.",
-   "cancelled_other": "Se cancelaron {{count}} citas."
+   "cancelled_other": "Se cancelaron {{count}} citas.",
+   "stillAlive": "Estas citas no se pudieron cancelar y siguen en pie: {{list}}",
+   "applyNext_other": "Aplicar los cambios también a las {{count}} siguientes de la serie",
+   "applyNext_one": "Aplicar los cambios también a la siguiente de la serie"
   },
   "pastDate": "Esa fecha ya pasó. ¿La guardas como realizada?",
   "pastDateDone": "Sí, ya se realizó",
   "pastDatePending": "No, dejarla pendiente",
-  "absentWarning": "{{name}} tiene una ausencia registrada del {{from}} al {{to}}. ¿Agendar de todos modos?"
+  "absentWarning": "{{name}} tiene una ausencia registrada del {{from}} al {{to}}. ¿Agendar de todos modos?",
+  "reminderLink": "Si necesitas cambiar o cancelar: {{link}}",
+  "movedText": "Hola {{name}}, tu cita \"{{title}}\" quedó para {{when}}. Te atiende {{advisor}} de ACL Propiedades.",
+  "moveNotify": "¿Avisarle al cliente el nuevo horario por WhatsApp?",
+  "moveConfirm": "¿Mover «{{title}}» a {{when}}?",
+  "confirmDelete": "¿Eliminar «{{title}}» ({{when}})? No se le avisa al cliente; para avisarle usa «Cancelar».",
+  "newThisDay": "Nueva cita este día",
+  "newAt": "Nueva cita {{day}} a las {{hour}}",
+  "minutes_other": "{{count}} minutos",
+  "minutes_one": "{{count}} minuto",
+  "duration": "Duración",
+  "missing": "Esa cita ya no existe.",
+  "ranges": {
+   "past": "Pasadas",
+   "month": "Este mes",
+   "week": "Próximos 7 días",
+   "today": "Hoy",
+   "upcoming": "Próximas",
+   "all": "Todas las fechas"
+  },
+  "range": "Periodo"
  },
  "visitLink": {
   "whatsappTextCita": "Hola {{name}}, soy {{advisor}} de ACL Propiedades. Tu cita ({{title}}) quedó para el {{when}}. En este enlace puedes confirmar que asistirás, cambiar el horario o cancelarla: {{link}}",
@@ -1065,7 +1108,8 @@
    "usuario": "Reportes del equipo"
   },
   "reportedBy": "Reportó: {{email}}",
-  "unknownPerson": "alguien del equipo"
+  "unknownPerson": "alguien del equipo",
+  "seeScreenshot": "Ver captura"
  },
  "absences": {
   "errors": {
@@ -1217,7 +1261,9 @@
    "movement": "Movimiento",
    "personName": "Persona que entrega / recoge",
    "personId": "Identificación / Contacto",
-   "secretaryName": "Responsable en Secretaría"
+   "secretaryName": "Responsable en Secretaría",
+   "noProperty": "Sin ligar",
+   "property": "Propiedad"
   },
   "ph": {
    "address": "Ej. Av. Hidalgo #123",
@@ -1246,6 +1292,7 @@
    "signature": "Firma",
    "responsible": "Responsable",
    "docSigned": "Firma de conformidad"
-  }
+  },
+  "keysOfProperty": "Llaves de esta casa que están fuera:"
  }
 }

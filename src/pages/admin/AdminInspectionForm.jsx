@@ -1,3 +1,4 @@
+import FilterSelect from "../../components/FilterSelect";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -9,12 +10,14 @@ import { buildInspectionLabels, downloadInspectionPdf } from "../../lib/inspecti
 import {
   computeDiagnosis,
   isChecklistComplete,
+  normalizeChecklist,
   emptyInspectionForm,
   failedItems,
   inspectionToForm,
   toInspectionFields,
   validateInspectionForm,
 } from "../../lib/propertyInspection";
+import { clearDraft, draftKey, loadDraft, saveDraft } from "../../lib/formDraft";
 import "./admin.css";
 import "./AdminInspections.css";
 import LoadingState from "../../components/LoadingState";
@@ -28,12 +31,19 @@ export default function AdminInspectionForm() {
   const location = useLocation();
   const navigate = useNavigate();
   const { t, i18n } = useTranslation();
-  const { advisorId, session } = useAuth();
+  const { advisorId, session, hasSection } = useAuth();
   const isEdit = Boolean(id);
   const presetProperty = searchParams.get("propiedad") || "";
   const recordId = useRef(crypto.randomUUID());
 
   const [properties, setProperties] = useState([]);
+  // 1059: quien no es asesor firma con el nombre de su acceso, no con su correo.
+  const [displayName, setDisplayName] = useState("");
+  const accessEmail = session?.user?.email;
+  useEffect(() => {
+    if (advisorId || !accessEmail) return;
+    Promise.resolve(db.getMyAccess(accessEmail)).then((access) => setDisplayName(access?.display_name || "")).catch(() => {});
+  }, [advisorId, accessEmail]);
   const [form, setForm] = useState(() => emptyInspectionForm({ property_id: presetProperty }));
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(true);
@@ -80,6 +90,41 @@ export default function AdminInspectionForm() {
   const failed = useMemo(() => failedItems(form.checklist), [form.checklist]);
   const hasSignature = Boolean(form.signature || form.existingSignature);
   const backTo = location.state?.from || "/admin/inspecciones";
+  const isAnswered = (e) => e.estado === "si" || e.estado === "no" || e.estado === "na";
+  const answered = form.checklist.filter(isAnswered).length;
+  const goToPending = () => {
+    const next = form.checklist.find((e) => !isAnswered(e));
+    document.querySelector(`[data-item="${next?.category}.${next?.key}"]`)?.scrollIntoView({ block: "center", behavior: "smooth" });
+  };
+
+  // 1056: borrador en este dispositivo mientras se captura una inspección nueva (las fotos y la firma no se guardan aquí).
+  const draftStorageKey = draftKey("inspection", presetProperty || "new");
+  const [draft, setDraft] = useState(() => (isEdit ? null : loadDraft(draftStorageKey)));
+  useEffect(() => {
+    if (isEdit || loading || draft || saving) return undefined;
+    if (!form.checklist.some((e) => e.estado) && !form.observaciones.trim()) return undefined;
+    const timer = setTimeout(() => saveDraft(draftStorageKey, { ...form, checklist: form.checklist.map(({ category, key, estado }) => ({ category, key, estado, file_path: null })), signature: null }), 800);
+    return () => clearTimeout(timer);
+  }, [form, isEdit, loading, draft, saving, draftStorageKey]);
+  const restoreDraft = () => {
+    setForm({ ...form, ...draft.data, checklist: normalizeChecklist(draft.data.checklist) });
+    setDraft(null);
+  };
+  const discardDraft = () => {
+    clearDraft(draftStorageKey);
+    setDraft(null);
+  };
+
+  const createFixList = async () => {
+    const saved = await save();
+    if (!saved) return;
+    const notes = failed.map((entry) => `- ${t(`inspections.checklist.${entry.category}.${entry.key}`)}`).join("\n");
+    navigate("/admin/remodelaciones/nuevo", { state: { prefill: { name: t("inspections.form.fixListName", { address: form.direccion }), property_id: form.property_id || null, notes } } });
+  };
+
+  useEffect(() => {
+    if (!isEdit && displayName) setForm((prev) => (prev.inspector === accessEmail ? { ...prev, inspector: displayName } : prev));
+  }, [displayName, accessEmail, isEdit, form.inspector]);
 
   const setField = (field) => (e) => {
     const value = e.target.value;
@@ -110,6 +155,7 @@ export default function AdminInspectionForm() {
     try {
       const fields = toInspectionFields(form);
       const saved = isEdit ? await db.updateInspection(id, fields) : await db.addInspection({ id: recordId.current, ...fields });
+      clearDraft(draftStorageKey);
       return saved;
     } catch (err) {
       setSaveError(err.message || t("inspections.form.saveError"));
@@ -156,6 +202,14 @@ export default function AdminInspectionForm() {
         <h1>{isEdit ? t("inspections.form.editTitle") : t("inspections.form.newTitle")}</h1>
       </div>
 
+      {draft && (
+        <div className="card mb-4" role="status">
+          <span>{t("inspections.form.draftFound")}</span>{" "}
+          <button type="button" className="btn btn-primary btn-sm" onClick={restoreDraft}>{t("inspections.form.draftRestore")}</button>{" "}
+          <button type="button" className="btn btn-outline btn-sm" onClick={discardDraft}>{t("inspections.form.draftDiscard")}</button>
+        </div>
+      )}
+
       <form className="card admin-form inspection-form" onSubmit={handleSave} noValidate>
         <div className="form-row">
           <div className="form-field">
@@ -174,14 +228,14 @@ export default function AdminInspectionForm() {
           <label htmlFor="insp-property">
             {t("inspections.form.property")} ({t("visits.form.optional")})
           </label>
-          <select id="insp-property" value={form.property_id} onChange={handlePropertyChange}>
+          <FilterSelect id="insp-property" value={form.property_id} onChange={handlePropertyChange}>
             <option value="">{t("inspections.form.noProperty")}</option>
             {sortedProperties.map((p) => (
               <option key={p.id} value={p.id}>
                 {[p.code, p.title].filter(Boolean).join(" · ")}
               </option>
             ))}
-          </select>
+          </FilterSelect>
         </div>
 
         <div className="form-field">
@@ -197,6 +251,15 @@ export default function AdminInspectionForm() {
         </div>
 
         <h2 className="inspection-form__section">{t("inspections.form.checklistTitle")}</h2>
+        {/* 1058: cuánto va contestado y un salto a lo que falta. */}
+        <p className="form-hint inspection-form__progress">
+          {t("inspections.form.answered", { done: answered, total: form.checklist.length })}{" "}
+          {answered < form.checklist.length && (
+            <button type="button" className="btn btn-outline btn-sm" onClick={goToPending}>
+              {t("inspections.form.nextPending")}
+            </button>
+          )}
+        </p>
         <InspectionChecklist checklist={form.checklist} onChange={handleChecklistChange} showIncomplete={Boolean(errors.checklist)} />
         {errors.checklist && <span className="form-error">{t("inspections.form.checklistIncomplete")}</span>}
 
@@ -213,6 +276,12 @@ export default function AdminInspectionForm() {
                 <li key={`${entry.category}.${entry.key}`}>{t(`inspections.checklist.${entry.category}.${entry.key}`)}</li>
               ))}
             </ul>
+            {/* 1061: los puntos que fallaron pasan a un proyecto de remodelación. */}
+            {hasSection("remodelaciones") && (
+              <button type="button" className="btn btn-outline btn-sm" onClick={createFixList}>
+                {t("inspections.form.fixList")}
+              </button>
+            )}
           </div>
         )}
 

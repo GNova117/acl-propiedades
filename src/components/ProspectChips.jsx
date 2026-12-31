@@ -1,3 +1,4 @@
+import { dateLocale } from "../lib/dateLocale";
 import { useTranslation } from "react-i18next";
 import { followUpState, unattendedAge, unattendedState } from "../lib/prospects";
 import { agoText, openedSelection } from "../lib/selections";
@@ -25,7 +26,7 @@ export function FollowChip({ prospect, showDate = true }) {
   if (showDate && prospect.next_followup_at && prospect.stage !== "cerrado" && prospect.stage !== "perdido") {
     return (
       <span className="prospect-chip">
-        {t("prospects.followOn", { date: new Date(`${prospect.next_followup_at}T00:00:00`).toLocaleDateString("es-MX", { day: "numeric", month: "short" }) })}
+        {t("prospects.followOn", { date: new Date(`${prospect.next_followup_at}T00:00:00`).toLocaleDateString(dateLocale(), { day: "numeric", month: "short" }) })}
       </span>
     );
   }

@@ -184,7 +184,7 @@ test.describe("Panel del asesor más amigable (segunda tanda)", () => {
         id: "cita-tanda-2",
         titulo: "Visita QA Tanda 2",
         fecha: hoy,
-        hora: "00:05:00",
+        hora: "00:00:00", // la hora de la visita no puede ser futura: con 00:05 fallaba si corría justo después de medianoche
         property_id: "prop-3",
         advisor_id: "advisor-1",
         status: "confirmada",
@@ -195,7 +195,7 @@ test.describe("Panel del asesor más amigable (segunda tanda)", () => {
     }, isoDate(0));
     await go("/admin/visitas/nueva");
     const cita = page.locator(".visit-form__cita", { hasText: "Ana QA Tanda" });
-    await expect(cita).toContainText("00:05");
+    await expect(cita).toContainText("00:00");
     await expect(cita).toContainText("ACL-1003 · Casa en Los Fresnos");
     // Aunque ya se haya empezado a escribir en el buscador, la cita manda: el campo muestra su propiedad.
     await press(page.locator("#visit-property"));
@@ -205,7 +205,7 @@ test.describe("Panel del asesor más amigable (segunda tanda)", () => {
     await expect(cita).toHaveAttribute("aria-pressed", "true");
     await expect(page.locator("#visit-property")).toHaveValue("ACL-1003 · Casa en Los Fresnos");
     await expect(page.locator("#visit-prospect")).toHaveValue("Ana QA Tanda");
-    await expect(page.locator("#visit-when")).toHaveValue(`${isoDate(0)}T00:05`);
+    await expect(page.locator("#visit-when")).toHaveValue(`${isoDate(0)}T00:00`);
     await expect(page.locator("main")).toContainText("Esta visita viene de una cita de la Agenda");
   });
 
@@ -494,7 +494,7 @@ test.describe("Panel del asesor más amigable (cuarta tanda)", () => {
 
     await page.fill("#pr-want-max-price", "");
     await press(page.getByRole("button", { name: "Guardar" }));
-    await expect(page).toHaveURL(/\/admin\/prospectos$/);
+    await expect(page).toHaveURL(/\/admin\/prospectos\/[^/]+$/);
     const [guardado] = (await leer(page, "acl_local_prospectos")).filter((p) => p.name === "Prospecto Rápido QA");
     expect(guardado).toMatchObject({ next_followup_at: isoDate(1), property_id: "prop-2" });
   });

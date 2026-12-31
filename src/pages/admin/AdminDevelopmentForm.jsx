@@ -1,3 +1,7 @@
+import UnitPriceLog from "../../components/UnitPriceLog";
+import { videoLink } from "../../lib/testimonialMedia";
+import { DEVELOPMENT_LINKS } from "../../lib/developments";
+import SalesSummary from "../../components/SalesSummary";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -47,6 +51,9 @@ const EMPTY = {
   lng: "",
   stage: "preventa",
   delivery_date: "",
+  video_url: "",
+  tour_url: "",
+  brochure_url: "",
   developer_name: "",
   disclaimer: "",
   published: false,
@@ -70,7 +77,12 @@ function uniqueModelKey(name, models) {
   return `${base}-${n}`;
 }
 
+import { queries } from "../../lib/queries";
+import { useQuery } from "../../lib/useQuery";
+
 export default function AdminDevelopmentForm() {
+  const zonesQ = useQuery(queries.zones);
+  const zones = zonesQ.data ?? [];
   const { id } = useParams();
   const isEdit = Boolean(id);
   const { t, i18n } = useTranslation();
@@ -89,6 +101,7 @@ export default function AdminDevelopmentForm() {
   const [csvText, setCsvText] = useState("");
   const [csvErrors, setCsvErrors] = useState([]);
   const [csvNotice, setCsvNotice] = useState("");
+  const [raisePct, setRaisePct] = useState("");
   const [errors, setErrors] = useState({});
   const [saving, setSaving] = useState(false);
   const [loading, setLoading] = useState(isEdit);
@@ -121,6 +134,9 @@ export default function AdminDevelopmentForm() {
         lng: development.lng ?? "",
         stage: development.stage,
         delivery_date: development.delivery_date || "",
+        video_url: development.video_url || "",
+        tour_url: development.tour_url || "",
+        brochure_url: development.brochure_url || "",
         developer_name: development.developer_name,
         disclaimer: development.disclaimer || "",
         published: development.published,
@@ -225,6 +241,13 @@ export default function AdminDevelopmentForm() {
     });
   };
 
+  // 974: mismo modelo (con sus fotos y plano ya guardados) para la segunda etapa.
+  const duplicateModel = (index) =>
+    setModels((prev) => {
+      const name = t("developments.admin.copyName", { name: prev[index].name });
+      return [...prev, { ...prev[index], name, key: uniqueModelKey(name, prev), imageFiles: [], planFile: null }];
+    });
+
   const removeModel = async (index) => {
     const model = models[index];
     if (units.some((u) => u.model === model.key) && !await confirmDialog(t("developments.admin.model.unitsUsing", { count: units.filter((u) => u.model === model.key).length, context }))) return;
@@ -255,6 +278,18 @@ export default function AdminDevelopmentForm() {
     );
 
   const setUnitStatus = (number, status) => setUnits((prev) => prev.map((u) => (u.number === number ? { ...u, status } : u)));
+
+  const setUnitPrice = (number, price) => setUnits((prev) => prev.map((u) => (u.number === number ? { ...u, price: price === "" ? null : Number(price) } : u)));
+  // 970: subir (o bajar) por porcentaje todo lo disponible, redondeado a cientos; se confirma antes.
+  const raisePrices = async () => {
+    const pct = Number(raisePct);
+    const targets = units.filter((u) => u.status === "disponible" && u.price > 0);
+    if (!pct || !targets.length) return;
+    const raised = (price) => Math.round((price * (1 + pct / 100)) / 100) * 100;
+    if (!await confirmDialog(t("developments.admin.units.raiseConfirm", { count: targets.length, pct, from: formatMXN(targets[0].price), to: formatMXN(raised(targets[0].price)) }))) return;
+    setUnits((prev) => prev.map((u) => (u.status === "disponible" && u.price > 0 ? { ...u, price: raised(u.price) } : u)));
+    setRaisePct("");
+  };
 
   const downloadCsv = () => {
     const blob = new Blob([unitsToCsv(units, models, form.kind)], { type: "text/csv;charset=utf-8" });
@@ -339,7 +374,15 @@ export default function AdminDevelopmentForm() {
       </div>
 
       <form className="card admin-form dev-admin-form" onSubmit={handleSubmit} noValidate>
-        <h2>{t("developments.admin.sections.basics")}</h2>
+        {/* 972: índice para saltar a cada parte; «Guardar» se queda a la vista. */}
+        <nav className="dev-admin-index" aria-label={t("developments.admin.index")}>
+          {["basics", "photos", "models", "units", "payment", "publish"].map((key) => (
+            <button key={key} type="button" className="btn btn-outline btn-sm" onClick={() => document.getElementById(`dev-sec-${key}`)?.scrollIntoView({ behavior: "smooth", block: "start" })}>
+              {t(`developments.admin.indexItems.${key}`)}
+            </button>
+          ))}
+        </nav>
+        <h2 id="dev-sec-basics">{t("developments.admin.sections.basics")}</h2>
         <div className="dev-admin-grid">
           <div className="form-field dev-admin-grid__full">
             <label htmlFor="dev-kind">{t("developments.admin.kind")}</label>
@@ -357,6 +400,14 @@ export default function AdminDevelopmentForm() {
             <input id="dev-name" value={form.name} onChange={handleChange("name")} />
             {fieldError("name")}
           </div>
+          {/* 975: publicado, arriba junto al nombre y con su estado a la vista. */}
+          <div className="form-field dev-admin-grid__full">
+            <label>
+              <input type="checkbox" checked={form.published} onChange={handleChange("published")} className="mr-2" />
+              {t("developments.admin.fields.published")}
+            </label>
+            <p className="form-hint">{t("developments.admin.fields.publishedHint")}</p>
+          </div>
           <div className="form-field dev-admin-grid__wide">
             <label htmlFor="dev-tagline">{t("developments.admin.fields.tagline")}</label>
             <input id="dev-tagline" value={form.tagline} onChange={handleChange("tagline")} />
@@ -369,7 +420,13 @@ export default function AdminDevelopmentForm() {
           </div>
           <div className="form-field">
             <label htmlFor="dev-zone">{t("developments.admin.fields.zone")}</label>
-            <input id="dev-zone" value={form.zone} onChange={handleChange("zone")} />
+            <input id="dev-zone" list="dev-zone-options" value={form.zone} onChange={handleChange("zone")} />
+            {/* 977: las mismas zonas que las propiedades, para que no quede fuera de su colonia por una letra. */}
+            <datalist id="dev-zone-options">
+              {zones.map((z) => (
+                <option key={z.id} value={z.name} />
+              ))}
+            </datalist>
             {fieldError("zone")}
           </div>
           <div className="form-field">
@@ -384,7 +441,12 @@ export default function AdminDevelopmentForm() {
           </div>
           <div className="form-field">
             <label htmlFor="dev-delivery">{t("developments.admin.fields.deliveryDate")}</label>
-            <input id="dev-delivery" value={form.delivery_date} onChange={handleChange("delivery_date")} placeholder="Diciembre 2027" />
+            {/^(\d{4}-\d{2}(-\d{2})?)?$/.test(form.delivery_date) ? (
+              <input id="dev-delivery" type="month" value={form.delivery_date.slice(0, 7)} onChange={handleChange("delivery_date")} />
+            ) : (
+              // Un texto ya escrito («Segundo semestre 2027») se respeta; al borrarlo se puede elegir mes y año.
+              <input id="dev-delivery" value={form.delivery_date} onChange={handleChange("delivery_date")} />
+            )}
           </div>
           <div className="form-field">
             <label htmlFor="dev-maintenance">{t("developments.admin.fields.maintenanceFee")}</label>
@@ -392,6 +454,13 @@ export default function AdminDevelopmentForm() {
             <p className="form-hint" id="dev-maintenance-hint">{t("developments.admin.fields.maintenanceFeeHint")}</p>
             {fieldError("maintenance_fee")}
           </div>
+          {DEVELOPMENT_LINKS.map((key) => (
+            <div className="form-field" key={key}>
+              <label htmlFor={`dev-${key}`}>{t(`developments.admin.fields.${key}`)}</label>
+              <input id={`dev-${key}`} type="url" inputMode="url" placeholder="https://" value={form[key]} onChange={handleChange(key)} />
+              {form[key].trim() && !videoLink(form[key]) && <span className="form-error">{t("developments.admin.fields.linkHttps")}</span>}
+            </div>
+          ))}
           <fieldset className="form-field dev-admin-grid__wide dev-admin-credits">
             <legend>{t("developments.admin.fields.credits")}</legend>
             <div className="dev-admin-credits__options">
@@ -437,7 +506,7 @@ export default function AdminDevelopmentForm() {
           </div>
         </div>
 
-        <h2>{t("developments.admin.sections.photos", { context })}</h2>
+        <h2 id="dev-sec-photos">{t("developments.admin.sections.photos", { context })}</h2>
         <div className="form-field">
           <label htmlFor="dev-hero">{t("developments.admin.fields.hero")}</label>
           {heroPreview && <img src={heroPreview} alt="" className="dev-admin-preview" />}
@@ -468,12 +537,15 @@ export default function AdminDevelopmentForm() {
           />
         </div>
 
-        <h2>{t("developments.admin.sections.models")}</h2>
+        <h2 id="dev-sec-models">{t("developments.admin.sections.models")}</h2>
         {errors.models && <span className="form-error">{t(`developments.admin.errors.${errors.models}`)}</span>}
         <div className="dev-admin-models">
           {models.map((model, index) => (
             <fieldset key={model.key} className="dev-admin-model">
               <legend>{model.name || model.key}</legend>
+              <button type="button" className="btn btn-outline btn-sm" onClick={() => duplicateModel(index)}>
+                {t("developments.admin.duplicateModel")}
+              </button>
               <div className="dev-admin-grid">
                 <div className="form-field dev-admin-grid__wide">
                   <label htmlFor={`dev-model-${model.key}-name`}>{t("developments.admin.model.name")}</label>
@@ -537,7 +609,7 @@ export default function AdminDevelopmentForm() {
           + {t("developments.admin.model.add")}
         </button>
 
-        <h2>{t("developments.admin.sections.units", { context })}</h2>
+        <h2 id="dev-sec-units">{t("developments.admin.sections.units", { context })}</h2>
         {errors.units && <span className="form-error">{t(`developments.admin.errors.${errors.units}`, { context })}</span>}
         <p className="form-hint">{t("developments.admin.units.hint", { context })}</p>
         <div className="form-field">
@@ -581,9 +653,17 @@ export default function AdminDevelopmentForm() {
           </div>
         )}
 
+        {units.length > 0 && <SalesSummary units={units} models={models} />}
         {units.length > 0 && (
           <details className="dev-admin-units" open={units.length <= 12}>
             <summary>{t("developments.admin.units.table", { count: units.length, context })}</summary>
+            <div className="dev-admin-csv-actions">
+              <label htmlFor="dev-raise">{t("developments.admin.units.raise")}</label>
+              <input id="dev-raise" type="number" step="0.5" className="dev-admin-price" value={raisePct} onChange={(e) => setRaisePct(e.target.value)} />
+              <button type="button" className="btn btn-outline btn-sm" disabled={!Number(raisePct)} onClick={raisePrices}>
+                {t("developments.admin.units.raiseApply")}
+              </button>
+            </div>
             <div className="dev-admin-units__scroll">
               <table className="dev-admin-table">
                 <thead>
@@ -628,7 +708,11 @@ export default function AdminDevelopmentForm() {
                           <td>{models.find((m) => m.key === unit.model)?.name || unit.model}</td>
                         </>
                       )}
-                      <td>{formatMXN(unit.price)}</td>
+                      <td>
+                        {/* 969: el precio se corrige en el renglón, sin volver a pegar la lista. */}
+                        <input type="number" min="0" className="dev-admin-price" aria-label={`${t("developments.admin.units.price")} ${unit.number}`} value={unit.price ?? ""} onChange={(e) => setUnitPrice(unit.number, e.target.value)} />
+                        <span className="form-hint d-block m-0">{formatMXN(unit.price)}</span>
+                      </td>
                       <td>
                         <select
                           value={unit.status}
@@ -717,7 +801,7 @@ export default function AdminDevelopmentForm() {
           </>
         )}
 
-        <h2>{t("developments.admin.sections.payment")}</h2>
+        <h2 id="dev-sec-payment">{t("developments.admin.sections.payment")}</h2>
         <PaymentPlansEditor
           plans={form.payment_plans}
           reservationAmount={form.reservation_amount}
@@ -726,21 +810,13 @@ export default function AdminDevelopmentForm() {
           error={errors.payment_plans}
         />
 
-        <h2>{t("developments.admin.sections.publish")}</h2>
+        <h2 id="dev-sec-publish">{t("developments.admin.sections.publish")}</h2>
         <div className="form-field">
           <label htmlFor="dev-disclaimer">{t("developments.admin.fields.disclaimer")}</label>
           <textarea id="dev-disclaimer" rows={3} value={form.disclaimer} onChange={handleChange("disclaimer")} />
           <p className="form-hint">{t("developments.admin.fields.disclaimerHint")}</p>
         </div>
-        <div className="form-field">
-          <label>
-            <input type="checkbox" checked={form.published} onChange={handleChange("published")} className="mr-2" />
-            {t("developments.admin.fields.published")}
-          </label>
-          <p className="form-hint">{t("developments.admin.fields.publishedHint")}</p>
-        </div>
-
-        <div className="admin-form__actions">
+        <div className="admin-form__actions dev-admin-save">
           <button type="submit" className="btn btn-primary" disabled={saving}>
             {saving ? <span className="spinner" /> : null}
             {t("common.save")}
@@ -750,6 +826,8 @@ export default function AdminDevelopmentForm() {
           </button>
         </div>
       </form>
+
+      {isEdit && <UnitPriceLog developmentId={id} />}
     </div>
   );
 }
