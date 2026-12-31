@@ -107,7 +107,7 @@ export default function AdminInspectionForm() {
     return () => clearTimeout(timer);
   }, [form, isEdit, loading, draft, saving, draftStorageKey]);
   const restoreDraft = () => {
-    setForm({ ...form, ...draft.data, checklist: normalizeChecklist(draft.data.checklist) });
+    setForm({ ...form, ...draft.data, folio: form.folio, checklist: normalizeChecklist(draft.data.checklist) });
     setDraft(null);
   };
   const discardDraft = () => {
@@ -214,8 +214,7 @@ export default function AdminInspectionForm() {
         <div className="form-row">
           <div className="form-field">
             <label htmlFor="insp-folio">{t("inspections.form.folio")}</label>
-            <input id="insp-folio" value={form.folio} onChange={setField("folio")} />
-            {errors.folio && <span className="form-error">{t("contact.required")}</span>}
+            <input id="insp-folio" value={form.folio} placeholder={t("inspections.form.folioAuto")} readOnly />
           </div>
           <div className="form-field">
             <label htmlFor="insp-when">{t("inspections.form.when")}</label>

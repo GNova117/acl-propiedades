@@ -280,7 +280,7 @@ export const contentMethods = {
     return true;
   },
 
-  // El mensaje de un interesado se vuelve prospecto solo (o se suma al que ya tenía abierto), igual que el trigger de la migración 0179.
+  // El mensaje de un interesado se vuelve prospecto solo (o se suma al que ya tenía abierto), igual que el trigger de la migración 0180.
   async _promoteMessage(message) {
     if (message.prospecto_id) return;
     const [prospects, advisors, properties, timeOff] = await Promise.all([this.getProspects(), this.getAdvisors(), this.getProperties({}), this.getAllAdvisorTimeOff()]);

@@ -428,13 +428,15 @@ export const operationsMethods = {
     const items = readStore(KEYS.inspections, []);
     const preparedChecklist = await this._prepareLocalChecklist(checklist);
     const now = new Date().toISOString();
-    const record = { id, ...fields, checklist: preparedChecklist, created_by: DEMO_ADMIN.email, created_at: now, updated_at: now };
+    const seq = readStore("acl_local_inspection_seq", 0) + 1;
+    writeStore("acl_local_inspection_seq", seq);
+    const record = { id, ...fields, folio: fields.folio || `INSP-${String(seq).padStart(5, "0")}`, checklist: preparedChecklist, created_by: DEMO_ADMIN.email, created_at: now, updated_at: now };
     items.push(record);
     writeStoreOrThrowFriendly(KEYS.inspections, items, FILE_QUOTA_MESSAGE);
     return record;
   },
 
-  async updateInspection(id, { checklist, ...fields }) {
+  async updateInspection(id, { checklist, folio: _folio, ...fields }) {
     const items = readStore(KEYS.inspections, []);
     const idx = items.findIndex((i) => i.id === id);
     if (idx === -1) throw new Error("Inspección no encontrada");
