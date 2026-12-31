@@ -555,7 +555,8 @@
     "paymentMethodsTitle": "Formas de pago",
     "paymentMethodsBody": "Aceptamos pago de contado, crédito bancario, crédito INFONAVIT y crédito FOVISSSTE, sujetos a las condiciones y documentación que exija cada institución. Consulta con tu asesor las opciones disponibles para cada propiedad.",
     "seoDescription": "Inmobiliaria en La Comarca Lagunera: compra y venta de casas, departamentos, terrenos y naves industriales en Torreón, Gómez Palacio, Lerdo, Matamoros, Francisco I. Madero y San Pedro.",
-    "seoTitle": "Nosotros: asesores inmobiliarios en La Laguna"
+    "seoTitle": "Nosotros: asesores inmobiliarios en La Laguna",
+    "closedDates": "Cerrado: {{dates}}"
   },
   "contact": {
     "callCta": "Llamar",
@@ -768,7 +769,11 @@
       "instagram": "Instagram"
     },
     "leave": "Dejar mi opinión",
-    "leaveMessage": "Quiero dejar mi opinión sobre ACL Propiedades: "
+    "leaveMessage": "Quiero dejar mi opinión sobre ACL Propiedades: ",
+    "featured": "Destacar: sale primero en el inicio",
+    "order": "Orden (menor primero)",
+    "consentHint": "Déjalo vacío si todavía no autoriza.",
+    "consent": "Autorizó publicar su nombre y foto el"
   },
   "blog": {
     "share": "Compartir este artículo",
@@ -832,7 +837,17 @@
       "hidePreview": "Ocultar vista previa",
       "slugTaken": "Ya hay otro artículo con esa dirección: cámbiala.",
       "scheduled": "Programado",
-      "scheduledFor": "Se publica el {{date}}"
+      "scheduledFor": "Se publica el {{date}}",
+      "readers_other": "{{count}} lectores",
+      "readers_one": "{{count}} lector",
+      "format_link": "Enlace",
+      "format_list": "Lista",
+      "format_heading": "Título",
+      "format_bold": "Negrita",
+      "toolbar": "Formato del texto",
+      "viewOnSite": "Ver en el sitio",
+      "category": "Categoría",
+      "all": "Todos"
     },
     "categories": "Categorías del blog",
     "allCategories": "Todas",
@@ -875,7 +890,8 @@
   "errorBoundary": {
     "message": "Hubo un problema al mostrar esta página. Intenta recargarla.",
     "reload": "Recargar página",
-    "goHome": "Ir al inicio"
+    "goHome": "Ir al inicio",
+    "whatsapp": "Escríbenos por WhatsApp"
   },
   "favorites": {
     "alertDropped_one": "{{count}} de tus favoritas bajó de precio.",
@@ -1057,7 +1073,9 @@
     "pageOf": "Página {{page}} de {{total}}",
     "next": "Siguiente",
     "previous": "Anterior",
-    "pages": "Páginas"
+    "pages": "Páginas",
+    "retry": "Reintentar",
+    "loadError": "No se pudo cargar la información."
   },
   "developmentAmenities": {
     "acceso_controlado_con_caseta_24_h": "Acceso controlado con caseta 24 h",
@@ -1776,7 +1794,17 @@
       "invalid_email": "Ese correo no es válido."
     },
     "displayNameOf": "Nombre de {{email}}",
-    "displayName": "Nombre para firmar"
+    "displayName": "Nombre para firmar",
+    "neverSignedIn": "Nunca ha entrado",
+    "lastSignIn": "Último ingreso",
+    "preview": "Ver qué ve este rol",
+    "copyOf": "{{name}} (copia)",
+    "duplicate": "Duplicar",
+    "askToLink": "Pide a un administrador que la ligue en «Roles y accesos».",
+    "linkAccount": "Ligar mi cuenta",
+    "notLinked": "Tu cuenta no está ligada a un asesor, por eso esta pantalla está vacía.",
+    "confirmRemove": "¿Quitar el acceso de {{email}} (rol «{{role}}»)?",
+    "confirmRole": "¿Cambiar el rol de {{email}} a «{{role}}»?"
   },
   "zones": {
     "suggestion_one": "Según {{count}} venta en esta zona: {{value}}/m².",
@@ -1804,7 +1832,21 @@
     "priceUpdated": "Precios actualizados el {{date}}",
     "priceStale": "hace {{months}} meses: conviene revisarlos",
     "staleNotice_one": "{{count}} zona lleva más de {{months}} meses sin actualizar su precio por m².",
-    "staleNotice_other": "{{count}} zonas llevan más de {{months}} meses sin actualizar su precio por m²."
+    "staleNotice_other": "{{count}} zonas llevan más de {{months}} meses sin actualizar su precio por m².",
+    "tableLabel": "Tabla de zonas",
+    "saveAll": "Guardar cambios ({{count}})",
+    "pageOf": "Página {{page}} de {{total}}",
+    "nextPage": "Siguiente",
+    "prevPage": "Anterior",
+    "pages": "Páginas de zonas",
+    "status": "Precio y uso",
+    "neighborhood": "Colonia",
+    "noCity": "Sin ciudad (nombre completo)",
+    "city": "Ciudad",
+    "bulkError": "No se pudieron cambiar todos los precios. Revisa la lista.",
+    "bulkConfirm": "¿Cambiar {{pct}} % a {{count}} zonas de {{city}}?\n{{sample}}",
+    "bulkApply": "Ver y aplicar",
+    "bulkLabel": "Cambiar % a {{city}}"
   },
   "propertyTypesModule": {
     "name": "Nombre del tipo",
@@ -1858,7 +1900,8 @@
       "wall_area": "Área de muros (m²)",
       "volume": "Volumen (m³)"
     },
-    "consumptionHint": "Opcional — cuánto material se necesita por cada m²/m³. Si se define, aparecerá como sugerencia automática al capturar las medidas de un espacio en un proyecto."
+    "consumptionHint": "Opcional — cuánto material se necesita por cada m²/m³. Si se define, aparecerá como sugerencia automática al capturar las medidas de un espacio en un proyecto.",
+    "allCategories": "Todas"
   },
   "laborCatalog": {
     "title": "Mano de obra",
@@ -2322,7 +2365,16 @@
       "saved": "Guardado. El cliente ya lo ve en su portal.",
       "saveError": "No se pudo guardar.",
       "needOneDoc": "Marca al menos un documento.",
-      "lastUpdate": "Última actualización: {{date}}"
+      "lastUpdate": "Última actualización: {{date}}",
+      "notary": {
+        "responsible": "Responsable",
+        "date": "Entregado el",
+        "poder": "Poder notarial",
+        "libertad_gravamen": "Libertad de gravamen",
+        "agua": "Agua",
+        "predial": "Predial",
+        "title": "Lo que pide la notaría"
+      }
     }
   },
   "expedienteAvaluo": {
@@ -2344,7 +2396,8 @@
   "salesReports": {
     "compare": {
       "line": "Contra {{period}}: {{sold}} ventas ({{countDelta}}), volumen {{volume}} ({{volumeChange}}).",
-      "noBase": "sin base de comparación"
+      "noBase": "sin base de comparación",
+      "sameDays": "los mismos días de {{year}}"
     },
     "title": "Ventas y reportes",
     "subtitle": "Uso interno — esta información no se muestra en el sitio público.",
@@ -2361,7 +2414,8 @@
       "summary": "Resumen",
       "advisors": "Por asesor",
       "profit": "Ganancias",
-      "sales": "Ventas"
+      "sales": "Ventas",
+      "rentals": "Rentas"
     },
     "filters": {
       "year": "Año",
@@ -2408,7 +2462,9 @@
       "vsTeam": "vs. equipo",
       "avgDays": "Días promedio para vender",
       "avgTicket": "Precio promedio",
-      "commission": "Comisión cobrada"
+      "commission": "Comisión cobrada",
+      "ofGoal": "{{pct}} % de {{goal}}",
+      "goal": "Meta mensual de ventas"
     },
     "profit": {
       "monthlyTitle": "Utilidad por mes — {{year}}",
@@ -2440,7 +2496,11 @@
       "required": "Elige la propiedad, el asesor y la fecha.",
       "futureDate": "La fecha de venta no puede ser futura.",
       "saveError": "No se pudo guardar la venta.",
-      "hint": "Al registrar la venta, la propiedad pasa a \"Vendida\" en el sitio."
+      "hint": "Al registrar la venta, la propiedad pasa a \"Vendida\" en el sitio.",
+      "testimonialMessage": "¡Felicidades por {{title}}! ¿Nos ayudas contando cómo fue tu experiencia con ACL Propiedades? {{link}}",
+      "askTestimonial": "Pedir su testimonio por WhatsApp",
+      "seeCommission": "Ver comisión",
+      "saved": "Venta registrada: {{title}}."
     },
     "list": {
       "title": "Ventas registradas — {{period}}"
@@ -2452,6 +2512,16 @@
       "sales": "Ventas",
       "share": "% del total",
       "noDataHint": "«Sin dato» son las ventas sin fuente capturada (las anteriores y las que se omitieron). Se corrige con «Editar» en la lista de ventas."
+    },
+    "meeting": {
+      "button": "PDF para la junta",
+      "title": "Resumen para la junta"
+    },
+    "speed": {
+      "concept": "Concepto",
+      "days": "Días en promedio",
+      "group": "Tipo o zona",
+      "title": "Días para vender ({{period}})"
     }
   },
   "propertyLog": {
@@ -2512,8 +2582,11 @@
       "changeFile": "Cambiar archivo",
       "removeFile": "Quitar",
       "receiptHint": "Foto o PDF de un ticket, recibo o factura. Máximo {{mb}} MB.",
-      "replaceReceiptHint": "Para cambiar el comprobante, elimina la entrada y vuelve a capturarla.",
-      "add": "Agregar"
+      "replaceReceiptHint": "Este gasto ya tiene comprobante. Si adjuntas otro, lo reemplaza.",
+      "add": "Agregar",
+      "reimbursed": "Ya se reembolsó",
+      "method": "Forma de pago",
+      "supplier": "Proveedor"
     },
     "fileErrors": {
       "type": "Solo se aceptan fotos (JPG, PNG, WEBP, HEIC) o PDF.",
@@ -2533,6 +2606,12 @@
       "type": "Tipo",
       "detail": "Detalle",
       "receipt": "Comprobante"
+    },
+    "pdf": {
+      "missing": "No se pudieron anexar {{count}} comprobantes.",
+      "total": "Total gastado: {{total}} en {{count}} gastos.",
+      "title": "Bitácora de la propiedad",
+      "button": "PDF con comprobantes"
     }
   },
   "expenses": {
@@ -2547,7 +2626,7 @@
     "houseRequired": "Escribe el nombre de la casa antes de guardar el historial.",
     "history": {
       "editTitle": "Editar registro del historial",
-      "editHint": "Los rubros son los que se guardaron ese día. Solo se puede cambiar el monto de cada uno, el precio, el crédito y el nombre de la casa.",
+      "editHint": "Los rubros son los que se guardaron ese día. Solo se puede cambiar el monto de cada uno, el precio, el crédito y el nombre de la casa. Se guarda como versión nueva y la anterior se conserva.",
       "recalculate": "Recalcular con estas cifras",
       "recalculateHint": "Vuelve a calcular los rubros de porcentaje con el precio/crédito de arriba y la tarifa que se guardó. Los de monto fijo no cambian.",
       "save": "Guardar historial",
@@ -2569,7 +2648,11 @@
       "colHouse": "Casa",
       "colMunicipality": "Municipio",
       "colProfile": "Perfil",
-      "colTotal": "Total"
+      "colTotal": "Total",
+      "showOld": "Ver versiones anteriores",
+      "newVersion": "versión corregida",
+      "oldVersion": "versión anterior",
+      "exportItems": "Exportar desglose"
     },
     "pdf": {
       "title": "Desglose de gastos",
@@ -2625,7 +2708,15 @@
     "lockedHint": "Este rubro ya es parte de la lista permanente de este municipio: el nombre y el tipo no cambian, solo el monto (cuando la tarifa se actualice).",
     "copyHeaderHouse": "Gastos estimados — {{house}} — {{profile}} — {{municipality}}",
     "copyNote": "Estimación informativa; los montos finales los confirma el notario.",
-    "note": "Son estimaciones con las tarifas capturadas en Rubros y montos. Confirma los montos finales con el notario."
+    "note": "Son estimaciones con las tarifas capturadas en Rubros y montos. Confirma los montos finales con el notario.",
+    "rateWas": "{{value}}, hasta el {{until}} (cambió {{by}})",
+    "rateHistory": "Tarifas anteriores",
+    "since": "Aplica desde",
+    "tabs": {
+      "rates": "Tarifas",
+      "calc": "Calcular"
+    },
+    "ratesHint": "Estas tarifas las usa toda la oficina: lo que cambies aquí cambia los cálculos de todos."
   },
   "visits": {
     "monthly": {
@@ -2972,7 +3063,11 @@
     "editInProperty": "Editar precio en Propiedades",
     "editInRemodel": "Editar en Remodelaciones",
     "noRemodelProject": "Esta propiedad aún no tiene un proyecto de remodelación vinculado.",
-    "frozenAtSale": "Precio de lista del día en que se registró la venta."
+    "frozenAtSale": "Precio de lista del día en que se registró la venta.",
+    "was": "antes decía",
+    "changes": "Cambios anteriores",
+    "lastChange": "Último cambio: {{who}}, {{when}}",
+    "print": "Imprimir o PDF"
   },
   "infonavit": {
     "sexChoose": "Elige una opción",
@@ -2991,7 +3086,16 @@
     "creditAmount": "Monto de crédito estimado",
     "ssvBalance": "Saldo Subcuenta de Vivienda",
     "totalCapacity": "Total disponible para compra",
-    "monthlyPayment": "Cuota / retención mensual estimada"
+    "monthlyPayment": "Cuota / retención mensual estimada",
+    "summary": "Simulación Infonavit{{name}}: capacidad total {{total}} (crédito {{credit}} y subcuenta {{ssv}}), pago mensual aproximado {{payment}}, plazo {{years}} años, tasa {{rate}} %. Es una estimación, no una oferta.",
+    "saveError": "No se pudo guardar.",
+    "saved": "Guardado en las notas del cliente.",
+    "save": "Guardar en la ficha del cliente",
+    "send": "Enviar por WhatsApp",
+    "termYears": "{{years}} años",
+    "term": "Plazo",
+    "noClient": "Sin cliente",
+    "client": "Cliente (opcional)"
   },
   "backup": {
     "navTitle": "Respaldo",
@@ -3021,7 +3125,21 @@
     "error": "No se pudo generar el respaldo",
     "reminderTitle": "Toca respaldar.",
     "reminderText": "Hace más de {{days}} días que no descargas un respaldo de los datos.",
-    "reminderLink": "Ir a Respaldo"
+    "reminderLink": "Ir a Respaldo",
+    "check": {
+      "errors": {
+        "bad_password": "La contraseña no es correcta (o el archivo está dañado).",
+        "need_password": "Este respaldo está protegido: escribe su contraseña.",
+        "not_backup": "Ese archivo no es un respaldo de datos o está dañado."
+      },
+      "ok": "El archivo se puede leer. Respaldo del {{date}}: {{rows}} registros en {{tables}} tablas.",
+      "button": "Revisar",
+      "file": "Archivo de respaldo (.json)",
+      "hint": "Elige un archivo de respaldo de datos para ver qué trae. Se lee en este aparato; no se sube ni se restaura nada.",
+      "title": "Revisar un respaldo"
+    },
+    "passwordHint": "Protege el respaldo de datos. Sin ella no se puede abrir, así que guárdala aparte.",
+    "password": "Contraseña del respaldo (opcional)"
   },
   "prospects": {
     "split": {
@@ -3768,7 +3886,16 @@
       "reminded_one": "Recordado {{when}} (1 vez)",
       "reminded_other": "Recordado {{when}} ({{count}} veces)",
       "remindedAgo_one": "hace {{count}} día",
-      "remindedAgo_other": "hace {{count}} días"
+      "remindedAgo_other": "hace {{count}} días",
+      "groupMissing": "Firmaron {{done}} de {{total}}. Falta: {{names}}",
+      "groupDone": "Ya firmaron los {{total}}",
+      "otherSignersHint": "Un nombre por renglón. Cada quien recibe su propio enlace y código.",
+      "otherSigners": "Otros firmantes (opcional)",
+      "extend": "Dar 7 días más",
+      "noMatches": "Ninguna solicitud coincide con la búsqueda.",
+      "allStatuses": "Todos",
+      "noPhone": "Este cliente no tiene un teléfono completo. Agrégalo en su ficha para mandarle el recordatorio.",
+      "missing": "Falta: {{fields}}."
     },
     "public": {
       "tabTitle": "Firma de documento",
@@ -3890,7 +4017,14 @@
     "lostEmpty": "No hay prospectos perdidos en este periodo.",
     "noReason": "Sin motivo registrado",
     "lostTip": "Anota el motivo al marcar un prospecto como perdido para que aparezca aquí.",
-    "historyNote": "Los prospectos anteriores al 25 de septiembre de 2026 solo tienen su etapa actual: sus tiempos de cierre pueden ser aproximados."
+    "historyNote": "Los prospectos anteriores al 25 de septiembre de 2026 solo tienen su etapa actual: sus tiempos de cierre pueden ser aproximados.",
+    "seePeople": "Ver quiénes son",
+    "durationDays": "{{days}} días",
+    "durationsTitle": "Cuánto pasan en cada etapa",
+    "compare": "Periodo anterior: {{total}} prospectos, {{closed}} cerrados ({{rate}} %).",
+    "to": "Hasta",
+    "from": "Desde",
+    "custom": "Elegir fechas"
   },
   "creditCompare": {
     "shareLineCash": "{{option}}: {{upfront}} al inicio",
@@ -3993,7 +4127,11 @@
       "title": "Reporte mensual",
       "generated": "Generado el {{date}}",
       "note": "Incluye solo la información a la que tiene acceso quien genera el reporte. No incluye utilidades ni datos de liquidaciones. Las cifras salen de los registros del panel al momento de generarlo."
-    }
+    },
+    "commentsHint": "Salen en el PDF. No se guardan.",
+    "commentsTitle": "Comentarios de dirección",
+    "lastYearTitle": "Contra el mismo mes del año pasado",
+    "incomplete": "Reporte incompleto: no se pudo cargar {{sections}}. Recarga la página."
   },
   "alerts": {
     "notIncluded": "El aviso no toma en cuenta: {{filters}}.",
@@ -4205,7 +4343,10 @@
       "noReference": "Sin referencia",
       "confirmDelete": "¿Eliminar esta estimación del historial?",
       "saveError": "No se pudo guardar la estimación",
-      "deleteError": "No se pudo eliminar la estimación"
+      "deleteError": "No se pudo eliminar la estimación",
+      "more": "Ver más ({{count}})",
+      "open": "Abrir y ajustar",
+      "search": "Buscar por cliente, referencia o zona"
     },
     "pdf": {
       "download": "Descargar PDF",
@@ -4221,7 +4362,8 @@
       "builtRate": "Construcción",
       "map": "Ubicación y superficies medidas",
       "mapAttribution": "Imagen satelital: Esri, Maxar, Earthstar Geographics.",
-      "disclaimer": "Estimación referencial basada en el tabulador de precios por zona y en medidas trazadas sobre imagen satelital. No sustituye un avalúo formal."
+      "disclaimer": "Estimación referencial basada en el tabulador de precios por zona y en medidas trazadas sobre imagen satelital. No sustituye un avalúo formal.",
+      "adjustments": "Ajustes por estado, antigüedad y esquina"
     },
     "market": {
       "title": "Mercado en internet",
@@ -4344,7 +4486,20 @@
       "label": "Mapa para marcar el terreno o la zona a valuar. Usa las flechas para moverte y más y menos para acercar o alejar.",
       "streets": "Calles",
       "attribution": "Imagen satelital: Esri, Maxar, Earthstar Geographics. Búsqueda: OpenStreetMap."
-    }
+    },
+    "adjustments": {
+      "line": "Ajustes ({{pct}} %)",
+      "hint": "Positivo sube el valor y negativo lo baja. Déjalos vacíos si no aplican.",
+      "esquina": "Esquina",
+      "antiguedad": "Antigüedad",
+      "estado": "Estado de la casa",
+      "title": "Ajustes (%)"
+    },
+    "closed": {
+      "empty": "Todavía no hay ventas cerradas en esta zona ni en su ciudad.",
+      "title": "Ventas parecidas cerradas por la oficina"
+    },
+    "chooseZone": "Elige una zona…"
   },
   "solicitudAvaluo": {
     "navTitle": "Solicitud de avalúo",
@@ -4452,8 +4607,21 @@
       "addField": "Agregar campo",
       "requiresSignatures": "Incluir espacio de firma (cliente y oficina)",
       "requiresSignaturesHint": "Agrega dos líneas de firma al final del PDF, igual que los documentos predefinidos.",
-      "activeHint": "Una plantilla inactiva no aparece al generar documentos, pero no se borra."
-    }
+      "activeHint": "Una plantilla inactiva no aparece al generar documentos, pero no se borra.",
+      "previewHint": "Con datos de ejemplo; el documento real usa los del cliente y la casa.",
+      "preview": "Vista previa",
+      "unknown": "Estos marcadores no existen: {{list}}."
+    },
+    "versions": {
+      "restore": "Restaurar",
+      "hint": "Restaurar carga esa versión en el formulario; falta guardar.",
+      "title": "Versiones anteriores"
+    },
+    "copyName": "{{name}} (copia)",
+    "duplicate": "Duplicar",
+    "openFile": "Ver expediente",
+    "savedToFile": "Guardado en el expediente.",
+    "saveToFile": "Guardar en el expediente"
   },
   "recentlyViewed": {
     "clear": "Borrar historial",
@@ -6059,7 +6227,8 @@
       "spaces": "La contraseña no puede empezar ni terminar con espacios.",
       "mismatch": "Las dos contraseñas no coinciden.",
       "generic": "No se pudo cambiar la contraseña. Pide un enlace nuevo e inténtalo de nuevo."
-    }
+    },
+    "sendAnother": "Mandar otro enlace"
   },
   "contract": {
     "button": "Contrato",
@@ -6135,7 +6304,18 @@
       "invalid": "Datos de la comisión no válidos.",
       "date": "Elige la fecha de pago.",
       "future": "La fecha de pago no puede ser futura."
-    }
+    },
+    "reference": "Referencia",
+    "method": "Forma de pago",
+    "receipt": {
+      "body": "Comisiones de {{name}} por un total de {{total}}.",
+      "title": "Recibo de comisiones",
+      "pickAdvisor": "Elige un asesor para generar su recibo",
+      "button": "Recibo en PDF"
+    },
+    "month": "Mes",
+    "amount": "Monto",
+    "concept": "Concepto"
   },
   "mergeDuplicates": {
     "title": "Posibles duplicados",
@@ -6306,7 +6486,9 @@
           "Para tener el CRM como aplicación en la computadora o el teléfono, usa «INSTALAR CRM» o abre /admin/descargar."
         ]
       }
-    }
+    },
+    "version": "Versión {{version}}",
+    "howTo": "¿Cómo hago…?"
   },
   "toast": {
     "close": "Cerrar aviso",
@@ -6559,7 +6741,8 @@
     "useOtherAccount": "Usar otra cuenta",
     "nudge": "Protege el panel con verificación en dos pasos: guarda INE, CURP y contraseñas de portales.",
     "nudgeAction": "Activarla",
-    "nudgeLater": "Más tarde"
+    "nudgeLater": "Más tarde",
+    "lostPhone": "¿Perdiste el teléfono con tu código? Pide a un administrador de la oficina que te reinicie la verificación en dos pasos."
   },
   "idle": {
     "title": "¿Sigues ahí?",
@@ -6624,7 +6807,10 @@
     },
     "reportedBy": "Reportó: {{email}}",
     "unknownPerson": "alguien del equipo",
-    "seeScreenshot": "Ver captura"
+    "seeScreenshot": "Ver captura",
+    "resolveManyConfirm": "¿Marcar como resueltos los {{count}} errores que se ven?",
+    "resolveMany": "Resolver los {{count}} que se ven",
+    "search": "Buscar por mensaje o página"
   },
   "live": {
     "newMessage": "Llegó un mensaje nuevo {{name}}",
@@ -6743,7 +6929,15 @@
       "properties": "Propiedades disponibles",
       "visitsMonth": "Visitas del mes",
       "agendaToday": "Citas que le quedan hoy"
-    }
+    },
+    "leaving": {
+      "without": "Eliminar sin reasignar",
+      "move": "Pasar todo y eliminar",
+      "heir": "¿A quién se le pasan?",
+      "has": "Tiene {{ownedProperties}} propiedades, {{openProspects}} prospectos abiertos y {{upcomingCitas}} citas por venir.",
+      "title": "Eliminar a {{name}}"
+    },
+    "deleteWithImpact": "Este asesor tiene {{ownedProperties}} propiedades, {{openProspects}} prospectos abiertos y {{upcomingCitas}} citas por venir. Si lo eliminas quedan sin responsable. ¿Eliminar?"
   },
   "mySales": {
     "navTitle": "Mis ventas",
@@ -6860,7 +7054,9 @@
     "who": "Atendió",
     "kinds": {
       "acceso": "Acceso",
-      "cancelacion": "Cancelación"
+      "cancelacion": "Cancelación",
+      "oposicion": "Oposición",
+      "rectificacion": "Rectificación"
     },
     "action": {
       "delete": "Se borra",
@@ -6877,7 +7073,16 @@
       "development_holds": "Apartados de desarrollos",
       "clients": "Clientes",
       "retenidos": "Clientes conservados"
-    }
+    },
+    "resolved": "Atendida",
+    "resolve": "Marcar atendida",
+    "open": "Abierta",
+    "due": "Abierta, vence el {{date}}",
+    "status": "Estado",
+    "registerOpposition": "Anotar solicitud de oposición",
+    "registerFix": "Anotar solicitud de rectificación",
+    "pdfTitle": "Sus datos personales",
+    "downloadPdf": "Descargar en PDF"
   },
   "dataRetention": {
     "title": "Depuración de datos personales",
@@ -6966,7 +7171,8 @@
     "photoNeeded": "Sin foto, su tarjeta en Nosotros sale con sus iniciales.",
     "whatsappLabel": "WhatsApp (10 dígitos; se guarda con la lada 52)",
     "fieldOrder": "Orden en Nosotros",
-    "orderHint": "1 sale primero. Si lo dejas vacío sale después de quienes tienen número, por nombre."
+    "orderHint": "1 sale primero. Si lo dejas vacío sale después de quienes tienen número, por nombre.",
+    "phoneInvalid": "Escribe los diez dígitos del teléfono."
   },
   "propertyExtras": {
     "title": "Más datos (opcionales)",
@@ -7139,7 +7345,9 @@
     "title_other": "{{count}} documentos por actualizar",
     "stale": "tiene {{days}} días: ya conviene pedirlo de nuevo",
     "soon": "tiene {{days}} días: está por cumplir 3 meses",
-    "hint": "Bancos, notarías y el Infonavit piden comprobantes recientes (máximo 3 meses). Pídelo de nuevo desde el enlace del portal."
+    "hint": "Bancos, notarías y el Infonavit piden comprobantes recientes (máximo 3 meses). Pídelo de nuevo desde el enlace del portal.",
+    "signing": "firma el {{date}}",
+    "office": "Clientes con documentos por renovar: {{count}}"
   },
   "officeSettings": {
     "title": "Datos del negocio",
@@ -7175,8 +7383,19 @@
       "postalCode": "El código postal tiene 5 dígitos.",
       "facebook": "Usa la dirección completa de Facebook, que empieza con https://",
       "days": "Marca al menos un día.",
-      "shifts": "Revisa los turnos: de 1 a 3, cada uno con inicio antes del cierre y sin encimarse."
-    }
+      "shifts": "Revisa los turnos: de 1 a 3, cada uno con inicio antes del cierre y sin encimarse.",
+      "social": "Escribe la dirección completa de tu página en esa red (https://…)."
+    },
+    "removeClosed": "Quitar {{day}}",
+    "closedHint": "Elige una fecha para agregarla. El sitio dirá «cerrado» ese día.",
+    "closed": "Días cerrados (toda la oficina)",
+    "dayTo": "{{day}}: cierra",
+    "dayFrom": "{{day}}: abre",
+    "perDayHint": "Déjalo vacío para usar el horario general.",
+    "perDay": "Horario distinto en algún día",
+    "youtube": "YouTube",
+    "tiktok": "TikTok",
+    "instagram": "Instagram"
   },
   "siteSettings": {
     "cities": {
@@ -7193,7 +7412,8 @@
       "tooMany": "Máximo {{max}} ciudades.",
       "minOne": "Debe quedar al menos una ciudad.",
       "zonesHint": "Las zonas de la ciudad se dan de alta en Zonas con el nombre «Ciudad - Colonia». Quitar una ciudad no borra sus propiedades: solo deja de tener página propia.",
-      "saved": "Ciudades guardadas"
+      "saved": "Ciudades guardadas",
+      "down": "Bajar {{city}}"
     },
     "navTitle": "Ajustes del sitio",
     "title": "Ajustes del sitio",
@@ -7220,7 +7440,14 @@
       "halloween": "Halloween",
       "dia-de-muertos": "Día de Muertos",
       "navidad": "Navidad"
-    }
+    },
+    "sec_cities": "Ciudades",
+    "sec_about": "Foto de Nosotros",
+    "sec_texts": "Mensajes",
+    "sec_uma": "UMA",
+    "sec_office": "Oficina",
+    "sec_season": "Temporada",
+    "index": "Ir a"
   },
   "rentFilters": {
     "anyLease": "Cualquier plazo",
@@ -7298,7 +7525,10 @@
         "title": "Seguimientos pendientes",
         "hint": "Los prospectos con seguimiento vencido o para hoy."
       }
-    }
+    },
+    "emailDigestHint": "Solo lleva cuántos pendientes hay, sin datos de clientes. Empieza a llegar cuando el correo del sitio esté activado.",
+    "emailDigest": "Resumen diario por correo (8:00 a. m.)",
+    "quietNight": "No molestar con avisos al teléfono de 9 p. m. a 8 a. m."
   },
   "sharedOps": {
     "navTitle": "Operaciones compartidas",
@@ -7351,7 +7581,18 @@
       "invalid": "No es un monto válido.",
       "needed": "Para cerrarla o pagarla hace falta el monto de la comisión.",
       "future": "La fecha de pago no puede ser futura."
-    }
+    },
+    "useCommission": "Usar la comisión ya capturada: {{amount}}",
+    "noSale": "Sin ligar",
+    "sale": "Venta registrada",
+    "pdfOurs": "Para ACL Propiedades",
+    "pdfTheirs": "Para la otra parte ({{pct}} %)",
+    "pdfTotal": "Comisión total",
+    "pdfRole": "Participación",
+    "pdfProperty": "Propiedad",
+    "pdfPartner": "Con",
+    "pdfTitle": "Acuerdo de operación compartida",
+    "pdfDownload": "Descargar acuerdo"
   },
   "remodelShare": {
     "title": "Compartir el avance con el cliente",
@@ -7461,7 +7702,8 @@
       "personId": "Identificación / Contacto",
       "secretaryName": "Responsable en Secretaría",
       "noProperty": "Sin ligar",
-      "property": "Propiedad"
+      "property": "Propiedad",
+      "due": "Devolver antes de"
     },
     "ph": {
       "address": "Ej. Av. Hidalgo #123",
@@ -7491,7 +7733,15 @@
       "responsible": "Responsable",
       "docSigned": "Firma de conformidad"
     },
-    "keysOfProperty": "Llaves de esta casa que están fuera:"
+    "keysOfProperty": "Llaves de esta casa que están fuera:",
+    "dueOn": "Devolver: {{date}}",
+    "overdue": "Atrasada",
+    "signAgain": "Volver a firmar",
+    "signHere": "Firmar con el dedo",
+    "edited_other": "Corregido {{count}} veces",
+    "edited_one": "Corregido {{count}} vez",
+    "edit": "Editar",
+    "editing": "Corregir registro (queda el rastro)"
   },
   "siteTexts": {
     "title": "Textos del sitio",
@@ -7700,5 +7950,96 @@
     "portraitCover": "La portada está en vertical; se ve mejor una horizontal.",
     "few_other": "Solo hay {{count}} fotos; con 5 o más la ficha se ve completa.",
     "few_one": "Solo hay {{count}} foto; con 5 o más la ficha se ve completa."
+  },
+  "fileShare": {
+    "public": {
+      "errors": {
+        "server": "No se pudo abrir. Intenta de nuevo.",
+        "invalid_request": "Escribe los 6 números.",
+        "not_found": "Este enlace ya no sirve.",
+        "locked": "El enlace se bloqueó por varios códigos equivocados. Pide uno nuevo.",
+        "invalid_code": "Ese código no es."
+      },
+      "privacy": "Son datos personales: úsalos solo para el trámite. Cada apertura queda registrada.",
+      "empty": "Todavía no hay documentos en este expediente.",
+      "open": "Ver documentos",
+      "code": "Código de 6 números",
+      "of": "Expediente de {{name}}",
+      "title": "Expediente compartido"
+    },
+    "status": {
+      "locked": "Bloqueado por códigos equivocados",
+      "revoked": "Cortado",
+      "expired": "Vencido",
+      "active": "Activo"
+    },
+    "opened_other": "Abierto {{count}} veces, la última: {{date}}.",
+    "opened_one": "Abierto {{count}} vez, la última: {{date}}.",
+    "neverOpened": "Nadie lo ha abierto.",
+    "expires": "Vence: {{date}}.",
+    "noLabel": "Sin nombre",
+    "confirmRevoke": "¿Cortar este enlace? Dejará de abrir.",
+    "revoke": "Cortar",
+    "copy": "Copiar enlace",
+    "codeOnce": "Código (solo se muestra esta vez):",
+    "create": "Crear enlace",
+    "dayCount_other": "{{count}} días",
+    "dayCount_one": "{{count}} día",
+    "days": "Vigencia",
+    "forPlaceholder": "Notaría 5, banco…",
+    "for": "Para quién",
+    "hint": "Crea un enlace que vence para el notario o el banco. Pide un código de 6 números: mándalo por separado.",
+    "title": "Compartir el expediente"
+  },
+  "rentals": {
+    "saveError": "No se pudo guardar la fecha.",
+    "soon": "Vence pronto",
+    "expired": "Vencida",
+    "ends": "Vence",
+    "amount": "Renta mensual",
+    "closedOn": "Cerrada el",
+    "summary": "{{count}} rentas cerradas por {{total}} al mes.",
+    "empty": "Todavía no hay rentas cerradas."
+  },
+  "tracking": {
+    "statuses": {
+      "rechazada": "Rechazada",
+      "firmada": "Firmada",
+      "dictaminada": "Dictaminada",
+      "ingresada": "Ingresada",
+      "capturada": "Capturada",
+      "cancelado": "Cancelado",
+      "entregado": "Entregado",
+      "visita": "Visita",
+      "pedido": "Pedido"
+    },
+    "promised": "Fecha prometida",
+    "cost": "Costo",
+    "appraiser": "Valuador",
+    "prospect": "Prospecto ligado",
+    "followUp": "Dar seguimiento el",
+    "error": "No se pudo guardar.",
+    "saved": "Seguimiento guardado.",
+    "save": "Guardar seguimiento",
+    "status": "Estatus",
+    "title": "Seguimiento"
+  },
+  "paymentMethods": {
+    "cheque": "Cheque",
+    "tarjeta": "Tarjeta",
+    "transferencia": "Transferencia",
+    "efectivo": "Efectivo"
+  },
+  "siteNotice": {
+    "label": "Aviso",
+    "remove": "Quitar aviso",
+    "invalid": "Escribe el aviso y elige una fecha final igual o posterior a la inicial.",
+    "saved": "Aviso guardado.",
+    "to": "Hasta",
+    "from": "Desde",
+    "textEn": "Aviso en inglés (opcional)",
+    "text": "Aviso (español)",
+    "hint": "Una barra arriba del sitio público entre las dos fechas. Sirve para «Cerramos el lunes» o «Feria de crédito el sábado».",
+    "title": "Aviso temporal en el sitio"
   }
 }

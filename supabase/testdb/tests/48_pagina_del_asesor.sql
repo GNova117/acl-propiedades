@@ -73,7 +73,7 @@ begin
   assert c.id is not null, 'el mensaje de la página se vuelve prospecto';
   assert c.advisor_id = '00000000-0000-0000-0000-0000000000a1' and c.stage = 'nuevo' and c.source = 'sitio', 'nuevo, del sitio y de ese asesor';
   assert c.name = 'Luis Visitante' and c.phone = '8715550123' and c.notes = 'Busco casa en Lerdo', 'con lo que escribió';
-  assert (select advisor_id from prospectos where message_id = '00000000-0000-0000-0000-00000000b002') is not null, 'un mensaje normal también se vuelve prospecto, con asesor (migración 0175)';
+  assert (select advisor_id from prospectos where message_id = '00000000-0000-0000-0000-00000000b002') is not null, 'un mensaje normal también se vuelve prospecto, con asesor (migración 0179)';
 
   -- Push: la oficina de siempre por cada mensaje, y el asesor directo a Prospectos solo en el de su página.
   assert (select count(*) from net.http_calls where url like '%/functions/v1/enviar-push' and body ->> 'section' = 'mensajes') = 2, 'la oficina recibe los dos';

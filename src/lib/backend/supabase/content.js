@@ -4,7 +4,7 @@ import { supabase } from "../../supabaseClient";
 import { developmentSlug, resolveDevelopmentMedia, buildDevelopmentPayload, developmentLinks } from "../../developments";
 import { fetchAll, isMissingColumn, isMissingTable, uploadFiles, discardUploads, loadBackendRules } from "./shared.js";
 import { ABOUT_PHOTO_KEY, aboutPhotoUrl } from "../../aboutPage";
-import { saveTestimonialWithFallback } from "../../testimonialMedia";
+import { sortTestimonials, saveTestimonialWithFallback } from "../../testimonialMedia";
 import { blogFields, blogSlug, isLive, resolvePublication, saveBlogWithFallback } from "../../blogPosts";
 
 export const contentMethods = {
@@ -15,7 +15,7 @@ export const contentMethods = {
     if (limit) query = query.limit(limit);
     const { data, error } = await query;
     if (error) throw error;
-    return data || [];
+    return sortTestimonials(data);
   },
 
   async addTestimonial(data) {
@@ -88,6 +88,17 @@ export const contentMethods = {
     // La base ya oculta lo programado (política de lectura, migración 0137); el filtro cubre también una base sin ese SQL.
     const list = publishedOnly ? (data || []).filter((p) => isLive(p)) : data || [];
     return limit ? list.slice(0, limit) : list;
+  },
+
+  // 1173: anota que alguien leyó el artículo (sin el SQL 0177 no pasa nada).
+  async recordBlogView(slug, visitorId) {
+    await supabase.rpc("record_blog_view", { p_slug: slug, p_visitor_id: visitorId });
+  },
+
+  async getBlogViewCounts() {
+    const { data, error } = await supabase.rpc("blog_view_counts");
+    if (error) return [];
+    return data || [];
   },
 
   async getBlogPostBySlug(slug) {

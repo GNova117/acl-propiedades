@@ -25,12 +25,16 @@ export default function AdminArco() {
   const [error, setError] = useState("");
   const [done, setDone] = useState(null);
   const [requests, setRequests] = useState(null);
+  const [requestsError, setRequestsError] = useState(false);
 
   const loadRequests = () =>
     db
       .getArcoRequests()
-      .then(setRequests)
-      .catch(() => setRequests([]));
+      .then((rows) => {
+        setRequests(rows);
+        setRequestsError(false);
+      })
+      .catch(() => setRequestsError(true));
   useEffect(() => {
     loadRequests();
   }, []);
@@ -74,6 +78,62 @@ export default function AdminArco() {
       notify(err.message || t("arco.error"));
     } finally {
       setBusy(false);
+    }
+  };
+
+  // La misma información en un PDF que la persona sí puede leer.
+  const downloadReadable = async () => {
+    setBusy(true);
+    try {
+      const data = await db.arcoSearch(searched, { record: true });
+      const paragraphs = [];
+      for (const source of SOURCES) {
+        const rows = data[source]?.filas || [];
+        if (rows.length === 0) continue;
+        paragraphs.push(t(`arco.sources.${source}`).toUpperCase());
+        for (const row of rows) {
+          paragraphs.push(
+            Object.entries(row)
+              .filter(([key, value]) => value !== null && value !== "" && key !== "id" && !key.endsWith("_id"))
+              .map(([key, value]) => `${key.replace(/_/g, " ")}: ${typeof value === "object" ? JSON.stringify(value) : value}`)
+              .join(". ")
+          );
+        }
+      }
+      const { downloadContractPdf } = await import("../../lib/contractPdf");
+      await downloadContractPdf({
+        title: t("arco.pdfTitle"),
+        placeDate: new Date().toLocaleDateString("es-MX", { dateStyle: "long" }),
+        paragraphs: paragraphs.length ? paragraphs : [t("arco.none")],
+        fileName: "ARCO_acceso",
+      });
+      loadRequests();
+    } catch (err) {
+      notify(err.message || t("arco.error"));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  // 1169: se anota lo que pide (rectificación u oposición) con su fecha límite.
+  const register = async (kind) => {
+    setBusy(true);
+    try {
+      await db.arcoRegister(searched, kind);
+      await loadRequests();
+    } catch (err) {
+      notify(err.message || t("arco.error"));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const resolve = async (id) => {
+    try {
+      await db.arcoResolve(id);
+      await loadRequests();
+    } catch (err) {
+      notify(err.message || t("arco.error"));
     }
   };
 
@@ -149,9 +209,18 @@ export default function AdminArco() {
             </section>
           ))}
           {total > 0 && (
+            <p>
+              <button type="button" className="btn btn-outline btn-sm" onClick={() => register("rectificacion")} disabled={busy}>{t("arco.registerFix")}</button>{" "}
+              <button type="button" className="btn btn-outline btn-sm" onClick={() => register("oposicion")} disabled={busy}>{t("arco.registerOpposition")}</button>
+            </p>
+          )}
+          {total > 0 && (
             <div className="admin-actions" style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
               <button type="button" className="btn btn-outline" onClick={download} disabled={busy}>
                 {t("arco.download")}
+              </button>
+              <button type="button" className="btn btn-outline" onClick={downloadReadable} disabled={busy}>
+                {t("arco.downloadPdf")}
               </button>
               {erasable > 0 && (
                 <button type="button" className="btn btn-danger" onClick={erase} disabled={busy}>
@@ -165,7 +234,12 @@ export default function AdminArco() {
 
       <div className="card admin-card-pad" style={{ marginTop: "1.25rem" }}>
         <h2>{t("arco.historyTitle")}</h2>
-        {requests === null ? (
+        {requestsError ? (
+          <p className="form-error" role="alert">
+            {t("common.loadError")}{" "}
+            <button type="button" className="btn btn-outline btn-sm" onClick={loadRequests}>{t("common.retry")}</button>
+          </p>
+        ) : requests === null ? (
           <LoadingState />
         ) : requests.length === 0 ? (
           <p className="form-hint">{t("arco.historyEmpty")}</p>
@@ -176,6 +250,7 @@ export default function AdminArco() {
                 <th>{t("arco.when")}</th>
                 <th>{t("arco.kind")}</th>
                 <th>{t("arco.who")}</th>
+                <th>{t("arco.status")}</th>
               </tr>
             </thead>
             <tbody>
@@ -184,6 +259,16 @@ export default function AdminArco() {
                   <td>{new Date(r.created_at).toLocaleString(i18n.language)}</td>
                   <td>{t(`arco.kinds.${r.kind}`, { defaultValue: r.kind })}</td>
                   <td>{r.performed_by}</td>
+                  <td>
+                    {r.status === "abierta" ? (
+                      <>
+                        {r.due_on ? t("arco.due", { date: new Date(`${r.due_on}T00:00:00`).toLocaleDateString(i18n.language) }) : t("arco.open")}{" "}
+                        <button type="button" className="btn btn-outline btn-sm" onClick={() => resolve(r.id)}>{t("arco.resolve")}</button>
+                      </>
+                    ) : (
+                      t("arco.resolved")
+                    )}
+                  </td>
                 </tr>
               ))}
             </tbody>

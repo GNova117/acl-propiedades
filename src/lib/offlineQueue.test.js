@@ -249,7 +249,7 @@ describe("flushQueue: contactos", () => {
     await flushQueue({ email: ME, db, noteSuffix: (d) => `(sin conexión ${d.getHours()}:${d.getMinutes()})` });
     expect(db.logProspectContact.mock.calls[0][2].note).toBe("No contestó (sin conexión 10:30)");
     expect(contactNote({ createdAt: new Date().toISOString(), payload: { note: "Hola" } })).toBe("Hola");
-    expect(contactNote({ createdAt: registered, payload: { note: "" } }, (d) => "(tarde)")).toBe("(tarde)");
+    expect(contactNote({ createdAt: registered, payload: { note: "" } }, (_d) => "(tarde)")).toBe("(tarde)");
   });
 
   it("un contacto dudoso (la petición pudo haber llegado) no se repite si el historial ya lo trae", async () => {

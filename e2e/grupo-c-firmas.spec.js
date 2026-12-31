@@ -40,7 +40,9 @@ test.describe("Grupo C · firmas y documentos por actualizar", () => {
   test("recordar anota cuándo y cuántas veces, y la firma sale de los pendientes de hoy (439)", async ({ page, seedAdminSession, go, press }) => {
     await seedAdminSession();
     await go("/admin");
-    await sembrar(page, "acl_local_signing_requests", [firma()]);
+    // Sin teléfono completo ya no se abre WhatsApp ni se anota: el firmante necesita su número (1102).
+    await sembrar(page, "acl_local_clients", [{ id: "cli-firma", name: "Marta Ruiz", type: "comprador", phone: "8711234567", active: true, created_at: diasAtras(10), updated_at: diasAtras(10) }]);
+    await sembrar(page, "acl_local_signing_requests", [firma({ client_id: "cli-firma" })]);
     await go("/admin");
     await expect(page.getByText("Firmas sin completar (3 días o más)")).toBeVisible();
 

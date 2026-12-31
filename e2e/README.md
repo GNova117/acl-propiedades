@@ -4,6 +4,7 @@ Pruebas con [Playwright](https://playwright.dev) que abren la app en un navegado
 
 ```bash
 npx playwright install chromium     # una sola vez
+E2E_WEBKIT=1 npm run test:e2e -- --project=safari   # Safari (WebKit); antes: npx playwright install webkit
 npm run test:e2e                    # todo, en los dos tamaños
 npm run test:e2e:ui                 # modo interactivo para depurar
 npx playwright test e2e/public.spec.js --project=mobile
@@ -29,7 +30,7 @@ Además, `e2e/fixtures.js` hace que todas las pruebas:
 
 ### Las fuentes importan
 
-El ancho del texto depende de las fuentes instaladas. Inter (la del sitio) llega desde Google Fonts, que las pruebas bloquean, así que cada equipo usa su tipografía de respaldo: una máquina con Inter instalada puede mostrar todo bien y el CI (DejaVu Sans) un desborde de unos píxeles. Por eso `responsive.spec.js` fuerza una fuente ancha (DejaVu Sans, o Verdana en Mac/Windows) y prueba el peor caso. Si una prueba de diseño pasa en tu equipo y falla en el CI, sospecha primero de esto.
+El ancho del texto depende de las fuentes. Las del sitio (Inter y Rajdhani) son propias y van en el build (`src/fonts.css`), pero si tardan o fallan se usa la de respaldo del equipo: una máquina puede mostrar todo bien y el CI (DejaVu Sans) un desborde de unos píxeles. Por eso `responsive.spec.js` fuerza una fuente ancha (DejaVu Sans, o Verdana en Mac/Windows) y prueba el peor caso. Si una prueba de diseño pasa en tu equipo y falla en el CI, sospecha primero de esto.
 
 ## Qué cubre cada archivo
 

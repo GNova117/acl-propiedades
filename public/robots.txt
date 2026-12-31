@@ -3,6 +3,7 @@ Allow: /
 Disallow: /admin
 Disallow: /informe/
 Disallow: /avance/
+Disallow: /expediente/
 Disallow: /seleccion/
 Disallow: /registro/
 Disallow: /opinion/

@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { db } from "../../lib/dataStore";
 import { SECTION_KEYS, ADMIN_ROLE_SLUG } from "../../lib/accessControl";
 import "./admin.css";
+import { menuFor } from "../../lib/adminNav";
 import "./AdminLogin.css";
 import { confirmDialog, notify } from "../../lib/toast";
 import { notifyLoadError } from "../../lib/loadError";
@@ -11,10 +12,11 @@ import { deletePrompt } from "../../lib/deletePrompt";
 import { selectableAdvisors } from "../../lib/selectableAdvisors";
 
 export default function AdminRoles() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [roles, setRoles] = useState([]);
   const [access, setAccess] = useState([]);
   const [advisors, setAdvisors] = useState([]);
+  const [lastSignIns, setLastSignIns] = useState({}); // 1166: por correo en minúsculas
   const [newRoleName, setNewRoleName] = useState("");
   const [newRoleSections, setNewRoleSections] = useState([]);
   const [newRoleReadOnly, setNewRoleReadOnly] = useState(false);
@@ -44,6 +46,11 @@ export default function AdminRoles() {
   };
 
   useEffect(load, []);
+  useEffect(() => {
+    db.getLastSignIns()
+      .then((rows) => setLastSignIns(Object.fromEntries(rows.map((r) => [String(r.email).toLowerCase(), r.last_sign_in_at]))))
+      .catch(() => {});
+  }, []);
 
   const toggleNewRoleSection = (key) => {
     setNewRoleSections((prev) => (prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key]));
@@ -64,6 +71,14 @@ export default function AdminRoles() {
     } finally {
       setAddingRole(false);
     }
+  };
+
+  // Copia los permisos en el formulario de rol nuevo, para partir de ahí.
+  const duplicateRole = (role) => {
+    setNewRoleName(t("accessControl.copyOf", { name: role.name }));
+    setNewRoleSections([...(role.sections || [])]);
+    setNewRoleReadOnly(Boolean(role.read_only));
+    document.getElementById("role-new-name")?.focus();
   };
 
   const startEditRole = (role) => {
@@ -138,6 +153,8 @@ export default function AdminRoles() {
   };
 
   const handleChangeAccessRole = async (accessRow, roleId) => {
+    const roleName = roles.find((r) => r.id === roleId)?.name || "";
+    if (!await confirmDialog(t("accessControl.confirmRole", { email: accessRow.email, role: roleName }))) return;
     setChangingAccessId(accessRow.id);
     try {
       await db.updateAccess(accessRow.id, { role_id: roleId });
@@ -173,7 +190,8 @@ export default function AdminRoles() {
   };
 
   const handleDeleteAccess = async (accessRow) => {
-    if (!await confirmDialog(deletePrompt(t, accessRow.email))) return;
+    const roleName = roles.find((r) => r.id === accessRow.role_id)?.name || "";
+    if (!await confirmDialog(t("accessControl.confirmRemove", { email: accessRow.email, role: roleName }))) return;
     setDeletingAccessId(accessRow.id);
     try {
       await db.deleteAccess(accessRow.id);
@@ -278,12 +296,24 @@ export default function AdminRoles() {
               <p className="form-hint">
                 {role.sections.length > 0 ? role.sections.map((key) => t(`accessControl.sections.${key}`)).join(", ") : "—"}
               </p>
+              <details className="role-preview">
+                <summary>{t("accessControl.preview")}</summary>
+                <ul>
+                  {menuFor(role.sections).map((item) => (
+                    <li key={item.to}>{t(item.labelKey)}</li>
+                  ))}
+                </ul>
+                {role.read_only && <p className="form-hint">{t("accessControl.readOnlyHint")}</p>}
+              </details>
               {locked ? (
                 <p className="form-hint">{t("accessControl.adminRoleLocked")}</p>
               ) : (
                 <div className="admin-zone-card__row">
                   <button type="button" className="btn btn-outline btn-sm" onClick={() => startEditRole(role)}>
                     {t("common.edit")}
+                  </button>
+                  <button type="button" className="btn btn-outline btn-sm" onClick={() => duplicateRole(role)}>
+                    {t("accessControl.duplicate")}
                   </button>
                   <button
                     type="button"
@@ -368,6 +398,7 @@ export default function AdminRoles() {
               <th>{t("accessControl.accessEmail")}</th>
               <th>{t("accessControl.accessRole")}</th>
               <th>{t("accessControl.accessAdvisor")}</th>
+              {Object.keys(lastSignIns).length > 0 && <th>{t("accessControl.lastSignIn")}</th>}
               <th><span className="visually-hidden-cell">{t("common.actions")}</span></th>
             </tr>
           </thead>
@@ -403,6 +434,11 @@ export default function AdminRoles() {
                     ))}
                   </select>
                 </td>
+                {Object.keys(lastSignIns).length > 0 && (
+                  <td>
+                    {lastSignIns[row.email?.toLowerCase()] ? new Date(lastSignIns[row.email.toLowerCase()]).toLocaleString(i18n.language) : t("accessControl.neverSignedIn")}
+                  </td>
+                )}
                 <td className="admin-table__actions">
                   <button
                     type="button"

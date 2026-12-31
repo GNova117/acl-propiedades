@@ -69,6 +69,21 @@ export default function TestimonialFields({ form, setForm, idPrefix, properties 
         </FilterSelect>
         <span className="form-hint">{t("testimonials.propertyHint")}</span>
       </div>
+      <div className="form-row">
+        <div className="form-field">
+          <label htmlFor={`${idPrefix}-consent`}>{t("testimonials.consent")}</label>
+          <input id={`${idPrefix}-consent`} type="date" value={form.consent_on} onChange={set("consent_on")} />
+          <span className="form-hint">{t("testimonials.consentHint")}</span>
+        </div>
+        <div className="form-field">
+          <label htmlFor={`${idPrefix}-order`}>{t("testimonials.order")}</label>
+          <input id={`${idPrefix}-order`} type="number" min="0" value={form.sort_order} onChange={set("sort_order")} />
+          <label className="access-control__checkbox">
+            <input type="checkbox" checked={form.featured} onChange={(e) => setForm((prev) => ({ ...prev, featured: e.target.checked }))} />
+            {t("testimonials.featured")}
+          </label>
+        </div>
+      </div>
       <div className="form-field">
         <label htmlFor={`${idPrefix}-video`}>{t("testimonials.video")}</label>
         <input id={`${idPrefix}-video`} type="url" inputMode="url" value={form.video_url} onChange={set("video_url")} placeholder="https://" aria-invalid={Boolean(videoProblem)} />

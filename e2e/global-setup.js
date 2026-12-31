@@ -1,4 +1,4 @@
-import { chromium } from "@playwright/test";
+import { chromium, webkit } from "@playwright/test";
 
 // Freno de seguridad: estas pruebas crean y borran propiedades, clientes,
 // mensajes, etc. Si por cualquier razón el build quedó apuntando a un
@@ -6,7 +6,8 @@ import { chromium } from "@playwright/test";
 // En modo demo, /admin/login muestra el aviso con las credenciales de prueba.
 export default async function globalSetup(config) {
   const baseURL = config.projects[0].use.baseURL ?? config.use?.baseURL;
-  const browser = await chromium.launch();
+  // El grupo de Safari (E2E_WEBKIT) solo instala WebKit.
+  const browser = await (process.env.E2E_WEBKIT ? webkit : chromium).launch();
   try {
     const page = await browser.newPage();
     await page.goto(`${baseURL}/admin/login`);

@@ -57,6 +57,18 @@ export default function AdminMaterialsCatalog() {
   };
 
   useEffect(load, []);
+  // 1095: el porcentaje es de toda la oficina; lo guardado en el navegador queda de respaldo.
+  useEffect(() => {
+    db.getSiteSetting("material_rise_threshold")
+      .then((value) => value?.pct > 0 && setThreshold(Number(value.pct)))
+      .catch(() => {});
+  }, []);
+
+  const [search, setSearch] = useState("");
+  const [category, setCategory] = useState("");
+  const categories = [...new Set(items.map((m) => m.category).filter(Boolean))].sort();
+  const plain = (v) => String(v || "").normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
+  const visible = items.filter((m) => (!category || m.category === category) && plain(m.name).includes(plain(search.trim())));
 
   // 452: el último cambio de precio de cada material y las alzas que pasan del umbral.
   const changes = useMemo(() => latestPriceChanges(history), [history]);
@@ -70,6 +82,9 @@ export default function AdminMaterialsCatalog() {
     } catch {
       /* sin almacenamiento: vale para esta visita */
     }
+    Promise.resolve(db.saveSiteSetting("material_rise_threshold", { pct: n || DEFAULT_RISE_THRESHOLD_PCT })).catch(() => {
+      /* sin permiso o sin SQL 0176: queda en este navegador */
+    });
   };
 
   const handleDelete = async (id) => {
@@ -156,6 +171,24 @@ export default function AdminMaterialsCatalog() {
         <p className="form-hint">{t("materialsCatalog.rises.hint")}</p>
       </section>
 
+      <div className="agenda-filters">
+        <div className="form-field">
+          <label htmlFor="mat-search">{t("common.search")}</label>
+          <input id="mat-search" type="search" value={search} onChange={(e) => setSearch(e.target.value)} />
+        </div>
+        <div className="form-field">
+          <label htmlFor="mat-category">{t("remodelCalculator.category")}</label>
+          <select id="mat-category" value={category} onChange={(e) => setCategory(e.target.value)}>
+            <option value="">{t("materialsCatalog.allCategories")}</option>
+            {categories.map((c) => (
+              <option key={c} value={c}>
+                {c}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+
       <div className="card admin-table-wrapper">
         <table className="admin-table">
           <thead>
@@ -165,7 +198,6 @@ export default function AdminMaterialsCatalog() {
               <th>{t("remodelCalculator.unit")}</th>
               <th>{t("remodelCalculator.unitPriceInternal")}</th>
               <th>{t("remodelCalculator.unitPriceExternal")}</th>
-              <th>{t("materialsCatalog.consumptionRate")}</th>
               <th>{t("common.status")}</th>
               <th>{t("common.actions")}</th>
             </tr>
@@ -173,16 +205,23 @@ export default function AdminMaterialsCatalog() {
           <tbody>
             {loading ? (
               <tr>
-                <td colSpan={8}><LoadingState variant="rows" /></td>
+                <td colSpan={7}><LoadingState variant="rows" /></td>
               </tr>
-            ) : items.length === 0 ? (
+            ) : visible.length === 0 ? (
               <tr>
-                <td colSpan={8}>{t("materialsCatalog.noResults")}</td>
+                <td colSpan={7}>{t("materialsCatalog.noResults")}</td>
               </tr>
             ) : (
-              items.map((item) => (
+              visible.map((item) => (
                 <tr key={item.id}>
-                  <td>{item.name}</td>
+                  <td style={{ whiteSpace: "normal" }}>
+                    {item.name}
+                    {item.consumption_rate != null && item.consumption_basis && (
+                      <span className="form-hint d-block m-0">
+                        {t("materialsCatalog.consumptionRate")}: {item.consumption_rate} / {t(`materialsCatalog.consumptionBasisOptions.${item.consumption_basis}`)}
+                      </span>
+                    )}
+                  </td>
                   <td>{item.category}</td>
                   <td>{item.unit}</td>
                   <td>
@@ -194,11 +233,6 @@ export default function AdminMaterialsCatalog() {
                     )}
                   </td>
                   <td>{item.unit_price_external != null ? formatMXN(item.unit_price_external) : "—"}</td>
-                  <td>
-                    {item.consumption_rate != null && item.consumption_basis
-                      ? `${item.consumption_rate} / ${t(`materialsCatalog.consumptionBasisOptions.${item.consumption_basis}`)}`
-                      : "—"}
-                  </td>
                   <td>
                     <span className={`badge ${item.active !== false ? "badge-available" : "badge-sold"}`}>
                       {item.active !== false ? t("common.active") : t("common.inactive")}

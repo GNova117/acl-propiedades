@@ -2256,3 +2256,59 @@ a.admin-stat-card:focus-visible {
 
 /* 913 */
 .filter-select__search { margin-bottom: 0.35rem; }
+
+/* El correo largo se recorta con puntos; al tocarlo (o con el teclado) se ve completo. */
+.advisor-contact--email {
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.advisor-contact--email:focus {
+  overflow: visible;
+  white-space: normal;
+}
+
+/* Gastos: lo de menor uso, detrás de «Más». */
+.expenses-more > summary {
+  list-style: none;
+  cursor: pointer;
+}
+
+.expenses-more[open] {
+  flex-basis: 100%;
+}
+
+.expenses-more[open] > .expenses-actions__group {
+  margin-top: 0.75rem;
+  flex-wrap: wrap;
+}
+
+/* 1089: zonas en tabla, con un solo «Guardar cambios» */
+.zones-table td { vertical-align: top; }
+/* En solo lectura la tabla va dentro de un fieldset apagado: que no tenga su propio desplazamiento. */
+.readonly-scope .admin-table-wrapper { max-height: none; }
+.zones-table td .form-hint { display: block; }
+.zones-table input { min-width: 110px; max-width: 160px; }
+.zones-table__row--dirty td { background: color-mix(in srgb, var(--color-primary) 8%, transparent); }
+.zones-table__pages { display: flex; align-items: center; justify-content: center; gap: 0.75rem; margin-top: 0.75rem; }
+.zones-table__save { position: sticky; bottom: 0.75rem; display: flex; justify-content: flex-end; margin-top: 0.75rem; }
+
+.role-preview summary { cursor: pointer; font-size: 0.9rem; }
+.role-preview ul { margin: 0.25rem 0 0.75rem; }
+.advisor-leaving { padding: 1.25rem; margin-bottom: 1rem; }
+
+/* Zonas en el teléfono: cada zona es una tarjeta con el nombre de cada dato (sin desplazar la tabla). */
+@media (max-width: 860px) {
+  .zones-table tbody td[data-label]:not(:first-child)::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 0.8rem;
+    color: var(--color-text-muted);
+  }
+
+  .zones-table input {
+    max-width: 100%;
+  }
+}

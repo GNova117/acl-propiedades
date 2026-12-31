@@ -88,9 +88,9 @@ test.describe("Grupo C · testimonios y zonas", () => {
     await expect(page.getByTestId("zone-stale-notice")).toContainText("más de 6 meses");
     await expect(page.locator(".zone-price-stale").first()).toContainText("meses: conviene revisarlos");
     // Al actualizar el precio, la fecha se renueva.
-    const tarjeta = page.locator(".admin-zone-card").first();
+    const tarjeta = page.locator(".zones-table tbody tr").first();
     await tarjeta.locator("input[id^='zone-built-']").fill("15500");
-    await press(tarjeta.locator("button.btn-primary").first());
+    await press(page.getByTestId("zones-save-all"));
     await expect(tarjeta.getByTestId("zone-price-date")).not.toHaveClass(/zone-price-stale/);
   });
 });

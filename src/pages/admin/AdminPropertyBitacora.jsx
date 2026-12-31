@@ -24,10 +24,20 @@ import {
   validateLogForm,
 } from "../../lib/propertyLog";
 import "./admin.css";
+import { PAYMENT_METHODS } from "../../lib/paymentMethods";
 import "./AdminPropertyBitacora.css";
 import LoadingState from "../../components/LoadingState";
 import { confirmDialog, notify } from "../../lib/toast";
 import MoneyInput from "../../components/MoneyInput";
+
+function downloadBytes(bytes, name) {
+  const url = URL.createObjectURL(new Blob([bytes], { type: "application/pdf" }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = name;
+  link.click();
+  URL.revokeObjectURL(url);
+}
 
 const emptyForm = (kind = "gasto", entry_date = todayIso()) => ({
   kind,
@@ -99,6 +109,7 @@ export default function AdminPropertyBitacora() {
   const [errors, setErrors] = useState({});
   const [fileError, setFileError] = useState("");
   const [saving, setSaving] = useState(false);
+  const [pdfBusy, setPdfBusy] = useState(false);
   const [saveError, setSaveError] = useState("");
 
   const [budgetDraft, setBudgetDraft] = useState("");
@@ -188,6 +199,9 @@ export default function AdminPropertyBitacora() {
       categoria: entry.categoria || "",
       concepto: entry.concepto || "",
       descripcion: entry.descripcion || "",
+      proveedor: entry.proveedor || "",
+      forma_pago: entry.forma_pago || "",
+      reembolsado: Boolean(entry.reembolsado),
       monto: entry.monto == null ? "" : String(entry.monto),
       file: null,
     });
@@ -203,7 +217,7 @@ export default function AdminPropertyBitacora() {
     setSaveError("");
     try {
       const fields = toLogFields(form);
-      if (editing) await db.updatePropertyLogEntry(editing.id, fields);
+      if (editing) await db.updatePropertyLogEntry(editing.id, fields, form.file);
       else await db.addPropertyLogEntry({ property_id: id, file: form.file, ...fields });
       resetForm(form);
       load();
@@ -242,15 +256,45 @@ export default function AdminPropertyBitacora() {
   };
 
   const handleExport = () => {
-    exportToCsv(`bitacora-${property?.code || id}.csv`, entries.slice().reverse(), [
+    exportToCsv(`bitacora-${property?.code || id}.csv`, days.flatMap((day) => day.entries).reverse(), [
       { label: t("propertyLog.form.date"), key: "entry_date" },
       { label: t("propertyLog.table.type"), value: (e) => t(`propertyLog.kinds.${e.kind}`) },
       { label: t("propertyLog.form.category"), value: (e) => (e.categoria ? categoryLabel(e.categoria) : "") },
       { label: t("propertyLog.form.concept"), key: "concepto" },
       { label: t("propertyLog.form.description"), key: "descripcion" },
       { label: t("propertyLog.form.amount"), key: "monto" },
+      { label: t("propertyLog.form.supplier"), key: "proveedor" },
+      { label: t("propertyLog.form.method"), value: (e) => (e.forma_pago ? t(`paymentMethods.${e.forma_pago}`) : "") },
+      { label: t("propertyLog.form.reimbursed"), value: (e) => (e.reembolsado ? t("secretaria.yes") : "") },
       { label: t("propertyLog.table.receipt"), key: "file_name" },
     ]);
+  };
+
+  // 1076: PDF con totales y comprobantes de lo que se está viendo.
+  const handlePdf = async () => {
+    setPdfBusy(true);
+    try {
+      const rows = days.flatMap((day) => day.entries).reverse();
+      const expenses = rows.filter((e) => e.kind === "gasto");
+      const { buildPropertyLogPdf } = await import("../../lib/propertyLogPdf");
+      const { bytes, missing } = await buildPropertyLogPdf(
+        {
+          title: t("propertyLog.pdf.title"),
+          placeDate: property?.title || "",
+          paragraphs: [t("propertyLog.pdf.total", { total: formatMoney(sumExpenses(rows)), count: expenses.length })],
+          data: rows.map((e) => [e.entry_date, [e.concepto || e.descripcion, e.categoria ? categoryLabel(e.categoria) : "", e.kind === "gasto" ? formatMoney(amount(e.monto)) : ""].filter(Boolean).join(" · ")]),
+          clauses: [],
+          signatures: [],
+        },
+        expenses.filter((e) => e.signed_url || e.file_path?.startsWith("data:")).map((e) => ({ label: `${e.entry_date} · ${e.concepto || ""}`, url: e.signed_url || e.file_path }))
+      );
+      downloadBytes(bytes, `bitacora-${property?.code || id}.pdf`);
+      if (missing.length) notify(t("propertyLog.pdf.missing", { count: missing.length }));
+    } catch (err) {
+      notify(err.message || t("propertyLog.saveError"));
+    } finally {
+      setPdfBusy(false);
+    }
   };
 
   if (loading && !property) return <LoadingState />;
@@ -267,6 +311,10 @@ export default function AdminPropertyBitacora() {
         <div className="admin-header__actions">
           <button type="button" className="btn btn-outline" onClick={handleExport} disabled={entries.length === 0}>
             {t("common.exportCsv")}
+          </button>
+          <button type="button" className="btn btn-outline" onClick={handlePdf} disabled={entries.length === 0 || pdfBusy}>
+            {pdfBusy ? <span className="spinner" /> : null}
+            {t("propertyLog.pdf.button")}
           </button>
         </div>
       </div>
@@ -410,7 +458,30 @@ export default function AdminPropertyBitacora() {
           {errors.descripcion && <span className="form-error">{t("contact.required")}</span>}
         </div>
 
-        {isGasto && !editing && (
+        {isGasto && (
+          <div className="form-row">
+            <div className="form-field">
+              <label htmlFor="pl-supplier">{t("propertyLog.form.supplier")}</label>
+              <input id="pl-supplier" maxLength={120} value={form.proveedor || ""} onChange={setField("proveedor")} />
+            </div>
+            <div className="form-field">
+              <label htmlFor="pl-method">{t("propertyLog.form.method")}</label>
+              <select id="pl-method" value={form.forma_pago || ""} onChange={setField("forma_pago")}>
+                <option value="">—</option>
+                {PAYMENT_METHODS.map((m) => (
+                  <option key={m} value={m}>
+                    {t(`paymentMethods.${m}`)}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <label className="access-control__checkbox">
+              <input type="checkbox" checked={Boolean(form.reembolsado)} onChange={(e) => setForm((p) => ({ ...p, reembolsado: e.target.checked }))} />
+              {t("propertyLog.form.reimbursed")}
+            </label>
+          </div>
+        )}
+        {isGasto && (
           <div className="form-field">
             <label>{t("propertyLog.form.receipt")}</label>
             <div className="pl-file-pick">

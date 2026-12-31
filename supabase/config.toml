@@ -38,6 +38,9 @@ verify_jwt = false
 [functions.reporte-semanal]
 verify_jwt = false
 
+[functions.resumen-correo-diario]
+verify_jwt = false
+
 [functions.seguimientos-resumen-diario]
 verify_jwt = false
 
@@ -51,6 +54,9 @@ verify_jwt = false
 verify_jwt = true
 
 [functions.enviar-correo]
+verify_jwt = true
+
+[functions.expediente-compartido]
 verify_jwt = true
 
 [functions.invitar-usuario]

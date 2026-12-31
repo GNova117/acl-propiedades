@@ -6,12 +6,12 @@ Supuesto: producción tiene **hasta aproximadamente el 6 de noviembre** (Agendar
 
 El SQL y las funciones ya se pueden aplicar solos al aceptar un cambio. Se enciende una vez, siguiendo `docs/publicacion-automatica.md` (la única llave nueva es `SUPABASE_ACCESS_TOKEN`). Mientras no se encienda, sigue valiendo lo de abajo.
 
-## 1H. «Cada mensaje se vuelve prospecto solo» (migración 0175) — agregado después
+## 1H. «Cada mensaje se vuelve prospecto solo» (migración 0179) — agregado después
 
-**Solo SQL**, sin funciones ni variables nuevas: con la publicación automática se aplica sola. A mano: pega `supabase/migrations/0175_cada_mensaje_del_sitio_se_vuelve_prospecto_solo.sql` en el SQL Editor (es re-ejecutable) y anótalo:
+**Solo SQL**, sin funciones ni variables nuevas: con la publicación automática se aplica sola. A mano: pega `supabase/migrations/0179_cada_mensaje_del_sitio_se_vuelve_prospecto_solo.sql` en el SQL Editor (es re-ejecutable) y anótalo:
 ```sql
 insert into supabase_migrations.schema_migrations (version, name) values
-  ('0175', 'cada_mensaje_del_sitio_se_vuelve_prospecto_solo') on conflict do nothing;
+  ('0179', 'cada_mensaje_del_sitio_se_vuelve_prospecto_solo') on conflict do nothing;
 ```
 Sin ella todo sigue como antes, con el botón «Pasar a prospecto».
 

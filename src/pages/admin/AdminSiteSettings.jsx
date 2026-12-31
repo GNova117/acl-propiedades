@@ -8,6 +8,7 @@ import { applySavedCities } from "../../lib/useLandingCities";
 import { CITIES_SETTING_KEY, DEFAULT_LANDING_CITIES, MAX_LANDING_CITIES, normalizeLandingCities, slugify } from "../../lib/zoneLandingPages";
 import LoadingState from "../../components/LoadingState";
 import LoadFailed from "../../components/LoadFailed";
+import SiteNoticeForm from "../../components/SiteNoticeForm";
 import OfficeSettingsForm from "../../components/OfficeSettingsForm";
 import UmaSettingsForm from "../../components/UmaSettingsForm";
 import AboutPhotoForm from "../../components/AboutPhotoForm";
@@ -128,6 +129,13 @@ export default function AdminSiteSettings() {
     setCities(cities.filter((c) => c !== city));
     setCityError("");
   };
+  const moveCityDown = (index) => {
+    if (index >= cities.length - 1) return;
+    const next = cities.slice();
+    [next[index], next[index + 1]] = [next[index + 1], next[index]];
+    setCities(next);
+  };
+
   const moveCityUp = (index) => {
     if (index === 0) return;
     const next = cities.slice();
@@ -161,6 +169,15 @@ export default function AdminSiteSettings() {
         </div>
       </div>
 
+      <nav className="admin-errors__filters" aria-label={t("siteSettings.index")}>
+        {["season", "office", "uma", "texts", "about", "cities"].map((key) => (
+          <button key={key} type="button" className="btn btn-outline btn-sm" onClick={() => document.getElementById(`ajuste-${key}`)?.scrollIntoView({ behavior: "smooth" })}>
+            {t(`siteSettings.sec_${key}`)}
+          </button>
+        ))}
+      </nav>
+
+      <div id="ajuste-season" />
       {seasonFailed ? (
         <div className="card admin-form site-settings" data-testid="season-settings">
           <LoadFailed
@@ -217,10 +234,16 @@ export default function AdminSiteSettings() {
         </div>
       </form>
       )}
+      <SiteNoticeForm />
+      <div id="ajuste-office" />
       <OfficeSettingsForm />
+      <div id="ajuste-uma" />
       <UmaSettingsForm />
+      <div id="ajuste-texts" />
       <SiteTextsForm />
+      <div id="ajuste-about" />
       <AboutPhotoForm />
+      <div id="ajuste-cities" />
       {citiesState !== "ready" ? (
         <div className="card admin-form site-settings" data-testid="cities-settings">
           {citiesState === "loading" ? (
@@ -248,6 +271,7 @@ export default function AdminSiteSettings() {
                 </span>
                 <span className="site-settings__city-actions">
                   <button type="button" className="btn btn-outline btn-sm" onClick={() => moveCityUp(index)} disabled={index === 0} aria-label={t("siteSettings.cities.up", { city })}>↑</button>
+                  <button type="button" className="btn btn-outline btn-sm" onClick={() => moveCityDown(index)} disabled={index === cities.length - 1} aria-label={t("siteSettings.cities.down", { city })}>↓</button>
                   <button type="button" className="btn btn-outline btn-sm" onClick={() => removeCity(city)} aria-label={t("siteSettings.cities.remove", { city })}>✕</button>
                 </span>
               </li>

@@ -5,6 +5,17 @@ import { SOLICITUD_AVALUO_LIST_FIELDS } from "../../solicitudAvaluo";
 import { SOLICITUD_CREDITO_LIST_FIELDS } from "../../solicitudCredito";
 import { fetchAll, isMissingColumn } from "./shared.js";
 
+// 1164 y 1165: la lista trae el estatus; si la base aún no tiene la columna (SQL 0175), se pide sin él.
+async function listWithStatus(table, fields) {
+  const query = (columns) => fetchAll(() => supabase.from(table).select(columns.join(", ")).order("fecha_creacion", { ascending: false }).order("id"));
+  try {
+    return await query([...fields, "estatus"]);
+  } catch (error) {
+    if (!isMissingColumn(error)) throw error;
+    return query(fields);
+  }
+}
+
 export const documentsMethods = {
   async getDocumentTemplates() {
     const { data, error } = await supabase.from("document_templates").select("*").order("name");
@@ -53,6 +64,11 @@ export const documentsMethods = {
     // Visto / abierto y recordatorios llegan con la migración 0143; sin ella se pide lo de antes.
     const withProgress = `${cols},viewed_at,opened_at,last_reminder_at,reminder_count`;
     const load = (select) => fetchAll(() => supabase.from("signing_requests").select(select).order("created_at", { ascending: false }).order("id"));
+    try {
+      return await load(`${withProgress},group_id`);
+    } catch (error) {
+      if (!isMissingColumn(error)) throw error;
+    }
     try {
       return await load(withProgress);
     } catch (error) {
@@ -117,9 +133,7 @@ export const documentsMethods = {
 
   // Solicitudes de avalúo (formato INFONAVIT). RLS: apartado 'valuacion'.
   async getSolicitudesAvaluo() {
-    return fetchAll(() =>
-      supabase.from("solicitudes_avaluo").select(SOLICITUD_AVALUO_LIST_FIELDS.join(", ")).order("fecha_creacion", { ascending: false }).order("id"),
-    );
+    return listWithStatus("solicitudes_avaluo", SOLICITUD_AVALUO_LIST_FIELDS);
   },
 
   async getSolicitudAvaluoById(id) {
@@ -150,9 +164,7 @@ export const documentsMethods = {
 
   // Solicitudes de inscripción de crédito (formato INFONAVIT). RLS: apartado 'credito_infonavit'.
   async getSolicitudesCredito() {
-    return fetchAll(() =>
-      supabase.from("solicitudes_credito").select(SOLICITUD_CREDITO_LIST_FIELDS.join(", ")).order("fecha_creacion", { ascending: false }).order("id"),
-    );
+    return listWithStatus("solicitudes_credito", SOLICITUD_CREDITO_LIST_FIELDS);
   },
 
   async getSolicitudCreditoById(id) {

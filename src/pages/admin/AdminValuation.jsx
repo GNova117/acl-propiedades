@@ -3,6 +3,7 @@ import { dateLocale } from "../../lib/dateLocale";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import ClosedSales from "../../components/ClosedSales";
 import MarketComparables from "../../components/MarketComparables";
 import ValuationMap from "../../components/ValuationMap";
 import { useAuth } from "../../context/useAuth.js";
@@ -10,7 +11,7 @@ import { db } from "../../lib/dataStore";
 import { formatArea, formatMXN } from "../../lib/format";
 import ZoneSelect from "../../components/ZoneSelect";
 import { polygonAreaM2, polygonToLocalMeters } from "../../lib/geoArea";
-import { MAX_SPREAD_PCT, estimateValue } from "../../lib/valuation";
+import { ADJUSTMENT_KEYS, MAX_SPREAD_PCT, cleanAdjustments, estimateValue } from "../../lib/valuation";
 import { downloadValuationPdf } from "../../lib/valuationPdf";
 import { valuationPdfLabels, valuationRowToPdfData, valuationWhatsappUrl } from "../../lib/valuationShare";
 import "./AdminValuation.css";
@@ -37,6 +38,8 @@ function measuredTotals(shapes) {
 const shapesSignature = (shapes, kind) =>
   JSON.stringify(shapes.filter((s) => s.kind === kind).map((s) => [s.id, s.points, s.levels]));
 
+const HISTORY_PAGE = 10;
+
 export default function AdminValuation() {
   const { t } = useTranslation();
   const { hasSection } = useAuth();
@@ -51,9 +54,12 @@ export default function AdminValuation() {
   const [areas, setAreas] = useState({ land: "", built: "" });
   const [fromMap, setFromMap] = useState({ land: false, built: false });
   const [spreadPct, setSpreadPct] = useState(String(DEFAULT_SPREAD_PCT));
+  const [adjustments, setAdjustments] = useState({});
   const [downloading, setDownloading] = useState(false);
   const [reference, setReference] = useState("");
   const [history, setHistory] = useState([]);
+  const [historySearch, setHistorySearch] = useState("");
+  const [historyLimit, setHistoryLimit] = useState(HISTORY_PAGE);
   const [saving, setSaving] = useState(false);
   const [savedId, setSavedId] = useState(null);
   const [clients, setClients] = useState([]);
@@ -66,8 +72,8 @@ export default function AdminValuation() {
       setZones(data);
       const wanted = prefill?.zoneName && data.find((z) => z.name === prefill.zoneName);
       if (wanted) setZoneId(wanted.id);
-      else if (data.length > 0) setZoneId(data[0].id);
     }).catch(notifyLoadError);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- a propósito: el efecto no debe repetirse por esto
   }, []);
 
   useEffect(() => {
@@ -122,11 +128,11 @@ export default function AdminValuation() {
 
   useEffect(() => {
     setSavedId(null);
-  }, [areas, zoneId, spreadPct, shapes, reference, clientId, propertyId]);
+  }, [areas, zoneId, spreadPct, adjustments, shapes, reference, clientId, propertyId]);
 
   const result = useMemo(
-    () => estimateValue({ landArea: areas.land, builtArea: areas.built, landRate, builtRate, spreadPct }),
-    [areas, landRate, builtRate, spreadPct]
+    () => estimateValue({ landArea: areas.land, builtArea: areas.built, landRate, builtRate, spreadPct, adjustments }),
+    [areas, landRate, builtRate, spreadPct, adjustments]
   );
 
   const landArea = Number(areas.land) || 0;
@@ -235,6 +241,7 @@ export default function AdminValuation() {
         land_rate: landRate,
         built_rate: builtRate,
         spread_pct: Number(spreadPct) || 0,
+        adjustments: result.adjustmentPct || Object.keys(cleanAdjustments(adjustments)).length ? cleanAdjustments(adjustments) : null,
         land_value: result.landValue,
         built_value: result.builtValue,
         low: result.low,
@@ -260,6 +267,28 @@ export default function AdminValuation() {
       notify(err.message || t("valuation.history.deleteError"));
     }
   };
+
+  // Carga una valuación guardada en el formulario; al guardar queda como una nueva, la anterior no se toca.
+  const openSaved = (row) => {
+    const match = zones.find((z) => z.name === row.zone_name);
+    setZoneId(match ? match.id : "");
+    setShapes(Array.isArray(row.shapes) ? row.shapes : []);
+    setAreas({ land: row.land_area ? String(row.land_area) : "", built: row.built_area ? String(row.built_area) : "" });
+    setFromMap({ land: false, built: false });
+    setSpreadPct(String(row.spread_pct ?? DEFAULT_SPREAD_PCT));
+    setAdjustments(row.adjustments || {});
+    setReference(row.reference || "");
+    setClientId(row.client_id || "");
+    setPropertyId(row.property_id || "");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const matchingHistory = history.filter((row) =>
+    `${clientById[row.client_id]?.name || ""} ${row.reference || ""} ${row.zone_name || ""} ${propertyById[row.property_id]?.title || ""}`
+      .toLowerCase()
+      .includes(historySearch.trim().toLowerCase())
+  );
+  const shownHistory = matchingHistory.slice(0, historyLimit);
 
   const areaField = (kind, id, label) => (
     <div className="form-field">
@@ -343,7 +372,7 @@ export default function AdminValuation() {
               <>
                 <div className="form-field">
                   <label htmlFor="val-zone">{t("valuation.zone")}</label>
-                  <ZoneSelect id="val-zone" value={zoneId} onChange={(e) => setZoneId(e.target.value)} zones={zones} valueKey="id" />
+                  <ZoneSelect id="val-zone" value={zoneId} onChange={(e) => setZoneId(e.target.value)} zones={zones} valueKey="id" emptyLabel={t("valuation.chooseZone")} />
                 </div>
 
                 <dl className="valuation-rates" aria-label={t("valuation.zoneRates")}>
@@ -417,6 +446,27 @@ export default function AdminValuation() {
                 onChange={(e) => setSpreadPct(e.target.value)}
               />
             </div>
+
+            <fieldset className="valuation-adjustments">
+              <legend>{t("valuation.adjustments.title")}</legend>
+              <div className="form-row">
+                {ADJUSTMENT_KEYS.map((key) => (
+                  <div className="form-field" key={key}>
+                    <label htmlFor={`val-adj-${key}`}>{t(`valuation.adjustments.${key}`)}</label>
+                    <input
+                      id={`val-adj-${key}`}
+                      type="number"
+                      min={-MAX_SPREAD_PCT}
+                      max={MAX_SPREAD_PCT}
+                      step="1"
+                      value={adjustments[key] ?? ""}
+                      onChange={(e) => setAdjustments((prev) => ({ ...prev, [key]: e.target.value }))}
+                    />
+                  </div>
+                ))}
+              </div>
+              <span className="form-hint">{t("valuation.adjustments.hint")}</span>
+            </fieldset>
           </div>
 
           <div className="card valuation-result" aria-live="polite">
@@ -446,6 +496,12 @@ export default function AdminValuation() {
                         {t("valuation.builtRate")} · {formatArea(builtArea)} × {formatMXN(builtRate)}
                       </dt>
                       <dd>{formatMXN(result.builtValue)}</dd>
+                    </div>
+                  )}
+                  {result.adjustmentPct !== 0 && (
+                    <div>
+                      <dt>{t("valuation.adjustments.line", { pct: result.adjustmentPct > 0 ? `+${result.adjustmentPct}` : result.adjustmentPct })}</dt>
+                      <dd>{formatMXN(result.adjustmentValue)}</dd>
                     </div>
                   )}
                 </dl>
@@ -480,6 +536,8 @@ export default function AdminValuation() {
         </div>
       </div>
 
+      <ClosedSales zoneName={zone?.name} builtArea={builtArea} />
+
       <MarketComparables
         zoneName={zone?.name}
         builtArea={builtArea}
@@ -489,11 +547,14 @@ export default function AdminValuation() {
 
       <div className="card valuation-card valuation-history">
         <h2 className="valuation-card__title">{t("valuation.history.title")}</h2>
+        {history.length > 0 && (
+          <input type="search" className="field-control" value={historySearch} onChange={(e) => { setHistorySearch(e.target.value); setHistoryLimit(HISTORY_PAGE); }} placeholder={t("valuation.history.search")} aria-label={t("valuation.history.search")} />
+        )}
         {history.length === 0 ? (
           <p className="form-hint">{t("valuation.history.empty")}</p>
         ) : (
           <ul className="valuation-history__list">
-            {history.map((row) => (
+            {shownHistory.map((row) => (
               <li key={row.id} className="valuation-history__item">
                 <div className="valuation-history__info">
                   <strong>{clientById[row.client_id]?.name || row.reference || t("valuation.history.noReference")}</strong>
@@ -509,6 +570,9 @@ export default function AdminValuation() {
                   {formatMXN(row.low)} – {formatMXN(row.high)}
                 </span>
                 <div className="valuation-history__actions">
+                  <button type="button" className="btn btn-outline btn-sm" onClick={() => openSaved(row)}>
+                    {t("valuation.history.open")}
+                  </button>
                   <button type="button" className="btn btn-outline btn-sm" disabled={downloading} onClick={() => runPdf(valuationRowToPdfData(row))}>
                     {t("valuation.pdf.download")}
                   </button>
@@ -526,6 +590,11 @@ export default function AdminValuation() {
               </li>
             ))}
           </ul>
+        )}
+        {matchingHistory.length > shownHistory.length && (
+          <button type="button" className="btn btn-outline btn-sm" onClick={() => setHistoryLimit((n) => n + HISTORY_PAGE)}>
+            {t("valuation.history.more", { count: matchingHistory.length - shownHistory.length })}
+          </button>
         )}
       </div>
     </div>

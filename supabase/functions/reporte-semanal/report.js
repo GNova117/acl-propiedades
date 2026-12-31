@@ -236,3 +236,12 @@ export function resolveRecipients(accessRows, override) {
         .map((row) => row.email);
   return Array.from(new Set(emails.map((e) => String(e || "").trim().toLowerCase()).filter((e) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e))));
 }
+
+// 1148: a quién le falta. Sin fila de la semana, a todos; con fila, solo a quien no está en `enviados`. Las filas viejas (sin la
+// lista) con destinatarios ya cuentan como enviadas.
+export function pendingRecipients(recipients, row) {
+  if (!row) return recipients;
+  const sent = Array.isArray(row.enviados) ? row.enviados : [];
+  if (sent.length === 0) return Number(row.destinatarios) > 0 ? [] : recipients;
+  return recipients.filter((to) => !sent.includes(to));
+}

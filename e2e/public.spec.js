@@ -96,6 +96,8 @@ test.describe("Navegación y preferencias", () => {
   });
 
   test("pie de página: todos sus enlaces internos cargan", async ({ page, go }) => {
+    // Recorre una página por enlace: con el pie completo, 30 s no alcanzan en WebKit (cada carga tarda unos 2 s).
+    test.slow();
     await go("/");
     const enlaces = await page.locator("footer a").evaluateAll((as) => [...new Set(as.map((a) => a.getAttribute("href")).filter((h) => h?.startsWith("/")))]);
     expect(enlaces.length).toBeGreaterThan(5);

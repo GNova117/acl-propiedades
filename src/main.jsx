@@ -87,6 +87,7 @@ const startSplashClock = () => {
 };
 i18nReady.then(startSplashClock, startSplashClock);
 
+// eslint-disable-next-line react/only-export-components -- ayudante que vive junto a su componente
 function Root() {
   const [showLoader, setShowLoader] = useState(shouldShowSplash);
   const [splashMs] = useState(() => Math.max(SPLASH_FADE_MS, SPLASH_MS - (performance.now() - (splashFrom ?? performance.now()))));

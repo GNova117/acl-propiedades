@@ -388,3 +388,20 @@ describe("monthlyProfit", () => {
     expect(months.reduce((sum, m) => sum + m.sold, 0)).toBe(3);
   });
 });
+
+describe("comparePeriods con el año en curso", () => {
+  const row = (fecha) => ({ fecha, year: Number(fecha.slice(0, 4)), month: Number(fecha.slice(5, 7)) - 1, price: 100, type: "casa", property: { type: "casa" } });
+  const rows = [row("2025-02-10"), row("2025-11-20"), row("2026-03-01")];
+
+  it("compara contra los mismos días del año anterior", () => {
+    const result = comparePeriods(rows, { year: 2026, today: "2026-06-30" });
+    expect(result.partial).toBe(true);
+    expect(result.prior.count).toBe(1);
+  });
+
+  it("un año ya cerrado se compara completo", () => {
+    const result = comparePeriods(rows, { year: 2026, today: "2027-01-05" });
+    expect(result.partial).toBe(false);
+    expect(result.prior.count).toBe(2);
+  });
+});

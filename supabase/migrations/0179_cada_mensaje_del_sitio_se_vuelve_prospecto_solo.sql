@@ -173,14 +173,15 @@ begin
   begin
     if tg_op = 'UPDATE' and new.status = 'spam' then
       -- Solo el prospecto que creó este mensaje y que nadie ha tocado: sin ediciones (updated_at), contactos, citas, selecciones,
-      -- cliente ni otro mensaje.
+      -- solicitudes de crédito, cliente ni otro mensaje.
       delete from prospectos p
       where p.message_id = new.id and p.created_by = 'sitio' and p.stage = 'nuevo'
         and p.updated_at = p.created_at and p.last_contact_at is null and p.next_followup_at is null and p.client_id is null
         and not exists (select 1 from contact_messages c where c.prospecto_id = p.id and c.id <> new.id)
         and not exists (select 1 from prospecto_contactos c where c.prospecto_id = p.id)
         and not exists (select 1 from agenda_citas c where c.prospecto_id = p.id)
-        and not exists (select 1 from property_selections s where s.prospecto_id = p.id);
+        and not exists (select 1 from property_selections s where s.prospecto_id = p.id)
+        and not exists (select 1 from solicitudes_credito s where s.prospecto_id = p.id);
     else
       perform promote_contact_message(new.id);
     end if;

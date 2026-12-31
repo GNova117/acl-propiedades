@@ -6,6 +6,7 @@ import { db } from "../../lib/dataStore";
 import { useQuery } from "../../lib/useQuery";
 import { queries } from "../../lib/queries";
 import { buildAdvisorStats } from "../../lib/advisorStats";
+import { advisorImpact, advisorItems } from "../../lib/advisorImpact";
 import "./admin.css";
 import LoadingState from "../../components/LoadingState";
 import { confirmDialog } from "../../lib/toast";
@@ -32,6 +33,9 @@ export default function AdminAdvisors() {
   const propertiesQ = useQuery(queries.properties);
   const timeOffQ = useQuery(queries.timeOff, { enabled: canAgenda });
   const [now, setNow] = useState(() => new Date());
+  const [leaving, setLeaving] = useState(null); // 1178: asesor por eliminar que aún tiene cosas a su nombre
+  const [heir, setHeir] = useState("");
+  const [moving, setMoving] = useState(false);
 
   const load = () => {
     setLoading(true);
@@ -63,10 +67,42 @@ export default function AdminAdvisors() {
     [advisors, prospectsQ.data, propertiesQ.data, visitsQ.data, citasQ.data, timeOffQ.data, now]
   );
 
-  const handleDelete = async (id) => {
-    if (!await confirmDialog(deletePrompt(t, advisors.find((row) => row.id === id)?.name))) return;
+  const lists = () => ({ citas: citasQ.data ?? NONE, prospects: prospectsQ.data ?? NONE, properties: propertiesQ.data ?? NONE });
+
+  const remove = async (id) => {
     await tryAction(() => db.deleteAdvisor(id));
     load();
+  };
+
+  const handleDelete = async (id) => {
+    const impact = advisorImpact(id, lists());
+    if (impact.total > 0) {
+      setHeir("");
+      setLeaving({ id, impact, name: advisors.find((a) => a.id === id)?.name || "" });
+      return;
+    }
+    if (await confirmDialog(deletePrompt(t, advisors.find((a) => a.id === id)?.name))) await remove(id);
+  };
+
+  const reassignAndDelete = async () => {
+    setMoving(true);
+    const items = advisorItems(leaving.id, lists());
+    const ok = await tryAction(async () => {
+      for (const p of items.prospects) await db.updateProspect(p.id, { advisor_id: heir });
+      for (const c of items.citas) await db.updateAgendaCita(c.id, { ...c, advisor_id: heir });
+      for (const p of items.properties) {
+        const others = (p.advisor_ids || []).filter((a) => a !== leaving.id && a !== heir);
+        await db.setPropertyAdvisors(p.id, [...others, heir]);
+      }
+    });
+    if (ok) {
+      await remove(leaving.id);
+      setLeaving(null);
+      prospectsQ.reload?.();
+      citasQ.reload?.();
+      propertiesQ.reload?.();
+    }
+    setMoving(false);
   };
 
   const locale = i18n.language?.startsWith("en") ? "en-US" : "es-MX";
@@ -88,6 +124,47 @@ export default function AdminAdvisors() {
           {t("admin.newAdvisor")}
         </Link>
       </div>
+
+      {leaving && (
+        <div className="card advisor-leaving" role="group" aria-label={t("advisorList.leaving.title", { name: leaving.name })} data-testid="advisor-leaving">
+          <h2 className="mt-0">{t("advisorList.leaving.title", { name: leaving.name })}</h2>
+          <p>{t("advisorList.leaving.has", leaving.impact)}</p>
+          <div className="form-field">
+            <label htmlFor="advisor-heir">{t("advisorList.leaving.heir")}</label>
+            <select id="advisor-heir" value={heir} onChange={(e) => setHeir(e.target.value)}>
+              <option value="">—</option>
+              {advisors
+                .filter((a) => a.id !== leaving.id && a.active !== false)
+                .map((a) => (
+                  <option key={a.id} value={a.id}>
+                    {a.name}
+                  </option>
+                ))}
+            </select>
+          </div>
+          <div className="admin-form__actions">
+            <button type="button" className="btn btn-primary btn-sm" onClick={reassignAndDelete} disabled={!heir || moving}>
+              {moving ? <span className="spinner" /> : null}
+              {t("advisorList.leaving.move")}
+            </button>
+            <button
+              type="button"
+              className="btn btn-danger btn-sm"
+              disabled={moving}
+              onClick={async () => {
+                if (!(await confirmDialog(t("advisorList.deleteWithImpact", leaving.impact)))) return;
+                setLeaving(null);
+                await remove(leaving.id);
+              }}
+            >
+              {t("advisorList.leaving.without")}
+            </button>
+            <button type="button" className="btn btn-outline btn-sm" onClick={() => setLeaving(null)} disabled={moving}>
+              {t("common.cancel")}
+            </button>
+          </div>
+        </div>
+      )}
 
       {canProspects && !loading && (
         <ul className="advisor-totals" aria-label={t("advisorList.totals")}>
@@ -132,7 +209,12 @@ export default function AdminAdvisors() {
                   <td className="cell-photo">{advisor.photo_url && <img src={advisor.photo_url} alt="" />}</td>
                   <td className="cell-name">
                     <strong>{advisor.name}</strong>
-                    <span className="advisor-contact">{[advisor.phone, advisor.email].filter(Boolean).join(" · ")}</span>
+                    {advisor.phone && <span className="advisor-contact">{advisor.phone}</span>}
+                    {advisor.email && (
+                      <span className="advisor-contact advisor-contact--email" title={advisor.email} tabIndex={0}>
+                        {advisor.email}
+                      </span>
+                    )}
                     {absentUntil && <span className="advisor-away" data-away="1">{t("absences.awayUntil", { date: dayLabel(absentUntil) })}</span>}
                   </td>
                   <td className="cell-stat cell-open" data-label={t("advisorList.short.openProspects")}>

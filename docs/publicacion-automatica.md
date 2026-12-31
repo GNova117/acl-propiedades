@@ -1,6 +1,6 @@
 # Publicación automática en Supabase
 
-`.github/workflows/publicar.yml` hace lo que antes se hacía a mano al aceptar un cambio: **aplica el SQL que falte** y **sube las 17
+`.github/workflows/publicar.yml` hace lo que antes se hacía a mano al aceptar un cambio: **aplica el SQL que falte** y **sube las 19
 funciones** a Supabase. El sitio lo sigue publicando Vercel, como siempre.
 
 Nace **apagada**. Para encenderla, una sola vez:
