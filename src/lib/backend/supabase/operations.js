@@ -1,3 +1,4 @@
+import { generateFolio } from "../../propertyInspection";
 // Backend con Supabase: métodos de «operations» (50). Se juntan en supabaseBackend.js; `this` es el objeto completo, así que
 // un método puede llamar a los de otros módulos como siempre.
 import { remodelTracking } from "../../remodel";
@@ -422,12 +423,15 @@ export const operationsMethods = {
     const { data: sessionData } = await supabase.auth.getSession();
     const preparedChecklist = await uploadInspectionChecklistPhotos(id, checklist);
     const row = { id, ...fields, checklist: preparedChecklist, created_by: sessionData?.session?.user?.email || null };
-    const { data, error } = await supabase.from("property_inspections").insert(row).select().single();
+    const insert = (values) => supabase.from("property_inspections").insert(values).select().single();
+    let { data, error } = await insert(row);
+    // Sin la migración 0179 nadie asigna el folio: se genera aquí como antes.
+    if (error?.code === "23502" && /folio/.test(error.message || "")) ({ data, error } = await insert({ ...row, folio: generateFolio() }));
     if (error) throw error;
     return data;
   },
 
-  async updateInspection(id, { checklist, ...fields }) {
+  async updateInspection(id, { checklist, folio: _folio, ...fields }) {
     const preparedChecklist = await uploadInspectionChecklistPhotos(id, checklist);
     const { data, error } = await supabase
       .from("property_inspections")

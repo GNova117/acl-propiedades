@@ -25,7 +25,7 @@ test("un formulario vacío no avanza ni guarda: señala lo que falta y lleva el 
   }
   await expect(page.locator("#c-name")).toBeFocused();
 
-  await press(page.getByRole("button", { name: "Guardar" }));
+  await press(page.getByRole("button", { name: "Guardar", exact: true }));
   await expect(page).toHaveURL(/\/admin\/clientes\/nuevo$/);
   for (const clave of ["dh_apellido_paterno", "dh_nombres", "fecha_nacimiento", "curp", "dh_calle_numero", "dh_codigo_postal"]) {
     await expect(page.locator(`#c-${clave}-error`), clave).toHaveText("Este campo es obligatorio");
@@ -44,20 +44,20 @@ test("contado: además de los 3 primeros pasos se piden el teléfono de la empre
   await page.fill("#c-rfc", "   ");
   await expect(page.getByRole("button", { name: /Domicilio/ })).toBeDisabled(); // con un paso incompleto se cierran los de después
   await press(page.getByRole("button", { name: /Datos básicos/ }));
-  await press(page.getByRole("button", { name: "Guardar" }));
+  await press(page.getByRole("button", { name: "Guardar", exact: true }));
   await expect(page.locator("#c-rfc-error")).toBeVisible();
   await expect(page.locator("#c-rfc")).toBeFocused();
 
   // Con eso corregido, aún faltan el teléfono de la empresa (sin pedir su razón social) y las 2 referencias.
   await page.fill("#c-rfc", "XAXX010101000");
-  await press(page.getByRole("button", { name: "Guardar" }));
+  await press(page.getByRole("button", { name: "Guardar", exact: true }));
   await expect(page).toHaveURL(/\/admin\/clientes\/nuevo$/);
   await expect(page.locator("#c-tel_empresa-error")).toHaveText("Este campo es obligatorio");
   await expect(page.locator("#c-tel_empresa")).toBeFocused();
   await expect(page.locator('label[for="c-razon_social_nombre"]')).toContainText("(opcional)");
   await page.fill("#c-tel_empresa", "8717771234");
   await siguientePaso(page);
-  await press(page.getByRole("button", { name: "Guardar" }));
+  await press(page.getByRole("button", { name: "Guardar", exact: true }));
   await expect(page).toHaveURL(/\/admin\/clientes\/nuevo$/);
   for (const clave of ["referencia1_nombre", "referencia1_telefono", "referencia2_nombre", "referencia2_telefono"]) {
     await expect(page.locator(`#c-${clave}-error`), clave).toHaveText("Este campo es obligatorio");
@@ -67,7 +67,7 @@ test("contado: además de los 3 primeros pasos se piden el teléfono de la empre
     await page.fill(`#c-referencia${n}_telefono`, `871555020${n}`);
     await page.fill(`#c-referencia${n}_direccion`, `Calle Referencia ${n}`);
   }
-  await press(page.getByRole("button", { name: "Guardar" }));
+  await press(page.getByRole("button", { name: "Guardar", exact: true }));
   await expect(page).toHaveURL(/\/admin\/clientes$/);
 });
 
@@ -114,7 +114,7 @@ test("comprador con INFONAVIT: NSS y contraseña en pasos aparte, razón social 
   await siguientePaso(page);
 
   // Referencias: obligatorias con crédito; Guardar no deja pasar sin ellas.
-  await press(page.getByRole("button", { name: "Guardar" }));
+  await press(page.getByRole("button", { name: "Guardar", exact: true }));
   await expect(page).toHaveURL(/\/admin\/clientes\/nuevo$/);
   await expect(page.locator("#c-referencia1_nombre-error")).toHaveText("Este campo es obligatorio");
   for (const n of [1, 2]) {
@@ -122,7 +122,7 @@ test("comprador con INFONAVIT: NSS y contraseña en pasos aparte, razón social 
     await page.fill(`#c-referencia${n}_telefono`, `871555020${n}`);
     await page.fill(`#c-referencia${n}_direccion`, `Calle Referencia ${n}`);
   }
-  await press(page.getByRole("button", { name: "Guardar" }));
+  await press(page.getByRole("button", { name: "Guardar", exact: true }));
   await expect(page).toHaveURL(/\/admin\/clientes$/);
 
   const guardado = await page.evaluate(() => JSON.parse(localStorage.getItem("acl_local_clients") || "[]").find((c) => c.name === "Manuel Alejandro Chacon Orta"));
@@ -170,14 +170,14 @@ test("vendedor de contado: se piden sus 2 referencias, sin NSS, contraseña ni e
   await expect(page.locator('label[for="c-nss"]')).toContainText("(opcional)");
   await expect(page.getByRole("button", { name: /Empresa donde trabaja/ })).toHaveCount(0);
 
-  await press(page.getByRole("button", { name: "Guardar" }));
+  await press(page.getByRole("button", { name: "Guardar", exact: true }));
   await expect(page).toHaveURL(/\/admin\/clientes\/nuevo$/);
   await expect(page.locator("#c-referencia1_nombre-error")).toHaveText("Este campo es obligatorio");
   await expect(page.locator("#c-referencia1_nombre")).toBeFocused();
 
   await press(page.getByRole("button", { name: /Número de seguro social/ })); // llenarExpediente arranca en el paso del NSS
   await llenarExpediente(page, { tipo: "vendedor", financiamiento: "contado" });
-  await press(page.getByRole("button", { name: "Guardar" }));
+  await press(page.getByRole("button", { name: "Guardar", exact: true }));
   await expect(page).toHaveURL(/\/admin\/clientes$/);
 });
 
@@ -188,13 +188,13 @@ test("vendedor con INFONAVIT: NSS, contraseña, 2 referencias y número de créd
   await expect(page.getByRole("button", { name: /Empresa donde trabaja/ })).toHaveCount(0);
   await expect(page.getByRole("button", { name: /Datos de la venta/ })).toBeVisible();
 
-  await press(page.getByRole("button", { name: "Guardar" }));
+  await press(page.getByRole("button", { name: "Guardar", exact: true }));
   await expect(page).toHaveURL(/\/admin\/clientes\/nuevo$/);
   await expect(page.locator("#c-nss-error")).toBeVisible();
   await expect(page.locator("#c-nss")).toBeFocused();
 
   await llenarExpediente(page, { tipo: "vendedor", financiamiento: "infonavit" });
-  await press(page.getByRole("button", { name: "Guardar" }));
+  await press(page.getByRole("button", { name: "Guardar", exact: true }));
   await expect(page).toHaveURL(/\/admin\/clientes$/);
 
   const guardado = await page.evaluate(() => JSON.parse(localStorage.getItem("acl_local_clients") || "[]").find((c) => c.name === "Vendedor Infonavit QA"));

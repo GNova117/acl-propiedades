@@ -17,6 +17,7 @@ import {
   requiredFormKeys,
   stepsWithErrors,
   validateClientForm,
+  validateClientQuick,
   validateClientStep,
 } from "../../lib/clientFormSteps";
 import { clearDraft, draftKey, isMeaningful, loadDraft, saveDraft } from "../../lib/formDraft";
@@ -332,9 +333,12 @@ export default function AdminClientForm() {
     goToStep(currentStep + 1);
   };
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = (e) => {
     e.preventDefault();
-    const all = validateClientForm(form, validationOptions);
+    return save(validateClientForm(form, validationOptions));
+  };
+
+  const save = async (all) => {
     setErrors(all);
     const first = Object.keys(all)[0];
     if (first) {
@@ -668,6 +672,11 @@ export default function AdminClientForm() {
             <button type="submit" className="btn btn-primary" disabled={saving}>
               {saving ? <span className="spinner" /> : null}
               {t("common.save")}
+            </button>
+          )}
+          {!readOnly && Object.values(validateClientForm(form, validationOptions)).includes("required") && (
+            <button type="button" className="btn btn-outline" disabled={saving} onClick={() => save(validateClientQuick(form, validationOptions))}>
+              {t("clients.saveIncomplete")}
             </button>
           )}
           <button type="button" className="btn btn-outline" onClick={() => navigate("/admin/clientes")}>
