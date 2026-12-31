@@ -4,6 +4,7 @@ import "./ZoneFaq.css";
 
 // Preguntas frecuentes de una ciudad o colonia: texto propio (no solo el listado) para que la página tenga contenido que responder.
 // Las cifras salen del mercado real de ese momento (propiedades disponibles y precio mediano); sin datos, la respuesta no inventa nada.
+// eslint-disable-next-line react/only-export-components -- ayudante que vive junto a su componente
 export function buildZoneFaq(t, { place, summary, formatPrice }) {
   const count = summary?.available;
   return [

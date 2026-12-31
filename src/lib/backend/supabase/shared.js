@@ -10,6 +10,13 @@ export function isMissingColumn(error) {
   return error?.code === "42703" || error?.code === "PGRST204";
 }
 
+// Guarda con las columnas nuevas; si la base aún no las tiene y ninguna trae dato, guarda sin ellas (así lo de siempre sigue funcionando).
+export async function saveWithNewColumns(payload, newKeys, run) {
+  const result = await run(payload);
+  if (!result.error || !isMissingColumn(result.error) || newKeys.some((key) => payload[key])) return result;
+  return run(Object.fromEntries(Object.entries(payload).filter(([key]) => !newKeys.includes(key))));
+}
+
 export function isMissingTable(error) {
   return error?.code === "42P01" || error?.code === "PGRST205";
 }

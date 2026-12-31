@@ -46,7 +46,7 @@ export function formatChange(current, previous, money) {
   const sign = ch.diff > 0 ? "+" : "-";
   const amount = money ? mxn(Math.abs(ch.diff)) : int(Math.abs(ch.diff));
   // En pesos el porcentaje sobra (cifras grandes); en conteos sí ayuda.
-  return `${sign}${amount}${!money && ch.pct != null ? ` (${ch.pct > 0 ? "+" : ""}${String(ch.pct).replace(".", ",")} %)` : ""}`;
+  return `${sign}${amount}${!money && ch.pct != null ? ` (${ch.pct > 0 ? "+" : ""}${ch.pct} %)` : ""}`;
 }
 
 export async function buildMonthlyReportPdf(report, labels, { template } = {}) {
@@ -120,6 +120,19 @@ export async function buildMonthlyReportPdf(report, labels, { template } = {}) {
     await row([labels.metrics[key], fmt(cur), fmt(prev), formatChange(cur, prev, money)], kpiCols);
   }
 
+  // El mismo mes del año anterior.
+  if (report.lastYear && labels.lastYearTitle) {
+    await heading(labels.lastYearTitle);
+    await row([labels.colConcept, labels.colThis, labels.colLastYear, labels.colChange], kpiCols, { fontStyle: bold });
+    for (const { key, money } of KPI_ROWS) {
+      const cur = report.current[key];
+      const before = report.lastYear[key];
+      if (cur == null) continue;
+      const fmt = (v) => (v == null ? "-" : money ? mxn(v) : int(v));
+      await row([labels.metrics[key], fmt(cur), fmt(before), formatChange(cur, before, money)], kpiCols);
+    }
+  }
+
   // Listas por categoría (solo las que el rol puede ver y tienen datos)
   const listCols = [
     { x: MARGIN_LEFT, width: 380 },
@@ -148,6 +161,14 @@ export async function buildMonthlyReportPdf(report, labels, { template } = {}) {
   await list(labels.visitsByInterestTitle, report.visitsByInterest, (k) => labels.interests[k] || k);
   await list(labels.messagesByChannelTitle, report.messagesByChannel, (k) => labels.channels[k] || k);
   await list(labels.estimatesByZoneTitle, report.estimatesByZone, (k) => k);
+
+  // Comentarios de dirección, respetando los renglones que escribieron.
+  if (labels.comments?.trim()) {
+    await heading(labels.commentsTitle);
+    for (const paragraph of labels.comments.trim().split(/\n+/)) {
+      for (const line of sanitize(paragraph).match(/.{1,90}(\s|$)|.{1,90}/g) || []) await row([line.trim()], [{ x: MARGIN_LEFT, width: CONTENT_WIDTH }]);
+    }
+  }
 
   await ensureSpace(ROW_H * 3);
   y -= ROW_H;

@@ -11,7 +11,6 @@ import ZoneSelect from "../../components/ZoneSelect";
 import { searchAddress } from "../../lib/geocode";
 import { mainAfterRemove, moveItem, moveWithMain } from "../../lib/imageOrder";
 import { imageKey, sortBySpace } from "../../lib/photoMeta";
-import { photoWarnings } from "../../lib/photoCheck";
 import { addressQuery, formatCoordinate } from "../../lib/addressSearch";
 import ImageUploader from "../../components/ImageUploader";
 import PriceContext from "../../components/PriceContext";
@@ -145,8 +144,11 @@ export default function AdminPropertyForm({
   // 469: análisis de cada foto nueva (brillo y huella) para avisar de fotos oscuras, quemadas o repetidas.
   const photoAnalysis = useRef(new Map());
   const [, setPhotoTick] = useState(0);
+  // La revisión se baja aparte, solo cuando se agrega la primera foto.
+  const warningsOf = useRef(null);
   const analyzeNewPhotos = async (files) => {
-    const { analyzePhoto } = await import("../../lib/photoCheck");
+    const { analyzePhoto, photoWarnings } = await import("../../lib/photoCheck");
+    warningsOf.current = photoWarnings;
     await Promise.all(files.map(async (file) => {
       const result = await analyzePhoto(file);
       if (result) photoAnalysis.current.set(file, result);
@@ -851,7 +853,7 @@ export default function AdminPropertyForm({
               </button>
             )}
             {(() => {
-              const notes = photoWarnings(newFiles.map((f) => photoAnalysis.current.get(f)).filter(Boolean));
+              const notes = (warningsOf.current?.(newFiles.map((f) => photoAnalysis.current.get(f)).filter(Boolean)) ?? []);
               // 963: además, pocas fotos y portada en vertical.
               const total = existingImages.length + newFiles.length;
               const cover = photoAnalysis.current.get(newFiles[mainIndex - existingImages.length]);

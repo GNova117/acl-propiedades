@@ -11,6 +11,14 @@ import { KEYS, readStore, writeStore, uid } from "./shared.js";
 export const salesMethods = {
   // En modo demo no hay restricción real de socios (ver AuthContext) — es
   // un sandbox local, no un límite de seguridad.
+  async getLiquidacionHistory() {
+    return []; // el modo demo no guarda cambios anteriores
+  },
+
+  async setVentaLeaseEnd(id, date) {
+    writeStore(KEYS.ventas, readStore(KEYS.ventas, []).map((v) => (v.id === id ? { ...v, lease_end: date || null } : v)));
+  },
+
   async getLiquidacionByProperty(propertyId) {
     const items = readStore(KEYS.liquidaciones, []);
     return items.find((l) => l.property_id === propertyId) || null;
@@ -233,15 +241,18 @@ export const salesMethods = {
     return rows[idx === -1 ? rows.length - 1 : idx];
   },
 
-  async setCommissionPaid(id, paidOn) {
+  async setCommissionPaid(id, paidOn, { method, reference } = {}) {
     const rows = readStore(KEYS.commissions, []);
     const idx = rows.findIndex((c) => c.id === id);
     if (idx === -1) throw new Error("Comisión no encontrada");
-    let patch = { status: "pendiente", paid_on: null };
+    let patch = { status: "pendiente", paid_on: null, paid_method: null, paid_reference: null };
     if (paidOn) {
       const checked = validatePayment(paidOn);
       if (checked.error) throw new Error(`commission:${checked.error}`);
       patch = { status: "pagada", paid_on: checked.value };
+      // 1141: cómo se pagó (método y referencia).
+      patch.paid_method = method || null;
+      patch.paid_reference = String(reference || "").trim().slice(0, 120) || null;
     }
     rows[idx] = { ...rows[idx], ...patch, updated_at: new Date().toISOString() };
     writeStore(KEYS.commissions, rows);

@@ -9,7 +9,7 @@
         "http://127.0.0.1:4176/propiedades/casa-en-residencial-senderos-ACL-1001",
         "http://127.0.0.1:4176/desarrollos/privada-los-encinos"
       ],
-      "numberOfRuns": 1,
+      "numberOfRuns": 3,
       "settings": { "chromeFlags": "--no-sandbox --headless=new" }
     },
     "assert": {

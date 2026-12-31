@@ -8,6 +8,7 @@ import { PERFILAMIENTO_COMPRADOR_LIST_FIELDS } from "../../perfilamientoComprado
 import { clientExpedientePayload, KEYS, readStore, writeStore, uid, fileToDataUrl } from "./shared.js";
 import { clientExtraFields } from "../../clientFollowup";
 import { mergePortalPassword, withoutPortalPassword } from "../../backendRules";
+import { newRemodelToken as newShareToken } from "../../remodelShare";
 
 export const clientsMethods = {
   async getClients(filters = {}) {
@@ -104,6 +105,10 @@ export const clientsMethods = {
     writeStore(KEYS.clientDocumentsTrash, readStore(KEYS.clientDocumentsTrash, []).filter((d) => d.client_id !== id));
     writeStore(KEYS.clientPortalTokens, readStore(KEYS.clientPortalTokens, []).filter((t) => t.client_id !== id));
     writeStore(KEYS.clientTramites, readStore(KEYS.clientTramites, []).filter((t) => t.client_id !== id));
+  },
+
+  async getClientDocumentDates() {
+    return readStore(KEYS.clientDocuments, []).map(({ id, client_id, doc_type, file_kind, captured_at }) => ({ id, client_id, doc_type, file_kind: file_kind || "document", captured_at }));
   },
 
   async getClientDocuments(clientId) {
@@ -209,6 +214,53 @@ export const clientsMethods = {
   },
 
   // ── Portal de documentos para clientes — modo demo ──
+  // 1122: en modo demo no hay función edge ni base: mismas reglas (código, 5 intentos, vencimiento) con datos locales.
+  async getClientFileShares(clientId) {
+    return readStore(KEYS.clientFileShares, [])
+      .filter((s) => s.client_id === clientId)
+      .map(({ code: _code, ...share }) => share)
+      .sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
+  },
+
+  async createClientFileShare(clientId, days, label) {
+    const code = String(crypto.getRandomValues(new Uint32Array(1))[0] % 1000000).padStart(6, "0");
+    const record = {
+      id: uid("fileshare"),
+      token: newShareToken(),
+      client_id: clientId,
+      label: label || null,
+      code,
+      failed_attempts: 0,
+      opens: [],
+      expires_at: new Date(Date.now() + days * 86400000).toISOString(),
+      revoked_at: null,
+      created_at: new Date().toISOString(),
+    };
+    writeStore(KEYS.clientFileShares, [record, ...readStore(KEYS.clientFileShares, [])]);
+    return { token: record.token, code, expires_at: record.expires_at };
+  },
+
+  async revokeClientFileShare(id) {
+    writeStore(KEYS.clientFileShares, readStore(KEYS.clientFileShares, []).map((s) => (s.id === id ? { ...s, revoked_at: new Date().toISOString() } : s)));
+  },
+
+  async openClientFileShare(token, code) {
+    const shares = readStore(KEYS.clientFileShares, []);
+    const share = shares.find((s) => s.token === token);
+    const client = share && readStore(KEYS.clients, []).find((c) => c.id === share.client_id && !c.deleted_at);
+    if (!share || !client || share.revoked_at || new Date(share.expires_at).getTime() <= Date.now()) return { error: "not_found" };
+    if (share.failed_attempts >= 5) return { error: "locked" };
+    const ok = share.code === code;
+    if (ok) share.opens = [...share.opens, new Date().toISOString()];
+    else share.failed_attempts += 1;
+    writeStore(KEYS.clientFileShares, shares);
+    if (!ok) return { error: "invalid_code" };
+    const documents = readStore(KEYS.clientDocuments, [])
+      .filter((d) => d.client_id === client.id)
+      .map((d) => ({ id: d.id, doc_type: d.doc_type, captured_at: d.captured_at, url: d.file_path }));
+    return { client: { name: client.name }, expires_at: share.expires_at, documents };
+  },
+
   async getClientPortalToken(clientId) {
     return readStore(KEYS.clientPortalTokens, []).find((t) => t.client_id === clientId) || null;
   },
@@ -330,7 +382,7 @@ export const clientsMethods = {
     return readStore(KEYS.clientTramites, []).find((t) => t.client_id === clientId) || null;
   },
 
-  async saveClientTramite(clientId, { stage, note, requestedDocs, notifyClient }) {
+  async saveClientTramite(clientId, { stage, note, requestedDocs, notifyClient, notaryChecklist }) {
     const previous = readStore(KEYS.clientTramites, []).find((t) => t.client_id === clientId);
     const record = {
       client_id: clientId,
@@ -339,6 +391,7 @@ export const clientsMethods = {
       requested_docs: requestedDocs,
       // Igual que en Supabase: solo cambia si viene; si no, conserva lo que había (apagado por omisión).
       notify_client: notifyClient === undefined ? previous?.notify_client ?? false : Boolean(notifyClient),
+      notary_checklist: notaryChecklist ?? previous?.notary_checklist ?? {},
       updated_by: DEMO_ADMIN.email,
       updated_at: new Date().toISOString(),
     };

@@ -13,8 +13,15 @@ export const DEFAULT_OFFICE_SHIFTS = Object.freeze([
 export const OFFICE_DAYS = [...DEFAULT_OFFICE_DAYS];
 export const OFFICE_SHIFTS = DEFAULT_OFFICE_SHIFTS.map((shift) => [...shift]);
 
+// 1153 y 1154: horario propio de un día ({ 6: [[540, 780]] }) y fechas cerradas para toda la oficina («2027-01-01»).
+export const OFFICE_DAY_SHIFTS = {};
+export const OFFICE_CLOSED = [];
+
 // Cambia el horario vigente. `days`/`shifts` ya validados (ver officeSettings.js); sin ellos vuelve al de fábrica.
-export function setOfficeSchedule(days, shifts) {
+export function setOfficeSchedule(days, shifts, dayShifts, closed) {
+  for (const key of Object.keys(OFFICE_DAY_SHIFTS)) delete OFFICE_DAY_SHIFTS[key];
+  Object.assign(OFFICE_DAY_SHIFTS, dayShifts || {});
+  OFFICE_CLOSED.splice(0, OFFICE_CLOSED.length, ...(closed || []));
   const nextDays = Array.isArray(days) && days.length ? days : DEFAULT_OFFICE_DAYS;
   const nextShifts = Array.isArray(shifts) && shifts.length ? shifts : DEFAULT_OFFICE_SHIFTS;
   OFFICE_DAYS.splice(0, OFFICE_DAYS.length, ...nextDays);
@@ -29,10 +36,13 @@ export function officeClock(date = new Date(), timeZone = OFFICE_TIMEZONE) {
   return { weekday, minutes: (Number(get("hour")) % 24) * 60 + Number(get("minute")) };
 }
 
+// La fecha de hoy en la oficina, «AAAA-MM-DD».
+export const officeDay = (date = new Date(), timeZone = OFFICE_TIMEZONE) => new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(date);
+
 export function isOfficeOpen(date = new Date()) {
   const { weekday, minutes } = officeClock(date);
-  if (!OFFICE_DAYS.includes(weekday)) return false;
-  return OFFICE_SHIFTS.some(([from, to]) => minutes >= from && minutes < to);
+  if (!OFFICE_DAYS.includes(weekday) || OFFICE_CLOSED.includes(officeDay(date))) return false;
+  return (OFFICE_DAY_SHIFTS[weekday] || OFFICE_SHIFTS).some(([from, to]) => minutes >= from && minutes < to);
 }
 
 // «8:00 AM» (así se ha mostrado siempre en Contacto, en español y en inglés).

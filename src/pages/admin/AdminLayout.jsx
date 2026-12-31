@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { topicForPath } from "../../lib/helpTopics";
 import { useUnreadNews } from "../../lib/siteUpdatesUnread";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -169,6 +170,7 @@ export default function AdminLayout() {
   const itemPaths = allItems.map((i) => i.to);
 
   // Título de la pestaña = la pantalla donde está (antes todas decían lo mismo y con varias abiertas no se distinguían).
+  const helpTopic = topicForPath(pathname, hasSection);
   const currentItem = allItems.filter((i) => (i.end ? pathname === i.to : isInside(pathname, i.to))).sort((a, b) => b.to.length - a.to.length)[0];
   const currentLabel = currentItem ? currentItem.label || t(currentItem.labelKey) : "";
   const recordName = useCurrentRecordName();
@@ -405,6 +407,11 @@ export default function AdminLayout() {
           <AdminGlobalSearch />
           <div className="admin-layout__topbar-actions">
             <AdminSectionSearch />
+            {helpTopic && (
+              <Link to={`/admin/ayuda?tema=${helpTopic.key}`} className="btn btn-link btn-sm admin-layout__how">
+                {t("help.howTo")}
+              </Link>
+            )}
             {!readOnly && <NotificationBell />}
             <span className="admin-layout__topbar-prefs">
               <CompactToggle />

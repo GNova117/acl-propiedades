@@ -81,6 +81,18 @@ export default function AdminBlogForm() {
     db.getBlogPosts().then((posts) => setCategories(categoriesOf(posts))).catch(() => {});
   }, [isEdit]);
 
+  // Envuelve lo seleccionado en el artículo con los símbolos de formato.
+  const wrapBody = (open, close) => {
+    const area = document.getElementById("blog-body");
+    if (!area) return;
+    const { selectionStart: start, selectionEnd: end } = area;
+    setForm((prev) => ({ ...prev, body: prev.body.slice(0, start) + open + prev.body.slice(start, end) + close + prev.body.slice(end) }));
+    requestAnimationFrame(() => {
+      area.focus();
+      area.setSelectionRange(start + open.length, end + open.length);
+    });
+  };
+
   const handleChange = (field) => (e) => {
     const value = e.target.type === "checkbox" ? e.target.checked : e.target.value;
     setForm((prev) => {
@@ -196,6 +208,18 @@ export default function AdminBlogForm() {
 
         <div className="form-field">
           <label htmlFor="blog-body">{t("blog.admin.fields.body")}</label>
+          <div className="admin-errors__filters" role="group" aria-label={t("blog.admin.toolbar")}>
+            {[
+              ["bold", "**", "**"],
+              ["heading", "\n## ", ""],
+              ["list", "\n- ", ""],
+              ["link", "[", "](https://)"],
+            ].map(([key, open, close]) => (
+              <button key={key} type="button" className="btn btn-outline btn-sm" onClick={() => wrapBody(open, close)}>
+                {t(`blog.admin.format_${key}`)}
+              </button>
+            ))}
+          </div>
           <textarea id="blog-body" rows={14} value={form.body} onChange={handleChange("body")} />
           {errors.body && <span className="form-error">{errors.body}</span>}
         </div>

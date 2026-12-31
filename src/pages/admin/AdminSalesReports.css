@@ -327,3 +327,21 @@
     visibility: hidden;
   }
 }
+
+/* En el teléfono: una sombra avisa que hay más pestañas y los selectores van de dos en dos. */
+@media (max-width: 600px) {
+  .sr-tabs {
+    mask-image: linear-gradient(to right, #000 85%, transparent);
+    scroll-padding-inline-end: 2rem;
+  }
+
+  .sr-tabs:focus-within {
+    mask-image: none;
+  }
+
+  .sr-filters {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+  }
+}

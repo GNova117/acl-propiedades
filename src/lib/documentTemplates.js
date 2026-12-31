@@ -54,6 +54,34 @@ export function renderPlaceholders(body, context) {
   return String(body || "").replace(/\{\{\s*([\w.]+)\s*\}\}/g, (match, key) => (key in context ? context[key] : match));
 }
 
+// Clave de un campo propio a partir de su nombre: «Fecha de entrega» → «fecha_de_entrega».
+export function fieldKeyFrom(label) {
+  return String(label || "")
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "_")
+    .replace(/^[_0-9]+|_+$/g, "")
+    .slice(0, 40);
+}
+
+// Marcadores escritos en el cuerpo que no existen (ni fijos ni de los campos propios).
+export function unknownPlaceholders(body, customFields = []) {
+  const known = new Set([...AVAILABLE_PLACEHOLDERS.map((p) => p.key), ...customFields.map((f) => `campo.${f.key}`)]);
+  const found = [...String(body || "").matchAll(/\{\{\s*([^{}]*?)\s*\}\}/g)].map((m) => m[1]);
+  return [...new Set(found.filter((key) => !known.has(key)))];
+}
+
+// Datos inventados para la vista previa de una plantilla.
+export function sampleContext(customFields = []) {
+  return buildPlaceholderContext({
+    client: { name: "María Ejemplo", phone: "871 000 0000", email: "maria@ejemplo.com" },
+    property: { title: "Casa de ejemplo", code: "ACL-000", price: 1500000, address: "Calle Ejemplo 123", zone: "Torreón - Centro" },
+    advisor: { name: "Asesor de ejemplo" },
+    customValues: Object.fromEntries(customFields.filter((f) => f.key).map((f) => [f.key, `[${f.label || f.key}]`])),
+  });
+}
+
 // `content` listo para buildContractPdf/downloadContractPdf (src/lib/contractPdf.js).
 export function buildTemplateContent(template, { client, property, advisor, customValues } = {}) {
   const context = buildPlaceholderContext({ client, property, advisor, customValues });

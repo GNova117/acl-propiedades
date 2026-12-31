@@ -33,6 +33,23 @@ export function normalizeFacebook(input) {
   }
 }
 
+export const SOCIAL_HOSTS = Object.freeze({ instagram: ["instagram.com"], tiktok: ["tiktok.com"], youtube: ["youtube.com", "youtu.be"] });
+
+// Igual que Facebook: solo https y del sitio de esa red. "" = no se muestra; null = no es válido.
+export function normalizeSocial(network, input) {
+  const raw = String(input ?? "").trim();
+  if (!raw) return "";
+  if (raw.length > OFFICE_LIMITS.facebook) return null;
+  try {
+    const url = new URL(raw);
+    const host = url.hostname.toLowerCase();
+    const ok = url.protocol === "https:" && SOCIAL_HOSTS[network].some((h) => host === h || host.endsWith(`.${h}`));
+    return ok ? url.toString() : null;
+  } catch {
+    return null;
+  }
+}
+
 // "08:00" → 480 (o null).
 export function clockToMinutes(value) {
   const m = /^([01]?\d|2[0-3]):([0-5]\d)$/.exec(String(value ?? "").trim());
@@ -64,6 +81,15 @@ export function normalizeShifts(shifts) {
   return out;
 }
 
+export const MAX_CLOSED_DATES = 40;
+
+// Fechas «AAAA-MM-DD» que existen, sin repetir y en orden; lo demás se descarta.
+export function normalizeClosed(dates) {
+  const list = Array.isArray(dates) ? dates : [];
+  const real = (d) => /^\d{4}-\d{2}-\d{2}$/.test(d) && !Number.isNaN(Date.parse(d)) && new Date(`${d}T00:00:00Z`).toISOString().startsWith(d);
+  return [...new Set(list.map(String).filter(real))].sort().slice(0, MAX_CLOSED_DATES);
+}
+
 const text = (value, max) => {
   const s = String(value ?? "").replace(/\s+/g, " ").trim();
   return s && s.length <= max ? s : null;
@@ -85,15 +111,31 @@ export function validateOfficeSettings(input) {
   if (!/^\d{5}$/.test(postalCode)) errors.postalCode = "postalCode";
   const facebook = normalizeFacebook(src.facebook);
   if (facebook === null) errors.facebook = "facebook";
+  // Las demás redes son opcionales: solo se guardan las que se escribieron.
+  const social = {};
+  for (const network of Object.keys(SOCIAL_HOSTS)) {
+    const link = normalizeSocial(network, src[network]);
+    if (link === null) errors[network] = "social";
+    else if (link) social[network] = link;
+  }
   const days = normalizeDays(src.days);
   if (!days) errors.days = "days";
   const shifts = normalizeShifts(src.shifts);
   if (!shifts) errors.shifts = "shifts";
+  // 1153: un día con horario distinto se guarda como un turno propio; vacío = el horario general.
+  const dayShifts = {};
+  for (const [day, pair] of Object.entries(src.dayShifts || {})) {
+    if (!days?.includes(Number(day)) || (!pair?.[0] && !pair?.[1])) continue;
+    const own = normalizeShifts([pair]);
+    if (!own) errors.dayShifts = "shifts";
+    else dayShifts[day] = own.map(([from, to]) => [minutesToClock(from), minutesToClock(to)]);
+  }
+  const closed = normalizeClosed(src.closed);
   if (Object.keys(errors).length) return { ok: false, errors, value: null };
   return {
     ok: true,
     errors: {},
-    value: { phone, email, addressShort, streetAddress, postalCode, facebook, days, shifts: shifts.map(([from, to]) => [minutesToClock(from), minutesToClock(to)]) },
+    value: { phone, email, addressShort, streetAddress, postalCode, facebook, days, shifts: shifts.map(([from, to]) => [minutesToClock(from), minutesToClock(to)]), ...social, ...(Object.keys(dayShifts).length ? { dayShifts } : {}), ...(closed.length ? { closed } : {}) },
   };
 }
 
@@ -112,19 +154,31 @@ export function normalizeOfficeSettings(stored) {
   if (/^\d{5}$/.test(String(s.postalCode ?? "").trim())) out.postalCode = String(s.postalCode).trim();
   const facebook = normalizeFacebook(s.facebook);
   if (facebook !== null && "facebook" in s) out.facebook = facebook;
+  for (const network of Object.keys(SOCIAL_HOSTS)) {
+    const link = normalizeSocial(network, s[network]);
+    if (link) out[network] = link;
+  }
   const days = normalizeDays(s.days);
   const shifts = normalizeShifts(s.shifts);
   if (days && shifts) {
     out.days = days;
     out.shifts = shifts;
   }
+  const dayShifts = {};
+  for (const [day, pairs] of Object.entries(s.dayShifts || {})) {
+    const own = /^[0-6]$/.test(day) ? normalizeShifts(pairs) : null;
+    if (own) dayShifts[day] = own;
+  }
+  if (Object.keys(dayShifts).length) out.dayShifts = dayShifts;
+  const closed = normalizeClosed(s.closed);
+  if (closed.length) out.closed = closed;
   return out;
 }
 
 // Pone lo guardado sobre el sitio. `null`/`{}` = valores de fábrica.
 export function applyOfficeSettings(stored) {
   const v = normalizeOfficeSettings(stored);
-  setOfficeSchedule(v.days, v.shifts);
+  setOfficeSchedule(v.days, v.shifts, v.dayShifts, v.closed);
   setOfficeOverrides(v);
   return v;
 }
@@ -140,7 +194,12 @@ export function officeFormValues(stored) {
     streetAddress: v.streetAddress ?? OFFICE_DEFAULTS.streetAddress,
     postalCode: v.postalCode ?? OFFICE_DEFAULTS.postalCode,
     facebook: "facebook" in v ? v.facebook : OFFICE_DEFAULTS.facebook,
+    instagram: v.instagram ?? "",
+    tiktok: v.tiktok ?? "",
+    youtube: v.youtube ?? "",
     days: v.days ?? [...DEFAULT_OFFICE_DAYS],
     shifts: (v.shifts ?? DEFAULT_OFFICE_SHIFTS).map(([from, to]) => [minutesToClock(from), minutesToClock(to)]),
+    dayShifts: Object.fromEntries(Object.entries(v.dayShifts ?? {}).map(([day, [[from, to]]]) => [day, [minutesToClock(from), minutesToClock(to)]])),
+    closed: v.closed ?? [],
   };
 }

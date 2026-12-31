@@ -4,7 +4,7 @@
 
 import { formatArea, formatMXN, whatsappDigits } from "./format";
 
-const PDF_LABEL_KEYS = ["title", "date", "zone", "reference", "range", "center", "breakdown", "landRate", "builtRate", "map", "mapAttribution", "disclaimer"];
+const PDF_LABEL_KEYS = ["title", "date", "zone", "reference", "range", "center", "breakdown", "landRate", "builtRate", "adjustments", "map", "mapAttribution", "disclaimer"];
 
 export const valuationPdfLabels = (t) => Object.fromEntries(PDF_LABEL_KEYS.map((k) => [k, t(`valuation.pdf.${k}`)]));
 
@@ -25,6 +25,8 @@ export const valuationRowToPdfData = (row) => ({
     center: Number(row.center),
     landValue: Number(row.land_value),
     builtValue: Number(row.built_value),
+    // 1086: lo que sumaron o restaron los ajustes por estado, antigüedad o esquina.
+    adjustmentValue: row.adjustments ? Number((Number(row.land_value) + Number(row.built_value)) * Object.values(row.adjustments).reduce((s, p) => s + Number(p), 0) / 100) : 0,
   },
   shapes: row.shapes || [],
 });
@@ -45,6 +47,7 @@ export function valuationWhatsappUrl(data, phone, labels) {
     "",
     data.landArea > 0 ? `${labels.landRate}: ${formatArea(data.landArea)} x ${formatMXN(data.landRate)} ${perM2} = ${formatMXN(data.result.landValue)}` : null,
     data.builtArea > 0 ? `${labels.builtRate}: ${formatArea(data.builtArea)} x ${formatMXN(data.builtRate)} ${perM2} = ${formatMXN(data.result.builtValue)}` : null,
+    data.result.adjustmentValue ? `${labels.adjustments}: ${formatMXN(data.result.adjustmentValue)}` : null,
     "",
     `_${labels.disclaimer}_`,
   ].filter((line) => line !== null);

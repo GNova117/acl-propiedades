@@ -4,8 +4,11 @@ import { remodelTracking } from "../../remodel";
 import { supabase } from "../../supabaseClient";
 import { isRemodelToken, newRemodelToken, remodelShareExpiry } from "../../remodelShare";
 import { compressImageFile } from "../../imageCompression";
-import { fetchAll, sanitizeFileName, discardUploads, isMissingTable, SECRETARIA_TABLES, signInspectionChecklist, uploadInspectionChecklistPhotos, isMissingColumn } from "./shared.js";
+import { fetchAll, sanitizeFileName, discardUploads, isMissingTable, SECRETARIA_TABLES, signInspectionChecklist, uploadInspectionChecklistPhotos, isMissingColumn, saveWithNewColumns } from "./shared.js";
 import { materialFields, laborFields } from "../../backendRules";
+
+const SECRETARIA_NEW_COLUMNS = ["property_id", "due_at", "signature"];
+const LOG_NEW_COLUMNS = ["proveedor", "forma_pago", "reembolsado"];
 
 export const operationsMethods = {
   async getRemodelProjects(filters = {}) {
@@ -337,7 +340,7 @@ export const operationsMethods = {
       file_type: uploaded?.type || null,
       created_by: sessionData?.session?.user?.email || null,
     };
-    const { data, error } = await supabase.from("property_log").insert(row).select().single();
+    const { data, error } = await saveWithNewColumns(row, LOG_NEW_COLUMNS, (values) => supabase.from("property_log").insert(values).select().single());
     if (error) {
       // El archivo ya estaba arriba pero la fila no se guardó: no dejarlo huérfano.
       if (uploaded) await discardUploads([{ bucket: "property-log-files", path: uploaded.path }]);
@@ -349,9 +352,27 @@ export const operationsMethods = {
   // Edita solo los campos de texto/monto/fecha. Para cambiar el comprobante se
   // borra la entrada y se vuelve a capturar — así nunca hay un archivo
   // reemplazado a medias entre Storage y la fila.
-  async updatePropertyLogEntry(id, fields) {
-    const { data, error } = await supabase.from("property_log").update(fields).eq("id", id).select().single();
-    if (error) throw error;
+  async updatePropertyLogEntry(id, fields, file) {
+    // 1077: al corregir se puede poner o cambiar el comprobante; el anterior se borra solo si el cambio se guardó.
+    let patch = fields;
+    let previous = null;
+    let path = null;
+    if (file) {
+      const { data: entry, error: readError } = await supabase.from("property_log").select("property_id, file_path").eq("id", id).single();
+      if (readError) throw readError;
+      previous = entry.file_path;
+      const prepared = await compressImageFile(file);
+      path = `${entry.property_id}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}-${sanitizeFileName(prepared.name)}`;
+      const { error: uploadError } = await supabase.storage.from("property-log-files").upload(path, prepared, { contentType: prepared.type || "application/octet-stream", upsert: false });
+      if (uploadError) throw uploadError;
+      patch = { ...fields, file_path: path, file_name: file.name, file_type: prepared.type || file.type || null };
+    }
+    const { data, error } = await saveWithNewColumns(patch, LOG_NEW_COLUMNS, (values) => supabase.from("property_log").update(values).eq("id", id).select().single());
+    if (error) {
+      if (path) await supabase.storage.from("property-log-files").remove([path]);
+      throw error;
+    }
+    if (path && previous) await supabase.storage.from("property-log-files").remove([previous]);
     return data;
   },
 
@@ -434,10 +455,12 @@ export const operationsMethods = {
   },
 
   async saveExpenseConcept(fields, id = null) {
-    const query = id
-      ? supabase.from("expense_concepts").update({ ...fields, updated_at: new Date().toISOString() }).eq("id", id)
-      : supabase.from("expense_concepts").insert(fields);
-    const { data, error } = await query.select().single();
+    const { data, error } = await saveWithNewColumns(fields, ["vigente_desde"], (values) => {
+      const query = id
+        ? supabase.from("expense_concepts").update({ ...values, updated_at: new Date().toISOString() }).eq("id", id)
+        : supabase.from("expense_concepts").insert(values);
+      return query.select().single();
+    });
     if (error) throw error;
     return data;
   },
@@ -445,6 +468,13 @@ export const operationsMethods = {
   async addExpenseConcepts(rows) {
     const { data, error } = await supabase.from("expense_concepts").insert(rows).select();
     if (error) throw error;
+    return data || [];
+  },
+
+  // 1074: las tarifas que hubo antes (sin el SQL 0176, ninguna).
+  async getExpenseConceptHistory(conceptId) {
+    const { data, error } = await supabase.from("expense_concept_history").select("*").eq("concept_id", conceptId).order("changed_at", { ascending: false }).limit(20);
+    if (error) return [];
     return data || [];
   },
 
@@ -490,7 +520,14 @@ export const operationsMethods = {
   // final una vez que se conoce). Reemplaza sus renglones por completo: es más
   // simple que hacer un update fino y el resultado es el mismo, un registro con
   // exactamente los renglones que se le pasan.
+  // 1162: corregir guarda una versión nueva y la anterior se conserva. Sin la columna (SQL 0175 sin correr), se corrige encima.
   async updateExpenseReport(id, { items, ...fields }) {
+    const { data: previous, error: readError } = await supabase.from("expense_reports").select("*").eq("id", id).single();
+    if (readError) throw readError;
+    if ("replaces_id" in previous) {
+      const { id: _old, created_at: _created, updated_at: _updated, created_by: _by, ...rest } = previous;
+      return this.saveExpenseReport({ ...rest, ...fields, replaces_id: id, items });
+    }
     const { data: report, error } = await supabase
       .from("expense_reports")
       .update({ ...fields, updated_at: new Date().toISOString() })
@@ -515,7 +552,7 @@ export const operationsMethods = {
   async addValuationEstimate(fields) {
     const { data: sessionData } = await supabase.auth.getSession();
     const row = { ...fields, created_by: sessionData?.session?.user?.email || null };
-    const { data, error } = await supabase.from("valuation_estimates").insert(row).select().single();
+    const { data, error } = await saveWithNewColumns(row, ["adjustments"], (values) => supabase.from("valuation_estimates").insert(values).select().single());
     if (error) throw error;
     return data;
   },
@@ -625,18 +662,13 @@ export const operationsMethods = {
   async addSecretariaLog(kind, fields) {
     const { data: sessionData } = await supabase.auth.getSession();
     const row = { ...fields, created_by: sessionData?.session?.user?.email || null };
-    const save = (values) => supabase.from(SECRETARIA_TABLES[kind]).insert(values).select().single();
-    let { data, error } = await save(row);
-    if (error && row.property_id && isMissingColumn(error)) {
-      const { property_id: _property, ...withoutProperty } = row;
-      ({ data, error } = await save(withoutProperty));
-    }
+    const { data, error } = await saveWithNewColumns(row, SECRETARIA_NEW_COLUMNS, (values) => supabase.from(SECRETARIA_TABLES[kind]).insert(values).select().single());
     if (error) throw error;
     return data;
   },
 
   async updateSecretariaLog(kind, id, fields) {
-    const { data, error } = await supabase.from(SECRETARIA_TABLES[kind]).update(fields).eq("id", id).select().single();
+    const { data, error } = await saveWithNewColumns(fields, SECRETARIA_NEW_COLUMNS, (values) => supabase.from(SECRETARIA_TABLES[kind]).update(values).eq("id", id).select().single());
     if (error) throw error;
     return data;
   },

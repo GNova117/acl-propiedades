@@ -27,12 +27,16 @@ export default function AdminSignatures() {
   const [properties, setProperties] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState("");
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState({ clientId: "", signerName: "", title: "", propertyId: "", days: "7" });
   const [file, setFile] = useState(null);
   const [formError, setFormError] = useState("");
   const [creating, setCreating] = useState(false);
   const [credentials, setCredentials] = useState(null); // { request, phone }
+  const [moreCredentials, setMoreCredentials] = useState([]); // 1099: los de los demás firmantes, de uno en uno
+  const [otherSigners, setOtherSigners] = useState("");
   const [busyId, setBusyId] = useState(null);
   const [fingerprintFor, setFingerprintFor] = useState(null); // solicitud a la que se le agrega la huella
   const [fingerprintPreview, setFingerprintPreview] = useState("");
@@ -50,9 +54,23 @@ export default function AdminSignatures() {
       .catch((err) => setError(err.message || t("signing.admin.loadError")))
       .finally(() => setLoading(false));
   };
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- a propósito: el efecto no debe repetirse por esto
   useEffect(load, []);
 
   const clientById = useMemo(() => Object.fromEntries(clients.map((c) => [c.id, c])), [clients]);
+  const plain = (v) => String(v || "").normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
+  const visible = requests.filter(
+    (r) =>
+      (!statusFilter || effectiveStatus(r) === statusFilter) &&
+      plain(`${r.title} ${r.signer_name} ${clientById[r.client_id]?.name || ""}`).includes(plain(search.trim()))
+  );
+  const groupText = (groupId) => {
+    const group = requests.filter((r) => r.group_id === groupId);
+    const missing = group.filter((r) => r.status !== "firmado").map((r) => r.signer_name);
+    return missing.length === 0
+      ? t("signing.admin.groupDone", { total: group.length })
+      : t("signing.admin.groupMissing", { done: group.length - missing.length, total: group.length, names: missing.join(", ") });
+  };
   const setField = (key) => (e) => setForm((prev) => ({ ...prev, [key]: e.target.value }));
 
   const chooseClient = (e) => {
@@ -69,8 +87,14 @@ export default function AdminSignatures() {
   const handleCreate = async (e) => {
     e.preventDefault();
     setFormError("");
-    if (!form.clientId || !form.signerName.trim() || !form.title.trim() || !file) {
-      setFormError(t("signing.admin.formRequired"));
+    const missing = [
+      !form.clientId && t("signing.admin.client"),
+      !form.signerName.trim() && t("signing.admin.signerName"),
+      !form.title.trim() && t("signing.admin.docTitle"),
+      !file && t("signing.admin.pdf"),
+    ].filter(Boolean);
+    if (missing.length > 0) {
+      setFormError(t("signing.admin.missing", { fields: missing.join(", ") }));
       return;
     }
     if (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) {
@@ -83,15 +107,27 @@ export default function AdminSignatures() {
     }
     setCreating(true);
     try {
-      const created = await db.createSigningRequest({
-        clientId: form.clientId,
-        propertyId: form.propertyId || null,
-        title: form.title.trim(),
-        signerName: form.signerName.trim(),
-        documentB64: await fileToBase64(file),
-        expiresDays: Number(form.days) || 7,
-      });
-      setCredentials({ request: { ...created, title: form.title.trim(), signer_name: form.signerName.trim() }, phone: clientById[form.clientId]?.phone });
+      // 1099: cada firmante recibe su enlace y su código; quedan agrupados para ver quién falta.
+      const signers = [form.signerName, ...otherSigners.split("\n")].map((name) => name.trim()).filter(Boolean);
+      const documentB64 = await fileToBase64(file);
+      const groupId = signers.length > 1 ? crypto.randomUUID() : null;
+      const all = [];
+      for (const signerName of signers) {
+        const created = await db.createSigningRequest({
+          clientId: form.clientId,
+          propertyId: form.propertyId || null,
+          title: form.title.trim(),
+          signerName,
+          documentB64,
+          expiresDays: Number(form.days) || 7,
+        });
+        // Sin la columna (SQL 0177) quedan como solicitudes sueltas.
+        if (groupId) await db.updateSigningRequest(created.id, { group_id: groupId }).catch(() => {});
+        all.push({ request: { ...created, title: form.title.trim(), signer_name: signerName }, phone: all.length === 0 ? clientById[form.clientId]?.phone : undefined });
+      }
+      setCredentials(all[0]);
+      setMoreCredentials(all.slice(1));
+      setOtherSigners("");
       setShowForm(false);
       setForm({ clientId: "", signerName: "", title: "", propertyId: "", days: "7" });
       setFile(null);
@@ -122,6 +158,12 @@ export default function AdminSignatures() {
       load();
     }, t("signing.admin.actionError"));
 
+  const extend = (r) =>
+    run(r.id, async () => {
+      await db.updateSigningRequest(r.id, { expires_at: new Date(Date.now() + 7 * 86400000).toISOString(), status: "pendiente" });
+      load();
+    }, t("signing.admin.actionError"));
+
   const cancel = async (r) => {
     if (!await confirmDialog(t("signing.admin.confirmCancel"))) return;
     return run(r.id, async () => {
@@ -144,6 +186,8 @@ export default function AdminSignatures() {
   const remind = (r) => {
     let digits = whatsappDigits(clientById[r.client_id]?.phone);
     if (digits.length === 10) digits = `52${digits}`;
+    // Sin teléfono completo no se abre WhatsApp ni se anota como enviado.
+    if (digits.length < 12) return notify(t("signing.admin.noPhone"));
     window.open(`https://wa.me/${digits}?text=${encodeURIComponent(signingReminderText(r))}`, "_blank", "noopener,noreferrer");
     const fields = signingReminderFields(r);
     setRequests((prev) => prev.map((x) => (x.id === r.id ? { ...x, ...fields } : x)));
@@ -222,11 +266,11 @@ export default function AdminSignatures() {
         </div>
       </div>
 
-      <p className="form-hint text-danger">
+      <p className="form-hint">
         {t("signing.admin.legalNote")}
       </p>
 
-      {credentials && <SigningCredentials request={credentials.request} phone={credentials.phone} onClose={() => setCredentials(null)} />}
+      {credentials && <SigningCredentials request={credentials.request} phone={credentials.phone} key={credentials.request.token} onClose={() => { setCredentials(moreCredentials[0] || null); setMoreCredentials((list) => list.slice(1)); }} />}
 
       {showForm && (
         <form className="card admin-form mb-6" onSubmit={handleCreate} noValidate>
@@ -245,6 +289,11 @@ export default function AdminSignatures() {
             <div className="form-field">
               <label htmlFor="sg-signer">{t("signing.admin.signerName")} *</label>
               <input id="sg-signer" value={form.signerName} onChange={setField("signerName")} />
+            </div>
+            <div className="form-field">
+              <label htmlFor="sg-others">{t("signing.admin.otherSigners")}</label>
+              <textarea id="sg-others" rows={2} value={otherSigners} onChange={(e) => setOtherSigners(e.target.value)} />
+              <span className="form-hint">{t("signing.admin.otherSignersHint")}</span>
             </div>
           </div>
           <div className="form-field">
@@ -312,6 +361,24 @@ export default function AdminSignatures() {
 
       {error && <p className="form-error" role="alert">{error}</p>}
 
+      <div className="agenda-filters">
+        <div className="form-field">
+          <label htmlFor="sg-search">{t("common.search")}</label>
+          <input id="sg-search" type="search" value={search} onChange={(e) => setSearch(e.target.value)} />
+        </div>
+        <div className="form-field">
+          <label htmlFor="sg-status">{t("common.status")}</label>
+          <select id="sg-status" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
+            <option value="">{t("signing.admin.allStatuses")}</option>
+            {["pendiente", "firmado", "expirado", "cancelado", "bloqueado"].map((key) => (
+              <option key={key} value={key}>
+                {t(`signing.status.${key}`)}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+
       <div className="card admin-table-wrapper">
         <table className="admin-table">
           <thead>
@@ -328,12 +395,12 @@ export default function AdminSignatures() {
               <tr>
                 <td colSpan={5}><LoadingState variant="rows" /></td>
               </tr>
-            ) : requests.length === 0 ? (
+            ) : visible.length === 0 ? (
               <tr>
-                <td colSpan={5}>{t("signing.admin.empty")}</td>
+                <td colSpan={5}>{t(requests.length === 0 ? "signing.admin.empty" : "signing.admin.noMatches")}</td>
               </tr>
             ) : (
-              requests.map((r) => {
+              visible.map((r) => {
                 const status = effectiveStatus(r);
                 const progress = signingProgress(r);
                 return (
@@ -343,6 +410,7 @@ export default function AdminSignatures() {
                       <span className="form-hint d-block m-0">
                         {r.signer_name}
                       </span>
+                      {r.group_id && <span className="form-hint d-block m-0">{groupText(r.group_id)}</span>}
                     </td>
                     <td>{clientById[r.client_id]?.name || "—"}</td>
                     <td>
@@ -417,6 +485,11 @@ export default function AdminSignatures() {
                         )}
                         {(status === "pendiente" || status === "bloqueado" || status === "expirado") && (
                           <>
+                            {status === "expirado" && (
+                              <button type="button" className="btn btn-outline btn-sm" disabled={busyId === r.id} onClick={() => extend(r)}>
+                                {t("signing.admin.extend")}
+                              </button>
+                            )}
                             <button type="button" className="btn btn-outline btn-sm" onClick={() => regenerate(r)} disabled={busyId === r.id}>
                               {t("signing.admin.newCode")}
                             </button>

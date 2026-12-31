@@ -27,13 +27,16 @@ export default function AdminPropertyLiquidacion() {
   const [frozenPrice, setFrozenPrice] = useState(null);
   const [existing, setExisting] = useState(null); // registro guardado, null si aún no existe
   const [form, setForm] = useState(EMPTY_LIQUIDACION);
+  const [history, setHistory] = useState([]); // 1083
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [loadError, setLoadError] = useState("");
 
   const load = () => {
     setLoading(true);
+    setLoadError("");
     Promise.all([
       db.getPropertyById(id),
       db.getAdvisors(),
@@ -51,16 +54,13 @@ export default function AdminPropertyLiquidacion() {
       setAdvisors(advisorsData);
       setExisting(liquidacionData);
       const baseForm = toLiquidacionFormValues(liquidacionData);
-      setForm({
-        ...baseForm,
-        // Si todavía no hay liquidación guardada, se sugiere el precio de
-        // la propiedad como punto de partida editable — no es un valor
-        // fijo, se puede cambiar libremente y de ahí en adelante ya no se
-        // vuelve a tocar solo.
-        costo_total: liquidacionData ? baseForm.costo_total : salePrice ?? propertyData?.price ?? "",
-      });
+      // El costo empieza vacío: sugerir el precio de venta dejaba la ganancia en cero.
+      setForm(baseForm);
       setRemodelProject(remodelData);
       setGastosTotal(sumExpenses(expensesData.map((e) => ({ ...e, kind: "gasto" }))));
+      setLoading(false);
+    }).catch((err) => {
+      setLoadError(err.message || "Error");
       setLoading(false);
     });
   };
@@ -100,6 +100,10 @@ export default function AdminPropertyLiquidacion() {
     return Object.keys(next).length === 0;
   };
 
+  useEffect(() => {
+    db.getLiquidacionHistory(id).then(setHistory).catch(() => {});
+  }, [id, existing]);
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!validate()) return;
@@ -119,6 +123,13 @@ export default function AdminPropertyLiquidacion() {
   };
 
   if (loading) return <LoadingState />;
+  if (loadError)
+    return (
+      <div className="card empty-state">
+        <p className="form-error" role="alert">{loadError}</p>
+        <button type="button" className="btn btn-outline" onClick={load}>{t("common.retry")}</button>
+      </div>
+    );
 
   return (
     <div>
@@ -126,10 +137,18 @@ export default function AdminPropertyLiquidacion() {
         <div>
           <h1>{t("liquidacion.title")}</h1>
           <p className="form-hint">{property?.title}</p>
+          {existing?.usuario_actualizo && (
+            <p className="form-hint">{t("liquidacion.lastChange", { who: existing.usuario_actualizo, when: new Date(existing.updated_at).toLocaleString("es-MX") })}</p>
+          )}
         </div>
-        <Link to="/admin/propiedades" className="btn btn-outline">
-          {t("common.close")}
-        </Link>
+        <div className="admin-header__actions">
+          <button type="button" className="btn btn-outline" onClick={() => window.print()}>
+            {t("liquidacion.print")}
+          </button>
+          <Link to="/admin/propiedades" className="btn btn-outline">
+            {t("common.close")}
+          </Link>
+        </div>
       </div>
 
       <div className="liquidacion-layout">
@@ -238,6 +257,18 @@ export default function AdminPropertyLiquidacion() {
             </button>
           </div>
         </form>
+        {history.length > 0 && (
+          <details className="card admin-form">
+            <summary>{t("liquidacion.changes")}</summary>
+            <ul className="form-hint">
+              {history.map((h) => (
+                <li key={h.id}>
+                  {new Date(h.changed_at).toLocaleString("es-MX")} · {h.changed_by || "—"} · {t("liquidacion.was")} {Object.entries(h.before || {}).map(([k, v]) => `${k.replace(/_/g, " ")}: ${v ?? "—"}`).join(", ")}
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
 
         <div className="card liquidacion-breakdown">
           <h2 className="profiling-section-title">{t("liquidacion.breakdownTitle")}</h2>

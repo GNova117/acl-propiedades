@@ -49,6 +49,11 @@ export default defineConfig({
         userAgent: IPHONE_UA,
       },
     },
+    // 1194: Safari de verdad (WebKit) como iPhone. Solo con E2E_WEBKIT=1 (el CI lo corre en un grupo aparte), porque
+    // hace falta `npx playwright install webkit`.
+    ...(process.env.E2E_WEBKIT
+      ? [{ name: "safari", testMatch: ["**/smoke.spec.js", "**/public.spec.js"], use: { browserName: "webkit", viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true, userAgent: IPHONE_UA } }]
+      : []),
   ],
   webServer: {
     // dist-e2e (no dist) para no pisar el build de nadie.

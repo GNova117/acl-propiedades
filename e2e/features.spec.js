@@ -59,10 +59,10 @@ test.describe("Panel: funciones", () => {
 
   test("zonas: el precio por m² que se guarda lo usa la calculadora pública", async ({ page, go, press }) => {
     await go("/admin/zonas");
-    const tarjeta = page.locator(".admin-zone-card", { has: page.locator("#zone-built-zone-torreon") });
-    await tarjeta.locator("#zone-built-zone-torreon").fill("12345");
-    await press(tarjeta.locator("button.btn-primary"));
-    await expect(tarjeta.locator("button.btn-primary")).toHaveText("✓");
+    await page.getByRole("searchbox", { name: "Buscar colonia o zona…" }).fill("Torreón");
+    await page.locator("#zone-built-zone-torreon").fill("12345");
+    await press(page.getByTestId("zones-save-all"));
+    await expect(page.getByTestId("zones-save-all")).toHaveText("✓");
 
     await go("/calculadora");
     await page.selectOption("#calc-zone", "zone-torreon");
