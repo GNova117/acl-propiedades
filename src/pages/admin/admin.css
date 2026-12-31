@@ -2256,3 +2256,7 @@ a.admin-stat-card:focus-visible {
 
 /* 913 */
 .filter-select__search { margin-bottom: 0.35rem; }
+
+/* 955: mapa para mover la ubicación en el formulario de propiedad. */
+.location-picker { height: 260px; margin-bottom: var(--space-3); border-radius: var(--radius-md); overflow: hidden; isolation: isolate; }
+.location-picker__pin { background: var(--color-primary); border: 3px solid #fff; border-radius: 50%; box-shadow: 0 1px 6px rgba(0, 0, 0, 0.5); }

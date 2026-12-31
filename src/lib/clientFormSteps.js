@@ -123,6 +123,14 @@ export function validateClientForm(form, { passwordSaved = false, now = Date.now
   return errors;
 }
 
+// 956 y 1010: para guardar y completar después bastan nombre y teléfono; lo demás que se haya escrito debe estar bien.
+export function validateClientQuick(form, options) {
+  const all = validateClientForm(form, options);
+  const errors = Object.fromEntries(Object.entries(all).filter(([, code]) => code !== "required"));
+  for (const key of ["name", "phone"]) if (!String(form[key] ?? "").trim()) errors[key] = "required";
+  return errors;
+}
+
 // Solo los errores de un paso.
 export function validateClientStep(form, stepIndex, options) {
   const step = clientFormSteps(form)[stepIndex];

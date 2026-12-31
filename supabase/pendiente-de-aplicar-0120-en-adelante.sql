@@ -1,5 +1,5 @@
 -- ─────────────────────────────────────────────
--- SQL PENDIENTE DE APLICAR en Supabase — migraciones 0120 a 0174 (55 archivos), todo junto.
+-- SQL PENDIENTE DE APLICAR en Supabase — migraciones 0120 a 0179 (56 archivos), todo junto.
 -- Pégalo COMPLETO en el SQL Editor y ejecútalo UNA vez. Cada bloque es re-ejecutable y van en orden: lo que ya exista se respeta.
 -- Al final anota las migraciones como aplicadas y devuelve la cuenta. Se genera con `npm run sql:pendiente`; no lo edites a mano.
 -- ─────────────────────────────────────────────
@@ -5690,6 +5690,44 @@ drop policy if exists "El apartado roles ve capturas de problemas" on storage.ob
 create policy "El apartado roles ve capturas de problemas" on storage.objects for select to authenticated
   using (bucket_id = 'problem-screenshots' and has_admin_section('roles'));
 
+-- ─────────────────────────────────────────────
+-- 1060: el folio de cada inspección nueva es consecutivo (INSP-00001) y ya no cambia.
+-- Los folios que ya se emitieron se quedan como están.
+-- (bloque re-ejecutable: puede copiarse y pegarse solo en el SQL Editor)
+-- ─────────────────────────────────────────────
+
+create sequence if not exists property_inspection_folio_seq;
+revoke all on sequence property_inspection_folio_seq from public, anon, authenticated;
+
+create or replace function property_inspection_set_folio() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare
+  n bigint;
+begin
+  if tg_op = 'UPDATE' then
+    new.folio := old.folio;
+    return new;
+  end if;
+  if coalesce(trim(new.folio), '') = '' then
+    loop
+      n := nextval('property_inspection_folio_seq');
+      new.folio := 'INSP-' || case when n < 100000 then lpad(n::text, 5, '0') else n::text end;
+      exit when not exists (select 1 from property_inspections where folio = new.folio);
+    end loop;
+  elsif new.folio ~ '^INSP-[0-9]{5,9}$' then
+    -- Al restaurar un respaldo llegan folios ya emitidos: el contador sigue desde el mayor.
+    n := substring(new.folio from 6)::bigint;
+    perform setval('property_inspection_folio_seq', greatest(n, (select last_value from property_inspection_folio_seq)));
+  end if;
+  return new;
+end $$;
+
+revoke all on function property_inspection_set_folio() from public, anon, authenticated;
+
+drop trigger if exists property_inspection_folio on property_inspections;
+create trigger property_inspection_folio before insert or update on property_inspections
+  for each row execute function property_inspection_set_folio();
+
 -- ── Anotar como aplicadas (para llevar la cuenta con `npm run db:migrate`) ──
 create schema if not exists supabase_migrations;
 create table if not exists supabase_migrations.schema_migrations (version text primary key, statements text[], name text);
@@ -5748,8 +5786,9 @@ insert into supabase_migrations.schema_migrations (version, name) values
   ('0171', 'ver_y_pausar_una_alerta'),
   ('0172', 'quien_y_cuando_pidio_confirmar_una_cita'),
   ('0173', 'campos_que_faltaban_en_el_panel'),
-  ('0174', 'historial_y_avisos_del_panel')
+  ('0174', 'historial_y_avisos_del_panel'),
+  ('0179', 'folio_de_inspeccion_consecutivo')
 on conflict (version) do nothing;
 
--- Comprobación: debe devolver 0174 (la última versión anotada).
+-- Comprobación: debe devolver 0179 (la última versión anotada).
 select max(version) as ultima_migracion_anotada from supabase_migrations.schema_migrations;

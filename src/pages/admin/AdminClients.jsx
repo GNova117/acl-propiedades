@@ -382,7 +382,7 @@ export default function AdminClients() {
                             <span className="property-completeness__bar" aria-hidden="true">
                               <span style={{ width: `${status.total ? Math.round((status.filled / status.total) * 100) : 0}%` }} />
                             </span>
-                            <span>{status.level === "ok" ? t("clients.expediente.complete") : t("clients.expediente.pending", { count: status.missing.length })}</span>
+                            <span>{status.level === "ok" ? t("clients.expediente.complete") : `${t("clients.expediente.incomplete")} · ${t("clients.expediente.pending", { count: status.missing.length })}`}</span>
                           </div>
                         );
                       })()}

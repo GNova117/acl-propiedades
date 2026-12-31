@@ -1,7 +1,7 @@
 import PropertyPublications from "../../components/PropertyPublications";
 import PropertyKeys from "../../components/PropertyKeys";
 import FilterSelect from "../../components/FilterSelect";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, Suspense, lazy } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { db } from "../../lib/dataStore";
@@ -40,6 +40,10 @@ import { normalizeOperation } from "../../lib/operationType";
 import { useRecordName } from "../../lib/recordName";
 import { selectableAdvisors } from "../../lib/selectableAdvisors";
 import MoneyInput from "../../components/MoneyInput";
+import QuickOwner from "../../components/QuickOwner";
+
+// 955: Leaflet se descarga solo al llegar al paso de ubicación.
+const LocationPicker = lazy(() => import("../../components/LocationPicker"));
 
 const EMPTY = {
   title: "",
@@ -619,6 +623,14 @@ export default function AdminPropertyForm({
               <input id="p-lng" type="number" step="any" value={form.lng} onChange={handleChange("lng")} />
             </div>
           </div>
+          {step === 1 && (
+            <>
+              <span className="form-hint">{t("propertyForm.mapHint")}</span>
+              <Suspense fallback={<div className="location-picker" />}>
+                <LocationPicker lat={form.lat} lng={form.lng} label={t("propertyForm.mapLabel")} onPick={(point) => setForm((prev) => ({ ...prev, lat: formatCoordinate(point.lat), lng: formatCoordinate(point.lng) }))} />
+              </Suspense>
+            </>
+          )}
           {errors.lat && <span className="form-error">{errors.lat}</span>}
           <label className="form-field form-field--check" htmlFor="p-approx">
             <span>
@@ -791,6 +803,12 @@ export default function AdminPropertyForm({
                 ))}
               </FilterSelect>
               <span className="form-hint">{t("propertyOwner.hint")}</span>
+              <QuickOwner
+                onAdded={(client) => {
+                  setClients((list) => [...(list || []), client]);
+                  setOwnerId(client.id);
+                }}
+              />
             </div>
           )}
 

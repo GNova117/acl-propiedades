@@ -80,8 +80,8 @@ describe("normalizeChecklist", () => {
 describe("validateInspectionForm", () => {
   const validForm = { folio: "INSP-1", direccion: "Calle 1", inspector: "Juan", visited_at: "2026-01-01T10:00", checklist: emptyChecklist().map((e) => ({ ...e, estado: "si" })) };
 
-  it("exige folio, dirección, inspector, fecha y el checklist completo", () => {
-    expect(validateInspectionForm({ ...validForm, folio: "" }).folio).toBe(true);
+  it("exige dirección, inspector, fecha y el checklist completo", () => {
+    expect(validateInspectionForm({ ...validForm, folio: "" })).toEqual({}); // 1060: el folio lo pone la base
     expect(validateInspectionForm({ ...validForm, direccion: "" }).direccion).toBe(true);
     expect(validateInspectionForm({ ...validForm, visited_at: "" }).visited_at).toBe(true);
     expect(validateInspectionForm({ ...validForm, checklist: emptyChecklist() }).checklist).toBe(true);

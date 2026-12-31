@@ -750,7 +750,8 @@
    "complete": "Expediente completo",
    "pending_one": "Falta {{count}} dato",
    "pending_other": "Faltan {{count}} datos",
-   "missing": "Falta: {{items}}"
+   "missing": "Falta: {{items}}",
+   "incomplete": "Incompleto"
   },
   "title": "Clientes",
   "name": "Nombre",
@@ -860,7 +861,8 @@
   "nothingToExport": "No hay clientes con estos filtros",
   "allFinancing": "Todos los financiamientos",
   "allTags": "Todas las etiquetas",
-  "allTypesFilter": "Todos los tipos"
+  "allTypesFilter": "Todos los tipos",
+  "saveIncomplete": "Guardar y completar después"
  },
  "profiling": {
   "title": "Perfilamiento",
@@ -1517,7 +1519,8 @@
    "draftRestore": "Continuarla",
    "draftFound": "Hay una inspección sin guardar en este dispositivo (sin fotos ni firma).",
    "nextPending": "Ir a la siguiente sin contestar",
-   "answered": "Contestado: {{done}} de {{total}}"
+   "answered": "Contestado: {{done}} de {{total}}",
+   "folioAuto": "Se asigna al guardar"
   },
   "pdf": {
    "title": "Cotejo de inspección — Folio {{folio}}",
@@ -3711,7 +3714,9 @@
   "pricePerM2": "{{value}} por m²",
   "pricePositive": "Escribe un precio mayor a cero",
   "keepEditing": "Seguir editando",
-  "saved": "Guardado."
+  "saved": "Guardado.",
+  "mapHint": "Toca el mapa o arrastra el punto para marcar dónde está.",
+  "mapLabel": "Mapa de la ubicación"
  },
  "charts": {
   "title": "Gráficas",
@@ -3961,7 +3966,10 @@
   "label": "Propietario (cliente vendedor)",
   "none": "Sin propietario ligado",
   "hint": "Solo lo ve el equipo. «Avisar al dueño» usa su nombre.",
-  "saveFailed": "La propiedad se guardó, pero no se pudo ligar al propietario: {{message}}"
+  "saveFailed": "La propiedad se guardó, pero no se pudo ligar al propietario: {{message}}",
+  "quickOpen": "Agregar dueño nuevo",
+  "quickAdd": "Guardar dueño",
+  "quickName": "Escribe el nombre del dueño."
  },
  "propertyTrash": {
   "title": "Papelera y archivo",

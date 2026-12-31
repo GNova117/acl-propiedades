@@ -99,7 +99,6 @@ export function isChecklistComplete(checklist) {
 
 export function validateInspectionForm(form) {
   const errors = {};
-  if (!form.folio.trim()) errors.folio = true;
   if (!form.direccion.trim()) errors.direccion = true;
   if (!form.inspector.trim()) errors.inspector = true;
   if (!form.visited_at) errors.visited_at = true;
@@ -123,7 +122,7 @@ export function toLocalInputValue(iso) {
 
 export function emptyInspectionForm({ property_id = "", direccion = "", inspector = "" } = {}) {
   return {
-    folio: generateFolio(),
+    folio: "", // 1060: lo asigna la base al guardar
     property_id,
     direccion,
     inspector,
